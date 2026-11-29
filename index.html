@@ -2157,6 +2157,8 @@ function mergeBuiltin(){try{if(localStorage.getItem('anim_builtin')===BUILTIN_V)
  if(!(lib.cur>=0&&lib.cur<lib.anims.length))lib.cur=0;
  localStorage.setItem('animeditor_v1',JSON.stringify(lib));localStorage.setItem('anim_builtin',BUILTIN_V)}catch(e){}}
 mergeBuiltin();
+/* abierto desde el botón «Jugar» del editor: pantalla completa al primer toque */
+if(new URLSearchParams(location.search).get('fs')==='1')addEventListener('pointerup',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},{once:true,capture:true});
 const KF_SLOTS=['idle','run','k1','k2','k3','ka','m1','m2','mc'];
 let KF={};
 /* animaciones tuyas en uso: activas, distintas de las de serie y de un arma que existe */

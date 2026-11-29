@@ -81,7 +81,19 @@ nav button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--acc);background:transpa
 #sbBar{position:absolute;left:66px;right:66px;bottom:8px;z-index:4;display:none;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;background:rgba(23,21,27,.82);border:1px solid var(--line);border-radius:12px;padding:6px}
 #actBadge{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;font-size:13px;font-weight:700;color:#fff;background:var(--acc);padding:4px 8px;border-radius:8px;display:none}
 #dock{flex:0 0 auto;background:var(--panel);border-top:1px solid var(--line)}
-#transport button{min-width:44px;padding:0 10px}
+#transport button{min-width:44px;padding:0 6px}#transport #bUndo,#transport #bRedo{font-size:20px}
+@media (max-width:420px),(orientation:landscape) and (max-height:620px){#transport{gap:3px;padding:6px 4px}#transport button{min-width:0;flex:1 1 40px;max-width:54px;padding:0 2px}#transport .grow{display:none}#tTime{min-width:3.4em;font-size:12px}}
+.row.sl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin:10px 0}
+.row.sl>label{flex:none;line-height:1.2}
+.row.sl .num{display:flex;align-items:center;gap:4px}
+.row.sl .num button{width:44px;min-width:44px;height:44px;padding:0;font:700 22px/1 system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.row.sl .num input{width:68px;height:44px;text-align:center;font:700 16px system-ui,sans-serif;font-variant-numeric:tabular-nums;border-radius:10px;border:1px solid #4a434f;background:#16141a;color:#fff;-moz-appearance:textfield;appearance:textfield}
+.row.sl .num input::-webkit-inner-spin-button,.row.sl .num input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.row.sl .num input:focus{border-color:var(--acc);outline:none}
+.row.sl .num small{min-width:1.1em;color:var(--dim);font-size:12px}
+.row.sl .trk{grid-column:1/-1;position:relative;height:36px;touch-action:pan-y;cursor:ew-resize}
+.row.sl .trk input{position:absolute;inset:0;width:100%;height:36px;margin:0;pointer-events:none}
+.row.sl .trk.fine::after{content:'fino';position:absolute;right:0;top:-12px;font:700 11px system-ui;color:var(--acc)}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:48px;font-size:13px}
 nav button b{font-size:18px;line-height:1}
 #panel{max-height:32vh;overflow:auto;padding:8px 12px 16px;background:var(--panel)}
@@ -119,10 +131,8 @@ nav button b{font-size:18px;line-height:1}
    <div id="viewBar"><button data-v="front" title="Vista de frente">F<small>Frente</small></button><button data-v="side" title="Vista de lado">L<small>Lado</small></button><button data-v="top" title="Vista desde arriba">A<small>Arriba</small></button><button data-v="free" title="Vista libre">3D<small>Libre</small></button></div>
    <button id="bCenter" title="Centrar la vista en el personaje">⊙<small>Centrar</small></button>
    <button id="bPan" title="Un dedo mueve la vista en vez de girarla">✋<small>Paneo</small></button>
-   <button id="bUndo" title="Deshacer">↶<small>Deshacer</small></button>
-   <button id="bRedo" title="Rehacer">↷<small>Rehacer</small></button>
    <button id="bFull" title="Pantalla completa">⛶<small>Pantalla</small></button>
-   <a id="bPlayGame" href="index.html" title="Probar en el juego">🎮<small>Jugar</small></a>
+   <a id="bPlayGame" href="index.html?fs=1" title="Probar en el juego">🎮<small>Jugar</small></a>
   </div>
   <div id="selLabel">Toca un punto rojo para editar</div>
   <div id="sbBar" aria-label="Prueba en movimiento"></div>
@@ -136,6 +146,8 @@ nav button b{font-size:18px;line-height:1}
    <button id="bNextK" aria-label="Clave siguiente">⏭</button>
    <span id="tTime">0.00 s</span>
    <span class="grow"></span>
+   <button id="bUndo" title="Deshacer" aria-label="Deshacer">↶</button>
+   <button id="bRedo" title="Rehacer" aria-label="Rehacer">↷</button>
    <button id="bAddK" title="Añadir clave aquí">◆＋</button>
    <button id="bDelK" title="Borrar la clave">◆✕</button>
   </div>
@@ -442,8 +454,12 @@ $('bPath').onclick=()=>{showPath=!showPath;$('bPath').classList.toggle('on',show
 function setMenu(){} // ya no hay menú desplegable
 document.querySelectorAll('#viewBar [data-v]').forEach(b=>b.addEventListener('click',()=>setMenu(false)));
 function dockToggle(box,btn,lbl,up){const open=$(box).hidden;$(box).hidden=!open;$(btn).classList.toggle('on',open);$(btn).setAttribute('aria-expanded',open);$(btn).textContent=lbl+(open?' ▾':' ▴');setTimeout(()=>{resize();drawTL()},0)}
+let fsOff=false;try{fsOff=sessionStorage.getItem('ed_nofs')==='1'}catch(e){}
+const fsSet=v=>{fsOff=v;try{sessionStorage.setItem('ed_nofs',v?'1':'0')}catch(e){}};
+/* el navegador solo deja entrar tras un toque: al primero entra solo; si tú la quitas, no insiste en esta sesión */
+addEventListener('pointerup',e=>{if(fsOff||document.fullscreenElement||!document.documentElement.requestFullscreen||(e.target.closest&&e.target.closest('#bFull,#bPlayGame')))return;document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true);
 $('bFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){toast('Aquí no se puede: abre el editor en una pestaña aparte')}};
-document.addEventListener('fullscreenchange',()=>{$('bFull').classList.toggle('on',!!document.fullscreenElement);setTimeout(resize,50)});
+document.addEventListener('fullscreenchange',()=>{fsSet(!document.fullscreenElement);$('bFull').classList.toggle('on',!!document.fullscreenElement);setTimeout(resize,50)});
 let panMode=false;$('bPan').onclick=()=>{panMode=!panMode;$('bPan').classList.toggle('on',panMode);toast(panMode?'Un dedo mueve la vista':'Un dedo gira la vista')};
 $('bCenter').onclick=()=>{const fr=sample(A(),T);orb.tx=fr.root[0];orb.ty=.95;orb.tz=fr.root[2];orb.r=3.3;setMenu(false)};
 function panBy(dx,dy){const r=cv.getBoundingClientRect(),k=2*orb.r*Math.tan(camera.fov*D2R/2)/r.height;camera.updateMatrixWorld();const R=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0),U=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1);orb.tx+=(-R.x*dx+U.x*dy)*k;orb.ty+=(-R.y*dx+U.y*dy)*k;orb.tz+=(-R.z*dx+U.z*dy)*k;orb.ty=clamp(orb.ty,-1,4)}
@@ -722,12 +738,34 @@ function newAnim(){const a={name:'Nueva animación '+(lib.anims.length+1),dur:1,
 document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>{const d=$('dock');if(tab===b.dataset.tab){d.classList.toggle('fold')}else{d.classList.remove('fold');tab=b.dataset.tab;setTab()}setTimeout(resize,0)});
 function setTab(){document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));updateSelLabel();buildPanel()}
 function buildPanelIfPose(){if(tab==='pose')buildPanel()}
-const slider=(id,label,v,min,max,st,fmt)=>`<div class="row"><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"><span class="val" id="${id}_v">${fmt(v)}</span></div>`;
+/* control preciso: − número + (mantener repite) y deslizador relativo: no salta al tocarlo y despacio va fino */
+const slUnit=f=>{const u=String(f(1));return{k:u.includes('%')?100:1,u:u.replace(/[-\d.,\s]/g,'')}};
+const slNum=(v,f)=>String(+(v*slUnit(f).k).toFixed(3));
+const slider=(id,label,v,min,max,st,fmt)=>{const U=slUnit(fmt),fine=U.u==='°'?1:U.u==='×'?.05:.01;return`<div class="row sl"><label for="${id}_n">${label}</label><div class="num"><button type="button" id="${id}_m" aria-label="Bajar ${label}">−</button><input type="number" id="${id}_n" inputmode="decimal" step="any" value="${slNum(+v,fmt)}"><button type="button" id="${id}_p" aria-label="Subir ${label}">＋</button><small>${U.u}</small></div><div class="trk" id="${id}_t"><input type="range" id="${id}" min="${min}" max="${max}" step="any" data-f="${fine}" value="${v}" tabindex="-1" aria-hidden="true"></div></div>`};
 const f2=v=>(+v).toFixed(2),fs=v=>(+v).toFixed(2)+' s',fm=v=>(+v).toFixed(2)+' m',fd=v=>Math.round(v)+'°';
-function bindSlider(id,fmt,onInput){const el=$(id);if(!el)return;el.addEventListener('input',()=>{$(id+'_v').textContent=fmt(el.value);onInput(+el.value)});el.addEventListener('change',commit)}
+function bindSlider(id,fmt,onInput){const el=$(id);if(!el)return;const n=$(id+'_n'),t=$(id+'_t'),lo=+el.min,hi=+el.max,f=+el.dataset.f,k=slUnit(fmt).k;let cur=k?+n.value/k:0;
+ const set=(v,keep)=>{v=clamp(+(+v).toFixed(4),lo,hi);const r=onInput(v);cur=typeof r==='number'?r:v;el.value=cur;if(!keep)n.value=slNum(cur,fmt)};
+ const bump=d=>set(Math.round((cur+d*f)/f)*f);
+ for(const[b,d]of[[$(id+'_m'),-1],[$(id+'_p'),1]]){let h=0,c=0,y=0,x=0,on=0;const stop=tap=>{if(!on)return;on=0;clearTimeout(h);if(tap&&!c)bump(d);if(tap||c)commit()};
+  b.addEventListener('pointerdown',e=>{if(e.button)return;on=1;c=0;x=e.clientX;y=e.clientY;const rep=()=>{c++;bump(d*(c>25?10:c>10?3:1));h=setTimeout(rep,70)};h=setTimeout(rep,380)});
+  b.addEventListener('pointermove',e=>{if(on&&!c&&Math.hypot(e.clientX-x,e.clientY-y)>10)stop(false)});
+  b.addEventListener('pointerup',()=>stop(true));b.addEventListener('pointercancel',()=>stop(false));b.addEventListener('pointerleave',()=>stop(false));b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('click',e=>{if(e.detail===0){bump(d);commit()}})}
+ n.addEventListener('focus',()=>n.select());n.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')n.blur()});
+ n.addEventListener('input',()=>{const v=parseFloat(n.value);if(isFinite(v)&&v/k>=lo&&v/k<=hi)set(v/k,true)});
+ n.addEventListener('change',()=>{const v=parseFloat(n.value);if(isFinite(v)){if(v/k<lo-1e-9||v/k>hi+1e-9)toast('Entre '+slNum(lo,fmt)+' y '+slNum(hi,fmt));set(v/k)}else n.value=slNum(cur,fmt);commit()});
+ let D=null;t.addEventListener('pointerdown',e=>{if(e.button)return;D={x:e.clientX,x0:e.clientX,t:e.timeStamp,v:cur,on:0,id:e.pointerId};try{t.setPointerCapture(e.pointerId)}catch(_){}});
+ t.addEventListener('pointermove',e=>{if(!D||D.id!==e.pointerId)return;if(!D.on){if(Math.abs(e.clientX-D.x0)<6)return;D.on=1;D.x=e.clientX;D.t=e.timeStamp;return}
+  const dx=e.clientX-D.x,dt=Math.max(4,e.timeStamp-D.t),sp=Math.abs(dx)/dt,g=clamp(sp/.6,.12,1);D.x=e.clientX;D.t=e.timeStamp;t.classList.toggle('fine',g<.4);D.v=clamp(D.v+dx/Math.max(60,t.clientWidth)*(hi-lo)*g,lo,hi);set(Math.round(D.v/f)*f)});
+ const end=e=>{if(!D||D.id!==e.pointerId)return;const on=D.on;D=null;t.classList.remove('fine');if(on)commit()};t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end)}
 /* botones de elección (en vez de menús desplegables): chipRow pinta una fila, bindChips le pone la acción */
 const chipRow=(id,opts,cur)=>`<div class="chips" id="${id}">${opts.map(([v,n])=>`<button type="button" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${n}</button>`).join('')}</div>`;
 function bindChips(id,fn){const el=$(id);if(!el)return;el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)})}
+/* cambia la duración de toda la animación: claves, golpes y efectos (momento y duración de la estela). Parte siempre del mismo original para que los redondeos no se acumulen al subir y bajar. La pausa de golpe y la cámara lenta conservan su duración: son tiempo real */
+let SCL=null;const sclSig=a=>JSON.stringify([a.dur,a.keys.map(k=>k.t),a.hits.map(h=>[h.s,h.e]),(a.fx||[]).map(e=>[e.t,e.dur])]);
+function scaleDur(a,d){if(!SCL||SCL.name!==a.name||SCL.sig!==sclSig(a))SCL={name:a.name,dur:a.dur,k:a.keys.map(k=>k.t),h:a.hits.map(h=>[h.s,h.e]),x:(a.fx||[]).map(e=>[e.t,e.dur])};
+ const f=d/SCL.dur,r=v=>+(v*f).toFixed(4);a.dur=+(+d).toFixed(4);a.keys.forEach((k,i)=>{k.t=Math.min(a.dur,r(SCL.k[i]))});a.hits.forEach((h,i)=>{h.s=r(SCL.h[i][0]);h.e=r(SCL.h[i][1])});
+ (a.fx||[]).forEach((e,i)=>{e.t=r(SCL.x[i][0]);if(e.type==='trail'&&SCL.x[i][1]!=null)e.dur=r(SCL.x[i][1])});SCL.sig=sclSig(a)}
 function buildPanel(){
  const a=A(),p=$('panel');
  if(tab==='pose'){
@@ -785,7 +823,7 @@ function buildPanel(){
   <button id="bAddHit" class="acc">+ Golpe en ${T.toFixed(2)} s</button>`;
   bindSlider('hr',fm,v=>a.hurt.r=v);bindSlider('hh',fm,v=>a.hurt.h=v);
   a.hits.forEach((h,i)=>{
-   bindSlider('hs'+i,fs,v=>{h.s=Math.min(v,h.e);drawTL()});bindSlider('he'+i,fs,v=>{h.e=Math.max(v,h.s);drawTL()});
+   bindSlider('hs'+i,fs,v=>{h.s=Math.min(v,h.e);drawTL();return h.s});bindSlider('he'+i,fs,v=>{h.e=Math.max(v,h.s);drawTL();return h.e});
    bindSlider('rr'+i,fm,v=>h.r=v);bindSlider('re'+i,fm,v=>h.reach=v);
    bindChips('sh'+i,v=>{h.shape=v;commit();buildPanel()});bindChips('jo'+i,v=>{h.joint=v;commit()});
    $('dm'+i).onchange=e=>{h.dmg=clamp(+e.target.value||0,0,999);commit()};
@@ -796,7 +834,7 @@ function buildPanel(){
  }else{
   const L=layerOf(a),pc=v=>Math.round(v*100)+'%';
   p.innerHTML=`<div class="row"><label for="nm">Nombre</label><input type="text" id="nm" value="${esc(a.name)}" maxlength="60"></div>
-  ${slider('du','Duración (escala claves)',a.dur,.2,5,.05,fs)}
+  ${slider('du','Duración (estira claves, golpes y efectos)',a.dur,.1,5,.01,fs)}
   <div class="lbl">Arma</div>${chipRow('wp',[...W_ORDER.map(w=>[w,W_N[w]]),['none','Sin arma']],a.weapon)}
   <label class="chk"><input type="checkbox" id="lp"${a.loop?' checked':''}> Repetir en bucle</label>
   ${a.loop?'':`<div class="card"><h3>Mezcla por capas</h3><p class="hint">Cuánto manda este ataque sobre cada parte del cuerpo cuando corres. Quieto, el ataque se ve tal cual lo animaste. Usa “Mezclar con correr” para verlo.</p>
@@ -815,10 +853,7 @@ function buildPanel(){
   if(!a.loop){const LL=()=>{a.layer=a.layer||{...LAYER_DEF};return a.layer};
    for(const[id,k,f]of[['la','arms',pc],['lh','head',pc],['lc','chest',pc],['lpv','pel',pc],['ll','legs',pc],['li','in',fs],['lo','out',fs],['lm','move',pc]])bindSlider(id,f,v=>{LL()[k]=v})}
   $('nm').oninput=e=>{a.name=e.target.value||'Sin nombre';fillSel()};$('nm').onchange=commit;
-  let baseDur=a.dur,baseKeys=null,baseHits=null;
-  $('du').addEventListener('pointerdown',()=>{baseDur=a.dur;baseKeys=a.keys.map(k=>k.t);baseHits=a.hits.map(h=>[h.s,h.e])});
-  bindSlider('du',fs,v=>{if(!baseKeys){baseDur=a.dur;baseKeys=a.keys.map(k=>k.t);baseHits=a.hits.map(h=>[h.s,h.e])}const f=v/baseDur;a.dur=v;a.keys.forEach((k,i)=>k.t=+(baseKeys[i]*f).toFixed(3));a.hits.forEach((h,i)=>{h.s=+(baseHits[i][0]*f).toFixed(3);h.e=+(baseHits[i][1]*f).toFixed(3)});T=Math.min(T,v);drawTL()});
-  $('du').addEventListener('change',()=>{baseKeys=null});
+  bindSlider('du',fs,v=>{scaleDur(a,v);T=Math.min(T,v);$('tTime').textContent=T.toFixed(2)+' s';drawTL()});
   bindChips('wp',v=>{a.weapon=v;commit();fillSel()});
   bindChips('sl',v=>{a.slot=v;if(a.slot==='none')a.live=false;commit();buildPanel()});
   $('lv').onchange=e=>{a.live=e.target.checked;a._off=!a.live;snap='';commit();buildPanel()};$('lp').onchange=e=>{a.loop=e.target.checked;commit()};
