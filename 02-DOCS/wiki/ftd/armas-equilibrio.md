@@ -54,7 +54,7 @@ Simulación con Playwright (fuera del repo): el jugador machaca atacar 20 s rode
 
 ## Animaciones de katana de Daniel (29 nov 2026)
 - [x] Frontal, lateral, giratorio y desenvaine, extraídos por programa de lo que pegó. **Prueba:** los 4 idénticos en el juego, se reproducen como clip y aciertan 7/8, 8/8, 7/8 y 8/8 a un enemigo delante; quien no había tocado los de serie los recibe, quien los editó conserva los suyos.
-- [ ] Daño (simulación, oleada 5, dos medidas): antes 128 y 116; ahora 41 y 61, porque su giratorio no lleva corte de viento; añadiéndoselo daría 177 y 187. Decide Daniel.
+- [x] Daño (simulación, oleada 5, dos medidas): antes 128 y 116; ahora 41 y 61, porque su giratorio no lleva corte de viento; añadiéndoselo daría 177 y 187. **Daniel: «No, déjalo así»** (sin corte de viento).
 - [ ] Falta el resto de lo que mandó: el texto se cortó en «Katana · ataque en el aire».
 
 ## Bendiciones de ataque (ranura 斬)
