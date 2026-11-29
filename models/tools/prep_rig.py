@@ -86,6 +86,37 @@ if target and tris>target:
     mesh.vertex_groups.remove(mesh.vertex_groups['EXKEEP'])
 else:
     if 'EXKEEP' in mesh.vertex_groups:mesh.vertex_groups.remove(mesh.vertex_groups['EXKEEP'])
+# 'paint': reparte las CARAS en colores de la paleta 'pal' (va en el canal alfa) y, con 'allow', limita sus tramos. Regla: {pal, y:[..], z:[..], ax:[|x|], whole}
+# whole: se mira el centro de la pieza suelta entera en vez del de la cara. Gana la primera regla que encaja. Los bordes entre colores se cortan.
+import bmesh
+PALV={};ALW={}
+if R.get('paint'):
+    bm=bmesh.new();bm.from_mesh(mesh.data);bm.verts.ensure_lookup_table()
+    w=bm.copy();bmesh.ops.remove_doubles(w,verts=w.verts,dist=1e-5);w.verts.ensure_lookup_table();cen={};seen=set()
+    for v in w.verts:
+        if v in seen:continue
+        st=[v];seen.add(v);c=[]
+        while st:
+            x=st.pop();c.append(x)
+            for e in x.link_edges:
+                y=e.other_vert(x)
+                if y not in seen:seen.add(y);st.append(y)
+        mid=Vector([(min(q.co[k] for q in c)+max(q.co[k] for q in c))/2 for k in range(3)])
+        for q in c:cen[tuple(round(t,4) for t in q.co)]=mid
+    def rule(f):
+        fc=f.calc_center_median();pc=cen.get(tuple(round(t,4) for t in f.verts[0].co),fc)
+        for i,Z in enumerate(R['paint']):
+            p=pc if Z.get('whole') else fc;t=lambda n,x:n not in Z or Z[n][0]<=x<=Z[n][1]
+            if t('y',p.z) and t('z',-p.y) and t('ax',abs(p.x)):return i
+        return -1
+    ru={f:rule(f) for f in bm.faces};pl_=lambda f:R['paint'][ru[f]]['pal'] if ru[f]>=0 else 0
+    bmesh.ops.split_edges(bm,edges=[e for e in bm.edges if len(e.link_faces)==2 and pl_(e.link_faces[0])!=pl_(e.link_faces[1])])
+    bm.verts.index_update()
+    for f in bm.faces:
+        for v in f.verts:
+            PALV[v.index]=pl_(f);al=R['paint'][ru[f]].get('allow') if ru[f]>=0 else None
+            if al:ALW[v.index]=al
+    bm.to_mesh(mesh.data);w.free();bm.free();print('paleta:',{k:list(PALV.values()).count(k) for k in set(PALV.values())})
 # pesos -> color
 gname={vg.index:vg.name for vg in mesh.vertex_groups}
 me=mesh.data
@@ -119,6 +150,7 @@ def vert_colors():
     return out
 VC=vert_colors() if R.get('zones') else None;zc=[0]*len(R.get('zones',[]))
 def allowed(v):
+    if v.index in ALW:return ALW[v.index]
     if not VC or v.index not in VC:return None
     h,sa,lu=VC[v.index];P=(v.co.z,-v.co.y)
     for k,Z in enumerate(R['zones']):
@@ -148,6 +180,8 @@ for v in me.vertices:
     ia,wa=top[0];ib,wb=top[1] if len(top)>1 else (ia,0)
     t=wa+wb;wa=wa/t if t>0 else 1
     ca.data[v.index].color=(ia/ENC,ib/ENC,wa,1.0)
+if PALV:
+    for v in me.vertices:c=ca.data[v.index].color;ca.data[v.index].color=(c[0],c[1],c[2],PALV.get(v.index,0)/63)
 me.color_attributes.active_color=ca
 print('zonas por color:',zc)
 for vg in list(mesh.vertex_groups):mesh.vertex_groups.remove(vg)
@@ -168,7 +202,7 @@ try:bpy.ops.export_scene.gltf(**kw,export_vertex_color='ACTIVE')
 except TypeError:bpy.ops.export_scene.gltf(**kw,export_colors=True)
 out={'RJ':RJ,'root':ROOT,'segs':SEGS,'enc':ENC,'tris':sum(len(p.vertices)-2 for p in me.polygons)}
 if TEX:out['tex']=1
-for k in('center','K','smin','smax','names'):
+for k in('center','K','smin','smax','names','pal'):
     if k in R:out[k]=R[k]
 json.dump(out,open(out_json,'w'))
 print('OK',out_glb,'vertices',len(me.vertices),'tris',out['tris'],'sin pesos de calor',miss,'extra',len(ex_vert))
