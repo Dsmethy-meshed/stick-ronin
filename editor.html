@@ -128,7 +128,7 @@ nav button b{font-size:18px;line-height:1}
    <button id="bZp" title="Ver el modelo del protagonista">🥷<small>Prota</small></button>
   </div>
   <div class="rail" id="railR" aria-label="Vista">
-   <div id="viewBar"><button data-v="front" title="Vista de frente">F<small>Frente</small></button><button data-v="side" title="Vista de lado">L<small>Lado</small></button><button data-v="top" title="Vista desde arriba">A<small>Arriba</small></button><button data-v="free" title="Vista libre">3D<small>Libre</small></button></div>
+   <div id="viewBar"><button data-v="free" title="Vista libre">3D<small>Libre</small></button></div>
    <button id="bCenter" title="Centrar la vista en el personaje">⊙<small>Centrar</small></button>
    <button id="bPan" title="Un dedo mueve la vista en vez de girarla">✋<small>Paneo</small></button>
    <button id="bFull" title="Pantalla completa">⛶<small>Pantalla</small></button>
@@ -770,7 +770,7 @@ function buildPanel(){
  const a=A(),p=$('panel');
  if(tab==='pose'){
   const ki=keyAt(T),k=ki>=0?a.keys[ki]:null;
-  p.innerHTML=`<p class="hint">${selJ?`<b>${JLABEL[selJ]}</b> seleccionado.`:'Toca un punto para moverlo: rojo articulaciones, rosa pecho, amarillo arma, blanco raíz. Activa “Codos y rodillas” para los puntos azules que deciden hacia dónde se doblan.'} Si mueves un punto donde no hay clave, se crea una sola. Usa Frente, Lado y Arriba para afinar.</p>
+  p.innerHTML=`<p class="hint">${selJ?`<b>${JLABEL[selJ]}</b> seleccionado.`:'Toca un punto para moverlo: rojo articulaciones, rosa pecho, amarillo arma, blanco raíz. Activa “Codos y rodillas” para los puntos azules que deciden hacia dónde se doblan.'} Si mueves un punto donde no hay clave, se crea una sola. Toca los ejes de la esquina (X, Y, Z) para ver de lado, desde arriba o de frente.</p>
   ${k&&selJ&&JX.includes(selJ)&&k.p[selJ]?`<div class="btns"><button id="bAuto">${selJ==='chest'?'Pecho automático':'Dirección automática'}</button></div>`:''}
   ${k?`<div class="lbl">Curva hasta la siguiente clave</div>${chipRow('ease',Object.entries(EASES).map(([id,[n]])=>[id,n]),k.ease)}
   ${slider('ry','Giro del cuerpo',k.ry,-720,720,5,fd)}

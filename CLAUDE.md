@@ -208,7 +208,7 @@ Sustituyó a la forja vieja (bolsa, huecos, metal). Desde el 28 nov 2026 hay una
 ## Editor de animaciones (`editor.html`)
 - **Interfaz sin menús desplegables (28 nov 2026)**, inspirada en Cascadeur (barra de herramientas fija y línea de tiempo con sus herramientas de clave) y en Procreate Dreams / Stick Nodes (línea de tiempo táctil siempre a mano, iconos):
   - arriba, dos tiras deslizables: armas (`#wStrip`, con «General» para reposo y correr) y animaciones de esa arma (`#aStrip`, más «＋ Nueva»); `fillSel`, `selectAnim`, `newAnim`, `libGroup`;
-  - izquierda, herramientas (`#railL`): Mover/Rotar, Cadena, Codos, Gizmo, Fantasma, Recorrido, Correr, Zombi, Prota; derecha (`#railR`): Frente, Lado, Arriba, 3D, Centrar, Paneo, Pantalla, Jugar; **Deshacer/Rehacer van en la fila de la línea de tiempo, junto a añadir/quitar clave** (29 nov 2026);
+  - izquierda, herramientas (`#railL`): Mover/Rotar, Cadena, Codos, Gizmo, Fantasma, Recorrido, Correr, Zombi, Prota; derecha (`#railR`): 3D (Frente, Lado y Arriba se quitaron el 29 nov 2026 a petición de Daniel: se mira tocando los ejes `#axg`), Centrar, Paneo, Pantalla, Jugar; **Deshacer/Rehacer van en la fila de la línea de tiempo, junto a añadir/quitar clave** (29 nov 2026);
   - abajo, línea de tiempo y transporte siempre visibles; pestañas con icono (Pose, Golpes, Efectos, Animación); tocar la pestaña activa pliega el panel (`#dock.fold`);
   - dentro de los paneles, botones de elección (`chipRow`, `bindChips`) en vez de `<select>`: curva, efecto nuevo, dónde, color, sonido, forma, articulación, arma, uso en el juego y la secuencia de «Correr»;
   - en el móvil en horizontal, la vista a la izquierda y biblioteca/tiempo/panel en una columna a la derecha.
