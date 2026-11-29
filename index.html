@@ -1105,7 +1105,7 @@ function resetGame(){if(typeof ROCKS!=='undefined')ROCKS.length=0;if(typeof BPOO
  const tp=targetPose();P.J=finishPose(...tp.raw);P.JV=P.J.map(()=>[0,0,0]);P.Jdraw=P.J;P.bladeL=tp.blade;
  scarf=[];for(let i=0;i<8;i++)scarf.push({x:0,y:1.45,z:-2-i*.1,px:0,py:1.45,pz:-2-i*.1});
  for(const sl of slashes)scene.remove(sl.grp);slashes=[];miniQueue=[];delayedMinis=[];
- RUN=newRun();wIdx=0;LOOT=[];PROJ=[];DELAY=[];zs=[];spiderT=rand(15,25);yokaiT=rand(10,16);rags=[];frags=[];ghostsArr=[];trail=[];parts=parts.filter(p=>p.k==='p');
+ RUN=newRun();wIdx=0;if(typeof craneG!=='undefined'&&craneG)fjReset();LOOT=[];PROJ=[];DELAY=[];zs=[];spiderT=rand(15,25);yokaiT=rand(10,16);rags=[];frags=[];ghostsArr=[];trail=[];parts=parts.filter(p=>p.k==='p');
  decN=0;decI=0;decDirty=true;hookTarget=null;
  kills=0;combo=0;comboT=0;dmgFlash=0;slowT=0;hitstop=0;
  wave=1;waveQueue=0;waveBreak=0;waveSpawnT=1;banner('OLEADA 1');
@@ -1664,7 +1664,7 @@ function updatePlayer(){
  if(P.trap&&P.trap.t<.4)P.dashBuf=0;
  if(P.dashBuf>0&&W.special!=='charge'&&specOK()&&P.atk&&P.atk.type!=='iai'&&!canAct()&&P.dashCd<=0){P.specQ=1;P.dashBuf=0}
  if(P.specQ){P.atkQ=0;P.atkBuf=0;if(P.dead||P.grap||P.trap){P.specQ=0}else if(!P.atk||canAct()){P.specQ=0;P.atk=null;P.dashBuf=1}}
- P.shHotT=Math.max(0,(P.shHotT||0)-DT);if(!(P.charge&&P.charge.kind==='stream'))P.shHeat=Math.max(0,(P.shHeat||0)-1.5*DT);if(P.shHotT>0&&P.shHeat>=STRM.heat)P.shHeat=STRM.heat-.01;
+ P.shHotT=Math.max(0,(P.shHotT||0)-DT);if(!(P.charge&&P.charge.kind==='stream'))P.shHeat=Math.max(0,(P.shHeat||0)-1.5*DT);
  if(P.crane&&P.dashBuf>0){P.dashBuf=0;craneEnd(true)}
  if(BIRD)birdStep();
  if(P.spAim)spAimStep(W,md);
@@ -2759,7 +2759,7 @@ function updateWaves(){
  if(waveQueue>0&&waveSpawnT<=0&&bigs<Math.min(maxAlive(wave),ALIVE_CAP())&&zs.length<zCap()){const burst=waveQueue>60?4:waveQueue>20?2:1;for(let i=0;i<burst&&waveQueue>0;i++){spawnZombie();waveQueue--}waveSpawnT=waveQueue>40?rand(.05,.15):rand(.3,.9)}
  for(let i=delayedMinis.length-1;i>=0;i--){const d=delayedMinis[i];d.t-=DT;if(d.t<=0){delayedMinis.splice(i,1);queueMini(d.sp)}}
  flushMiniQueue();
- if(waveQueue===0&&!zs.some(z=>!z.spider||z.alive&&(z.raid||z.kind==='ooni'||z.kind==='karura'))&&!miniQueue.length&&!delayedMinis.length&&!rags.some(r=>r.convert&&!r.dead)&&!CORPSES.some(C=>C.convert)){waveBreak=3.4;banner('¡OLEADA '+wave+' SUPERADA!');if(kgOn()&&!TRAIN&&!horde300){const a=Math.random()*6.283;fjDropWeapon({x:P.x+Math.sin(a)*1.4,y:P.y,z:P.z+Math.cos(a)*1.4});sfx('ready')} // botín de oleada: siempre un arma junto a ti
+ if(waveQueue===0&&!zs.some(z=>!z.spider||z.alive&&(z.raid||z.kind==='ooni'||z.kind==='karura'))&&!miniQueue.length&&!delayedMinis.length&&!rags.some(r=>r.convert&&!r.dead)&&!CORPSES.some(C=>C.convert)){waveBreak=3.4;banner('¡OLEADA '+wave+' SUPERADA!');if(kgOn()&&!TRAIN&&!horde300){const a=Math.random()*6.283;fjDropWeapon({x:P.x+Math.sin(a)*1.4,y:P.y,z:P.z+Math.cos(a)*1.4},0,true);sfx('ready')} // botín de oleada: siempre un arma junto a ti
  P.hp=Math.min(P.hpMax||100,P.hp+(kgNoHeal()?0:(KS.on?KG.waveHeal:25)));if(KS.on){hitstop=Math.max(hitstop,.12);slowT=Math.max(slowT,.35);kgVib([40,60,80],true)}clearWaveLeftovers()}
 }
 
@@ -3382,7 +3382,7 @@ function kgOnKill(e,hit){if(!KS.on)return;const G=RUN.kg,c=[e.x,(e.y||0)+1,e.z];
  if(e.champ)kgChampDeath(e);
  if(e.zt==='tanuki'){kgDropKamon(e);kgTama(10);banner('🦝 ¡Tanuki atrapado!')}
  if((e.kind==='oni'&&Math.random()<.5)||(e.kind&&e.kind!=='oni'&&e.kind!=='ooni'&&e.kind!=='karura'&&Math.random()<.22))kgDropKamon(e);
- if(e.kind&&e.var&&!e.raid&&e.kind!=='ooni'&&e.kind!=='karura'&&RUN.kg.orbW!==wave&&Math.random()<KG.orb.p)kgDropOrb(e);
+ if(!SIEGE.on&&e.kind&&e.var&&!e.raid&&e.kind!=='ooni'&&e.kind!=='karura'&&RUN.kg.orbW!==wave&&Math.random()<KG.orb.p)kgDropOrb(e);
  fjOnKill(e);
  if((e.kind==='ooni'||e.kind==='karura')){kgDropKamon(e);ryuUnlock(weapon().id);kgVib([40,60,80],true)}
  const sty=RUN.sty&&RUN.sty[weapon().id];if(sty&&!(hit&&hit.proc))ryuKill(sty)}
@@ -3724,7 +3724,7 @@ function kgEndQueue(){const G=RUN.kg,d=G.done,w=wave;
   if(w%5===0){G.rr++;if(G.boons.omiki){const L=kgBlessList().filter(b=>(b.c.lv||1)<4);if(L.length){const b=pick(L);b.c.lv++;banner('🍶 Omiki del pacto: '+b.n)}}}refreshSM()}
  saveRun();
  if(d.cards!==w)return kgOfferScreen('wave');
- if(d.afi!==w&&RUN.wpn.some(Boolean))return fjForge(); // menú de las armas: cada oleada
+ if(d.afi!==w&&!SIEGE.on&&RUN.wpn.some(Boolean))return fjForge(); // menú de las armas: cada oleada
  if(w%5===0&&!TRAIN){if(d.ham!==w&&G.ham.length<2&&(w===5||w===10))return kgTsuchi();if(d.oni!==w&&!G.hurtBoss)return kgOni();if(d.shop!==w)return kgShop()}
  kgHide();refreshSM();closeForge();if(!TRAIN||SIEGE.on)kgWaveStart();kgResumeFX()}
 function kgCloseStart(){state='play';hudShow(true);refreshSM();updWUI();P.inv=Math.max(P.inv,1);kgWaveStart();kgResumeFX()}
@@ -3780,7 +3780,8 @@ const FJ={
  odd:{vamp:{n:'Vampírica',g:1,d:'cada golpe cura 1 (1 cada 0,25 s)'},ligera:{n:'Ligera',g:1,d:'+15 % de velocidad de ataque'},fragil:{n:'Frágil',g:0,d:'recibes +20 % de daño'},pesada:{n:'Pesada',g:0,d:'−12 % de movimiento'}},
  fuse:[1,.5,.25,.12], // progreso hacia la siguiente rareza según cuántas rarezas por debajo está el arma que recoges
  drop:{stoneMini:.3,wMini:.25,wOni:.4,wYokai:.3,wZombie:.03,wSpider:.15,own:.4,maxOnFloor:6},
- rarS:[0,.06,.12,.2], // la rareza también sube velocidad de ataque, carga y recarga del especialmena:{n:[2,3],hits:3},
+ mena:{n:[2,3],hits:3},
+ rarS:[0,.06,.12,.2], // la rareza también sube velocidad de ataque, carga y recarga del especial
  merge:[['arenisca',4,'toishi'],['toishi',2,'kami']], // juntar piedras: 4 areniscas = 1 tradicional; 2 tradicionales = 1 de los kami
  sell:r=>4+6*r,steelOf:r=>1+r, // vender: tama; fundir: acero
  steelGain:(r,w)=>.22/((1+r)*(1+.1*Math.max(0,w-1)))}; // acero: poco progreso de rareza, y menos cuanto más rara el arma y más avanzada la partida
@@ -3796,7 +3797,8 @@ function fjApply(){FJX={};const it=RUN&&RUN.wpn&&RUN.wpn[wIdx],b=typeof $==='fun
 function fjStonesN(){const S=RUN.kg.stones||{};return Object.values(S).reduce((a,b)=>a+b,0)}
 function fjRollStone(){const W=FJ.stW,t=Object.values(W).reduce((a,b)=>a+b,0);let r=Math.random()*t;for(const k in W){r-=W[k];if(r<=0)return k}return'arenisca'}
 function fjDropStone(x,y,z,st){LOOT.push({x,y,z,item:{uid:UID++,kind:'piedra',st:st||fjRollStone()},t:0})}
-function fjDropWeapon(e,rmin){const own=[...new Set(RUN.wpn.filter(Boolean).map(w=>w.type))];if(LOOT.length>=14||LOOT.filter(L=>L.item.kind==='arma').length>=FJ.drop.maxOnFloor)return;
+function fjDropWeapon(e,rmin,force){const own=[...new Set(RUN.wpn.filter(Boolean).map(w=>w.type))];if(force){const A=LOOT.filter(L=>L.item.kind==='arma');if(A.length>=FJ.drop.maxOnFloor)LOOT.splice(LOOT.indexOf(A.reduce((a,b)=>b.t>a.t?b:a)),1)}/* con el suelo lleno quita la más vieja */
+ else if(LOOT.length>=14||LOOT.filter(L=>L.item.kind==='arma').length>=FJ.drop.maxOnFloor)return;
  const type=own.length&&Math.random()<FJ.drop.own?pick(own):pick(TYPES);
  LOOT.push({x:e.x+rand(-.6,.6),y:groundAt(e.x,e.y+1,e.z),z:e.z+rand(-.6,.6),item:{uid:UID++,kind:'arma',type,rar:Math.max(rmin||0,FJ.rarRoll(wave))},t:0})}
 function fjOnKill(e){if(!kgOn()||TRAIN&&TRAIN.siege)return;const D=FJ.drop,gy=groundAt(e.x,e.y+1,e.z);
@@ -3816,6 +3818,7 @@ function fjPickWeapon(item){const i=RUN.wpn.findIndex((w,j)=>w&&w.type===item.ty
  refreshSM();updWUI()}
 // menas: rocas con vetas que aparecen al empezar cada oleada; 3 golpes y sueltan una piedra
 const MENAS=[];
+function fjReset(){for(const M of MENAS)scene.remove(M.g);MENAS.length=0;fjNear(null);FJNskip=null;THROWN.length=0;BIRD=null;craneG.visible=false;EV.last=time-EV.gap+EV.start}
 const MENA_G=new THREE.DodecahedronGeometry(.5,0),MENA_M=new THREE.MeshLambertMaterial({color:0x2b2a30,flatShading:true});
 function menaSpawn(){for(const M of MENAS)scene.remove(M.g);MENAS.length=0;if(!kgOn()||TRAIN&&TRAIN.siege)return;
  const n=FJ.mena.n[0]+(Math.random()<.5?1:0);
@@ -3912,8 +3915,8 @@ KGH.fjGo=()=>{RUN.kg.done.afi=wave;FJANIM=null;kgEndQueue()};
 const STRM={rate:.125,hotRate:.26,dmg:.45,heat:3,cool:1,run:.95,fanAt:1};
 const SHOTSLOW={shuriken:.95,yumi:.6,tanegashima:.35,ofuda:.7}; // velocidad al disparar con toque (solo el shuriken dispara corriendo)
 const SHR_HOT=new THREE.Color(0xc8102e);
-function shurStream(W,C,md){C.nt=(C.nt||0)-DT;P.shHeat=(P.shHeat||0)+DT;
- if(P.shHeat>=STRM.heat&&!(P.shHotT>0)){P.shHotT=STRM.cool;sfx('block');banner('🔥 ¡Recalentado!')}
+function shurStream(W,C,md){C.nt=(C.nt||0)-DT;if(!(P.shHotT>0))P.shHeat=(P.shHeat||0)+DT;
+ if(P.shHeat>=STRM.heat&&!(P.shHotT>0)){P.shHotT=STRM.cool;P.shHeat=0;sfx('block');banner('🔥 ¡Recalentado!')}
  if(C.nt>0)return;const hot=P.shHotT>0;C.nt=hot?STRM.hotRate:STRM.rate;const rg=SM.rng||1;
  const t=nearestZombie(12*rg,md.m>.2?Math.atan2(md.x,md.z):P.yaw,Math.PI);const d=(t?Math.atan2(t.x-P.x,t.z-P.z):(md.m>.2?Math.atan2(md.x,md.z):P.yaw))+rand(-.07,.07);
  shot('shur',d,{v:hot?16:22,life:.5*rg,dmg:STRM.dmg,R:.4,bounce:0});const pj=PROJ[PROJ.length-1];if(pj&&pj.k==='shur')pj.hot=hot?1:0;
