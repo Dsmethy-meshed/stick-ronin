@@ -148,6 +148,7 @@ def vert_colors():
         u,v=uv[l.index].uv;i=(min(H-1,int((v%1)*H))*W+min(W-1,int((u%1)*W)))*4
         out[l.vertex_index]=colorsys.rgb_to_hsv(*px[i:i+3])
     return out
+NB=R.get('nbase',len(SEGS))  # los tramos a partir de aquí son de adornos: no atraen vértices del cuerpo
 VC=vert_colors() if R.get('zones') else None;zc=[0]*len(R.get('zones',[]))
 def allowed(v):
     if v.index in ALW:return ALW[v.index]
@@ -158,7 +159,7 @@ def allowed(v):
         if t('hue',h) and t('sat',sa) and t('lum',lu) and t('y',P[0]) and t('z',P[1]):zc[k]+=1;return Z['allow']
     return None
 def dist_w(p,al=None):
-    ds=[seg_d(p,i) if al is None or i in al else 1e9 for i in range(len(SEGS))];i=min(range(len(ds)),key=lambda k:ds[k])
+    ds=[(seg_d(p,i) if al is None or i in al else 1e9) if i<NB else 2e9 for i in range(len(SEGS))];i=min(range(len(ds)),key=lambda k:ds[k])
     nb=[j for j in ADJ[i] if ds[j]<1e8];
     if not nb:return (i,i,1.0)
     j=min(nb,key=lambda k:ds[k]);t=(ds[j]-ds[i])/BL
@@ -182,6 +183,17 @@ for v in me.vertices:
     ca.data[v.index].color=(ia/ENC,ib/ENC,wa,1.0)
 if PALV:
     for v in me.vertices:c=ca.data[v.index].color;ca.data[v.index].color=(c[0],c[1],c[2],PALV.get(v.index,0)/63)
+if R.get('props'):
+    import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import adornos
+    bpy.ops.object.select_all(action='DESELECT');np_=0
+    for V_,F_,nm,pal in getattr(adornos,R['props'])():
+        m_=bpy.data.meshes.new('p');m_.from_pydata([B(v) for v in V_],[],F_);m_.update()
+        b_=bmesh.new();b_.from_mesh(m_);bmesh.ops.recalc_face_normals(b_,faces=b_.faces);b_.to_mesh(m_);b_.free()
+        i_=R['names'].index(nm);c_=m_.color_attributes.new(name='zm',type='FLOAT_COLOR',domain='POINT')
+        for d_ in c_.data:d_.color=(i_/ENC,i_/ENC,1.0,pal/63)
+        o_=bpy.data.objects.new('p',m_);bpy.context.collection.objects.link(o_);o_.select_set(True);np_+=len(F_)
+    mesh.select_set(True);bpy.context.view_layer.objects.active=mesh;bpy.ops.object.join();me=mesh.data;ca=me.color_attributes['zm']
+    print('adornos: caras',np_)
 me.color_attributes.active_color=ca
 print('zonas por color:',zc)
 for vg in list(mesh.vertex_groups):mesh.vertex_groups.remove(vg)
