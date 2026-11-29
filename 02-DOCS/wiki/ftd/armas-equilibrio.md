@@ -52,6 +52,11 @@ Simulación con Playwright (fuera del repo): el jugador machaca atacar 20 s rode
 ## Shuriken metralleta (petición de Daniel, 28 nov 2026)
 - [x] Mantener = ráfaga continua (~8/s) corriendo al 95 %; recalentado a los 3 s; abanico de kunai al soltar tras 1 s. Solo el shuriken dispara corriendo: el yumi, la tanegashima y la ofuda frenan al disparar. **Prueba** (paso a paso, zona despejada, 1,5 s): (corregida el 29 nov) velocidad sin disparar → disparando: shuriken 7,40 → 7,03 manteniendo; yumi 7,30 → 5,72; tanegashima 5,40 → 3,39; ofuda 7,20 → 6,33. Unos 7-8 disparos/s. Recalentado: 3 s de ráfaga y 1 s caliente, en bucle (hasta el 29 nov no se enfriaba nunca).
 
+## Animaciones de katana de Daniel (29 nov 2026)
+- [x] Frontal, lateral, giratorio y desenvaine, extraídos por programa de lo que pegó. **Prueba:** los 4 idénticos en el juego, se reproducen como clip y aciertan 7/8, 8/8, 7/8 y 8/8 a un enemigo delante; quien no había tocado los de serie los recibe, quien los editó conserva los suyos.
+- [ ] Daño (simulación, oleada 5, dos medidas): antes 128 y 116; ahora 41 y 61, porque su giratorio no lleva corte de viento; añadiéndoselo daría 177 y 187. Decide Daniel.
+- [ ] Falta el resto de lo que mandó: el texto se cortó en «Katana · ataque en el aire».
+
 ## Bendiciones de ataque (ranura 斬)
 - [x] Kagutsuchi, Yuki-onna y Tsukuyomi suman +50 % de daño al golpe (×1,3 → +65 % en pantalla), como Hachiman y Benzaiten. Yuki-onna pone 2 pilas de escarcha por golpe. Textos actualizados.
 - [ ] Pendiente de hablar con Daniel: Raijin sigue muy por encima porque reparte daño en área; los % fijos se notan poco por los umbrales de golpes (p. ej. katana 12 × 1,65 = 19,8 < 21 en la oleada 5).
