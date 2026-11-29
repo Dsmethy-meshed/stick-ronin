@@ -76,6 +76,13 @@ nav button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--acc);background:transpa
 .rail #bGzMode.rot{background:var(--acc);border-color:var(--acc)}
 .rail #bPlayGame{background:var(--acc);border-color:var(--acc)}
 #viewBar{display:contents}
+#gitBox{position:fixed;inset:0;z-index:40;background:rgba(8,6,10,.8);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}#gitBox[hidden]{display:none}
+#gitBox .gb{position:relative;width:min(460px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid #4a434f;border-radius:18px;padding:16px;box-sizing:border-box}
+#gitBox h3{margin:0 44px 8px 0}#gbX{position:absolute;right:10px;top:10px;width:44px;height:44px;padding:0}
+#gitBox .st{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;margin:10px 0}#gitBox .st>b{width:34px;height:34px;border-radius:50%;background:#3d2a2e;display:flex;align-items:center;justify-content:center}
+#gitBox .st>button,#gitBox .st>a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:var(--acc);color:#fff;font:700 15px/1.2 system-ui;text-decoration:none;text-align:center;padding:4px 10px;border:0}
+#gitBox .st .dim{background:#2c2832}#gbList{max-height:110px;overflow:auto;font-size:13px;color:var(--dim);margin:6px 0}#gbMsg{min-height:1.4em;font-weight:700}
+#bGit.todo{border-color:#ffd23a}#bGit.todo small{color:#ffd23a}
 #view #axg{position:absolute;inset:auto;right:6px;top:6px;width:84px;height:84px;z-index:4;touch-action:none}
 #selLabel{position:absolute;left:66px;right:96px;top:6px;font-size:12px;color:var(--dim);pointer-events:none;background:rgba(23,21,27,.7);padding:4px 8px;border-radius:8px}
 #sbBar{position:absolute;left:66px;right:66px;bottom:8px;z-index:4;display:none;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;background:rgba(23,21,27,.82);border:1px solid var(--line);border-radius:12px;padding:6px}
@@ -131,6 +138,7 @@ nav button b{font-size:18px;line-height:1}
    <div id="viewBar"><button data-v="free" title="Vista libre">3D<small>Libre</small></button></div>
    <button id="bCenter" title="Centrar la vista en el personaje">⊙<small>Centrar</small></button>
    <button id="bPan" title="Un dedo mueve la vista en vez de girarla">✋<small>Paneo</small></button>
+   <button id="bGit" title="Exportar animaciones a GitHub">⬆<small>GitHub</small></button>
    <button id="bFull" title="Pantalla completa">⛶<small>Pantalla</small></button>
    <a id="bPlayGame" href="index.html?fs=1" title="Probar en el juego">🎮<small>Jugar</small></a>
   </div>
@@ -155,9 +163,11 @@ nav button b{font-size:18px;line-height:1}
   <section id="panel"></section>
  </div>
 </div>
+<div id="gitBox" hidden><div class="gb"><button id="gbX" aria-label="Cerrar">✕</button><div id="gbBody"></div></div></div>
 <div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="models/inkstyle.js?v=20261128f"></script>
+<script src="anim-sync.js?v=20261129a"></script>
 <script src="models/zmodel.js?v=20261129d"></script>
 <script>
 {
@@ -883,6 +893,26 @@ function loop(now){
  sbStep(dt);fxStep(dt);pMat.uniforms.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*D2R/2));
  render();requestAnimationFrame(loop);
 }
+/* ===== GitHub: bajar lo último al abrir y exportar lo tuyo (sin claves: la subida la confirmas tú en tu GitHub) ===== */
+const seenGet=()=>{try{return JSON.parse(localStorage.getItem('anim_seen')||'{}')||{}}catch(e){return{}}},seenSet=S=>{try{localStorage.setItem('anim_seen',JSON.stringify(S))}catch(e){}};
+function gitMine(){const M=ANSY.map;return lib.anims.filter(a=>{if((B_OLD[a.name]||[]).includes(bSig(a))&&!M[a.name]&&!a._off)return false;if(a.gen&&a.sig===genSig(a)&&!a.live&&!M[a.name])return false;if(a.ref)return false;if(!a.live&&!a._off&&!M[a.name]&&!WT_OK(a))return false;const g=M[a.name];if(g&&ANSY.core(g)===ANSY.core(a))return false;return!(g&&seenGet()[a.name]===ANSY.core(a))})}
+const WT_OK=a=>a.slot==='none'||!a.slot.includes(':')||W_ORDER.includes(a.slot.split(':')[0]);
+/* una clip de serie o bajado de GitHub que no has tocado se pone al día; lo tuyo no se pisa nunca */
+function gitPull(){const M=ANSY.map,S=seenGet();let n=0;for(const k in M){const g=M[k],c=ANSY.core(g),i=lib.anims.findIndex(a=>a.name===k);if(i<0){if(S[k])continue;const x=clone(g);x.hurt=x.hurt||{r:.3,h:1.8};x.hits=x.hits||[];x.fx=x.fx||[];lib.anims.push(x);n++;S[k]=ANSY.core(x);continue}
+  const a=lib.anims[i],q=ANSY.core(a);if(q===c){S[k]=c;continue}if(S[k]===q||(B_OLD[k]||[]).includes(bSig(a))&&!a._off||a.gen&&a.sig===genSig(a)&&!a.live){const x=clone(g);x.hurt=x.hurt||a.hurt;x.hits=x.hits||[];x.fx=x.fx||[];lib.anims[i]=x;S[k]=ANSY.core(x);n++}}
+ /* subida borrada en GitHub: lo que bajó de allí y no has tocado vuelve a lo de serie */
+ if(ANSY.fresh)for(const k in S){if(M[k])continue;const i=lib.anims.findIndex(a=>a.name===k);if(i>=0&&ANSY.core(lib.anims[i])===S[k]){const o=BUILTIN.anims.find(a=>a.name===k)||genClips().find(a=>a.name===k);if(o)lib.anims[i]=clone(o);else if(lib.anims.length>1)lib.anims.splice(i,1);n++}delete S[k]}
+ lib.cur=clamp(lib.cur,0,lib.anims.length-1);seenSet(S);if(n){snap=JSON.stringify(lib);save();fillSel();buildPanel();drawTL();toast(n+' animación'+(n>1?'es':'')+' al día desde GitHub')}gitMark();return n}
+function gitMark(){const n=gitMine().length;$('bGit').classList.toggle('todo',n>0);$('bGit').querySelector('small').textContent=n?'GitHub '+n:'GitHub'}
+function gitSave(){const L=gitMine();const used=new Set();for(const a of L){let n=a.name.replace(/[<>"'`&]/g,'').slice(0,70).trim()||'Animación',b=n,k=2;while(used.has(n)||lib.anims.some(x=>x!==a&&x.name===n))n=b+' ('+k+++')';a.name=n;used.add(n)}
+ const good=L.filter(ANSY.ok),txt=JSON.stringify({stickronin:1,anims:good}),name=ANSY.fileName(),u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);commit();fillSel();return{name,n:good.length,bad:L.length-good.length}}
+function gitOpen(){const L=gitMine();$('gitBox').hidden=false;$('gbBody').innerHTML=`<h3>⬆ Exportar a GitHub</h3>${L.length?`<div>${L.length} sin subir:</div><div id="gbList">${L.map(a=>'• '+esc(a.name)).join('<br>')}</div>
+ <div class="st"><b>1</b><button id="gb1">Guardar archivo en el móvil</button></div><div class="st"><b>2</b><a id="gb2" class="dim" target="_blank" rel="noopener" href="${ANSY.uploadUrl}">Abrir GitHub: «choose your files», elige el archivo y «Commit changes»</a></div><div class="st"><b>3</b><button id="gb3" class="dim">Comprobar que ha llegado</button></div>`:'<p>Todo lo tuyo está ya en GitHub. Cuando cambies una animación, vuelve aquí.</p><div class="st"><b>↻</b><button id="gb3" class="dim">Buscar cambios en GitHub</button></div>'}<div id="gbMsg" aria-live="polite"></div>`;
+ const m=t=>$('gbMsg').textContent=t;if($('gb1'))$('gb1').onclick=()=>{const r=gitSave();m('Guardado '+r.name+' en Descargas ('+r.n+')'+(r.bad?'. '+r.bad+' no se pueden exportar':''));$('gb1').className='dim';$('gb2').className=''};
+ if($('gb2'))$('gb2').onclick=()=>{$('gb2').className='dim';$('gb3').className=''};
+ $('gb3').onclick=async()=>{m('Mirando en GitHub…');const n0=gitMine().length;await ANSY.load(true);gitPull();const n=gitMine().length;if(!n&&n0)gitOpen();setTimeout(()=>{const t=$('gbMsg');if(t)t.textContent=!n?'✔ Todo está en GitHub':n<n0?'Han llegado '+(n0-n)+'; faltan '+n:'Aún no ha llegado. GitHub puede tardar un minuto: vuelve a comprobar.'},30)}}
+$('bGit').onclick=gitOpen;$('gbX').onclick=()=>{$('gitBox').hidden=true;gitMark()};$('gitBox').addEventListener('pointerdown',e=>{if(e.target===$('gitBox'))$('gbX').click()});
+ANSY.load().then(gitPull);setInterval(()=>{if($('gitBox').hidden)gitMark()},3000);
 fillSel();buildPanel();resize();updateSelLabel();requestAnimationFrame(loop);
 
 }

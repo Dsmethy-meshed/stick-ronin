@@ -182,6 +182,7 @@ button.gpf,a.gpf,div.gpf{outline:3px solid #ffd04a!important;outline-offset:2px;
 #ov h1{margin:0;font:900 clamp(36px,11vw,64px)/1.05 system-ui,sans-serif;color:#fff}
 #ov h2{margin:8px 0 18px;font:700 16px system-ui,sans-serif;color:#e0404a}
 #ov p{margin:3px 0;font:15px/1.45 system-ui,sans-serif;max-width:34em}
+#ov .edl.edbig{width:min(400px,92vw);min-height:60px;justify-content:center;box-sizing:border-box;font-size:18px;background:#d1242c;border-color:#d1242c}
 #ov .edl{margin-top:18px;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:#2c2832;border:1px solid #4a434f;color:#fff;font:700 15px system-ui,sans-serif;text-decoration:none}
 #ov .go{margin-top:22px;font:800 20px system-ui,sans-serif;color:#fff;animation:pl 1.2s ease-in-out infinite}
 @keyframes pl{50%{opacity:.35}}
@@ -312,6 +313,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="https://js-de.sentry-cdn.com/2ee0b5df1a5d131e84907b778cece4d0.min.js" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="models/inkstyle.js?v=20261128f"></script>
+<script src="anim-sync.js?v=20261129a"></script>
 <script src="models/zmodel.js?v=20261129d"></script>
 <script>
 {
@@ -2161,9 +2163,18 @@ mergeBuiltin();
 if(new URLSearchParams(location.search).get('fs')==='1')addEventListener('pointerup',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},{once:true,capture:true});
 const KF_SLOTS=['idle','run','k1','k2','k3','ka','m1','m2','mc'];
 let KF={};
+if(window.ANSY&&!/github\.io$/.test(location.hostname))setTimeout(()=>ANSY.load().then(()=>loadKF()),0);
 /* animaciones tuyas en uso: activas, distintas de las de serie y de un arma que existe */
-function kfMine(){let n=0;for(const k in KF){const a=KF[k],w=k.includes(':')?k.split(':')[0]:null;if(w&&!WT[w])continue;if((B_OLD[a.name]||[]).includes(bSig0(a)))continue;n++}return n}
-function bSig0(a){const b=BUILTIN.anims.find(x=>x.name===a.name);const pick=x=>JSON.stringify([x.dur,x.keys.map(k=>[k.t,k.ease,k.p,k.blade]),(x.hits||[]).map(h=>[h.s,h.e,h.r,h.reach])]);return b&&pick(b)===pick(a)?B_OLD[a.name][B_OLD[a.name].length-1]:''}
+function kfLib(){let l=null;try{l=JSON.parse(localStorage.getItem('animeditor_v1'))}catch(e){}return l&&Array.isArray(l.anims)?l.anims.filter(a=>a&&a.keys):[]}
+function kfSeen(){try{return JSON.parse(localStorage.getItem('anim_seen')||'{}')||{}}catch(e){return{}}}
+/* ¿este clip del móvil es una edición tuya? (ni de serie, ni el de GitHub, ni el último que bajó de allí) */
+function kfEdited(a,S){if((B_OLD[a.name]||[]).includes(bSig(a)))return false;if(!window.ANSY)return true;const c=ANSY.core(a),g=ANSY.map[a.name];return!(g&&ANSY.core(g)===c)&&S[a.name]!==c}
+function kfMine(){const S=kfSeen();return kfLib().filter(a=>a.live&&(KF_SLOTS.includes(a.slot)||WT[(a.slot||'').split(':')[0]])&&kfEdited(a,S)).length}
+/* encima de lo del móvil, las de GitHub; una edición tuya sin subir manda siempre */
+function kfRepo(){if(!window.ANSY||/github\.io$/.test(location.hostname))return;const S=kfSeen(),L=kfLib();
+ if(ANSY.fresh)for(const l of L)if(S[l.name]&&!ANSY.map[l.name]&&ANSY.core(l)===S[l.name]&&KF[l.slot]&&KF[l.slot].name===l.name){const o=BUILTIN.anims.find(a=>a.name===l.name);if(o&&o.live)KF[l.slot]=JSON.parse(JSON.stringify(o));else delete KF[l.slot]}
+ for(const n in ANSY.map){const g=ANSY.map[n],l=L.find(a=>a.name===n);if(l&&(l._off||kfEdited(l,S)))continue;const w=g.slot.includes(':')?g.slot.split(':')[0]:null;if(g.slot==='none'||w&&!WT[w])continue;
+  if(L.some(a=>a.name!==n&&a.live&&a.slot===g.slot&&kfEdited(a,S)))continue;if(!g.live){if(KF[g.slot]&&KF[g.slot].name===n)delete KF[g.slot];continue}const a=JSON.parse(JSON.stringify(g));a.keys.forEach(k=>{k.blade=k.blade||[.12,-.38,.92];k.root=k.root||[0,0,0];k.ry=k.ry||0;k.rx=k.rx||0;k.rz=k.rz||0});a.keys.sort((x,y)=>x.t-y.t);a.hits=a.hits||[];KF[a.slot]=a}}
 function loadKF(){
  KF={};
  try{let lib=null;try{lib=JSON.parse(localStorage.getItem('animeditor_v1'))}catch(e){}if(!lib||!Array.isArray(lib.anims))lib=JSON.parse(JSON.stringify(BUILTIN));if(lib&&Array.isArray(lib.anims))for(const a of lib.anims){
@@ -2171,7 +2182,7 @@ function loadKF(){
   if(!a.keys.every(k=>k&&k.p&&['head','neck','pel','hL','hR','fL','fR'].every(j=>Array.isArray(k.p[j])&&k.p[j].length===3)))continue;
   a.keys.forEach(k=>{k.blade=k.blade||[.12,-.38,.92];k.root=k.root||[0,0,0];k.ry=k.ry||0;k.rx=k.rx||0;k.rz=k.rz||0});a.keys.sort((x,y)=>x.t-y.t);a.hits=Array.isArray(a.hits)?a.hits:[];a.dur=Math.max(.1,+a.dur||1);
   KF[a.slot]=a;}}catch(e){}
- return Object.keys(KF).length;
+ kfRepo();return Object.keys(KF).length;
 }
 const KF_EASE={lin:t=>t,in:t=>t*t*t,out:t=>1-Math.pow(1-t,3),inout:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out4:t=>1-Math.pow(1-t,4),step:t=>t<1?0:1};
 function kfRotV(v,a,t){const c=Math.cos(t),s=Math.sin(t),d=v[0]*a[0]+v[1]*a[1]+v[2]*a[2],cx=[a[1]*v[2]-a[2]*v[1],a[2]*v[0]-a[0]*v[2],a[0]*v[1]-a[1]*v[0]];return[v[0]*c+cx[0]*s+a[0]*d*(1-c),v[1]*c+cx[1]*s+a[1]*d*(1-c),v[2]*c+cx[2]*s+a[2]*d*(1-c)]}
@@ -4399,10 +4410,11 @@ function showTitle(){
  if(!playerName){showName(true);return}
  const o=$('ov');o.style.display='flex';
  o.innerHTML=`<h1>STICK RŌNIN</h1>
+ ${/github\.io$/.test(location.hostname)?'':`<div><a class="edl edbig" href="editor.html">🎬 Editor de animaciones${(n=>n?` · ${n} tuya${n>1?'s':''} en uso`:'')((loadKF(),kfMine()))}</a></div>`}
  <div style="width:min(400px,92vw);margin:2px 0 8px"><div style="font:800 13px system-ui;letter-spacing:2px;opacity:.75;margin-bottom:4px">🏆 TOP 10</div><div id="rkList" style="text-align:left;font:14px system-ui;max-height:42vh;overflow-y:auto">Cargando…</div></div>
  ${savedRun()?`<button class="edl" id="bCont" type="button" style="font-size:16px;padding:12px 18px;background:#d1242c;border-color:#d1242c">▶ Continuar partida (oleada ${savedRun().wave})</button>`:''}<div class="go">${savedRun()?'Toca fuera para empezar una nueva':'Toca para empezar'}</div>
  <div><button class="edl" id="bName" type="button">👤 ${esc(playerName)} ✎</button> <button class="edl" id="bInfo" type="button">ℹ Info</button> <button class="edl" id="bKeys" type="button">🎮 Controles</button> <button class="edl" id="bTrain" type="button">⚙ Dojo</button> <button class="edl" data-mp="open" type="button">👥 Multijugador</button></div>
- ${verTag()}${/github\.io$/.test(location.hostname)?'':`<div><a class="edl" href="editor.html">Editor de animaciones${(n=>n?` · ${n} tuya${n>1?'s':''} en uso`:'')((loadKF(),kfMine()))}</a></div>`}`;
+ ${verTag()}`;
  fillRank($('rkList'))}
 function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CTRL.kb[a][0]);
  o.innerHTML=`<h1 style="font-size:40px">ℹ CÓMO SE JUEGA</h1><div style="width:min(440px,92vw);text-align:left;max-height:62vh;overflow-y:auto;font:14px system-ui;line-height:1.45">
