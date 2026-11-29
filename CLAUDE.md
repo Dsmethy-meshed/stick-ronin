@@ -211,6 +211,7 @@ Sustituyó a la forja vieja (bolsa, huecos, metal). Desde el 28 nov 2026 hay una
   - dentro de los paneles, botones de elección (`chipRow`, `bindChips`) en vez de `<select>`: curva, efecto nuevo, dónde, color, sonido, forma, articulación, arma, uso en el juego y la secuencia de «Correr»;
   - en el móvil en horizontal, la vista a la izquierda y biblioteca/tiempo/panel en una columna a la derecha.
 - Genera clips de referencia desde el `ATK` del juego (`GEN_V`, `GEN_ATK`) y los guarda en localStorage, en ranuras `arma:tecla`.
+- **Los clips de Daniel viven solo en el localStorage de su móvil** (`animeditor_v1`, por dominio: raw.githack.com ≠ github.io). `mergeBuiltin` (juego y editor) ya no pisa un clip de serie editado: solo lo actualiza si su huella (`bSig`) está en `B_OLD`; al subir `BUILTIN_V`, añade a `B_OLD` la huella de la versión anterior. Deja copia en `animeditor_v1_bak`. Para traerlos al repo: editor → Animación → «📤 Sacar mis animaciones del móvil» y que mande el archivo. El título cuenta solo las suyas (`kfMine`).
 - Deslizadores `we` (separación arma–mano) y `wox/woy/woz`. La kusarigama dibuja la cadena hasta el arma.
 - La estela del editor sigue la posición del arma.
 - Botones «🧟 Modelo zombi» y «🥷 Modelo protagonista» (ver el modelo en vez de los palos; `zmKind`). Necesita abrirse desde un servidor para cargar el GLB.
