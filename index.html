@@ -2207,12 +2207,18 @@ function ptSeg3(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=dx*dx+dy*d
 const KF_JI={head:0,pel:3,hL:5,hR:7,fL:9,fR:11};
 function startKF(key,anim,power){
  let t0=0;if((key==='ka'||key==='mc')&&anim.hits.length)t0=Math.max(0,Math.min(...anim.hits.map(h=>h.s))-.07);
- P.atk={type:key,kf:anim,def:{tilt:86,kf:1},t:t0,fr:kfSample(anim,t0),spinOff:0,power:power||0,hitE:new Set(),hitR:new Set(),started:{},id:++trailId,kills:0,slammed:false,crouch:0};
- P.atk.spinOff=P.atk.fr.ry*D2R;if(weapon().blunt)sfx('charge');
+ const B=(ATK[weapon().id]||ATK.katana)[key]||{},hs=anim.hits;/* el clip cambia la pose y los golpes, pero el poder del ataque (picado, onda, mazazo, lanzar, armadura) sigue siendo el del juego */
+ P.atk={type:key,kf:anim,def:{tilt:86,kf:1,plunge:B.plunge,slam:B.slam,wave:B.wave,up:B.up,armor:B.armor},kT1:hs.length?Math.min(...hs.map(h=>h.s)):anim.dur*.4,kT2:Math.min(anim.dur-.03,hs.length?Math.max(...hs.map(h=>h.e)):anim.dur*.6),landed:false,t:t0,fr:kfSample(anim,t0),spinOff:0,power:power||0,hitE:new Set(),hitR:new Set(),started:{},id:++trailId,kills:0,slammed:false,crouch:0};
+ P.atk.spinOff=P.atk.fr.ry*D2R;if(B.plunge)P.vy=Math.max(P.vy,2.5);if(key==='air')P.vy=Math.max(P.vy,1.5);if(weapon().blunt)sfx('charge');
 }
-function kfCanAct(a){const A=a.kf,le=A.hits.length?Math.max(...A.hits.map(h=>h.e)):A.dur*.6;return a.t>=le+(A.dur-le)*.35}
+function kfCanAct(a){if(a.def.plunge&&!a.landed)return false;const A=a.kf,le=A.hits.length?Math.max(...A.hits.map(h=>h.e)):A.dur*.6;return a.t>=le+(A.dur-le)*.35}
 function updateKF(a){
- const A=a.kf,W=weapon(),pt=a.t;a.t+=DT*(SM.spd||1);const t=Math.min(a.t,A.dur);
+ const A=a.kf,W=weapon(),pt=a.t,D=a.def;a.t+=DT*(SM.spd||1);
+ /* picado: baja desde el primer golpe, mantiene la pose de fin de golpe hasta tocar suelo y entonces acaba la animación */
+ if(D.plunge&&!a.landed){if(P.onGround&&a.t>a.kT1){a.landed=true;a.t=Math.max(a.t,a.kT2);const fh=Math.max(0,(P.peakY??P.y)-P.y);slam([P.x,P.y,P.z],W.blunt?clamp(.4+fh/5,.4,2.4):.55,W.blunt);if(W.blunt&&fh>2.5)banner('IMPACTO x'+(1+fh/5).toFixed(1))}
+  else if(!P.onGround){if(a.t<a.kT1){if(!P.wall)P.vy=Math.max(P.vy,W.blunt?-.5:-2)}else if(!a.dived){a.dived=true;P.vy=-26}a.t=Math.min(a.t,a.kT2)}}
+ if(a.type==='air'&&!P.onGround&&a.t<a.kT2)P.vy=Math.max(P.vy,-1.5);
+ const t=Math.min(a.t,A.dur);
  const fp=kfSample(A,Math.min(pt,A.dur)),fr=kfSample(A,t);a.fr=fr;a.spinOff=fr.ry*D2R;
  if(!P.wall){const dx=fr.root[0]-fp.root[0],dz=fr.root[2]-fp.root[2],c=Math.cos(P.yaw),s=Math.sin(P.yaw),km=P.onGround?1-.6*clamp(Math.hypot(P.amv[0],P.amv[1])/3,0,1):1;P.vx=(dx*c+dz*s)/DT*km+(P.onGround?P.amv[0]:0);P.vz=(-dx*s+dz*c)/DT*km+(P.onGround?P.amv[1]:0)}
  else{const n=P.wallN;P.vx=-n[0]*.6;P.vz=-n[2]*.6;P.vy=0}
@@ -2222,10 +2228,10 @@ function updateKF(a){
  a.noAutoTrail=hasFx('trail');
  A.hits.forEach((h,hi)=>{
   if(t>=h.s&&pt<=h.e){
-   if(!a.started[hi]){a.started[hi]=true;if(!hasFx('sound'))sfx(W.blunt?'whoosh':'swish');if(a.type==='ka'&&hi===0&&!hasFx('wave'))launchSlash(a.power)}
+   if(!a.started[hi]){a.started[hi]=true;if(!hasFx('sound'))sfx(W.blunt?'whoosh':'swish');if((a.type==='ka'||D.wave)&&hi===0&&!hasFx('wave'))launchSlash(a.power)}
    kfHits(a,h,Math.max(pt,h.s),Math.min(t,h.e));
   }
-  if(a.type==='mc'&&hi===0&&!a.slammed&&!hasFx('slam')&&t>=h.e&&P.onGround){a.slammed=true;const w=kfWorld(fr),tip=add3(w.J[7],mul3(w.bd,Math.max(.1,h.reach-.4)));slam([tip[0],P.y,tip[2]],a.power||.5,true)}
+  if((a.type==='mc'||D.slam)&&hi===0&&!a.slammed&&!hasFx('slam')&&t>=h.e&&P.onGround){a.slammed=true;const w=kfWorld(fr),tip=add3(w.J[7],mul3(w.bd,Math.max(.1,h.reach-.4)));slam([tip[0],P.y,tip[2]],a.power||.5,true)}
  });
  a.crouch=0;if(a.t>=A.dur){P.atk=null;P.comboGap=0}
 }
@@ -2243,8 +2249,8 @@ function fireKF(e,a,fr){
   case'hitstop':hitstop=Math.max(hitstop,e.dur||.08);break;
   case'slowmo':slowT=Math.max(slowT,e.dur||.3);break;
   case'sound':sfx(e.snd||'swish');break;
-  case'wave':launchSlash(a.type==='ka'?a.power:amt);break;
-  case'slam':{const tip=add3(hand,mul3(bd,1.1));slam([tip[0],P.y,tip[2]],a.type==='mc'?(a.power||amt):amt,weapon().blunt);break}
+  case'wave':launchSlash(a.type==='ka'||a.def.wave?a.power:amt);break;
+  case'slam':if(a.def.plunge)break;/* en el picado el impacto es al aterrizar */{const tip=add3(hand,mul3(bd,1.1));slam([tip[0],P.y,tip[2]],a.type==='mc'?(a.power||amt):amt,weapon().blunt);break}
  }
 }
 function kfWPos(fr,hand,bd){const we=fr.we||0,wo=fr.wo||KZ3;let p=hand;if(we)p=add3(p,mul3(bd,we));if(wo[0]||wo[1]||wo[2])p=add3(p,dirW(P.yaw+(fr.ry||0)*D2R,wo));return p}
@@ -2262,7 +2268,7 @@ function kfHits(a,h,t0,t1){
    if(!z.alive||a.hitE.has(z)||z.iaiT>0)continue;
    for(const hh of[.35,.9,1.3,1.62]){const p=[z.x,z.y+hh*z.s,z.z];if(dist(p)<h.r+z.r+.05){
     a.hitE.add(z);k++;
-    if(W.blunt)killZombie(z,{blunt:1,impact:p,vel:[dv[0]*9,Math.max(5,dv[1]*9),dv[2]*9],hs:.1,sh:.2});
+    if(W.blunt){killZombie(z,{blunt:1,impact:p,vel:[dv[0]*9,Math.max(5,dv[1]*9),dv[2]*9],hs:.1,sh:.2});if(a.def.up&&z.alive&&!z.kind&&!z.rp){const F=fwdW();launchZombie(z,[F[0]*1.5,a.def.up,F[2]*1.5])}}
     else{let n=[bd[1]*dv[2]-bd[2]*dv[1],bd[2]*dv[0]-bd[0]*dv[2],bd[0]*dv[1]-bd[1]*dv[0]];n=Math.hypot(...n)<.05?[0,1,0]:nrm3(n);
      killZombie(z,{p0:hand,n,vel:[dv[0]*Math.min(9,4+sp*.25),dv[1]*Math.min(9,4+sp*.25)+1,dv[2]*Math.min(9,4+sp*.25)],mode:'line',reach:h.reach+.5,hs:.055,sh:.09,impact:p})}
     break}}
@@ -2820,7 +2826,7 @@ const TYPE_I={katana:'刀',maza:'棒',nito:'双',odachi:'太',naginata:'薙',tek
 const WDESC={katana:'Equilibrada. Combo rápido de 3 tajos; el último gira y barre. Mantener: desenvaine. Especial: lanzar y teletransporte.',maza:'Pesada y lenta. Mantener: golpe al suelo. Especial: embestida que lanza.',
  nito:'Dos katanas, muy ágil. Mantener: modo demonio (corres más rápido cortando todo lo que tocas). Especial: doble paso en zigzag.',odachi:'Enorme, barridos larguísimos. Combo: tajo der→izq, izq→der y diagonal final. Mantener: tajo vertical imparable (te golpean menos mientras cargas). Especial: lanza la espada hacia arriba y te teletransportas a ella para reposicionarte. En el aire a más de 3 m, atacar = picado con onda enorme (puedes usar el gancho durante la caída).',
  naginata:'Barridos amplios a media distancia. Mantener: giro sobre el asta. Especial: salto con pértiga que acaba en barrido.',tekko:'Puños de hierro, cuerpo a cuerpo puro. Combo: directo, cruzado, gancho y uppercut que lanza al enemigo por los aires (y en el aire recibe crítico). Mantener: puñetazo al suelo. Especial: AGARRE, coges un zombi y lo lanzas contra los demás.',
- kusarigama:'Arcos rápidos y largos con la cadena. Mantener: torbellino de 3 s a tu alrededor (arco corto, largo, corto, largo…), luego vuelve a empezar. Especial: lanza la hoz hacia donde apuntas y te arrastras tras ella; mantenlo para lanzarla más lejos (la que más llega de todas).',ofuda:'Talismanes de onmyōji: lanzas ofuda que buscan al enemigo y estallan (llevan tu bendición de ataque), también desde el aire (flotas un poco al disparar). Toque en combo: 1, 1 y 3 en abanico. Mantener: cargas y al soltar estallas a tu alrededor y sales despedido hacia arriba. Especial: GRULLA, montas un pájaro de papel 4 s que vuela libre y rápido; pulsa el especial otra vez para saltar y la grulla se lanza al enemigo más cercano y explota.',
+ kusarigama:'Arcos rápidos y largos con la cadena. Mantener: torbellino de 3 s a tu alrededor (arco corto, largo, corto, largo…), luego vuelve a empezar. Especial: lanza la hoz hacia donde apuntas y te arrastras tras ella; mantenlo para lanzarla más lejos (la que más llega de todas).',ofuda:'Talismanes de onmyōji: lanzas ofuda que buscan al enemigo y estallan (llevan tu bendición de ataque), también desde el aire (flotas un poco al disparar). Persiguen al enemigo también hacia arriba y hacia abajo. Toque en combo: 1, 1 y 3 en abanico; la rareza y el afilado suben cuántos lanzas, su alcance, su explosión y la cadencia. Mantener: cargas y al soltar estallas a tu alrededor y sales despedido hacia arriba. Especial: GRULLA, montas un pájaro de papel 4 s que vuela libre y rápido; pulsa el especial otra vez para saltar y la grulla se lanza al enemigo más cercano y explota.',
  kama:'Dos hoces muy rápidas; el 4.º golpe es un torbellino. Mantener: lanzar las hoces. Especial: aparecer a su espalda.',tanegashima:'Mosquete pesado: apunta solo al más cercano (diana roja); la bala atraviesa y estalla. Saltar: disparas al suelo y sales despedido, hasta 3 veces en el aire, con daño en área abajo (lleva tu bendición de ataque). Mantener: apuntar. Especial: mantenlo para ver la guía (arrastra el dedo para apuntar) y suelta: descarga de perdigones que te lanza hacia atrás.',
  yumi:'Apunta solo al enemigo más cercano (marca roja) y puedes disparar corriendo hacia atrás. Toque: ráfaga de 3 flechas (recarga 0,4 s). Mantener: flecha gigante que atraviesa toda la línea (tarda en cargar). Especial: bomba de humo y saltas; flotando apuntas un círculo en el suelo (stick para moverlo, mantén para apuntar más), disparas una flecha explosiva ahí y sales despedido con una voltereta; luego flotas. En el aire: disparar te mantiene flotando; a la 3ª flecha caes clavando el gancho con onda de choque.',shuriken:'Shuriken que rebotan, muy ágil. Toque en combo: 1 shuriken, luego 2 seguidos y luego 5 de golpe en abanico (tras ese, espera un poco más). Mantener: METRALLETA, ráfaga continua de shurikens (unos 8 por segundo) sin dejar de correr; a los 3 s se recalienta un momento; al soltar tras 1 s, abanico de kunai. Es la única arma que dispara corriendo casi a toda velocidad. Especial: bomba de humo y desapareces.'};
 var RUN=null;let SM={},EF={},LOOT=[],PROJ=[],UID=1,DELAY=[];
@@ -2855,7 +2861,7 @@ function updateProj(){
  for(const d of DELAY){d.t-=DT;if(d.t<=0&&!d.done){d.done=1;d.fn()}}DELAY=DELAY.filter(d=>!d.done);
  for(const p of PROJ){mpCurProj=p;p.life-=DT;if(p.k==='chainfx')continue;
   if(p.ret){p.d=(p.d||0)+Math.hypot(p.vx,p.vz)*DT;if(!p.back&&p.d>=p.outD){p.back=true;p.hit=new Set()}if(p.back){const dx=P.x-p.x,dy=P.y+1.2-p.y,dz=P.z-p.z,d=Math.hypot(dx,dy,dz)||1,sp=Math.max(18,Math.hypot(p.vx,p.vz));p.vx=dx/d*sp;p.vy=dy/d*sp;p.vz=dz/d*sp;if(d<.7)p.life=0}}
-  if(p.home){const t=nearestAlive(p.x+p.vx*.15,p.z+p.vz*.15,5,p.hit);if(t){const sp=Math.hypot(p.vx,p.vz),dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz)||1;p.vx+=(dx/d*sp-p.vx)*DT*5;p.vz+=(dz/d*sp-p.vz)*DT*5}}
+  if(p.home&&p.k==='ofuda')ofuHome(p);else if(p.home){const t=nearestAlive(p.x+p.vx*.15,p.z+p.vz*.15,5,p.hit);if(t){const sp=Math.hypot(p.vx,p.vz),dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz)||1;p.vx+=(dx/d*sp-p.vx)*DT*5;p.vz+=(dz/d*sp-p.vz)*DT*5}}
   if(p.k==='fire'){const t=nearestAlive(p.x,p.z,12);if(t){const dx=t.x-p.x,dy=t.y+1-p.y,dz=t.z-p.z,d=Math.hypot(dx,dy,dz)||1;p.vx+=(dx/d*9-p.vx)*DT*4;p.vy+=(dy/d*9-p.vy)*DT*4;p.vz+=(dz/d*9-p.vz)*DT*4;
     if(d<.7){p.life=0;fireBoom(p)}}if(tick%2===0)addP({k:'s',x:p.x,y:p.y,z:p.z,vx:0,vy:.6,vz:0,life:.3,max:.3,size:.14,c:[.35,.6,1]})}
   p.x+=p.vx*DT;p.y+=p.vy*DT;p.z+=p.vz*DT;if(p.life<=0&&p.k==='fire'&&!p.boom)fireBoom(p);
@@ -2864,7 +2870,7 @@ function updateProj(){
   for(const z of zs){if(!z.alive||p.hit.has(z)||Math.abs(z.x-p.x)>R+.3||Math.abs(z.z-p.z)>R+.3)continue;if(p.y<z.y-.2||p.y>z.y+Math.max(z.h||1.8,1.3)+.3)continue;// los minis miden ~1 m: sin el mínimo, los tiros a 1,3 m les pasaban por encima
    if(Math.hypot(z.x-p.x,z.z-p.z)<R+Math.max(z.r||.3,.25)){p.hit.add(z);if(kgOn()&&kgProjHit(p,z))break;KGPJ=p;procKill(z,[p.vx*.35,3,p.vz*.35],p.blunt,p.direct,p.dmg);KGPJ=null;if(p.k!=='shur'&&p.pierce!==undefined){p.pierce--;if(p.pierce<0){p.life=0;break}}
     if(p.k==='shur'){if(p.bounce>0){p.bounce--;const t=nearestAlive(p.x,p.z,6,p.hit);if(t){const dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz)||1;p.vx=dx/d*14;p.vz=dz/d*14;p.life=.6}else p.life=0}else p.life=0;break}}}
-  if(pointBox(p.x,p.y,p.z)){if(p.ret){if(!p.back){p.back=true;p.hit=new Set()}}else p.life=0}
+  const pb=pointBox(p.x,p.y,p.z);if(pb){if(p.home&&p.k==='ofuda'&&pb.y1<=p.y0+.1&&pb.y1-p.y<.6){p.y=pb.y1+.03;p.vy=Math.max(0,p.vy)}/* el borde de tu tejado no se come el talismán: lo roza y sigue */else if(p.ret){if(!p.back){p.back=true;p.hit=new Set()}}else p.life=0}
  }
  mpCurProj=null;PROJ=PROJ.filter(p=>p.life>0);
 }
@@ -2994,7 +3000,7 @@ const TSUCHI={
  kama:[['kaeshigama','Kaeshi-gama','Las kamas lanzadas atraviesan otra vez'],['kagenui','Kage-nui','SOMBRA marca al enemigo para un crítico']],
  odachi:[['zantetsu','Zantetsu','El tajo cargado deja una grieta que corta 2 s'],['fudo','Fudō','Mientras cargas reflejas los proyectiles']],
  kusarigama:[['hikiyose','Hikiyose','La cadena atrae al enemigo hacia ti'],['kusariuzu','Kusari-uzu','El torbellino arrastra a todos']],
- ofuda:[['bakufu','Bakufu','Los talismanes estallan un 60 % más grande'],['renju','Renju','El 3.er toque lanza 5 talismanes en vez de 3']],
+ ofuda:[['bakufu','Bakufu','Los talismanes estallan un 60 % más grande'],['renju','Renju','El 3.er toque lanza 2 talismanes más']],
  tanegashima:[['sandan','Sandan','3 balas en abanico (recarga ×1,4)'],['ozutsu','Ōzutsu','El disparo cargado explota en 3 m']]};
 // Ryū 流: estilos de cada arma (Kihon = el de siempre). Se desbloquean con un reto y suben por maestría (bajas)
 const RYU={
@@ -3394,7 +3400,7 @@ function kgProjMod(p){if(!KS.on||!p.direct)return true;const W=weapon().id;
  if(p.k==='arrow'){p.arrow=1;if(KS.sty==='heki'){p.home=0}}
  if(p.k==='kama'&&W==='kama'){if(KS.ham.kaeshigama)p.twice=1;if(KS.sty==='kusarikama')p.pull=1}
  if(p.k==='bullet'&&p.big&&KS.ham.ozutsu)p.boomR=3;
- if(p.k==='ofuda'&&W==='ofuda'){p.boomR=1.4*(KS.ham.bakufu?1.6:1);p.boomD=.8} // el talismán estalla
+ if(p.k==='ofuda'&&W==='ofuda'){p.boomR=1.4*(KS.ham.bakufu?1.6:1)*ofuCur().boom;p.boomD=.8} // el talismán estalla
  if(p.k==='bullet'&&!p.big&&W==='tanegashima'&&!p.boomR){p.boomR=1.3;p.boomD=1} // cada bala estalla: 1,3 m, 10 de daño alrededor
  return true}
 // un proyectil del jugador toca a un enemigo. true = no hagas el daño normal
@@ -3849,7 +3855,7 @@ function kgCodex(){const kami=KAMI_IDS.map(k=>{const K=KAMI[k];return`<div class
  const hg=Object.keys(HENGE).map(s=>`<div class="cx" style="--kc:${HENGE[s].c}"><b>${HENGE[s].k} ${HENGE[s].n}</b><span>${HENGE[s].d}</span><small>${KAMON_IDS.filter(k=>KAMON[k].set===s).map(k=>KAMON[k].ico+' '+KAMON[k].n).join(' · ')}</small></div>`).join('');
  const ta=Object.keys(TATARI).map(t=>`<div class="cx" style="--kc:${TATARI[t].c}"><b>${TATARI[t].k} ${t==='o'?'Ō':t[0].toUpperCase()+t.slice(1)}</b><span>${TATARI[t].d}</span></div>`).join('');
  const ar=Object.keys(TYPE_N).map(t=>`<div class="cx"><b>${TYPE_N[t]} · ${KAI[t].sk}</b><span>会心 ×${String(KAI[t].m).replace('.',',')}: ${KAI[t].d}</span><small>⚒ ${TSUCHI[t].map(h=>h[1]+': '+h[2]).join(' · ')}<br>流 ${RYU[t][1]}: ${RYU[t][2]}</small></div>`).join('');
- const fj=`<div class="cx"><b>等級 Rareza</b><span>${FJ.rarN.map((n,i)=>`<b style="color:${FJ.rarC[i]}">${n}</b> ×${String(FJ.rarM[i]).replace('.',',')}`).join(' · ')}</span><small>La rareza sube el daño y además la velocidad de ataque, la carga y la recarga del especial (+6/12/20 %). Las armas iguales llenan la barra de fusión; las de otro tipo se cambian, se venden o se funden en acero. Las sueltan zombis, arañas, yokai, minijefes, onis y jefes.</small></div>`+`<div class="cx"><b>研 Afilado</b><span>${FJ.afi.map(a=>(a.k?a.k+' ':'')+a.n).join(' · ')}</span><small>Terrorífica: una estadística +60 % y otra −30 %. Divina: +50 % de daño y +20 % a todo.</small></div>`+Object.keys(FJ.st).map(k=>`<div class="cx" style="--kc:${FJ.st[k].c}"><b>${FJ.st[k].k} ${FJ.st[k].n}</b><span>${FJ.st[k].d}</span></div>`).join('')+`<div class="cx"><b>⛏ Menas</b><span>Al empezar cada oleada aparecen rocas con vetas: 3 golpes y sueltan una piedra. También las dan los minijefes.</span></div>`;
+ const fj=`<div class="cx"><b>等級 Rareza</b><span>${FJ.rarN.map((n,i)=>`<b style="color:${FJ.rarC[i]}">${n}</b> ×${String(FJ.rarM[i]).replace('.',',')}`).join(' · ')}</span><small>La rareza sube el daño y además la velocidad de ataque, la carga y la recarga del especial (+6/12/20 %). En la ofuda también sube los talismanes por toque (1·1·3 → 1·1·4 → 1·2·4 → 2·2·5), su alcance y su explosión (+15/30/50 %). Las armas iguales llenan la barra de fusión; las de otro tipo se cambian, se venden o se funden en acero. Las sueltan zombis, arañas, yokai, minijefes, onis y jefes.</small></div>`+`<div class="cx"><b>研 Afilado</b><span>${FJ.afi.map(a=>(a.k?a.k+' ':'')+a.n).join(' · ')}</span><small>Terrorífica: una estadística +60 % y otra −30 %. Divina: +50 % de daño y +20 % a todo.</small></div>`+Object.keys(FJ.st).map(k=>`<div class="cx" style="--kc:${FJ.st[k].c}"><b>${FJ.st[k].k} ${FJ.st[k].n}</b><span>${FJ.st[k].d}</span></div>`).join('')+`<div class="cx"><b>⛏ Menas</b><span>Al empezar cada oleada aparecen rocas con vetas: 3 golpes y sueltan una piedra. También las dan los minijefes.</span></div>`;
  return`<h3>⛩ Los 8 kami</h3>${kami}<h3>結 Musubi (dúos)</h3>${duo}<h3>変 Henge</h3>${hg}<h3>祟 Campeones</h3>${ta}<h3>⚔ Armas</h3>${ar}<h3>鍛 Forja</h3>${fj}${fusBook()}`}
 
 function kgShowCodex(){let d=$('kgCodex');if(!d){d=document.createElement('div');d.id='kgCodex';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target.closest('button'))d.style.display='none'})}d.innerHTML='<button>✖ Cerrar códice</button>'+kgCodex();d.style.display='block';d.scrollTop=0}
@@ -3858,7 +3864,7 @@ function kgShowCodex(){let d=$('kgCodex');if(!d){d=document.createElement('div')
 // ===== comportamiento propio de cada tipo de arma =====
 function aimDir(md,maxD,cone){let dir=md.m>.2?Math.atan2(md.x,md.z):P.yaw;const t=nearestZombie(maxD,dir,cone)||(md.m>.2?null:nearestZombie(Math.min(maxD,8),dir,Math.PI));// sin joystick y nadie delante: al más cercano (rodeado ya no disparas al vacío)
  if(t)dir=Math.atan2(t.x-P.x,t.z-P.z);P.yaw=dir;P.heading=dir;return dir}
-function shot(k,dir,o){if(NET.on&&mpHunt()&&k!=='chainfx'){const L0=k==='chain'||k==='kama'||k==='fan'?.4:.6;mpRoute({t:'shot',k,p:[r2(P.x+Math.sin(dir)*L0),r2(P.y+(o.y||1.3)),r2(P.z+Math.cos(dir)*L0)],v:[r2(Math.sin(dir)*o.v),r2(o.vy||0),r2(Math.cos(dir)*o.v)],l:o.life||.5})}const L=k==='chain'||k==='kama'||k==='fan'?.4:.6;addProj({k,x:P.x+Math.sin(dir)*L,y:P.y+(o.y||1.3),z:P.z+Math.cos(dir)*L,vx:Math.sin(dir)*o.v,vy:o.vy||0,vz:Math.cos(dir)*o.v,life:o.life,pierce:o.pierce,direct:true,dmg:o.dmg||1,R:o.R,blunt:o.blunt,home:(NET.on&&mpHunt())?0:o.home,bounce:o.bounce||0,ret:o.ret,outD:o.outD,d:0,big:o.big})}
+function shot(k,dir,o){if(NET.on&&mpHunt()&&k!=='chainfx'){const L0=k==='chain'||k==='kama'||k==='fan'?.4:.6;mpRoute({t:'shot',k,p:[r2(P.x+Math.sin(dir)*L0),r2(P.y+(o.y||1.3)),r2(P.z+Math.cos(dir)*L0)],v:[r2(Math.sin(dir)*o.v),r2(o.vy||0),r2(Math.cos(dir)*o.v)],l:o.life||.5})}const L=k==='chain'||k==='kama'||k==='fan'?.4:.6;addProj({k,x:P.x+Math.sin(dir)*L,y:P.y+(o.y||1.3),z:P.z+Math.cos(dir)*L,vx:Math.sin(dir)*o.v,vy:o.vy||0,vz:Math.cos(dir)*o.v,life:o.life,pierce:o.pierce,direct:true,dmg:o.dmg||1,R:o.R,blunt:o.blunt,home:(NET.on&&mpHunt())?0:o.home,bounce:o.bounce||0,ret:o.ret,outD:o.outD,d:0,big:o.big,tg:o.tg,y0:P.y})}
 // ===== FORJA 鍛: rareza, fusión al recoger, piedras de afilar y menas (28 nov 2026) =====
 const FJ={
  rarN:['Común','Rara','Épica','Legendaria'],rarC:['#cfc6b8','#4aa3ff','#b65cff','#ffb020'],rarM:[1,1.15,1.3,1.5],
@@ -3875,6 +3881,17 @@ const FJ={
  merge:[['arenisca',4,'toishi'],['toishi',2,'kami']], // juntar piedras: 4 areniscas = 1 tradicional; 2 tradicionales = 1 de los kami
  sell:r=>4+6*r,steelOf:r=>1+r, // vender: tama; fundir: acero
  steelGain:(r,w)=>.22/((1+r)*(1+.1*Math.max(0,w-1)))}; // acero: poco progreso de rareza, y menos cuanto más rara el arma y más avanzada la partida
+/* ofuda: la rareza también sube alcance, explosión, talismanes por toque y cadencia; el afilado, alcance, explosión y cadencia (y +1 talismán en el 3.er toque desde Letal) */
+const OFU={rng:[1,1.15,1.3,1.5],boom:[1,1.15,1.3,1.5],cad:[1,1,1.05,1.1],n:[[1,1,3],[1,1,4],[1,2,4],[2,2,5]],extra:.7,v:15,life:.9,turn:9,seek:14};
+function ofuSt(it){const o=kgOn()&&it&&it.type==='ofuda',r=o?it.rar||0:0,a=o?it.afi??1:1,d=FJ.afi[a].d;return{rng:OFU.rng[r]*(1+d*.5),boom:OFU.boom[r]*(1+d*.5),cad:OFU.cad[r]*(1+d*.3),n:OFU.n[r].map((x,i)=>x+(i===2&&(a===4||a===6)?1:0))}}
+function ofuCur(){return ofuSt(RUN&&RUN.wpn&&RUN.wpn[wIdx])}
+function ofuChips(it){if(!it||it.type!=='ofuda')return'';const q=ofuSt(it),p=x=>(x<1?'−':'+')+Math.round(Math.abs(x-1)*100)+' %';return`<div class="fjrs ofu"><span>札 ${q.n.join('·')}</span><span>◎ Alcance ${p(q.rng)}</span><span>✺ Explosión ${p(q.boom)}</span><span>⚡ Cadencia ${p(q.cad)}</span></div>`}
+/* objetivo en 3D, sin límite de altura: delante de donde miras; sin joystick o en el aire, cualquiera */
+function ofuPick(md,R){const dir=md.m>.2?Math.atan2(md.x,md.z):P.yaw,L=[];for(const z of zs){if(!z.alive||z.iaiT>0)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,z.y-P.y,dz);if(d>R)continue;const a=Math.abs(angDiff(dir,Math.atan2(dx,dz)));if(a>.9&&md.m>.2&&P.onGround)continue;L.push([d+a*1.5+(a>.9?3:0),z])}
+ L.sort((a,b)=>a[0]-b[0]);const eye=[P.x,P.y+1.3,P.z];for(let i=0;i<Math.min(5,L.length);i++){const z=L[i][1];if(losIgn(eye,[z.x,z.y+(z.h||1.8)*.55,z.z],null))return z}return L.length?L[0][1]:null}
+/* el talismán gira en 3D hacia su objetivo; si muere, busca otro */
+function ofuHome(p){let t=p.tg;if(!t||!t.alive||t.iaiT>0||p.hit.has(t)){t=null;let bd=6;for(const z of zs){if(!z.alive||z.iaiT>0||p.hit.has(z))continue;const d=Math.hypot(z.x-p.x-p.vx*.15,z.y+(z.h||1.8)*.5-p.y-p.vy*.15,z.z-p.z-p.vz*.15);if(d<bd){bd=d;t=z}}p.tg=t}
+ if(!t)return;const dx=t.x-p.x,dy=t.y+(t.h||1.8)*.55-p.y,dz=t.z-p.z,d=Math.hypot(dx,dy,dz)||1,k=Math.min(1,DT*(OFU.turn+(p.age=(p.age||0)+DT)*14));p.vx+=(dx/d*OFU.v-p.vx)*k;p.vy+=(dy/d*OFU.v-p.vy)*k;p.vz+=(dz/d*OFU.v-p.vz)*k;const sp=Math.hypot(p.vx,p.vy,p.vz)||1;p.vx*=OFU.v/sp;p.vy*=OFU.v/sp;p.vz*=OFU.v/sp}
 const FJC={};for(const k in FJ.st)FJC[k]=new THREE.Color(FJ.st[k].c);
 let FJX={};
 function fjBar(f){const n=Math.round(clamp(f||0,0,1)*5);return'▰'.repeat(n)+'▱'.repeat(5-n)}
@@ -3932,7 +3949,7 @@ function fjNear(L){if(L&&L===FJNskip)return;if(L===FJN)return;FJN=L;let u=docume
  if(!u){u=document.createElement('div');u.id='fjPick';document.body.appendChild(u);u.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-fp]');if(!b)return;e.stopPropagation();e.preventDefault();b.classList.add('hit');kgVib(20);setTimeout(()=>fjPickAct(b.dataset.fp),90)})}
  if(!L){const card=u.querySelector('.fjp');if(card&&u.style.display!=='none'){card.classList.add('out');setTimeout(()=>{if(!FJN)u.style.display='none'},220)}else u.style.display='none';return}const it=L.item,c=FJ.rarC[it.rar||0],r=it.rar||0;
  const cur=RUN.wpn[wIdx],mN=FJ.rarM[r]*(1+FJ.afi[(it.w&&it.w.afi)??1].d),mC=cur?fjMul(cur):1,better=mN>mC+1e-6;
- u.innerHTML=`<div class="fjp r${r}" style="--rc:${c}"><div class="fjpshine"></div><button data-fp="x" class="fjpx">✖</button><div class="fjpw"><div class="fjpi">${wIcon(it.type,c,56)}</div><div><b>${TYPE_N[it.type]}</b><span>${'★'.repeat(r)} ${FJ.rarN[r]}</span><small class="${better?'up':'dn'}">${better?'▲':'▼'} daño ×${mN.toFixed(2)} <i>(tu ${cur?TYPE_N[cur.type]:''} ×${mC.toFixed(2)})</i></small>${FJ.rarS[r]?`<small>⚡ vel., carga y recarga +${Math.round(FJ.rarS[r]*100)} %</small>`:''}</div></div><div class="fjpb"><button data-fp="eq" class="eq" style="--d:.05s"><b>⇄</b><small>Cambiar</small></button><button data-fp="sell" class="sell" style="--d:.1s"><b>魂</b><small>+${FJ.sell(r)}</small></button><button data-fp="steel" class="steel" style="--d:.15s"><b>⛓</b><small>+${FJ.steelOf(r)} acero</small></button></div></div>`;
+ u.innerHTML=`<div class="fjp r${r}" style="--rc:${c}"><div class="fjpshine"></div><button data-fp="x" class="fjpx">✖</button><div class="fjpw"><div class="fjpi">${wIcon(it.type,c,56)}</div><div><b>${TYPE_N[it.type]}</b><span>${'★'.repeat(r)} ${FJ.rarN[r]}</span><small class="${better?'up':'dn'}">${better?'▲':'▼'} daño ×${mN.toFixed(2)} <i>(tu ${cur?TYPE_N[cur.type]:''} ×${mC.toFixed(2)})</i></small>${FJ.rarS[r]?`<small>⚡ vel., carga y recarga +${Math.round(FJ.rarS[r]*100)} %</small>`:''}${it.type==='ofuda'&&r?`<small>札 ${OFU.n[r].join('·')} · alcance y explosión +${Math.round((OFU.rng[r]-1)*100)} %</small>`:''}</div></div><div class="fjpb"><button data-fp="eq" class="eq" style="--d:.05s"><b>⇄</b><small>Cambiar</small></button><button data-fp="sell" class="sell" style="--d:.1s"><b>魂</b><small>+${FJ.sell(r)}</small></button><button data-fp="steel" class="steel" style="--d:.15s"><b>⛓</b><small>+${FJ.steelOf(r)} acero</small></button></div></div>`;
  u.style.display='block';sfx('ready')}
 function fjPickAct(a){const L=FJN;if(!L||!LOOT.includes(L)){fjNear(null);return}const it=L.item,r=it.rar||0;
  if(a==='x'){FJNskip=L;fjNear(null);return}
@@ -3955,7 +3972,7 @@ function fjAnvil(it,i){const a=FJ.afi[it.afi??1],r=it.rar||0,C=FJ.rarC[r],A=FJAN
   <div class="fjblade">${wIcon(it.type,C,132)}<div class="fjwhet"></div><div class="fjspk">${sparks}</div></div>
   ${a.k?`<div class="fjstamp">${a.k}</div>`:''}
   <div class="fjname">${TYPE_N[it.type]}<span>${'★'.repeat(r)} ${FJ.rarN[r]}</span></div>
-  <div class="fjline"><b>${a.n}</b> · daño <b>×${fjMul(it).toFixed(2)}</b></div>${FJ.rarS[r]?`<div class="fjrs"><span>⚡ Vel. +${Math.round(FJ.rarS[r]*100)} %</span><span>溜 Carga +${Math.round(FJ.rarS[r]*100)} %</span><span>技 Recarga +${Math.round(FJ.rarS[r]*100)} %</span></div>`:''}
+  <div class="fjline"><b>${a.n}</b> · daño <b>×${fjMul(it).toFixed(2)}</b></div>${FJ.rarS[r]?`<div class="fjrs"><span>⚡ Vel. +${Math.round(FJ.rarS[r]*100)} %</span><span>溜 Carga +${Math.round(FJ.rarS[r]*100)} %</span><span>技 Recarga +${Math.round(FJ.rarS[r]*100)} %</span></div>`:''}${ofuChips(it)}
   ${r<3?`<div class="fjbar"><i style="width:${fp}%"></i><em>合 ${fp} % → ${FJ.rarN[r+1]}</em></div>`:`<div class="fjbar max"><i style="width:100%"></i><em>★★★ Legendaria</em></div>`}
   ${ex}</div>`}
 function fjRender(anim){const S=RUN.kg.stones||{},it=RUN.wpn[FJW],st=RUN.kg.steel||0,r=it?it.rar||0:3;
@@ -4109,8 +4126,11 @@ function shootTap(W,md){
   for(const dl of[.09,.18])DELAY.push({t:dl,fn:()=>{if(P.dead||weapon().tap!=='arrow'||state!=='play')return;const t2=bowPick();let d2=P.yaw;if(t2){d2=Math.atan2(t2.x-P.x,t2.z-P.z);P.yaw=d2;P.bowFace=.4}bowShoot(t2,d2,{v:42,life:.6*rg,pierce:1,dmg:1.2,R:.45,home:1});P.shotT=.14;sfx('swish')}});if(!P.sky&&!P.onGround&&!P.wall&&!P.grap)P.sky={ph:'float',t:0,ft:0,n:0,sp:SM.spc||1};if(P.sky&&P.sky.ph==='float'){P.sky.n++;P.sky.ft=0;if(P.sky.n>=3)P.sky.dropT=.18}}
  else if(W.tap==='ofuda'){// combo: 1 → 1 → 3 en abanico (Renju: 5); buscan al enemigo y estallan
   if(!P.onGround&&!P.crane&&!P.wall){P.vy=Math.max(P.vy,1.4);P.floatT=Math.max(P.floatT||0,.3)} // en el aire: flotas un poco al disparar
-  const d=aimDir(md,14*rg,.9),o={v:15,life:.9*rg,dmg:1.2,R:.5,home:1,pierce:0};if(time-(P.ofT??-9)>1.1)P.ofC=0;P.ofT=time;const c=P.ofC=(P.ofC||0)%3+1;
-  if(c<3)shot('ofuda',d,o);else{const A=KS.ham&&KS.ham.renju?[-.5,-.25,0,.25,.5]:[-.3,0,.3];for(const a of A)shot('ofuda',d+a,o);sc*=1.5}
+  const q=ofuCur(),R=OFU.seek*rg*q.rng,t=ofuPick(md,R);let d=md.m>.2?Math.atan2(md.x,md.z):P.yaw,vy=0,v=OFU.v;
+  if(t){const dx=t.x-P.x,dz=t.z-P.z,dh=Math.hypot(dx,dz),dy=t.y+(t.h||1.8)*.55-P.y-1.3,dd=Math.hypot(dh,dy)||1;d=Math.atan2(dx,dz);v=OFU.v*dh/dd;vy=OFU.v*dy/dd}P.yaw=P.heading=d;
+  if(time-(P.ofT??-9)>1.1)P.ofC=0;P.ofT=time;const c=P.ofC=(P.ofC||0)%3+1,n0=OFU.n[0][c-1],rj=c===3&&KS.ham&&KS.ham.renju?2:0,n=q.n[c-1]+rj,sp=n>5?.2:n>3?.25:.3;
+  for(let i=0;i<n;i++)shot('ofuda',d+(n>1?(i-(n-1)/2)*sp:0),{v,vy,life:OFU.life*rg*q.rng,dmg:1.2*(i<n0+rj?1:OFU.extra),R:.5,home:1,pierce:0,tg:t});/* los que añade la rareza pegan un 70 % */
+  sc/=q.cad;if(c===3)sc*=1.5;
   P.shotT=.18;sfx('swish');if(c===3)sfx('spin')}
  else if(W.tap==='shur'){// combo: 1 shuriken → ráfaga de 2 seguidos → 5 de golpe en abanico (y espera más)
   const d=aimDir(md,12*rg,.8),o={v:19,life:.55*rg,dmg:1.3,R:.45,bounce:1};if(time-(P.shurT??-9)>1.1)P.shurC=0;P.shurT=time;const c=P.shurC=(P.shurC||0)%3+1;
