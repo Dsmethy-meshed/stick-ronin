@@ -28,10 +28,13 @@ const IU=()=>window.INKS?INKS.u:(IU.d||(IU.d={on:{value:0},wModel:{value:.028},o
    primero las del dispositivo (localStorage 'stickronin_mfix_<nombre>'), si no, models/<nombre>_fix.json (si el _rig.json dice hasFix) */
 const FIXKEY=n=>'stickronin_mfix_'+n;
 // versión de los archivos de modelos: SÚBELA (aquí y en el ?v= de las etiquetas <script> de las páginas) cada vez que cambien los modelos o este archivo
-const AV='20261128h',vq=u=>u+'?v='+AV;
+const AV='20261129a',vq=u=>u+'?v='+AV;
 async function loadFix(name,url,rig){let f=null;try{f=JSON.parse(localStorage.getItem(FIXKEY(name))||'null')}catch(_){}
  if(!f&&rig.hasFix){try{const r=await fetch(vq(url.replace(/\.glb$/,'_fix.json')));if(r.ok)f=await r.json()}catch(_){}}return f}
 function mk(cfg){
+// esqueleto: por defecto el de palos (12 puntos, 11 tramos); un _rig.json con 'segs' trae uno propio (jefes): sus tramos [a,b], nº de puntos = RJ.length,
+// 'enc' = divisor con el que prep guardó el índice de tramo en el color, 'center' = punto que marca la distancia del LOD, 'K'/'smin'/'smax' = escala y estiramiento
+let SG=SEGS,NSm=NS,TWm=TW,NJ=12,ENC=10,CEN=3,PQm=PQ;
 const ZM={ready:false,failed:false,K:1.96,smin:.65,smax:1.6,cap:cfg.cap||120,glow:cfg.glow==null?.12:cfg.glow,wash:!!cfg.wash,base:null,n:0,ink:false,
  parts:[],lodD:[5,9],lodS:1,lodOn:false,lx:0,lz:0,lodN:[0,0,0]};
 // lee un .glb preparado por prep_tripo.py: geometría en el mundo y, del color de cada vértice, sus 2 tramos y la proporción
@@ -41,7 +44,7 @@ async function readGeo(url){
   const g=src.geometry.clone();g.applyMatrix4(src.matrixWorld);
   // color (a/10, b/10, peso de a) → atributo propio
   const C=g.getAttribute('color'),n=C.count,seg=new Float32Array(n*3),A=C.array,nd=!C.normalized?1:A instanceof Uint16Array?65535:A instanceof Uint8Array?255:1;
-  for(let i=0;i<n;i++){seg[i*3]=Math.round(C.getX(i)/nd*10);seg[i*3+1]=Math.round(C.getY(i)/nd*10);seg[i*3+2]=C.getZ(i)/nd}
+  for(let i=0;i<n;i++){seg[i*3]=Math.round(C.getX(i)/nd*ENC);seg[i*3+1]=Math.round(C.getY(i)/nd*ENC);seg[i*3+2]=C.getZ(i)/nd}
   return {g,seg,n,src}}
 // una parte (LOD): InstancedMesh + contorno de tinta sobre la geometría g, con el material compartido; zmBody dice la fila de cada instancia
 function mkPart(g,scene){
@@ -56,6 +59,8 @@ ZM.load=async function(url,scene,lods){
  try{
   await needGLTF();
   url=url.split('?')[0];const rig=await (await fetch(vq(url.replace(/\.glb$/,'_rig.json')))).json();
+  if(rig.segs){SG=rig.segs;NSm=SG.length;TWm=NSm*4;NJ=rig.RJ.length;ENC=rig.enc||10;CEN=rig.center==null?3:rig.center;PQm=Array.from({length:NJ*NJ},()=>Q());
+   if(rig.K)ZM.K=rig.K;if(rig.smin)ZM.smin=rig.smin;if(rig.smax)ZM.smax=rig.smax;ZM.SEGS=SG;ZM.TW=TWm}
   const {g,seg,n,src}=await readGeo(url);
   ZM.name=url.split('/').pop().replace(/\.glb$/,'');const fix=await loadFix(ZM.name,url,rig);ZM.fix=fix;
   if(fix&&fix.w&&fix.n&&fix.n!==n){console.warn('[zmodel] el modelo cambió: se ignoran los pesos pintados a mano de',url);fix.w=null}
@@ -63,16 +68,16 @@ ZM.load=async function(url,scene,lods){
   if(fix){if(fix.K)ZM.K=fix.K;if(fix.smin)ZM.smin=fix.smin;if(fix.smax)ZM.smax=fix.smax}
   g.deleteAttribute('color');g.setAttribute('zmSeg',new THREE.BufferAttribute(seg,3));ZM.seg=seg;ZM.geo=g;ZM.rig=rig;
   // textura de matrices: cada fila = un cuerpo, 4 texels (columnas) por tramo
-  ZM.data=new Float32Array(TW*ZM.cap*4);ZM.tex=new THREE.DataTexture(ZM.data,TW,ZM.cap,THREE.RGBAFormat,THREE.FloatType);ZM.tex.magFilter=ZM.tex.minFilter=THREE.NearestFilter;ZM.tex.needsUpdate=true;
+  ZM.data=new Float32Array(TWm*ZM.cap*4);ZM.tex=new THREE.DataTexture(ZM.data,TWm,ZM.cap,THREE.RGBAFormat,THREE.FloatType);ZM.tex.magFilter=ZM.tex.minFilter=THREE.NearestFilter;ZM.tex.needsUpdate=true;
   ZM.base=new THREE.Color(ZM.wash?0xffffff:0x7d8c6a);
-  const map=ZM.wash&&src.material&&src.material.map||null;if(map)map.encoding=THREE.LinearEncoding;
+  const map=(ZM.wash||rig.tex)&&src.material&&src.material.map||null;if(map)map.encoding=THREE.LinearEncoding; // jefes (rig.tex): su textura tal cual
   const mat=new THREE.MeshLambertMaterial({color:0xffffff,map,emissive:new THREE.Color(ZM.glow,ZM.glow,ZM.glow),side:THREE.DoubleSide});
   if(ZM.wash)mat.defines={ZM_WASH:''};
-  const key='zm'+(ZM.wash?'W':'')+(map?'M':'');mat.customProgramCacheKey=()=>key;
+  const key='zm'+(ZM.wash?'W':'')+(map?'M':'')+TWm;mat.customProgramCacheKey=()=>key;
   const u=IU();
   mat.onBeforeCompile=sh=>{sh.uniforms.zmTex={value:ZM.tex};sh.uniforms.zmH={value:ZM.cap};sh.uniforms.zmAsh=u.ash;
    for(const k of['wash','edge','washPaper','washInk','washRed','redKeep','washOn'])sh.uniforms['ink_'+k]=u[k];sh.uniforms.ink_on=u.on;
-   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform sampler2D zmTex;uniform float zmH;attribute vec3 zmSeg;attribute float zmBody;attribute float zmDis;varying vec3 zmP;varying float zmD;varying float zmRim;\nmat4 zmM(float s){float y=(zmBody+.5)/zmH,x=s*4.;return mat4(texture2D(zmTex,vec2((x+.5)/'+TW+'.,y)),texture2D(zmTex,vec2((x+1.5)/'+TW+'.,y)),texture2D(zmTex,vec2((x+2.5)/'+TW+'.,y)),texture2D(zmTex,vec2((x+3.5)/'+TW+'.,y)));}')
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform sampler2D zmTex;uniform float zmH;attribute vec3 zmSeg;attribute float zmBody;attribute float zmDis;varying vec3 zmP;varying float zmD;varying float zmRim;\nmat4 zmM(float s){float y=(zmBody+.5)/zmH,x=s*4.;return mat4(texture2D(zmTex,vec2((x+.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+1.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+2.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+3.5)/'+TWm+'.,y)));}')
     .replace('#include <beginnormal_vertex>','mat4 zmA=zmM(zmSeg.x),zmB=zmM(zmSeg.y);float zmHA=zmA[3][3],zmHB=zmB[3][3],zmWA=zmSeg.z*zmHA,zmWB=(1.-zmSeg.z)*zmHB,zmV=zmWA+zmWB;\nvec3 objectNormal=normalize(mat3(zmA)*normal*zmWA+mat3(zmB)*normal*zmWB+1e-6);\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(tangent.xyz);\n#endif')
     // tramo cortado: su matriz lleva [3][3]=0 y en la columna 3 su punto de unión. El vértice que es sobre todo de ese tramo se encoge ahí;
     // el que es sobre todo del tramo que sigue unido se queda entero con él (corte limpio, sin pinchos)
@@ -93,9 +98,10 @@ ZM.load=async function(url,scene,lods){
   // contorno de tinta (estilo tinta): la misma malla, solo caras traseras, en el color del contorno e inflada por la normal; usa el mismo parche (cortes y ceniza)
   const om=new THREE.MeshLambertMaterial({color:0x000000,side:THREE.BackSide});
   om.onBeforeCompile=sh=>{mat.onBeforeCompile(sh);sh.uniforms.zmOW=u.wModel;sh.uniforms.zmOC=u.outCol;
-   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float zmOW;').replace('#include <morphtarget_vertex>','if(zmV>=.5)transformed+=objectNormal*zmOW;\n#include <morphtarget_vertex>');
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float zmOW;').replace('#include <morphtarget_vertex>','if(zmV>=.5)transformed+=objectNormal*zmOW*'+(1.96/ZM.K).toFixed(4)+';\n#include <morphtarget_vertex>');
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 zmOC;').replace('#include <fog_fragment>','gl_FragColor.rgb=zmD>.001?gl_FragColor.rgb:zmOC;\n#include <fog_fragment>')};
-  om.customProgramCacheKey=()=>key+'Out';
+  if(rig.tex){om.polygonOffset=true;om.polygonOffsetFactor=2;om.polygonOffsetUnits=40} // jefes: el contorno se dibuja un poco más atrás para que no asome por las plumas finas
+  om.customProgramCacheKey=()=>key+'Out'+ZM.K;
   ZM.mat=mat;ZM.om=om;const P0=mkPart(g,scene);ZM.mesh=P0.mesh;ZM.outline=P0.outline;ZM.dis=P0.dis;
   ZM.map=map;ZM.setRig((fix&&fix.RJ)||rig.RJ,Object.assign({},rig.root,fix&&fix.root||{}));
   ZM.ready=true;
@@ -107,17 +113,17 @@ ZM.load=async function(url,scene,lods){
 };
 // punto de referencia para elegir LOD (cada fotograma, antes de añadir cuerpos)
 ZM.lodAt=function(x,z,k){ZM.lodOn=true;ZM.lx=x;ZM.lz=z;ZM.lodS=k||1};
-ZM.setRig=function(RJ,root){ZM.RJ=RJ.map(v=>new THREE.Vector3(...v));ZM.roots=SEGS.map(([a,b,par])=>par?new THREE.Vector3(...root[segKey(a,b)]):null)};
+ZM.setRig=function(RJ,root){ZM.RJ=RJ.map(v=>new THREE.Vector3(...v));ZM.roots=SG.map(([a,b,par])=>par?new THREE.Vector3(...root[segKey(a,b)]):null)};
 ZM.SEGS=SEGS;ZM.TW=TW;ZM.FIXKEY=FIXKEY;
 ZM.begin=function(){ZM.n=0;for(const P of ZM.parts)P.n=0;ZM.lodN[0]=ZM.lodN[1]=ZM.lodN[2]=0};
 /* añade un cuerpo: J = 12 puntos en el mundo, yaw = hacia dónde mira, s = escala, vis = Set de tramos visibles (null = todos), col = THREE.Color, dis = ceniza 0..1,
    lod = forzar un nivel (si no, por distancia a ZM.lodAt) */
 ZM.add=function(J,yaw,s,vis,col,dis,lod){if(!ZM.ready||ZM.n>=ZM.cap)return false;
- for(let i=0;i<12;i++){const j=J[i];if(!j||j[0]!==j[0]){const b=J[3]&&J[3][0]===J[3][0]?J[3]:null;if(!b)return false;J=J.map(x=>x&&x[0]===x[0]?x:b);break}}
+ for(let i=0;i<NJ;i++){const j=J[i];if(!j||j[0]!==j[0]){const b=J[CEN]&&J[CEN][0]===J[CEN][0]?J[CEN]:null;if(!b)return false;J=J.map(x=>x&&x[0]===x[0]?x:b);break}}
  const row=ZM.n++,k=ZM.K*(s||1),RJ=ZM.RJ,D=ZM.data;_qy.setFromAxisAngle(YAX,yaw||0);
- for(let si=0;si<NS;si++){const [a,b,par]=SEGS[si],off=(row*TW+si*4)*4;
+ for(let si=0;si<NSm;si++){const [a,b,par]=SG[si],off=(row*TWm+si*4)*4;
   let ra,anchor;
-  if(par){const pq=PQ[par[0]*12+par[1]];segRot(pq,RJ[par[0]],RJ[par[1]],J[par[0]],J[par[1]]);
+  if(par){const pq=PQm[par[0]*NJ+par[1]];segRot(pq,RJ[par[0]],RJ[par[1]],J[par[0]],J[par[1]]);
    ra=ZM.roots[si];anchor=_c.copy(ra).sub(RJ[par[0]]).applyQuaternion(pq).multiplyScalar(k);anchor.x+=J[par[0]][0];anchor.y+=J[par[0]][1];anchor.z+=J[par[0]][2]}
   else{anchor=_c.set(J[a][0],J[a][1],J[a][2]);ra=RJ[a]}
   if(vis&&!vis.has(segKey(a,b))){D.fill(0,off,off+16);D[off+12]=anchor.x;D[off+13]=anchor.y;D[off+14]=anchor.z;continue}
@@ -130,7 +136,7 @@ ZM.add=function(J,yaw,s,vis,col,dis,lod){if(!ZM.ready||ZM.n>=ZM.cap)return false
   if(Math.abs(f-1)>.02){const u=_d,g=f-1;_s.set(1+g*u.x*u.x,g*u.x*u.y,g*u.x*u.z,0,g*u.y*u.x,1+g*u.y*u.y,g*u.y*u.z,0,g*u.z*u.x,g*u.z*u.y,1+g*u.z*u.z,0,0,0,0,1);_m.premultiply(_s)}
   const e=_m.elements;e[12]+=anchor.x;e[13]+=anchor.y;e[14]+=anchor.z;D.set(e,off)}
  const np=ZM.parts.length;let L=0;
- if(lod!=null)L=lod;else if(np>1&&ZM.lodOn){const dx=J[3][0]-ZM.lx,dz=J[3][2]-ZM.lz,d=Math.sqrt(dx*dx+dz*dz)/((s||1)*ZM.lodS);L=d<ZM.lodD[0]?0:d<ZM.lodD[1]?1:2}
+ if(lod!=null)L=lod;else if(np>1&&ZM.lodOn){const dx=J[CEN][0]-ZM.lx,dz=J[CEN][2]-ZM.lz,d=Math.sqrt(dx*dx+dz*dz)/((s||1)*ZM.lodS);L=d<ZM.lodD[0]?0:d<ZM.lodD[1]?1:2}
  if(L>np-1)L=np-1;const P=ZM.parts[L],i=P.n++;ZM.lodN[L]++;
  P.body.array[i]=row;P.mesh.setColorAt(i,col||ZM.base);P.dis.array[i]=dis||0;return true};
 ZM.end=function(){if(!ZM.ready)return;
@@ -144,6 +150,9 @@ function segRot(out,ra,rb,ja,jb){_a.subVectors(rb,ra).applyQuaternion(_qy);const
  out.setFromUnitVectors(_a,_b).multiply(_qy)}
 window.ZM=mk({cap:120,glow:.12});
 window.ZMP=mk({cap:8,glow:0,wash:true});
-window.ZMO=mk({cap:24,glow:.12}); // onis (oni.glb, LOD oni_lod1/oni_lod2): ZMO.load('models/oni.glb',scene,['models/oni_lod1.glb','models/oni_lod2.glb'])
+window.ZMO=mk({cap:24,glow:.12});
+window.ZMK=mk({cap:2,glow:0}); // Karura (karura.glb, esqueleto propio de 21 tramos, con textura)
+window.ZMG=mk({cap:2,glow:0}); // Ō-oni (ooni.glb, esqueleto propio, con textura)
+window.ZMB=mk({cap:2,glow:.05}); // kanabō del Ō-oni (kanabo.glb, un tramo mano→punta, color hierro) // onis (oni.glb, LOD oni_lod1/oni_lod2): ZMO.load('models/oni.glb',scene,['models/oni_lod1.glb','models/oni_lod2.glb'])
 window.mkZM=mk;
 })();
