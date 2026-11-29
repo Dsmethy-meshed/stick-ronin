@@ -57,6 +57,14 @@ Simulación con Playwright (fuera del repo): el jugador machaca atacar 20 s rode
 - [x] Daño (simulación, oleada 5, dos medidas): antes 128 y 116; ahora 41 y 61, porque su giratorio no lleva corte de viento; añadiéndoselo daría 177 y 187. **Daniel: «No, déjalo así»** (sin corte de viento).
 - [ ] Falta el resto de lo que mandó: el texto se cortó en «Katana · ataque en el aire».
 
+## Picado editado y ofuda (29 nov 2026, petición de Daniel)
+- [x] Picado editado que se quedaba en el aire. Causa: `startKF` perdía el poder del ataque. Con el clip editado: vy −8, 2-4 ataques en el aire y 0 impactos. Ahora, en 8 armas y 2 alturas (menos la ōdachi desde 6 m, que usa su propio especial): mismo tiempo de caída que el de serie, 1 ataque y 1 impacto. Clips raros (sin golpes, golpe en 0 o al final, 0,1 s, 3 s): caen y acaban.
+- [x] Lo mismo se perdía en el uppercut del tekkō (lanzar), la onda de `oka` y la armadura de `ocl`. Arreglado en la raíz.
+- [x] Ofuda en 3D. Antes 0/6 en salto, 6 m, azotea, enemigo en alto y enemigo corriendo; ahora 6/6 en todos. Control con la versión anterior.
+- [x] Mejoras de la ofuda por rareza y afilado (talismanes, alcance, explosión, cadencia) y textos: forja, tarjeta del suelo, descripción, códice, Renju.
+- [ ] Equilibrio: contra un solo enemigo quieto, daño total respecto a Común Normal: Rara ×1,4, Épica ×2,0, Legendaria ×3,2, Legendaria Divina ×7,5 (en las demás armas, solo daño y velocidad: Legendaria ×1,8). Por decidir con Daniel si es demasiado.
+- [ ] Sin probar en móvil real.
+
 ## Bendiciones de ataque (ranura 斬)
 - [x] Kagutsuchi, Yuki-onna y Tsukuyomi suman +50 % de daño al golpe (×1,3 → +65 % en pantalla), como Hachiman y Benzaiten. Yuki-onna pone 2 pilas de escarcha por golpe. Textos actualizados.
 - [ ] Pendiente de hablar con Daniel: Raijin sigue muy por encima porque reparte daño en área; los % fijos se notan poco por los umbrales de golpes (p. ej. katana 12 × 1,65 = 19,8 < 21 en la oleada 5).
