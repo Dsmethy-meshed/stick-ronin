@@ -58,6 +58,7 @@ Modo normal, dojo y asedio (desde el 27 nov 2026 también el asedio). La Cacerí
 - [x] LOD2 del zombi bajado a 500 triángulos (Tripo dio 568). **Prueba:** 499 triángulos, RJ y raíces = `zombie_rig.json`.
 - [x] Oni con modelo 3D (`ZMO`, `oni.glb` 1500 + LOD 800/500 desde la Malla inteligente de 1360 caras, pesos del zombi, 0 créditos). **Prueba:** Playwright con un enganche temporal: 5 onis (aka, ao, ki, midori, kuro) con LOD0/1/2 forzados, sin errores; comparado con el remesh de 500 y la malla completa (peores). Falta enganchar `YK.oni.draw` en `index.html` (sesión de armas).
 - [x] Ragdoll del oni con su modelo (`ZMO`, escala del oni; antes usaba el del zombi a escala 1). **Prueba:** Playwright: 3 onis muertos → 3 ragdolls con `r.oni`=1,45, `ZMO.n`=3 sin onis vivos, captura `oni_ragdoll.png`, sin errores.
+- [x] Jefes con modelo, textura y esqueleto propio: Karura y Ō-oni (+ kanabō). 240 créditos de Tripo (2 × malla 100 + textura 20). **Prueba:** Playwright, posturas de cada jefe y muerte del Ō-oni, sin errores. Sin probar en el móvil. Conocido: el taparrabos se abre algo en el salto; los zombis que lanza el Ō-oni siguen siendo palos.
 - [ ] Probarlo Daniel en el móvil (enlace de dev).
 
 ## Evidencia
