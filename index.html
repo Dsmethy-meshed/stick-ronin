@@ -210,6 +210,7 @@ button.gpf,a.gpf,div.gpf{outline:3px solid #ffd04a!important;outline-offset:2px;
 #kgo .kgod{text-align:center;font:900 18px system-ui;color:var(--kc);text-shadow:0 0 14px var(--kc);margin:2px 0 8px;animation:kdrop .4s .1s both}
 #kgo .kgod small{display:block;font:600 12px system-ui;color:#ddd;text-shadow:none;opacity:.85;margin-top:2px}
 #kgo .krow{display:flex;gap:12px;justify-content:center;align-items:stretch;perspective:900px;flex-wrap:wrap}
+.kcard.fus{box-shadow:0 0 26px #ffd23a}.kcard.fus .kin{background:linear-gradient(150deg,color-mix(in srgb,var(--kc) 45%,#1a1206),#1a1206 75%)!important}.kcard.fus .ktag{color:#ffd23a}.fusb.no{opacity:.45;filter:grayscale(1)}.fusp{opacity:.75;font-size:12px;margin:2px 0 8px}
 .kcard{position:relative;flex:1 1 230px;max-width:300px;min-height:150px;cursor:pointer;animation:kin .5s var(--d) cubic-bezier(.2,1.5,.4,1) both;-webkit-tap-highlight-color:transparent}
 @keyframes kin{0%{transform:translateY(90px) rotateY(100deg) scale(.6);opacity:0}70%{transform:translateY(-6px) rotateY(-8deg) scale(1.06);opacity:1}100%{transform:none}}
 .kcard .kin{position:relative;height:100%;box-sizing:border-box;border-radius:16px;padding:12px 12px 10px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--kc) 30%,#1b151e),#141017 60%);border:3px solid var(--rc);box-shadow:0 0 0 1px #000,0 8px 22px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--rc) 55%,transparent);transition:transform .12s}
@@ -1105,7 +1106,7 @@ function resetGame(){if(typeof ROCKS!=='undefined')ROCKS.length=0;if(typeof BPOO
  const tp=targetPose();P.J=finishPose(...tp.raw);P.JV=P.J.map(()=>[0,0,0]);P.Jdraw=P.J;P.bladeL=tp.blade;
  scarf=[];for(let i=0;i<8;i++)scarf.push({x:0,y:1.45,z:-2-i*.1,px:0,py:1.45,pz:-2-i*.1});
  for(const sl of slashes)scene.remove(sl.grp);slashes=[];miniQueue=[];delayedMinis=[];
- RUN=newRun();wIdx=0;if(typeof craneG!=='undefined'&&craneG)fjReset();LOOT=[];PROJ=[];DELAY=[];zs=[];spiderT=rand(15,25);yokaiT=rand(10,16);rags=[];frags=[];ghostsArr=[];trail=[];parts=parts.filter(p=>p.k==='p');
+ RUN=newRun();FZ=[];wIdx=0;if(typeof craneG!=='undefined'&&craneG)fjReset();LOOT=[];PROJ=[];DELAY=[];zs=[];spiderT=rand(15,25);yokaiT=rand(10,16);rags=[];frags=[];ghostsArr=[];trail=[];parts=parts.filter(p=>p.k==='p');
  decN=0;decI=0;decDirty=true;hookTarget=null;
  kills=0;combo=0;comboT=0;dmgFlash=0;slowT=0;hitstop=0;
  wave=1;waveQueue=0;waveBreak=0;waveSpawnT=1;banner('OLEADA 1');
@@ -3089,7 +3090,7 @@ INKS.onChange(()=>inkApply());
 inkApply();
 let vibT=0;function kgVib(p,force){if(!KGFX.vib||!('vibrate' in navigator))return;const n=performance.now();if(!force&&n-vibT<100)return;vibT=n;try{navigator.vibrate(p)}catch(_){}}
 function kgOn(){return!!RUN&&!NET.on&&!(TRAIN&&TRAIN.mp)}
-function kgNew(){return{slots:{},pas:{},duo:{},shinpo:{},ham:[],kam:{},rr:1,rrN:0,ban:3,banned:[],pact:null,boons:{},buy:{},oniTaken:false,done:{},hok:null,hokSel:0,hurtBoss:false,breath:0,omikiTok:0}}
+function kgNew(){return{fus:{},slots:{},pas:{},duo:{},shinpo:{},ham:[],kam:{},rr:1,rrN:0,ban:3,banned:[],pact:null,boons:{},buy:{},oniTaken:false,done:{},hok:null,hokSel:0,hurtBoss:false,breath:0,omikiTok:0}}
 const kv=c=>KG.base*KG.lvmul[Math.min(3,(c.lv||1)-1)]*(1+(c.bon||0));
 const kgTxt=(s,m)=>s.replace(/\{(\d+)\}/g,(_,n)=>Math.round(+n*m));
 function kgCount(ka){const G=RUN.kg;let n=0;for(const s in G.slots)if(G.slots[s].ka===ka)n++;if(G.pas[ka])n++;return n}
@@ -3101,6 +3102,7 @@ function kgCalc(){
  const G=RUN.kg||(RUN.kg=kgNew()),W=weapon().id;
  for(const s in G.slots){const c=G.slots[s];K.slot[s]={ka:c.ka,v:kv(c)};if(KAMI[c.ka].st)K.st[c.ka]=1;else K.inari=1}
  for(const ka in G.pas){if(K.st[ka]||ka==='inari'&&K.inari)K.pas[KAMI[ka].pas[0]]=kv(G.pas[ka])}
+ K.fus=FUS_IDS.filter(id=>(G.fus||{})[id]&&K.slot&&Object.values(K.slot).some(c=>c.ka===FUS[id].a)&&Object.values(K.slot).some(c=>c.ka===FUS[id].b)).map(id=>{const F=FUS[id],L=Object.values(K.slot).filter(c=>c.ka===F.a||c.ka===F.b);return{id,F,v:L.reduce((a,c)=>a+c.v,0)/L.length}});
  for(const d in G.duo)K.duo[d]=1;for(const s in G.shinpo)K.sp[s]=1;
  for(const h of G.ham)if(h.w===W)K.ham[h.id]=1;
  const sets={};for(const id in G.kam){const n=G.kam[id];if(!n)continue;const k=KAMON[id];sets[k.set]=(sets[k.set]||0)+n;K.kam[id]=n}
@@ -3221,7 +3223,7 @@ function kgStep(){amjTick();psTick();
  if(KS.slot.waza&&KS.slot.waza.ka==='kagu'&&P.fireT>0){P.fireT-=DT;P.fireTk=(P.fireTk||0)-DT;if(P.fireTk<=0){P.fireTk=.12;kgZone('fire',P.x,P.z,1.1,2,KS.slot.waza.v)}}
  if(P.dashT>0){kgTrailTick();if(KS.slot.hashiri)kgDashTick()}
  for(const p of PROJ)if(p.twice&&!p.tw2&&p.d>p.outD*.5){p.tw2=1;p.hit=new Set()}
- kgHokStep();
+ kgHokStep();fusStep();
  for(const e of KST){const k=e.ks;if(!e.alive||!k){KST.delete(e);continue}let act=0;
   if(k.sh>0){k.sh-=DT;act=1}
   if(k.bn>0){act=1;k.bnK-=DT;if(k.bnK<=0){k.bnK=.5;kgDeal(e,.2*k.bn*k.bnP,{col:KAMI.kagu.c});if(!goreLite())addP({k:'s',x:e.x,y:e.y+1.2,z:e.z,vx:0,vy:1.5,vz:0,life:.3,max:.3,size:.12,c:[1,.5,.15]})}if(!KS.sp.kagu){k.bnT-=DT;if(k.bnT<=0)k.bn=0}}
@@ -3272,6 +3274,7 @@ function kgZone(k,x,z,r,t,v,o){if(ZN.length>40)ZN.shift();const Z=Object.assign(
 function kgOnHit(e,hit,d){
  const src=hit.src,W=weapon().id;if(FJX.vamp&&(src==='kiri'||src==='tame')&&time-(P.vampT??-9)>.25){P.vampT=time;P.hp=Math.min(P.hpMax,P.hp+1)}
  if(e.ks&&e.ks.sh>0&&src!=='proc')kgBolt([e.x,e.y+1.1,e.z],2,d*.5,new Set([e]));
+ if(src==='kiri'&&KS.fus&&KS.fus.length)fusHit(e);
  if(src==='kiri'||src==='tame'){P.streak=(P.streak||0)+1;
   const s=KS.slot.kiri;if(src==='kiri'&&s){switch(s.ka){
    case'raijin':kgShock(e);if(time-(P.boltT??-9)>.3){P.boltT=time;kgBolt([e.x,e.y+1.1,e.z],3,.8*s.v,new Set([e]))}break;
@@ -3289,7 +3292,7 @@ function kgOnHit(e,hit,d){
  if(hit.arrow){e.arrN=(e.arrN||0)+1;if(KS.ham.hamaya&&e.arrN%3===0){fireBoom({x:e.x,y:e.y+1.2,z:e.z,rad:1.8});kgAoe([e.x,e.y,e.z],1.8,1.2*SM.dmg,null,{col:'#ffb34a'})}}
 }
 // mientras dura el dash: lo que atraviesas
-function kgDashTick(){const s=KS.slot.hashiri;if(!P.kgDash)P.kgDash=new Set();
+function kgDashTick(){fusDash();const s=KS.slot.hashiri;if(!P.kgDash)P.kgDash=new Set();
  if(s.ka==='kagu'){P.ftk=(P.ftk||0)-DT;if(P.ftk<=0){P.ftk=.06;kgZone('fire',P.x,P.z,.9,2,s.v)}}
  if(s.ka==='benzai'){P.ftk=(P.ftk||0)-DT;if(P.ftk<=0){P.ftk=.08;kgZone('petal',P.x,P.z,1,2,s.v)}}
  if(s.ka==='raijin')kgNear([P.x,P.y,P.z],1.5,e=>{if(P.kgDash.has(e))return;P.kgDash.add(e);kgShock(e);kgArc([P.x,P.y+1,P.z],[e.x,e.y+1,e.z],KFX.sh,.2,.05);kgDeal(e,.6*s.v,{col:KAMI.raijin.c})});
@@ -3308,7 +3311,7 @@ function kgPerfect(f){if(time<(P.pdCd||0))return false;P.pdCd=time+Math.max(.6,K
  kgWave([P.x,P.y,P.z],2.6,'#bfefff',.45);kgNum([P.x,P.y+2.3,P.z],'避',1.9,'#bfefff');sfx('parry');kgVib([20,30,60],true);shake=Math.max(shake,.15);
  if(f&&f.alive){if(!f.kind&&!f.spider)f.stun=Math.max(f.stun||0,.8);else f.atkCd=Math.max(f.atkCd||0,1.2)}if(EF.rayo)chainLightning();kgParry(f);return true}
 // tras la esquiva perfecta (antes, tras el parry): efecto de la ranura 返
-function kgParry(f){P.parryT0=time;if(!KS.on)return;const s=KS.slot.kaeshi,c=[P.x,P.y,P.z];
+function kgParry(f){P.parryT0=time;if(!KS.on)return;fusCast('kaeshi');const s=KS.slot.kaeshi,c=[P.x,P.y,P.z];
  if(s)switch(s.ka){
   case'raijin':kgBolt([P.x,P.y+1.3,P.z],5,2*s.v);break;
   case'fujin':ring(c,4,.35);kgNear(c,4,e=>kgKnock(e,.8*s.v,2.2));break;
@@ -3322,6 +3325,7 @@ function kgParry(f){P.parryT0=time;if(!KS.on)return;const s=KS.slot.kaeshi,c=[P.
 function kgCharge(C,t){if(!KS.on||t<.2)return;const tF=C.kind==='slam'?1:C.kind==='cleave'?1.2:C.kind==='iai'?1.5:C.kind==='aim'?.9:1;P.tameT=time;P.tameFull=!!C.ready||t>=tF;P.iaiX=!!(KS.ham.iaishin&&weapon().id==='katana'&&t>=tF&&t<tF+.4);
  const W=weapon().id,s=KS.slot.tame,F=[Math.sin(P.yaw),Math.cos(P.yaw)],fc=[P.x+F[0]*2,P.y,P.z+F[1]*2];
  DELAY.push({t:.16,fn:()=>{if(state!=='play'||P.dead)return;
+  fusCast('tame');
   if(s)switch(s.ka){
    case'raijin':for(let i=0;i<3;i++)flashLine([fc[0]+rand(-.4,.4),fc[1]+6,fc[2]+rand(-.4,.4)],fc,.25);ring(fc,2,.3);kgNear(fc,2,e=>{kgShock(e);kgDeal(e,4*s.v,{col:KAMI.raijin.c})});sfx('boom');shake=Math.max(shake,.25);break;
    case'fujin':{let n=0;for(const e of zs){if(!e.alive)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d<5&&(dx*F[0]+dz*F[1])/(d||1)>.5){kgDeal(e,1*s.v,{col:KAMI.fujin.c});kgKnock(e,.5*s.v,2.2);n++}}for(let i=0;i<14;i++){const a=P.yaw+rand(-.5,.5);addP({k:'s',x:P.x,y:P.y+1,z:P.z,vx:Math.sin(a)*14,vy:.5,vz:Math.cos(a)*14,life:.35,max:.35,size:.08,c:[.6,1,.8]})}sfx('whoosh');break}
@@ -3335,7 +3339,7 @@ function kgCharge(C,t){if(!KS.on||t<.2)return;const tF=C.kind==='slam'?1:C.kind=
 const c0=()=>[P.x,P.y,P.z];
 function kgSpinTick(){if(KS.ham.sharin&&weapon().id==='naginata'&&time-(P.shrT??-9)>.6){P.shrT=time;for(let i=0;i<6;i++){const a=i/6*6.283+time;addProj({k:'slash',x:P.x,y:P.y+1.1,z:P.z,vx:Math.sin(a)*16,vy:0,vz:Math.cos(a)*16,life:.3,bounce:0,direct:true,dmg:.6,R:.6})}}}
 // especial usado
-function kgSpecial(){P.wazaT=time;if(!KS.on)return;const s=KS.slot.waza,W=weapon().id,F=[Math.sin(P.yaw),Math.cos(P.yaw)];
+function kgSpecial(){P.wazaT=time;if(!KS.on)return;fusCast('waza');const s=KS.slot.waza,W=weapon().id,F=[Math.sin(P.yaw),Math.cos(P.yaw)];
  if(s)switch(s.ka){
   case'raijin':{const hit=new Set();for(let i=0;i<5;i++)DELAY.push({t:i*.11,fn:()=>{if(state!=='play')return;const t=nearestAlive(P.x,P.z,11,hit);if(!t)return;hit.add(t);const to=[t.x,t.y+1,t.z];kgArc([to[0]+rand(-1,1),to[1]+9,to[2]+rand(-1,1)],to,KFX.sh,.35,.14);kgWave([t.x,t.y,t.z],2.2,KAMI.raijin.c,.35);kgShock(t);kgDeal(t,3*s.v,{col:KAMI.raijin.c});kgAoe(to,1.3,1*s.v,t,{col:KAMI.raijin.c});sfx('boom');shake=Math.max(shake,.35)}});break}
   case'fujin':kgZone('tornado',P.x+F[0]*2,P.z+F[1]*2,2.4,4,s.v,{dx:F[0]*3,dz:F[1]*3});kgWave(c0(),3,KAMI.fujin.c,.4);sfx('whoosh');break;
@@ -3509,9 +3513,9 @@ function kgVfxArcs(){
  for(const W of KWAVE){W.t-=1/60;if(W.t<=0)continue;const f=1-W.t/W.max,r=W.r*(.25+.75*f),n=20,w=.12*(1-f)+.03;for(let i=0;i<n;i++){const a=i/n*6.283,b=(i+1)/n*6.283;gl([W.x+Math.cos(a)*r,W.y+.12,W.z+Math.sin(a)*r],[W.x+Math.cos(b)*r,W.y+.12,W.z+Math.sin(b)*r],w,W.col)}}KWAVE=KWAVE.filter(W=>W.t>0)}
 function kgVfxDraw(){kgVfxArcs();psDraw();
  for(let i=0;i<KTRAIL.length;i++){const q=KTRAIL[i];q.t-=1/60;const n=KTRAIL[i+1];if(n&&q.t>0&&n.t>0&&Math.hypot(n.x-q.x,n.z-q.z)<3){gl([q.x,q.y,q.z],[n.x,n.y,n.z],.14*q.t/.45+.02,q.col);if(q.ka==='raijin'&&tick%2===0)kgZig([q.x,q.y,q.z],[n.x,n.y,n.z],.03,KFX.sh,3)}}KTRAIL=KTRAIL.filter(q=>q.t>0);
- for(const Z of ZN)kgZoneFx(Z);
+ for(const Z of ZN)kgZoneFx(Z);fusDraw();
  // arma con el brillo de su kami (ranura de ataque)
- const s=KS.slot.kiri;if(s&&P&&!P.dead&&P.Jdraw){const c=kcol(KAMI[s.ka].c),hd=toW(P,P.ryaw,P.Jdraw[7]),pl=.5+.5*Math.sin(time*6);gp(hd,.1+.04*pl,c);
+ const s=KS.slot.kiri;if(s&&P&&!P.dead&&P.Jdraw){const c=kcol(fusTint(s.ka)),hd=toW(P,P.ryaw,P.Jdraw[7]),pl=.5+.5*Math.sin(time*6);gp(hd,.1+.04*pl,c);
   if(P.atk&&tick%2===0)addP({k:'s',x:hd[0],y:hd[1],z:hd[2],vx:rand(-1,1),vy:rand(.5,2),vz:rand(-1,1),life:.35,max:.35,size:.1,c:c.toArray()});
   else if(tick%8===0)addP({k:'s',x:hd[0],y:hd[1],z:hd[2],vx:0,vy:1,vz:0,life:.4,max:.4,size:.07,c:c.toArray()})}}
 // barras de armadura, santuarios, flechas enemigas, señuelos
@@ -3548,6 +3552,56 @@ function ryuKill(id){const b=ryuLevel(id);RYUM.k[id]=(RYUM.k[id]||0)+1;if(++ryuD
 function ryuUnlock(w){if(RYUM.u[w]||!RYU[w])return;RYUM.u[w]=true;ryuSave();setTimeout(()=>banner('流 ¡Estilo desbloqueado: '+RYU[w][1]+'!'),1200)}
 // ---------- lista de bendiciones que tienes ----------
 function kgBlessList(){const G=RUN.kg,L=[];for(const[s]of KSLOT){const c=G.slots[s];if(c)L.push({c,ka:c.ka,n:KAMI[c.ka].s[s][0],s})}for(const ka in G.pas)L.push({c:G.pas[ka],ka,n:KAMI[ka].pas[1],s:'pas'});return L}
+/* ===== FUSIONES 合体 (29 nov 2026): dos kami en tus ranuras a nivel FUSN.lv o más → carta dorada → elemento nuevo =====
+ Cada ranura que sea de uno de los dos kami añade el efecto del elemento. Si quitas uno de los dos, la fusión se duerme. */
+const FUSN={lv:2,hitCd:.35,cap:7,omiki:1.6,hit:.5,tick:.45,tickDt:.4,tame:1.6,waza:2,dash:.4,kaeshi:2.2};
+const FUS={
+ arashi:{a:'raijin',b:'fujin',k:'嵐',n:'Tormenta',ico:'🌩',c:'#c8ff4a',d:'Tornados eléctricos que arrastran y electrocutan',pull:5,move:3,zt:1.6,touch:(e,v)=>kgShock(e)},
+ gokuen:{a:'kagu',b:'fujin',k:'獄炎',n:'Fuego del infierno',ico:'🔥',c:'#ff3d00',d:'Remolinos de fuego que corren y prenden a todos',move:4.5,zt:2,touch:(e,v)=>kgBurn(e,2,v)},
+ niebla:{a:'kagu',b:'yuki',k:'霧',n:'Niebla',ico:'🌫',c:'#b9d3d8',d:'Vapor hirviente: los que están dentro no pueden atacar',zt:2.6,touch:(e,v)=>{e.atkWind=0;e.atkCd=Math.max(e.atkCd||0,1.2)}},
+ hyo:{a:'raijin',b:'yuki',k:'雹',n:'Granizo',ico:'🌨',c:'#7ab8ff',d:'Lluvia de granizo: escarcha, rayo y destroza la armadura',zt:1.4,touch:(e,v)=>{if(e.yr>0){e.yr-=1.5*v;if(e.yr<=0){e.yr=0;kgBreak(e)}}kgFrost(e,1);kgShock(e)}},
+ ketsugetsu:{a:'hachi',b:'tsuku',k:'血月',n:'Luna de sangre',ico:'🩸',c:'#d4004e',d:'Marca y hiere a la vez; cada golpe te cura 1',zt:1.2,heal:1,touch:(e,v)=>{kgWound(e,.6*v,v);kgMark(e)}},
+ kyubi:{a:'inari',b:'benzai',k:'九尾',n:'Nueve colas',ico:'🦊',c:'#ffb3e6',d:'Encanta enemigos para que luchen por ti y suelta fuegos de zorro',zt:1.6,fox:1,touch:(e,v)=>kgCharm(e,3*v,Math.random()<.25)},
+ plasma:{a:'raijin',b:'kagu',k:'雷火',n:'Plasma',ico:'☄',c:'#ff8cff',d:'Todo lo que toca explota y salta al siguiente',boom:1.5,zt:1,touch:(e,v)=>{kgBurn(e,1,v);kgShock(e)}},
+ ventisca:{a:'fujin',b:'yuki',k:'吹雪',n:'Ventisca',ico:'❄',c:'#e8fbff',d:'Viento helado que empuja y congela en pocos segundos',push:4,move:2.5,zt:2,touch:(e,v)=>kgFrost(e,2)}};
+const FUS_IDS=Object.keys(FUS);
+const FUSB=(()=>{try{return JSON.parse(localStorage.getItem('stickronin_fus')||'{}')||{}}catch(_){return{}}})();
+function fusLv(ka){const G=RUN.kg;let m=0;for(const s in G.slots)if(G.slots[s].ka===ka)m=Math.max(m,G.slots[s].lv||1);return m}
+/* bendiciones que faltan por subir para abrir una fusión con los kami que ya llevas (el Omiki las prefiere) */
+function fusWant(L){const G=RUN.kg;return L.filter(b=>b.s!=='pas'&&fusLv(b.ka)<FUSN.lv&&FUS_IDS.some(id=>!(G.fus||{})[id]&&(FUS[id].a===b.ka&&fusLv(FUS[id].b)>0||FUS[id].b===b.ka&&fusLv(FUS[id].a)>0)))}
+function fusReady(){const G=RUN.kg,F=G.fus||{};return FUS_IDS.filter(id=>!F[id]&&fusLv(FUS[id].a)>=FUSN.lv&&fusLv(FUS[id].b)>=FUSN.lv)}
+function fusOf(slot){const s=KS.slot&&KS.slot[slot];return s&&KS.fus?KS.fus.find(f=>f.F.a===s.ka||f.F.b===s.ka):null}
+function fusTint(ka){const f=KS.fus&&KS.fus.find(f=>f.F.a===ka||f.F.b===ka);return f?f.F.c:KAMI[ka].c}
+function fusGet(id){const G=RUN.kg,first=!FUSB[id];(G.fus||(G.fus={}))[id]=1;FUSB[id]=(FUSB[id]||0)+1;try{localStorage.setItem('stickronin_fus',JSON.stringify(FUSB))}catch(_){}
+ return first}
+let FZ=[];
+function fusZone(f,x,z,r,t,o){if(FZ.length>=FUSN.cap)FZ.shift();const Z=Object.assign({f,x,z,y:groundAt(x,P.y+.6,z),r,t,m:1,tk:.02,dx:0,dz:0},o||{});FZ.push(Z);return Z}
+function fusHurt(f,e,amt){if(!e.alive)return;f.F.touch(e,f.v);const c=[e.x,e.y+1,e.z];kgDeal(e,amt*f.v,{col:f.F.c});
+ if(f.F.boom){ring([e.x,e.y,e.z],f.F.boom,.2);kgAoe(c,f.F.boom,amt*.15*f.v,e,{col:f.F.c})}}
+function fusMove(f,e,x,z){if(e.kind||e.spider||!e.alive)return;const dx=x-e.x,dz=z-e.z,l=Math.hypot(dx,dz)||1;if(f.F.pull&&l>.5){e.vx+=dx/l*f.F.pull*.5;e.vz+=dz/l*f.F.pull*.5}if(f.F.push){e.vx-=dx/l*f.F.push*.6;e.vz-=dz/l*f.F.push*.6}}
+function fusFox(n){for(let i=0;i<n;i++){const a=P.yaw+(i-(n-1)/2)*.6;addProj({k:'fire',x:P.x,y:P.y+1.3,z:P.z,vx:Math.sin(a)*4,vy:2,vz:Math.cos(a)*4,life:2.5,rad:1.2})}}
+/* golpe normal */
+function fusHit(e){const f=fusOf('kiri');if(!f)return;if(time-(f.F.t0??-9)<FUSN.hitCd)return;f.F.t0=time;const c=[e.x,e.y+1,e.z];kgWave([e.x,e.y,e.z],1.5,f.F.c,.28);
+ const L=[];kgNear(c,1.5,q=>{if(q!==e)L.push(q)});if(e.alive)fusHurt(f,e,FUSN.hit);for(const q of L)fusHurt(f,q,FUSN.hit*.7);
+ if(f.F.heal)P.hp=Math.min(P.hpMax,P.hp+f.F.heal);if(f.F.fox&&Math.random()<.3)fusFox(1);
+ if(f.F.move){const a=P.yaw+rand(-.3,.3);fusZone(f,e.x,e.z,1.1,1.2,{dx:Math.sin(a)*f.F.move,dz:Math.cos(a)*f.F.move,m:.6})}}
+/* cargado (tame), especial (waza) y esquiva perfecta (kaeshi) */
+function fusCast(slot){const f=fusOf(slot);if(!f)return;const F=f.F,c=[P.x,P.y,P.z];
+ if(slot==='tame'){for(const o of[-.45,0,.45]){const a=P.yaw+o;fusZone(f,P.x+Math.sin(a)*2,P.z+Math.cos(a)*2,1.5,F.zt,{dx:Math.sin(a)*(F.move||1.5),dz:Math.cos(a)*(F.move||1.5)})}kgWave([P.x+Math.sin(P.yaw)*2,P.y,P.z+Math.cos(P.yaw)*2],2.6,F.c,.4);kgNear([P.x+Math.sin(P.yaw)*2,P.y,P.z+Math.cos(P.yaw)*2],2.2,e=>fusHurt(f,e,FUSN.tame))}
+ else if(slot==='waza'){fusZone(f,P.x,P.z,4,6,{follow:1,m:FUSN.waza});kgWave(c,4,F.c,.5);kgWave(c,2.4,F.c,.35);if(F.fox)fusFox(5);sfx('boom');shake=Math.max(shake,.3)}
+ else if(slot==='kaeshi'){kgWave(c,4.5,F.c,.45);kgNear(c,4.5,e=>fusHurt(f,e,FUSN.kaeshi));if(F.heal)P.hp=Math.min(P.hpMax,P.hp+5);if(F.fox)fusFox(3)}}
+/* dash: rastro del elemento */
+function fusDash(){const f=fusOf('hashiri');if(!f)return;P.fusTk=(P.fusTk||0)-DT;if(P.fusTk<=0){P.fusTk=.09;fusZone(f,P.x,P.z,1.2,f.F.zt*.7,{m:FUSN.dash/FUSN.tick})}}
+function fusStep(){for(const Z of FZ){Z.t-=DT;Z.tk-=DT;if(Z.follow){Z.x=P.x;Z.z=P.z;Z.y=P.y}else{Z.x+=Z.dx*DT;Z.z+=Z.dz*DT}
+  if(Z.tk<=0){Z.tk=FUSN.tickDt;const f=Z.f;kgNear([Z.x,Z.y,Z.z],Z.r,e=>{fusMove(f,e,Z.x,Z.z);if(e.fusT>time)return;e.fusT=time+FUSN.tickDt*.8;fusHurt(f,e,FUSN.tick*Z.m)},18)}}
+ FZ=FZ.filter(Z=>Z.t>0)}
+function fusDraw(){for(const Z of FZ){const F=Z.f.F,c=kcol(F.c),r=Z.r*Math.min(1,Z.t*2),T=time,big=Z.follow?2:1;
+  if(F.pull||F.move){const n=(goreLite()?5:8)*big;for(let i=0;i<n;i++){const u=i/n,a=T*9+u*12,rr=r*(.25+.75*u),p=[Z.x+Math.cos(a)*rr,Z.y+.1+u*2.2,Z.z+Math.sin(a)*rr];gl(p,[Z.x+Math.cos(a+.8)*rr,p[1]+.12,Z.z+Math.sin(a+.8)*rr],.06,c)}}
+  else{const n=(goreLite()?4:6)*big;for(let i=0;i<n;i++){const a=T*1.6+i/n*6.283,rr=r*(.4+.5*((i%3)/2));gp([Z.x+Math.cos(a)*rr,Z.y+.35+.3*(i%3)+.15*Math.sin(T*5+i),Z.z+Math.sin(a)*rr],.13,c)}}
+  if((F.a==='raijin')&&tick%3===0)kgZig([Z.x,Z.y+2,Z.z],[Z.x+rand(-r,r),Z.y,Z.z+rand(-r,r)],.045,c,4)}
+ if(KS.fus&&P&&!P.dead&&P.Jdraw)KS.fus.forEach((f,j)=>{const c=kcol(f.F.c);for(let i=0;i<5;i++){const a=time*2.4*(j%2?-1:1)+i/5*6.283;gp([P.x+Math.cos(a)*.55,P.y+.25+.35*(i%3)+.1*Math.sin(time*4+i),P.z+Math.sin(a)*.55],.05,c)}})}
+/* libro de fusiones (códice) */
+function fusBook(){return`<h3>合 Libro de fusiones ${FUS_IDS.filter(i=>FUSB[i]).length}/${FUS_IDS.length}</h3><p class="fusp">Dos kami en tus ranuras, los dos a nivel ${FUSN.lv} o más, abren una carta dorada.</p>`+FUS_IDS.map(id=>{const F=FUS[id],ok=FUSB[id];return`<div class="cx fusb${ok?'':' no'}" style="--kc:${ok?F.c:'#555'}"><b>${ok?F.ico+' '+F.k+' '+F.n:'？？？'}</b><span>${ok?F.d:'Sin descubrir'}</span><small>${ok?KAMI[F.a].ico+' '+KAMI[F.a].n+' + '+KAMI[F.b].ico+' '+KAMI[F.b].n:KAMI[F.a].ico+' + ？'}</small></div>`}).join('')}
 // ---------- ofertas ----------
 const kgId=o=>o.t+':'+(o.ka||o.id||'')+':'+(o.s||'');
 function kgPool(kind){const G=RUN.kg,out=[];
@@ -3557,10 +3611,10 @@ function kgPool(kind){const G=RUN.kg,out=[];
  const K=KAMI[ka];if(!G.pas[ka]&&(K.st?Object.values(G.slots).some(c=>c.ka===ka):Object.values(G.slots).some(c=>c.ka==='inari')))out.push({t:'pas',ka,w:1.3});
  for(const id in DUO){const D=DUO[id];if(G.duo[id]||(D.a!==ka&&D.b!==ka))continue;const o=D.a===ka?D.b:D.a;if(kgHas(o)&&kgHas(ka))out.push({t:'duo',id,w:3})}
  if(!G.shinpo[ka]&&(kgCount(ka)>=3||G.nijiSp&&kgHas(ka)))out.push({t:'sp',ka,w:G.nijiSp?50:4});
- const L=kgBlessList().filter(b=>(b.c.lv||1)<4);if(L.length)out.push({t:'omiki',ref:pick(L),w:.3});
+ const L=kgBlessList().filter(b=>(b.c.lv||1)<4);if(L.length){const P2=fusWant(L);out.push({t:'omiki',ref:pick(P2.length?P2:L),w:P2.length?FUSN.omiki:.3})}
  return out.filter(o=>!G.banned.includes(kgId(o)))}
 function kgDraw(pool,n,ex){const out=[],P2=pool.slice();while(out.length<n&&P2.length){const s=P2.reduce((a,o)=>a+(o.w||1),0);let r=Math.random()*s,i=0;for(;i<P2.length-1;i++){r-=P2[i].w||1;if(r<=0)break}const o=P2.splice(i,1)[0];if(ex&&ex.some(x=>kgId(x)===kgId(o)))continue;out.push(o)}return out}
-function kgMakeOffer(kind){const G=RUN.kg,n=kind==='orb'?KG.orb.n:(kind!=='start'&&G.boons.card4)?4:3;let o=kgDraw(kgPool(kind),n);
+function kgMakeOffer(kind){const G=RUN.kg,n=kind==='orb'?KG.orb.n:(kind!=='start'&&G.boons.card4)?4:3;let o=kgDraw(kgPool(kind),n);if(kind!=='start'){const R2=fusReady().filter(id=>!G.banned.includes('fus:'+id+':'));if(R2.length){const c={t:'fus',id:pick(R2)};if(o.length>=n)o[o.length-1]=c;else o.push(c)}}
 
  if(kind==='wave'&&o.some(x=>x.t==='sp'))G.nijiSp=0;
  if(kind==='wave'&&wave>=KG.pact.from&&!(G.pact&&G.pact.left>0)&&Math.random()<KG.pact.p){const c=pick(Object.keys(CURSE)),b=pick(Object.keys(BOON).filter(x=>!G.boons[x]));if(b)o.push({t:'pact',c,b})}
@@ -3570,6 +3624,7 @@ function kgCardInfo(o){const G=RUN.kg;
  if(o.t==='slot'){const K=KAMI[o.ka],S=K.s[o.s],m=KG.base,cur=G.slots[o.s];const sl=KSLOT.find(x=>x[0]===o.s);
   return{ico:K.ico,col:K.c,kan:K.k,tag:sl[1]+' '+sl[2],name:S[0],desc:kgTxt(S[1],m),r:0,rep:cur?KAMI[cur.ka].ico+' '+KAMI[cur.ka].s[o.s][0]:null,ka:o.ka}}
  if(o.t==='pas'){const K=KAMI[o.ka];return{ico:K.ico,col:K.c,kan:K.k,tag:'✧ Pasiva',name:K.pas[1],desc:K.pas[2],r:0,ka:o.ka}}
+ if(o.t==='fus'){const F=FUS[o.id];return{ico:KAMI[F.a].ico+KAMI[F.b].ico,col:F.c,col2:'#ffd23a',kan:F.k,tag:'合体 FUSIÓN',name:FUSB[o.id]?F.n:'？？？ ¡Nueva!',desc:F.d,r:-1,duo:1,fus:1}}
  if(o.t==='duo'){const D=DUO[o.id];return{ico:KAMI[D.a].ico+KAMI[D.b].ico,col:KAMI[D.a].c,col2:KAMI[D.b].c,kan:D.k,tag:'結 MUSUBI',name:D.n,desc:D.d,r:-1,duo:1}}
  if(o.t==='sp'){const K=KAMI[o.ka];return{ico:K.ico,col:K.c,kan:'神宝',tag:'★ SHINPŌ',name:SHINPO[o.ka][0],desc:SHINPO[o.ka][1],r:-2,ka:o.ka}}
  if(o.t==='omiki'){const b=o.ref,lv=b.c.lv||1;return{ico:'🍶',col:'#f3e3b5',kan:'御神酒',tag:'OMIKI',name:b.n,desc:`Nivel ${lv} → ${lv+1}: ×${String(KG.lvmul[lv-1]).replace('.',',')} → ×${String(KG.lvmul[lv]).replace('.',',')}`,r:-3,ka:b.ka}}
@@ -3579,7 +3634,7 @@ function kgCardHints(o){const G=RUN.kg,h=[];const ka=o.ka;
   if(!kgHas(ka))for(const id in DUO){const D=DUO[id];if(G.duo[id])continue;const p=D.a===ka?D.b:D.b===ka?D.a:null;if(p&&kgHas(p)){h.push(`✦ ¡Abre MUSUBI ${KAMI[D.a].ico}${KAMI[D.b].ico} ${D.k}!`);break}}}
  return h}
 function kgCardHTML(o,i){const I=kgCardInfo(o),H=kgCardHints(o),rc=I.r>=0?I.col:I.r===-1?'#ffd23a':I.r===-2?'#ffb020':I.r===-3?'#f3e3b5':'#7a3cff';
- return`<div class="kcard${I.duo?' duo':''}${I.r===-2?' sp':''}${I.pact?' pact':''}${H.some(x=>x[0]==='✦')?' opens':''}" data-i="${i}" style="--kc:${I.col};--kc2:${I.col2||I.col};--rc:${rc};--d:${(i*.09+.12).toFixed(2)}s">
+ return`<div class="kcard${I.duo?' duo':''}${I.fus?' fus':''}${I.r===-2?' sp':''}${I.pact?' pact':''}${H.some(x=>x[0]==='✦')?' opens':''}" data-i="${i}" style="--kc:${I.col};--kc2:${I.col2||I.col};--rc:${rc};--d:${(i*.09+.12).toFixed(2)}s">
   <div class="kin"><div class="kbg">${I.kan}</div><div class="ktop"><span class="kico">${I.ico}</span><span class="ktag">${I.tag}</span></div>
   <div class="kname">${I.name}</div><div class="kdesc">${I.desc}</div>${I.rep?`<div class="krep">reemplaza: ${I.rep}</div>`:''}${H.map(x=>`<div class="khint">${x}</div>`).join('')}</div></div>`}
 // ---------- pantallas ----------
@@ -3622,13 +3677,13 @@ function kgBanish(i){const G=RUN.kg;if(G.ban<=0)return;const o=KOFF.o[i];if(o.t=
 function kgApply(o){const G=RUN.kg;
  if(o.t==='slot')G.slots[o.s]={ka:o.ka,lv:1};
  else if(o.t==='pas')G.pas[o.ka]={ka:o.ka,lv:1};
- else if(o.t==='duo')G.duo[o.id]=1;else if(o.t==='sp')G.shinpo[o.ka]=1;
+ else if(o.t==='fus')fusGet(o.id);else if(o.t==='duo')G.duo[o.id]=1;else if(o.t==='sp')G.shinpo[o.ka]=1;
  else if(o.t==='omiki'){o.ref.c.lv=Math.min(4,(o.ref.c.lv||1)+1)}
  else if(o.t==='pact'){P.hp=Math.max(1,P.hp-KG.pact.hp);G.pact={c:o.c,b:o.b,left:KG.pact.waves}}
  refreshSM();kgHudUpd()}
 function kgPick(i,c){const o=KOFF.o[i];if(!o)return;KGO.dataset.done='1';const prevDuo=Object.keys(RUN.kg.duo).length,prevSp=Object.keys(RUN.kg.shinpo).length;kgApply(o);const I=kgCardInfo(o);
  KGO.querySelectorAll('.kcard').forEach((x,j)=>x.classList.add(j===i?'pick':'gone'));KGO.classList.add('picked');sfx(o.t==='sp'||o.t==='duo'?'ready':'parry');kgVib(o.t==='duo'||o.t==='sp'?[30,40,80]:40,true);
- kgBurst(c,I.col);const big=o.t==='duo'||o.t==='sp'||o.t==='pact';
+ kgBurst(c,I.col);const big=o.t==='duo'||o.t==='sp'||o.t==='pact'||o.t==='fus';if(o.t==='fus'){I.name=FUS[o.id].n;I.ico=FUS[o.id].ico}
  setTimeout(()=>{if(big)kgSynFX(I)},450);
  setTimeout(()=>{KGO.dataset.done='0';KGO.classList.remove('picked');if(KOFFK==='start'){kgHide();kgCloseStart()}else if(KOFFK==='orb'){KOFF=null;KORB=null;kgHide();state='play';hudShow(true);refreshSM();kgResumeFX()}else{RUN.kg.done.cards=wave;KOFF=null;kgEndQueue()}},big?2000:950)}
 function kgBurst(el,col){try{const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=document.createElement('div');d.className='kburst';d.style.left=cx+'px';d.style.top=cy+'px';
@@ -3767,7 +3822,7 @@ function kgCodex(){const kami=KAMI_IDS.map(k=>{const K=KAMI[k];return`<div class
  const ta=Object.keys(TATARI).map(t=>`<div class="cx" style="--kc:${TATARI[t].c}"><b>${TATARI[t].k} ${t==='o'?'Ō':t[0].toUpperCase()+t.slice(1)}</b><span>${TATARI[t].d}</span></div>`).join('');
  const ar=Object.keys(TYPE_N).map(t=>`<div class="cx"><b>${TYPE_N[t]} · ${KAI[t].sk}</b><span>会心 ×${String(KAI[t].m).replace('.',',')}: ${KAI[t].d}</span><small>⚒ ${TSUCHI[t].map(h=>h[1]+': '+h[2]).join(' · ')}<br>流 ${RYU[t][1]}: ${RYU[t][2]}</small></div>`).join('');
  const fj=`<div class="cx"><b>等級 Rareza</b><span>${FJ.rarN.map((n,i)=>`<b style="color:${FJ.rarC[i]}">${n}</b> ×${String(FJ.rarM[i]).replace('.',',')}`).join(' · ')}</span><small>La rareza sube el daño y además la velocidad de ataque, la carga y la recarga del especial (+6/12/20 %). Las armas iguales llenan la barra de fusión; las de otro tipo se cambian, se venden o se funden en acero. Las sueltan zombis, arañas, yokai, minijefes, onis y jefes.</small></div>`+`<div class="cx"><b>研 Afilado</b><span>${FJ.afi.map(a=>(a.k?a.k+' ':'')+a.n).join(' · ')}</span><small>Terrorífica: una estadística +60 % y otra −30 %. Divina: +50 % de daño y +20 % a todo.</small></div>`+Object.keys(FJ.st).map(k=>`<div class="cx" style="--kc:${FJ.st[k].c}"><b>${FJ.st[k].k} ${FJ.st[k].n}</b><span>${FJ.st[k].d}</span></div>`).join('')+`<div class="cx"><b>⛏ Menas</b><span>Al empezar cada oleada aparecen rocas con vetas: 3 golpes y sueltan una piedra. También las dan los minijefes.</span></div>`;
- return`<h3>⛩ Los 8 kami</h3>${kami}<h3>結 Musubi (dúos)</h3>${duo}<h3>変 Henge</h3>${hg}<h3>祟 Campeones</h3>${ta}<h3>⚔ Armas</h3>${ar}<h3>鍛 Forja</h3>${fj}`}
+ return`<h3>⛩ Los 8 kami</h3>${kami}<h3>結 Musubi (dúos)</h3>${duo}<h3>変 Henge</h3>${hg}<h3>祟 Campeones</h3>${ta}<h3>⚔ Armas</h3>${ar}<h3>鍛 Forja</h3>${fj}${fusBook()}`}
 
 function kgShowCodex(){let d=$('kgCodex');if(!d){d=document.createElement('div');d.id='kgCodex';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target.closest('button'))d.style.display='none'})}d.innerHTML='<button>✖ Cerrar códice</button>'+kgCodex();d.style.display='block';d.scrollTop=0}
 
@@ -4310,7 +4365,7 @@ function draw(){
  // indicador del gancho
  if(state==='play'&&hookTarget&&!P.grap&&!P.dead){const g=hookTarget;hookInd.visible=true;hookInd.position.set(g.x,g.y+.45,g.z);hookInd.lookAt(camera.position);const s=1+Math.sin(time*6)*.1;hookInd.scale.setScalar(s*Math.max(.8,Math.hypot(g.x-camera.position.x,g.z-camera.position.z)/9))}else hookInd.visible=false;
  if(zmpOn)ZMP.end();poolEnd();flushDecals();
- {const U=trMat.uniforms,ink=!!KGFX.ink,sk=KS.slot&&KS.slot.kiri;U.uC.value.set(ink?(W.blunt?0x2a221c:0x111015):(W.blunt?0xffd2a8:0xf4f1ea));U.uE.value.set(sk?KAMI[sk.ka].c:ink?0xc8102e:(W.blunt?0xffb060:0x9fe3ff));U.uBl.value=W.blunt?1:0}writeTrail();writeParts();
+ {const U=trMat.uniforms,ink=!!KGFX.ink,sk=KS.slot&&KS.slot.kiri;U.uC.value.set(ink?(W.blunt?0x2a221c:0x111015):(W.blunt?0xffd2a8:0xf4f1ea));U.uE.value.set(sk?fusTint(sk.ka):ink?0xc8102e:(W.blunt?0xffb060:0x9fe3ff));U.uBl.value=W.blunt?1:0}writeTrail();writeParts();
 }
 /* HUD */
 const hpI=$('hp').firstElementChild,killsEl=$('kills'),comboEl=$('combo'),waveEl=$('wave'),banEl=$('banner'),hookB=$('bHook');
