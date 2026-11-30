@@ -14,3 +14,6 @@
 - Las cartas mejoran lo que tienes; reemplazar es una rareza (5 % de las tandas). Las fusiones liberan una ranura.
 - Hay progreso permanente: oro, árbol y prestigio.
 - El mapa de prestigio se desbloquea al superar la oleada 20 (dos jefes). Segundo mapa: bosque de sakura con islas flotantes, con colores propios (imagen de Daniel).
+- El bosque se abre al superar la oleada 20, es mucho más difícil y sus zombis trepan; se dibuja en tinta japonesa (Daniel).
+- La ofuda solo dispara en el aire sobre la grulla (Daniel).
+- Los 12 estilos cambian combo y mecánica; nv 2 y 4 son +10 % de daño, nv 3 y 5 mejoran la mecánica.
