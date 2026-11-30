@@ -369,13 +369,13 @@ for(const b of BOXES){
 let MAP=0,FOREST=null;const FADE=[];/* piezas del bosque (árbol, islote, puente…): cada una se transparenta entera si tapa al jugador */
 const MAP_BOX=[BOXES.slice()],BOXES_ALL=()=>MAP_BOX[0].concat(MAP_BOX[1]||[]);
 const FOR={bound:28,bark:0x2a2226,barkTop:0x6b5d5c,plank:0x3a2c28,plankTop:0x8d7a6c,rock:0x55504f,rockTop:0x8f8984,torii:0xc8102e,pink:[0xf2a9c4,0xe888ae,0xf6c3d6,0xdb6f9c],petals:900,
- tops:[],ways:[],/* copas pisables y caminos (los llena forestBuild; las pruebas los recorren) */
+ tops:[],ways:[],cols:[],/* copas pisables y caminos (los llena forestBuild; las pruebas los recorren) */
  small:[],/* sakuras pequeños, los llena forestBuild */
  /* x, z, medio ancho del tronco, altura, giro de las ramas (cuartos de vuelta) */
  trees:[[0,-17,2,17,0],[-12,-9,1.5,15,1],[12.5,-10,1.6,16,3],[-16,8,1.6,15,1],[15,9,1.5,15,3],[0,17,1.8,17,2],[-23,-18,1.5,15,0],[23,-20,1.5,15,0],[22,22,1.6,16,2],[-22,21,1.6,16,2]]};
 function forestBuild(){
  const G0=new THREE.Group(),L=[],rnd=(i=>()=>{i=i*16807%2147483647;return i/2147483647})(4242),rr=(a,b)=>a+rnd()*(b-a),V=(x,y,z)=>new THREE.Vector3(x,y,z),T3=new THREE.Object3D(),C=h=>new THREE.Color(h);
- const BARK=C(0x6e4234),BARK2=C(0xa46a52),MOSS=C(0x8f9a58),ROCK=C(0x93889c),ROCK2=C(0x6f6682),F=FOR,uP={value:V(0,0,0)},uE={value:V(0,0,0)},uT={value:0};F.small.length=F.tops.length=F.ways.length=0;
+ const BARK=C(0x6e4234),BARK2=C(0xa46a52),MOSS=C(0x8f9a58),ROCK=C(0x93889c),ROCK2=C(0x6f6682),F=FOR,uP={value:V(0,0,0)},uE={value:V(0,0,0)},uT={value:0};F.small.length=F.tops.length=F.ways.length=F.cols.length=0;
  /* une geometrías (posición, normal y color) en una sola llamada */
  const merge=list=>{let n=0,m=0;for(const g of list){n+=g.attributes.position.count;m+=g.index?g.index.count:g.attributes.position.count}const P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3),I=new Uint32Array(m);let o=0,q=0;for(const g of list){const c=g.attributes.position.count;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);K.set(g.attributes.color.array,o*3);const ix=g.index?g.index.array:null,l=ix?ix.length:c;for(let i=0;i<l;i++)I[q++]=(ix?ix[i]:i)+o;o+=c}const R=new THREE.BufferGeometry();R.setAttribute('position',new THREE.BufferAttribute(P,3));R.setAttribute('normal',new THREE.BufferAttribute(N,3));R.setAttribute('color',new THREE.BufferAttribute(K,3));R.setIndex(new THREE.BufferAttribute(I,1));return R};
  /* corteza o roca, con musgo en lo que mira hacia arriba */
@@ -413,7 +413,7 @@ function forestBuild(){
   const n2=Math.ceil((top-12)/.42),Ro=w+4.3,an=n2*.6/Ro;ramp(a0+sm*(3.142+.12),12,top,Ro,sm*an);{const af=a0+sm*(3.142+.12+an);for(let R2=Ro;R2>H-.8;R2-=.9){const p=at(af,R2);nb(p[0],p[1],1.5,1.5,top-.32,.32)}const p0=at(af,Ro),p1=at(af,H*.8);g.push(paint(tube([V(p0[0],top-.3,p0[1]),V((p0[0]+p1[0])/2,top-.34,(p0[1]+p1[1])/2),V(p1[0],top-.3,p1[1])],.85,.8,8,7,.36),BARK,BARK2,.75,.5));way.push((p=>[p[0],top,p[1]])(at(af,Ro)),(p=>[p[0],top,p[1]])(at(af,H*.75)))}way.push([x,top,z]);
   {const d=new THREE.CylinderGeometry(H*1.1,H*.86,.95,18,1),p=d.attributes.position,c=new Float32Array(p.count*3),k=C(0);for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),m=1+.07*Math.sin(a*5+x);p.setX(i,p.getX(i)*m);p.setZ(i,p.getZ(i)*m)}d.computeVertexNormals();for(let i=0;i<p.count;i++){k.setHex(F.pink[0]).lerp(C(F.pink[2]),.5+.5*Math.sin(p.getX(i)*1.9+p.getZ(i)*1.3));if(d.attributes.normal.getY(i)<.5)k.multiplyScalar(.8);c[i*3]=k.r;c[i*3+1]=k.g;c[i*3+2]=k.b}d.setAttribute('color',new THREE.BufferAttribute(c,3));g.push(d.translate(x,top-.475,z))}
   for(let i=0;i<12;i++){const a=i/12*6.283,p=at(a,H*1.16);tuft.push([p[0],top-.95,p[1],rr(.85,1.15)])}
-  F.tops.push([x,top,z,H]);F.ways.push(way);lanG.push([x+H*.45,top,z-H*.45,.8]);add(g,own)});
+  F.tops.push([x,top,z,H]);F.cols.push({x,z,r:w*1.25,top,T:own[0],H});F.ways.push(way);lanG.push([x+H*.45,top,z-H*.45,.8]);add(g,own)});
  /* sakuras pequeños */
  for(const[x,z]of[[-5.5,-2],[5.8,-4.6],[4.6,8.4],[-5.2,7.6],[-9.4,1.6],[11.6,-2.4],[-4.2,-9.4],[18.6,-13.5],[-18.8,-11],[-20.6,14],[19,15.6],[6.4,22],[-9,23.4],[-8.6,-23],[11,-24],[24.6,6.6],[-25,6.2]]){const h=rr(2.6,3.4),a=rr(0,6.28),own=box(x,z,.55,.55,0,h),g=[paint(tube([V(x,-.2,z),V(x+Math.cos(a)*.35,h*.4,z+Math.sin(a)*.35),V(x-Math.cos(a)*.15,h*.75,z-Math.sin(a)*.15),V(x,h+.5,z)],.44,.2,8,6),BARK,BARK2,.4,.4)];
   for(let i=0;i<4;i++){const b=a+i*1.57;g.push(paint(tube([V(x,.5,z),V(x+Math.cos(b)*.7,.18,z+Math.sin(b)*.7),V(x+Math.cos(b+.4)*1.3,-.1,z+Math.sin(b+.4)*1.3)],.2,.06,5,5),BARK,BARK2,.3,.8));g.push(paint(tube([V(x,h*.75,z),V(x+Math.cos(b)*.8,h+.2,z+Math.sin(b)*.8),V(x+Math.cos(b)*1.5,h+.35,z+Math.sin(b)*1.5)],.16,.05,5,5),BARK,BARK2));tuft.push([x+Math.cos(b)*1.2,h+rr(.3,.9),z+Math.sin(b)*1.2,rr(1,1.4)])}tuft.push([x,h+1.5,z,rr(1.1,1.5)]);add(g,[own]);F.small.push([x,z])}
@@ -430,15 +430,15 @@ function forestBuild(){
  {const g=[];for(let i=0;i<16;i++){const a=i/16*6.283,R2=9.5+(i%2?1.7:-1.7),p=[];for(let k=0;k<=4;k++){const b=a+k*.075;p.push(V(Math.cos(b)*(R2+.2*Math.sin(k*2)),k%4===0?-.15:rr(.12,.34),Math.sin(b)*(R2+.2*Math.cos(k*2))))}g.push(paint(tube(p,.2,.15,9,6),BARK,BARK2,.3,.9))}add(g,[])}
  /* ===== islotes flotantes alcanzables con el gancho ===== */
  const islet=(x,z,y,R,o)=>{const g=[],c=new THREE.CylinderGeometry(R,R*.14,R*1.5,11,4),p=c.attributes.position;for(let i=0;i<p.count;i++){const yy=p.getY(i),k=yy>R*.74?1:1+.22*Math.sin(i*4.3)+.12*Math.sin(i*9.1);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}c.computeVertexNormals();c.translate(x,y-R*.75,z);g.push(paint(c,ROCK,ROCK2,.6,9));for(let k=0;k<5;k++){const a=k*1.257+rr(-.3,.3);g.push(paint(tube([V(x+Math.cos(a)*R*.5,y+.05,z+Math.sin(a)*R*.5),V(x+Math.cos(a)*R*.98,y,z+Math.sin(a)*R*.98),V(x+Math.cos(a)*R*.95,y-R*.6,z+Math.sin(a)*R*.95),V(x+Math.cos(a+.3)*R*.6,y-R*rr(1,1.5),z+Math.sin(a+.3)*R*.6)],.2,.05,9,5),BARK,BARK2,.3,.9))}
-  const own=o&&o.deco?[]:[box(x,z,R*1.5,R*1.5,y-1,1)];if(own.length){own[0].fx={x0:x-R,x1:x+R,z0:z-R,z1:z+R,y0:y-R*1.3,y1:y+(o&&o.tree?.3:1.5)};if(o&&o.tree){const h=2.6,a=rr(0,6);g.push(paint(tube([V(x,y-.2,z),V(x+Math.cos(a)*.4,y+h*.5,z+Math.sin(a)*.4),V(x,y+h+.4,z)],.4,.18,7,6),BARK,BARK2,.4,.4));own.push(box(x,z,.5,.5,y,h));for(let i=0;i<4;i++)tuft.push([x+Math.cos(i*1.57)*1.2,y+h+rr(.1,.8),z+Math.sin(i*1.57)*1.2,rr(1,1.4)]);tuft.push([x,y+h+1.5,z,1.3])}else lanG.push([x,y,z,.8])}
+  const own=o&&o.deco?[]:[box(x,z,R*1.5,R*1.5,y-1,1)];if(own.length){F.cols.push({x,z,r:R*1.02,top:y,T:own[0]});/* lianas hasta el suelo: por ahí trepan */for(let k=0;k<4;k++){const a=k*1.571+.4;g.push(paint(tube([V(x+Math.cos(a)*R*.95,y-.1,z+Math.sin(a)*R*.95),V(x+Math.cos(a)*(R*.98+.2),y*.6,z+Math.sin(a)*(R*.98+.2)),V(x+Math.cos(a)*R*.9,y*.25,z+Math.sin(a)*R*.9),V(x+Math.cos(a)*R,-.1,z+Math.sin(a)*R)],.09,.06,9,4),BARK,BARK2,.3,.9))}own[0].fx={x0:x-R,x1:x+R,z0:z-R,z1:z+R,y0:y-R*1.3,y1:y+(o&&o.tree?.3:1.5)};if(o&&o.tree){const h=2.6,a=rr(0,6);g.push(paint(tube([V(x,y-.2,z),V(x+Math.cos(a)*.4,y+h*.5,z+Math.sin(a)*.4),V(x,y+h+.4,z)],.4,.18,7,6),BARK,BARK2,.4,.4));own.push(box(x,z,.5,.5,y,h));for(let i=0;i<4;i++)tuft.push([x+Math.cos(i*1.57)*1.2,y+h+rr(.1,.8),z+Math.sin(i*1.57)*1.2,rr(1,1.4)]);tuft.push([x,y+h+1.5,z,1.3])}else lanG.push([x,y,z,.8])}
   else if(o.tree){tuft.push([x,y+R*.8,z,R*.8],[x+R*.5,y+R*.6,z,R*.6],[x-R*.5,y+R*.65,z+R*.3,R*.55]);g.push(paint(tube([V(x,y-.2,z),V(x+.2,y+R*.3,z),V(x,y+R*.8,z)],R*.14,R*.06,5,5),BARK,BARK2))}add(g,own)};
  for(const[x,z,y,R,t]of[[-4,-1,6.4,1.7,0],[6,4.4,5.2,1.6,1],[-9,-3.4,9.6,1.8,1],[8,-8,10,1.6,0],[1,11,9.4,1.9,1],[-20,0,6.6,2.4,1],[20.5,-6,7,2.2,0],[21,15,10,2,1],[-9,16.5,5,1.7,0],[8,23,7,2,1],[-12,-23,8,2,1]])islet(x,z,y,R,{tree:t});
  for(let i=0;i<14;i++){const a=i/14*6.283+rr(-.15,.15),D=rr(36,58);islet(Math.sin(a)*D,Math.cos(a)*D,rr(-4,12),rr(2.2,6.5),{deco:1,tree:1})}
  /* rocas con musgo para subir sin gancho */
- {const g=[],own=[];for(const[x,z,w,h]of[[-8.6,-6.4,2,1.1],[-7.2,-11,1.8,1.6],[9,-6.6,2,1.2],[8,-12.6,1.8,2.2],[-10.6,9.6,2,1.3],[10.5,12,2.2,1.5],[-4.6,-14.6,2,2],[4.4,14.4,2,2],[-21,0,3,2.4],[-19,-2.4,2,1.2],[21,-1,3,2.6],[19.2,1.6,2,1.3],[6,-21,2.4,1.6],[-7,21,2.4,1.7],[-3.4,4.6,1.4,.9]]){const d=w*rr(.8,1.1);own.push(box(x,z,w,d,0,h));const c=new THREE.CylinderGeometry(w*.56,w*.72,h+.3,8,2),p=c.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)<h*.4){const k=1+.12*Math.sin(i*5.3);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}c.computeVertexNormals();c.translate(x,h/2-.15,z);g.push(paint(c,ROCK,ROCK2,.6,9))}
+ {const g=[],own=[];for(const[x,z,w,h]of[[-8.6,-6.4,2,1.1],[-7.2,-11,1.8,1.6],[9,-6.6,2,1.2],[8,-12.6,1.8,2.2],[-10.6,9.6,2,1.3],[10.5,12,2.2,1.5],[-4.6,-14.6,2,2],[4.4,14.4,2,2],[-21,0,3,2.4],[-19,-2.4,2,1.2],[21,-1,3,2.6],[19.2,1.6,2,1.3],[6,-21,2.4,1.6],[-7,21,2.4,1.7],[-3.4,4.6,1.4,.9]]){const d=w*rr(.8,1.1);own.push(box(x,z,w,d,0,h));if(h>1.5)F.cols.push({x,z,r:w*.66,top:h,T:own[own.length-1]});const c=new THREE.CylinderGeometry(w*.56,w*.72,h+.3,8,2),p=c.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)<h*.4){const k=1+.12*Math.sin(i*5.3);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}c.computeVertexNormals();c.translate(x,h/2-.15,z);g.push(paint(c,ROCK,ROCK2,.6,9))}
   /* tronco caído */own.push(box(-6.5,13,7,1.5,0,1.2));g.push(paint(tube([V(-10.2,.5,13),V(-7,.62,13.1),V(-4,.56,12.9),V(-2.8,.5,13)],.72,.62,12,9),BARK,BARK2,.4,.6));add(g,own)}
  /* gran torii */
- {const g=[],own=[],col=c=>{const q=C(c),n=new Float32Array(g[g.length-1].attributes.position.count*3);for(let i=0;i<n.length;i+=3){n[i]=q.r;n[i+1]=q.g;n[i+2]=q.b}g[g.length-1].setAttribute('color',new THREE.BufferAttribute(n,3))};for(const sx of[-1,1]){own.push(box(8.5,sx*3.2+3,1,1,0,6.4));g.push(new THREE.CylinderGeometry(.42,.56,6.5,12).translate(8.5,3.25,sx*3.2+3));col(0xc8242c);g.push(new THREE.CylinderGeometry(.62,.7,.6,12).translate(8.5,.3,sx*3.2+3));col(0x2a2226)}own.push(solid(7.85,9.15,-1.7,7.7,6.4,7));{const c=new THREE.BoxGeometry(1.3,.6,10.4,1,1,8),p=c.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+Math.pow(Math.abs(p.getZ(i))/5.2,3)*.45);c.computeVertexNormals();g.push(c.translate(8.5,6.7,3));col(0x2a2226)}g.push(new THREE.BoxGeometry(.9,.35,9).translate(8.5,6.25,3));col(0xc8242c);own.push(solid(8.2,8.8,-.7,6.7,5,5.4));g.push(new THREE.BoxGeometry(.6,.4,8).translate(8.5,5.2,3));col(0xc8242c);add(g,own)}
+ {const g=[],own=[],col=c=>{const q=C(c),n=new Float32Array(g[g.length-1].attributes.position.count*3);for(let i=0;i<n.length;i+=3){n[i]=q.r;n[i+1]=q.g;n[i+2]=q.b}g[g.length-1].setAttribute('color',new THREE.BufferAttribute(n,3))};for(const sx of[-1,1]){own.push(box(8.5,sx*3.2+3,1,1,0,6.4));F.cols.push({x:8.5,z:sx*3.2+3,r:.6,top:7,T:own[own.length-1]});g.push(new THREE.CylinderGeometry(.42,.56,6.5,12).translate(8.5,3.25,sx*3.2+3));col(0xc8242c);g.push(new THREE.CylinderGeometry(.62,.7,.6,12).translate(8.5,.3,sx*3.2+3));col(0x2a2226)}own.push(solid(7.85,9.15,-1.7,7.7,6.4,7));{const c=new THREE.BoxGeometry(1.3,.6,10.4,1,1,8),p=c.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+Math.pow(Math.abs(p.getZ(i))/5.2,3)*.45);c.computeVertexNormals();g.push(c.translate(8.5,6.7,3));col(0x2a2226)}g.push(new THREE.BoxGeometry(.9,.35,9).translate(8.5,6.25,3));col(0xc8242c);own.push(solid(8.2,8.8,-.7,6.7,5,5.4));g.push(new THREE.BoxGeometry(.6,.4,8).translate(8.5,5.2,3));col(0xc8242c);add(g,own)}
  for(const q of[[6.6,0],[6.6,6],[-2.6,-4.4],[2.8,-7.6],[-7.6,4.2],[2,5.6],[-12.4,-3],[13.6,3.6],[-13.6,12.6],[8.6,16],[-16,-15],[17.6,-17],[-22,10],[23,11],[1,23],[-3,-23]])lanG.push([q[0],0,q[1],1]);
  /* ===== la isla grande: césped con musgo, camino de piedra y acantilado ===== */
  {const R=33,n=72,g=new THREE.PlaneGeometry(R*2,R*2,n,n).rotateX(-Math.PI/2),p=g.attributes.position,c=new Float32Array(p.count*3),q=C(0),GA=C(0xb39a86),GB=C(0x93995f),GC=C(0xd9b8a8);for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),m=Math.sin(x*.55+1)+Math.sin(z*.48+x*.2)+.5*Math.sin(x*1.7-z*1.3),path=Math.min(Math.abs(Math.hypot(x,z)-9.5),Math.abs(x-Math.sin(z*.25)*1.5),Math.abs(z-3+Math.sin(x*.2)*1.4));q.copy(GA).lerp(GB,clamp(.45+m*.28,0,.95));if(path<1.5)q.lerp(GC,clamp(1.6-path,0,.85)+.1*Math.sin(x*6+z*5));c[i*3]=q.r;c[i*3+1]=q.g;c[i*3+2]=q.b;
@@ -2037,6 +2037,7 @@ function addZombie(x,y,z,mini){ZID++;
  zs.push({...mkVariety(mini),zid:ZID,seed:Math.random()*100,offA:Math.random()*Math.PI*2,offR:rand(.6,2.6),lean:Math.random()<.25?rand(.18,.32):rand(-.06,.14),arms:Math.random(),gait:rand(.8,1.25),x,y,z,vx:0,vy:0,vz:0,s,mini:!!mini,r:.25*s,h:1.8*s,yaw:Math.atan2(P.x-x,P.z-z),speed:mini?rand(3,3.6):rand(1.7,2.5),walkT:rand(0,6),alive:true,spawnT:mini?.35:.55,atkCd:.8,atkWind:0,atkAnim:0,climbing:null,overT:0,overDir:[0,0],blocked:null,prevBlocked:null,blockT:0,standingOn:null,iaiT:0,iaiYaw:0,grounded:false,onGround:false,hopCd:0,reachUp:false,stun:0,tumble:0,tumbleV:0,col:mini?COL.mini:pick(COL.z)});
  if(mini)ashRise([x,y,z]);else smoke([x,y,z],12);{const zh=SIEGE.on?Z_HP+Math.floor((Math.max(1,wave)-1)/3):1+Math.floor((Math.max(1,wave)-1)/4);if(zh>1)zs[zs.length-1].shp=mini?Math.ceil(zh/2):zh} // la vida de los zombis sube con las oleadas
  if(kgOn())kgSpawnZ(zs[zs.length-1]);
+ if(MAP===1)zs[zs.length-1].speed*=mini?FORZ.mini:FORZ.spd;/* en el bosque corren más */
 }
 function spawnZombie(){
  for(let k=0;k<24;k++){
@@ -2055,7 +2056,7 @@ function zombieLocal(e,lite){
  if(e.lungeW>0){const k=1-e.lungeW/.5,j=Math.sin(time*40)*.02;pel=[0,.88-.32*k,-.12*k];neck=[j,1.35-.35*k,.25+.15*k];head=[j,1.45-.35*k,.42+.15*k];hL=[-.32,.85-.2*k,-.3-.15*k];hR=[.32,.85-.2*k,-.3-.15*k];fL=[-.2,0,.3];fR=[.2,0,-.28]}
  else if(e.stun>0&&!e.grounded){pel=[0,.95,0];neck=[0,1.45,.05];head=[0,1.6,.08];hL=[-.55,1.55,.1];hR=[.55,1.6,-.05];fL=[-.3,.25,.15];fR=[.3,.15,-.15]}
  else if(e.stun>0){pel=[0,.5,0];neck=[0,1.0,.35];head=[0,1.1,.47];fL=[-.2,0,.25];fR=[.2,0,-.3];hL=[-.25,.08,.5];hR=[.25,.08,.45]}
- else if(e.climbing){const s=Math.sin(ph*2);pel=[0,.95,0];neck=[0,1.45,.12];head=[0,1.58,.18];hL=[-.2,1.75+s*.15,.32];hR=[.2,1.75-s*.15,.32];fL=[-.15,.35+s*.15,.28];fR=[.15,.35-s*.15,.28]}
+ else if(e.climbing||e.wc){const s=Math.sin(ph*2);pel=[0,.95,0];neck=[0,1.45,.12];head=[0,1.58,.18];hL=[-.2,1.75+s*.15,.32];hR=[.2,1.75-s*.15,.32];fL=[-.15,.35+s*.15,.28];fR=[.15,.35-s*.15,.28]}
  else if(!e.grounded){pel=[0,.95,0];neck=[0,1.45,.08];head=[0,1.58,.12];fL=[-.15,.3,.15];fR=[.15,.1,-.1];hL=[-.25,1.85,.25];hR=[.25,1.8,.35]}
  else{
   const sp=Math.hypot(e.vx,e.vz),mv=sp>.3,bob=mv?Math.abs(Math.sin(ph))*.05:0;
@@ -2072,7 +2073,7 @@ function zombieLocal(e,lite){
   else if(e.atkAnim>0){const k=e.atkAnim/.25;hR=[.05,1.1,.75*k+.2];hL=[-.1,1.15,.7*k+.2];neck[2]+=.1*k;head[2]+=.14*k}
  }
  const sc=e.scr||0;
- if(sc>.05&&!e.climbing&&!(e.stun>0)){
+ if(sc>.05&&!e.climbing&&!e.wc&&!(e.stun>0)){
   const q=e.walkT*1.3*(e.scSp||1)+e.seed,k=sc;let S=scrPose(e.sty||0,q,e);
   if((e.styK??1)<1){const O=scrPose(e.psty||0,q,e),t=e.styK;for(const n in S)S[n]=lerp3(O[n],S[n],t)}
   if(e.mirror){for(const n in S)S[n][0]=-S[n][0];const t=S.hL;S.hL=S.hR;S.hR=t;const u=S.fL;S.fL=S.fR;S.fR=u}
@@ -2159,13 +2160,46 @@ function resolvePair(a,b){
  if(Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)<=0)return;
  const top=a.y>b.y?a:b,bot=top===a?b:a,pen=bot.y+bot.h-top.y;
  if(pen<.32&&top.vy<=.8&&!top.climbing){top.y=bot.y+bot.h;top.vy=0;top.onGround=true;top.standingOn=bot;const px=P.x-top.x,pz=P.z-top.z,pl=Math.hypot(px,pz)||1;if(pl>.6){top.x+=px/pl*.007;top.z+=pz/pl*.007}top.x+=(Math.random()-.5)*.014;top.z+=(Math.random()-.5)*.014;return}
- if(a.climbing||b.climbing||a.vy>1||b.vy>1||a.stun>0||b.stun>0)return;
+ if(a.climbing||b.climbing||a.wc||b.wc||a.vy>1||b.vy>1||a.stun>0||b.stun>0)return;
  if(d<1e-4){dx=rand(-1,1);dz=rand(-1,1);d=Math.hypot(dx,dz)}
  const nx=dx/d,nz=dz/d,push=(mn-d)/2;a.x-=nx*push;a.z-=nz*push;b.x+=nx*push;b.z+=nz*push;
  if(push>.035&&Math.random()<.1){const q=Math.hypot(a.vx,a.vz)>Math.hypot(b.vx,b.vz)?a:b;if(!(q.stumT>0)){q.stumT=.38;q.stumS=Math.random()<.5?1:-1}}
  const ta=[P.x-a.x,P.z-a.z],tb=[P.x-b.x,P.z-b.z],la=Math.hypot(...ta)||1,lb=Math.hypot(...tb)||1;
  if((ta[0]*nx+ta[1]*nz)/la>.5)a.blocked=b;if((tb[0]*-nx+tb[1]*-nz)/lb>.5)b.blocked=a;
 }
+/* ===== ZOMBIS DEL BOSQUE (30 nov 2026): más rápidos y te siguen a cualquier altura. Van al árbol, islote o pilar que les acerca a ti, trepan por él (e.wc) y, al llegar a tu altura, se lanzan. Arriba no se caen solos de los puentes. */
+const FORZ={spd:1.85,mini:1.35,climb:[4.4,7.5],need:1.5,leap:6,pick:18};
+/* columna por la que le conviene subir */
+function forPick(e){let b=null,bs=1e9;for(const c of FOR.cols){if(c.top<P.y-1.2)continue;const dp=Math.hypot(P.x-c.x,P.z-c.z)-c.r,de=Math.hypot(e.x-c.x,e.z-c.z)-c.r,k=Math.max(0,dp-2)*2.2+de+(c.H||dp<2?0:8)+Math.sin(e.seed+c.x)*1.5;if(k<bs){bs=k;b=c}}return b}
+function forLeap(e,tx,ty,tz){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz)||1,T=clamp(d/7,.32,1.05);e.wc=null;e.vx=dx/T;e.vz=dz/T;e.vy=Math.max(2,(ty+.5-e.y)/T+.5*G*T);e.leapT=T+.35;e.onGround=e.grounded=false;e.y+=.02}
+/* true = este paso ya está movido (trepando) */
+function forZ(e){
+ e.leapT=Math.max(0,(e.leapT||0)-DT);e.gx=null;if(P.dead){e.wc=null;return false}
+ const dy=P.y-e.y;
+ if(e.wc){const c=e.wc,W=e;W.wcT+=DT;const R0=c.r+e.r,ux=Math.cos(W.wcA),uz=Math.sin(W.wcA),v=clamp(FORZ.climb[0]+dy*.25,FORZ.climb[0],FORZ.climb[1])*(e.slowK??1);
+  if(W.wcT>12||dy<-2.5){e.wc=null;return false}
+  const blocked=(R,y)=>{const x=c.x+ux*R,z=c.z+uz*R;return near(x,z).find(b=>b!==c.T&&b!==GROUND&&!b.nh&&x+e.r>b.x0&&x-e.r<b.x1&&z+e.r>b.z0&&z-e.r<b.z1&&y+e.h>b.y0&&y<b.y1)};
+  /* a tu altura: se lanza a por ti, o al puente/copa por donde se llega */
+  if(dy<.5&&e.y>1){const d=Math.hypot(P.x-e.x,P.z-e.z);if(d<FORZ.leap)forLeap(e,P.x,P.y,P.z);else{const a=Math.atan2(P.z-c.z,P.x-c.x),hi=c.H&&P.y>c.top-3,k=hi?c.H*.5:c.r*.8+1.2;forLeap(e,c.x+Math.cos(a)*k,hi?c.top:P.y,c.z+Math.sin(a)*k)}return false}
+  if(c.H&&e.y>c.top+.05||!c.H&&e.y>c.top+.05){forLeap(e,c.x+ux*c.r*.3,c.top,c.z+uz*c.r*.3);return false}
+  const ny=e.y+v*DT;if(blocked(W.wcR,ny)&&W.wcR<R0+7)W.wcR+=5.5*DT;else{e.y=ny;if(W.wcR>R0&&!blocked(W.wcR-.12,e.y))W.wcR=Math.max(R0,W.wcR-4*DT)}
+  const tx=c.x+ux*W.wcR,tz=c.z+uz*W.wcR,k=Math.min(1,DT*12);e.x+=(tx-e.x)*k;e.z+=(tz-e.z)*k;e.vx=e.vy=e.vz=0;e.yaw=turnTo(e.yaw,Math.atan2(-ux,-uz),10*DT);e.walkT+=9*DT;e.fallFrom=null;e.atkWind=0;e.onGround=false;e.grounded=false;e.hitN=null;return true}
+ if(dy>FORZ.need&&e.grounded&&!e.climbing&&Math.hypot(P.x-e.x,P.z-e.z)<45){
+  if(!e.wcol||(tick+e.zid)%FORZ.pick===0)e.wcol=forPick(e);const c=e.wcol;
+  if(c&&c.top>e.y+1){const dx=c.x-e.x,dz=c.z-e.z,d=Math.hypot(dx,dz),reach=c.r+e.r+.75;e.gx=c.x;e.gz=c.z;
+   if(d<reach||e.hitBox===c.T&&e.hitN){e.wc=c;e.wcT=0;e.wcA=Math.atan2(e.z-c.z,e.x-c.x);e.wcR=Math.max(c.r+e.r,d);e.standingOn=null;return true}
+   /* si algo más le corta el paso (otro tronco, raíz o roca alta), rodea */}}
+ else e.wcol=null;
+ /* si estás abajo, saltan a por ti sin quedarse aturdidos */
+ /* justo encima de ti, en otra plataforma: sale por el borde y se deja caer */
+ if(dy<-1.5&&e.grounded&&Math.hypot(P.x-e.x,P.z-e.z)<2.4){e.gx=P.x+Math.cos(e.offA)*4.2;e.gz=P.z+Math.sin(e.offA)*4.2}
+ if(dy<-1.5&&!e.standingOn&&!e.climbing)e.leapT=Math.max(e.leapT,.4);if(dy<-1.8*e.s)e.climbing=null;/* sin torres por encima de ti */
+ if(e.y<-1.2){e.y=.02;e.vy=0}
+ return false}
+/* en ramas, puentes y copas: no da pasos al vacío si tú sigues a su altura */
+function forEdge(e){if(!e.grounded||e.y<1.6||P.y<e.y-1.5||e.standingOn)return;const a0=Math.atan2(e.dirX,e.dirZ),ok=(a,l)=>groundAt(e.x+Math.sin(a)*l,e.y+.6,e.z+Math.cos(a)*l)>e.y-1.1;
+ if(ok(a0,.75)&&ok(a0,.35))return;for(const o of[.45,-.45,.9,-.9,1.35,-1.35,1.9,-1.9,2.5,-2.5]){const a=a0+(e.zid%2?o:-o);if(ok(a,.75)&&ok(a,.35)){e.dirX=Math.sin(a);e.dirZ=Math.cos(a);e.vx*=.75;e.vz*=.75;return}}
+ e.dirX=e.dirZ=0;e.vx*=.5;e.vz*=.5}
 function updateZombies(){
  const live=zs.filter(e=>e.alive&&!e.spider);lungeN=0;for(const e of live)if(e.lungeW>0||e.inRag&&e.inRag.lunge)lungeN++;
  const headVuln=!!(P.onHead&&P.headT>P.headGrace);live.sort((a,b)=>a.y-b.y);
@@ -2177,16 +2211,16 @@ function updateZombies(){
   if(e.lungeW>0){e.lungeW-=DT;e.vx*=.7;e.vz*=.7;e.vy-=G*DT;moveBody(e);e.yaw=Math.atan2(P.x-e.x,P.z-e.z);if(e.lungeW<=0&&e.alive&&!e.inRag)launchLunge(e);continue}
   e.lungeCd-=DT;
   if(e.stun>0){
-   e.stun-=DT;e.vy=Math.max(e.vy-G*DT,-30);const wasG=e.grounded;moveBody(e);
+   e.wc=null;e.stun-=DT;e.vy=Math.max(e.vy-G*DT,-30);const wasG=e.grounded;moveBody(e);
    if(e.onGround){if(!wasG&&e.tumble){dust([e.x,e.y,e.z],5,1.5);sfx('land');e.stun=Math.max(e.stun,.6)}e.vx*=.85;e.vz*=.85;e.tumble=0}else e.tumble+=e.tumbleV*DT;
    continue;
   }
-  if(KS.on&&kgZAI(e))continue;
+  if(KS.on&&kgZAI(e))continue;if(MAP===1&&forZ(e))continue;
   const dx=P.x-e.x,dz=P.z-e.z,dxz=Math.hypot(dx,dz),dy=P.y-e.y;
   if(e.dirX===undefined||(tick+e.zid)%3===0){
   // a dónde quiere ir: un punto propio alrededor del jugador que se cierra al acercarse (rodean en vez de hacer fila)
   const oR=Math.min(e.offR,dxz*.4),tA=e.offA+Math.sin(time*.3+e.seed)*.6;
-  let gx=P.x+Math.cos(tA)*oR-e.x,gz=P.z+Math.sin(tA)*oR-e.z;const gl=Math.hypot(gx,gz)||1;gx/=gl;gz/=gl;
+  let gx=(e.gx??P.x+Math.cos(tA)*oR)-e.x,gz=(e.gx!=null?e.gz:P.z+Math.sin(tA)*oR)-e.z;const gl=Math.hypot(gx,gz)||1;gx/=gl;gz/=gl;
   const wob=Math.sin(time*(.9+e.seed%1)+e.seed)*.45*clamp(dxz/6,0,1),cw=Math.cos(wob),sw=Math.sin(wob);let wx=gx*cw-gz*sw,wz=gx*sw+gz*cw;
   // vecinos: separación suave y alineación (se mueven como una masa)
   let sx=0,sz=0,ax=0,az=0,nn=0,b1=null,b2=null,d1=9,d2b=9;const cx0=(e.x+40)|0,cz0=(e.z+40)|0;
@@ -2199,13 +2233,14 @@ function updateZombies(){
   const wl=Math.hypot(wx,wz)||1;e.dirX=wx/wl;e.dirZ=wz/wl;
   const crowd=nn>3?.8:1,surge=dxz>12?1.35:1;e.spdNow=e.speed*crowd*surge*(e.slowK??1)*(e.dcy>time?.25:1);
   }
+  if(MAP===1)forEdge(e);
   const sp0=Math.hypot(e.vx,e.vz);
   e.mass=lerp(e.mass||0,clamp(((e.dense||0)-3.5)/3+(e.standingOn&&(e.dense||0)>=3?.3:0),0,1),.08);
   {const tgt=(e.standingOn||((e.mass||0)>.35&&dxz<5))?1:0;e.scr=lerp(e.scr||0,tgt,.06);const pt=e.standingOn?.55+.2*Math.sin(time*1.7+e.seed):(e.scr||0)*.3;e.pitch=lerp(e.pitch||0,pt,.05)}
   if(e.blobs){e.styK=Math.min(1,(e.styK??1)+DT*2.5);e.styT-=DT;if(e.styT<=0){e.psty=e.sty;e.sty=(Math.random()*7)|0;e.mirror=Math.random()<.5;e.styK=0;e.styT=rand(1.5,5);e.scSp=rand(.75,1.6)}}
   if(!P.dead)e.yaw=turnTo(e.yaw,sp0>.4&&dxz>1.2?Math.atan2(e.vx,e.vz):Math.atan2(dx,dz),(e.mini?7:4)*DT);
   const above=!P.dead&&dy>.9*e.s;e.reachUp=above&&dxz<2;
-  let want=P.dead?0:e.spdNow;if(above&&dxz<.5)want=0;if(e.standingOn&&above&&dxz<1.1)want=0;if(e.atkWind>0)want=0;
+  let want=P.dead?0:e.spdNow;if(above&&dxz<.5&&e.gx==null)want=0;if(e.standingOn&&above&&dxz<1.1)want=0;if(e.atkWind>0)want=0;
   if(!e.climbing&&e.blocked&&e.grounded&&(e.blockT>.25&&dxz<3.5||(e.mass||0)>.5&&e.blockT>.15&&dxz<6||e.blockT>1.4&&(above||dxz<6))&&e.blocked.grounded&&!e.blocked.climbing&&Math.hypot(P.x-e.x,P.z-e.z)>Math.hypot(P.x-e.blocked.x,P.z-e.blocked.z)){const t=columnTop(e.blocked),hmax=above?6:dxz<3.5?3.6:1.9;if(t!==e&&t.y+t.h-e.y<hmax)e.climbing=t}
   if(e.climbing){const t=e.climbing;if(!t.alive||t.stun>0||Math.hypot(t.x-e.x,t.z-e.z)>.9)e.climbing=null;else{e.vx=e.vz=0;e.vy=2.6;if(e.y>=t.y+t.h-.02){e.climbing=null;e.vy=2.3;e.overT=.45;const ox=t.x-e.x,oz=t.z-e.z,ol=Math.hypot(ox,oz)||1;e.overDir=[ox/ol,oz/ol]}}}
   else{
@@ -2215,7 +2250,7 @@ function updateZombies(){
   }
   const wasG=e.grounded;moveBody(e);
   // caída física: si pierde el apoyo desde altura, cae dando vueltas y se queda aturdido al llegar al suelo
-  if(e.onGround||(e.standingOn&&e.standingOn.alive)||e.climbing){e.fallFrom=null}
+  if(e.onGround||(e.standingOn&&e.standingOn.alive)||e.climbing||e.leapT>0){e.fallFrom=null}
   else if(e.fallFrom==null)e.fallFrom=e.y;
   else if(e.vy<-2&&e.fallFrom-e.y>.8){
    e.fallFrom=null;e.standingOn=null;e.atkWind=0;e.overT=0;

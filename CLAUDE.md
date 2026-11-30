@@ -140,6 +140,7 @@ Servicios externos que usa el juego:
 ### Mapas (30 nov 2026)
 - `setMap(0|1)`: 0 azoteas, 1 **bosque de sakura** (prueba, solo fuera de github.io: botón «🌸 Probar el bosque», selector en la armería y botón en el dojo; `RUN.map`). Cambia `BOXES`, `BOUND` (19,5 / 28; usar `WB(v)` en vez de números fijos al limitar posiciones), `GPTS` y el decorado. `forestBuild` lo construye la primera vez; `FOR` tiene los números, `mapLook` la luz y el cielo, `FADE` las piezas que se transparentan. Todo con pocas llamadas (instancias y geometrías unidas). Detalle en `02-DOCS/wiki/ftd/mapa-bosque-sakura.md`.
 - Caminos del bosque: cajas con `st` (se suben andando, jugador y enemigos) y `nh` (sin gancho); `FOR.ways` y `FOR.tops` guardan espirales y copas para las pruebas. Las copas se pisan (19-21 m).
+- **Zombis del bosque** (`FORZ`, `forZ`): ×1,85 de velocidad, trepan por troncos, lianas y pilares (`FOR.cols`, `e.wc`) hasta tu altura y se lanzan; `forEdge` evita que se tiren de los puentes. Solo con `MAP===1`.
 - Colisiones por zonas: `near(x,z)` (rejilla de 2 m); si se cambia `BOXES` a mano, poner `BGN=-1`.
 - **Voladores y gancho** (`FLYK`, `FLY_`, `flyAttach/flyCarry/flyStep/flyKill`): a tengu, karasu e ittan-momen el gancho los atrapa y te llevan volando (`P.fly`, `S.snag`) hasta matarlos; encadenar (空) cura. En el bosque `flyDrip` mete bandadas que cuentan para acabar la oleada.
 
