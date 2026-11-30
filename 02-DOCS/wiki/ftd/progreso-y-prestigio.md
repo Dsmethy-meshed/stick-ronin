@@ -20,7 +20,7 @@ Daniel: a partir de la oleada 15-20 solo salen bendiciones que reemplazan y ya n
 
 ## Tienda sin tope y venta automática (30 nov 2026)
 - [x] Tienda sin límite por visita ni por partida; 1-3 unidades por objeto y cada una más cara (`SHOP.up` 0,35).
-- [x] Con legendaria en la mano: iguales de cualquier rareza y de otro tipo no legendarias se venden al pisarlas; las legendarias de otro tipo siguen preguntando (decidido por mí: vender sola una legendaria no tiene vuelta atrás). Un arma que tú dejaste en el suelo tampoco se vende sola.
+- [x] Botón de recogida con 3 modos (Manual, Auto-venta, Auto-forja), recordado entre partidas. Sustituye a la venta automática por tener una legendaria. Las legendarias de otro tipo siempre preguntan (Daniel: «puedes cambiarlas si quieres»).
 - [x] Sin acero con las dos armas legendarias; sin «Templar» en un arma legendaria.
 - Prueba: `shop.js`, con toques reales y pisando las armas.
 

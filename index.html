@@ -164,6 +164,7 @@ button.gpf,a.gpf,div.gpf{outline:3px solid #ffd04a!important;outline-offset:2px;
 #dojo .wb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px}#dojo .wb span{font-size:20px}
 #dojo .row{display:flex;gap:6px;flex-wrap:wrap}#dojo .row button{flex:1}
 #dojo .km{display:grid;grid-template-columns:1fr repeat(5,40px);gap:4px;align-items:center;font-size:13px;margin:4px 0}#dojo .km button{min-height:38px;padding:0}
+#bAuto{position:absolute;right:16px;top:96px;pointer-events:auto;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:rgba(0,0,0,.45);color:#fff;font:800 13px system-ui,sans-serif;touch-action:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}#bAuto i{font-style:normal;margin-right:6px}#bAuto.sell{box-shadow:inset 0 0 0 2px #ffb020;color:#ffd98a}#bAuto.forge{box-shadow:inset 0 0 0 2px #9fb3c8;color:#d5e2f0}#bAuto.flash{background:rgba(209,36,44,.8)}
 #wbtn.flash{background:rgba(209,36,44,.8)}
 #combo{position:absolute;left:50%;top:64px;transform:translateX(-50%);font:900 38px system-ui,sans-serif;color:#fff;-webkit-text-stroke:2px #16141a;opacity:0}
 .b{position:fixed;border-radius:50%;background:rgba(22,20,26,.38);border:2px solid rgba(255,255,255,.6);color:#fff;display:flex;align-items:center;justify-content:center;font:800 13px system-ui,sans-serif;touch-action:none;pointer-events:auto}
@@ -297,7 +298,7 @@ button.gpf,a.gpf,div.gpf{outline:3px solid #ffd04a!important;outline-offset:2px;
 <div id="hud">
  <div id="hp"><i></i></div><div id="post"><i></i></div><div id="hpl">VIDA</div><div id="kgHud"></div>
  <div id="kills">BAJAS 0</div>
- <button id="wbtn">⇄ KATANA</button><button id="bDojo">⚙ DOJO</button><button id="bMenu">☰ MENÚ</button>
+ <button id="wbtn">⇄ KATANA</button><button id="bAuto" style="display:none"></button><button id="bDojo">⚙ DOJO</button><button id="bMenu">☰ MENÚ</button>
  <div id="combo"></div>
  <div id="wave">OLEADA 1</div>
  <div id="banner"></div>
@@ -872,6 +873,7 @@ function bindBtn(el,k){
 }
 bindBtn($('bAtk'),'atk');bindBtn($('bJump'),'jump');bindBtn($('bDash'),'dash');bindBtn($('bHook'),'hook');
 {const b=$('bDash');b.addEventListener('pointerdown',e=>{SPDRAG={x0:e.clientX,y0:e.clientY,dx:0,dy:0}});b.addEventListener('pointermove',e=>{if(SPDRAG&&held.dash){SPDRAG.dx=e.clientX-SPDRAG.x0;SPDRAG.dy=e.clientY-SPDRAG.y0}});b.addEventListener('pointerup',()=>{setTimeout(()=>{SPDRAG=null},50)})}
+$('bAuto').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fjModeNext()});
 $('wbtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();switchWeapon()});
 const cvs=renderer.domElement;
 cvs.addEventListener('pointerdown',e=>{
@@ -2896,7 +2898,7 @@ function quake(fall,force){const r=EF.terremoto;if(!force&&(!r||fall<2))return;c
 // ---- botín en el suelo ----
 function updateLoot(){
  for(const L of LOOT){L.t+=DT;if(P.dead||L.got)continue;if(Math.hypot(L.x-P.x,L.z-P.z)<1.15&&Math.abs(L.y-P.y)<1.6){L.got=true;
-  if(L.item.kind==='piedra'){const S=RUN.kg.stones||(RUN.kg.stones={});S[L.item.st]=(S[L.item.st]||0)+1;banner(FJ.st[L.item.st].k+' +1 '+FJ.st[L.item.st].n)}else if(L.item.kind==='arma'){if(RUN.wpn.some(w=>w&&w.type===L.item.type))fjPickWeapon(L.item);else if(fjAuto(L.item))fjSellIt(L.item);else{L.got=false;fjNear(L);continue}}else if(L.item.kind==='orb'){if(state==='play'){kgOrbOpen(L.item.ka)}else{L.got=false;continue}}else if(L.item.kid)kgAddKamon(L.item.kid);sfx('ready');sparks([L.x,L.y+1,L.z],[0,1,0],10,[1,.9,.5])}}
+  if(L.item.kind==='piedra'){const S=RUN.kg.stones||(RUN.kg.stones={});S[L.item.st]=(S[L.item.st]||0)+1;banner(FJ.st[L.item.st].k+' +1 '+FJ.st[L.item.st].n)}else if(L.item.kind==='arma'){if(RUN.wpn.some(w=>w&&w.type===L.item.type&&(w.rar||0)<3))fjPickWeapon(L.item);else if(!fjAsk(L.item))fjAutoDo(L.item);else{L.got=false;fjNear(L);continue}}else if(L.item.kind==='orb'){if(state==='play'){kgOrbOpen(L.item.ka)}else{L.got=false;continue}}else if(L.item.kid)kgAddKamon(L.item.kid);sfx('ready');sparks([L.x,L.y+1,L.z],[0,1,0],10,[1,.9,.5])}}
  if(FJNskip&&Math.hypot(FJNskip.x-P.x,FJNskip.z-P.z)>2.2)FJNskip=null;
  if(FJN&&(FJN.got||!LOOT.includes(FJN)||Math.hypot(FJN.x-P.x,FJN.z-P.z)>1.6||P.dead||state!=='play'))fjNear(null);
  LOOT=LOOT.filter(L=>!L.got&&(L.t<60||L.item.kind==='arma'&&L.t<90));
@@ -3999,7 +4001,7 @@ function kgCodex(){const kami=KAMI_IDS.map(k=>{const K=KAMI[k];return`<div class
  const hg=Object.keys(HENGE).map(s=>`<div class="cx" style="--kc:${HENGE[s].c}"><b>${HENGE[s].k} ${HENGE[s].n}</b><span>${HENGE[s].d}</span><small>${KAMON_IDS.filter(k=>KAMON[k].set===s).map(k=>KAMON[k].ico+' '+KAMON[k].n).join(' · ')}</small></div>`).join('');
  const ta=Object.keys(TATARI).map(t=>`<div class="cx" style="--kc:${TATARI[t].c}"><b>${TATARI[t].k} ${t==='o'?'Ō':t[0].toUpperCase()+t.slice(1)}</b><span>${TATARI[t].d}</span></div>`).join('');
  const ar=Object.keys(TYPE_N).map(t=>`<div class="cx"><b>${TYPE_N[t]} · ${KAI[t].sk}</b><span>会心 ×${String(KAI[t].m).replace('.',',')}: ${KAI[t].d}</span><small>⚒ ${TSUCHI[t].map(h=>h[1]+': '+h[2]).join(' · ')}<br>流 ${RYU[t][1]}: ${RYU[t][2]}</small></div>`).join('');
- const fj=`<div class="cx"><b>等級 Rareza</b><span>${FJ.rarN.map((n,i)=>`<b style="color:${FJ.rarC[i]}">${n}</b> ×${String(FJ.rarM[i]).replace('.',',')}`).join(' · ')}</span><small>La rareza sube el daño y además la velocidad de ataque, la carga y la recarga del especial (+6/12/20 %). En la ofuda también sube los talismanes por toque (1·1·3 → 1·1·4 → 1·2·4 → 2·2·5), su alcance y su explosión (+15/30/50 %). Las armas iguales llenan la barra de fusión; las de otro tipo se cambian, se venden o se funden en acero; con una legendaria en la mano, las que no son legendarias se venden solas al pisarlas. Las sueltan zombis, arañas, yokai, minijefes, onis y jefes.</small></div>`+`<div class="cx"><b>研 Afilado</b><span>${FJ.afi.map(a=>(a.k?a.k+' ':'')+a.n).join(' · ')}</span><small>Terrorífica: una estadística +60 % y otra −30 %. Divina: +50 % de daño y +20 % a todo.</small></div>`+Object.keys(FJ.st).map(k=>`<div class="cx" style="--kc:${FJ.st[k].c}"><b>${FJ.st[k].k} ${FJ.st[k].n}</b><span>${FJ.st[k].d}</span></div>`).join('')+`<div class="cx"><b>⛏ Menas</b><span>Al empezar cada oleada aparecen rocas con vetas: 3 golpes y sueltan una piedra. También las dan los minijefes.</span></div>`;
+ const fj=`<div class="cx"><b>等級 Rareza</b><span>${FJ.rarN.map((n,i)=>`<b style="color:${FJ.rarC[i]}">${n}</b> ×${String(FJ.rarM[i]).replace('.',',')}`).join(' · ')}</span><small>La rareza sube el daño y además la velocidad de ataque, la carga y la recarga del especial (+6/12/20 %). En la ofuda también sube los talismanes por toque (1·1·3 → 1·1·4 → 1·2·4 → 2·2·5), su alcance y su explosión (+15/30/50 %). Las armas iguales llenan la barra de fusión; las de otro tipo se cambian, se venden o se funden en acero; el botón bajo el de cambiar arma elige qué pasa con las del suelo: ✋ Manual (preguntan), 魂 Auto-venta o ⛓ Auto-forja (acero). Una legendaria de otro tipo siempre pregunta. Las sueltan zombis, arañas, yokai, minijefes, onis y jefes.</small></div>`+`<div class="cx"><b>研 Afilado</b><span>${FJ.afi.map(a=>(a.k?a.k+' ':'')+a.n).join(' · ')}</span><small>Terrorífica: una estadística +60 % y otra −30 %. Divina: +50 % de daño y +20 % a todo.</small></div>`+Object.keys(FJ.st).map(k=>`<div class="cx" style="--kc:${FJ.st[k].c}"><b>${FJ.st[k].k} ${FJ.st[k].n}</b><span>${FJ.st[k].d}</span></div>`).join('')+`<div class="cx"><b>⛏ Menas</b><span>Al empezar cada oleada aparecen rocas con vetas: 3 golpes y sueltan una piedra. También las dan los minijefes.</span></div>`;
  return`<h3>⛩ Los 8 kami</h3>${kami}<h3>結 Musubi (dúos)</h3>${duo}<h3>変 Henge</h3>${hg}<h3>祟 Campeones</h3>${ta}<h3>⚔ Armas</h3>${ar}<h3>鍛 Forja</h3>${fj}${fusBook()}`}
 
 function kgShowCodex(){let d=$('kgCodex');if(!d){d=document.createElement('div');d.id='kgCodex';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target.closest('button'))d.style.display='none'})}d.innerHTML='<button>✖ Cerrar códice</button>'+kgCodex();d.style.display='block';d.scrollTop=0}
@@ -4059,8 +4061,17 @@ function fjOnKill(e){if(!kgOn()||TRAIN&&TRAIN.siege)return;const D=FJ.drop,gy=gr
  else if(e.spider&&!e.kind){if(Math.random()<D.wSpider)fjDropWeapon(e)}
  else if(e.kind&&!e.spider&&e.kind!=='amanojaku'){if(Math.random()<D.wYokai)fjDropWeapon(e)}
  else if(!e.kind&&!e.spider&&!e.mini&&Math.random()<D.wZombie)fjDropWeapon(e)}
-/* con una legendaria en la mano, las de otro tipo que no sean legendarias se venden solas al pisarlas (una legendaria de otro tipo sigue preguntando) */
-function fjAuto(it){const w=RUN.wpn[wIdx];return!!(w&&(w.rar||0)>=3&&(it.rar||0)<3&&!it.w)}
+/* qué hacer con las armas del suelo (botón #bAuto, se recuerda): manual = menú, sell = venderlas, forge = fundirlas en acero (o venderlas si el acero ya no sirve).
+ Siempre: las iguales a una tuya que no es legendaria la mejoran; una legendaria de otro tipo y las que tú soltaste preguntan */
+const FJM={man:['✋','Manual','eliges tú con cada arma'],sell:['魂','Auto-venta','las armas del suelo se venden solas'],forge:['⛓','Auto-forja','las armas del suelo se funden en acero']},FJMK=Object.keys(FJM);
+let FJMODE='man';try{const m=localStorage.getItem('stickronin_auto');if(FJM[m])FJMODE=m}catch(_){}
+let fjMKey='';
+function fjModeUI(){const b=$('bAuto');if(!b)return;const on=kgOn()&&!SIEGE.on&&!horde300&&state!=='title',k=on+FJMODE;if(k===fjMKey)return;fjMKey=k;b.style.display=on?'block':'none';b.className=FJMODE;b.innerHTML=`<i>${FJM[FJMODE][0]}</i>${FJM[FJMODE][1]}`}
+function fjModeNext(){FJMODE=FJMK[(FJMK.indexOf(FJMODE)+1)%3];try{localStorage.setItem('stickronin_auto',FJMODE)}catch(_){}fjModeUI();const b=$('bAuto');b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),300);banner(FJM[FJMODE][0]+' '+FJM[FJMODE][1]+': '+FJM[FJMODE][2]);sfx('swish');kgVib(20);if(FJMODE!=='man'&&FJN&&!fjAsk(FJN.item)){const L=FJN;L.got=true;fjNear(null);fjAutoDo(L.item)}}
+const fjDup=it=>RUN.wpn.some(w=>w&&w.type===it.type);/* igual a una tuya */
+function fjAsk(it){return FJMODE==='man'||!!it.w||!fjDup(it)&&(it.rar||0)>=3}
+function fjAutoDo(it){if(FJMODE==='forge'&&!fjNoSteel())fjSteelIt(it);else fjSellIt(it)}
+function fjSteelIt(it){const n=FJ.steelOf(it.rar||0);RUN.kg.steel=(RUN.kg.steel||0)+n;banner('⛓ +'+n+' acero · '+TYPE_N[it.type]);sfx('blunt');sparks([P.x,P.y+1,P.z],[0,1,0],12,[.8,.85,.95])}
 function fjSellIt(it){const t=FJ.sell(it.rar||0);kgTama(t);banner('魂 +'+t+' · '+TYPE_N[it.type]+' vendida');sfx('ready');sparks([P.x,P.y+1,P.z],[0,1,0],8,[1,.85,.4])}
 const fjNoSteel=()=>RUN.wpn.every(w=>!w||(w.rar||0)>=3);/* con todas legendarias el acero ya no sirve */
 function fjPickWeapon(item){const i=RUN.wpn.findIndex((w,j)=>w&&w.type===item.type&&j===wIdx)>=0?wIdx:RUN.wpn.findIndex(w=>w&&w.type===item.type);
@@ -4097,13 +4108,13 @@ function fjNear(L){if(L&&L===FJNskip)return;if(L===FJN)return;FJN=L;let u=docume
  if(!u){u=document.createElement('div');u.id='fjPick';document.body.appendChild(u);u.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-fp]');if(!b)return;e.stopPropagation();e.preventDefault();b.classList.add('hit');kgVib(20);setTimeout(()=>fjPickAct(b.dataset.fp),90)})}
  if(!L){const card=u.querySelector('.fjp');if(card&&u.style.display!=='none'){card.classList.add('out');setTimeout(()=>{if(!FJN)u.style.display='none'},220)}else u.style.display='none';return}const it=L.item,c=FJ.rarC[it.rar||0],r=it.rar||0;
  const cur=RUN.wpn[wIdx],mN=FJ.rarM[r]*(1+FJ.afi[(it.w&&it.w.afi)??1].d),mC=cur?fjMul(cur):1,better=mN>mC+1e-6;
- u.innerHTML=`<div class="fjp r${r}" style="--rc:${c}"><div class="fjpshine"></div><button data-fp="x" class="fjpx">✖</button><div class="fjpw"><div class="fjpi">${wIcon(it.type,c,56)}</div><div><b>${TYPE_N[it.type]}</b><span>${'★'.repeat(r)} ${FJ.rarN[r]}</span><small class="${better?'up':'dn'}">${better?'▲':'▼'} daño ×${mN.toFixed(2)} <i>(tu ${cur?TYPE_N[cur.type]:''} ×${mC.toFixed(2)})</i></small>${FJ.rarS[r]?`<small>⚡ vel., carga y recarga +${Math.round(FJ.rarS[r]*100)} %</small>`:''}${it.type==='ofuda'&&r?`<small>札 ${OFU.n[r].join('·')} · alcance y explosión +${Math.round((OFU.rng[r]-1)*100)} %</small>`:''}</div></div><div class="fjpb"><button data-fp="eq" class="eq" style="--d:.05s"><b>⇄</b><small>Cambiar</small></button><button data-fp="sell" class="sell" style="--d:.1s"><b>魂</b><small>+${FJ.sell(r)}</small></button>${fjNoSteel()?'':`<button data-fp="steel" class="steel" style="--d:.15s"><b>⛓</b><small>+${FJ.steelOf(r)} acero</small></button>`}</div></div>`;
+ u.innerHTML=`<div class="fjp r${r}" style="--rc:${c}"><div class="fjpshine"></div><button data-fp="x" class="fjpx">✖</button><div class="fjpw"><div class="fjpi">${wIcon(it.type,c,56)}</div><div><b>${TYPE_N[it.type]}</b><span>${'★'.repeat(r)} ${FJ.rarN[r]}</span><small class="${better?'up':'dn'}">${better?'▲':'▼'} daño ×${mN.toFixed(2)} <i>(tu ${cur?TYPE_N[cur.type]:''} ×${mC.toFixed(2)})</i></small>${FJ.rarS[r]?`<small>⚡ vel., carga y recarga +${Math.round(FJ.rarS[r]*100)} %</small>`:''}${it.type==='ofuda'&&r?`<small>札 ${OFU.n[r].join('·')} · alcance y explosión +${Math.round((OFU.rng[r]-1)*100)} %</small>`:''}</div></div><div class="fjpb">${fjDup(it)?'':`<button data-fp="eq" class="eq" style="--d:.05s"><b>⇄</b><small>Cambiar</small></button>`}<button data-fp="sell" class="sell" style="--d:.1s"><b>魂</b><small>+${FJ.sell(r)}</small></button>${fjNoSteel()?'':`<button data-fp="steel" class="steel" style="--d:.15s"><b>⛓</b><small>+${FJ.steelOf(r)} acero</small></button>`}</div></div>`;
  u.style.display='block';sfx('ready')}
 function fjPickAct(a){const L=FJN;if(!L||!LOOT.includes(L)){fjNear(null);return}const it=L.item,r=it.rar||0;
  if(a==='x'){FJNskip=L;fjNear(null);return}
  L.got=true;
  if(a==='sell'){kgTama(FJ.sell(r));banner('魂 +'+FJ.sell(r)+' · vendida');sfx('ready')}
- else if(a==='steel'){RUN.kg.steel=(RUN.kg.steel||0)+FJ.steelOf(r);banner('⛓ +'+FJ.steelOf(r)+' acero');sfx('blunt');sparks([P.x,P.y+1,P.z],[0,1,0],12,[.8,.85,.95])}
+ else if(a==='steel')fjSteelIt(it)
  else{const old=RUN.wpn[wIdx],nw=it.w||genWeapon(it.type,r);P.atk=null;P.charge=null;RUN.wpn[wIdx]=nw;
   if(old)LOOT.push({x:P.x+rand(-.5,.5),y:P.y,z:P.z+rand(-.5,.5),item:{uid:UID++,kind:'arma',type:old.type,rar:old.rar||0,w:old},t:0});
   FJNskip=LOOT[LOOT.length-1];refreshSM();updWUI();banner('⇄ '+TYPE_N[nw.type].toUpperCase()+' '+FJ.rarN[nw.rar||0]);sfx('parry');ring([P.x,P.y,P.z],1.6,.3)}
@@ -4573,7 +4584,7 @@ function hud(){try{kgLabels()}catch(_){}
  const left=waveQueue+oniLeft+zs.length+miniQueue.length+delayedMinis.length+rags.filter(r=>r.convert&&!r.dead).length*2+CORPSES.filter(C=>C.convert).length*2;waveEl.textContent=SIEGE.on?siegeLabel():TRAIN&&TRAIN.mp&&mpHuntLabel()?mpHuntLabel():TRAIN&&TRAIN.mp?'SALA '+NET.code+' · '+(1+Object.keys(NET.peers).length)+' jugador'+(Object.keys(NET.peers).length?'es':''):TRAIN?'DOJO · '+zs.filter(z=>z.alive).length+' enemigos':waveBreak>0?'OLEADA '+wave+' ✓':'OLEADA '+wave+' · quedan '+left;
  if(combo>1){comboEl.textContent='x'+combo;comboEl.style.opacity=Math.min(1,comboT);comboEl.style.transform=`translateX(-50%) scale(${1+comboPop*.5})`}else comboEl.style.opacity=0;
  banEl.style.opacity=Math.min(1,bannerT*1.5);banEl.style.transform=`translate(-50%,-50%) scale(${1+Math.max(0,bannerT-1.8)*.6})`;
- hookB.classList.toggle('off',!hookTarget||!!P.grap);specHUD();{const jb=$('bJump'),t=P.ride?'⬇ BAJAR':'SALTO';if(jb.textContent!==t)jb.textContent=t}
+ hookB.classList.toggle('off',!hookTarget||!!P.grap);specHUD();fjModeUI();{const jb=$('bJump'),t=P.ride?'⬇ BAJAR':'SALTO';if(jb.textContent!==t)jb.textContent=t}
  renderer.domElement.style.filter=dmgFlash>0?`saturate(${1+dmgFlash*2}) brightness(${1-dmgFlash*.3})`:'';
 }
 function showTitle(){
