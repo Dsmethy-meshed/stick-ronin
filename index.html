@@ -1811,7 +1811,7 @@ function updOdDive(md){const D=P.odDive;if(!D)return;if(P.dead||P.trap||P.grap||
    shake=Math.max(shake,.45);hitstop=Math.max(hitstop,.08);fovKick=10;sfx('blunt');sfx('slice');P.land=1;P.inv=Math.max(P.inv,.35);P.vx=P.vz=0;P.speed=0;if(n>2)banner('¡PICADO x'+n+'!')}}
 }
 function updatePlayer(){
- const md=moveDir(),W=weapon();bowUpdTarget();P.bowFace=Math.max(0,(P.bowFace||0)-DT);P.flipT=Math.max(0,(P.flipT||0)-DT);updSky(md);updOdDive(md);
+ const md=moveDir(),W=weapon();bowUpdTarget();P.bowFace=Math.max(0,(P.bowFace||0)-DT);P.flipT=Math.max(0,(P.flipT||0)-DT);updSky(md);updOdDive(md);otpStep();
  if(input.jumpP)P.jumpBuf=.13;if(P.sky)P.jumpBuf=0;if(P.onGround&&!(P.gunJT>0))P.gunJ=0;P.gunJT=Math.max(0,(P.gunJT||0)-DT);P.shotCd=Math.max(0,(P.shotCd||0)-DT);P.shotT=Math.max(0,(P.shotT||0)-DT);P.spinFx=Math.max(0,(P.spinFx||0)-DT);
  if(input.atkP&&P.odDive&&P.odDive.ph!=='dive'){if(P.odDive.t>.05||P.odDive.ph==='apex')P.odDive.q=1;P.atkBuf=0;P.atkQ=0}
  else if(input.atkP&&KS.on&&KS.sty==='fuma'&&weapon().id==='shuriken'&&fumaTap(1)){P.atkBuf=0}
@@ -1927,7 +1927,7 @@ function updatePlayer(){
  }
  if(P.vy<=0)P.jumping=false;
  const iaiMove=a&&a.type==='iai'&&a.t<.16,pull=P.grap&&P.grap.phase==='pull';
- if(!P.wall&&!P.vault&&P.dashT<=0&&!iaiMove&&!pull&&!P.sky&&!P.odDive&&!P.crane){const fl=P.floatT>0&&!P.onGround&&P.vy<2.8&&P.vy>-2.5;if(fl)P.floatT-=DT;P.vy=Math.max(P.vy-G*(fl?.16:1)*DT,-30)}
+ if(!P.wall&&!P.vault&&P.dashT<=0&&!iaiMove&&!pull&&!P.sky&&!P.odDive&&!P.otp&&!P.crane){const fl=P.floatT>0&&!P.onGround&&P.vy<2.8&&P.vy>-2.5;if(fl)P.floatT-=DT;P.vy=Math.max(P.vy-G*(fl?.16:1)*DT,-30)}
  if(P.onHead&&P.onHead.alive){P.x+=P.onHead.vx*DT;P.z+=P.onHead.vz*DT}
  const prevG=P.onGround,lastVy=P.vy,ox=P.x,oz=P.z;
  if(P.crane)craneStep(md);
@@ -3080,7 +3080,7 @@ const TYPE_I={katana:'刀',maza:'棒',nito:'双',odachi:'太',naginata:'薙',tek
 const WDESC={katana:'Equilibrada. Combo rápido de 3 tajos; el último gira y barre. Mantener: desenvaine. Especial: lanzar y teletransporte.',maza:'Pesada y lenta. Mantener: golpe al suelo. Especial: embestida que lanza.',
  nito:'Dos katanas, muy ágil. Mantener: modo demonio (corres más rápido cortando todo lo que tocas). Especial: doble paso en zigzag.',odachi:'Enorme, barridos larguísimos. Combo: tajo der→izq, izq→der y diagonal final. Mantener: tajo vertical imparable (te golpean menos mientras cargas). Especial: lanza la espada hacia arriba y te teletransportas a ella para reposicionarte. En el aire a más de 3 m, atacar = picado con onda enorme (puedes usar el gancho durante la caída).',
  naginata:'Barridos amplios a media distancia. Mantener: giro sobre el asta. Especial: salto con pértiga que acaba en barrido.',tekko:'Puños de hierro, cuerpo a cuerpo puro. Combo: directo, cruzado, gancho y uppercut que lanza al enemigo por los aires (y en el aire recibe crítico). Mantener: puñetazo al suelo. Especial: AGARRE, coges un zombi y lo lanzas contra los demás.',
- kusarigama:'Arcos rápidos y largos con la cadena. Mantener: torbellino de 3 s a tu alrededor (arco corto, largo, corto, largo…), luego vuelve a empezar. Especial: lanza la hoz hacia donde apuntas y te arrastras tras ella; mantenlo para lanzarla más lejos (la que más llega de todas).',ofuda:'Talismanes de onmyōji: lanzas ofuda que buscan al enemigo y estallan (llevan tu bendición de ataque). En el aire solo disparas subido en la grulla. Persiguen al enemigo también hacia arriba y hacia abajo. Toque en combo: 1, 1 y 3 en abanico; la rareza y el afilado suben cuántos lanzas, su alcance, su explosión y la cadencia. Mantener: cargas y al soltar estallas a tu alrededor y sales despedido hacia arriba. Especial: GRULLA, montas un pájaro de papel que vuela libre y rápido (2 s; 3 Rara, 4,5 Épica y sin límite Legendaria); montado, solo tu primer combo aplica los efectos de las bendiciones; pulsa el especial otra vez para saltar y la grulla se lanza al enemigo más cercano y explota.',
+ kusarigama:'Arcos rápidos y largos con la cadena. Mantener: torbellino de 3 s a tu alrededor (arco corto, largo, corto, largo…), luego vuelve a empezar. Especial: lanza la hoz hacia donde apuntas y te arrastras tras ella; mantenlo para lanzarla más lejos (la que más llega de todas).',ofuda:'Talismanes de onmyōji: lanzas ofuda que buscan al enemigo y estallan (llevan tu bendición de ataque). En el aire, a pie: lanzas un talismán al suelo, te teletransportas a él y sueltas una onda (más grande cuanto más alto estabas); disparar en el aire, solo subido en la grulla. Persiguen al enemigo también hacia arriba y hacia abajo. Toque en combo: 1, 1 y 3 en abanico; la rareza y el afilado suben cuántos lanzas, su alcance, su explosión y la cadencia. Mantener: cargas y al soltar estallas a tu alrededor y sales despedido hacia arriba. Especial: GRULLA, montas un pájaro de papel que vuela libre y rápido (2 s; 3 Rara, 4,5 Épica y sin límite Legendaria); montado, solo tu primer combo aplica los efectos de las bendiciones; pulsa el especial otra vez para saltar y la grulla se lanza al enemigo más cercano y explota.',
  kama:'Dos hoces muy rápidas; el 4.º golpe es un torbellino. Mantener: lanzar las hoces. Especial: aparecer a su espalda.',tanegashima:'Mosquete pesado: apunta solo al más cercano (diana roja); la bala atraviesa y estalla. Saltar: disparas al suelo y sales despedido, hasta 3 veces en el aire, con daño en área abajo (lleva tu bendición de ataque). Mantener: apuntar. Especial: mantenlo para ver la guía (arrastra el dedo para apuntar) y suelta: descarga de perdigones que te lanza hacia atrás.',
  yumi:'Apunta solo al enemigo más cercano (marca roja) y puedes disparar corriendo hacia atrás. Toque: ráfaga de 3 flechas (recarga 0,4 s). Mantener: flecha gigante que atraviesa toda la línea (tarda en cargar). Especial: bomba de humo y saltas; flotando apuntas un círculo en el suelo (stick para moverlo, mantén para apuntar más), disparas una flecha explosiva ahí y sales despedido con una voltereta; luego flotas. En el aire: disparar te mantiene flotando; a la 3ª flecha caes clavando el gancho con onda de choque.',shuriken:'Shuriken que rebotan, muy ágil. Toque en combo: 1 shuriken, luego 2 seguidos y luego 5 de golpe en abanico (tras ese, espera un poco más). Mantener: METRALLETA, ráfaga continua de shurikens (unos 8 por segundo) sin dejar de correr; a los 3 s se recalienta un momento; al soltar tras 1 s, abanico de kunai. Es la única arma que dispara corriendo casi a toda velocidad. Especial: bomba de humo y desapareces.'};
 var RUN=null;let SM={},EF={},LOOT=[],PROJ=[],UID=1,DELAY=[];
@@ -3391,7 +3391,7 @@ function kgHas(ka){return kgCount(ka)>0}
 /* kami que actúan en una ranura (dos si está fusionada) y valor de un kami concreto en ella (0 = no está) */
 function kgS(slot){const c=KS.slot[slot];return!c?[]:c.kb?[c,{ka:c.kb,v:c.v}]:[c]}
 function kgIn(slot,ka){const c=KS.slot[slot];return c&&(c.ka===ka||c.kb===ka)?c.v:0}
-function kgReset(){ZN=[];SEALS=[];EP=[];CLONES=[];TUR=[];KNUM=[];KST=new Set();KARC=[];KWAVE=[];KTRAIL=[];EZ=[];if(P){P.psT=0;P.psD=0}{const o=document.getElementById('psFx');if(o)o.style.opacity=0}if(P){P.hpMax=100;P.streak=0;P.dj=0;P.teAir=P.teE=null;P.teT=P.orbT=P.odW=P.kaT=-9;P.sed=P.kaCh=P.tpN=0}}
+function kgReset(){ZN=[];SEALS=[];EP=[];CLONES=[];TUR=[];KNUM=[];KST=new Set();KARC=[];KWAVE=[];KTRAIL=[];EZ=[];if(P){P.psT=0;P.psD=0}{const o=document.getElementById('psFx');if(o)o.style.opacity=0}if(P){P.hpMax=100;P.streak=0;P.dj=0;P.teAir=P.teE=P.otp=null;P.teT=P.orbT=P.odW=P.kaT=-9;P.sed=P.kaCh=P.tpN=0}}
 // recalcula todo lo que dan las bendiciones, martillos, kamon y estilo (lo llama refreshSM)
 function kgCalc(){
  const K={slot:{},st:{},pas:{},duo:{},sp:{},ham:{},hg:{},kam:{},sty:null,styLv:1,pr:{},critCh:0,air:0,kb:1,tamaK:1,on:kgOn()};KS=K;if(!K.on)return;
@@ -3821,7 +3821,7 @@ function kgVfxArcs(){
  for(const W of KWAVE){W.t-=1/60;if(W.t<=0)continue;const f=1-W.t/W.max,r=W.r*(.25+.75*f),n=20,w=.12*(1-f)+.03;for(let i=0;i<n;i++){const a=i/n*6.283,b=(i+1)/n*6.283;gl([W.x+Math.cos(a)*r,W.y+.12,W.z+Math.sin(a)*r],[W.x+Math.cos(b)*r,W.y+.12,W.z+Math.sin(b)*r],w,W.col)}}KWAVE=KWAVE.filter(W=>W.t>0)}
 function kgVfxDraw(){kgVfxArcs();psDraw();
  for(let i=0;i<KTRAIL.length;i++){const q=KTRAIL[i];q.t-=1/60;const n=KTRAIL[i+1];if(n&&q.t>0&&n.t>0&&Math.hypot(n.x-q.x,n.z-q.z)<3){gl([q.x,q.y,q.z],[n.x,n.y,n.z],.14*q.t/.45+.02,q.col);if(q.ka==='raijin'&&tick%2===0)kgZig([q.x,q.y,q.z],[n.x,n.y,n.z],.03,KFX.sh,3)}}KTRAIL=KTRAIL.filter(q=>q.t>0);
- for(const Z of ZN)kgZoneFx(Z);fusDraw();abeDraw();styDraw();
+ for(const Z of ZN)kgZoneFx(Z);fusDraw();abeDraw();styDraw();otpDraw();
  // arma con el brillo de su kami (ranura de ataque)
  const s=KS.slot.kiri;if(s&&P&&!P.dead&&P.Jdraw){const c=kcol(fusTint(s)),hd=toW(P,P.ryaw,P.Jdraw[7]),pl=.5+.5*Math.sin(time*6);gp(hd,.1+.04*pl,c);
   if(P.atk&&tick%2===0)addP({k:'s',x:hd[0],y:hd[1],z:hd[2],vx:rand(-1,1),vy:rand(.5,2),vz:rand(-1,1),life:.35,max:.35,size:.1,c:c.toArray()});
@@ -4519,6 +4519,21 @@ function shurStream0(W,C,md){C.nt=(C.nt||0)-DT;if(!(P.shHotT>0))P.shHeat=(P.shHe
  const t=nearestZombie(12*rg,md.m>.2?Math.atan2(md.x,md.z):P.yaw,Math.PI);const d=(t?Math.atan2(t.x-P.x,t.z-P.z):(md.m>.2?Math.atan2(md.x,md.z):P.yaw))+rand(-.07,.07);
  shot('shur',d,{v:hot?16:22,life:.5*rg,dmg:STRM.dmg,R:.4,bounce:0});const pj=PROJ[PROJ.length-1];if(pj&&pj.k==='shur')pj.hot=hot?1:0;
  P.shotT=.12;P.yaw=turnTo(P.yaw,d,30*DT);C.n=(C.n||0)+1;if(C.n%2)sfx('swish')}
+// ===== OFUDA en el aire (sin grulla): talismán al suelo, teletransporte y onda 瞬 (animación `ofuda:otp`) =====
+const OTP={r:2.6,rF:.16,rMax:5,d:2.4,dF:.14,dMax:4,cd:.6};
+ATK.ofuda=Object.assign({},ATK.katana,{otp:{wind:.12,strike:.06,hold:.14,rec:.18,tilt:0,a0:150,a1:-70,reach:.5,lunge:0,push:0,hs:0,sh:0}});
+const otpGround=()=>groundAt(P.x,P.y-.45,P.z);
+function otpStart(md){if(P.otp||P.trap||P.held||P.carried)return;if(P.wall){P.wall=null;P.wallRun=null;P.wallLock=.3}P.vault=null;P.charge=null;P.atkBuf=0;startAttack({m:0,x:0,z:0},'otp');const a=P.atk;P.otp={a,t:0,T:(a.kf?clamp(a.kT1||.16,.08,.5):.16)/(SM.spd||1)};P.shotCd=Math.max(P.shotCd||0,OTP.cd/(SM.spd||1));sfx('swish')}
+function otpStep(){const O=P.otp;if(!O)return;if(P.dead||P.trap||P.grap||P.crane||P.held||P.carried||P.knockT>0||P.atk!==O.a){P.otp=null;return}
+ if(P.onGround){P.otp=null;otpBoom(0,[P.x,P.y,P.z]);return}
+ O.t+=DT;P.vx*=.8;P.vz*=.8;P.vy=0;P.floatT=0;if(O.t<O.T)return;
+ const a=[P.x,P.y,P.z],gy=otpGround(),fall=Math.max(0,P.y-gy);P.otp=null;P.y=gy;P.vx=P.vy=P.vz=0;P.speed=0;P.onGround=true;P.jumping=false;P.peakY=gy;P.airAtk=0;P.airDash=1;P.land=1;P.inv=Math.max(P.inv,.15);otpBoom(fall,a)}
+function otpBoom(fall,a){const q=ofuCur(),R=Math.min(OTP.rMax,OTP.r+fall*OTP.rF)*q.boom*(KS.on&&KS.ham.bakufu?1.3:1),dm=Math.min(OTP.dMax,OTP.d+fall*OTP.dF),c=[P.x,P.y,P.z];
+ if(fall>.3)flashLine([a[0],a[1]+1,a[2]],[c[0],c[1]+.2,c[2]],.22);
+ for(const h of fall>.3?[a[1]+.9,c[1]+.5]:[c[1]+.5])for(let i=0;i<10;i++){const g=i/10*6.283;addP({k:'s',x:c[0]+Math.sin(g)*.3,y:h+rand(-.5,.5),z:c[2]+Math.cos(g)*.3,vx:Math.sin(g)*5,vy:rand(0,3),vz:Math.cos(g)*5,life:.4,max:.4,size:.09,c:i%3?[.95,.93,.88]:[.8,.06,.12]})}
+ ring(c,R,.4);ring(c,R*.55,.28);dust(c,12,2.5,true);sfx('boom');shake=Math.max(shake,.24);hitstop=Math.max(hitstop,.05);kgVib(20);
+ for(const z of zs){if(!z.alive||z.iaiT>0)continue;const dx=z.x-c[0],dz=z.z-c[2],d=Math.hypot(dx,dz);if(d>R+(z.r||.3)||z.y>c[1]+2||z.y+(z.h||1.8)<c[1]-.6)continue;const k=1/(d||1);procKill(z,[dx*k*6,6,dz*k*6],true,true,dm)}}
+function otpDraw(){const O=P.otp;if(!O)return;const gy=otpGround(),u=clamp(O.t/O.T,0,1),y=P.y+1-(P.y+1-gy)*u*u,w=Math.sin(time*30)*.06;limb([P.x-.16,y+w,P.z],[P.x+.16,y-w,P.z],.06,OFU_W);limb([P.x-.05,y,P.z],[P.x+.05,y,P.z],.07,OFU_R);const r=.5+.4*u;for(let i=0;i<6;i++){const g=time*6+i*1.047;gp([P.x+Math.cos(g)*r,gy+.06,P.z+Math.sin(g)*r],.06,kcol('#ff3048'))}}
 // ===== OFUDA: grulla de papel 折鶴 (especial). Vuela libre 4 s; especial otra vez = saltas y la grulla se lanza al enemigo más cercano y explota =====
 /* vuelo por rareza (común, rara, épica, legendaria = sin límite); en la grulla solo los fx primeros básicos (un combo 1·1·3) llevan los efectos de impacto de las bendiciones */
 const CRN={t:[2,3,4.5,Infinity],fx:3,h:2.6,sp:11,acc:5,boomR:3.2,boomDmg:4.5,birdSp:18,birdT:2.5};
@@ -4611,7 +4626,7 @@ function bowUpdTarget(){const W=weapon();if((W.tap!=='arrow'&&W.tap!=='bullet')|
  for(const z of zs){if(!z.alive||z.iaiT>0)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,dz);if(d>rg)continue;const s=d+(P.bowTgt===z?-2.5:0)+(z.kind?-1.5:0);if(s<bd){bd=s;best=z}}P.bowTgt=best}
 function bowShoot(t,d,o){const rg=SM.rng||1;let vy=0;if(t){const dy=(t.y+(t.h||1.8)*.55)-(P.y+1.3),dh=Math.hypot(t.x-P.x,t.z-P.z)||1;vy=dy/dh*o.v}shot('arrow',d,Object.assign({vy},o))}
 function shootTap(W,md){
- if(P.shotCd>0)return;if(W.tap==='ofuda'&&!P.onGround&&!P.crane){if(time-(P.ofNo??-9)>.5){P.ofNo=time;sfx('block')}return}/* en el aire la ofuda solo dispara subido en la grulla */
+ if(P.shotCd>0)return;if(W.tap==='ofuda'&&!P.onGround&&!P.crane){otpStart(md);return}/* en el aire la ofuda solo dispara subido en la grulla: a pie, te teletransporta al suelo */
  if(W.tap==='shur'&&KS.on&&KS.sty==='fuma'&&fumaTap())return;
  if(W.tap==='ofuda'&&P.crane)P.crane.n++;let sc=(W.shotCd||.4)/(SM.spd||1),rg=SM.rng||1;P.atk=null;if(KS.on)hamTap(W.id);
  if(KS.on&&KS.ham.hayago&&P.hgT>time)sc/=2.5;
@@ -4943,7 +4958,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
  <p>Joystick (izquierda): moverte · arrastra en la derecha: cámara</p>
  <p>Corre contra una pared para subir o correr por ella; al frenarte clavas el arma. GANCHO: sube a la marca blanca</p>
  <p>Toca ⚔ para el combo, mantén ⚔ para el ataque cargado de cada arma, ESPECIAL para su movimiento propio</p>
- <p>En el aire, ⚔ = golpe en caída</p>
+ <p>En el aire, ⚔ = golpe en caída (ofuda: te teletransportas al suelo con una onda)</p>
  <p>Salta sobre sus cabezas y vuelve a saltar para pisarlos</p>
  <p>Al cortarlos, sus trozos se vuelven mini zombis: acaba con todos</p>
  <p>🔄 Versión: la ves abajo en el título y en la pausa. Si hay una versión nueva en GitHub sale un aviso arriba para actualizar, y al actualizar te dice qué ha cambiado. En multijugador avisa si alguien tiene otra versión</p>
