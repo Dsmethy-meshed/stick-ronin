@@ -25,6 +25,13 @@ Daniel: en la oleada 20 dos jefes a la vez y superarla desbloquea el mapa de pre
 - [x] Los zombis aparecen también a tu altura, para que arriba no estés a salvo.
 - Rendimiento (PC, CPU ×4, 66 enemigos, medianas de 4): 1.297 cajas con rejilla de 2 m; paso 2,1 ms en azoteas y 3,1 en el bosque; dibujo 2,2 y 4,1 ms; 59 y 60 fps. Colisiones por zonas: 0 diferencias en 720.000 consultas y en 80.000 movimientos de cuerpos que no empiezan dentro de una caja. ≈263.000 triángulos. La GPU del móvil sigue sin medir.
 
+## Zombis más rápidos que trepan detrás de ti (30 nov 2026)
+- [x] Velocidad ×1,85 (minis ×1,35): media 2,1 → 3,9 m/s; solo en el bosque.
+- [x] Van al árbol, islote o pilar que les acerca a ti, trepan rodeando ramas, se lanzan al llegar a tu altura y no se caen solos de los puentes (`forZ`, `forPick`, `forLeap`, `forEdge`, números en `FORZ`). Lianas en los islotes.
+- [x] **Prueba** (`chase.js`, 12 zombis, 25 s, tú quieto en 13 sitios): llegan 32 de 156 antes y 124 de 156 después. Huyendo por la espiral hasta otra copa: 0 de 10 arriba antes, 9 de 10 después.
+- [ ] Lo más flojo: puente a 8 m (5 de 12) y rama a 12 m (7 de 12).
+- [x] Primero se apilaban en torres de hasta 54 m: ya no trepan unos sobre otros por encima de ti.
+
 ## Decidido por mí
 - Es una isla flotante sin caída al vacío (el borde frena). Solo en pruebas (`MAPTEST`), no en github.io. Colores propios, distintos del blanco-negro-rojo.
 - El prestigio se desbloquea solo con la oleada 20; antes era con nivel 3.
