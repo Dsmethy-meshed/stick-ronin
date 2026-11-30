@@ -1,0 +1,45 @@
+---
+estado: pending-approval
+fecha: 2026-11-30
+---
+
+# Estilos 流: que cada uno sea una versión distinta y mejor del arma
+
+## Qué pide Daniel
+Que los estilos hagan algo de verdad: que cambien un poco el combo y la forma de jugar, no solo un efecto pequeño. Y que el nivel mejore algo.
+
+## Estado actual (leído en el código, 30 nov 2026)
+- El nivel no cambia nada en Te, Heki, Kusari-gama y Abe-ryū. En los otros 8 sí.
+- Ningún estilo cambia el orden del combo.
+
+## Reglas comunes
+1. Nv 1: combo y mecánica nuevos. Nv 2 y 4: +10 % de daño con el estilo cada uno. Nv 3: mejora la mecánica. Nv 5: remate propio.
+2. Kihon no cambia. Se conservan los desbloqueos, las bajas y el nivel que ya tienes.
+3. Todo golpe nuevo o recombinado tiene su hueco en el editor (`arma:tecla`), partiendo de una animación que ya existe.
+4. Solo partida normal y dojo, como ahora.
+
+## Las 12 versiones
+| Arma · estilo | Combo nuevo | Mecánica nueva | Nv 3 | Nv 5 |
+|---|---|---|---|---|
+| Kama · Kusari-gama | tajo, tajo, **lanza una hoz con cadena y arrastra**, giro | Los arrastrados quedan **de espaldas** unos segundos: activan el crítico ×3. El cargado también arrastra | Alcanza más y arrastra yokai pequeños | La hoz engancha a 3 a la vez |
+| Ofuda · Abe-ryū | 1, 1, 3 y un 4.º toque: **sello de estrella** en el suelo | Los talismanes **se quedan pegados**; el cargado los detona todos a la vez (y repite su estallido 3 veces). Solos explotan a los 4 s | Más daño por cada sello acumulado | La estrella aguanta y frena a los que la pisan |
+| Katana · Muramasa | 4 golpes: frontal, lateral, frontal, giro | Las bajas llenan **Sed**; llena, el giro lanza un corte de sangre. Sigue +daño y −vida | Cada golpe del corte cura | Desenvaine encadenable 3 veces si mata |
+| Kanabō · Oni-no-te | 3 golpes: el 3.º es un mazazo vertical | Cargado de **2 niveles**; el 2.º suelta 3 ondas. Los enemigos salen volando y derriban | Cargas andando más rápido | Los que salen volando explotan |
+| Naginata · Tomoe | 4 golpes con **doble giro** final | Cada giro deja remolino; el cargado girando te deja correr | Remolinos más grandes | El remolino te sigue |
+| Tekkō · Te | 6 golpes cada vez más rápidos y uppercut | Tras el uppercut puedes **saltar tras él** y seguir el combo en el aire. El 5.º hace ×3 | El 5.º aturde en área | El remate aéreo lo estrella contra el suelo con onda |
+| Nitō · Niten | 5 golpes con corte en cruz | Un **doble de tu segunda espada** golpea a otro enemigo cercano | El modo demonio dura más | Salen 2 dobles |
+| Ōdachi · Nodachi | Los mismos 3, y si **esperas** antes del 3.º sale más fuerte | Cargado de 2 niveles, más largo | El golpe esperado lanza una ola | El tajo cargado parte la armadura |
+| Kusarigama · Gyokko | 4.º golpe: tirón que junta | Te mueves durante el torbellino; el gancho rebota | Rebota en 4 | El torbellino arrastra |
+| Yumi · Heki | 1 flecha potente que atraviesa en vez de 3 | **Tiro perfecto:** soltar justo al brillar hace ×3. Sin teledirigidas | Ventana más amplia | El tiro perfecto atraviesa todo |
+| Tanegashima · Teppō-tai | Cada 3.er disparo es una **salva** con 2 tiradores | Ya no dependen solo del especial | Duran más | 4 tiradores |
+| Shuriken · Fūma | Gigante que vuelve | Pulsa otra vez para **dejarlo girando** en el sitio | Gira más tiempo | Mantener: orbita a tu alrededor |
+
+## Orden propuesto
+1. Kama y Ofuda (las que Daniel está usando). Las prueba y ajusta.
+2. Las 10 restantes, en grupos de 3 o 4.
+
+## Fuera de alcance
+Estilos nuevos, cambiar cómo se desbloquean y modelos 3D nuevos.
+
+## Aprobación
+Pendiente de Daniel. No hay nada programado.
