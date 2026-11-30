@@ -20,7 +20,7 @@ Daniel: a partir de la oleada 15-20 solo salen bendiciones que reemplazan y ya n
 
 ## Tienda sin tope y venta automática (30 nov 2026)
 - [x] Tienda sin límite por visita ni por partida; 1-3 unidades por objeto y cada una más cara (`SHOP.up` 0,35).
-- [x] Botón de recogida con 3 modos (Manual, Auto-venta, Auto-forja), recordado entre partidas. Sustituye a la venta automática por tener una legendaria. Reglas finales de Daniel: auto-venta vende todo; auto-forja fusiona las iguales y funde el resto; manual fusiona y pregunta. Única excepción mía: un arma que tú soltaste pregunta siempre.
+- [x] Botón de recogida con 3 modos (Manual, Auto-venta, Auto-forja), recordado entre partidas. Sustituye a la venta automática por tener una legendaria. Reglas finales de Daniel: auto-venta vende todo; auto-forja fusiona las iguales y funde el resto; manual fusiona y pregunta. El arma soltada pierde el afilado (Daniel: «no es lógico que el afilado se traspase a otra arma») y ya no tiene excepción.
 - [x] Sin acero con las dos armas legendarias; sin «Templar» en un arma legendaria.
 - Prueba: `shop.js`, con toques reales y pisando las armas.
 
