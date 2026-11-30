@@ -69,6 +69,7 @@ Servicios externos que usa el juego:
 
 ### Bucle y render
 - `frame()` llama primero a `requestAnimationFrame` y luego ejecuta pasos fijos `step()` (DT fijo) y `draw()`, todo envuelto en `safeRun(f, where)`. Así un error no congela el juego: se registra en `window.__errs` y se manda a Sentry.
+- **Menús (30 nov 2026):** en `forge`, `dojo` y `pause` no se da ningún paso (`frozen` en `frame`), salvo en una sala con gente (`NET.on`). Antes `acc=0` iba antes de sumar el tiempo y a 60 fps el juego seguía.
 - Render con lotes propios: `mkBatch` + `bSeg/bSph/bEll`.
   - Pools `SEG, SPH, SEGL, SPHL, FIL, GHO, ZB_SEG, ZB_SPH, DSK` (sombra redonda) y `POOLB` (charcos de sangre).
   - `poolBegin()` y `poolEnd()` los resetean y vuelcan.
@@ -142,6 +143,7 @@ Servicios externos que usa el juego:
 - Caminos del bosque: cajas con `st` (se suben andando, jugador y enemigos) y `nh` (sin gancho); `FOR.ways` y `FOR.tops` guardan espirales y copas para las pruebas. Las copas se pisan (19-21 m).
 - **Dificultad del bosque** (`FORH`, `forOn`, `fw()` = oleada + 8): vida ×2,6, daño ×1,6, ataques 30 % más seguidos, variantes y campeones como 8 oleadas por delante (campeones ×2,2), incursiones desde la 3, onis progresivos desde la 8 y dos jefes desde la 10; a cambio oro ×2,5 y tama ×1,5. No afecta al dojo.
 - **Zombis del bosque** (`FORZ`, `forZ`): ×1,85 de velocidad, trepan por troncos, lianas y pilares (`FOR.cols`, `e.wc`) hasta tu altura y se lanzan; `forEdge` evita que se tiren de los puentes. Solo con `MAP===1`.
+- **Tinta del bosque** (`SUMI`, `sumi(material,{rim,dry,wash,stain})`, 30 nov 2026): se suma a los 3 tonos de `INKS`: contorno de pincel por ángulo con la cámara, pincelada seca en la sombra, aguada de papel y bordes de mancha; nubes y cielo como estampa. Sigue el interruptor «Estilo tinta». Casco invertido (`sumiHull`) solo en calidad 2; en calidad 0 sin ruido (`sQ`).
 - Colisiones por zonas: `near(x,z)` (rejilla de 2 m); si se cambia `BOXES` a mano, poner `BGN=-1`.
 - **Voladores y gancho** (`FLYK`, `FLY_`, `flyAttach/flyCarry/flyStep/flyKill`): a tengu, karasu e ittan-momen el gancho los atrapa y te llevan volando (`P.fly`, `S.snag`) hasta matarlos; encadenar (空) cura. En el bosque `flyDrip` mete bandadas que cuentan para acabar la oleada.
 

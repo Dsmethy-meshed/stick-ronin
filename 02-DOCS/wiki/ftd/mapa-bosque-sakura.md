@@ -37,6 +37,11 @@ Daniel: en la oleada 20 dos jefes a la vez y superarla desbloquea el mapa de pre
 - [x] Enemigos mucho más difíciles (`FORH`). **Prueba:** `hard.js` 39 de 39. Zombi oleada 1/5/10/15: 6/21/52/106 en azoteas y 16/55/136/275 aquí. Campeones en la oleada 1: 2 % → 15 %.
 - [ ] Números elegidos por mí: sin jugar partidas reales.
 
+## Tinta japonesa y menús (30 nov 2026)
+- [x] Menús: los zombis se movían en los 12 menús probados (2,4-11,5 m en 2,5 s). Ahora 0 m en los 12, sin salto de tiempo al reanudar. **Prueba:** `freeze.js` 15 de 15 (antes 3 de 15).
+- [x] Estilo tinta en el bosque (`sumi`). **Prueba:** capturas y GPU (RTX 3060, 1071×2379 px, mediana de 5): bosque sin tinta 0,50 ms, con tinta 0,51, calidad 2 0,65, calidad 0 0,33; azoteas 0,43. Una GPU de móvil es mucho más lenta: sin medir.
+- [ ] El paso de lógica del bosque cuesta cerca del doble que en azoteas (4,4 frente a 2,1 ms con la CPU ×4): optimizar si va lento en el móvil.
+
 ## Decidido por mí
 - Es una isla flotante sin caída al vacío (el borde frena). Colores propios, distintos del blanco-negro-rojo.
 - El prestigio se desbloquea solo con la oleada 20; antes era con nivel 3.
