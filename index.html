@@ -2263,7 +2263,7 @@ function updateZombies(){
   e.walkT+=(Math.hypot(e.vx,e.vz)*2.2*e.gait/e.s+(e.climbing?7:0)+(e.scr||0)*5*e.gait)*DT;
   const reach=e.mini?.75:1.15;
   if(e.atkWind>0){e.atkWind-=DT;if(e.atkWind<=0){e.atkAnim=.25;sfx('whoosh');if(!P.dead&&dxz<reach&&e.y<P.y+1.6&&(e.y+e.h*.85>P.y||headVuln&&e.y+e.h>P.y-1.3))hurtPlayer((e.mini?5:12)*(SIEGE.on?Z_DMG:1),e)}}
-  else if(!P.dead&&e.atkCd<=0&&dxz<reach-.2&&e.y<P.y+1.5&&(e.y+e.h*.83>P.y||headVuln&&e.y+e.h>P.y-1.3)){e.atkWind=e.mini?.25:.35;e.atkCd=e.mini?.9:1.3;tell(e)}
+  else if(!P.dead&&e.atkCd<=0&&dxz<reach-.2&&e.y<P.y+1.5&&(e.y+e.h*.83>P.y||headVuln&&e.y+e.h>P.y-1.3)){e.atkWind=e.mini?.25:.35;e.atkCd=(e.mini?.9:1.3)*(MAP===1?FORH.cd:1);tell(e)}
   else if(e.lunger&&e.lungeCd<=0&&!P.dead&&e.grounded&&!e.standingOn&&!(e.stun>0)&&dxz>2.6&&dxz<6.5&&Math.abs(e.y-P.y)<1.6&&frags.length<MAX_FALL-2&&lungeN<4){e.lungeW=.5;e.lungeCd=rand(4,8);lungeN++;tell(e)}
  }
  for(const e of live){e.standingOn=null;e.prevBlocked=e.blocked;e.blocked=null}
@@ -2604,7 +2604,7 @@ const YK_KINDS=['oni','kappa','kasa','rokuro','tengu'];
 // aka (rojo): mazazo · ao (azul): rápido, lanza 2 zombis seguidos · ki (amarillo): salta y suelta una onda (sáltala) · midori (verde): embiste en línea · kuro (negro): enorme y duro, mazazo más amplio
 const ONI_V={aka:{n:'赤鬼 ¡ONI ROJO!',c:0xb3261e},ao:{n:'青鬼 ¡ONI AZUL!',c:0x2a5bd7,spd:4.2},ki:{n:'黄鬼 ¡ONI AMARILLO!',c:0xd9a514},midori:{n:'緑鬼 ¡ONI VERDE!',c:0x2f8f3a},kuro:{n:'黒鬼 ¡ONI NEGRO!',c:0x252226,s:1.8,hp:1.6}};
 for(const k in ONI_V)ONI_V[k].col=new THREE.Color(ONI_V[k].c);
-function oniVariant(S,v){v=v||(wave<3?'aka':pick(wave<5?['aka','aka','ao','ki']:['aka','ao','ki','midori','kuro']));const V=ONI_V[v];S.var=v;S.vname=V.n;if(V.s){S.s=V.s;S.r=.65;S.h=3.1}if(V.hp){S.hp=S.maxHp=Math.round(S.hp*V.hp*10)/10}}
+function oniVariant(S,v){v=v||(fw()<3?'aka':pick(fw()<5?['aka','aka','ao','ki']:['aka','ao','ki','midori','kuro']));const V=ONI_V[v];S.var=v;S.vname=V.n;if(V.s){S.s=V.s;S.r=.65;S.h=3.1}if(V.hp){S.hp=S.maxHp=Math.round(S.hp*V.hp*10)/10}}
 // variantes de los demás yokai (minijefes): cada una con su color, su detalle visual y su forma de atacar
 const YV={
  kappa:{def:'midori',v:{midori:{n:'河童 ¡KAPPA!'},aka:{n:'赤河童 ¡KAPPA ROJO! · salta 3 veces',c:0xb33a2a},ao:{n:'青河童 ¡KAPPA DE RÍO! · salto largo',c:0x2d6fb3},kin:{n:'金河童 ¡KAPPA DORADO! · acorazado',c:0xc99a1e,hp:2.5,s:.85}}},
@@ -2612,7 +2612,7 @@ const YV={
  rokuro:{def:'murasaki',v:{murasaki:{n:'ろくろ首 ¡ROKUROKUBI!'},nagai:{n:'長首 ¡CUELLO LARGO! · muerde de lejos',c:0x2a6fa8},futa:{n:'二口女 ¡FUTAKUCHI! · muerde dos veces',c:0xa8322b},kuro:{n:'黒首 ¡ROKURO NEGRA! · dura y rápida',c:0x2a2630,hp:2.2}}},
  tengu:{def:'yama',v:{yama:{n:'天狗 ¡TENGU!'},karasu:{n:'烏天狗 ¡KARASU-TENGU! · doble picado',c:0x1a181c},konoha:{n:'木の葉天狗 ¡KONOHA-TENGU! · ráfagas de viento',c:0xb08a1e},oo:{n:'大天狗 ¡Ō-TENGU! · grande y duro',c:0x8e1f1a,hp:2,s:1.35}}}};
 for(const k in YV)for(const v in YV[k].v){const o=YV[k].v[v];if(o.c)o.col=new THREE.Color(o.c)}
-function ykVariant(S,v){const T=YV[S.kind];if(!T)return;const keys=Object.keys(T.v);v=v||(wave<3?T.def:pick(keys.concat(T.def)));const V=T.v[v];if(!V)return;
+function ykVariant(S,v){const T=YV[S.kind];if(!T)return;const keys=Object.keys(T.v);v=v||(fw()<3?T.def:pick(keys.concat(T.def)));const V=T.v[v];if(!V)return;
  S.var=v;S.vname=V.n;if(V.col)S.vcol=V.col;if(V.s){const k=V.s/S.s;S.s=V.s;S.r*=k;S.h*=k}if(V.hp)S.hp=S.maxHp=Math.round(S.hp*V.hp*10)/10}
 // al morir: la kasa gemela se parte en dos pequeñas y la de fuego explota
 function ykOnDeath(S){if(S.kind==='kurage'){const gy=groundAt(S.x,S.y+1,S.z);psPuddle(S.x,S.z,PSN.cloud.r,PSN.cloud.t);for(let i=0;i<14;i++)addP({k:'m',x:S.x+rand(-.6,.6),y:S.y+rand(-.6,.4),z:S.z+rand(-.6,.6),vx:rand(-.5,.5),vy:rand(-.5,.6),vz:rand(-.5,.5),life:1.2,max:1.2,size:.45,c:[.4,.9,.3]});if(Math.hypot(P.x-S.x,P.y+1-S.y,P.z-S.z)<2.8)psApply(3,5);return}if(S.kind!=='kasa')return;const p=[S.x,S.y,S.z];
@@ -2629,7 +2629,7 @@ const EV={gap:14,last:-99,start:10,raidAt:[25,45],raidP:w=>Math.min(.7,.25+.05*w
 /* oleadas 16+: 15-20 onis que van entrando poco a poco, además de los zombis (en las de jefe, 8 y después de vencerlo) */
 const ONID={from:16,n:w=>w%5===0?8:Math.min(20,15+Math.floor((w-16)/2)),alive:6,every:[2.4,4],fast:1.2,tama:1.2,kamon:.06,wpn:.08};
 let oniW=0,oniLeft=0,oniT=0;
-function oniDrip(){if(!kgOn()||horde300)return;if(oniW!==wave){oniW=wave;oniLeft=wave>=ONID.from?ONID.n(wave):0;oniT=5;if(oniLeft)DELAY.push({t:wave%5===0?.1:3,fn:()=>banner('👹 ¡Los onis marchan! ×'+oniLeft)})}
+function oniDrip(){if(!kgOn()||horde300)return;if(oniW!==wave){oniW=wave;oniLeft=fw()>=ONID.from?ONID.n(wave%5===0?wave:fw()):0;oniT=5;if(oniLeft)DELAY.push({t:wave%5===0?.1:3,fn:()=>banner('👹 ¡Los onis marchan! ×'+oniLeft)})}
  if(oniLeft<=0||P.dead)return;if(!bossDone&&(bossT+=DT)>8)bossDone=true;/* si el jefe no llegó a salir, no se bloquea la oleada */if(!bossDone||evBoss())return;oniT-=DT;if(oniT>0||zs.filter(z=>z.alive&&z.kind==='oni').length>=ONID.alive)return;
  const S=spawnYokai('oni');S.raid=true;S.drip=1;oniLeft--;oniT=waveQueue>0?rand(...ONID.every):ONID.fast}
 let bossDone=true,bossT=0;
@@ -2637,7 +2637,7 @@ function evBoss(){return zs.some(z=>z.alive&&(z.kind==='ooni'||z.kind==='karura'
 function evReady(){return time-EV.last>=EV.gap&&!evBoss()}
 // jefes en el modo normal: cada 5 oleadas (5 Ō-oni, 10 Karura, 15 Ō-oni…)
 const BOSS2=20;/* en la 20 (y cada 20) salen los dos jefes a la vez; superarla desbloquea el mapa de prestigio */
-function spBoss(){bossDone=true;const one=kk=>{const S=spawnYokai(kk);if(kk==='karura')Object.assign(S,{gustCd:KAR.gustCd,diveCd:KAR.diveCd,snCd:KAR.snCd,pitch:0,ph:0,flees:0});return S},two=wave%BOSS2===0,kk=(wave/5)%2===1?'ooni':'karura';
+function spBoss(){bossDone=true;const one=kk=>{const S=spawnYokai(kk);if(kk==='karura')Object.assign(S,{gustCd:KAR.gustCd,diveCd:KAR.diveCd,snCd:KAR.snCd,pitch:0,ph:0,flees:0});return S},two=wave%BOSS2===0||forOn()&&wave>=FORH.two,kk=(wave/5)%2===1?'ooni':'karura';
  if(two){const A=one('ooni'),B=one('karura');const a=Math.atan2(A.x-P.x,A.z-P.z)+Math.PI;B.x=clamp(P.x+Math.sin(a)*13,-WB(18),WB(18));B.z=clamp(P.z+Math.cos(a)*13,-WB(18),WB(18));B.y=groundAt(B.x,30,B.z);B.snCd+=4;B.diveCd+=3}else one(kk);banner(two?'👹🦅 ¡DOS JEFES!':kk==='ooni'?'👹 JEFE · 大鬼 Ō-ONI':'🦅 JEFE · 迦楼羅 KARURA');shake=Math.max(shake,.5)}
 function spawnYokai(kind,ang,opt){
  const a=ang??Math.random()*Math.PI*2,x=clamp(P.x+Math.sin(a)*13,-WB(18),WB(18)),z=clamp(P.z+Math.cos(a)*13,-WB(18),WB(18)),y=groundAt(x,30,z)+(kind==='tengu'||kind==='karasu'||kind==='ittan'?4:0);
@@ -2963,7 +2963,7 @@ function flyReleaseKill(){P.fly=null;P.onGround=false;P.vy=10.5;P.vx*=.5;P.vz*=.
 /* en el bosque: bandadas que cuentan para acabar la oleada, y menos zombis */
 function flyDrip(){if(MAP!==1||!kgOn()||horde300)return;if(flyW!==wave){flyW=wave;flyLeft=FLY_.n(wave);flyT=2.5;waveQueue=Math.ceil(waveQueue*FLY_.zk)}
  if(flyLeft<=0||P.dead)return;flyT-=DT;if(flyT>0||zs.filter(z=>z.alive&&z.flyer).length>=FLY_.alive(wave))return;
- const L=wave<3?['karasu','karasu','ittan']:['karasu','karasu','ittan','tengu'],k=pick(L),n=Math.min(flyLeft,k==='karasu'?3:1),a=Math.random()*6.283;for(let i=0;i<n;i++){const S=spawnYokai(k,a+i*.25,{quiet:1});S.flyer=S.raid=1;S.y=Math.max(S.y,P.y+3)+i*.6;flyLeft--}flyT=waveQueue>0?rand(...FLY_.every):.9}
+ const L=fw()<3?['karasu','karasu','ittan']:['karasu','karasu','ittan','tengu'],k=pick(L),n=Math.min(flyLeft,k==='karasu'?3:1),a=Math.random()*6.283;for(let i=0;i<n;i++){const S=spawnYokai(k,a+i*.25,{quiet:1});S.flyer=S.raid=1;S.y=Math.max(S.y,P.y+3)+i*.6;flyLeft--}flyT=waveQueue>0?rand(...FLY_.every):.9}
 /* cuervo: orbita en bandada y pica. ittan-momen: la tela embrujada, pasa en línea recta y te envuelve */
 function flyMove(S){const nx=S.x+S.vx*DT,ny=S.y+S.vy*DT,nz=S.z+S.vz*DT,b=pointBox(nx,ny+.3,nz);if(b&&b!==GROUND){S.vy=Math.max(S.vy,3.5);S.y+=S.vy*DT;S.vx*=-.4;S.vz*=-.4}else{S.x=nx;S.y=ny;S.z=nz}S.y=Math.max(S.y,groundAt(S.x,S.y+.4,S.z)+.25);S.onGround=false}
 function flyAI(S,C){if(S.st==='walk'){S.orb+=DT*C.w*(S.zig||1);const R=C.R,tx=P.x+Math.sin(S.orb)*R,tz=P.z+Math.cos(S.orb)*R,ty=P.y+C.h+Math.sin(S.t*2+S.orb)*.6,k=Math.min(1,DT*3);S.vx+=(clamp((tx-S.x)*2,-9,9)-S.vx)*k;S.vy+=(clamp((ty-S.y)*2,-7,7)-S.vy)*k;S.vz+=(clamp((tz-S.z)*2,-9,9)-S.vz)*k;S.yaw=Math.atan2(S.vx,S.vz);
@@ -3009,10 +3009,10 @@ function banner(t){const b=$('banner');b.textContent=t;bannerT=2.2}
 function updateWaves(){
  if(TRAIN)return;
  if(waveBreak>0){waveBreak-=DT;if(waveBreak<=0){if(horde300){wave++;waveQueue=waveCount(wave);waveSpawnT=.5;banner('OLEADA '+wave)}else openForge()}return}
- if(wave>=3&&!P.dead){yokaiT-=DT;if(yokaiT<=0){if(!evReady())yokaiT=2;else{yokaiT=rand(16,28);if(zs.filter(z=>z.kind).length<3){ykWaveSpawn();EV.last=time}}}}
+ if(fw()>=3&&!P.dead){yokaiT-=DT;if(yokaiT<=0){if(!evReady())yokaiT=2;else{yokaiT=rand(16,28);if(zs.filter(z=>z.kind).length<3){ykWaveSpawn();EV.last=time}}}}
  // incursión oni: desde la oleada 4 puede caer de golpe un grupo de onis de colores (hasta 10)
  oniDrip();flyDrip();
- if(!horde300&&wave>=4&&wave<ONID.from&&wave%5!==0&&!P.dead&&wave!==raidW){raidT-=DT;if(raidT<=0&&!evReady())raidT=2;else if(raidT<=0){raidW=wave;if(Math.random()<EV.raidP(wave)&&(EV.last=time))oniRaid(Math.min(10,2+Math.floor(wave*.7)))}}
+ if(!horde300&&wave>=(forOn()?3:4)&&fw()<ONID.from&&wave%5!==0&&!P.dead&&wave!==raidW){raidT-=DT;if(raidT<=0&&!evReady())raidT=2;else if(raidT<=0){raidW=wave;if(Math.random()<EV.raidP(wave)&&(EV.last=time))oniRaid(Math.min(10,2+Math.floor(fw()*.55+wave*.15)))}}
  if(wave>=2&&!P.dead){spiderT-=DT;if(spiderT<=0){spiderT=rand(25,45);if(zs.filter(z=>z.spider).length<2)spawnSpider()}}
  waveSpawnT-=DT;const bigs=zs.filter(z=>!z.mini&&!z.spider).length;
  if(waveQueue>0&&waveSpawnT<=0&&bigs<Math.min(maxAlive(wave),ALIVE_CAP())&&zs.length<zCap()){const burst=waveQueue>60?4:waveQueue>20?2:1;for(let i=0;i<burst&&waveQueue>0;i++){spawnZombie();waveQueue--}waveSpawnT=waveQueue>40?rand(.05,.15):rand(.3,.9)}
@@ -3058,7 +3058,7 @@ const TYPE_I={katana:'刀',maza:'棒',nito:'双',odachi:'太',naginata:'薙',tek
 const WDESC={katana:'Equilibrada. Combo rápido de 3 tajos; el último gira y barre. Mantener: desenvaine. Especial: lanzar y teletransporte.',maza:'Pesada y lenta. Mantener: golpe al suelo. Especial: embestida que lanza.',
  nito:'Dos katanas, muy ágil. Mantener: modo demonio (corres más rápido cortando todo lo que tocas). Especial: doble paso en zigzag.',odachi:'Enorme, barridos larguísimos. Combo: tajo der→izq, izq→der y diagonal final. Mantener: tajo vertical imparable (te golpean menos mientras cargas). Especial: lanza la espada hacia arriba y te teletransportas a ella para reposicionarte. En el aire a más de 3 m, atacar = picado con onda enorme (puedes usar el gancho durante la caída).',
  naginata:'Barridos amplios a media distancia. Mantener: giro sobre el asta. Especial: salto con pértiga que acaba en barrido.',tekko:'Puños de hierro, cuerpo a cuerpo puro. Combo: directo, cruzado, gancho y uppercut que lanza al enemigo por los aires (y en el aire recibe crítico). Mantener: puñetazo al suelo. Especial: AGARRE, coges un zombi y lo lanzas contra los demás.',
- kusarigama:'Arcos rápidos y largos con la cadena. Mantener: torbellino de 3 s a tu alrededor (arco corto, largo, corto, largo…), luego vuelve a empezar. Especial: lanza la hoz hacia donde apuntas y te arrastras tras ella; mantenlo para lanzarla más lejos (la que más llega de todas).',ofuda:'Talismanes de onmyōji: lanzas ofuda que buscan al enemigo y estallan (llevan tu bendición de ataque), también desde el aire (flotas un poco al disparar). Persiguen al enemigo también hacia arriba y hacia abajo. Toque en combo: 1, 1 y 3 en abanico; la rareza y el afilado suben cuántos lanzas, su alcance, su explosión y la cadencia. Mantener: cargas y al soltar estallas a tu alrededor y sales despedido hacia arriba. Especial: GRULLA, montas un pájaro de papel 4 s que vuela libre y rápido; pulsa el especial otra vez para saltar y la grulla se lanza al enemigo más cercano y explota.',
+ kusarigama:'Arcos rápidos y largos con la cadena. Mantener: torbellino de 3 s a tu alrededor (arco corto, largo, corto, largo…), luego vuelve a empezar. Especial: lanza la hoz hacia donde apuntas y te arrastras tras ella; mantenlo para lanzarla más lejos (la que más llega de todas).',ofuda:'Talismanes de onmyōji: lanzas ofuda que buscan al enemigo y estallan (llevan tu bendición de ataque). En el aire solo disparas subido en la grulla. Persiguen al enemigo también hacia arriba y hacia abajo. Toque en combo: 1, 1 y 3 en abanico; la rareza y el afilado suben cuántos lanzas, su alcance, su explosión y la cadencia. Mantener: cargas y al soltar estallas a tu alrededor y sales despedido hacia arriba. Especial: GRULLA, montas un pájaro de papel que vuela libre y rápido (2 s; 3 Rara, 4,5 Épica y sin límite Legendaria); montado, solo tu primer combo aplica los efectos de las bendiciones; pulsa el especial otra vez para saltar y la grulla se lanza al enemigo más cercano y explota.',
  kama:'Dos hoces muy rápidas; el 4.º golpe es un torbellino. Mantener: lanzar las hoces. Especial: aparecer a su espalda.',tanegashima:'Mosquete pesado: apunta solo al más cercano (diana roja); la bala atraviesa y estalla. Saltar: disparas al suelo y sales despedido, hasta 3 veces en el aire, con daño en área abajo (lleva tu bendición de ataque). Mantener: apuntar. Especial: mantenlo para ver la guía (arrastra el dedo para apuntar) y suelta: descarga de perdigones que te lanza hacia atrás.',
  yumi:'Apunta solo al enemigo más cercano (marca roja) y puedes disparar corriendo hacia atrás. Toque: ráfaga de 3 flechas (recarga 0,4 s). Mantener: flecha gigante que atraviesa toda la línea (tarda en cargar). Especial: bomba de humo y saltas; flotando apuntas un círculo en el suelo (stick para moverlo, mantén para apuntar más), disparas una flecha explosiva ahí y sales despedido con una voltereta; luego flotas. En el aire: disparar te mantiene flotando; a la 3ª flecha caes clavando el gancho con onda de choque.',shuriken:'Shuriken que rebotan, muy ágil. Toque en combo: 1 shuriken, luego 2 seguidos y luego 5 de golpe en abanico (tras ese, espera un poco más). Mantener: METRALLETA, ráfaga continua de shurikens (unos 8 por segundo) sin dejar de correr; a los 3 s se recalienta un momento; al soltar tras 1 s, abanico de kunai. Es la única arma que dispara corriendo casi a toda velocidad. Especial: bomba de humo y desapareces.'};
 var RUN=null;let SM={},EF={},LOOT=[],PROJ=[],UID=1,DELAY=[];
@@ -3547,6 +3547,7 @@ function kgZone(k,x,z,r,t,v,o){if(ZN.length>40)ZN.shift();const Z=Object.assign(
 // al golpear (cuerpo a cuerpo o disparo directo): estados de la ranura que toque
 function kgOnHit(e,hit,d){
  const src=hit.src,W=weapon().id;if(FJX.vamp&&(src==='kiri'||src==='tame')&&time-(P.vampT??-9)>.25){P.vampT=time;P.hp=Math.min(P.hpMax,P.hp+1)}
+ if(KGPJ&&KGPJ.nofx){P.streak=(P.streak||0)+1;return}/* básico de la grulla pasado el primer combo: daño sin efectos de bendiciones */
  if(e.ks&&e.ks.sh>0&&src!=='proc')kgBolt([e.x,e.y+1.1,e.z],2,d*.5,new Set([e]));
  if(src==='kiri'&&KS.fus&&KS.fus.length)fusHit(e);
  if(src==='kiri'||src==='tame'){P.streak=(P.streak||0)+1;
@@ -3656,7 +3657,7 @@ function kgProjHit(p,z){if(!KS.on)return false;
  return false}
 
 // ---------- muertes, aparición, IA nueva, daño recibido ----------
-function kgTama(n){if(!RUN||!n)return;RUN.tamaF=(RUN.tamaF||0)+n*(KS.tamaK||1);const w=Math.floor(RUN.tamaF);if(w>0){RUN.tama+=w;RUN.tamaF-=w;kgHudUpd()}}
+function kgTama(n){if(!RUN||!n)return;RUN.tamaF=(RUN.tamaF||0)+n*(KS.tamaK||1)*(forOn()?FORH.tama:1);const w=Math.floor(RUN.tamaF);if(w>0){RUN.tama+=w;RUN.tamaF-=w;kgHudUpd()}}
 function kgOnKill(e,hit){if(!KS.on)return;mtKill(e);const G=RUN.kg,c=[e.x,(e.y||0)+1,e.z];
  kgTama(e.kind==='ooni'||e.kind==='karura'?KG.tama.boss:e.kind==='oni'?(e.drip?ONID.tama:KG.tama.oni):e.flyer?FLY_.tama:e.kind?KG.tama.yokai:Math.random()<KG.tama.zombie?1:0);
  if(e.stun>0&&!e.kind&&e.brk!==undefined){}
@@ -3703,9 +3704,9 @@ function kgOmikiSmall(){const L=kgBlessList();if(!L.length)return;const b=pick(L
 function kgSpawnZ(e){if(!KS.on)return;const w=Math.max(1,wave);e.hp=e.maxHp=KG.zhp(w)*presHp()*(e.mini?.5:1)*(SIEGE.on?KG.siegeHp:1);if(e.mini||horde300)return;
  const G=RUN.kg,curse=G.pact&&G.pact.left>0?G.pact.c:null;
  if(w>=3&&G.tanW!==w&&Math.random()<.025){G.tanW=w;e.zt='tanuki';e.col=new THREE.Color('#8a6a48');e.speed=4.6;e.life=14;e.s*=.8;e.h*=.8;e.r*=.85;e.hp=e.maxHp*=.8;return}
- for(const t in ZTYPE){const Z=ZTYPE[t];if(w>=Z.w&&Math.random()<Z.p){if(t==='sohei'&&zs.filter(z=>z.alive&&z.zt==='sohei').length>=2)continue;e.zt=t;e.col=new THREE.Color(Z.c);
+ for(const t in ZTYPE){const Z=ZTYPE[t];if(fw()>=Z.w&&Math.random()<Z.p*(forOn()?1.6:1)){if(t==='sohei'&&zs.filter(z=>z.alive&&z.zt==='sohei').length>=2)continue;e.zt=t;e.col=new THREE.Color(Z.c);
   if(t==='yoroi'){e.yr=e.yrMax=KG.arm.yoroi*(1+KG.ykHp*(w-1));e.speed*=.85}if(t==='yumi'){e.arT=rand(1,2.5)}if(t==='kagami'){e.glow=false;e.glT=rand(1,2)}break}}
- if(Math.random()<champP(w)*(curse==='champ'?2:1)){const pool=Object.keys(TATARI).filter(k=>w>=TATARI[k].w&&(k!=='o'||Math.random()<.3)&&(k!=='niji'||Math.random()<.2));kgChamp(e,pick(pool))}
+ if(Math.random()<champP(w)*(curse==='champ'?2:1)){const pool=Object.keys(TATARI).filter(k=>fw()>=TATARI[k].w&&(k!=='o'||Math.random()<.3)&&(k!=='niji'||Math.random()<.2));kgChamp(e,pick(pool))}
  if(curse==='fast')e.speed*=1.3}
 function kgSpawnY(S){if(!KS.on)return;const w=Math.max(1,wave),k=(1+KG.ykHp*(w-1))*KG.ykExp**(w-1)*presHp();S.hp=S.maxHp=S.maxHp*presHp();
  if(S.kind==='oni')S.yr=S.yrMax=(S.var==='kuro'?KG.arm.kuro:KG.arm.oni)*k;
@@ -3728,7 +3729,7 @@ function kgZAI(e){
 function kgAlly(e){const t=nearestAlive(e.x,e.z,8,new Set([e]));e.allyCd=(e.allyCd||0)-DT;
  if(t){const dx=t.x-e.x,dz=t.z-e.z,d=Math.hypot(dx,dz)||1;if(d>.9){e.vx=dx/d*e.speed*1.3;e.vz=dz/d*e.speed*1.3}else{e.vx*=.5;e.vz*=.5;if(e.allyCd<=0){e.allyCd=.6;e.atkAnim=.3;kgDeal(t,.8*SM.dmg,{col:KAMI.benzai.c});if(KS.duo.mirai)kgShock(t)}}e.yaw=Math.atan2(dx,dz)}else{e.vx*=.8;e.vz*=.8}
  e.vy-=G*DT;moveBody(e);e.walkT+=DT*4;return true}
-function kgHurtMod(dmg,from){if(!KS.on)return dmg;if(from&&from.ks&&from.ks.al>0)return 0;if(from&&from.ks&&from.ks.ch>0)dmg*=KS.pas.kokoro?.48:.6;dmg*=(SM.def||1)*(1+KG.edmg*Math.max(0,wave-1));P.streak=0;RUN.kg.hurtBoss=true;return Math.max(1,Math.round(dmg))}
+function kgHurtMod(dmg,from){if(!KS.on)return dmg;if(from&&from.ks&&from.ks.al>0)return 0;if(from&&from.ks&&from.ks.ch>0)dmg*=KS.pas.kokoro?.48:.6;dmg*=(SM.def||1)*(1+KG.edmg*Math.max(0,wave-1))*(forOn()?FORH.dmg:1);P.streak=0;RUN.kg.hurtBoss=true;return Math.max(1,Math.round(dmg))}
 // ---------- oleadas: hokora, maldiciones ----------
 function kgWaveStart(){if(!KS.on||horde300)return;const G=RUN.kg;
  if(G.pact&&G.pact.left>0&&G.pact.c==='horde')waveQueue=Math.round(waveQueue*1.5);
@@ -4094,7 +4095,7 @@ function psDraw(){const c=KFX.ps,c2=KFX.ps2;
  if(v>0&&!o){o=document.createElement('div');o.id='psFx';o.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 50%,rgba(70,200,50,.5));transition:opacity .2s';document.body.appendChild(o)}
  if(o)o.style.opacity=v.toFixed(2)}
 // yokai que salen en las oleadas (las medusas, en grupo)
-function ykWaveSpawn(){const L=YK_KINDS.slice();if(wave>=4)L.push('nureonna','nureonna');if(wave>=5)L.push('kurage');const k=pick(L);
+function ykWaveSpawn(){const L=YK_KINDS.slice();if(fw()>=4)L.push('nureonna','nureonna');if(fw()>=5)L.push('kurage');const k=pick(L);
  if(k==='kurage'){const n=wave>=9?3:2,a=Math.random()*6.283;for(let i=0;i<n;i++)spawnYokai('kurage',a+i*.45,{quiet:i>0})}else spawnYokai(k)}
 function amjRoofs(){return BOXES.filter(b=>b.y1>=AMJ.roofMin&&b.y1<12&&(b.x1-b.x0)>1.1&&(b.z1-b.z0)>1.1&&Math.abs((b.x0+b.x1)/2)<WB(18)&&Math.abs((b.z0+b.z1)/2)<WB(18))}
 function amjSpot(far,not){const R=amjRoofs();let best=null,bs=-1e9;for(let i=0;i<16&&R.length;i++){const b=pick(R);if(b===not)continue;const x=rand(b.x0+.35,b.x1-.35),z=rand(b.z0+.35,b.z1-.35),d=Math.hypot(x-P.x,z-P.z);if(d<6||d>21)continue;
@@ -4166,11 +4167,14 @@ function mtCalc(){const q={...MT0};for(const B of MTREE)for(const N of B.L)q[N[0
 mtCalc();
 function mtSave(){try{localStorage.setItem(MT.key,JSON.stringify(META))}catch(_){}}
 function mtOn(){return kgOn()&&!SIEGE.on&&!horde300}
-const presOK=()=>!!META.p20,presOn=()=>!!(RUN&&RUN.pres&&!TRAIN&&!SIEGE.on&&!horde300),presHp=()=>presOn()?MT.pres.hp:1;
-const champP=w=>presOn()?Math.min(MT.pres.cap,KG.champ(w)*MT.pres.champ):KG.champ(w);
-function mtGold(n){if(!RUN||TRAIN||SIEGE.on||horde300||!n)return;RUN.gold=(RUN.gold||0)+n*(1+MTS.gold)*(presOn()?MT.pres.gold:1)}
+/* bosque: los enemigos son como si fueras FORH.ahead oleadas por delante (variantes, campeones, incursiones), con más vida, más daño y ataques más seguidos; a cambio, más oro y tama */
+const FORH={hp:2.6,dmg:1.6,cd:.7,ahead:8,champ:2.2,champCap:.5,gold:2.5,tama:1.5,two:10};
+const forOn=()=>MAP===1&&!TRAIN&&!SIEGE.on&&!horde300&&kgOn(),fw=()=>wave+(forOn()?FORH.ahead:0);
+const presOK=()=>!!META.p20,presOn=()=>!!(RUN&&RUN.pres&&!TRAIN&&!SIEGE.on&&!horde300),presHp=()=>(presOn()?MT.pres.hp:1)*(forOn()?FORH.hp:1);
+const champP=w=>{const c=KG.champ(w+(forOn()?FORH.ahead:0)),k=(presOn()?MT.pres.champ:1)*(forOn()?FORH.champ:1);return k>1?Math.min(forOn()?FORH.champCap:MT.pres.cap,c*k):c};
+function mtGold(n){if(!RUN||TRAIN||SIEGE.on||horde300||!n)return;RUN.gold=(RUN.gold||0)+n*(1+MTS.gold)*(presOn()?MT.pres.gold:1)*(forOn()?FORH.gold:1)}
 function mtKill(e){const g=MT.gold;mtGold(e.kind==='ooni'||e.kind==='karura'?g.boss:e.kind==='oni'?(e.drip?g.drip:g.oni):e.flyer?FLY_.gold:e.kind?g.yokai:e.mini?g.mini:g.zombie);if(e.champ)mtGold(g.champ)}
-function mtWave(){if(!kgOn())return;mtGold(MT.gold.wave(wave));if(wave>=BOSS2&&!TRAIN&&!SIEGE.on&&!horde300&&!META.p20){META.p20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'威',kan:'威',name:'¡MAPA DE PRESTIGIO!',desc:'Actívalo en la armería'}),900)}}
+function mtWave(){if(!kgOn())return;mtGold(MT.gold.wave(wave));if(wave>=BOSS2&&!TRAIN&&!SIEGE.on&&!horde300&&!META.p20){META.p20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'威',kan:'威',name:'¡MAPAS DESBLOQUEADOS!',desc:'🌸 Bosque de sakura y 威 mapa de prestigio, en la armería'}),900)}}
 /* pasa a la cuenta el oro de la partida que aún no se había contado; RUN.goldBk viaja en la partida guardada, así que continuar no lo duplica */
 function mtBank(){if(!RUN||TRAIN||SIEGE.on||horde300)return;const d=(RUN.gold||0)-(RUN.goldBk||0);if(d>0){RUN.goldBk=RUN.gold;META.gold+=d;META.total+=d;mtSave();mtCalc()}}
 function mtStart(){mtRun={bank:0};RUN.lv0=mtLv();if(TRAIN)return;const G=RUN.kg,M=MTS;G.rr+=M.rr;G.ban+=M.ban;if(M.st){const S=G.stones||(G.stones={});S.toishi=(S.toishi||0)+M.st}if(M.rar)for(const w of RUN.wpn)w.rar=Math.max(1,w.rar||0);if(M.life)G.boons.life=1;if(M.c4)G.boons.card4=1}
@@ -4202,7 +4206,7 @@ function kgRenderArm(){const A=KARM,skc={'Fácil':'#4ee07a','Media':'#ffd23a','D
  KGO.innerHTML=`<div class="krays" style="--kc:#d1242c"></div><div class="kwrap anim"><div class="khead"><div class="ktitle">⚔ ARMERÍA</div><div class="kwave">Toca una ranura y luego un arma</div></div>
  ${styRow(0)}${styRow(1)}<div class="kgrid">${Object.keys(TYPE_N).map(tile).join('')}</div>
  <div class="kfx"><button data-k="fx" data-v="shake" class="${KGFX.shake?'on':''}">📳 Temblor</button><button data-k="fx" data-v="flash" class="${KGFX.flash?'on':''}">✨ Destellos</button><button data-k="fx" data-v="vib" class="${KGFX.vib?'on':''}">📱 Vibración</button><button data-k="fx" data-v="num" class="${KGFX.num?'on':''}">💥 Números de daño</button><button data-k="fx" data-v="model" class="${KGFX.model?'on':''}">🧟 Modelos 3D</button><button data-k="fx" data-v="ink" class="${KGFX.ink?'on':''}">🖌 Estilo tinta</button><button data-k="fx" data-v="pmodel" class="${KGFX.pmodel?'on':''}">🥷 Protagonista 3D</button></div>
- ${MAPTEST?`<div class="mtrow"><button data-k="mapT" class="kb${KARM.map?' act':''}">${KARM.map?'🌸 Mapa: Bosque de sakura (prueba)':'🏯 Mapa: Azoteas'} · cambiar</button></div>`:''}
+ <div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'🔒 Bosque de sakura · supera la oleada '+BOSS2:KARM.map?'🌸 Mapa: Bosque de sakura 難':'🏯 Mapa: Azoteas'}${mapOK()?' · cambiar':''}</button></div>
  <div class="mtrow"><button data-k="mtOpen" data-v="arm" class="kb">🌳 Árbol · 🪙 ${Math.floor(META.gold)}</button><button data-k="mtPres" class="kb${KARM.pres&&presOK()?' act':''}" ${presOK()?'':'disabled'}>${presOK()?'威 Mapa de prestigio: '+(KARM.pres?'SÍ':'no'):'🔒 Mapa de prestigio · supera la oleada '+BOSS2}</button></div>
  <button data-k="ago" class="kgo">¡A LUCHAR! ▶</button></div>`}
 KGH.aw=b=>{const t=b.dataset.t,A=KARM,o=A.w.indexOf(t);if(o>=0&&o!==A.sel){A.w[o]=A.w[A.sel]}A.w[A.sel]=t;A.sel=1-A.sel;sfx('swish');kgRenderArm()};
@@ -4210,9 +4214,9 @@ KGH.asel=b=>{KARM.sel=+b.dataset.j;kgRenderArm()};
 KGH.asty=b=>{const t=KARM.w[+b.dataset.j];KARM.sty[t]=b.dataset.v||null;sfx('swish');kgRenderArm()};
 KGH.fx=b=>{const v=b.dataset.v;KGFX[v]=!KGFX[v];kgFxSave();if(v==='ink')inkApply();kgRenderArm()};
 KGH.ago=()=>{const A=KARM;try{localStorage.setItem('stickronin_arm',JSON.stringify({w:A.w,sty:A.sty,pres:A.pres,map:A.map}))}catch(_){}
- RUN.wpn=A.w.map(t=>genWeapon(t));RUN.sty={};for(const t of A.w)if(A.sty[t]&&RYUM.u[t])RUN.sty[t]=A.sty[t];RUN.pres=A.pres&&presOK()?1:0;wIdx=0;RUN.map=A.map&&MAPTEST?1:0;setMap(RUN.map);if(RUN.map){P.x=0;P.y=0;P.z=2}mtStart();refreshSM();updWUI();sfx('ready');kgOfferScreen('start')};
-const MAPTEST=!/github\.io$/.test(location.hostname);/* el bosque solo se ve en pruebas */
-KGH.mapT=()=>{KARM.map=KARM.map?0:1;sfx('swish');kgRenderArm()};
+ RUN.wpn=A.w.map(t=>genWeapon(t));RUN.sty={};for(const t of A.w)if(A.sty[t]&&RYUM.u[t])RUN.sty[t]=A.sty[t];RUN.pres=A.pres&&presOK()?1:0;wIdx=0;RUN.map=A.map&&mapOK()?1:0;setMap(RUN.map);if(RUN.map){P.x=0;P.y=0;P.z=2}mtStart();refreshSM();updWUI();sfx('ready');kgOfferScreen('start')};
+const MAPTEST=!/github\.io$/.test(location.hostname),mapOK=()=>MAPTEST||!!META.p20;/* el bosque se abre al superar la oleada 20; en pruebas (dev) siempre */
+KGH.mapT=()=>{if(!mapOK())return;KARM.map=KARM.map?0:1;sfx('swish');kgRenderArm()};
 // ---------- marcador en pantalla ----------
 let kgHudK='';
 function kgHudUpd(){const el=$('kgHud');if(!el)return;if(!KS.on||!RUN||!RUN.kg){if(kgHudK){el.innerHTML='';kgHudK=''}return}const G=RUN.kg,hk=G.hok&&G.hok[G.hokSel];
@@ -4233,7 +4237,7 @@ function kgShowCodex(){let d=$('kgCodex');if(!d){d=document.createElement('div')
 // ===== comportamiento propio de cada tipo de arma =====
 function aimDir(md,maxD,cone){let dir=md.m>.2?Math.atan2(md.x,md.z):P.yaw;const t=nearestZombie(maxD,dir,cone)||(md.m>.2?null:nearestZombie(Math.min(maxD,8),dir,Math.PI));// sin joystick y nadie delante: al más cercano (rodeado ya no disparas al vacío)
  if(t)dir=Math.atan2(t.x-P.x,t.z-P.z);P.yaw=dir;P.heading=dir;return dir}
-function shot(k,dir,o){if(NET.on&&mpHunt()&&k!=='chainfx'){const L0=k==='chain'||k==='kama'||k==='fan'?.4:.6;mpRoute({t:'shot',k,p:[r2(P.x+Math.sin(dir)*L0),r2(P.y+(o.y||1.3)),r2(P.z+Math.cos(dir)*L0)],v:[r2(Math.sin(dir)*o.v),r2(o.vy||0),r2(Math.cos(dir)*o.v)],l:o.life||.5})}const L=k==='chain'||k==='kama'||k==='fan'?.4:.6;addProj({k,x:P.x+Math.sin(dir)*L,y:P.y+(o.y||1.3),z:P.z+Math.cos(dir)*L,vx:Math.sin(dir)*o.v,vy:o.vy||0,vz:Math.cos(dir)*o.v,life:o.life,pierce:o.pierce,direct:true,dmg:o.dmg||1,R:o.R,blunt:o.blunt,home:(NET.on&&mpHunt())?0:o.home,bounce:o.bounce||0,ret:o.ret,outD:o.outD,d:0,big:o.big,tg:o.tg,y0:P.y})}
+function shot(k,dir,o){if(NET.on&&mpHunt()&&k!=='chainfx'){const L0=k==='chain'||k==='kama'||k==='fan'?.4:.6;mpRoute({t:'shot',k,p:[r2(P.x+Math.sin(dir)*L0),r2(P.y+(o.y||1.3)),r2(P.z+Math.cos(dir)*L0)],v:[r2(Math.sin(dir)*o.v),r2(o.vy||0),r2(Math.cos(dir)*o.v)],l:o.life||.5})}const L=k==='chain'||k==='kama'||k==='fan'?.4:.6;addProj({k,x:P.x+Math.sin(dir)*L,y:P.y+(o.y||1.3),z:P.z+Math.cos(dir)*L,vx:Math.sin(dir)*o.v,vy:o.vy||0,vz:Math.cos(dir)*o.v,life:o.life,pierce:o.pierce,direct:true,dmg:o.dmg||1,R:o.R,blunt:o.blunt,home:(NET.on&&mpHunt())?0:o.home,bounce:o.bounce||0,ret:o.ret,outD:o.outD,d:0,big:o.big,tg:o.tg,nofx:o.nofx,y0:P.y})}
 // ===== FORJA 鍛: rareza, fusión al recoger, piedras de afilar y menas (28 nov 2026) =====
 const FJ={
  rarN:['Común','Rara','Épica','Legendaria'],rarC:['#cfc6b8','#4aa3ff','#b65cff','#ffb020'],rarM:[1,1.15,1.3,1.5],
@@ -4415,7 +4419,8 @@ function shurStream(W,C,md){C.nt=(C.nt||0)-DT;if(!(P.shHotT>0))P.shHeat=(P.shHea
  shot('shur',d,{v:hot?16:22,life:.5*rg,dmg:STRM.dmg,R:.4,bounce:0});const pj=PROJ[PROJ.length-1];if(pj&&pj.k==='shur')pj.hot=hot?1:0;
  P.shotT=.12;P.yaw=turnTo(P.yaw,d,30*DT);C.n=(C.n||0)+1;if(C.n%2)sfx('swish')}
 // ===== OFUDA: grulla de papel 折鶴 (especial). Vuela libre 4 s; especial otra vez = saltas y la grulla se lanza al enemigo más cercano y explota =====
-const CRN={t:4,h:2.6,sp:11,acc:5,boomR:3.2,boomDmg:4.5,birdSp:18,birdT:2.5};
+/* vuelo por rareza (común, rara, épica, legendaria = sin límite); en la grulla solo los fx primeros básicos (un combo 1·1·3) llevan los efectos de impacto de las bendiciones */
+const CRN={t:[2,3,4.5,Infinity],fx:3,h:2.6,sp:11,acc:5,boomR:3.2,boomDmg:4.5,birdSp:18,birdT:2.5};
 const craneG=(()=>{const g=new THREE.Group(),paper=new THREE.MeshLambertMaterial({color:0xf3efe6,side:THREE.DoubleSide,flatShading:true}),red=new THREE.MeshLambertMaterial({color:0xc8102e,side:THREE.DoubleSide});
  const tri=(pts,m)=>{const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts.flat(),3));geo.computeVertexNormals();const o=new THREE.Mesh(geo,m);o.castShadow=true;return o};
  g.add(tri([[0,.08,.55],[.18,0,0],[0,.12,-.5],[0,.08,.55],[0,.12,-.5],[-.18,0,0]],paper));
@@ -4424,13 +4429,14 @@ const craneG=(()=>{const g=new THREE.Group(),paper=new THREE.MeshLambertMaterial
  for(const sd of[-1,1]){const w=new THREE.Group();w.add(tri([[0,0,.28],[0,0,-.3],[sd*1.05,.12,-.12]],paper),tri([[sd*.6,.07,-.04],[sd*.6,.07,-.2],[sd*1.05,.12,-.12]],red));w.position.set(sd*.12,.08,0);w.userData.sd=sd;g.add(w);g.userData['w'+(sd>0?'R':'L')]=w}
  g.scale.setScalar(1.5);g.visible=false;scene.add(g);return g})();
 let BIRD=null;
-function craneStart(dir){P.crane={t:0,vx:Math.sin(dir)*4,vz:Math.cos(dir)*4};P.atk=null;P.charge=null;P.onGround=false;P.vy=7;P.dashT=0;craneG.visible=true;BIRD=null;
- ring([P.x,P.y,P.z],1.8,.35);for(let q=0;q<14;q++)addP({k:'s',x:P.x+rand(-.6,.6),y:P.y+rand(.2,1.2),z:P.z+rand(-.6,.6),vx:rand(-2,2),vy:rand(1,4),vz:rand(-2,2),life:.5,max:.5,size:.08,c:q%3?[.95,.93,.88]:[.8,.06,.12]});sfx('whoosh');sfx('ready');banner('折鶴 ¡GRULLA!')}
+const craneT=()=>CRN.t[kgOn()&&RUN.wpn[wIdx]&&RUN.wpn[wIdx].type==='ofuda'?RUN.wpn[wIdx].rar||0:0];
+function craneStart(dir){P.ofC=0;P.crane={n:0,t:0,vx:Math.sin(dir)*4,vz:Math.cos(dir)*4};P.atk=null;P.charge=null;P.onGround=false;P.vy=7;P.dashT=0;craneG.visible=true;BIRD=null;
+ ring([P.x,P.y,P.z],1.8,.35);for(let q=0;q<14;q++)addP({k:'s',x:P.x+rand(-.6,.6),y:P.y+rand(.2,1.2),z:P.z+rand(-.6,.6),vx:rand(-2,2),vy:rand(1,4),vz:rand(-2,2),life:.5,max:.5,size:.08,c:q%3?[.95,.93,.88]:[.8,.06,.12]});sfx('whoosh');sfx('ready');banner('折鶴 GRULLA '+(craneT()===Infinity?'∞':String(craneT()).replace('.',',')+' s'))}
 function craneStep(md){const C=P.crane;C.t+=DT;if(P.dead||weapon().special!=='crane'){craneEnd(false);return}
  const tx=md.m>.2?md.x*CRN.sp:0,tz=md.m>.2?md.z*CRN.sp:0,k=Math.min(1,CRN.acc*DT);C.vx+=(tx-C.vx)*k;C.vz+=(tz-C.vz)*k;P.vx=C.vx;P.vz=C.vz;
  const gy=groundAt(P.x,P.y+.5,P.z),ty=gy+CRN.h+Math.sin(C.t*4)*.15;P.vy=(ty-P.y)*5;P.floatT=0;P.onGround=false;
  if(Math.hypot(C.vx,C.vz)>.8){const yw=Math.atan2(C.vx,C.vz);P.heading=yw;if(!P.atk&&!(P.shotT>0))P.yaw=turnTo(P.yaw,yw,10*DT)}
- if(C.t>=CRN.t)craneEnd(true)}
+ if(C.t>=craneT())craneEnd(true)}
 function craneEnd(jump){if(!P.crane)return;P.crane=null;if(jump!==false){P.vy=9;P.floatT=.5;P.jumping=true;sfx('jump')}
  const t=nearestAlive(P.x,P.z,25);BIRD={x:P.x,y:P.y-.2,z:P.z,yaw:P.yaw,t:0,tg:t};sfx('swish');craneG.visible=true}
 function birdStep(){const B=BIRD;if(!B)return;B.t+=DT;const t=B.tg&&B.tg.alive?B.tg:(B.tg=nearestAlive(B.x,B.z,25));
@@ -4504,7 +4510,8 @@ function bowUpdTarget(){const W=weapon();if((W.tap!=='arrow'&&W.tap!=='bullet')|
  for(const z of zs){if(!z.alive||z.iaiT>0)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,dz);if(d>rg)continue;const s=d+(P.bowTgt===z?-2.5:0)+(z.kind?-1.5:0);if(s<bd){bd=s;best=z}}P.bowTgt=best}
 function bowShoot(t,d,o){const rg=SM.rng||1;let vy=0;if(t){const dy=(t.y+(t.h||1.8)*.55)-(P.y+1.3),dh=Math.hypot(t.x-P.x,t.z-P.z)||1;vy=dy/dh*o.v}shot('arrow',d,Object.assign({vy},o))}
 function shootTap(W,md){
- if(P.shotCd>0)return;let sc=(W.shotCd||.4)/(SM.spd||1),rg=SM.rng||1;P.atk=null;if(KS.on)hamTap(W.id);
+ if(P.shotCd>0)return;if(W.tap==='ofuda'&&!P.onGround&&!P.crane){if(time-(P.ofNo??-9)>.5){P.ofNo=time;sfx('block')}return}/* en el aire la ofuda solo dispara subido en la grulla */
+ if(W.tap==='ofuda'&&P.crane)P.crane.n++;let sc=(W.shotCd||.4)/(SM.spd||1),rg=SM.rng||1;P.atk=null;if(KS.on)hamTap(W.id);
  if(KS.on&&KS.ham.hayago&&P.hgT>time)sc/=2.5;
  if(W.tap==='bullet'){const bt=bowPick();let d;if(bt){d=Math.atan2(bt.x-P.x,bt.z-P.z);P.yaw=P.heading=d}else d=aimDir(md,22*rg,.6);// autoapuntado: siempre al marcado
  shot('bullet',d,{v:48,life:.5*rg,pierce:5,dmg:3,R:.45});if(KS.ham&&KS.ham.sandan){for(const a of[-.14,.14])shot('bullet',d+a,{v:48,life:.5*rg,pierce:5,dmg:3,R:.45});sc*=1.4}muzzle(d);P.shotT=.25}
@@ -4512,11 +4519,10 @@ function shootTap(W,md){
   // ráfaga de 3 flechas seguidas, una detrás de otra en la misma línea (1 de daño cada una)
   for(const dl of[.09,.18])DELAY.push({t:dl,fn:()=>{if(P.dead||weapon().tap!=='arrow'||state!=='play')return;const t2=bowPick();let d2=P.yaw;if(t2){d2=Math.atan2(t2.x-P.x,t2.z-P.z);P.yaw=d2;P.bowFace=.4}bowShoot(t2,d2,{v:42,life:.6*rg,pierce:1,dmg:1.2,R:.45,home:1});P.shotT=.14;sfx('swish')}});if(!P.sky&&!P.onGround&&!P.wall&&!P.grap)P.sky={ph:'float',t:0,ft:0,n:0,sp:SM.spc||1};if(P.sky&&P.sky.ph==='float'){P.sky.n++;P.sky.ft=0;if(P.sky.n>=3)P.sky.dropT=.18}}
  else if(W.tap==='ofuda'){// combo: 1 → 1 → 3 en abanico (Renju: 5); buscan al enemigo y estallan
-  if(!P.onGround&&!P.crane&&!P.wall){P.vy=Math.max(P.vy,1.4);P.floatT=Math.max(P.floatT||0,.3)} // en el aire: flotas un poco al disparar
   const q=ofuCur(),R=OFU.seek*rg*q.rng,t=ofuPick(md,R);let d=md.m>.2?Math.atan2(md.x,md.z):P.yaw,vy=0,v=OFU.v;
   if(t){const dx=t.x-P.x,dz=t.z-P.z,dh=Math.hypot(dx,dz),dy=t.y+(t.h||1.8)*.55-P.y-1.3,dd=Math.hypot(dh,dy)||1;d=Math.atan2(dx,dz);v=OFU.v*dh/dd;vy=OFU.v*dy/dd}P.yaw=P.heading=d;
   if(time-(P.ofT??-9)>1.1)P.ofC=0;P.ofT=time;const c=P.ofC=(P.ofC||0)%3+1,n0=OFU.n[0][c-1],rj=c===3&&KS.ham&&KS.ham.renju?2:0,n=q.n[c-1]+rj,sp=n>5?.2:n>3?.25:.3;
-  for(let i=0;i<n;i++)shot('ofuda',d+(n>1?(i-(n-1)/2)*sp:0),{v,vy,life:OFU.life*rg*q.rng,dmg:1.2*(i<n0+rj?1:OFU.extra),R:.5,home:1,pierce:0,tg:t});/* los que añade la rareza pegan un 70 % */
+  for(let i=0;i<n;i++)shot('ofuda',d+(n>1?(i-(n-1)/2)*sp:0),{v,vy,life:OFU.life*rg*q.rng,dmg:1.2*(i<n0+rj?1:OFU.extra),R:.5,home:1,pierce:0,tg:t,nofx:P.crane&&P.crane.n>CRN.fx?1:0});/* los que añade la rareza pegan un 70 % */
   sc/=q.cad;if(c===3)sc*=1.5;
   P.shotT=.18;sfx('swish');if(c===3)sfx('spin')}
  else if(W.tap==='shur'){// combo: 1 shuriken → ráfaga de 2 seguidos → 5 de golpe en abanico (y espera más)
@@ -4652,7 +4658,7 @@ function savedRun(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));if(!(
 function saveRun(){if(TRAIN||horde300||!RUN)return;mtBank();try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,wave,hp:P.hp,kills,wIdx,UID,RUN,t:Date.now()}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function continueRun(){const d=savedRun();if(!d)return startGame();KGskip=1;startGame();KGskip=0;mtRun={bank:0};zs.length=0;miniQueue.length=0;waveQueue=0;
- RUN=d.RUN;setMap(RUN.map&&MAPTEST?1:0);if(RUN.map&&MAPTEST){P.x=0;P.z=2}if(RUN.kg&&RUN.kg.fus)for(const id in RUN.kg.fus)if(FUS[id]&&!Object.values(RUN.kg.slots||{}).some(c=>c.fus===id))fusMerge(id);/* fusiones de antes: se unen en una ranura */
+ RUN=d.RUN;setMap(RUN.map&&mapOK()?1:0);if(RUN.map&&mapOK()){P.x=0;P.z=2}if(RUN.kg&&RUN.kg.fus)for(const id in RUN.kg.fus)if(FUS[id]&&!Object.values(RUN.kg.slots||{}).some(c=>c.fus===id))fusMerge(id);/* fusiones de antes: se unen en una ranura */
  wave=d.wave;P.hp=d.hp;kills=d.kills||0;wIdx=d.wIdx||0;UID=Math.max(UID,d.UID||1);RUN.chestW=wave;refreshSM();updWUI();openForge()}
 /* ================= DOJO (entrenamiento) ================= */
 var TRAIN=null;
@@ -4837,7 +4843,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
  <p>👥 Multijugador (hasta 4): uno crea la sala y los demás escriben el código de 4 letras. Cada uno tiene su cámara. Modo <b>Cacería</b>: todos contra todos, primero a 10 bajas o el que más tenga en 5 minutos; el parry (atacar justo cuando te golpean, de frente) bloquea el golpe cuerpo a cuerpo y lanza volando al atacante (1 s de recarga tras parar o desviar); si machacas el botón la ventana casi desaparece y, si fallas, tardas medio segundo en poder intentarlo otra vez; los disparos apuntan con 0,1 s de retraso y se desvían atacando hacia ellos, salvo los cargados, que solo se esquivan; reapareces a los 3 s. Todos empezáis con katana y van saliendo armas por el mapa con bendiciones de los kami (más y más fuertes según pasa el tiempo); llevas una sola y solo puedes cambiarla al empezar o tras morir: pasa por encima y elige Coger (o el botón de cambiar arma) o Quitar (tecla X). El anfitrión lo empieza con «⚔ Empezar Cacería» (también desde la pausa). Asedio: cooperativo contra oleadas y jefes (de momento, para probarlo con 3 compañeros IA). Funciona en la versión de GitHub</p>
  <p>👹 Durante las oleadas aparecen arañas y yokai (kappa, tengu… y onis de colores: rojo mazazo, azul lanza 2 zombis, amarillo salta y suelta una onda, verde embiste, negro enorme). Desde la oleada 3 los demás yokai también salen en variantes, cada una con su color y su truco: kappa rojo (3 saltos seguidos), de río (salto largo) y dorado (acorazado); kasa gemela (se parte en dos al morir), de fuego (explota al morir) y de tormenta (más rápida); rokurokubi de cuello largo, futakuchi (muerde dos veces) y negra (dura y rápida); karasu-tengu (pica dos veces), konoha-tengu (te empuja con ráfagas de viento) y Ō-tengu (grande y duro). Desde la oleada 4 puede llegar una incursión de hasta 10 onis de golpe: esos sí hay que matarlos para pasar. El resto de yokai y arañas desaparecen al superar la oleada</p>
  <p>👑 Cada 5 oleadas sale un jefe (5: Ō-oni, 10: Karura, y se alternan) y la oleada no acaba hasta vencerlo. En las oleadas con jefe no salen campeones. El martillo de Amatsumara llega antes, en las oleadas 4, 9, 14 y 19 (4 martillos distintos por arma). Desde la 16 marchan de 15 a 20 onis por oleada, poco a poco. Tras vencer al jefe: trato del oni si no te han tocado y tienda del tanuki. Zombis, yokai y jefes tienen más vida cuanto más avanzas</p>
- <p>🌳 Al morir ves el oro 🪙 ganado y el árbol del rōnin: 3 ramas (fuerza, vida y fortuna) que se quedan para siempre. Todo el oro ganado sube tu prestigio 威 (+1 % de daño y +1 de vida por nivel); al superar la oleada 20, donde salen los dos jefes a la vez, desbloqueas el mapa de prestigio en la armería: mismo mapa, enemigos con ×1,8 de vida, muchos más campeones y el doble de oro</p><p>🪝 Voladores (tengu, cuervos e ittan-momen): lánzales el gancho y te quedas colgado mientras vuelan. Ataca para matarlos, SALTO para soltarte o GANCHO para pasar al siguiente. Encadenar bajas en el aire te cura y baja la recarga del especial</p><p>📱 Desde la oleada 5 (o con muchos enemigos) el juego pasa a modo ligero: la sangre ya no salpica, forma charcos en el suelo que crecen, y los cuerpos que salen volando caen con una animación sencilla, para que vaya fluido en el móvil</p>
+ <p>🌳 Al morir ves el oro 🪙 ganado y el árbol del rōnin: 3 ramas (fuerza, vida y fortuna) que se quedan para siempre. Todo el oro ganado sube tu prestigio 威 (+1 % de daño y +1 de vida por nivel); al superar la oleada 20, donde salen los dos jefes a la vez, desbloqueas en la armería el 🌸 bosque de sakura (enemigos muchísimo más duros, que trepan detrás de ti, y muchos voladores) y el mapa de prestigio: mismo mapa, enemigos con ×1,8 de vida, muchos más campeones y el doble de oro</p><p>🪝 Voladores (tengu, cuervos e ittan-momen): lánzales el gancho y te quedas colgado mientras vuelan. Ataca para matarlos, SALTO para soltarte o GANCHO para pasar al siguiente. Encadenar bajas en el aire te cura y baja la recarga del especial</p><p>📱 Desde la oleada 5 (o con muchos enemigos) el juego pasa a modo ligero: la sangre ya no salpica, forma charcos en el suelo que crecen, y los cuerpos que salen volando caen con una animación sencilla, para que vaya fluido en el móvil</p>
  <p>⚡ Todas las armas tienen su habilidad especial desde el principio. El botón muestra los segundos que faltan</p>
  <p>🧟 Los zombis usan un modelo 3D que sigue las mismas animaciones (y se parte igual al cortarlos). Si el móvil va justo, apaga «🧟 Modelos 3D» en la armería y vuelven los de palos.</p><p>⚔ Antes de empezar eliges 2 armas en la armería: cada una dice si es fácil o difícil y su crítico 会心 (por ejemplo, la kama hace ×3 por la espalda). Venciendo a un jefe con un arma desbloqueas su estilo 流, que sube de nivel con las bajas. Abajo puedes apagar el temblor, los destellos, la vibración y los números de daño 💥</p><p>⛩ 加護 Bendiciones: en cada oleada aparece el santuario de un kami (cada 3 oleadas, dos: toca el que quieras). Al acabarla te ofrece 1 de 3 cartas. Cada carta va a un botón (ataque, cargado, especial, dash o esquiva perfecta 避: dash justo cuando te van a golpear = cámara lenta y siguiente golpe ×2) y aplica el estado de su kami: rayo, viento, fuego, hielo, herida, marca lunar o encanto. 2 kami distintos abren dúos 結; 3 del mismo, su legendaria ★. 🎲 cambia las cartas y 🚫 destierra una. A veces aparece un pacto 💀 de Shinigami: maldición 3 oleadas y luego un premio</p><p>鬼 Kamon: los sueltan yokai y onis. 3 del mismo juego (Oni, Tengu, Kitsune, Ryū o Shinobi) te transforman (Henge). 魂 La tama se gasta en la tienda del tanuki, en cambiar cartas y en curarte en el santuario</p><p>🛡 La barra amarilla es armadura: rómpela con golpes fuertes (aturde y da tama). Los enemigos con un kanji encima son campeones 祟 con un truco y mejor botín. Desde la oleada 3, el 天邪鬼 Amanojaku dispara desde las azoteas y huye con su gancho si te acercas: lánzale tu gancho y cae de un golpe. Desde la oleada 4, la 濡れ女 Nure-onna (mujer serpiente) guarda la distancia y escupe veneno en arco, y de cerca muerde; desde la 5, las medusas 海月火 flotan y sueltan gotas tóxicas y, al reventar, dejan una nube: mejor con el gancho o a distancia. El veneno 毒 quita vida poco a poco, te frena y deja charcos verdes que no conviene pisar (con el dash los cruzas sin envenenarte). La tienda del tanuki cambia en cada visita: puedes comprar 2 cosas por visita y 6 por partida (a veces el tanuki es generoso)</p><p><button class="edl" type="button" onpointerdown="event.stopPropagation()" onclick="kgShowCodex()">📖 Códice: kami, dúos, Henge, campeones y armas</button></p>
  <p style="opacity:.75">Teclado: ${['u','l','d','r'].map(k).join('')} mover · ${k('jump')} saltar · ${k('atk')} atacar · ${k('dash')} especial · ${k('hook')} gancho · ${k('swap')} arma · ${k('menu')} pausa · también con mando</p>

@@ -32,13 +32,18 @@ Daniel: en la oleada 20 dos jefes a la vez y superarla desbloquea el mapa de pre
 - [ ] Lo más flojo: puente a 8 m (5 de 12) y rama a 12 m (7 de 12).
 - [x] Primero se apilaban en torres de hasta 54 m: ya no trepan unos sobre otros por encima de ti.
 
+## Desbloqueo y dificultad (30 nov 2026)
+- [x] Se abre al superar la oleada 20. En `dev` sigue abierto para probarlo. **Prueba:** `hard.js`, simulando la web oficial.
+- [x] Enemigos mucho más difíciles (`FORH`). **Prueba:** `hard.js` 39 de 39. Zombi oleada 1/5/10/15: 6/21/52/106 en azoteas y 16/55/136/275 aquí. Campeones en la oleada 1: 2 % → 15 %.
+- [ ] Números elegidos por mí: sin jugar partidas reales.
+
 ## Decidido por mí
-- Es una isla flotante sin caída al vacío (el borde frena). Solo en pruebas (`MAPTEST`), no en github.io. Colores propios, distintos del blanco-negro-rojo.
+- Es una isla flotante sin caída al vacío (el borde frena). Colores propios, distintos del blanco-negro-rojo.
 - El prestigio se desbloquea solo con la oleada 20; antes era con nivel 3.
 
 ## Pendiente
 - [ ] Probar en el móvil de Daniel (fps y si se ve bien al volar).
-- [ ] Cómo se desbloquea el mapa. Jefe propio. Vacío entre islas. Sonido.
+- [ ] Jefe propio. Vacío entre islas. Sonido.
 - [ ] Cuervos e ittan sin modelo 3D (zona de la sesión de modelados).
 
 ## Siguiente

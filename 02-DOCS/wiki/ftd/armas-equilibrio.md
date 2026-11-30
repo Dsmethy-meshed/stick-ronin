@@ -65,6 +65,9 @@ Simulación con Playwright (fuera del repo): el jugador machaca atacar 20 s rode
 - [ ] Equilibrio: contra un solo enemigo quieto, daño total respecto a Común Normal: Rara ×1,4, Épica ×2,0, Legendaria ×3,2, Legendaria Divina ×7,5 (en las demás armas, solo daño y velocidad: Legendaria ×1,8). Por decidir con Daniel si es demasiado.
 - [ ] Sin probar en móvil real.
 
+## Ofuda y grulla (30 nov 2026, petición de Daniel)
+- [x] En el aire no dispara, salvo subido en la grulla. Grulla 2 / 3 / 4,5 s / sin límite por rareza. Montado, solo el primer combo (3 básicos) aplica efectos de impacto de bendiciones y fusiones; el resto hace daño. **Prueba:** `hard.js` con 5 kami y una fusión.
+
 ## Bendiciones de ataque (ranura 斬)
 - [x] Kagutsuchi, Yuki-onna y Tsukuyomi suman +50 % de daño al golpe (×1,3 → +65 % en pantalla), como Hachiman y Benzaiten. Yuki-onna pone 2 pilas de escarcha por golpe. Textos actualizados.
 - [ ] Pendiente de hablar con Daniel: Raijin sigue muy por encima porque reparte daño en área; los % fijos se notan poco por los umbrales de golpes (p. ej. katana 12 × 1,65 = 19,8 < 21 en la oleada 5).
