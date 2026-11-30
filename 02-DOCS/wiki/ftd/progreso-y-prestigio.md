@@ -24,6 +24,11 @@ Daniel: a partir de la oleada 15-20 solo salen bendiciones que reemplazan y ya n
 - [x] Sin acero con las dos armas legendarias; sin «Templar» en un arma legendaria.
 - Prueba: `shop.js`, con toques reales y pisando las armas.
 
+## Menas que no se veían (30 nov 2026)
+- Causa: roca negra y pequeña (igual que zombis y edificios en tinta), sin luz ni marca, a 4-12 m; el 13 % en tejados (333 de 2499); el aviso salía cortado.
+- [x] Siempre en el suelo (0 de 2504 en alto en 1000 oleadas), color de su piedra, columna de luz, marca ⛏ en el borde. Prueba: `mena2.js` (captura) y `audit2.js` (se rompen y sueltan piedra).
+- [ ] Verlo en el móvil de Daniel.
+
 ## Decidido por mí (por confirmar con Daniel)
 - «Pasada la 15» = desde la 16. En las de jefe, 8 onis en vez de 15-20.
 - Martillo también en 9, 14 y 19. Costes del árbol y mapa de prestigio en el nivel 3: estimados, sin partidas reales.
