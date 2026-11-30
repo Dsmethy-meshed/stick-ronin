@@ -18,6 +18,13 @@ Daniel: en la oleada 20 dos jefes a la vez y superarla desbloquea el mapa de pre
 - [x] Rendimiento (PC, CPU ×4, 66 enemigos, medianas): paso 2,5 ms en azoteas y 2,4 en el bosque; dibujo 2,2 y 2,5 ms; 60 y 58 fps. El ruido es parecido a la diferencia. **La GPU del móvil no se ha medido** (≈180.000 triángulos frente a menos en azoteas).
 - [x] Fallo antiguo corregido: si te mataba el agarre del Ō-oni o una caída de jefe, `hurtPlayer` daba error y no morías.
 
+## Más caminos y copas pisables (30 nov 2026, petición de Daniel)
+- [x] Raíz en espiral en cada sakura gigante: suelo → 4,2 → 8 → 12 m → copa. **Prueba** (`walk.js`, andando con pasos reales): 10 de 10 del suelo a la copa, en unos 8 s.
+- [x] Copas pisables a 19-21 m, unidas por 14 puentes; a 8 m, un anillo por árbol y 10 puentes. **Prueba:** 24 de 24 cruzados andando.
+- [x] Los caminos (`b.st`) se suben andando, también los enemigos (`moveBody`); sin puntos de gancho en los escalones (`b.nh`). La espiral elige sola el lado que no choca con los puentes.
+- [x] Los zombis aparecen también a tu altura, para que arriba no estés a salvo.
+- Rendimiento (PC, CPU ×4, 66 enemigos, medianas de 4): 1.297 cajas con rejilla de 2 m; paso 2,1 ms en azoteas y 3,1 en el bosque; dibujo 2,2 y 4,1 ms; 59 y 60 fps. Colisiones por zonas: 0 diferencias en 720.000 consultas y en 80.000 movimientos de cuerpos que no empiezan dentro de una caja. ≈263.000 triángulos. La GPU del móvil sigue sin medir.
+
 ## Decidido por mí
 - Es una isla flotante sin caída al vacío (el borde frena). Solo en pruebas (`MAPTEST`), no en github.io. Colores propios, distintos del blanco-negro-rojo.
 - El prestigio se desbloquea solo con la oleada 20; antes era con nivel 3.
