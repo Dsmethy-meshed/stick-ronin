@@ -9,3 +9,7 @@
 - En la ofuda, la rareza y el afilado mejoran también talismanes, alcance, explosión y cadencia (Daniel).
 - Exportar animaciones a GitHub sin guardar claves en el navegador.
 - El giratorio de katana de Daniel se queda sin corte de viento.
+
+## 30 nov 2026
+- Las cartas mejoran lo que tienes; reemplazar es una rareza (5 % de las tandas). Las fusiones liberan una ranura.
+- Hay progreso permanente: oro, árbol y prestigio.
