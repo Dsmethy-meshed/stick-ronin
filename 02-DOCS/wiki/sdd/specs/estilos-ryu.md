@@ -21,7 +21,7 @@ Que los estilos hagan algo de verdad: que cambien un poco el combo y la forma de
 ## Las 12 versiones
 | Arma · estilo | Combo nuevo | Mecánica nueva | Nv 3 | Nv 5 |
 |---|---|---|---|---|
-| Kama · Kusari-gama | tajo, tajo, **lanza una hoz con cadena y arrastra**, giro | Los arrastrados quedan **de espaldas** unos segundos: activan el crítico ×3. El cargado también arrastra | Alcanza más y arrastra yokai pequeños | La hoz engancha a 3 a la vez |
+| Kama · Kusari-gama | **+20 % de alcance** en todo el estilo. tajo, tajo, **lanza una hoz con cadena y arrastra**, giro | Los arrastrados quedan **de espaldas** unos segundos: activan el crítico ×3. El cargado también arrastra | Alcanza más y arrastra yokai pequeños | La hoz engancha a 3 a la vez |
 | Ofuda · Abe-ryū | 1, 1, 3 y un 4.º toque: **sello de estrella** en el suelo | Los talismanes **se quedan pegados**; el cargado los detona todos a la vez (y repite su estallido 3 veces). Solos explotan a los 4 s | Más daño por cada sello acumulado | La estrella aguanta y frena a los que la pisan |
 | Katana · Muramasa | 4 golpes: frontal, lateral, frontal, giro | Las bajas llenan **Sed**; llena, el giro lanza un corte de sangre. Sigue +daño y −vida | Cada golpe del corte cura | Desenvaine encadenable 3 veces si mata |
 | Kanabō · Oni-no-te | 3 golpes: el 3.º es un mazazo vertical | Cargado de **2 niveles**; el 2.º suelta 3 ondas. Los enemigos salen volando y derriban | Cargas andando más rápido | Los que salen volando explotan |
