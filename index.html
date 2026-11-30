@@ -2899,7 +2899,7 @@ function quake(fall,force){const r=EF.terremoto;if(!force&&(!r||fall<2))return;c
 // ---- botín en el suelo ----
 function updateLoot(){
  for(const L of LOOT){L.t+=DT;if(P.dead||L.got)continue;if(Math.hypot(L.x-P.x,L.z-P.z)<1.15&&Math.abs(L.y-P.y)<1.6){L.got=true;
-  if(L.item.kind==='piedra'){const S=RUN.kg.stones||(RUN.kg.stones={});S[L.item.st]=(S[L.item.st]||0)+1;banner(FJ.st[L.item.st].k+' +1 '+FJ.st[L.item.st].n)}else if(L.item.kind==='arma'){if(!L.item.w&&FJMODE!=='sell'&&!(FJMODE==='forge'&&time-FJMT<.8)&&RUN.wpn.some(w=>w&&w.type===L.item.type&&(w.rar||0)<3))fjPickWeapon(L.item);else if(!fjAsk(L.item))fjAutoDo(L.item);else{L.got=false;fjNear(L);continue}}else if(L.item.kind==='orb'){if(state==='play'){kgOrbOpen(L.item.ka)}else{L.got=false;continue}}else if(L.item.kid)kgAddKamon(L.item.kid);sfx('ready');sparks([L.x,L.y+1,L.z],[0,1,0],10,[1,.9,.5])}}
+  if(L.item.kind==='piedra'){const S=RUN.kg.stones||(RUN.kg.stones={});S[L.item.st]=(S[L.item.st]||0)+1;banner(FJ.st[L.item.st].k+' +1 '+FJ.st[L.item.st].n)}else if(L.item.kind==='arma'){if(L===FJNskip){L.got=false;continue}/* la que acabas de soltar o de dejar: nada hasta que te alejes */if(FJMODE!=='sell'&&!(FJMODE==='forge'&&time-FJMT<.8)&&RUN.wpn.some(w=>w&&w.type===L.item.type&&(w.rar||0)<3))fjPickWeapon(L.item);else if(!fjAsk(L.item))fjAutoDo(L.item);else{L.got=false;fjNear(L);continue}}else if(L.item.kind==='orb'){if(state==='play'){kgOrbOpen(L.item.ka)}else{L.got=false;continue}}else if(L.item.kid)kgAddKamon(L.item.kid);sfx('ready');sparks([L.x,L.y+1,L.z],[0,1,0],10,[1,.9,.5])}}
  if(FJNskip&&Math.hypot(FJNskip.x-P.x,FJNskip.z-P.z)>2.2)FJNskip=null;
  if(FJN&&(FJN.got||!LOOT.includes(FJN)||Math.hypot(FJN.x-P.x,FJN.z-P.z)>1.6||P.dead||state!=='play'))fjNear(null);
  LOOT=LOOT.filter(L=>!L.got&&(L.t<60||L.item.kind==='arma'&&L.t<90));
@@ -4065,7 +4065,7 @@ function fjOnKill(e){if(!kgOn()||TRAIN&&TRAIN.siege)return;const D=FJ.drop,gy=gr
  else if(e.kind&&!e.spider&&e.kind!=='amanojaku'){if(Math.random()<D.wYokai)fjDropWeapon(e)}
  else if(!e.kind&&!e.spider&&!e.mini&&Math.random()<D.wZombie)fjDropWeapon(e)}
 /* qué hacer con las armas del suelo (botón #bAuto, se recuerda): manual = menú, sell = venderlas, forge = fundirlas en acero (o venderlas si el acero ya no sirve).
- Manual y auto-forja: las iguales a una tuya que no es legendaria la mejoran; auto-venta lo vende todo. Solo preguntan siempre las que tú soltaste (llevan tu afilado) */
+ Manual y auto-forja: las iguales a una tuya que no es legendaria la mejoran; auto-venta lo vende todo. La que sueltas al cambiar pierde el afilado y es como cualquier otra */
 const FJM={man:['✋','Manual','eliges tú con cada arma'],sell:['魂','Auto-venta','se vende todo lo que pisas'],forge:['⛓','Auto-forja','las iguales se fusionan y el resto se hace acero']},FJMK=Object.keys(FJM);
 let FJMODE='man';try{const m=localStorage.getItem('stickronin_auto');if(FJM[m])FJMODE=m}catch(_){}
 let fjMKey='';
@@ -4073,7 +4073,7 @@ function fjModeUI(){const b=$('bAuto');if(!b)return;const on=kgOn()&&!SIEGE.on&&
 let FJMT=-9;/* tras pulsar el botón espera 0,8 s: para llegar a un modo no se aplica el de en medio al arma que pisas */
 function fjModeNext(){FJMT=time;FJMODE=FJMK[(FJMK.indexOf(FJMODE)+1)%3];try{localStorage.setItem('stickronin_auto',FJMODE)}catch(_){}fjModeUI();const b=$('bAuto');b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),300);banner(FJM[FJMODE][0]+' '+FJM[FJMODE][1]+': '+FJM[FJMODE][2]);sfx('swish');kgVib(20);}
 const fjDup=it=>RUN.wpn.some(w=>w&&w.type===it.type);/* igual a una tuya */
-function fjAsk(it){return FJMODE==='man'||!!it.w||time-FJMT<.8}
+function fjAsk(it){return FJMODE==='man'||time-FJMT<.8}
 function fjAutoDo(it){if(FJMODE==='forge'&&!fjNoSteel())fjSteelIt(it);else fjSellIt(it)}
 function fjSteelIt(it){const n=FJ.steelOf(it.rar||0);RUN.kg.steel=(RUN.kg.steel||0)+n;banner('⛓ +'+n+' acero · '+TYPE_N[it.type]);sfx('blunt');sparks([P.x,P.y+1,P.z],[0,1,0],12,[.8,.85,.95])}
 function fjSellIt(it){const t=FJ.sell(it.rar||0);kgTama(t);banner('魂 +'+t+' · '+TYPE_N[it.type]+' vendida');sfx('ready');sparks([P.x,P.y+1,P.z],[0,1,0],8,[1,.85,.4])}
@@ -4122,6 +4122,7 @@ function fjPickAct(a){const L=FJN;if(!L||!LOOT.includes(L)){fjNear(null);return}
  if(a==='sell'){kgTama(FJ.sell(r));banner('魂 +'+FJ.sell(r)+' · vendida');sfx('ready')}
  else if(a==='steel')fjSteelIt(it)
  else{const old=RUN.wpn[wIdx],nw=it.w||genWeapon(it.type,r);P.atk=null;P.charge=null;RUN.wpn[wIdx]=nw;
+  if(old){old.afi=1;delete old.tx;delete old.odd}/* al soltarla pierde el afilado y sus efectos; conserva la rareza */
   if(old)LOOT.push({x:P.x+rand(-.5,.5),y:P.y,z:P.z+rand(-.5,.5),item:{uid:UID++,kind:'arma',type:old.type,rar:old.rar||0,w:old},t:0});
   FJNskip=LOOT[LOOT.length-1];refreshSM();updWUI();banner('⇄ '+TYPE_N[nw.type].toUpperCase()+' '+FJ.rarN[nw.rar||0]);sfx('parry');ring([P.x,P.y,P.z],1.6,.3)}
  fjNear(null)}
