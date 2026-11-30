@@ -1,5 +1,5 @@
 ---
-estado: pending-approval
+estado: approved (Kama y Ofuda construidas; faltan 10)
 fecha: 2026-11-30
 ---
 
@@ -42,4 +42,11 @@ Que los estilos hagan algo de verdad: que cambien un poco el combo y la forma de
 Estilos nuevos, cambiar cómo se desbloquean y modelos 3D nuevos.
 
 ## Aprobación
-Pendiente de Daniel. No hay nada programado.
+Daniel aprobó el diseño y que se empezara por Kama y Ofuda («Sí, sigue», 30 nov 2026). Las otras 10 siguen este diseño, sin construir.
+
+## Construido y probado: Kama y Ofuda (30 nov 2026)
+- [x] Combos, niveles, textos, dojo (estilo y nivel a elegir) y armería con las mejoras. **Prueba:** `sty.js` 48 de 48, dos veces.
+- [x] Regla 3: la hoz tiene hueco en el editor (`kama:ck`, `GEN_V` g9) y con una animación propia sigue lanzándose. El 4.º toque de la ofuda es un toque sin animación, como los demás disparos.
+- [x] Daño por segundo contra quietos en la oleada 5 (mediana de 5; 1 / 5 enemigos): kama Kihon 49 / 253, Kusari-gama nv 1 119 / 239, nv 3 147 / 263, nv 5 160 / 450. Ofuda Kihon 59 / 112, Abe-ryū nv 1 64 / 189, nv 3 77 / 243, nv 5 94 / 313.
+- Cambios respecto al diseño: de espaldas dura 0,6 s y no «unos segundos» (con 2,2 s casi todo era crítico); detonar con el cargado da +25 %.
+- [ ] Sin jugar en partidas reales ni en el móvil.
