@@ -13,3 +13,4 @@
 ## 30 nov 2026
 - Las cartas mejoran lo que tienes; reemplazar es una rareza (5 % de las tandas). Las fusiones liberan una ranura.
 - Hay progreso permanente: oro, árbol y prestigio.
+- El mapa de prestigio se desbloquea al superar la oleada 20 (dos jefes). Segundo mapa: bosque de sakura con islas flotantes, con colores propios (imagen de Daniel).
