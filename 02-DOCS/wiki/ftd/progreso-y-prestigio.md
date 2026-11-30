@@ -18,6 +18,12 @@ Daniel: a partir de la oleada 15-20 solo salen bendiciones que reemplazan y ya n
 - [x] Oro, árbol, prestigio: 45 de 45 pruebas con toques reales (sin duplicar al continuar, compra, topes, bloqueos, vida ×1,8, campeones 4,8 → 16,7 %, oro ×2, segunda vida).
 - [x] Rendimiento (PC, CPU ×4, ~100 vivos): 59 y 48 fps sin onis, 51 y 59 con 6 onis. El ruido es mayor que la diferencia.
 
+## Tienda sin tope y venta automática (30 nov 2026)
+- [x] Tienda sin límite por visita ni por partida; 1-3 unidades por objeto y cada una más cara (`SHOP.up` 0,35).
+- [x] Con legendaria en la mano: iguales de cualquier rareza y de otro tipo no legendarias se venden al pisarlas; las legendarias de otro tipo siguen preguntando (decidido por mí: vender sola una legendaria no tiene vuelta atrás). Un arma que tú dejaste en el suelo tampoco se vende sola.
+- [x] Sin acero con las dos armas legendarias; sin «Templar» en un arma legendaria.
+- Prueba: `shop.js`, con toques reales y pisando las armas.
+
 ## Decidido por mí (por confirmar con Daniel)
 - «Pasada la 15» = desde la 16. En las de jefe, 8 onis en vez de 15-20.
 - Martillo también en 9, 14 y 19. Costes del árbol y mapa de prestigio en el nivel 3: estimados, sin partidas reales.
