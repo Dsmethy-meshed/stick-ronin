@@ -112,8 +112,8 @@ canvas{display:block;touch-action:none}
 .fjmg.go span:not(.to) i{transform:translateX(calc(60px - var(--q)*14px)) scale(.4) rotate(160deg);opacity:0}.fjmg.go span.to i{animation:fjMgPop .5s .3s cubic-bezier(.2,1.8,.4,1) both}.fjmg.go{box-shadow:0 0 30px var(--sb)}
 @keyframes fjMgGlow{from{box-shadow:0 0 0 #0000}to{box-shadow:0 0 16px color-mix(in srgb,var(--sb) 60%,transparent)}}@keyframes fjMgPop{0%{transform:scale(1)}50%{transform:scale(1.8) rotate(-12deg)}100%{transform:scale(1.15)}}
 .fjstone.got{animation:fjGot .7s cubic-bezier(.2,1.8,.4,1) both;border-color:var(--sc);box-shadow:0 0 22px var(--sc)}@keyframes fjGot{0%{transform:scale(.4) translateY(30px)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
-.fjgo{width:100%;min-height:50px;font-size:16px!important;background:linear-gradient(#c8102e,#8a0b20)!important;border:0!important;box-shadow:0 4px 0 #4e0612}
-@media (max-height:520px) and (orientation:landscape){#kgo.fjo .kslots{display:none}#kgo.fjo .ktitle{font-size:18px;margin:2px 0}#kgo.fjo .fjtabs{margin:0 0 6px}.fjanvil{min-height:0;padding:8px 10px;flex-basis:260px}.fjblade{height:70px}.fjblade svg{width:66px!important;height:66px!important}.fjstamp{min-width:34px;height:34px;font-size:18px}.fjstone{min-height:64px;padding:4px}.fjrock{width:38px;height:28px}.fjname{font-size:16px}.fjline{margin:2px 0 4px}.fjmsg{min-height:32px}.fjgo{min-height:42px}.fjside{gap:6px}.fjtray{grid-template-columns:repeat(5,1fr)}}
+#kgo .kb.fjgo{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:5;margin:0!important;padding:0 16px!important;min-height:48px;font-size:16px!important;background:linear-gradient(#c8102e,#8a0b20)!important;border:0!important;box-shadow:0 4px 0 #4e0612} #kgo.fjo .kbar{min-height:calc(56px + env(safe-area-inset-top,0px));padding-right:120px;box-sizing:border-box}
+@media (max-height:520px) and (orientation:landscape){#kgo.fjo .kslots{display:none}#kgo.fjo .ktitle{font-size:18px;margin:2px 0}#kgo.fjo .fjtabs{margin:0 0 6px}.fjanvil{min-height:0;padding:8px 10px;flex-basis:260px}.fjblade{height:70px}.fjblade svg{width:66px!important;height:66px!important}.fjstamp{min-width:34px;height:34px;font-size:18px}.fjstone{min-height:64px;padding:4px}.fjrock{width:38px;height:28px}.fjname{font-size:16px}.fjline{margin:2px 0 4px}.fjmsg{min-height:32px}#kgo.fjo .kbar{min-height:0}#kgo .kb.fjgo{min-height:44px}.fjside{gap:6px}.fjtray{grid-template-columns:repeat(5,1fr)}}
 @media (prefers-reduced-motion:reduce){.fjp,.fjpshine,.fjpi,.fjblade,.fjglow{animation:none!important}}
 
 
@@ -4470,14 +4470,14 @@ function fjAnvil(it,i){const a=FJ.afi[it.afi??1],r=it.rar||0,C=FJ.rarC[r],A=FJAN
   ${r<3?`<div class="fjbar"><i style="width:${fp}%"></i><em>合 ${fp} % → ${FJ.rarN[r+1]}</em></div>`:`<div class="fjbar max"><i style="width:100%"></i><em>★★★ Legendaria</em></div>`}
   ${ex}</div>`}
 function fjRender(anim){const S=RUN.kg.stones||{},it=RUN.wpn[FJW],st=RUN.kg.steel||0,r=it?it.rar||0:3;
- KGO.innerHTML=`<div class="krays" style="--kc:${it?FJ.rarC[r]:'#9fc1e0'}"></div><div class="kwrap fjwrap${anim?' anim':''}">${kgHead('鍛 FORJA','Tus armas · entre oleadas')}
+ KGO.innerHTML=`<div class="krays" style="--kc:${it?FJ.rarC[r]:'#9fc1e0'}"></div><button class="kb fjgo" data-k="fjGo">Seguir ▶</button><div class="kwrap fjwrap${anim?' anim':''}">${kgHead('鍛 FORJA','Tus armas · entre oleadas')}
  <div class="fjtabs">${RUN.wpn.map((w,i)=>w?`<button class="fjtab${i===FJW?' on':''}" data-k="fjTab" data-i="${i}" style="--rc:${FJ.rarC[w.rar||0]}">${wIcon(w.type,FJ.rarC[w.rar||0],30)}<span>${TYPE_N[w.type]}</span></button>`:'').join('')}</div>
  <div class="fjmain">${it?fjAnvil(it,FJW):''}
   <div class="fjside"><div class="fjmsg${FJMSG?' on':''}">${FJMSG||(FJSEL?FJ.st[FJSEL].n+': toca o arrastra a la hoja':fjStonesN()||(RUN.kg.steel||0)?'Arrastra una piedra a la hoja':'Sin piedras: rompe menas ⛏ y vence minijefes')}</div>
   <div class="fjtray">${Object.keys(FJ.st).map((k,n)=>{const T=FJ.st[k],c=S[k]||0;return`<button class="fjstone${FJSEL===k?' sel':''}${c?'':' off'}${FJGOT===k?' got':''}" data-k="fjSt" data-s="${k}" style="--sc:${T.c};--d:${(n*.06+.15).toFixed(2)}s"><span class="fjrock">${T.k}</span><em>${c}</em><small>${T.n}</small></button>`}).join('')}
    ${r>=3?'':`<button class="fjstone steel${st?'':' off'}" data-k="fjT" data-i="${FJW}" style="--sc:#9fb3c8;--d:.4s"><span class="fjrock">⛓</span><em>${st}</em><small>Templar +${Math.max(1,Math.round(FJ.steelGain(r,wave)*100))} %</small></button>`}</div>
   ${FJ.merge.filter(([a,n])=>(S[a]||0)>=n).map(([a,n,b])=>`<button class="fjmg" data-k="fjMg" data-a="${a}" style="--sa:${FJ.st[a].c};--sb:${FJ.st[b].c}"><span>${Array.from({length:n},(_,q)=>`<i style="--q:${q}">${FJ.st[a].k}</i>`).join('')}</span><b>→</b><span class="to"><i>${FJ.st[b].k}</i></span><small>Juntar ${n} ${FJ.st[a].n.toLowerCase()} → 1 ${FJ.st[b].n.toLowerCase()}</small></button>`).join('')}
-  <div class="kfoot"><button class="kb fjgo" data-k="fjGo">Seguir ▶</button></div></div></div></div>`;
+  </div></div></div>`;
  fjBindDrag()}
 function fjDo(st){const it=RUN.wpn[FJW];if(!it||!(RUN.kg.stones[st]>0))return;const b=it.afi??1;FJMSG=fjSharpen(st,it);const a=it.afi??1;
  FJANIM={t:a===6&&b!==6?'div':a===5&&b!==5?'terr':a>b||(b===5&&a!==5)?'up':a<b?'down':'fail',st,k:Date.now()};
