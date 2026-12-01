@@ -7,6 +7,7 @@ fecha: 2026-11-29
 
 Pedido por Daniel con una captura del móvil.
 
+- [x] Juego: pantalla completa al primer toque, vuelve sola en el móvil, interruptor «⛶ Pantalla completa» en la armería (1 dic 2026, petición de Daniel). **Prueba:** `full.js` 13 de 13. Sin probar en el móvil.
 - [x] Pantalla completa por defecto (el navegador exige un toque: entra al primero) y «Jugar» también.
 - [x] Deshacer/rehacer junto a añadir/quitar clave. Cubre A3 de `sdd/specs/editor-navegacion.md` (esa propuesta sigue sin aprobar y no se ha tocado lo demás).
 - [x] Números escribibles, botones − y +, barra más precisa, en todos los controles.
