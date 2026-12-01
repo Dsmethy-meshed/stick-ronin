@@ -17,3 +17,7 @@
 - El bosque se abre al superar la oleada 20, es mucho más difícil y sus zombis trepan; se dibuja en tinta japonesa (Daniel).
 - La ofuda solo dispara en el aire sobre la grulla (Daniel).
 - Los 12 estilos cambian combo y mecánica; nv 2 y 4 son +10 % de daño, nv 3 y 5 mejoran la mecánica.
+
+## 1 dic 2026
+- La partida normal empieza con 4 armas (katana, nitō, yumi, tanegashima); las demás se ganan con 200 bajas cada una (Daniel).
+- La forja se explica una sola vez con un cartel animado casi sin texto (Daniel).
