@@ -2354,8 +2354,12 @@ function mergeBuiltin(){try{if(localStorage.getItem('anim_builtin')===BUILTIN_V)
  if(!(lib.cur>=0&&lib.cur<lib.anims.length))lib.cur=0;
  localStorage.setItem('animeditor_v1',JSON.stringify(lib));localStorage.setItem('anim_builtin',BUILTIN_V)}catch(e){}}
 mergeBuiltin();
-/* abierto desde el botón «Jugar» del editor: pantalla completa al primer toque */
-if(new URLSearchParams(location.search).get('fs')==='1')addEventListener('pointerup',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},{once:true,capture:true});
+/* pantalla completa al entrar (el navegador exige un toque): en el móvil vuelve sola si se sale; en PC solo la primera vez (Esc la quita). Interruptor «Pantalla completa» (KGFX.full) */
+const FS={n:0,last:-9,touch:IS_MOBILE,el:()=>document.fullscreenElement||document.webkitFullscreenElement,
+ in(){const d=document.documentElement,r=d.requestFullscreen||d.webkitRequestFullscreen;if(!r||FS.el())return;FS.n++;try{const q=r.call(d,{navigationUI:'hide'});if(q&&q.catch)q.catch(()=>{FS.n--})}catch(_){}},
+ out(){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&FS.el())try{const q=x.call(document);if(q&&q.catch)q.catch(()=>{})}catch(_){}},
+ tap(e){if(!KGFX.full||FS.el()||!FS.touch&&FS.n)return;const t=e.target;if(t&&t.closest&&t.closest('a,input,textarea,select'))return;FS.in()}};
+for(const k of['pointerup','keyup'])addEventListener(k,e=>{if(k!=='keyup'||e.key!=='Escape')FS.tap(e)},true);
 const KF_SLOTS=['idle','run','k1','k2','k3','ka','m1','m2','mc'];
 let KF={};
 if(window.ANSY&&!/github\.io$/.test(location.hostname))setTimeout(()=>ANSY.load().then(()=>loadKF()),0);
@@ -3293,7 +3297,7 @@ const ZTYPE={yoroi:{n:'Yoroi-zombi',w:4,p:.08,c:'#6d737c'},yumi:{n:'Yumi-zombi',
 let KS={slot:{},st:{},pas:{},duo:{},sp:{},ham:{},hg:{},kam:{},sty:null,styLv:1,pr:{},critCh:0,air:0,kb:1,tamaK:1,on:false};
 let ZN=[],EP=[],CLONES=[],TUR=[],KNUM=[],KST=new Set();
 // interruptores de efectos; los números de daño vienen encendidos en pruebas (dev) y apagados por defecto en la web oficial (github.io)
-const KGFX=(()=>{let o={shake:true,flash:true,vib:true,model:true,pmodel:!/github\.io$/.test(location.hostname),ink:!/github\.io$/.test(location.hostname),num:!/github\.io$/.test(location.hostname)};try{const r=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r){o.shake=false;o.flash=false}Object.assign(o,JSON.parse(localStorage.getItem('stickronin_fx')||'{}'))}catch(_){}return o})();
+const KGFX=(()=>{let o={full:true,shake:true,flash:true,vib:true,model:true,pmodel:!/github\.io$/.test(location.hostname),ink:!/github\.io$/.test(location.hostname),num:!/github\.io$/.test(location.hostname)};try{const r=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r){o.shake=false;o.flash=false}Object.assign(o,JSON.parse(localStorage.getItem('stickronin_fx')||'{}'))}catch(_){}return o})();
 // modelos 3D de los zombis (models/zombie.glb) y sus clips (reverencia, trepar)
 let ZMO_ON=false;const ONI_TC=new THREE.Color();
 // jefes con modelo y esqueleto propio (models/rigs/*.json, prep_rig.py): Karura (ZMK) y Ō-oni (ZMG); con textura, color blanco = la textura tal cual
@@ -4305,14 +4309,14 @@ function kgRenderArm(){const A=KARM,skc={'Fácil':'#4ee07a','Media':'#ffd23a','D
   <div class="kad">${un?R[2]+(RYU_UP[R[0]]&&cur===R[0]?'<span class="kup">'+RYU_UP[R[0]].map((x,i)=>`<i class="${ryuLevel(R[0])>=i+2?'on':''}">Nv ${i+2} · ${x}</i>`).join('')+'</span>':''):'Reto: vence a un jefe con la '+TYPE_N[t]+' en la mano'}</div></div>`};
  KGO.innerHTML=`<div class="krays" style="--kc:#d1242c"></div><div class="kwrap anim"><div class="khead"><div class="ktitle">⚔ ARMERÍA</div><div class="kwave">Toca una ranura y luego un arma</div></div>
  ${styRow(0)}${styRow(1)}<div class="kgrid">${Object.keys(TYPE_N).map(tile).join('')}</div>
- <div class="kfx"><button data-k="fx" data-v="shake" class="${KGFX.shake?'on':''}">📳 Temblor</button><button data-k="fx" data-v="flash" class="${KGFX.flash?'on':''}">✨ Destellos</button><button data-k="fx" data-v="vib" class="${KGFX.vib?'on':''}">📱 Vibración</button><button data-k="fx" data-v="num" class="${KGFX.num?'on':''}">💥 Números de daño</button><button data-k="fx" data-v="model" class="${KGFX.model?'on':''}">🧟 Modelos 3D</button><button data-k="fx" data-v="ink" class="${KGFX.ink?'on':''}">🖌 Estilo tinta</button><button data-k="fx" data-v="pmodel" class="${KGFX.pmodel?'on':''}">🥷 Protagonista 3D</button></div>
+ <div class="kfx"><button data-k="fx" data-v="shake" class="${KGFX.shake?'on':''}">📳 Temblor</button><button data-k="fx" data-v="flash" class="${KGFX.flash?'on':''}">✨ Destellos</button><button data-k="fx" data-v="vib" class="${KGFX.vib?'on':''}">📱 Vibración</button><button data-k="fx" data-v="num" class="${KGFX.num?'on':''}">💥 Números de daño</button><button data-k="fx" data-v="model" class="${KGFX.model?'on':''}">🧟 Modelos 3D</button><button data-k="fx" data-v="ink" class="${KGFX.ink?'on':''}">🖌 Estilo tinta</button><button data-k="fx" data-v="pmodel" class="${KGFX.pmodel?'on':''}">🥷 Protagonista 3D</button><button data-k="fx" data-v="full" class="${KGFX.full?'on':''}">⛶ Pantalla completa</button></div>
  <div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'🔒 Bosque de sakura · supera la oleada '+BOSS2:KARM.map?'🌸 Mapa: Bosque de sakura 難':'🏯 Mapa: Azoteas'}${mapOK()?' · cambiar':''}</button></div>
  <div class="mtrow"><button data-k="mtOpen" data-v="arm" class="kb">🌳 Árbol · 🪙 ${Math.floor(META.gold)}</button><button data-k="mtPres" class="kb${KARM.pres&&presOK()?' act':''}" ${presOK()?'':'disabled'}>${presOK()?'威 Mapa de prestigio: '+(KARM.pres?'SÍ':'no'):'🔒 Mapa de prestigio · supera la oleada '+BOSS2}</button></div>
  <button data-k="ago" class="kgo">¡A LUCHAR! ▶</button></div>`}
 KGH.aw=b=>{const t=b.dataset.t,A=KARM,o=A.w.indexOf(t);if(o>=0&&o!==A.sel){A.w[o]=A.w[A.sel]}A.w[A.sel]=t;A.sel=1-A.sel;sfx('swish');kgRenderArm()};
 KGH.asel=b=>{KARM.sel=+b.dataset.j;kgRenderArm()};
 KGH.asty=b=>{const t=KARM.w[+b.dataset.j];KARM.sty[t]=b.dataset.v||null;sfx('swish');kgRenderArm()};
-KGH.fx=b=>{const v=b.dataset.v;KGFX[v]=!KGFX[v];kgFxSave();if(v==='ink')inkApply();kgRenderArm()};
+KGH.fx=b=>{const v=b.dataset.v;KGFX[v]=!KGFX[v];kgFxSave();if(v==='ink')inkApply();if(v==='full')KGFX.full?FS.in():FS.out();kgRenderArm()};
 KGH.ago=()=>{const A=KARM;try{localStorage.setItem('stickronin_arm',JSON.stringify({w:A.w,sty:A.sty,pres:A.pres,map:A.map}))}catch(_){}
  RUN.wpn=A.w.map(t=>genWeapon(t));RUN.sty={};for(const t of A.w)if(A.sty[t]&&RYUM.u[t])RUN.sty[t]=A.sty[t];RUN.pres=A.pres&&presOK()?1:0;wIdx=0;RUN.map=A.map&&mapOK()?1:0;setMap(RUN.map);if(RUN.map){P.x=0;P.y=0;P.z=2}mtStart();refreshSM();updWUI();sfx('ready');kgOfferScreen('start')};
 const MAPTEST=!/github\.io$/.test(location.hostname),mapOK=()=>MAPTEST||!!META.p20;/* el bosque se abre al superar la oleada 20; en pruebas (dev) siempre */

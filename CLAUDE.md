@@ -70,6 +70,7 @@ Servicios externos que usa el juego:
 ### Bucle y render
 - `frame()` llama primero a `requestAnimationFrame` y luego ejecuta pasos fijos `step()` (DT fijo) y `draw()`, todo envuelto en `safeRun(f, where)`. Así un error no congela el juego: se registra en `window.__errs` y se manda a Sentry.
 - **Menús (30 nov 2026):** en `forge`, `dojo` y `pause` no se da ningún paso (`frozen` en `frame`), salvo en una sala con gente (`NET.on`). Antes `acc=0` iba antes de sumar el tiempo y a 60 fps el juego seguía.
+- **Pantalla completa al entrar** (1 dic 2026, `FS`, `KGFX.full`): al primer toque o tecla (el navegador no deja antes); en móvil vuelve al siguiente toque si se sale, en PC solo una vez. Interruptor en la armería. Safari de iPhone no lo permite.
 - Render con lotes propios: `mkBatch` + `bSeg/bSph/bEll`.
   - Pools `SEG, SPH, SEGL, SPHL, FIL, GHO, ZB_SEG, ZB_SPH, DSK` (sombra redonda) y `POOLB` (charcos de sangre).
   - `poolBegin()` y `poolEnd()` los resetean y vuelcan.
