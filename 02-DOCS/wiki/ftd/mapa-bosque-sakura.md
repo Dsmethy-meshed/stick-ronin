@@ -53,3 +53,6 @@ Daniel: en la oleada 20 dos jefes a la vez y superarla desbloquea el mapa de pre
 
 ## Siguiente
 - Que Daniel lo pruebe con «🌸 Probar el bosque». Después, los estilos de Kama y Ofuda.
+
+## Desbloqueo solo desde las azoteas (1 dic 2026, petición de Daniel)
+- [x] Quitado el atajo de las versiones de pruebas (bosque siempre abierto y botón «🌸 Probar el bosque»). Bosque y prestigio piden superar la oleada 20 en las azoteas; el dojo sigue dejando mirar el bosque. **Prueba:** `forest.js` 40 de 40 (con candado sin superarla; la 20 del bosque y la 19 de azoteas no abren; la 20 de azoteas sí), `hard.js` 39 de 39.
