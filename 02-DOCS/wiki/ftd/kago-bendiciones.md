@@ -77,3 +77,4 @@ Daniel lo prueba en el móvil desde `dev` y ajustamos los números en `KG`.
 
 ## Botón «Seguir» de la forja (1 dic 2026, petición de Daniel)
 - [x] Fijo arriba a la derecha, siempre visible. **Prueba:** `fgo.js` 16 de 16 (dos tamaños en vertical y dos en horizontal). Sin probar en el móvil.
+- [x] La forja ocupa toda la pantalla y no se desplaza. **Prueba:** `ffit.js` 36 de 36 (12 tamaños, de 360×560 y 667×320 a 1920×1080, con el arma más llena de datos) y `fdrag.js` 12 de 12 (arrastrar, juntar, cambiar de arma, templar, seguir). Sin probar en el móvil.

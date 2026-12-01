@@ -113,7 +113,30 @@ canvas{display:block;touch-action:none}
 @keyframes fjMgGlow{from{box-shadow:0 0 0 #0000}to{box-shadow:0 0 16px color-mix(in srgb,var(--sb) 60%,transparent)}}@keyframes fjMgPop{0%{transform:scale(1)}50%{transform:scale(1.8) rotate(-12deg)}100%{transform:scale(1.15)}}
 .fjstone.got{animation:fjGot .7s cubic-bezier(.2,1.8,.4,1) both;border-color:var(--sc);box-shadow:0 0 22px var(--sc)}@keyframes fjGot{0%{transform:scale(.4) translateY(30px)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
 #kgo .kb.fjgo{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:5;margin:0!important;padding:0 16px!important;min-height:48px;font-size:16px!important;background:linear-gradient(#c8102e,#8a0b20)!important;border:0!important;box-shadow:0 4px 0 #4e0612} #kgo.fjo .kbar{min-height:calc(56px + env(safe-area-inset-top,0px));padding-right:120px;box-sizing:border-box}
-@media (max-height:520px) and (orientation:landscape){#kgo.fjo .kslots{display:none}#kgo.fjo .ktitle{font-size:18px;margin:2px 0}#kgo.fjo .fjtabs{margin:0 0 6px}.fjanvil{min-height:0;padding:8px 10px;flex-basis:260px}.fjblade{height:70px}.fjblade svg{width:66px!important;height:66px!important}.fjstamp{min-width:34px;height:34px;font-size:18px}.fjstone{min-height:64px;padding:4px}.fjrock{width:38px;height:28px}.fjname{font-size:16px}.fjline{margin:2px 0 4px}.fjmsg{min-height:32px}#kgo.fjo .kbar{min-height:0}#kgo .kb.fjgo{min-height:44px}.fjside{gap:6px}.fjtray{grid-template-columns:repeat(5,1fr)}}
+/* forja a pantalla completa, sin desplazar (1 dic 2026): la tarjeta del arma se queda con el hueco que sobre */
+#kgo.fjo{overflow:hidden;touch-action:none}
+#kgo.fjo .fjwrap{height:100%;max-width:900px;display:flex;flex-direction:column;gap:6px;padding:calc(6px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px))}
+#kgo.fjo .khead{flex:none;position:relative}
+#kgo.fjo .kbar{min-height:50px;padding-right:110px}#kgo.fjo .kwave{visibility:hidden}
+#kgo.fjo .ktitle{position:absolute;left:0;right:0;top:14px;margin:0;font-size:19px;pointer-events:none}
+#kgo.fjo .kslots{margin:4px 0 0}#kgo.fjo .ksl{width:38px;height:34px}#kgo.fjo .ksl i{font-size:14px}#kgo.fjo .kgsets{min-height:0}
+#kgo.fjo .fjtabs{flex:none;margin:0}
+#kgo.fjo .fjmain{flex:1;min-height:0;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:8px}
+#kgo.fjo .fjanvil{flex:1 1 0;min-height:0;width:100%;max-width:520px;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+#kgo.fjo .fjanvil>*{flex:none}
+#kgo.fjo .fjanvil>.fjglow,#kgo.fjo .fjanvil>.fjbgk,#kgo.fjo .fjanvil>.fjstamp{position:absolute}
+#kgo.fjo .fjanvil>.fjblade{flex:1 1 0;min-height:0;max-height:170px;height:auto}
+#kgo.fjo .fjblade>svg{width:auto!important;height:100%!important;max-height:132px;aspect-ratio:1}
+#kgo.fjo .fjname{font-size:19px}#kgo.fjo .fjname span{font-size:12px}#kgo.fjo .fjline{margin:2px 0 4px}#kgo.fjo .fjrs{margin:0 0 4px;gap:4px}#kgo.fjo .fjx{margin-top:4px;font-size:11px;padding:3px 6px}
+#kgo.fjo .fjside{flex:none;width:100%;max-width:520px;gap:6px}
+#kgo.fjo .fjmsg{min-height:38px;font-size:13px;line-height:1.2;padding:3px 8px}
+#kgo.fjo .fjtray{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+#kgo.fjo .fjstone{min-height:66px;min-width:0;padding:4px 2px}#kgo.fjo .fjrock{width:40px;height:28px;font-size:12px;white-space:nowrap}#kgo.fjo .fjstone.steel .fjrock{font-size:16px}#kgo.fjo .fjstone small{font-size:9px}
+#kgo.fjo .fjmgs{display:flex;gap:6px}#kgo.fjo .fjmgs:empty{display:none}#kgo.fjo .fjmg{flex:1;min-width:0;min-height:50px;gap:4px;padding:4px}#kgo.fjo .fjmg span i{width:26px;height:21px;line-height:21px;font-size:9px;margin-left:-11px}#kgo.fjo .fjmg span i:first-child{margin-left:0}#kgo.fjo .fjmg span.to i{width:32px;height:24px;line-height:24px;font-size:10px}#kgo.fjo .fjmg small{font-size:9px;line-height:1.1}
+@media (orientation:landscape){#kgo.fjo .fjmain{flex-direction:row;align-items:stretch;justify-content:center;gap:12px}#kgo.fjo .fjanvil{flex:1 1 0;min-width:0;max-width:430px}#kgo.fjo .fjside{flex:1 1 0;min-width:0;max-width:440px;justify-content:center}}
+@media (max-height:620px){#kgo.fjo .fjanvil{padding:6px 8px}#kgo.fjo .fjname{font-size:15px}#kgo.fjo .fjname span{display:inline;margin-left:6px;font-size:11px}#kgo.fjo .fjline{margin:0 0 3px;font-size:12px}#kgo.fjo .fjrs{margin:0 0 3px;gap:3px}#kgo.fjo .fjrs span{font-size:9px;padding:0 5px}#kgo.fjo .fjbar{height:18px}#kgo.fjo .fjbar em{line-height:14px}#kgo.fjo .fjx{margin-top:3px;font-size:10px;line-height:1.15;padding:2px 5px}#kgo.fjo .fjmsg{min-height:32px;font-size:12px}}
+@media (orientation:portrait) and (max-height:620px){#kgo.fjo .kslots,#kgo.fjo .kgsets{display:none}#kgo.fjo .fjstone{min-height:58px}#kgo.fjo .fjmg{min-height:44px}}
+@media (orientation:landscape) and (max-height:520px){#kgo.fjo .kslots,#kgo.fjo .kgsets{display:none}#kgo.fjo .kbar{min-height:44px}#kgo.fjo .ktitle{top:11px;left:90px;right:auto;font-size:17px}#kgo.fjo .fjtabs{margin-top:-50px;min-height:44px;align-items:center;position:relative;z-index:2;align-self:center}#kgo.fjo .fjtab{padding:3px 10px 3px 6px}#kgo.fjo .fjstamp{min-width:32px;height:32px;font-size:16px;top:6px;left:8px}#kgo.fjo .fjname{font-size:15px}#kgo.fjo .fjname span{display:inline;margin-left:6px}#kgo.fjo .fjbar{height:18px}#kgo.fjo .fjbar em{line-height:14px}}
 @media (prefers-reduced-motion:reduce){.fjp,.fjpshine,.fjpi,.fjblade,.fjglow{animation:none!important}}
 
 
@@ -4476,7 +4499,7 @@ function fjRender(anim){const S=RUN.kg.stones||{},it=RUN.wpn[FJW],st=RUN.kg.stee
   <div class="fjside"><div class="fjmsg${FJMSG?' on':''}">${FJMSG||(FJSEL?FJ.st[FJSEL].n+': toca o arrastra a la hoja':fjStonesN()||(RUN.kg.steel||0)?'Arrastra una piedra a la hoja':'Sin piedras: rompe menas ⛏ y vence minijefes')}</div>
   <div class="fjtray">${Object.keys(FJ.st).map((k,n)=>{const T=FJ.st[k],c=S[k]||0;return`<button class="fjstone${FJSEL===k?' sel':''}${c?'':' off'}${FJGOT===k?' got':''}" data-k="fjSt" data-s="${k}" style="--sc:${T.c};--d:${(n*.06+.15).toFixed(2)}s"><span class="fjrock">${T.k}</span><em>${c}</em><small>${T.n}</small></button>`}).join('')}
    ${r>=3?'':`<button class="fjstone steel${st?'':' off'}" data-k="fjT" data-i="${FJW}" style="--sc:#9fb3c8;--d:.4s"><span class="fjrock">⛓</span><em>${st}</em><small>Templar +${Math.max(1,Math.round(FJ.steelGain(r,wave)*100))} %</small></button>`}</div>
-  ${FJ.merge.filter(([a,n])=>(S[a]||0)>=n).map(([a,n,b])=>`<button class="fjmg" data-k="fjMg" data-a="${a}" style="--sa:${FJ.st[a].c};--sb:${FJ.st[b].c}"><span>${Array.from({length:n},(_,q)=>`<i style="--q:${q}">${FJ.st[a].k}</i>`).join('')}</span><b>→</b><span class="to"><i>${FJ.st[b].k}</i></span><small>Juntar ${n} ${FJ.st[a].n.toLowerCase()} → 1 ${FJ.st[b].n.toLowerCase()}</small></button>`).join('')}
+  <div class="fjmgs">${FJ.merge.filter(([a,n])=>(S[a]||0)>=n).map(([a,n,b])=>`<button class="fjmg" data-k="fjMg" data-a="${a}" style="--sa:${FJ.st[a].c};--sb:${FJ.st[b].c}"><span>${Array.from({length:n},(_,q)=>`<i style="--q:${q}">${FJ.st[a].k}</i>`).join('')}</span><b>→</b><span class="to"><i>${FJ.st[b].k}</i></span><small>Juntar ${n} ${FJ.st[a].n.toLowerCase()} → 1 ${FJ.st[b].n.toLowerCase()}</small></button>`).join('')}</div>
   </div></div></div>`;
  fjBindDrag()}
 function fjDo(st){const it=RUN.wpn[FJW];if(!it||!(RUN.kg.stones[st]>0))return;const b=it.afi??1;FJMSG=fjSharpen(st,it);const a=it.afi??1;
