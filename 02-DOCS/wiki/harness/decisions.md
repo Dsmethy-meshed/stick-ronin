@@ -21,3 +21,4 @@
 ## 1 dic 2026
 - La partida normal empieza con 4 armas (katana, nitō, yumi, tanegashima); las demás se ganan con 200 bajas cada una (Daniel).
 - La forja se explica una sola vez con un cartel animado casi sin texto (Daniel).
+- El bosque de sakura solo se gana superando la oleada 20 en las azoteas, también en las versiones de pruebas (Daniel). Sustituye al atajo de dev.
