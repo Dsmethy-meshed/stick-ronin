@@ -18,3 +18,5 @@ Daniel: que las bendiciones se mezclen y haya builds únicas que se desbloquean 
 ## Pendiente
 - [ ] Probar en el móvil. El especial es lo más fuerte: hace de ×2,4 a ×6 (y hasta ×19 en Nueve colas, que partía de casi 0).
 - [ ] Hoja de equilibrio. Reacciones automáticas (6.1 del plan), sin hacer.
+
+> 30 nov 2026: ahora son 28 y unen dos ranuras en una. Ver `progreso-y-prestigio.md`.

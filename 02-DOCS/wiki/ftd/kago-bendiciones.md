@@ -59,7 +59,8 @@ Modo normal, dojo y asedio (desde el 27 nov 2026 también el asedio). La Cacerí
 - [x] Oni con modelo 3D (`ZMO`, `oni.glb` 1500 + LOD 800/500 desde la Malla inteligente de 1360 caras, pesos del zombi, 0 créditos). **Prueba:** Playwright con un enganche temporal: 5 onis (aka, ao, ki, midori, kuro) con LOD0/1/2 forzados, sin errores; comparado con el remesh de 500 y la malla completa (peores). Falta enganchar `YK.oni.draw` en `index.html` (sesión de armas).
 - [x] Ragdoll del oni con su modelo (`ZMO`, escala del oni; antes usaba el del zombi a escala 1). **Prueba:** Playwright: 3 onis muertos → 3 ragdolls con `r.oni`=1,45, `ZMO.n`=3 sin onis vivos, captura `oni_ragdoll.png`, sin errores.
 - [x] Jefes con modelo, textura y esqueleto propio: Karura y Ō-oni (+ kanabō). 240 créditos de Tripo (2 × malla 100 + textura 20). **Prueba:** Playwright, posturas de cada jefe y muerte del Ō-oni, sin errores. Sin probar en el móvil. Conocido: el taparrabos se abre algo en el salto; los zombis que lanza el Ō-oni siguen siendo palos.
-- [x] Kappa y tengu con modelo (200 créditos; quedan 650). **Prueba:** Playwright: 4 variantes de cada uno, posturas, espalda, LOD, muerte y modelos apagados, sin errores. Sin probar en el móvil. Conocido: las variantes pierden sus adornos y solo cambian de color.
+- [x] Kappa y tengu con modelo (200 créditos; quedan 650). **Prueba:** Playwright: 4 variantes de cada uno, posturas, espalda, LOD, muerte y modelos apagados, sin errores. Sin probar en el móvil.
+- [x] Adornos de las variantes de kappa y tengu dentro del modelo (0 créditos). **Prueba:** Playwright: cada variante enciende solo el suyo, viva y en el ragdoll, sin errores.
 - [ ] Probarlo Daniel en el móvil (enlace de dev).
 
 ## Evidencia
@@ -73,3 +74,7 @@ Daniel lo prueba en el móvil desde `dev` y ajustamos los números en `KG`.
 - Arreglo (28 nov 2026): las cartas ya no ofrecen la bendición que ya ocupa esa ranura (se veía «Golpe vendaval → reemplaza: Golpe vendaval» y cogerla la bajaba a nivel 1). **Prueba:** 300 ofertas de Fūjin con Golpe vendaval puesto: 0 repetidas de 900 cartas.
 - Cambio (28 nov 2026, petición de Daniel): con una bendición de ataque (斬) ya puesta, las cartas que la cambian por la de otro kami son muy raras (`KG.kiriSwap` 0,06 frente a 0,9 del resto de ranuras ocupadas). **Prueba:** 2000 tandas: salen en el 4,8 % (sin 斬 puesto, 60,4 %).
 - Orbe del kami (28 nov 2026, petición de Daniel): un minijefe con variante (no los onis de incursión ni los jefes) suelta con un 8 % un orbe del color de un kami al azar (`KG.orb`, `kgDropOrb`, `kgOrbOpen`, `KORB`); como mucho 1 por oleada (`RUN.kg.orbW`). Al cogerlo se pausa y salen 2 cartas de ese kami; al elegir sigue la oleada. Cálculo: ~+0,2 bendiciones por oleada desde la 3 (~+2 en la oleada 10, unas 13 en vez de 11). **Prueba:** con probabilidad 1, al matar 2 minijefes queda 1 orbe; al cogerlo salen 2 cartas de Inari y al elegir vuelve a `play` sin errores.
+
+## Botón «Seguir» de la forja (1 dic 2026, petición de Daniel)
+- [x] Fijo arriba a la derecha, siempre visible. **Prueba:** `fgo.js` 16 de 16 (dos tamaños en vertical y dos en horizontal). Sin probar en el móvil.
+- [x] La forja ocupa toda la pantalla y no se desplaza. **Prueba:** `ffit.js` 36 de 36 (12 tamaños, de 360×560 y 667×320 a 1920×1080, con el arma más llena de datos) y `fdrag.js` 12 de 12 (arrastrar, juntar, cambiar de arma, templar, seguir). Sin probar en el móvil.

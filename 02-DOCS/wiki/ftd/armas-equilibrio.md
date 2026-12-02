@@ -54,8 +54,24 @@ Simulación con Playwright (fuera del repo): el jugador machaca atacar 20 s rode
 
 ## Animaciones de katana de Daniel (29 nov 2026)
 - [x] Frontal, lateral, giratorio y desenvaine, extraídos por programa de lo que pegó. **Prueba:** los 4 idénticos en el juego, se reproducen como clip y aciertan 7/8, 8/8, 7/8 y 8/8 a un enemigo delante; quien no había tocado los de serie los recibe, quien los editó conserva los suyos.
-- [ ] Daño (simulación, oleada 5, dos medidas): antes 128 y 116; ahora 41 y 61, porque su giratorio no lleva corte de viento; añadiéndoselo daría 177 y 187. Decide Daniel.
+- [x] Daño (simulación, oleada 5, dos medidas): antes 128 y 116; ahora 41 y 61, porque su giratorio no lleva corte de viento; añadiéndoselo daría 177 y 187. **Daniel: «No, déjalo así»** (sin corte de viento).
 - [ ] Falta el resto de lo que mandó: el texto se cortó en «Katana · ataque en el aire».
+
+## Picado editado y ofuda (29 nov 2026, petición de Daniel)
+- [x] Picado editado que se quedaba en el aire. Causa: `startKF` perdía el poder del ataque. Con el clip editado: vy −8, 2-4 ataques en el aire y 0 impactos. Ahora, en 8 armas y 2 alturas (menos la ōdachi desde 6 m, que usa su propio especial): mismo tiempo de caída que el de serie, 1 ataque y 1 impacto. Clips raros (sin golpes, golpe en 0 o al final, 0,1 s, 3 s): caen y acaban.
+- [x] Lo mismo se perdía en el uppercut del tekkō (lanzar), la onda de `oka` y la armadura de `ocl`. Arreglado en la raíz.
+- [x] Ofuda en 3D. Antes 0/6 en salto, 6 m, azotea, enemigo en alto y enemigo corriendo; ahora 6/6 en todos. Control con la versión anterior.
+- [x] Mejoras de la ofuda por rareza y afilado (talismanes, alcance, explosión, cadencia) y textos: forja, tarjeta del suelo, descripción, códice, Renju.
+- [ ] Equilibrio: contra un solo enemigo quieto, daño total respecto a Común Normal: Rara ×1,4, Épica ×2,0, Legendaria ×3,2, Legendaria Divina ×7,5 (en las demás armas, solo daño y velocidad: Legendaria ×1,8). Por decidir con Daniel si es demasiado.
+- [ ] Sin probar en móvil real.
+
+## Ofuda y grulla (30 nov 2026, petición de Daniel)
+- [x] En el aire no dispara, salvo subido en la grulla. Grulla 2 / 3 / 4,5 s / sin límite por rareza. Montado, solo el primer combo (3 básicos) aplica efectos de impacto de bendiciones y fusiones; el resto hace daño. **Prueba:** `hard.js` con 5 kami y una fusión.
+
+### Ataque en el aire: teletransporte (30 nov 2026, petición de Daniel)
+- [x] Sin grulla, atacar en el aire lanza un talismán al suelo, te teletransporta a él y suelta una onda (radio 2,6 m +0,16 por metro de altura, tope 5; daño 2,4 +0,14 por metro, tope 4; recarga 0,6 s; la rareza y Bakufu agrandan la onda). En la grulla se dispara igual. **Prueba:** 18 de 18 (salto real, mantener, tejado, pared, bosque, bendición, rareza, Abe-ryū, 30 saltos seguidos).
+- [x] Editable: `ofuda:otp` (`GEN_V` g11); el teletransporte ocurre en el primer golpe del clip.
+- [ ] Sin probar en el móvil.
 
 ## Bendiciones de ataque (ranura 斬)
 - [x] Kagutsuchi, Yuki-onna y Tsukuyomi suman +50 % de daño al golpe (×1,3 → +65 % en pantalla), como Hachiman y Benzaiten. Yuki-onna pone 2 pilas de escarcha por golpe. Textos actualizados.

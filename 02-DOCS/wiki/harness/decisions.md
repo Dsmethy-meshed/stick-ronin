@@ -3,3 +3,23 @@
 - Accepted plan `50c93d4c7f5f244ea074281a999032d93efb335fd40517c30c92bfb55655a5b5`.
 - Project kind: software.
 - SDD: selected.
+
+## 29 nov 2026
+- Los clips del editor cambian pose y golpes; el poder del ataque sale siempre de `ATK`.
+- En la ofuda, la rareza y el afilado mejoran también talismanes, alcance, explosión y cadencia (Daniel).
+- Exportar animaciones a GitHub sin guardar claves en el navegador.
+- El giratorio de katana de Daniel se queda sin corte de viento.
+
+## 30 nov 2026
+- Las cartas mejoran lo que tienes; reemplazar es una rareza (5 % de las tandas). Las fusiones liberan una ranura.
+- Hay progreso permanente: oro, árbol y prestigio.
+- El mapa de prestigio se desbloquea al superar la oleada 20 (dos jefes). Segundo mapa: bosque de sakura con islas flotantes, con colores propios (imagen de Daniel).
+- El bosque se abre al superar la oleada 20, es mucho más difícil y sus zombis trepan; se dibuja en tinta japonesa (Daniel).
+- La ofuda solo dispara en el aire sobre la grulla (Daniel).
+- Los 12 estilos cambian combo y mecánica; nv 2 y 4 son +10 % de daño, nv 3 y 5 mejoran la mecánica.
+
+## 1 dic 2026
+- La partida normal empieza con 4 armas (katana, nitō, yumi, tanegashima); las demás se ganan con 200 bajas cada una (Daniel).
+- La forja se explica una sola vez con un cartel animado casi sin texto (Daniel).
+- El bosque de sakura solo se gana superando la oleada 20 en las azoteas, también en las versiones de pruebas (Daniel). Sustituye al atajo de dev.
+- Los mapas se editan en Blender con un addon propio, por fases; no se rehace el juego en un motor (Daniel).
