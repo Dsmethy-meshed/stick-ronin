@@ -53,3 +53,7 @@
 
 # configuración local de Claude Code (nunca al repo)
 .claude/settings.local.json
+
+# dependencias de desarrollo y capturas temporales de pruebas
+node_modules/
+tests/e2e/shots/

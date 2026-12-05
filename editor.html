@@ -165,10 +165,10 @@ nav button b{font-size:18px;line-height:1}
 </div>
 <div id="gitBox" hidden><div class="gb"><button id="gbX" aria-label="Cerrar">✕</button><div id="gbBody"></div></div></div>
 <div id="toast"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="models/inkstyle.js?v=20261128f"></script>
+<script src="engine/three-runtime.js?v=20261205a"></script>
+<script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261129a"></script>
-<script src="models/zmodel.js?v=20261129d"></script>
+<script src="models/zmodel.js?v=20261205a"></script>
 <script>
 {
 'use strict';
@@ -344,7 +344,7 @@ const keyAt=t=>A().keys.findIndex(k=>Math.abs(k.t-t)<.004);
 function ensureKey(){let i=keyAt(T);if(i<0){const s=sampleRaw(A(),T);A().keys.push({t:+T.toFixed(3),ease:'inout',p:clone(s.p),blade:s.blade.slice(),root:s.root.slice(),ry:s.ry,rx:s.rx||0,rz:s.rz||0,we:+(s.we||0).toFixed(3),wo:(s.wo||Z3).map(v=>+v.toFixed(3))});sortKeys(A());i=keyAt(T)}selKey=i;return A().keys[i]}
 
 /* ============ ESCENA 3D ============ */
-const cv=$('cv3'),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const cv=$('cv3'),renderer=SRThree.configureRenderer(new THREE.WebGLRenderer({canvas:cv,antialias:true}));
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x1b1920);
 const camera=new THREE.PerspectiveCamera(45,1,.05,100);

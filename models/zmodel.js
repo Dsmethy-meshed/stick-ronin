@@ -19,7 +19,7 @@ const V=()=>new THREE.Vector3(),Q=()=>new THREE.Quaternion();
 const _a=V(),_b=V(),_c=V(),_d=V(),_z=V(),_k=V(),_q=Q(),_qy=Q(),_m=new THREE.Matrix4(),_s=new THREE.Matrix4(),_t=new THREE.Matrix4(),YAX=new THREE.Vector3(0,1,0);
 const PQ=Array.from({length:144},()=>Q());
 function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
-let gltfP=null;const needGLTF=()=>gltfP||(gltfP=THREE.GLTFLoader?Promise.resolve():loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'));
+let gltfP=null;const needGLTF=()=>gltfP||(gltfP=THREE.GLTFLoader?Promise.resolve():Promise.reject(new Error('THREE.GLTFLoader no cargado: incluye engine/three-runtime.js')));
 // ajustes compartidos del estilo tinta (si no se cargó inkstyle.js, valores fijos)
 const IU=()=>window.INKS?INKS.u:(IU.d||(IU.d={on:{value:0},wModel:{value:.028},outCol:{value:new THREE.Color(0x0e0c0b)},ash:{value:new THREE.Vector2(.055,1)},
  wash:{value:new THREE.Vector4(.18,.7,.35,40)},edge:{value:new THREE.Vector3(.55,.3,.85)},washPaper:{value:new THREE.Color(0xefe9df)},washInk:{value:new THREE.Color(0x141210)},washRed:{value:new THREE.Color(0xb5121f)},redKeep:{value:1},washOn:{value:1}}));
@@ -72,9 +72,9 @@ ZM.load=async function(url,scene,lods){
   if(fix){if(fix.K)ZM.K=fix.K;if(fix.smin)ZM.smin=fix.smin;if(fix.smax)ZM.smax=fix.smax}
   g.deleteAttribute('color');g.setAttribute('zmSeg',new THREE.BufferAttribute(seg,3));ZM.seg=seg;ZM.geo=g;ZM.rig=rig;
   // textura de matrices: cada fila = un cuerpo, 4 texels (columnas) por tramo
-  ZM.data=new Float32Array(TWm*ZM.cap*4);ZM.tex=new THREE.DataTexture(ZM.data,TWm,ZM.cap,THREE.RGBAFormat,THREE.FloatType);ZM.tex.magFilter=ZM.tex.minFilter=THREE.NearestFilter;ZM.tex.needsUpdate=true;
+  ZM.data=new Float32Array(TWm*ZM.cap*4);ZM.tex=new THREE.DataTexture(ZM.data,TWm,ZM.cap,THREE.RGBAFormat,THREE.FloatType);ZM.tex.colorSpace=THREE.NoColorSpace;ZM.tex.magFilter=ZM.tex.minFilter=THREE.NearestFilter;ZM.tex.needsUpdate=true;
   ZM.base=new THREE.Color(ZM.wash?0xffffff:0x7d8c6a);
-  const map=(ZM.wash||rig.tex)&&src.material&&src.material.map||null;if(map)map.encoding=THREE.LinearEncoding; // jefes (rig.tex): su textura tal cual
+  const map=(ZM.wash||rig.tex)&&src.material&&src.material.map||null;if(map)map.colorSpace=THREE.NoColorSpace; // jefes (rig.tex): su textura tal cual
   const mat=new THREE.MeshLambertMaterial({color:0xffffff,map,emissive:new THREE.Color(ZM.glow,ZM.glow,ZM.glow),side:THREE.DoubleSide});
   if(ZM.wash)mat.defines={ZM_WASH:''};if(rig.pal)mat.defines={ZM_PAL:''};
   const key='zm'+(ZM.wash?'W':'')+(map?'M':'')+(rig.pal?'P':'')+TWm;mat.customProgramCacheKey=()=>key;

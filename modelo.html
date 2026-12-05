@@ -61,9 +61,9 @@ textarea{width:100%;min-height:80px;padding:8px;font:12px/1.4 ui-monospace,monos
  </div>
 </div>
 <div id="toast"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="models/inkstyle.js?v=20261128f"></script>
-<script src="models/zmodel.js?v=20261129d"></script>
+<script src="engine/three-runtime.js?v=20261205a"></script>
+<script src="models/inkstyle.js?v=20261205a"></script>
+<script src="models/zmodel.js?v=20261205a"></script>
 <script>
 {
 'use strict';
@@ -92,7 +92,7 @@ function poseJ(k,t){const J=IDLE.map(p=>p.slice());
  return J.map(l=>[-l[0],l[1],l[2]])}  // local → mundo con yaw 0 (como toW del juego)
 
 /* ---------- escena ---------- */
-const cv=$('cv'),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const cv=$('cv'),renderer=SRThree.configureRenderer(new THREE.WebGLRenderer({canvas:cv,antialias:true}));renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x1b1920);
 const camera=new THREE.PerspectiveCamera(40,1,.02,50);
 scene.add(new THREE.HemisphereLight(0xfff2e2,0x3a3030,.95));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(2,4,3);scene.add(dl);

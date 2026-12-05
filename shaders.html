@@ -58,9 +58,9 @@ textarea{width:100%;min-height:70px;padding:8px;font:12px/1.4 ui-monospace,monos
  </div>
 </div>
 <div id="toast"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="models/inkstyle.js?v=20261128f"></script>
-<script src="models/zmodel.js?v=20261129d"></script>
+<script src="engine/three-runtime.js?v=20261205a"></script>
+<script src="models/inkstyle.js?v=20261205a"></script>
+<script src="models/zmodel.js?v=20261205a"></script>
 <script>
 {
 'use strict';
@@ -73,7 +73,7 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeou
 const HELP={Paleta:'Colores del escenario y la niebla.',Luz:'Cuánta luz de cielo y de sol: mueve qué cae en cada tono.',Tonos:'Las 3 manchas de tinta (sombra, medio, iluminado) y dónde corta cada una.',
  Contorno:'La línea de tinta alrededor de los cuerpos.',Enemigos:'Gris de los zombis y su brillo propio.',Protagonista:'Guerrero en tinta aguada: papel, tinta, grano, borde a pincel y rojo.',Ceniza:'El borde de brasa al morir (activa 🔥 Ceniza).'};
 /* ---------- escena parecida al juego ---------- */
-const cv=$('cv'),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const cv=$('cv'),renderer=SRThree.configureRenderer(new THREE.WebGLRenderer({canvas:cv,antialias:true}));renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color();scene.fog=new THREE.Fog(0,16,62);
 const camera=new THREE.PerspectiveCamera(50,1,.05,200);

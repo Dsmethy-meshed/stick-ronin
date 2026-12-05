@@ -1,0 +1,204 @@
+import { chromium } from 'playwright-core';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, '../..');
+const shotsDir = path.join(__dirname, 'shots');
+fs.mkdirSync(shotsDir, { recursive: true });
+
+const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.glb': 'model/gltf-binary',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+};
+
+function startStaticServer() {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const cleanUrl = (req.url || '/').split('?')[0];
+      if (cleanUrl === '/favicon.ico') {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+      let rel = decodeURIComponent(cleanUrl);
+      if (rel === '/') rel = '/index.html';
+      const filePath = path.join(rootDir, rel);
+      if (!filePath.startsWith(rootDir) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      const ext = path.extname(filePath).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      fs.createReadStream(filePath).pipe(res);
+    });
+    server.listen(0, '127.0.0.1', () => {
+      const addr = server.address();
+      resolve({ server, port: addr.port });
+    });
+  });
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function main() {
+  const { server, port } = await startStaticServer();
+  const baseUrl = `http://127.0.0.1:${port}`;
+  console.log(`[E2E] Static server at ${baseUrl}`);
+
+  const browser = await chromium.launch({
+    executablePath: CHROME_PATH,
+    headless: true,
+    args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox'],
+  });
+
+  const errors = [];
+
+  async function openAndTrack(page, urlPath) {
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        const text = msg.text();
+        if (text.includes('sentry') || text.includes('peerjs') || text.includes('script.google')) return;
+        console.error(`[${urlPath} console.error]`, text);
+        errors.push(`${urlPath}: ${text}`);
+      }
+    });
+    page.on('pageerror', (err) => {
+      console.error(`[${urlPath} pageerror]`, err);
+      errors.push(`${urlPath} pageerror: ${String(err)}`);
+    });
+    await page.goto(`${baseUrl}${urlPath}`, { waitUntil: 'domcontentloaded' });
+  }
+
+  try {
+    // 1. Main Game: index.html
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page = await ctx.newPage();
+    await openAndTrack(page, '/index.html');
+    await page.waitForFunction(() => window.THREE && window.ZM && window.ZMP && window.ZMP.ready, {
+      timeout: 15000,
+    });
+    await sleep(600);
+
+    // Enter Dojo -> spawn 10 zombies -> close Dojo overlay -> fight in Azoteas!
+    const info0 = await page.evaluate(() => {
+      localStorage.setItem('stickronin_fjtip', '1');
+      if (typeof startDojo === 'function') startDojo();
+      return {
+        revision: THREE.REVISION,
+        hasSRPhysics: Boolean(window.SRPhysics),
+        hasSRThree: Boolean(window.SRThree),
+        zmReady: ZM.ready,
+        zmpReady: ZMP.ready,
+        zmoReady: ZMO.ready,
+        errs: (window.__errs || []).length,
+      };
+    });
+    console.log('[E2E] index.html Azoteas info:', JSON.stringify(info0));
+    if (info0.revision !== '172') errors.push(`Expected THREE.REVISION 172, got ${info0.revision}`);
+    if (info0.errs > 0) errors.push(`index.html window.__errs has ${info0.errs} errors`);
+
+    await sleep(250);
+    // Click "10 zombies" and then "Volver ▶" inside Dojo
+    await page.locator('#dojo button', { hasText: '10 zombies' }).click();
+    await sleep(150);
+    if (await page.locator('#dojo .dh button').isVisible()) {
+      await page.locator('#dojo .dh button').click();
+    }
+    await sleep(650);
+
+    // Perform attack + jump to exercise physics & combat on Three.js 0.172.0
+    await page.keyboard.press('KeyJ');
+    await sleep(140);
+    await page.keyboard.press('KeyJ');
+    await sleep(180);
+
+    await page.screenshot({ path: path.join(shotsDir, '01-juego-azoteas.png') });
+    console.log('[E2E] Saved 01-juego-azoteas.png');
+
+    // Open Dojo -> switch to Bosque de Sakura -> close Dojo
+    await page.click('#bDojo');
+    await sleep(250);
+    const sakuraBtn = page.locator('#dojo button', { hasText: /Bosque|Sakura/i }).first();
+    await sakuraBtn.click();
+    await sleep(300);
+    if (await page.locator('#dojo .dh button').isVisible()) {
+      await page.locator('#dojo .dh button').click();
+    }
+    await sleep(800);
+
+    await page.screenshot({ path: path.join(shotsDir, '02-juego-bosque-sakura.png') });
+    console.log('[E2E] Saved 02-juego-bosque-sakura.png');
+
+    // Open Dojo -> open Forge/Kago screen if available
+    await page.click('#bDojo');
+    await sleep(250);
+    const forgeBtn = page.locator('#dojo button', { hasText: /Forja|Afilar/i }).first();
+    if ((await forgeBtn.count()) > 0) {
+      await forgeBtn.click();
+      await sleep(500);
+    }
+    await page.screenshot({ path: path.join(shotsDir, '03-forja-kago.png') });
+    console.log('[E2E] Saved 03-forja-kago.png');
+
+    const finalErrs = await page.evaluate(() => (window.__errs || []).length);
+    if (finalErrs > 0) errors.push(`index.html ended with ${finalErrs} runtime __errs`);
+    await ctx.close();
+
+    // 2. editor.html
+    const ctxEd = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const pEd = await ctxEd.newPage();
+    await openAndTrack(pEd, '/editor.html');
+    await pEd.waitForFunction(() => window.THREE && window.THREE.REVISION === '172', { timeout: 10000 });
+    await sleep(900);
+    await pEd.screenshot({ path: path.join(shotsDir, '04-editor.png') });
+    console.log('[E2E] Saved 04-editor.png');
+    await ctxEd.close();
+
+    // 3. modelo.html
+    const ctxMod = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const pMod = await ctxMod.newPage();
+    await openAndTrack(pMod, '/modelo.html');
+    await pMod.waitForFunction(() => window.THREE && window.THREE.REVISION === '172', { timeout: 10000 });
+    await sleep(1100);
+    await pMod.screenshot({ path: path.join(shotsDir, '05-modelo.png') });
+    console.log('[E2E] Saved 05-modelo.png');
+    await ctxMod.close();
+
+    // 4. shaders.html
+    const ctxSh = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const pSh = await ctxSh.newPage();
+    await openAndTrack(pSh, '/shaders.html');
+    await pSh.waitForFunction(() => window.THREE && window.THREE.REVISION === '172', { timeout: 10000 });
+    await sleep(1100);
+    await pSh.screenshot({ path: path.join(shotsDir, '06-shaders.png') });
+    console.log('[E2E] Saved 06-shaders.png');
+    await ctxSh.close();
+
+    if (errors.length > 0) {
+      console.error('[E2E] FAILED with errors:', errors);
+      process.exitCode = 1;
+    } else {
+      console.log('[E2E] ALL 4 APPS & 6 SCREENSHOTS PASSED ON THREE.JS 0.172.0 WITH 0 ERRORS!');
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+main().catch((err) => {
+  console.error('[E2E] Fatal:', err);
+  process.exit(1);
+});

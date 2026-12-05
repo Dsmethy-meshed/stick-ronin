@@ -42,7 +42,9 @@ Versión publicada: **v1.6 (26 nov 2026)**, en GitHub Pages: repositorio `Dsmeth
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | El juego completo en un solo archivo (~470 KB, ~4000 líneas). Three.js r128 desde cdnjs. |
+| `index.html` | El juego principal (~5850 líneas). Usa `engine/three-runtime.js` (Three.js `0.172.0` + `GLTFLoader` empaquetado en local, sin CDN r128) y `engine/physics.js` (motor de físicas 3D con CCD adaptativo, rejilla espacial versionada y raycast exacto). |
+| `engine/three-runtime.js` | Runtime moderno de **Three.js `0.172.0`** (generado desde `src/engine/three-runtime.js` con `npm run build:engine`) + `SRThree` (calibración Lambert/color para paridad Sumi-e, `updateBufferRange`, `GLTFLoader` integrado). Usado por `index.html`, `editor.html`, `modelo.html` y `shaders.html`. |
+| `engine/physics.js` | Motor de físicas y colisiones 3D reescrito (generado desde `src/engine/physics.js` con `npm run build:engine`, `SRPhysics`): rejilla espacial sin basura con invalidación automática, `moveBody` con subpasos CCD anti-túnel y resolución sin atascos en esquinas, `losClear`/`losIgn` por intersección exacta rayo-AABB, `collidePt` esfera-AABB para ragdolls y rebote de restos contra edificios (`bounceDebrisXZ`). Tests unitarios en `tests/unit/physics.test.js` (`npm test`). |
 | `version.json` | Versión publicada (`v`, `date`, `notes`) para el aviso de actualización. |
 | `editor.html` | Editor de animaciones por fotogramas clave. Está también en GitHub como copia. Todavía no enlaza a las dos herramientas siguientes. |
 | `shaders.html` | Banco de pruebas del estilo tinta (28 nov 2026): escena como la del juego y todos los ajustes de `models/inkstyle.js` por grupos plegables. |
