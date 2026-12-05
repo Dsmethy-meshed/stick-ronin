@@ -42,8 +42,9 @@ async function readGeo(url){
   const gltf=await new Promise((ok,ko)=>new THREE.GLTFLoader().load(vq(url),ok,undefined,ko));gltf.scene.updateMatrixWorld(true);
   let src=null;gltf.scene.traverse(o=>{if(o.isMesh&&!src)src=o});if(!src||!src.geometry.getAttribute('color'))throw new Error('malla sin datos de tramos');
   const g=src.geometry.clone();g.applyMatrix4(src.matrixWorld);
-  // color (a/10, b/10, peso de a) → atributo propio
-  const C=g.getAttribute('color'),n=C.count,seg=new Float32Array(n*3),A=C.array,nd=!C.normalized?1:A instanceof Uint16Array?65535:A instanceof Uint8Array?255:1;
+  // color (a/ENC, b/ENC, peso de a) → atributo propio (en Three.js >= r142, getX/Y/Z/W ya denormalizan cuando C.normalized es true)
+  const C=g.getAttribute('color'),n=C.count,seg=new Float32Array(n*3),A=C.array;
+  const nd=(!C.normalized||Number(THREE.REVISION)>=142)?1:A instanceof Uint16Array?65535:A instanceof Uint8Array?255:1;
   for(let i=0;i<n;i++){seg[i*3]=Math.round(C.getX(i)/nd*ENC);seg[i*3+1]=Math.round(C.getY(i)/nd*ENC);seg[i*3+2]=C.getZ(i)/nd}
   const palI=C.itemSize===4?Array.from({length:n},(_,i)=>Math.round(C.getW(i)/nd*63)):null;
   return {g,seg,n,src,palI}}

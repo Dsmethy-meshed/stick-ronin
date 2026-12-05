@@ -95,6 +95,18 @@ async function main() {
     const info0 = await page.evaluate(() => {
       localStorage.setItem('stickronin_fjtip', '1');
       if (typeof startDojo === 'function') startDojo();
+      const segStats = (Z) => {
+        if (!Z || !Z.seg) return { segs: 0, maxW: 0 };
+        const s = new Set();
+        let maxW = 0;
+        for (let i = 0; i < Z.seg.length; i += 3) {
+          s.add(Z.seg[i]);
+          if (Z.seg[i + 2] > maxW) maxW = Z.seg[i + 2];
+        }
+        return { segs: s.size, maxW };
+      };
+      const zmS = segStats(window.ZM);
+      const zmpS = segStats(window.ZMP);
       return {
         revision: THREE.REVISION,
         hasSRPhysics: Boolean(window.SRPhysics),
@@ -104,12 +116,18 @@ async function main() {
         zmReady: ZM.ready,
         zmpReady: ZMP.ready,
         zmoReady: ZMO.ready,
+        zmSegs: zmS.segs,
+        zmMaxW: Number(zmS.maxW.toFixed(3)),
+        zmpSegs: zmpS.segs,
+        zmpMaxW: Number(zmpS.maxW.toFixed(3)),
         errs: (window.__errs || []).length,
       };
     });
     console.log('[E2E] index.html Azoteas info:', JSON.stringify(info0));
     if (info0.revision !== '172') errors.push(`Expected THREE.REVISION 172, got ${info0.revision}`);
     if (!info0.hasSumie || !info0.sumieOn) errors.push(`Expected SUMIE active on boot, got ${JSON.stringify(info0)}`);
+    if (info0.zmSegs < 10 || info0.zmMaxW < 0.9) errors.push(`ZM bone skinning collapsed: ${JSON.stringify(info0)}`);
+    if (info0.zmpSegs < 10 || info0.zmpMaxW < 0.9) errors.push(`ZMP bone skinning collapsed: ${JSON.stringify(info0)}`);
     if (info0.errs > 0) errors.push(`index.html window.__errs has ${info0.errs} errors`);
 
     await sleep(250);
