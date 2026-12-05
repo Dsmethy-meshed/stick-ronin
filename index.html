@@ -379,6 +379,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261129a"></script>
 <script src="models/zmodel.js?v=20261205a"></script>
+<script src="engine/sumie-post.js?v=20261205b"></script>
 <script>
 {
 'use strict';
@@ -2367,7 +2368,7 @@ function slashMats(){return slashMatPool.pop()||[new THREE.MeshBasicMaterial({co
 function launchSlash(k){
  const F=fwdW(),w=1.3+1.8*k,max=5+13*k,spd=24+12*k,yaw=P.yaw;
  const grp=new THREE.Group();
- const[ma,mb]=slashMats();mb.color.set(k>.85?0xff2a3a:0x9fd8ff);
+ const[ma,mb]=slashMats();mb.color.set(k>.85?0xff2a3a:0x9fd8ff);if(window.SUMIE)SUMIE.tintSlash([ma,mb],k);
  const m1=new THREE.Mesh(SLASH_G1,ma),m2=new THREE.Mesh(SLASH_G2,mb);m1.scale.setScalar(w);m2.scale.setScalar(w);
  m1.rotation.x=m2.rotation.x=-Math.PI/2;m1.position.y=.02;grp.add(m1,m2);grp.rotation.y=yaw+Math.PI;grp.rotation.z=rand(-.12,.12);scene.add(grp);
  const sl={x:P.x+F[0]*.4,y:P.y+1.0,z:P.z+F[2]*.4,F,w,max,spd,d:0,k,hitE:new Set(),hitR:new Set(),grp,m1,m2,kills:0};
@@ -3444,9 +3445,10 @@ function inkApply(){const on=!!KGFX.ink,v=INKS.v;INKS.u.on.value=on?1:0;for(cons
  scene.fog.color.setHex(P_.fog);scene.fog.near=P_.fn;scene.fog.far=P_.ff;scene.background.setHex(P_.fog);hemi.color.setHex(P_.hs);hemi.groundColor.setHex(P_.hg);hemi.intensity=P_.hi;sun.color.setHex(P_.sc);sun.intensity=P_.si;mapLook();
  matGround.color.setHex(P_.ground);for(const b of BOXES_ALL())if(b.mats&&!b.fix){b.mats[0].color.setHex(P_.side);b.mats[1].color.setHex(P_.top)}
  if(lines)lines.material.color.setHex(P_.tiles);for(const m of pag)m.color.setHex(P_.pag);sunDisc.material.color.setHex(P_.disc);INKOUT.color.set(v.outCol);INKOUT_S.color.set(v.outCol);
- inkScan()}
+ inkScan();if(window.SUMIE&&SUMIE.onSceneSync)SUMIE.onSceneSync()}
 INKS.onChange(()=>inkApply());
 inkApply();
+if(window.SUMIE)safeRun(()=>SUMIE.init({THREE,renderer,scene,camera,COL,matGround,rings,flashes,getQuality:()=>quality,getMap:()=>MAP}),'sumie');
 let vibT=0;function kgVib(p,force){if(!KGFX.vib||!('vibrate' in navigator))return;const n=performance.now();if(!force&&n-vibT<100)return;vibT=n;try{navigator.vibrate(p)}catch(_){}}
 function kgOn(){return!!RUN&&!NET.on&&!(TRAIN&&TRAIN.mp)}
 function kgNew(){return{fus:{},slots:{},pas:{},duo:{},shinpo:{},ham:[],kam:{},rr:1,rrN:0,ban:3,banned:[],pact:null,boons:{},buy:{},oniTaken:false,done:{},hok:null,hokSel:0,hurtBoss:false,breath:0,omikiTok:0}}
@@ -5819,7 +5821,7 @@ function frame(now){
  if(state==='play')deadShown=false;
  NET.dt=rdt;safeRun(placeCamera,'cam');safeRun(draw,'draw');safeRun(hud,'hud');if(NET.on)safeRun(()=>mpTick(rdt),'net');
  pMat.uniforms.uScale.value=innerHeight*renderer.getPixelRatio()/(2*Math.tan(camera.fov*D2R/2));
- renderer.render(scene,camera);
+ if(window.SUMIE&&SUMIE.on)SUMIE.render();else renderer.render(scene,camera);
 }
 /* «Probar en el juego» del addon de Blender: ?mapa=nombre carga mapas/nombre.json y entra en el dojo. Solo en el propio ordenador */
 {const q=new URLSearchParams(location.search).get('mapa');if(q&&/^[\w-]{1,40}$/.test(q)&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))fetch('mapas/'+q+'.json?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('no encuentro el mapa ('+r.status+')');return r.json()}).then(J=>{const e=mapBad(J);if(e)throw new Error(e);MAPJ=J;startDojo();closeDojo();setMap(1);const i=Array.isArray(J.ini)&&J.ini.every(Number.isFinite)?J.ini:[0,0,2];P.x=i[0];P.z=i[2];P.y=groundAt(i[0],i[1]+.5,i[2]);P.vx=P.vy=P.vz=0;window.__mapa='ok';banner('🗺 '+(J.name||q)+' · '+J.pieces.length+' piezas')}).catch(e=>{window.__mapa='error: '+e.message;const d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:200;background:#c8102e;color:#fff;font:800 16px system-ui;padding:14px;text-align:center';d.textContent='No se pudo cargar el mapa: '+e.message;document.body.appendChild(d)})}

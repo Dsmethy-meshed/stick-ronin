@@ -99,6 +99,8 @@ async function main() {
         revision: THREE.REVISION,
         hasSRPhysics: Boolean(window.SRPhysics),
         hasSRThree: Boolean(window.SRThree),
+        hasSumie: Boolean(window.SUMIE),
+        sumieOn: Boolean(window.SUMIE && window.SUMIE.on),
         zmReady: ZM.ready,
         zmpReady: ZMP.ready,
         zmoReady: ZMO.ready,
@@ -107,6 +109,7 @@ async function main() {
     });
     console.log('[E2E] index.html Azoteas info:', JSON.stringify(info0));
     if (info0.revision !== '172') errors.push(`Expected THREE.REVISION 172, got ${info0.revision}`);
+    if (!info0.hasSumie || !info0.sumieOn) errors.push(`Expected SUMIE active on boot, got ${JSON.stringify(info0)}`);
     if (info0.errs > 0) errors.push(`index.html window.__errs has ${info0.errs} errors`);
 
     await sleep(250);
@@ -141,16 +144,22 @@ async function main() {
     await page.screenshot({ path: path.join(shotsDir, '02-juego-bosque-sakura.png') });
     console.log('[E2E] Saved 02-juego-bosque-sakura.png');
 
-    // Open Dojo -> open Forge/Kago screen if available
-    await page.click('#bDojo');
+    // Open live Sumi-e panel (#smBtn), test toggling #smOn off & back on, and capture screenshot
+    await page.click('#smBtn');
     await sleep(250);
-    const forgeBtn = page.locator('#dojo button', { hasText: /Forja|Afilar/i }).first();
-    if ((await forgeBtn.count()) > 0) {
-      await forgeBtn.click();
-      await sleep(500);
-    }
-    await page.screenshot({ path: path.join(shotsDir, '03-forja-kago.png') });
-    console.log('[E2E] Saved 03-forja-kago.png');
+    const panelVisible = await page.locator('#smP').isVisible();
+    if (!panelVisible) errors.push('Sumi-e panel #smP did not open on #smBtn click');
+    await page.click('#smOn');
+    await sleep(200);
+    const offState = await page.evaluate(() => Boolean(window.SUMIE && window.SUMIE.on));
+    if (offState) errors.push('Expected SUMIE.on === false after unchecking #smOn');
+    await page.click('#smOn');
+    await sleep(250);
+    const onState = await page.evaluate(() => Boolean(window.SUMIE && window.SUMIE.on));
+    if (!onState) errors.push('Expected SUMIE.on === true after re-checking #smOn');
+
+    await page.screenshot({ path: path.join(shotsDir, '03-panel-sumie.png') });
+    console.log('[E2E] Saved 03-panel-sumie.png');
 
     const finalErrs = await page.evaluate(() => (window.__errs || []).length);
     if (finalErrs > 0) errors.push(`index.html ended with ${finalErrs} runtime __errs`);
