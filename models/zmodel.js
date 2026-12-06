@@ -17,7 +17,7 @@ const SEGS=[[3,2],[2,1],[1,0],[1,4,[2,1]],[4,5],[1,6,[2,1]],[6,7],[3,8,[3,2]],[8
 const segKey=(a,b)=>a<b?a+'-'+b:b+'-'+a;
 const V=()=>new THREE.Vector3(),Q=()=>new THREE.Quaternion();
 const _a=V(),_b=V(),_c=V(),_d=V(),_z=V(),_k=V(),_q=Q(),_qy=Q(),_m=new THREE.Matrix4(),_s=new THREE.Matrix4(),_t=new THREE.Matrix4(),YAX=new THREE.Vector3(0,1,0);
-const PQ=Array.from({length:144},()=>Q());
+const PQ=Array.from({length:144},()=>Q()),VISJ=new Uint8Array(64);
 function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 let gltfP=null;const needGLTF=()=>gltfP||(gltfP=THREE.GLTFLoader?Promise.resolve():Promise.reject(new Error('THREE.GLTFLoader no cargado: incluye engine/three-runtime.js')));
 // ajustes compartidos del estilo tinta (si no se cargó inkstyle.js, valores fijos)
@@ -82,20 +82,19 @@ ZM.load=async function(url,scene,lods){
   const u=IU();
   mat.onBeforeCompile=sh=>{sh.uniforms.zmTex={value:ZM.tex};sh.uniforms.zmH={value:ZM.cap};sh.uniforms.zmAsh=u.ash;
    for(const k of['wash','edge','washPaper','washInk','washRed','redKeep','washOn'])sh.uniforms['ink_'+k]=u[k];sh.uniforms.ink_on=u.on;
-   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform sampler2D zmTex;uniform float zmH;attribute vec3 zmSeg;\n#ifdef ZM_PAL\nattribute vec4 zmPal;varying vec4 zmPv;\n#endif\nattribute float zmBody;attribute float zmDis;varying vec3 zmP;varying float zmD;varying float zmRim;\nmat4 zmM(float s){float y=(zmBody+.5)/zmH,x=s*4.;return mat4(texture2D(zmTex,vec2((x+.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+1.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+2.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+3.5)/'+TWm+'.,y)));}')
-    .replace('#include <beginnormal_vertex>','mat4 zmA=zmM(zmSeg.x),zmB=zmM(zmSeg.y);float zmHA=zmA[3][3],zmHB=zmB[3][3],zmWA=zmSeg.z*zmHA,zmWB=(1.-zmSeg.z)*zmHB,zmV=zmWA+zmWB;\nvec3 objectNormal=normalize(mat3(zmA)*normal*zmWA+mat3(zmB)*normal*zmWB+1e-6);\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(tangent.xyz);\n#endif')
-    // tramo cortado: su matriz lleva [3][3]=0 y en la columna 3 su punto de unión. El vértice que es sobre todo de ese tramo se encoge ahí;
-    // el que es sobre todo del tramo que sigue unido se queda entero con él (corte limpio, sin pinchos)
-    .replace('#include <begin_vertex>','zmP=position;zmD=zmDis;\n#ifdef ZM_PAL\nzmPv=zmPal;\n#endif\nvec3 transformed=zmV<.5?(zmHA<.5?zmA[3].xyz:zmB[3].xyz):(zmA*vec4(position,1.)*zmWA+zmB*vec4(position,1.)*zmWB).xyz/zmV;')
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform sampler2D zmTex;uniform float zmH;attribute vec3 zmSeg;\n#ifdef ZM_PAL\nattribute vec4 zmPal;varying vec4 zmPv;\n#endif\nattribute float zmBody;attribute float zmDis;varying vec3 zmP;varying float zmD;varying float zmRim;varying float zmCut;\nmat4 zmM(float s){float y=(zmBody+.5)/zmH,x=s*4.;return mat4(texture2D(zmTex,vec2((x+.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+1.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+2.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+3.5)/'+TWm+'.,y)));}')
+    .replace('#include <beginnormal_vertex>','mat4 zmA=zmM(zmSeg.x),zmB=zmM(zmSeg.y);float zmHA=zmA[3][3],zmHB=zmB[3][3],zmWA=zmSeg.z*zmHA,zmWB=(1.-zmSeg.z)*zmHB*zmHA,zmV=zmWA+zmWB;zmCut=zmHA;\nvec3 objectNormal=zmHA>.5?normalize(mat3(zmA)*normal*zmWA+mat3(zmB)*normal*zmWB+1e-6):normal;\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(tangent.xyz);\n#endif')
+    // tramo cortado: su matriz lleva [3][3]=0 y en la columna 3 un punto dentro de ESTE mismo trozo; zmCut descarta los triángulos que cruzan el corte (cero estiramientos)
+    .replace('#include <begin_vertex>','zmP=position;zmD=zmDis;\n#ifdef ZM_PAL\nzmPv=zmPal;\n#endif\nvec3 transformed=zmHA<.5?zmA[3].xyz:(zmA*vec4(position,1.)*zmWA+zmB*vec4(position,1.)*zmWB).xyz/max(zmV,1e-5);')
     // borde de la silueta (para el pincel de la aguada)
     .replace('#include <fog_vertex>','#include <fog_vertex>\nzmRim=1.-abs(dot(normalize(transformedNormal),normalize(-mvPosition.xyz)));');
    /* disuelto con borde de brasa (idea: Codrops «dissolve effect with shaders and particles»): ruido 3D fijo en la malla de reposo;
       se quita lo que queda por debajo del umbral y justo encima hay una franja incandescente (blanco-amarillo → naranja) y luego carbón.
       Arde de arriba abajo, con ruido, como papel. */
-   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n\n#ifdef ZM_PAL\nvarying vec4 zmPv;\n#endif\nvarying vec3 zmP;varying float zmD;varying float zmRim;uniform vec2 zmAsh;uniform float ink_on,ink_redKeep,ink_washOn;uniform vec4 ink_wash;uniform vec3 ink_edge,ink_washPaper,ink_washInk,ink_washRed;\nfloat zmH3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\nfloat zmN3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(zmH3(i),zmH3(i+vec3(1,0,0)),f.x),mix(zmH3(i+vec3(0,1,0)),zmH3(i+vec3(1,1,0)),f.x),f.y),mix(mix(zmH3(i+vec3(0,0,1)),zmH3(i+vec3(1,0,1)),f.x),mix(zmH3(i+vec3(0,1,1)),zmH3(i+vec3(1,1,1)),f.x),f.y),f.z);}')
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n\n#ifdef ZM_PAL\nvarying vec4 zmPv;\n#endif\nvarying vec3 zmP;varying float zmD;varying float zmRim;varying float zmCut;uniform vec2 zmAsh;uniform float ink_on,ink_redKeep,ink_washOn;uniform vec4 ink_wash;uniform vec3 ink_edge,ink_washPaper,ink_washInk,ink_washRed;\nfloat zmH3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\nfloat zmN3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(zmH3(i),zmH3(i+vec3(1,0,0)),f.x),mix(zmH3(i+vec3(0,1,0)),zmH3(i+vec3(1,1,0)),f.x),f.y),mix(mix(zmH3(i+vec3(0,0,1)),zmH3(i+vec3(1,0,1)),f.x),mix(zmH3(i+vec3(0,1,1)),zmH3(i+vec3(1,1,1)),f.x),f.y),f.z);}')
     /* guerrero en tinta aguada (solo el protagonista, ZM_WASH): la textura se pasa a papel/tinta según su luminosidad, con grano de pincel
        y bordes de la silueta como pincelada seca; el rojo (fajín, cintas) se conserva. Encima, el sombreado en tonos del juego. */
-    .replace('#include <color_fragment>','#include <color_fragment>\n#ifdef ZM_PAL\ndiffuseColor.rgb=mix(diffuseColor.rgb,zmPv.rgb,zmPv.a);\n#endif\n#ifdef ZM_WASH\nif(ink_on*ink_washOn>.5){vec3 zc=diffuseColor.rgb;float zL=dot(zc,vec3(.299,.587,.114)),zMx=max(zc.r,max(zc.g,zc.b)),zMn=min(zc.r,min(zc.g,zc.b));\n'+
+    .replace('#include <color_fragment>','if(zmCut<.95)discard;\n#include <color_fragment>\n#ifdef ZM_PAL\ndiffuseColor.rgb=mix(diffuseColor.rgb,zmPv.rgb,zmPv.a);\n#endif\n#ifdef ZM_WASH\nif(ink_on*ink_washOn>.5){vec3 zc=diffuseColor.rgb;float zL=dot(zc,vec3(.299,.587,.114)),zMx=max(zc.r,max(zc.g,zc.b)),zMn=min(zc.r,min(zc.g,zc.b));\n'+
      'float zRed=smoothstep(.42,.58,1.-max(zc.g,zc.b)/max(zc.r,1e-3))*smoothstep(.1,.22,zc.r)*ink_redKeep;float zg=zmN3(zmP*ink_wash.w)*.6+zmN3(zmP*ink_wash.w*2.7)*.4;\n'+
      'float zi=smoothstep(ink_wash.x,ink_wash.y,1.-zL+(zg-.5)*ink_wash.z);float ze=smoothstep(ink_edge.x,ink_edge.x+ink_edge.y,zmRim+(zg-.5)*.5)*ink_edge.z;\n'+
      'vec3 zw=mix(ink_washPaper,ink_washInk,max(zi,ze));diffuseColor.rgb=mix(zw,ink_washRed*(.55+.6*zL),zRed*(1.-ze));}\n#endif')
@@ -103,7 +102,7 @@ ZM.load=async function(url,scene,lods){
   // contorno de tinta (estilo tinta): la misma malla, solo caras traseras, en el color del contorno e inflada por la normal; usa el mismo parche (cortes y ceniza)
   const om=new THREE.MeshLambertMaterial({color:0x000000,side:THREE.BackSide});
   om.onBeforeCompile=sh=>{mat.onBeforeCompile(sh);sh.uniforms.zmOW=u.wModel;sh.uniforms.zmOC=u.outCol;
-   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float zmOW;').replace('#include <morphtarget_vertex>','if(zmV>=.5)transformed+=objectNormal*zmOW*'+(1.96/ZM.K).toFixed(4)+';\n#include <morphtarget_vertex>');
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float zmOW;').replace('#include <morphtarget_vertex>','if(zmHA>=.5)transformed+=objectNormal*zmOW*'+(1.96/ZM.K).toFixed(4)+';\n#include <morphtarget_vertex>');
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 zmOC;').replace('#include <fog_fragment>','gl_FragColor.rgb=zmD>.001?gl_FragColor.rgb:zmOC;\n#include <fog_fragment>')};
   if(rig.tex||rig.pal){om.polygonOffset=true;om.polygonOffsetFactor=2;om.polygonOffsetUnits=40} // jefes: el contorno se dibuja un poco más atrás para que no asome por las plumas finas
   om.customProgramCacheKey=()=>key+'Out'+ZM.K;
@@ -126,12 +125,14 @@ ZM.begin=function(){ZM.n=0;for(const P of ZM.parts)P.n=0;ZM.lodN[0]=ZM.lodN[1]=Z
 ZM.add=function(J,yaw,s,vis,col,dis,lod){if(!ZM.ready||ZM.n>=ZM.cap)return false;
  for(let i=0;i<NJ;i++){const j=J[i];if(!j||j[0]!==j[0]){const b=J[CEN]&&J[CEN][0]===J[CEN][0]?J[CEN]:null;if(!b)return false;J=J.map(x=>x&&x[0]===x[0]?x:b);break}}
  const row=ZM.n++,k=ZM.K*(s||1),RJ=ZM.RJ,D=ZM.data;_qy.setFromAxisAngle(YAX,yaw||0);
+ let vcx=0,vcy=0,vcz=0,vcn=0;
+ if(vis){VISJ.fill(0,0,NJ);for(let si=0;si<NSm;si++){const [a,b]=SG[si];if(vis.has(segKey(a,b))){if(!VISJ[a]){VISJ[a]=1;vcx+=J[a][0];vcy+=J[a][1];vcz+=J[a][2];vcn++}if(!VISJ[b]){VISJ[b]=1;vcx+=J[b][0];vcy+=J[b][1];vcz+=J[b][2];vcn++}}}if(vcn){vcx/=vcn;vcy/=vcn;vcz/=vcn}else{vcx=J[CEN][0];vcy=J[CEN][1];vcz=J[CEN][2]}}
  for(let si=0;si<NSm;si++){const [a,b,par]=SG[si],off=(row*TWm+si*4)*4;
+  if(vis&&!vis.has(segKey(a,b))){const q=VISJ[a]?J[a]:VISJ[b]?J[b]:null;D.fill(0,off,off+16);D[off+12]=q?q[0]:vcx;D[off+13]=q?q[1]:vcy;D[off+14]=q?q[2]:vcz;continue}
   let ra,anchor;
-  if(par){const pq=PQm[par[0]*NJ+par[1]];segRot(pq,RJ[par[0]],RJ[par[1]],J[par[0]],J[par[1]]);
+  if(par&&(!vis||vis.has(segKey(par[0],par[1])))){const pq=PQm[par[0]*NJ+par[1]];segRot(pq,RJ[par[0]],RJ[par[1]],J[par[0]],J[par[1]]);
    ra=ZM.roots[si];anchor=_c.copy(ra).sub(RJ[par[0]]).applyQuaternion(pq).multiplyScalar(k);anchor.x+=J[par[0]][0];anchor.y+=J[par[0]][1];anchor.z+=J[par[0]][2]}
   else{anchor=_c.set(J[a][0],J[a][1],J[a][2]);ra=RJ[a]}
-  if(vis&&!vis.has(segKey(a,b))){D.fill(0,off,off+16);D[off+12]=anchor.x;D[off+13]=anchor.y;D[off+14]=anchor.z;continue}
   _a.subVectors(RJ[b],ra).applyQuaternion(_qy);const l0=_a.length()||1e-4;_a.multiplyScalar(1/l0);
   _d.set(J[b][0]-anchor.x,J[b][1]-anchor.y,J[b][2]-anchor.z);const l1=_d.length()||1e-4;_d.multiplyScalar(1/l1);
   _q.setFromUnitVectors(_a,_d).multiply(_qy);
