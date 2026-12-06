@@ -169,6 +169,7 @@ nav button b{font-size:18px;line-height:1}
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261129a"></script>
 <script src="models/zmodel.js?v=20261206c"></script>
+<script src="engine/sfx.js?v=20261206d"></script>
 <script>
 {
 'use strict';
@@ -588,12 +589,9 @@ const FXT={sparks:{n:'Chispas',j:1,amt:1,col:1},blood:{n:'Sangre',j:1,amt:1},dus
 const FXJ={tip:'Punta del arma',hR:'Mano derecha',hL:'Mano izquierda',fR:'Pie derecho',fL:'Pie izquierdo',head:'Cabeza',pel:'Pelvis',root:'Suelo'};
 const SOUNDS={swish:'Tajo',whoosh:'Golpe pesado',spin:'Giro',slice:'Corte',boom:'Impacto fuerte',kick:'Patada',ready:'Carga lista',sheath:'Enfundar',unsheathe:'Desenvaine',charge:'Cargar',zip:'Cuerda',land:'Aterrizar',hurt:'Recibir daño'};
 const FXCOL={white:['Blanco',[1,1,.95]],gold:['Dorado',[1,.8,.35]],red:['Rojo',[1,.25,.3]],blue:['Azul',[.6,.85,1]]};
-let AC=null,NB=null;
-function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*.6;NB=AC.createBuffer(1,n,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}catch(e){AC=null}}
+function initAudio(){if(window.SRSFX)SRSFX.init()}
 addEventListener('pointerdown',initAudio,{capture:true});
-function noise(dur,type,f0,f1,vol,q){const t=AC.currentTime,s=AC.createBufferSource();s.buffer=NB;const fl=AC.createBiquadFilter();fl.type=type;fl.Q.value=q||1;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(AC.destination);s.start(t);s.stop(t+dur+.02)}
-function tone(dur,type,f0,f1,vol){const t=AC.currentTime,o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)}
-function sfx(n){if(!AC)return;try{switch(n){case'swish':noise(.14,'bandpass',1200,4200,.24,1.4);break;case'spin':noise(.32,'bandpass',800,4000,.26,1.2);break;case'charge':noise(.6,'bandpass',150,600,.14,2);break;case'ready':tone(.25,'triangle',660,990,.12);break;case'whoosh':noise(.22,'bandpass',300,1400,.35,1);break;case'slice':noise(.08,'highpass',3500,8000,.26);tone(.1,'sine',260,70,.3);break;case'boom':tone(.7,'sine',70,26,.9);noise(.55,'lowpass',500,50,.65);break;case'hurt':tone(.16,'square',170,70,.14);break;case'land':noise(.12,'lowpass',500,80,.25);break;case'kick':tone(.12,'sine',180,60,.45);noise(.08,'lowpass',900,200,.3);break;case'zip':noise(.3,'bandpass',900,2600,.22,3);break;case'sheath':noise(.06,'highpass',3000,5000,.2);tone(.05,'square',1200,800,.05);break;case'unsheathe':noise(.45,'highpass',1500,9000,.32);tone(.5,'sine',2200,700,.1);tone(.5,'sine',80,30,.6);break}}catch(e){}}
+function sfx(n){if(window.SRSFX)SRSFX.play(n)}
 // partículas de vista previa
 const PM=900,pPos=new Float32Array(PM*3),pCol=new Float32Array(PM*3),pA=new Float32Array(PM),pS=new Float32Array(PM),pGeo=new THREE.BufferGeometry();
 pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));pGeo.setAttribute('pcol',new THREE.BufferAttribute(pCol,3));pGeo.setAttribute('palpha',new THREE.BufferAttribute(pA,1));pGeo.setAttribute('psize',new THREE.BufferAttribute(pS,1));

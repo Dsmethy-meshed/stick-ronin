@@ -1,162 +1,190 @@
 /**
- * Stick Rōnin 3D · Motor de Audio Procedural Samurai (Web Audio API · SRSFX)
+ * Stick Rōnin 3D · Motor de Audio con Librería Real CC0 (Web Audio API · SRSFX)
  *
- * Sin pitidos de onda cuadrada/diente de sierra ni clics de envolvente:
- *  - Buffers precalculados de ruido blanco, rosa (1/f Paul Kellet), marrón (subgrave) y crujido orgánico.
- *  - Resonador modal de acero (parciales inarmónicos 1 : 2.76 : 4.18 : 5.84) para katanas, parries y desenvaine.
- *  - Cadena master con saturador cálido (tanh), compresor dinámico y pequeña reverberación de patio de piedra.
- *  - Anti-spam por cue y variación orgánica de tono y volumen.
+ * Reproduce samples reales grabados (Foley CC0 en audio/sfx/*.mp3, ~175 KB en total)
+ * con precarga anticipada (prefetch antes del primer toque), piscinas multi-toma sin
+ * repetición consecutiva, variación sutil de tono/volumen, reverberación de patio de
+ * piedra y limitador dinámico en el bus maestro.
+ *
+ * Si se abre sin servidor (file://) o antes de terminar la descarga, usa un respaldo
+ * procedural limpio para no quedarse nunca en silencio.
  */
 
-export const SFX_CUES = [
-  'swish',
-  'spin',
-  'charge',
-  'ready',
-  'whoosh',
-  'slice',
-  'splat',
-  'blunt',
-  'boom',
-  'hurt',
-  'dash',
-  'iai',
-  'jump',
-  'land',
-  'kick',
-  'skid',
-  'parry',
-  'block',
-  'hook',
-  'zip',
-  'sheath',
-  'unsheathe',
-  'morph',
-];
+export const SFX_VER = '20261206d';
 
-function makeNoiseBuffers(AC) {
-  const sr = AC.sampleRate;
-  const len = Math.floor(sr * 1.1);
+export const SFX_MANIFEST = {
+  swish: { files: ['audio/sfx/swish_1.mp3', 'audio/sfx/swish_2.mp3', 'audio/sfx/swish_3.mp3'], vol: 0.72, wet: 0.16, pitch: 0.06 },
+  spin: { files: ['audio/sfx/spin_1.mp3', 'audio/sfx/spin_2.mp3'], vol: 0.82, wet: 0.22, pitch: 0.05 },
+  whoosh: { files: ['audio/sfx/whoosh_1.mp3', 'audio/sfx/whoosh_2.mp3'], vol: 0.84, wet: 0.18, pitch: 0.05 },
+  slice: { files: ['audio/sfx/slice_1.mp3', 'audio/sfx/slice_2.mp3', 'audio/sfx/slice_3.mp3'], vol: 0.92, wet: 0.14, pitch: 0.065 },
+  splat: { files: ['audio/sfx/splat_1.mp3', 'audio/sfx/splat_2.mp3'], vol: 0.86, wet: 0.12, pitch: 0.07 },
+  blunt: { files: ['audio/sfx/blunt_1.mp3', 'audio/sfx/blunt_2.mp3'], vol: 0.96, wet: 0.2, pitch: 0.055 },
+  boom: { files: ['audio/sfx/boom_1.mp3'], vol: 1.0, wet: 0.34, pitch: 0.04 },
+  parry: { files: ['audio/sfx/parry_1.mp3', 'audio/sfx/parry_2.mp3'], vol: 0.98, wet: 0.38, pitch: 0.045 },
+  block: { files: ['audio/sfx/block_1.mp3', 'audio/sfx/block_2.mp3'], vol: 0.85, wet: 0.24, pitch: 0.05 },
+  unsheathe: { files: ['audio/sfx/unsheathe_1.mp3', 'audio/sfx/unsheathe_2.mp3'], vol: 0.88, wet: 0.36, pitch: 0.04 },
+  sheath: { files: ['audio/sfx/sheath_1.mp3'], vol: 0.72, wet: 0.22, pitch: 0.04 },
+  iai: { files: ['audio/sfx/iai_1.mp3'], vol: 0.95, wet: 0.36, pitch: 0.04 },
+  ready: { files: ['audio/sfx/ready_1.mp3'], vol: 0.7, wet: 0.38, pitch: 0.02 },
+  charge: { files: ['audio/sfx/charge_1.mp3'], vol: 0.58, wet: 0.28, pitch: 0.03 },
+  hurt: { files: ['audio/sfx/hurt_1.mp3', 'audio/sfx/hurt_2.mp3'], vol: 0.92, wet: 0.14, pitch: 0.06 },
+  dash: { files: ['audio/sfx/dash_1.mp3', 'audio/sfx/dash_2.mp3'], vol: 0.68, wet: 0.14, pitch: 0.06 },
+  jump: { files: ['audio/sfx/jump_1.mp3'], vol: 0.54, wet: 0.12, pitch: 0.06 },
+  land: { files: ['audio/sfx/land_1.mp3', 'audio/sfx/land_2.mp3'], vol: 0.68, wet: 0.16, pitch: 0.06 },
+  kick: { files: ['audio/sfx/kick_1.mp3'], vol: 0.86, wet: 0.16, pitch: 0.05 },
+  skid: { files: ['audio/sfx/skid_1.mp3'], vol: 0.6, wet: 0.15, pitch: 0.05 },
+  hook: { files: ['audio/sfx/hook_1.mp3'], vol: 0.8, wet: 0.24, pitch: 0.05 },
+  zip: { files: ['audio/sfx/zip_1.mp3'], vol: 0.72, wet: 0.2, pitch: 0.05 },
+  morph: { files: ['audio/sfx/morph_1.mp3'], vol: 0.74, wet: 0.3, pitch: 0.05 },
+};
 
-  const white = AC.createBuffer(1, len, sr);
-  const pink = AC.createBuffer(1, len, sr);
-  const brown = AC.createBuffer(1, len, sr);
-  const crack = AC.createBuffer(1, len, sr);
-
-  const dw = white.getChannelData(0);
-  const dp = pink.getChannelData(0);
-  const db = brown.getChannelData(0);
-  const dc = crack.getChannelData(0);
-
-  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-  let lastB = 0;
-
-  for (let i = 0; i < len; i++) {
-    const w = Math.random() * 2 - 1;
-    dw[i] = w;
-
-    // Paul Kellet pink noise (warm air/blade whoosh)
-    b0 = 0.99886 * b0 + w * 0.0555179;
-    b1 = 0.99332 * b1 + w * 0.0750759;
-    b2 = 0.969 * b2 + w * 0.153852;
-    b3 = 0.8665 * b3 + w * 0.3104856;
-    b4 = 0.55 * b4 + w * 0.5329522;
-    b5 = -0.7616 * b5 - w * 0.016898;
-    dp[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
-    b6 = w * 0.115926;
-
-    // Brown noise (deep impacts, rumble, stone landings)
-    lastB = (lastB + 0.028 * w) / 1.028;
-    db[i] = Math.max(-1, Math.min(1, lastB * 3.6));
-
-    // Organic transient crackle (flesh/bone/gravel micro-impulses)
-    const r = Math.random();
-    dc[i] = r < 0.045 ? (Math.random() * 2 - 1) * (0.55 + Math.random() * 0.45) : w * 0.06;
-  }
-
-  return { white, pink, brown, crack };
-}
+export const SFX_CUES = Object.keys(SFX_MANIFEST);
 
 function makeRoomIR(AC) {
   const sr = AC.sampleRate;
-  const len = Math.floor(sr * 0.28);
+  const len = Math.floor(sr * 0.26);
   const buf = AC.createBuffer(2, len, sr);
   for (let ch = 0; ch < 2; ch++) {
     const d = buf.getChannelData(ch);
     let lp = 0;
     for (let i = 0; i < len; i++) {
       const t = i / len;
-      const env = Math.pow(1 - t, 2.8);
+      const env = Math.pow(1 - t, 3.0);
       const raw = (Math.random() * 2 - 1) * env;
-      // Dark stone courtyard absorption (gentle lowpass)
-      lp = lp * 0.58 + raw * 0.42;
-      d[i] = lp * (i < sr * 0.018 ? 0.85 : 0.45);
+      lp = lp * 0.62 + raw * 0.38;
+      d[i] = lp * (i < sr * 0.015 ? 0.8 : 0.4);
     }
   }
   return buf;
 }
 
-function makeWarmCurve() {
-  const n = 512;
-  const curve = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const x = (i / (n - 1)) * 2 - 1;
-    curve[i] = Math.tanh(x * 1.65);
+function makeFallbackNoise(AC) {
+  const sr = AC.sampleRate;
+  const len = Math.floor(sr * 0.5);
+  const buf = AC.createBuffer(1, len, sr);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    last = last * 0.65 + (Math.random() * 2 - 1) * 0.35;
+    d[i] = last;
   }
-  return curve;
+  return buf;
 }
 
-export function createAudioEngine() {
+export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
   let AC = null;
-  let BUFS = null;
+  let MASTER = null;
   let DRY = null;
   let WET = null;
-  let PV = 1;
-  let VV = 1;
-  let opts = { pitchVar: true, PITCH_VAR: 0.06, VOL_VAR: 0.1, master: true, MASTER_GAIN: 0.85 };
+  let FALLBACK_BUF = null;
+  let lastSource = null;
+  let opts = { pitchVar: true, PITCH_VAR: 0.055, VOL_VAR: 0.09, MASTER_GAIN: 0.92 };
+
   const lastS = {};
+  const lastTake = {};
+  const rawCache = {};      // url -> ArrayBuffer
+  const pendingFetch = {};  // url -> Promise<ArrayBuffer|null>
+  const decodedCache = {};  // url -> AudioBuffer
+  const bufPools = {};      // cue -> AudioBuffer[]
+
+  const allUrls = [];
+  for (const cue of SFX_CUES) {
+    bufPools[cue] = [];
+    for (const f of SFX_MANIFEST[cue].files) {
+      allUrls.push({ cue, url: baseUrl + f });
+    }
+  }
+
+  function fetchRaw(url) {
+    if (rawCache[url]) return Promise.resolve(rawCache[url]);
+    if (pendingFetch[url]) return pendingFetch[url];
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+    const full = url + '?v=' + SFX_VER;
+    pendingFetch[url] = fetch(full)
+      .then((r) => (r && r.ok ? r.arrayBuffer() : null))
+      .then((ab) => {
+        if (ab) rawCache[url] = ab;
+        return ab;
+      })
+      .catch(() => null);
+    return pendingFetch[url];
+  }
+
+  function decodeForCue(cue, url) {
+    if (!AC || decodedCache[url] || typeof AC.decodeAudioData !== 'function') return;
+    fetchRaw(url).then((ab) => {
+      if (!ab || !AC || decodedCache[url]) return;
+      // slice(0) avoids detached ArrayBuffer errors across contexts
+      const copy = ab.slice ? ab.slice(0) : ab;
+      try {
+        const res = AC.decodeAudioData(
+          copy,
+          (decoded) => {
+            if (decoded && !decodedCache[url]) {
+              decodedCache[url] = decoded;
+              bufPools[cue].push(decoded);
+            }
+          },
+          () => {}
+        );
+        if (res && typeof res.then === 'function') {
+          res.then((decoded) => {
+            if (decoded && !decodedCache[url]) {
+              decodedCache[url] = decoded;
+              bufPools[cue].push(decoded);
+            }
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    });
+  }
+
+  function prefetch() {
+    if (typeof fetch !== 'function') return;
+    if (typeof location !== 'undefined' && location.protocol === 'file:') return;
+    for (const item of allUrls) fetchRaw(item.url);
+  }
 
   function init(juiceCfg) {
     if (juiceCfg) opts = Object.assign({}, opts, juiceCfg);
     if (AC) {
       if (AC.state === 'suspended') AC.resume().catch(() => {});
+      for (const item of allUrls) decodeForCue(item.cue, item.url);
       return true;
     }
     const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!Ctx) return false;
     try {
       AC = new Ctx();
-      BUFS = makeNoiseBuffers(AC);
+      FALLBACK_BUF = makeFallbackNoise(AC);
 
-      const master = AC.createGain();
-      master.gain.value = opts.MASTER_GAIN != null ? opts.MASTER_GAIN : 0.85;
-
-      const shaper = AC.createWaveShaper();
-      shaper.curve = makeWarmCurve();
-      shaper.oversample = '2x';
+      MASTER = AC.createGain();
+      MASTER.gain.value = opts.MASTER_GAIN != null ? opts.MASTER_GAIN : 0.92;
 
       const comp = AC.createDynamicsCompressor();
-      comp.threshold.value = -12;
-      comp.knee.value = 10;
-      comp.ratio.value = 4.5;
+      comp.threshold.value = -8;
+      comp.knee.value = 8;
+      comp.ratio.value = 6;
       comp.attack.value = 0.002;
-      comp.release.value = 0.11;
+      comp.release.value = 0.09;
 
       DRY = AC.createGain();
       DRY.gain.value = 1.0;
-      DRY.connect(shaper);
+      DRY.connect(comp);
 
       try {
         const conv = AC.createConvolver();
         conv.buffer = makeRoomIR(AC);
         WET = AC.createGain();
-        WET.gain.value = 0.18;
-        WET.connect(conv).connect(shaper);
+        WET.gain.value = 0.16;
+        WET.connect(conv).connect(comp);
       } catch (_) {
         WET = null;
       }
 
-      shaper.connect(comp).connect(master).connect(AC.destination);
+      comp.connect(MASTER).connect(AC.destination);
+
+      for (const item of allUrls) decodeForCue(item.cue, item.url);
       return true;
     } catch (_) {
       AC = null;
@@ -164,7 +192,14 @@ export function createAudioEngine() {
     }
   }
 
-  function route(node, wetAmt = 0.25) {
+  function setVolume(slider01) {
+    const v = Math.max(0, Math.min(1, Number(slider01) || 0));
+    const gain = v <= 0 ? 0 : v * v;
+    opts.MASTER_GAIN = gain;
+    if (MASTER) MASTER.gain.value = gain;
+  }
+
+  function route(node, wetAmt) {
     node.connect(DRY);
     if (WET && wetAmt > 0.01) {
       const wg = AC.createGain();
@@ -173,279 +208,128 @@ export function createAudioEngine() {
     }
   }
 
-  // Noise burst with smooth attack/release (zero clicks) and optional arch sweep
-  function noise(kind, dur, filterType, f0, f1, vol, q = 1, atk = 0.006, delay = 0, wet = 0.22, fMid = null) {
-    const t = AC.currentTime + delay;
-    const s = AC.createBufferSource();
-    s.buffer = BUFS[kind] || BUFS.pink;
-    const maxOff = Math.max(0.01, s.buffer.duration - dur - 0.05);
-    const offset = Math.random() * maxOff;
+  function pickTakeIndex(name, len) {
+    if (len <= 1) return 0;
+    const prev = lastTake[name];
+    let idx = Math.floor(Math.random() * len);
+    if (idx === prev) idx = (idx + 1 + Math.floor(Math.random() * (len - 1))) % len;
+    lastTake[name] = idx;
+    return idx;
+  }
 
-    const fl = AC.createBiquadFilter();
-    fl.type = filterType;
-    fl.Q.value = q;
-    const fa = Math.max(25, f0 * PV);
-    const fb = Math.max(25, f1 * PV);
-    fl.frequency.setValueAtTime(fa, t);
-    if (fMid != null) {
-      const fm = Math.max(25, fMid * PV);
-      fl.frequency.exponentialRampToValueAtTime(fm, t + dur * 0.35);
-      fl.frequency.exponentialRampToValueAtTime(fb, t + dur);
-    } else {
-      fl.frequency.exponentialRampToValueAtTime(fb, t + dur);
+  function playSample(name, spec, pool) {
+    const idx = pickTakeIndex(name, pool.length);
+    const buf = pool[idx];
+    const t = AC.currentTime;
+
+    const src = AC.createBufferSource();
+    src.buffer = buf;
+
+    const pVar = opts.pitchVar ? (spec.pitch != null ? spec.pitch : opts.PITCH_VAR) : 0;
+    const vVar = opts.pitchVar ? (opts.VOL_VAR || 0.09) : 0;
+    if (src.playbackRate) {
+      src.playbackRate.value = Math.max(0.5, 1 + (Math.random() * 2 - 1) * pVar);
     }
 
     const g = AC.createGain();
-    const peak = Math.max(0.001, vol * VV);
-    const a = Math.min(atk, dur * 0.45);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(peak, t + a);
-    g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+    g.gain.value = Math.max(0.01, (spec.vol || 0.8) * (1 + (Math.random() * 2 - 1) * vVar));
 
-    s.connect(fl).connect(g);
-    route(g, wet);
-    s.start(t, offset, dur + 0.03);
+    src.connect(g);
+    route(g, spec.wet || 0.16);
+    src.start(t);
+    lastSource = 'sample';
+    return true;
   }
 
-  // Pure smooth sine/triangle body thump or pitch drop (zero clicks)
-  function body(dur, type, f0, f1, vol, atk = 0.004, delay = 0, wet = 0.14) {
-    const t = AC.currentTime + delay;
-    const o = AC.createOscillator();
-    o.type = type;
-    o.frequency.setValueAtTime(Math.max(20, f0 * PV), t);
-    o.frequency.exponentialRampToValueAtTime(Math.max(18, f1 * PV), t + dur);
+  function playFallback(name, spec) {
+    if (!FALLBACK_BUF) return false;
+    const t = AC.currentTime;
+    const isHeavy = name === 'boom' || name === 'blunt' || name === 'hurt' || name === 'land' || name === 'kick';
+    const isMetal = name === 'parry' || name === 'block' || name === 'unsheathe' || name === 'iai' || name === 'ready' || name === 'hook';
+
+    const src = AC.createBufferSource();
+    src.buffer = FALLBACK_BUF;
+    const fl = AC.createBiquadFilter();
+    fl.type = isHeavy ? 'lowpass' : 'bandpass';
+    fl.frequency.setValueAtTime(isHeavy ? 420 : isMetal ? 2600 : 1200, t);
+    fl.frequency.exponentialRampToValueAtTime(isHeavy ? 90 : isMetal ? 1800 : 520, t + 0.14);
 
     const g = AC.createGain();
-    const peak = Math.max(0.001, vol * VV);
-    const a = Math.min(atk, dur * 0.4);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(peak, t + a);
-    g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime((spec.vol || 0.7) * 0.35, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + (isHeavy ? 0.22 : 0.15));
 
-    o.connect(g);
-    route(g, wet);
-    o.start(t);
-    o.stop(t + dur + 0.03);
-  }
+    src.connect(fl).connect(g);
+    route(g, spec.wet || 0.15);
+    src.start(t, 0, 0.25);
 
-  // Modal steel blade resonator (real inharmonic katana overtones — zero square-wave beeps!)
-  function steel(baseHz, dur, vol, ratios = [1, 2.76, 4.18, 5.84], detuneDrop = 0.96, delay = 0, wet = 0.45) {
-    const t = AC.currentTime + delay;
-    const amps = [0.46, 0.34, 0.22, 0.14];
-    for (let i = 0; i < ratios.length; i++) {
-      const freq = baseHz * ratios[i] * PV;
-      if (freq > 15500) continue;
+    if (isHeavy || isMetal) {
       const o = AC.createOscillator();
       o.type = 'sine';
-      const d = dur * (1 - i * 0.17);
-      o.frequency.setValueAtTime(freq, t);
-      if (detuneDrop !== 1) {
-        o.frequency.exponentialRampToValueAtTime(Math.max(60, freq * detuneDrop), t + d);
-      }
-
-      const g = AC.createGain();
-      const pk = Math.max(0.001, vol * VV * (amps[i] || 0.1));
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(pk, t + 0.003);
-      g.gain.exponentialRampToValueAtTime(0.0004, t + d);
-
-      o.connect(g);
-      route(g, wet);
+      o.frequency.setValueAtTime(isMetal ? 1680 : 145, t);
+      o.frequency.exponentialRampToValueAtTime(isMetal ? 1560 : 42, t + (isHeavy ? 0.18 : 0.2));
+      const og = AC.createGain();
+      og.gain.setValueAtTime(0.001, t);
+      og.gain.linearRampToValueAtTime((spec.vol || 0.7) * 0.28, t + 0.004);
+      og.gain.exponentialRampToValueAtTime(0.0008, t + 0.21);
+      o.connect(og);
+      route(og, spec.wet || 0.2);
       o.start(t);
-      o.stop(t + d + 0.03);
+      o.stop(t + 0.24);
     }
+
+    lastSource = 'fallback';
+    return true;
   }
 
   function play(name) {
-    if (!AC) return false;
+    const spec = SFX_MANIFEST[name];
+    if (!spec || !AC) return false;
     if (AC.state === 'suspended') AC.resume().catch(() => {});
     const now = AC.currentTime;
     const minGap = name === 'slice' || name === 'splat' ? 0.028 : 0.04;
     if (lastS[name] && now - lastS[name] < minGap) return false;
     lastS[name] = now;
 
-    if (opts.pitchVar) {
-      PV = 1 + (Math.random() * 2 - 1) * (opts.PITCH_VAR || 0.06);
-      VV = 1 + (Math.random() * 2 - 1) * (opts.VOL_VAR || 0.1);
-    } else {
-      PV = 1;
-      VV = 1;
-    }
-
     try {
-      switch (name) {
-        case 'swish':
-          // Crisp katana air-cut arch
-          noise('pink', 0.15, 'bandpass', 700, 1200, 0.36, 1.5, 0.018, 0, 0.2, 3400);
-          noise('white', 0.09, 'highpass', 3800, 7500, 0.11, 0.8, 0.012, 0.01, 0.15);
-          break;
-
-        case 'spin':
-          // Wide spinning slash whoosh + subtle steel shimmer
-          noise('pink', 0.3, 'bandpass', 520, 950, 0.42, 1.4, 0.03, 0, 0.28, 3100);
-          noise('brown', 0.24, 'bandpass', 240, 140, 0.26, 1.0, 0.02, 0, 0.2, 520);
-          steel(1650, 0.18, 0.09, [1, 2.76], 0.92, 0.02, 0.35);
-          break;
-
-        case 'whoosh':
-          // Heavy weapon displacement (kanabō / ōdachi)
-          noise('brown', 0.26, 'lowpass', 580, 120, 0.48, 0.9, 0.025, 0, 0.24, 900);
-          noise('pink', 0.22, 'bandpass', 340, 180, 0.38, 1.1, 0.02, 0, 0.22, 1150);
-          body(0.18, 'sine', 150, 58, 0.18, 0.015, 0, 0.1);
-          break;
-
-        case 'slice':
-          // Visceral katana cut: sub-thump + organic tear + bright steel zing
-          body(0.085, 'sine', 175, 48, 0.34, 0.003, 0, 0.12);
-          noise('crack', 0.095, 'bandpass', 1800, 580, 0.34, 1.2, 0.003, 0, 0.18);
-          noise('white', 0.065, 'highpass', 4200, 9200, 0.18, 0.7, 0.002, 0, 0.25);
-          steel(2100, 0.14, 0.15, [1, 2.76, 4.18], 0.93, 0, 0.38);
-          break;
-
-        case 'splat':
-          // Wet dismemberment sever (organic crunch + fluid pop, no harsh static)
-          body(0.11, 'sine', 240, 62, 0.26, 0.004, 0, 0.12);
-          noise('crack', 0.16, 'bandpass', 1100, 260, 0.36, 1.4, 0.005, 0, 0.16);
-          noise('pink', 0.19, 'lowpass', 950, 180, 0.3, 1.2, 0.008, 0.01, 0.14);
-          break;
-
-        case 'blunt':
-          // Heavy kanabō impact: sub punch + bone crack + stone thud
-          body(0.22, 'sine', 140, 32, 0.68, 0.003, 0, 0.2);
-          body(0.09, 'triangle', 260, 75, 0.24, 0.002, 0, 0.12);
-          noise('crack', 0.12, 'bandpass', 950, 280, 0.42, 1.3, 0.002, 0, 0.22);
-          noise('brown', 0.2, 'lowpass', 480, 90, 0.45, 0.8, 0.004, 0, 0.25);
-          break;
-
-        case 'boom':
-          // Taiko seismic slam + stone debris + courtyard echo
-          body(0.62, 'sine', 96, 23, 0.86, 0.004, 0, 0.35);
-          body(0.24, 'triangle', 165, 42, 0.32, 0.003, 0, 0.22);
-          noise('brown', 0.52, 'lowpass', 420, 48, 0.64, 0.8, 0.006, 0, 0.35);
-          noise('crack', 0.28, 'bandpass', 1400, 320, 0.3, 1.0, 0.015, 0.02, 0.3);
-          break;
-
-        case 'parry':
-          // Sekiro-style singing steel CLANG!
-          steel(1420, 0.38, 0.44, [1, 2.04, 3.19, 4.86], 0.992, 0, 0.55);
-          noise('white', 0.055, 'highpass', 4800, 10500, 0.24, 0.7, 0.002, 0, 0.3);
-          body(0.06, 'sine', 340, 110, 0.22, 0.002, 0, 0.15);
-          break;
-
-        case 'block':
-          // Dull heavy guard impact
-          steel(680, 0.16, 0.26, [1, 2.38, 3.72], 0.97, 0, 0.32);
-          body(0.08, 'sine', 190, 68, 0.28, 0.003, 0, 0.15);
-          noise('crack', 0.07, 'bandpass', 1600, 700, 0.22, 1.4, 0.002, 0, 0.2);
-          break;
-
-        case 'sheath':
-          // Wooden saya click + quick metallic lock
-          noise('crack', 0.045, 'bandpass', 2400, 1200, 0.24, 2.2, 0.002, 0, 0.22);
-          steel(1850, 0.085, 0.16, [1, 2.65], 0.96, 0.012, 0.3);
-          break;
-
-        case 'unsheathe':
-          // Iconic Iaidō draw: shimmering steel blade + razor wind + taiko pulse
-          body(0.42, 'sine', 92, 32, 0.54, 0.006, 0, 0.3);
-          steel(1620, 0.48, 0.36, [1, 2.12, 3.45, 5.15], 0.88, 0, 0.58);
-          noise('pink', 0.38, 'bandpass', 1600, 6800, 0.34, 1.3, 0.015, 0, 0.35);
-          noise('white', 0.22, 'highpass', 4500, 9800, 0.16, 0.8, 0.01, 0.02, 0.3);
-          break;
-
-        case 'iai':
-          // Flash cut steel shimmer
-          steel(1950, 0.36, 0.3, [1, 2.34, 3.92], 0.9, 0, 0.52);
-          noise('pink', 0.28, 'highpass', 2400, 8200, 0.26, 0.9, 0.008, 0, 0.32);
-          body(0.14, 'sine', 130, 46, 0.26, 0.004, 0, 0.18);
-          break;
-
-        case 'ready':
-          // Japanese temple Rin-bell chime (warm, clean, zero harshness)
-          steel(880, 0.46, 0.26, [1, 2.756, 5.404], 0.998, 0, 0.55);
-          break;
-
-        case 'charge':
-          // Rising tension wind + subtle harmonic swell
-          noise('pink', 0.52, 'bandpass', 180, 720, 0.2, 2.0, 0.08, 0, 0.25);
-          body(0.48, 'sine', 146, 220, 0.08, 0.1, 0, 0.3);
-          break;
-
-        case 'hurt':
-          // Visceral hit thump + muffled breath impact (no ugly square beep!)
-          body(0.17, 'sine', 155, 42, 0.52, 0.003, 0, 0.18);
-          noise('brown', 0.15, 'lowpass', 620, 140, 0.38, 1.1, 0.004, 0, 0.16);
-          noise('crack', 0.08, 'bandpass', 900, 340, 0.2, 1.2, 0.002, 0, 0.14);
-          break;
-
-        case 'dash':
-          // Fast cloth/wind step snap
-          noise('pink', 0.16, 'bandpass', 480, 2100, 0.28, 1.1, 0.01, 0, 0.22);
-          body(0.07, 'sine', 160, 72, 0.16, 0.004, 0, 0.1);
-          break;
-
-        case 'jump':
-          // Light airy push-off (no cartoon chirp!)
-          noise('pink', 0.11, 'bandpass', 380, 1150, 0.18, 1.0, 0.01, 0, 0.16);
-          body(0.08, 'sine', 120, 210, 0.11, 0.008, 0, 0.1);
-          break;
-
-        case 'land':
-          // Solid stone-tile landing thud + faint gravel
-          body(0.1, 'sine', 110, 38, 0.3, 0.003, 0, 0.18);
-          noise('brown', 0.13, 'lowpass', 360, 75, 0.32, 0.9, 0.004, 0, 0.18);
-          noise('crack', 0.06, 'bandpass', 1500, 600, 0.1, 1.5, 0.005, 0.01, 0.14);
-          break;
-
-        case 'kick':
-          // Snappy martial-arts strike
-          body(0.12, 'sine', 195, 52, 0.48, 0.003, 0, 0.15);
-          noise('pink', 0.09, 'bandpass', 900, 240, 0.32, 1.1, 0.003, 0, 0.16);
-          break;
-
-        case 'skid':
-          // Gritty stone slide
-          noise('pink', 0.26, 'bandpass', 820, 320, 0.24, 1.8, 0.02, 0, 0.2);
-          noise('crack', 0.22, 'bandpass', 1700, 680, 0.14, 1.4, 0.015, 0, 0.16);
-          break;
-
-        case 'hook':
-          // Iron grapple claw clink + rope release
-          steel(1520, 0.14, 0.2, [1, 2.52, 4.1], 0.97, 0, 0.32);
-          noise('pink', 0.12, 'highpass', 2200, 5200, 0.18, 1.0, 0.004, 0, 0.22);
-          break;
-
-        case 'zip':
-          // Taut rope zipping through air
-          noise('pink', 0.28, 'bandpass', 680, 2500, 0.26, 2.6, 0.015, 0, 0.26);
-          body(0.24, 'triangle', 220, 440, 0.06, 0.02, 0, 0.2);
-          break;
-
-        case 'morph':
-          // Eerie ash-to-yokai ignition swell (no buzzy sawtooth)
-          noise('brown', 0.36, 'bandpass', 220, 760, 0.32, 1.4, 0.04, 0, 0.35);
-          noise('pink', 0.28, 'bandpass', 900, 2400, 0.16, 1.8, 0.05, 0.04, 0.32);
-          body(0.32, 'sine', 85, 165, 0.16, 0.04, 0, 0.3);
-          break;
-
-        default:
-          return false;
-      }
-      return true;
+      const pool = bufPools[name];
+      if (pool && pool.length > 0) return playSample(name, spec, pool);
+      return playFallback(name, spec);
     } catch (_) {
       return false;
     }
   }
 
+  function stats() {
+    let decoded = 0;
+    for (const k in decodedCache) decoded++;
+    let prefetched = 0;
+    for (const k in rawCache) prefetched++;
+    return {
+      ready: !!AC,
+      totalFiles: allUrls.length,
+      prefetched,
+      decoded,
+      mode: decoded > 0 ? 'samples' : 'fallback',
+      lastSource,
+    };
+  }
+
+  if (autoPrefetch && typeof window !== 'undefined') prefetch();
+
   return {
     init,
+    prefetch,
     play,
+    setVolume,
+    stats,
     cues: SFX_CUES,
+    manifest: SFX_MANIFEST,
     get ready() {
       return !!AC;
     },
   };
 }
 
-export const SRSFX = createAudioEngine();
+export const SRSFX = createAudioEngine({ autoPrefetch: true });
 globalThis.SRSFX = SRSFX;

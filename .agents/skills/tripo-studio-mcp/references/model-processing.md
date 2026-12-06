@@ -30,10 +30,11 @@ For a preset, copy `motion_id` exactly from the catalogue and submit it with
 directly. For an existing user-generated motion asset, pass its UUID as
 `motion_id` with `motion_source: user_generated`. Pass the supplied rigged model
 ID as `source_model_id`, or use the successful rigging task's new `task.model_ids`
-result when chaining. The server validates compatibility. Retargeting delivers a
-standalone skeleton-only animation clip (without mesh geometry) attached to the
-rigged model; `tripo_export_model` exports geometry/rig without baking retarget
-animations. After success, deliver `task.retarget_result.download_url` (with
+result when chaining. The server validates compatibility. Retargeting delivers a standalone skeleton-only animation clip (without mesh
+geometry) attached to the rigged model; to bake attached clips into an exported
+`glb`, `fbx`, or `usdz` file, pass their `task_id` values in
+`tripo_export_model.animations` (omitting `animations` exports geometry/rig
+only). After success, deliver `task.retarget_result.download_url` (with
 `animation_clip` filename and `expires_at`) when provided, or call
 `tripo_get_model_asset` to inspect all attached `animations` (and the rigged
 model's `model_url` when needed). Re-query the task or model asset if a signed

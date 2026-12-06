@@ -18,6 +18,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.glb': 'model/gltf-binary',
+  '.mp3': 'audio/mpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
 };
@@ -153,6 +154,22 @@ async function main() {
     await sleep(140);
     await page.keyboard.press('KeyJ');
     await sleep(180);
+
+    const sfxCheck = await page.evaluate(() => {
+      if (!window.SRSFX) return null;
+      SRSFX.init();
+      return SRSFX.stats();
+    });
+    await sleep(350);
+    const sfxAfter = await page.evaluate(() => {
+      if (!window.SRSFX) return null;
+      SRSFX.play('slice');
+      return SRSFX.stats();
+    });
+    console.log('[E2E] SRSFX real CC0 samples:', JSON.stringify(sfxAfter));
+    if (!sfxAfter || sfxAfter.decoded < 37 || sfxAfter.lastSource !== 'sample') {
+      errors.push(`SRSFX failed to decode/play real samples: ${JSON.stringify({ sfxCheck, sfxAfter })}`);
+    }
 
     await page.screenshot({ path: path.join(shotsDir, '01-juego-azoteas.png') });
     console.log('[E2E] Saved 01-juego-azoteas.png');
