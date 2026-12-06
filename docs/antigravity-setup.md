@@ -39,13 +39,15 @@ Entorno: Antigravity (Windows · PowerShell 5.1) sobre el worktree activo del pr
 | **MCP `blender`** | Activo · falta abrir Blender | Ya conectado en Antigravity (`uvx blender-mcp`, protocolo 18). Llamada de solo lectura `get_addon_status`: el servidor MCP responde bien, pero informa `Addon handshake failed: Connection to Blender lost` porque Blender no está abierto con el servidor del complemento iniciado. |
 | **MCP `tripo`** | Configurado · pendiente login OAuth | Añadido `https://msapi.tripo3d.ai/mcp` en `C:\Users\eleme\.gemini\config\mcp_config.json`. Requiere inicio de sesión OAuth manual de Daniel desde Antigravity (sin gastar créditos). |
 | **MCP `sentry` (plugin oficial)** | OK (activo y autenticado) | Conectado vía plugin oficial (`sentry_sentry`). Prueba de solo lectura `search_issues` sobre `dsmeshyind/stick-ronin-3d` (`https://de.sentry.io`): devuelve los **5 últimos issues sin resolver** (`STICK-RONIN-3D-D`, `C`, `B`, `9`, `1`). |
+| **MCP `cascadeur`** | Instalado y configurado (`581/581` tests) · falta instalar Cascadeur | Clonado `MnxD2A6/cascadeur-mcp` (`v0.5.0a13`) en `C:\Users\eleme\.gemini\config\mcp-servers\cascadeur-mcp` con venv CPython 3.12.16 (`581 passed`), añadido a `mcp_config.json` y acompañado por `models/tools/cascadeur_to_editor.py` + `editor-cascadeur.html`. |
 | **Conectores de Google** | No migrables | Google Sheets, Drive, Gmail y Calendar de Claude son conectores propios de Claude (la hoja de equilibrio y el ranking). Si hacen falta en Antigravity, existen plugins oficiales de Google Workspace en el Marketplace de Antigravity. |
 
 ---
 
 ## 3. Qué tienes que hacer tú a mano, Daniel
 
-1. **Iniciar sesión (OAuth) en `tripo`:** desde **Opciones adicionales (`...`) → MCP Servers**, pulsa conectar/iniciar sesión en `tripo` con tu cuenta en el navegador. (Recuerda: nunca gastaremos créditos sin tu aprobación previa con el precio delante.)
+1. **Instalar Cascadeur y activar el hook MCP (cuando quieras usarlo):** descarga Cascadeur Free desde `https://cascadeur.com/download` (o Microsoft Store), instala el hook una sola vez con `C:\Users\eleme\.gemini\config\mcp-servers\cascadeur-mcp\.venv\Scripts\python.exe -m cascadeur_mcp.manage install-host --cascadeur-home "C:\Program Files\Cascadeur" --apply` y recarga MCP Servers en Antigravity.
+2. **Iniciar sesión (OAuth) en `tripo`:** desde **Opciones adicionales (`...`) → MCP Servers**, pulsa conectar/iniciar sesión en `tripo` con tu cuenta en el navegador. (Recuerda: nunca gastaremos créditos sin tu aprobación previa con el precio delante.)
 2. **Cuando quieras usar el MCP de `blender`:** abre Blender, ve al panel lateral `N` → **BlenderMCP** y pulsa **Start MCP Server** (si pide actualizar el complemento, ejecuta `uvx mcp-for-blender install-addon`).
 3. **Cuando quieras inspeccionar la escena con `threejs-devtools`:** ten arrancado `python -m http.server 8000` en la carpeta del proyecto (el MCP se conecta a `http://localhost:8000/index.html`).
 4. **Confirmar si quieres subir esta configuración a `dev`:** por ahora no se ha hecho commit ni push (esperando tu OK). Además, `C:\Users\eleme\.gemini\config\mcp_config.json` vive fuera del repositorio y no contiene ningún token.
