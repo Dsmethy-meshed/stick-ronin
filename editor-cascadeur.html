@@ -4,20 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#17151b">
-<title>Editor de animaciones · Cascadeur Edition</title>
+<title>Editor de animaciones · AutoPose Studio</title>
 <style>
-#cascTag{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(33,30,38,.88);border:1px solid #f0c35a;color:#f0c35a;font:700 12px/1 system-ui;padding:6px 12px;border-radius:999px;letter-spacing:.04em;pointer-events:none}
-#bCasc{border-color:#f0c35a;color:#f0c35a}
-#cascBox[hidden]{display:none}
-#cascBox{position:fixed;inset:0;z-index:80;background:rgba(12,10,16,.76);display:flex;align-items:center;justify-content:center;padding:16px}
-#cascBox .cb{width:min(540px,100%);max-height:86dvh;overflow:auto;background:var(--panel);border:1px solid #f0c35a;border-radius:16px;padding:16px;position:relative;color:var(--ink)}
-#cascBox h3{margin:0 0 8px;color:#f0c35a;font-size:17px}
-#cascBox .cx{position:absolute;top:10px;right:10px;min-height:36px;padding:0 10px}
-#cascBox .dz{border:2px dashed #5b5366;border-radius:12px;padding:16px;text-align:center;margin:10px 0;background:#1a1720;cursor:pointer}
-#cascBox .dz.over{border-color:#f0c35a;background:#2a241b}
-#cascBox pre{margin:8px 0;padding:10px;border-radius:10px;background:#131118;border:1px solid var(--line);font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;user-select:text;-webkit-user-select:text}
-#cascBox .cbtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-#cascBox .cmsg{font-size:13px;color:#f0c35a;min-height:1.4em;margin-top:6px}
+#bAutoPose{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:12;min-height:32px;padding:5px 12px;border-radius:999px;letter-spacing:.03em;font:700 12px/1 system-ui;background:rgba(34,30,40,.92);border:1px solid #595163;color:#b8b0be}
+#bAutoPose.on,#bCoM.on{background:#193829;border-color:#3ad18a;color:#7ef5bc}
 </style>
 <style>
 /* VOICE: herramienta de taller, precisa y tranquila. IDEA: mesa de animador con papel cebolla y regla de tiempos.
@@ -150,7 +140,7 @@ nav button b{font-size:18px;line-height:1}
   </div>
   <div class="rail" id="railR" aria-label="Vista">
    <div id="viewBar"><button data-v="free" title="Vista libre">3D<small>Libre</small></button></div>
-   <button id="bCasc" type="button" title="Puente Cascadeur MCP (importar FBX convertido o exportar poses semánticas)">⚡<small>Cascadeur</small></button>
+   <button id="bCoM" type="button" class="on" title="Mostrar Centro de Masa (CoM) y línea de equilibrio en el suelo">⚖<small>CoM</small></button>
    <button id="bCenter" title="Centrar la vista en el personaje">⊙<small>Centrar</small></button>
    <button id="bPan" title="Un dedo mueve la vista en vez de girarla">✋<small>Paneo</small></button>
    <button id="bGit" title="Exportar animaciones a GitHub">⬆<small>GitHub</small></button>
@@ -158,7 +148,7 @@ nav button b{font-size:18px;line-height:1}
    <a id="bPlayGame" href="index.html?fs=1" title="Probar en el juego">🎮<small>Jugar</small></a>
   </div>
   <div id="selLabel">Toca un punto rojo para editar</div>
-  <div id="cascTag">⚡ CASCADEUR EDITION</div>
+  <button id="bAutoPose" type="button" class="on" title="AutoPose tipo Cascadeur: mueve 1 mano o la cadera y el cuerpo entero se equilibra solo">🧠 AutoPose ON</button>
   <div id="sbBar" aria-label="Prueba en movimiento"></div>
   <div id="actBadge">GOLPE ACTIVO</div>
  </div>
@@ -180,9 +170,9 @@ nav button b{font-size:18px;line-height:1}
  </div>
 </div>
 <div id="gitBox" hidden><div class="gb"><button id="gbX" aria-label="Cerrar">✕</button><div id="gbBody"></div></div></div>
-<div id="cascBox" hidden><div class="cb"><button id="cbX" class="cx" aria-label="Cerrar">✕</button><h3>⚡ Puente Cascadeur ↔ Stick Rōnin</h3><p class="hint" style="margin:0 0 8px">Versión independiente del editor preparada para trabajar con <b>Cascadeur + cascadeur-mcp</b> sin tocar tu <code>editor.html</code> original.</p><div id="cascDrop" class="dz"><b>Arrastra aquí un .json de Cascadeur</b><br><small style="color:var(--dim)">o pulsa para elegir archivo (generado por <code>cascadeur_to_editor.py</code>)</small><input id="cascFile" type="file" accept=".json,application/json" hidden></div><div class="cbtns"><button id="bCascExp" type="button" class="acc">📤 Exportar clip actual a poses Cascadeur (30 fps)</button><button id="bCascCopyCmd" type="button">📋 Copiar comando FBX → JSON</button></div><div class="lbl">1. Convertir FBX/GLB de Cascadeur a clip del editor</div><pre id="cascCmd">blender -b --factory-startup --python models/tools/cascadeur_to_editor.py -- anim.fbx animaciones/anim-cascadeur.json weapon=katana slot=k1 step=1 mode=root</pre><div class="lbl">2. Conectar Cascadeur al MCP de Antigravity (una sola vez tras instalar Cascadeur)</div><pre>C:\Users\eleme\.gemini\config\mcp-servers\cascadeur-mcp\.venv\Scripts\python.exe -m cascadeur_mcp.manage install-host --cascadeur-home "C:\Program Files\Cascadeur" --apply</pre><div id="cascMsg" class="cmsg" aria-live="polite"></div></div></div>
 <div id="toast"></div>
 <script src="engine/three-runtime.js?v=20261205a"></script>
+<script src="engine/autopose.js?v=20261207a"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261129a"></script>
 <script src="models/zmodel.js?v=20261206c"></script>
@@ -597,6 +587,18 @@ function render(){
  ring.visible=!!selJ&&!playing&&!SB.on&&tab!=='col'&&tab!=='fx'&&(!isPole(selJ)||showPoles);if(ring.visible){ring.position.copy(handles[selJ].position);ring.lookAt(camera.position)}
  // trayectoria del punto seleccionado
  if(showPath&&selJ&&!playing&&!SB.on){const pts=[];for(let i=0;i<=60;i++){const f=sample(a,a.dur*i/60);pts.push(new THREE.Vector3(...handlePos(f,selJ)))}pathGeo.setFromPoints(pts);pathLine.visible=true}else pathLine.visible=false;
+ // Centro de Masa (CoM) estilo Cascadeur: esfera 3D + plomada al suelo + barra de apoyo entre pies
+ if(showCoM&&window.SRAutoPose){
+  const ci=SRAutoPose.computeCoM(fr.p,[0,0,0]);
+  const cW=toW(fr,bodyRot(ci.com,fr.rx,fr.rz)),fW=[cW[0],.015,cW[2]];
+  const col=ci.balanced?0x2de085:0xff5c45;
+  comMat.color.setHex(col);comRingMat.color.setHex(col);comPlumbMat.color.setHex(col);
+  comBall.position.set(...cW);comBall.visible=true;
+  comRing.position.set(...fW);comRing.visible=true;
+  comPlumbGeo.setFromPoints([new THREE.Vector3(...cW),new THREE.Vector3(...fW)]);comPlumb.visible=true;
+  const lfW=Jw[9],rfW=Jw[11];
+  comSupGeo.setFromPoints([new THREE.Vector3(lfW[0],.012,lfW[2]),new THREE.Vector3(rfW[0],.012,rfW[2])]);comSup.visible=true;
+ }else{comBall.visible=comRing.visible=comPlumb.visible=comSup.visible=false}
  placeCam();updateGizmo(fr);renderer.render(scene,camera);drawAxes();
 }
 
@@ -689,10 +691,11 @@ cv.addEventListener('pointermove',e=>{
  else{const w=rayHit(e.clientX,e.clientY);if(!w)return;W=[w.x,w.y,w.z]}
  const k=ensureKey();drag.moved=true;
  if(drag.h==='root')k.root=[+W[0].toFixed(3),+Math.max(-.5,W[1]).toFixed(3),+W[2].toFixed(3)];
- else if(drag.h==='blade'){const hand=toW(k,bodyRot(k.p.hR,k.rx,k.rz));k.blade=nrm3(bodyInvD(toL(k,[W[0]-hand[0],W[1]-hand[1],W[2]-hand[2]],true),k.rx,k.rz))}
+ else if(drag.h==='blade'){const hand=toW(k,bodyRot(k.p.hR,k.rx,k.rz));k.blade=nrm3(bodyInvD(toL(k,[W[0]-hand[0],W[1]-hand[1],W[2]-hand[2]],true),k.rx,k.rz));
+  if(autoPoseOn&&window.SRAutoPose){const r=SRAutoPose.solveAutoPose(k,'blade',{weapon:A().weapon,twoHanded:twoHandOpt});k.p=r.p;k.blade=r.blade}}
  else{const l=bodyInv(toL(k,W),k.rx,k.rz);if(drag.h.startsWith('f'))l[1]=Math.max(0,l[1]);const old=k.p[drag.h]||extDefaults(k.p)[drag.h];k.p[drag.h]=l.map(v=>+v.toFixed(3));
-  // en cadena: lo que cuelga de este punto se mueve con él (los pies se quedan plantados)
-  if(chainMode&&old&&!drag.solo){const d=[l[0]-old[0],l[1]-old[1],l[2]-old[2]];for(const c of CHAIN[drag.h]||[])if(k.p[c])k.p[c]=k.p[c].map((v,i)=>+(v+d[i]).toFixed(3))}}
+  if(autoPoseOn&&window.SRAutoPose&&!isPole(drag.h)){const r=SRAutoPose.solveAutoPose(k,drag.h,{weapon:A().weapon,twoHanded:twoHandOpt});k.p=r.p;k.ry=r.ry}
+  else if(chainMode&&old&&!drag.solo){const d=[l[0]-old[0],l[1]-old[1],l[2]-old[2]];for(const c of CHAIN[drag.h]||[])if(k.p[c])k.p[c]=k.p[c].map((v,i)=>+(v+d[i]).toFixed(3))}}
 });
 function endPtr(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&!drag.orbit&&drag.moved){commit();buildPanelIfPose()}if(drag&&drag.tap&&selJ){selJ=null;updateSelLabel();buildPanelIfPose()}if(ptrs.size===0)drag=null}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
@@ -797,7 +800,13 @@ function buildPanel(){
  const a=A(),p=$('panel');
  if(tab==='pose'){
   const ki=keyAt(T),k=ki>=0?a.keys[ki]:null;
-  p.innerHTML=`<p class="hint">${selJ?`<b>${JLABEL[selJ]}</b> seleccionado.`:'Toca un punto para moverlo: rojo articulaciones, rosa pecho, amarillo arma, blanco raíz. Activa “Codos y rodillas” para los puntos azules que deciden hacia dónde se doblan.'} Si mueves un punto donde no hay clave, se crea una sola. Toca los ejes de la esquina (X, Y, Z) para ver de lado, desde arriba o de frente.</p>
+  p.innerHTML=`<div class="card" style="border-color:#3ad18a;margin-top:2px"><h3>🧠 AutoPose · Estilo Cascadeur</h3>
+   <div class="btns"><button id="bBalStance" type="button" style="border-color:#3ad18a;color:#7ef5bc">⚖ Equilibrar pies (CoM)</button><button id="bAutoNow" type="button">✨ Recalcular cuerpo</button></div>
+   <label class="chk"><input type="checkbox" id="chk2H"${(twoHandOpt??(window.SRAutoPose&&SRAutoPose.TWO_HANDED_WEAPONS.has(a.weapon)))?' checked':''}> Agarre a 2 manos (katana/kanabō/ōdachi)</label>
+   <div class="lbl">Poses base de combate (1 toque · editable con AutoPose)</div>
+   <div class="chips" id="posePresets">${window.SRAutoPose?Object.entries(SRAutoPose.COMBAT_POSES).map(([id,pr])=>`<button type="button" data-pr="${id}">${pr.label}</button>`).join(''):''}</div>
+  </div>
+  <p class="hint">${selJ?`<b>${JLABEL[selJ]}</b> seleccionado.`:'Toca un punto para moverlo: rojo articulaciones, rosa pecho, amarillo arma, blanco raíz. Activa “Codos y rodillas” para los puntos azules.'}</p>
   ${k&&selJ&&JX.includes(selJ)&&k.p[selJ]?`<div class="btns"><button id="bAuto">${selJ==='chest'?'Pecho automático':'Dirección automática'}</button></div>`:''}
   ${k?`<div class="lbl">Curva hasta la siguiente clave</div>${chipRow('ease',Object.entries(EASES).map(([id,[n]])=>[id,n]),k.ease)}
   ${slider('ry','Giro del cuerpo',k.ry,-720,720,5,fd)}
@@ -808,6 +817,10 @@ function buildPanel(){
   ${slider('woz','Mover arma atrás / delante (m)',(k.wo||Z3)[2],-3,3,.05,v=>(+v).toFixed(2))}`:`<p class="hint">No hay clave en ${T.toFixed(2)} s. Pulsa “+ Clave” o mueve un punto.</p>`}
   <div class="btns"><button id="bCopy">Copiar pose</button><button id="bPaste">Pegar pose</button><button id="bMirror">Espejo</button><button id="bReset">Pose de reposo</button></div>
   ${slider('spd','Velocidad de reproducción',speed,.1,2,.05,v=>(+v).toFixed(2)+'×')}`;
+  if($('bBalStance'))$('bBalStance').onclick=()=>{if(!window.SRAutoPose)return;const k2=ensureKey(),r=SRAutoPose.balanceStance(k2);k2.p=r.p;commit();refreshKeyUI();toast(r.com.balanced?'⚖ Pose equilibrada sobre los pies':'Postura ajustada')};
+  if($('bAutoNow'))$('bAutoNow').onclick=()=>{if(!window.SRAutoPose)return;const k2=ensureKey(),r=SRAutoPose.solveAutoPose(k2,'hR',{weapon:a.weapon,twoHanded:twoHandOpt});k2.p=r.p;k2.ry=r.ry;commit();refreshKeyUI();toast('🧠 Cuerpo recalculado con AutoPose')};
+  if($('chk2H'))$('chk2H').onchange=e=>{twoHandOpt=e.target.checked;toast(twoHandOpt?'Agarre a 2 manos activado':'1 mano + contrapeso activado')};
+  if($('posePresets'))$('posePresets').querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const pr=SRAutoPose.COMBAT_POSES[b.dataset.pr];if(!pr)return;const k2=ensureKey();k2.p=clone(pr.p);k2.blade=pr.blade.slice();k2.ry=pr.ry;commit();refreshKeyUI();toast('Pose: '+pr.label)});
   if(k){bindChips('ease',v=>{k.ease=v;commit()});bindSlider('ry',fd,v=>{k.ry=v});const f2=v=>(+v).toFixed(2),wo=()=>k.wo||(k.wo=[0,0,0]);bindSlider('we',f2,v=>{k.we=v});bindSlider('wox',f2,v=>{wo()[0]=v});bindSlider('woy',f2,v=>{wo()[1]=v});bindSlider('woz',f2,v=>{wo()[2]=v})}
   bindSlider('spd',v=>(+v).toFixed(2)+'×',v=>{speed=v});
   if($('bAuto'))$('bAuto').onclick=()=>{delete k.p[selJ];commit();buildPanel();toast('Vuelve a calcularse solo')};
@@ -929,51 +942,20 @@ function gitOpen(){const L=gitMine();$('gitBox').hidden=false;$('gbBody').innerH
  if($('gb2'))$('gb2').onclick=()=>{$('gb2').className='dim';$('gb3').className=''};
  $('gb3').onclick=async()=>{m('Mirando en GitHub…');const n0=gitMine().length;await ANSY.load(true);gitPull();const n=gitMine().length;if(!n&&n0)gitOpen();setTimeout(()=>{const t=$('gbMsg');if(t)t.textContent=!n?'✔ Todo está en GitHub':n<n0?'Han llegado '+(n0-n)+'; faltan '+n:'Aún no ha llegado. GitHub puede tardar un minuto: vuelve a comprobar.'},30)}}
 $('bGit').onclick=gitOpen;$('gbX').onclick=()=>{$('gitBox').hidden=true;gitMark()};$('gitBox').addEventListener('pointerdown',e=>{if(e.target===$('gitBox'))$('gbX').click()});
-/* ===== Puente Cascadeur (importar JSON convertido + exportar poses semánticas 30 fps para cascadeur-mcp) ===== */
-function importCascadeurText(txt){
- const d=JSON.parse(txt);
- const list=Array.isArray(d.anims)?d.anims:[d];
- const ok=list.filter(x=>x&&Array.isArray(x.keys)&&x.keys.length&&x.keys.every(k=>k.p&&JN.every(j=>Array.isArray(k.p[j]))));
- if(!ok.length)throw new Error('No se encontraron clips válidos en el JSON');
- for(const x of ok){
-  x.name=String(x.name||'Cascadeur').slice(0,60);x.dur=clamp(+x.dur||1,.1,10);
-  x.hurt=x.hurt||{r:.3,h:1.8};x.hits=Array.isArray(x.hits)?x.hits:[];x.fx=Array.isArray(x.fx)?x.fx:[];
-  x.weapon=x.weapon||'katana';
-  x.keys.forEach(k=>{k.blade=k.blade||IDLE_BLADE.slice();k.root=k.root||[0,0,0];k.ry=k.ry||0;k.ease=EASES[k.ease]?k.ease:'lin'});
-  sortKeys(x);lib.anims.push(x);
- }
- lib.cur=lib.anims.length-1;commit();fillSel();buildPanel();drawTL();
- if(window.ZMP&&ZMP.ready&&typeof $('bZp').click==='function'&&!$('bZp').classList.contains('on'))$('bZp').click();
- return ok.length;
-}
-function exportSemanticCascadeur(){
- const a=A(),fps=30,nFrames=Math.max(2,Math.min(64,Math.round(a.dur*fps)+1));
- const frames=[];
- for(let i=0;i<nFrames;i++){
-  const t=Math.min(a.dur,i/fps),s=sampleRaw(a,t),p=s.p,ex=extDefaults(p),r=s.root||[0,0,0];
-  const toC=v=>[+( -(v[0]+r[0]) ).toFixed(4), +(v[1]+r[1]).toFixed(4), +(v[2]+r[2]).toFixed(4)];
-  frames.push({frame:i,t:+t.toFixed(4),points:{
-   pelvis:toC(p.pel),chest:toC(p.chest||ex.chest),neck:toC(p.neck),head:toC(p.head),
-   elbow_l:toC(p.eL||ex.eL),hand_l:toC(p.hL),elbow_r:toC(p.eR||ex.eR),hand_r:toC(p.hR),
-   knee_l:toC(p.kL||ex.kL),foot_l:toC(p.fL),knee_r:toC(p.kR||ex.kR),foot_r:toC(p.fR)
-  },blade:s.blade.map(v=>+v.toFixed(4))});
- }
- return{stickronin_cascadeur:1,name:a.name,weapon:a.weapon,dur:a.dur,fps,frames};
-}
-$('bCasc').onclick=()=>{$('cascBox').hidden=false;$('cascMsg').textContent=''};
-$('cbX').onclick=()=>{$('cascBox').hidden=true};
-$('cascBox').addEventListener('pointerdown',e=>{if(e.target===$('cascBox'))$('cbX').click()});
-const dz=$('cascDrop'),cf=$('cascFile');
-dz.onclick=()=>cf.click();
-cf.onchange=async()=>{const f=cf.files&&cf.files[0];if(!f)return;try{const n=importCascadeurText(await f.text());$('cascMsg').textContent='✔ Importado '+n+' clip(s) desde '+f.name;toast('Importado desde Cascadeur')}catch(e){$('cascMsg').textContent='✖ '+e.message}cf.value=''};
-['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
-['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
-dz.addEventListener('drop',async e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;try{const n=importCascadeurText(await f.text());$('cascMsg').textContent='✔ Importado '+n+' clip(s) desde '+f.name;toast('Importado desde Cascadeur')}catch(err){$('cascMsg').textContent='✖ '+err.message}});
-$('bCascExp').onclick=()=>{const data=exportSemanticCascadeur(),txt=JSON.stringify(data,null,2),fn='cascadeur-'+(data.name||'clip').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.json';
- const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
- $('cascMsg').textContent='✔ Exportadas '+data.frames.length+' poses semánticas (30 fps) en '+fn;toast('Poses para Cascadeur descargadas')};
-$('bCascCopyCmd').onclick=async()=>{try{await navigator.clipboard.writeText($('cascCmd').textContent);$('cascMsg').textContent='✔ Comando copiado al portapapeles'}catch(_){$('cascMsg').textContent='Selecciona y copia el comando de arriba'}};
-window.__cascadeurBridge={importCascadeurText,exportSemanticCascadeur};
+/* ===== AutoPose Studio (SRAutoPose + CoM visual estilo Cascadeur 100% web/móvil) ===== */
+let autoPoseOn=true,showCoM=true,twoHandOpt=null;
+const comMat=new THREE.MeshBasicMaterial({color:0x2de085,depthTest:false}),comBall=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),comMat);comBall.renderOrder=6;scene.add(comBall);
+const comRingMat=new THREE.MeshBasicMaterial({color:0x2de085,side:THREE.DoubleSide,transparent:true,opacity:.85,depthWrite:false}),comRing=new THREE.Mesh(new THREE.RingGeometry(.07,.11,24),comRingMat);comRing.rotation.x=-Math.PI/2;scene.add(comRing);
+const comPlumbMat=new THREE.LineBasicMaterial({color:0x2de085,transparent:true,opacity:.8}),comPlumbGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),comPlumb=new THREE.Line(comPlumbGeo,comPlumbMat);scene.add(comPlumb);
+const comSupGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),comSup=new THREE.Line(comSupGeo,new THREE.LineBasicMaterial({color:0x7ef5bc,transparent:true,opacity:.55}));scene.add(comSup);
+$('bAutoPose').onclick=()=>{autoPoseOn=!autoPoseOn;$('bAutoPose').classList.toggle('on',autoPoseOn);$('bAutoPose').textContent=autoPoseOn?'🧠 AutoPose ON':'🧠 AutoPose OFF';toast(autoPoseOn?'🧠 AutoPose ON: mueve 1 mano o cadera y el cuerpo entero se adapta':'AutoPose OFF: edición manual libre')};
+$('bCoM').onclick=()=>{showCoM=!showCoM;$('bCoM').classList.toggle('on',showCoM);toast(showCoM?'⚖ Centro de Masa visible':'Centro de Masa oculto')};
+window.__autoPoseEditor={
+ setAutoPose:v=>{autoPoseOn=!!v;$('bAutoPose').classList.toggle('on',autoPoseOn);$('bAutoPose').textContent=autoPoseOn?'🧠 AutoPose ON':'🧠 AutoPose OFF'},
+ applyPreset:id=>{const pr=window.SRAutoPose&&SRAutoPose.COMBAT_POSES[id];if(!pr)return false;const k2=ensureKey();k2.p=clone(pr.p);k2.blade=pr.blade.slice();k2.ry=pr.ry;commit();refreshKeyUI();return true},
+ dragHandTest:(xyz)=>{const k2=ensureKey();k2.p.hR=xyz;const r=SRAutoPose.solveAutoPose(k2,'hR',{weapon:A().weapon,twoHanded:twoHandOpt});k2.p=r.p;k2.ry=r.ry;commit();refreshKeyUI();return r.com},
+ balanceCurrent:()=>{const k2=ensureKey();const r=SRAutoPose.balanceStance(k2);k2.p=r.p;commit();refreshKeyUI();return r.com},
+};
 ANSY.load().then(gitPull);setInterval(()=>{if($('gitBox').hidden)gitMark()},3000);
 fillSel();buildPanel();resize();updateSelLabel();requestAnimationFrame(loop);
 
