@@ -16,8 +16,10 @@
 const SEGS=[[3,2],[2,1],[1,0],[1,4,[2,1]],[4,5],[1,6,[2,1]],[6,7],[3,8,[3,2]],[8,9],[3,10,[3,2]],[10,11]],NS=SEGS.length,TW=NS*4;
 const segKey=(a,b)=>a<b?a+'-'+b:b+'-'+a;
 const V=()=>new THREE.Vector3(),Q=()=>new THREE.Quaternion();
-const _a=V(),_b=V(),_c=V(),_d=V(),_z=V(),_k=V(),_q=Q(),_qy=Q(),_m=new THREE.Matrix4(),_s=new THREE.Matrix4(),_t=new THREE.Matrix4(),YAX=new THREE.Vector3(0,1,0);
-const PQ=Array.from({length:144},()=>Q()),VISJ=new Uint8Array(64);
+const _a=V(),_b=V(),_c=V(),_d=V(),_z=V(),_k=V(),_u=V(),_v=V(),_w=V(),_q=Q(),_qy=Q(),_qt=Q(),_m=new THREE.Matrix4(),_s=new THREE.Matrix4(),_t=new THREE.Matrix4(),YAX=new THREE.Vector3(0,1,0);
+const PQ=Array.from({length:144},()=>Q()),VISJ=new Uint8Array(64),_limA=[V(),V(),V(),V()];
+// pole-vector hints for standard 11-segment humanoids: [anchorIdx, midJ, endJ, restPoleX, Y, Z]
+const POLE_LIMB={3:[0,4,5,0,0,-1],4:[0,4,5,0,0,-1],5:[1,6,7,0,0,-1],6:[1,6,7,0,0,-1],7:[2,8,9,0,0,1],8:[2,8,9,0,0,1],9:[3,10,11,0,0,1],10:[3,10,11,0,0,1]};
 function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 let gltfP=null;const needGLTF=()=>gltfP||(gltfP=THREE.GLTFLoader?Promise.resolve():Promise.reject(new Error('THREE.GLTFLoader no cargado: incluye engine/three-runtime.js')));
 // ajustes compartidos del estilo tinta (si no se cargó inkstyle.js, valores fijos)
@@ -28,14 +30,14 @@ const IU=()=>window.INKS?INKS.u:(IU.d||(IU.d={on:{value:0},wModel:{value:.028},o
    primero las del dispositivo (localStorage 'stickronin_mfix_<nombre>'), si no, models/<nombre>_fix.json (si el _rig.json dice hasFix) */
 const FIXKEY=n=>'stickronin_mfix_'+n;
 // versión de los archivos de modelos: SÚBELA (aquí y en el ?v= de las etiquetas <script> de las páginas) cada vez que cambien los modelos o este archivo
-const AV='20261129d',vq=u=>u+'?v='+AV;
+const AV='20261206c',vq=u=>u+'?v='+AV;
 async function loadFix(name,url,rig){let f=null;try{f=JSON.parse(localStorage.getItem(FIXKEY(name))||'null')}catch(_){}
  if(!f&&rig.hasFix){try{const r=await fetch(vq(url.replace(/\.glb$/,'_fix.json')));if(r.ok)f=await r.json()}catch(_){}}return f}
 function mk(cfg){
 // esqueleto: por defecto el de palos (12 puntos, 11 tramos); un _rig.json con 'segs' trae uno propio (jefes): sus tramos [a,b], nº de puntos = RJ.length,
 // 'enc' = divisor con el que prep guardó el índice de tramo en el color, 'center' = punto que marca la distancia del LOD, 'K'/'smin'/'smax' = escala y estiramiento
 let SG=SEGS,NSm=NS,TWm=TW,NJ=12,ENC=10,CEN=3,PQm=PQ;
-const ZM={ready:false,failed:false,K:1.96,smin:.65,smax:1.6,cap:cfg.cap||120,glow:cfg.glow==null?.12:cfg.glow,wash:!!cfg.wash,base:null,n:0,ink:false,
+const ZM={ready:false,failed:false,K:1.96,smin:cfg.smin==null?.65:cfg.smin,smax:cfg.smax==null?1.6:cfg.smax,cap:cfg.cap||120,glow:cfg.glow==null?.12:cfg.glow,wash:!!cfg.wash,dqs:!!cfg.dqs,base:null,n:0,ink:false,
  parts:[],lodD:[5,9],lodS:1,lodOn:false,lx:0,lz:0,lodN:[0,0,0]};
 // lee un .glb preparado por prep_tripo.py: geometría en el mundo y, del color de cada vértice, sus 2 tramos y la proporción
 async function readGeo(url){
@@ -77,15 +79,16 @@ ZM.load=async function(url,scene,lods){
   ZM.base=new THREE.Color(ZM.wash?0xffffff:0x7d8c6a);
   const map=(ZM.wash||rig.tex)&&src.material&&src.material.map||null;if(map)map.colorSpace=THREE.NoColorSpace; // jefes (rig.tex): su textura tal cual
   const mat=new THREE.MeshLambertMaterial({color:0xffffff,map,emissive:new THREE.Color(ZM.glow,ZM.glow,ZM.glow),side:THREE.DoubleSide});
-  if(ZM.wash)mat.defines={ZM_WASH:''};if(rig.pal)mat.defines={ZM_PAL:''};
-  const key='zm'+(ZM.wash?'W':'')+(map?'M':'')+(rig.pal?'P':'')+TWm;mat.customProgramCacheKey=()=>key;
+  const defs={};if(ZM.wash)defs.ZM_WASH='';if(rig.pal)defs.ZM_PAL='';if(rig.rigid)defs.ZM_RIGID='';else if(ZM.dqs)defs.ZM_DQS='';
+  if(Object.keys(defs).length)mat.defines=defs;
+  const key='zm'+(ZM.wash?'W':'')+(map?'M':'')+(rig.pal?'P':'')+(rig.rigid?'R':ZM.dqs?'D':'')+TWm;mat.customProgramCacheKey=()=>key;
   const u=IU();
   mat.onBeforeCompile=sh=>{sh.uniforms.zmTex={value:ZM.tex};sh.uniforms.zmH={value:ZM.cap};sh.uniforms.zmAsh=u.ash;
    for(const k of['wash','edge','washPaper','washInk','washRed','redKeep','washOn'])sh.uniforms['ink_'+k]=u[k];sh.uniforms.ink_on=u.on;
-   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform sampler2D zmTex;uniform float zmH;attribute vec3 zmSeg;\n#ifdef ZM_PAL\nattribute vec4 zmPal;varying vec4 zmPv;\n#endif\nattribute float zmBody;attribute float zmDis;varying vec3 zmP;varying float zmD;varying float zmRim;varying float zmCut;\nmat4 zmM(float s){float y=(zmBody+.5)/zmH,x=s*4.;return mat4(texture2D(zmTex,vec2((x+.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+1.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+2.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+3.5)/'+TWm+'.,y)));}')
-    .replace('#include <beginnormal_vertex>','mat4 zmA=zmM(zmSeg.x),zmB=zmM(zmSeg.y);float zmHA=zmA[3][3],zmHB=zmB[3][3],zmWA=zmSeg.z*zmHA,zmWB=(1.-zmSeg.z)*zmHB*zmHA,zmV=zmWA+zmWB;zmCut=zmHA;\nvec3 objectNormal=zmHA>.5?normalize(mat3(zmA)*normal*zmWA+mat3(zmB)*normal*zmWB+1e-6):normal;\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(tangent.xyz);\n#endif')
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform sampler2D zmTex;uniform float zmH;attribute vec3 zmSeg;\n#ifdef ZM_PAL\nattribute vec4 zmPal;varying vec4 zmPv;\n#endif\nattribute float zmBody;attribute float zmDis;varying vec3 zmP;varying float zmD;varying float zmRim;varying float zmCut;\nmat4 zmM(float s){float y=(zmBody+.5)/zmH,x=s*4.;return mat4(texture2D(zmTex,vec2((x+.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+1.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+2.5)/'+TWm+'.,y)),texture2D(zmTex,vec2((x+3.5)/'+TWm+'.,y)));}\n#ifdef ZM_DQS\nvec4 zmM2Q(mat3 m){float t=m[0][0]+m[1][1]+m[2][2],s;vec4 q;if(t>0.){s=sqrt(t+1.)*2.;q=vec4((m[1][2]-m[2][1])/s,(m[2][0]-m[0][2])/s,(m[0][1]-m[1][0])/s,.25*s);}else if(m[0][0]>m[1][1]&&m[0][0]>m[2][2]){s=sqrt(max(1e-6,1.+m[0][0]-m[1][1]-m[2][2]))*2.;q=vec4(.25*s,(m[1][0]+m[0][1])/s,(m[2][0]+m[0][2])/s,(m[1][2]-m[2][1])/s);}else if(m[1][1]>m[2][2]){s=sqrt(max(1e-6,1.+m[1][1]-m[0][0]-m[2][2]))*2.;q=vec4((m[1][0]+m[0][1])/s,.25*s,(m[2][1]+m[1][2])/s,(m[2][0]-m[0][2])/s);}else{s=sqrt(max(1e-6,1.+m[2][2]-m[0][0]-m[1][1]))*2.;q=vec4((m[2][0]+m[0][2])/s,(m[2][1]+m[1][2])/s,.25*s,(m[0][1]-m[1][0])/s);}return normalize(q);}\nvec4 zmQMul(vec4 a,vec4 b){return vec4(a.w*b.xyz+b.w*a.xyz+cross(a.xyz,b.xyz),a.w*b.w-dot(a.xyz,b.xyz));}\nvec3 zmQRot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}\nmat3 zmOrtho(mat3 m){vec3 c0=normalize(m[0]);vec3 c1=normalize(m[1]-dot(m[1],c0)*c0);return mat3(c0,c1,cross(c0,c1));}\n#endif')
+    .replace('#include <beginnormal_vertex>','#ifdef ZM_RIGID\nmat4 zmA=zmM(zmSeg.x);float zmHA=zmA[3][3];zmCut=zmHA;\nvec3 objectNormal=zmHA>.5?normalize(mat3(zmA)*normal+1e-6):normal;\n#else\nmat4 zmA=zmM(zmSeg.x),zmB=zmM(zmSeg.y);float zmHA=zmA[3][3],zmHB=zmB[3][3],zmWA=zmSeg.z*zmHA,zmWB=(1.-zmSeg.z)*zmHB*zmHA,zmV=zmWA+zmWB;zmCut=zmHA;\n#ifdef ZM_DQS\nvec3 zmPosDQ=position;vec3 objectNormal=normal;\nif(zmHA>.5){if(zmWB<.005){objectNormal=normalize(mat3(zmA)*normal+1e-6);zmPosDQ=(zmA*vec4(position,1.)).xyz;}else{float sA=(length(zmA[0].xyz)+length(zmA[1].xyz)+length(zmA[2].xyz))/3.,sB=(length(zmB[0].xyz)+length(zmB[1].xyz)+length(zmB[2].xyz))/3.;vec4 qA=zmM2Q(zmOrtho(mat3(zmA))),qB=zmM2Q(zmOrtho(mat3(zmB)));vec3 pA=(zmA*vec4(position,1.)).xyz,pB=(zmB*vec4(position,1.)).xyz;vec4 dA=.5*zmQMul(vec4(pA-zmQRot(qA,position*sA),0.),qA),dB=.5*zmQMul(vec4(pB-zmQRot(qB,position*sB),0.),qB);if(dot(qA,qB)<0.){qB=-qB;dB=-dB;}vec4 q=qA*zmWA+qB*zmWB,d=dA*zmWA+dB*zmWB;float il=inversesqrt(max(dot(q,q),1e-8));q*=il;d*=il;float sc=(sA*zmWA+sB*zmWB)/max(zmV,1e-5);vec3 tr=2.*zmQMul(d,vec4(-q.xyz,q.w)).xyz;zmPosDQ=zmQRot(q,position*sc)+tr;objectNormal=normalize(zmQRot(q,normal)+1e-6);}}\n#else\nvec3 objectNormal=zmHA>.5?normalize(mat3(zmA)*normal*zmWA+mat3(zmB)*normal*zmWB+1e-6):normal;\n#endif\n#endif\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(tangent.xyz);\n#endif')
     // tramo cortado: su matriz lleva [3][3]=0 y en la columna 3 un punto dentro de ESTE mismo trozo; zmCut descarta los triángulos que cruzan el corte (cero estiramientos)
-    .replace('#include <begin_vertex>','zmP=position;zmD=zmDis;\n#ifdef ZM_PAL\nzmPv=zmPal;\n#endif\nvec3 transformed=zmHA<.5?zmA[3].xyz:(zmA*vec4(position,1.)*zmWA+zmB*vec4(position,1.)*zmWB).xyz/max(zmV,1e-5);')
+    .replace('#include <begin_vertex>','zmP=position;zmD=zmDis;\n#ifdef ZM_PAL\nzmPv=zmPal;\n#endif\n#ifdef ZM_RIGID\nvec3 transformed=zmHA<.5?zmA[3].xyz:(zmA*vec4(position,1.)).xyz;\n#elif defined(ZM_DQS)\nvec3 transformed=zmHA<.5?zmA[3].xyz:zmPosDQ;\n#else\nvec3 transformed=zmHA<.5?zmA[3].xyz:(zmA*vec4(position,1.)*zmWA+zmB*vec4(position,1.)*zmWB).xyz/max(zmV,1e-5);\n#endif')
     // borde de la silueta (para el pincel de la aguada)
     .replace('#include <fog_vertex>','#include <fog_vertex>\nzmRim=1.-abs(dot(normalize(transformedNormal),normalize(-mvPosition.xyz)));');
    /* disuelto con borde de brasa (idea: Codrops «dissolve effect with shaders and particles»): ruido 3D fijo en la malla de reposo;
@@ -101,6 +104,8 @@ ZM.load=async function(url,scene,lods){
     .replace('#include <fog_fragment>','if(zmD>.001){float zn=.62*(.65*zmN3(zmP*9.)+.35*zmN3(zmP*23.))+.38*(1.-clamp(zmP.y/.95,0.,1.));float th=zmD*1.25-.12,e=zmAsh.x;if(zn<th)discard;float u=(zn-th)/e;\n vec3 em=u<1.?mix(vec3(1.6,1.35,.7),vec3(1.3,.32,.04),u):vec3(.55,.13,.02)*(1.-smoothstep(1.,2.2,u));float ch=1.-smoothstep(1.,3.6,u);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.07,.05,.045),ch*.92)+em*zmAsh.y;}\n#include <fog_fragment>')};
   // contorno de tinta (estilo tinta): la misma malla, solo caras traseras, en el color del contorno e inflada por la normal; usa el mismo parche (cortes y ceniza)
   const om=new THREE.MeshLambertMaterial({color:0x000000,side:THREE.BackSide});
+  const odefs={};if(rig.rigid)odefs.ZM_RIGID='';else if(ZM.dqs)odefs.ZM_DQS='';
+  if(Object.keys(odefs).length)om.defines=odefs;
   om.onBeforeCompile=sh=>{mat.onBeforeCompile(sh);sh.uniforms.zmOW=u.wModel;sh.uniforms.zmOC=u.outCol;
    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float zmOW;').replace('#include <morphtarget_vertex>','if(zmHA>=.5)transformed+=objectNormal*zmOW*'+(1.96/ZM.K).toFixed(4)+';\n#include <morphtarget_vertex>');
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 zmOC;').replace('#include <fog_fragment>','gl_FragColor.rgb=zmD>.001?gl_FragColor.rgb:zmOC;\n#include <fog_fragment>')};
@@ -133,9 +138,21 @@ ZM.add=function(J,yaw,s,vis,col,dis,lod){if(!ZM.ready||ZM.n>=ZM.cap)return false
   if(par&&(!vis||vis.has(segKey(par[0],par[1])))){const pq=PQm[par[0]*NJ+par[1]];segRot(pq,RJ[par[0]],RJ[par[1]],J[par[0]],J[par[1]]);
    ra=ZM.roots[si];anchor=_c.copy(ra).sub(RJ[par[0]]).applyQuaternion(pq).multiplyScalar(k);anchor.x+=J[par[0]][0];anchor.y+=J[par[0]][1];anchor.z+=J[par[0]][2]}
   else{anchor=_c.set(J[a][0],J[a][1],J[a][2]);ra=RJ[a]}
+  if(SG===SEGS&&!vis&&(si===3||si===5||si===7||si===9))_limA[(si-3)>>1].copy(anchor);
   _a.subVectors(RJ[b],ra).applyQuaternion(_qy);const l0=_a.length()||1e-4;_a.multiplyScalar(1/l0);
   _d.set(J[b][0]-anchor.x,J[b][1]-anchor.y,J[b][2]-anchor.z);const l1=_d.length()||1e-4;_d.multiplyScalar(1/l1);
   _q.setFromUnitVectors(_a,_d).multiply(_qy);
+  // estabiliza el giro (roll) de brazos y piernas usando el plano hombro-codo-mano / cadera-rodilla-pie (sin efecto caramelo)
+  if(SG===SEGS&&!vis){const pl=POLE_LIMB[si];if(pl){
+   const j0=_limA[pl[0]],j1=J[pl[1]],j2=J[pl[2]];
+   _u.set(j1[0]-(j0.x+j2[0])*.5,j1[1]-(j0.y+j2[1])*.5,j1[2]-(j0.z+j2[2])*.5);
+   const bend=_u.length();
+   if(bend>.025){
+    _u.addScaledVector(_d,-_u.dot(_d));const ul=_u.length();
+    if(ul>.02){_u.multiplyScalar(1/ul);
+     _v.set(pl[3],pl[4],pl[5]).applyQuaternion(_q);_v.addScaledVector(_d,-_v.dot(_d));const vl=_v.length();
+     if(vl>.02){_v.multiplyScalar(1/vl);_w.crossVectors(_v,_u);const ang=Math.atan2(_w.dot(_d),Math.max(-1,Math.min(1,_v.dot(_u))));
+      const blend=Math.min(1,(bend-.025)/.12)*.88;_qt.setFromAxisAngle(_d,ang*blend);_q.premultiply(_qt)}}}}}
   const f=Math.min(ZM.smax,Math.max(ZM.smin,l1/(l0*k)));
   // matriz = T(anclaje) · estirado a lo largo del tramo · R · S(k) · T(-anclaje de reposo)
   _m.compose(_z,_q,_k.set(k,k,k));_t.makeTranslation(-ra.x,-ra.y,-ra.z);_m.multiply(_t);
@@ -155,7 +172,7 @@ function segRot(out,ra,rb,ja,jb){_a.subVectors(rb,ra).applyQuaternion(_qy);const
  _b.set(jb[0]-ja[0],jb[1]-ja[1],jb[2]-ja[2]);const l1=_b.length();if(l1<1e-6){out.copy(_qy);return}_b.multiplyScalar(1/l1);
  out.setFromUnitVectors(_a,_b).multiply(_qy)}
 window.ZM=mk({cap:120,glow:.12});
-window.ZMP=mk({cap:8,glow:0,wash:true});
+window.ZMP=mk({cap:8,glow:0,wash:true,dqs:true,smin:.86,smax:1.15});
 window.ZMO=mk({cap:24,glow:.12});
 window.ZMK=mk({cap:2,glow:0}); // Karura (karura.glb, esqueleto propio de 21 tramos, con textura)
 window.ZMG=mk({cap:2,glow:0}); // Ō-oni (ooni.glb, esqueleto propio, con textura)
