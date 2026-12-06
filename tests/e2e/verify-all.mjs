@@ -107,10 +107,18 @@ async function main() {
       };
       const zmS = segStats(window.ZM);
       const zmpS = segStats(window.ZMP);
+      const gbLow = window.GORE_B ? { ...GORE_B.update(10, 2, 0, 0, 10) } : null;
+      const gbHeavy = window.GORE_B ? { ...GORE_B.update(120, 1, 0, 0, 96) } : null;
+      const gb300 = window.GORE_B ? { ...GORE_B.update(300, 1, 0, 0, 120) } : null;
+      if (window.GORE_B) GORE_B.update(0, 2, 0, 0, 0);
       return {
         revision: THREE.REVISION,
         hasSRPhysics: Boolean(window.SRPhysics),
         hasSRThree: Boolean(window.SRThree),
+        hasSRGore: Boolean(window.SRGore && window.GORE_B),
+        gbModes: gbLow && gbHeavy && gb300 ? [gbLow.mode, gbHeavy.mode, gb300.mode] : null,
+        gbHeavyMidAir: gbHeavy ? gbHeavy.skipGroundBounce && gbHeavy.ashEnd <= 0.55 : false,
+        gb300ZeroRigid: gb300 ? gb300.maxRags === 0 && gb300.maxCorpses === 0 : false,
         hasSumie: Boolean(window.SUMIE),
         sumieOn: Boolean(window.SUMIE && window.SUMIE.on),
         zmReady: ZM.ready,
@@ -125,6 +133,7 @@ async function main() {
     });
     console.log('[E2E] index.html Azoteas info:', JSON.stringify(info0));
     if (info0.revision !== '172') errors.push(`Expected THREE.REVISION 172, got ${info0.revision}`);
+    if (!info0.hasSRGore || !info0.gb300ZeroRigid) errors.push(`SRGore dynamic budget check failed: ${JSON.stringify(info0)}`);
     if (!info0.hasSumie || !info0.sumieOn) errors.push(`Expected SUMIE active on boot, got ${JSON.stringify(info0)}`);
     if (info0.zmSegs < 10 || info0.zmMaxW < 0.9) errors.push(`ZM bone skinning collapsed: ${JSON.stringify(info0)}`);
     if (info0.zmpSegs < 10 || info0.zmpMaxW < 0.9) errors.push(`ZMP bone skinning collapsed: ${JSON.stringify(info0)}`);

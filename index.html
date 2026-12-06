@@ -376,6 +376,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="https://js-de.sentry-cdn.com/2ee0b5df1a5d131e84907b778cece4d0.min.js" crossorigin="anonymous"></script>
 <script src="engine/three-runtime.js?v=20261205a"></script>
 <script src="engine/physics.js?v=20261205a"></script>
+<script src="engine/gore-budget.js?v=20261206a"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261129a"></script>
 <script src="models/zmodel.js?v=20261205c"></script>
@@ -723,9 +724,12 @@ const goreLite=()=>(state==='play'||state==='dead')&&!(TRAIN&&!TRAIN.siege)&&(wa
    con más, o si se llena el cupo de ragdolls, desmembrado cinemático (dismember): los trozos salen por el corte, giran, rebotan y de ellos salen los minis.
    on:false = comportamiento antiguo (cupos del modo ligero y cuerpo entero girando con flyCorpse). */
 const GORE={on:true,RAG_BELOW:20,CUT_MAX:3,SPIN_MIN:6,SPIN_MAX:12,BOUNCE:.32,BOUNCE_MIN_VY:3,CONVERT_T:1.3,MINI_LIFE:2.6,SINK_T:.5,MAX_CORPSES:40};
-// los cuerpos caen ~0,75 s y arden en ceniza hasta 1,3 s: con modelo, borde de brasa en el shader (zmodel.js) + brasas y copos; con palos, se oscurecen y encogen
+const GORE_B=SRGore.createBudget({isMobile:IS_MOBILE,deviceMemory:navigator.deviceMemory,hardwareConcurrency:navigator.hardwareConcurrency});
+window.GORE_B=GORE_B;
+// los cuerpos caen y arden en ceniza según el presupuesto dinámico (con muchos zombis se disuelven en el aire antes de tocar el suelo)
 const ASH={t0:.75,t1:1.3,col:new THREE.Color(0x3b3734)},ASHTMP=new THREE.Color();
-const ashK=t=>clamp(1-(t-ASH.t0)/(ASH.t1-ASH.t0),0,1); // 1 = cuerpo entero, 0 = ceniza
+const ashKRange=(t,t0,t1)=>t1<=t0?(t<t1?1:0):clamp(1-(t-t0)/(t1-t0),0,1);
+const ashK=t=>ashKRange(t,ASH.t0,ASH.t1); // 1 = cuerpo entero, 0 = ceniza
 const ashCol=(c,k)=>k>=1?c:ASHTMP.copy(c).lerp(ASH.col,Math.min(1,(1-k)*1.6));
 // los minis brotan de la ceniza: chorro de brasas y copos hacia arriba (sin humo)
 function ashRise(p){for(let i=0;i<10;i++)addE({x:p[0]+rand(-.35,.35),y:p[1]+rand(0,.5),z:p[2]+rand(-.35,.35),vx:rand(-.6,.6),vy:rand(1,2.6),vz:rand(-.6,.6),life:rand(.5,1),size:rand(.09,.16)});for(let i=0;i<4;i++)addP({k:'f',x:p[0]+rand(-.3,.3),y:p[1]+rand(0,.6),z:p[2]+rand(-.3,.3),vx:rand(-.4,.4),vy:rand(.4,1),vz:rand(-.4,.4),life:rand(.9,1.4),max:1.4,size:rand(.04,.07),c:[.085,.075,.07],ph:0,sd:rand(0,6.3)})}
@@ -748,29 +752,71 @@ function updFly(){for(const q of BPOOLS)q.r+=(q.tr-q.r)*Math.min(1,DT*1.2);
    De los 2 trozos más grandes salen los minis (como en el ragdoll). Un trozo = articulaciones con su desplazamiento respecto al centro, rotadas con un eje fijo. */
 const CORPSES=[];
 function rotAx(o,ax,c,s){const d=ax[0]*o[0]+ax[1]*o[1]+ax[2]*o[2],k=d*(1-c);return[o[0]*c+(ax[1]*o[2]-ax[2]*o[1])*s+ax[0]*k,o[1]*c+(ax[2]*o[0]-ax[0]*o[2])*s+ax[1]*k,o[2]*c+(ax[0]*o[1]-ax[1]*o[0])*s+ax[2]*k]}
-function dismember(e,hit){
+function dismember(e,hit,gb){
+ gb=gb||GORE_B.current;
+ if(gb.maxCorpses<=0||gb.mode==='instant_ash'){const im=hit.impact||[e.x,e.y+.9*e.s,e.z];ashPuff(im[0],im[1],im[2],1);bloodPool(e.x,e.y,e.z,.16);if(!e.mini){const v=hit.vel||[0,1,0],vl=Math.hypot(v[0],v[2])||1;for(let i=0;i<2;i++){const d=rand(.4,1.2)*(i?1:.5);delayedMinis.push({t:rand(.45,.75),sp:[e.x+v[0]/vl*d+rand(-.3,.3),e.y,e.z+v[2]/vl*d+rand(-.3,.3)]})}}return}
  const J=zombieWorld(e),v=hit.vel||[0,1,0],im=hit.impact||[e.x,e.y+1,e.z];
  let sticks=BONES.map(([a,b])=>({a,b}));const cut=new Set(),add=(a,b)=>{const s=sticks.find(q=>(q.a===a&&q.b===b)||(q.a===b&&q.b===a));if(s)cut.add(s)};
  if(hit.blunt){add(...pick([[4,5],[6,7],[8,9],[10,11]]));if(Math.random()<.6)add(...pick([[1,4],[1,6],[3,8],[3,10]]));if(Math.random()<.45)add(0,1)}
  else{const p0=hit.p0||im,n=hit.n||[0,1,0];
   for(const s of sticks){const A=J[s.a],B=J[s.b],da=(A[0]-p0[0])*n[0]+(A[1]-p0[1])*n[1]+(A[2]-p0[2])*n[2],db=(B[0]-p0[0])*n[0]+(B[1]-p0[1])*n[1]+(B[2]-p0[2])*n[2];if(da*db<0)cut.add(s)}
   if(hit.mode==='waist')add(2,3);if(hit.mode==='split'){add(0,1);add(2,3)}if(!cut.size)add(2,3)}
- const cl=[...cut].slice(0,GORE.CUT_MAX);sticks=sticks.filter(s=>!cl.includes(s));
+ const cl=[...cut].slice(0,Math.max(1,gb.maxChunksPerCorpse||GORE.CUT_MAX));sticks=sticks.filter(s=>!cl.includes(s));
  const stump=new Set();for(const s of cl){stump.add(s.a);stump.add(s.b)}
  const par=J.map((_,i)=>i),fnd=i=>par[i]===i?i:(par[i]=fnd(par[i]));for(const s of sticks)par[fnd(s.a)]=fnd(s.b);
  const gr={};J.forEach((_,i)=>{const k=fnd(i);(gr[k]=gr[k]||[]).push(i)});
  const vl=Math.hypot(v[0],v[2])||1,dir=[v[0]/vl,0,v[2]/vl],sp=Math.min(9,Math.hypot(v[0],v[1],v[2])),n=hit.n||[0,1,0];
- const C={chunks:[],t:0,convert:!e.mini,col:e.col,hr:e.mini?.15*e.s:.15,rad:e.mini?.035:.05};
+ const fast=!!gb.skipGroundBounce;
+ const C={chunks:[],t:0,convert:!e.mini,col:e.col,hr:e.mini?.15*e.s:.15,rad:e.mini?.035:.05,fastAsh:fast,recuts:0,ashT0:!e.mini?gb.convertAshStart:gb.ashStart,ashT1:!e.mini?gb.convertAshEnd:gb.ashEnd};
  for(const ids of Object.values(gr)){
   let c=[0,0,0];ids.forEach(i=>{c[0]+=J[i][0];c[1]+=J[i][1];c[2]+=J[i][2]});c=c.map(x=>x/ids.length);
   const side=Math.sign((c[0]-im[0])*n[0]+(c[1]-im[1])*n[1]+(c[2]-im[2])*n[2])||1,light=ids.length<=3?1.35:1;
-  const vel=[(v[0]*rand(.45,.7)+n[0]*side*rand(1.2,2.4))*light,Math.max(2.5,v[1]*.5+rand(2.5,4.5))*light,(v[2]*rand(.45,.7)+n[2]*side*rand(1.2,2.4))*light];
+  const vel=[(v[0]*rand(.45,.7)+n[0]*side*rand(1.2,2.4))*light,Math.max(fast?3.2:2.5,v[1]*.5+rand(2.5,4.5))*light,(v[2]*rand(.45,.7)+n[2]*side*rand(1.2,2.4))*light];
   const ax=nrm3([-dir[2]+rand(-.3,.3),rand(-.25,.25),dir[0]+rand(-.3,.3)]);
   C.chunks.push({c,v:vel,ax,w:rand(GORE.SPIN_MIN,GORE.SPIN_MAX)*light*(ids.includes(0)?1.3:1),ang:0,ids,off:ids.map(i=>[J[i][0]-c[0],J[i][1]-c[1],J[i][2]-c[2]]),
-   sticks:sticks.filter(s=>ids.includes(s.a)),stumps:ids.filter(i=>stump.has(i)),W:ids.map(i=>J[i].slice()),gy:groundAt(c[0],c[1]+.5,c[2]),bounce:0,rest:false,restT:0})}
- if(CORPSES.length>=GORE.MAX_CORPSES)finishCorpse(CORPSES.shift());
+   sticks:sticks.filter(s=>ids.includes(s.a)),stumps:ids.filter(i=>stump.has(i)),W:ids.map(i=>J[i].slice()),gy:fast?-99:groundAt(c[0],c[1]+.5,c[2]),bounce:0,rest:false,restT:0})}
+ while(CORPSES.length>=gb.maxCorpses)finishCorpse(CORPSES.shift());
  CORPSES.push(C);
- for(const s of cl){const A=J[s.a],B=J[s.b];spray([(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2],v,8,Math.min(9,sp*.7+2.5),.5)}
+ if(gb.bloodParticlesScale>.05)for(const s of cl){const A=J[s.a],B=J[s.b];spray([(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2],v,8,Math.min(9,sp*.7+2.5),.5)}
+}
+function cutCorpse(C,p0,n,vel,reach){
+ const gb=GORE_B.current;if(!gb.allowRecut||!C||C.dead||C.fastAsh||C.chunks.length>=10||(C.recuts||0)>=4)return false;
+ let did=false;const next=[];
+ for(const ch of C.chunks){
+  if(!ch.sticks.length){next.push(ch);continue}
+  const near=ch.W.some(W=>Math.hypot(W[0]-p0[0],W[1]-p0[1],W[2]-p0[2])<reach+.65);
+  if(!near){next.push(ch);continue}
+  const cut=[];
+  for(const s of ch.sticks){
+   const ia=ch.ids.indexOf(s.a),ib=ch.ids.indexOf(s.b);if(ia<0||ib<0)continue;
+   const A=ch.W[ia],B=ch.W[ib],da=(A[0]-p0[0])*n[0]+(A[1]-p0[1])*n[1]+(A[2]-p0[2])*n[2],db=(B[0]-p0[0])*n[0]+(B[1]-p0[1])*n[1]+(B[2]-p0[2])*n[2];
+   if(da*db<0)cut.push(s);
+  }
+  if(!cut.length){
+   let bs=null,bd=.45;
+   for(const s of ch.sticks){const ia=ch.ids.indexOf(s.a),ib=ch.ids.indexOf(s.b);if(ia<0||ib<0)continue;const A=ch.W[ia],B=ch.W[ib],d=Math.hypot((A[0]+B[0])/2-p0[0],(A[1]+B[1])/2-p0[1],(A[2]+B[2])/2-p0[2]);if(d<bd){bd=d;bs=s}}
+   if(bs)cut.push(bs);
+  }
+  if(!cut.length){next.push(ch);continue}
+  did=true;
+  const keepS=ch.sticks.filter(s=>!cut.includes(s)),stump=new Set(ch.stumps);
+  for(const s of cut){stump.add(s.a);stump.add(s.b);const ia=ch.ids.indexOf(s.a),ib=ch.ids.indexOf(s.b);if(ia>=0&&ib>=0){const A=ch.W[ia],B=ch.W[ib];spray([(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2],vel,7,5,.55)}}
+  const posById={};ch.ids.forEach((id,i)=>{posById[id]=ch.W[i].slice()});
+  const par={};ch.ids.forEach(id=>{par[id]=id});const fnd=i=>par[i]===i?i:(par[i]=fnd(par[i]));
+  for(const s of keepS)par[fnd(s.a)]=fnd(s.b);
+  const gr={};ch.ids.forEach(id=>{const k=fnd(id);(gr[k]=gr[k]||[]).push(id)});
+  for(const ids of Object.values(gr)){
+   let c=[0,0,0];ids.forEach(id=>{const q=posById[id];c[0]+=q[0];c[1]+=q[1];c[2]+=q[2]});c=c.map(x=>x/ids.length);
+   const side=Math.sign((c[0]-p0[0])*n[0]+(c[1]-p0[1])*n[1]+(c[2]-p0[2])*n[2])||1;
+   next.push({c,v:[vel[0]*.45+n[0]*side*1.8+rand(-.7,.7),Math.max(2.4,vel[1]*.35+rand(2,3.8)),vel[2]*.45+n[2]*side*1.8+rand(-.7,.7)],
+    ax:nrm3([rand(-1,1),rand(-.5,.5),rand(-1,1)]),w:rand(GORE.SPIN_MIN,GORE.SPIN_MAX)*1.15,ang:0,ids,
+    off:ids.map(id=>[posById[id][0]-c[0],posById[id][1]-c[1],posById[id][2]-c[2]]),
+    sticks:keepS.filter(s=>ids.includes(s.a)),stumps:ids.filter(id=>stump.has(id)),
+    W:ids.map(id=>posById[id].slice()),gy:groundAt(c[0],c[1]+.5,c[2]),bounce:0,rest:false,restT:0});
+  }
+ }
+ if(did){C.chunks=next;C.recuts=(C.recuts||0)+1;if(!C.convert)C.t=Math.min(C.t,Math.max(0,(C.ashT0??ASH.t0)-.65));sfx('splat')}
+ return did;
 }
 function finishCorpse(C){ // los 2 trozos más grandes se convierten en minis
  if(!C||!C.convert)return;C.convert=false;
@@ -778,23 +824,31 @@ function finishCorpse(C){ // los 2 trozos más grandes se convierten en minis
  if(spots.length===1){const a=Math.random()*6.28;spots.push([spots[0][0]+Math.sin(a)*.6,spots[0][1],spots[0][2]+Math.cos(a)*.6])}
  for(const sp of spots)queueMini(sp);sfx('morph');C.dead=true}
 function updDism(){
+ const gb=GORE_B.current;
+ if(gb.maxCorpses<=0){while(CORPSES.length)finishCorpse(CORPSES.shift());return}
+ while(CORPSES.length>gb.maxCorpses)finishCorpse(CORPSES.shift());
  for(let k=CORPSES.length-1;k>=0;k--){const C=CORPSES[k];C.t+=DT;
+  let t0=C.ashT0??ASH.t0,t1=C.ashT1??ASH.t1;
+  if(!C.convert&&gb.pressure>=.65&&t1>C.t+.35){t0=C.ashT0=Math.min(t0,C.t+.1);t1=C.ashT1=Math.min(t1,C.t+.32);C.fastAsh=true}
+  const fast=!!(C.fastAsh||gb.skipGroundBounce);
   for(let j=0;j<C.chunks.length;j++){const ch=C.chunks[j];
-   if(!ch.rest){ch.v[1]-=G*DT;ch.c[0]=clamp(ch.c[0]+ch.v[0]*DT,-BOUND,BOUND);ch.c[1]+=ch.v[1]*DT;ch.c[2]=clamp(ch.c[2]+ch.v[2]*DT,-BOUND,BOUND);PHYS.bounceDebrisXZ(ch.c,ch.v,.18,.48);ch.ang+=ch.w*DT;if(tick%4===j%4)ch.gy=groundAt(ch.c[0],ch.c[1]+.5,ch.c[2])}
+   if(!ch.rest){ch.v[1]-=G*DT;ch.c[0]=clamp(ch.c[0]+ch.v[0]*DT,-BOUND,BOUND);ch.c[1]+=ch.v[1]*DT;ch.c[2]=clamp(ch.c[2]+ch.v[2]*DT,-BOUND,BOUND);if(!fast){PHYS.bounceDebrisXZ(ch.c,ch.v,.18,.48);if(tick%4===j%4)ch.gy=groundAt(ch.c[0],ch.c[1]+.5,ch.c[2])}ch.ang+=ch.w*DT}
    else ch.restT+=DT;
    const c=Math.cos(ch.ang),s=Math.sin(ch.ang);let lo=1e9;
    for(let i=0;i<ch.off.length;i++){const o=rotAx(ch.off[i],ch.ax,c,s),W=ch.W[i];W[0]=ch.c[0]+o[0];W[1]=ch.c[1]+o[1];W[2]=ch.c[2]+o[2];if(W[1]<lo)lo=W[1]}
-   if(!ch.rest&&ch.v[1]<0&&lo<=ch.gy+.04){const lift=ch.gy+.04-lo;ch.c[1]+=lift;for(const W of ch.W)W[1]+=lift;
+   if(!fast&&!ch.rest&&ch.v[1]<0&&lo<=ch.gy+.04){const lift=ch.gy+.04-lo;ch.c[1]+=lift;for(const W of ch.W)W[1]+=lift;
     const p=[ch.c[0],ch.gy,ch.c[2]];
     if(!ch.bounce&&-ch.v[1]>GORE.BOUNCE_MIN_VY){ch.bounce=1;ch.v[1]=-ch.v[1]*GORE.BOUNCE;ch.v[0]*=.55;ch.v[2]*=.55;ch.w*=.4;dust(p,4,1.6);sfx('land')}
     else{ch.rest=true;ch.v=[0,0,0];ch.w=0;dust(p,3,1)}
     if(ch.stumps.length)bloodPool(p[0],p[1],p[2],goreLite()?.16:.1)}
-   if(ch.stumps.length&&C.t<1.2&&tick%6===j%6){const W=ch.W[ch.ids.indexOf(ch.stumps[0])];if(W)spray(W,[ch.v[0],1,ch.v[2]],2,2,.6)}}
-  if(C.convert&&C.t>=GORE.CONVERT_T)finishCorpse(C);
-  if(C.t>ASH.t0&&(tick%2===0||C.t-DT<=ASH.t0)){const u=1-ashK(C.t),ch=C.chunks[(Math.random()*C.chunks.length)|0];if(ch){let ix=ch.ids.indexOf(ashJoint(u));if(ix<0)ix=(Math.random()*ch.W.length)|0;const W=ch.W[ix];if(W)ashPuff(W[0],W[1],W[2],C.t-DT<=ASH.t0)}}
-  if(C.dead||!C.convert&&C.t>=ASH.t1)CORPSES.splice(k,1)}}
-function drawDism(zmOn){for(const C of CORPSES){const ak=ashK(C.t),dy=0,k=ak,cc=ashCol(C.col,ak);if(k<=.02)continue;
- const cI=zmOn&&ZM.ready;if(cI){const J=[],st=[];for(const ch of C.chunks){ch.ids.forEach((id,i)=>{J[id]=[ch.W[i][0],ch.W[i][1]+dy,ch.W[i][2]]});st.push(...ch.sticks)}for(let i=0;i<12;i++)if(!J[i])J[i]=J[3]||[0,0,0];
+   if(!fast&&gb.bloodParticlesScale>.15&&ch.stumps.length&&C.t<1.2&&tick%6===j%6){const W=ch.W[ch.ids.indexOf(ch.stumps[0])];if(W)spray(W,[ch.v[0],1,ch.v[2]],2,2,.6)}}
+  if(C.convert&&C.t>=t1)finishCorpse(C);
+  if(C.t>t0&&(tick%2===0||C.t-DT<=t0)){const u=1-ashKRange(C.t,t0,t1),ch=C.chunks[(Math.random()*C.chunks.length)|0];if(ch){let ix=ch.ids.indexOf(ashJoint(u));if(ix<0)ix=(Math.random()*ch.W.length)|0;const W=ch.W[ix];if(W)ashPuff(W[0],W[1],W[2],C.t-DT<=t0)}}
+  if(C.dead||(!C.convert&&C.t>=t1))CORPSES.splice(k,1)}}
+function drawDism(zmOn){
+ const useZM=zmOn&&ZM.ready&&GORE_B.current.corpseUseModel;
+ for(const C of CORPSES){const t0=C.ashT0??ASH.t0,t1=C.ashT1??ASH.t1,ak=ashKRange(C.t,t0,t1),dy=0,k=ak,cc=ashCol(C.col,ak);if(k<=.02)continue;
+ const cI=useZM&&ZM.n<95;if(cI){const J=[],st=[];for(const ch of C.chunks){ch.ids.forEach((id,i)=>{J[id]=[ch.W[i][0],ch.W[i][1]+dy,ch.W[i][2]]});st.push(...ch.sticks)}for(let i=0;i<12;i++)if(!J[i])J[i]=J[3]||[0,0,0];
   if(C.yaw==null)C.yaw=zmYaw(J,0);if(!ZM.add(J,C.yaw,C.hr<.15?.55:1,zmVis(st),inkTone(C.col),1-ak))continue;for(const ch of C.chunks)for(const i of ch.stumps){const p=ch.W[ch.ids.indexOf(i)];bSph(ZB_SPH,[p[0],p[1]+dy,p[2]],(C.hr<.15?.04:.058)*k,REDC)}continue}
  for(const ch of C.chunks){const W=ch.W,ix=ch.ids;
   for(const s of ch.sticks){const A=W[ix.indexOf(s.a)],B=W[ix.indexOf(s.b)];bSeg(ZB_SEG,[A[0],A[1]+dy,A[2]],[B[0],B[1]+dy,B[2]],C.rad*k,cc)}
@@ -803,8 +857,9 @@ function drawDism(zmOn){for(const C of CORPSES){const ak=ashK(C.t),dy=0,k=ak,cc=
 function drawFly(){for(const q of BPOOLS)bSph(POOLB,[q.x,q.y,q.z],q.r,BLK);
  for(const f of FLY){const k=f.land?Math.max(0,1-(f.t-f.land-.5)/.4):1;if(k>.02)drawTumbler([f.x,f.y-(1-k)*.2,f.z],f.spin,f.yaw,f.sc*Math.max(.3,k))}}
 function spray(p,dir,n,spd,spread){
- if(goreLite()){bloodPool(p[0],p[1],p[2],n*.012);return}
- n=Math.round(n*(parts.length>700?.2:parts.length>400?.45:parts.length>200?.75:1));
+ const bs=GORE_B.current.bloodParticlesScale;
+ if(goreLite()||bs<=.05){bloodPool(p[0],p[1],p[2],n*.012);return}
+ n=Math.round(n*bs*(parts.length>700?.2:parts.length>400?.45:parts.length>200?.75:1));if(n<=0)return;
  const d=nrm3(dir);
  for(let i=0;i<n;i++){
   const v=nrm3([d[0]+rand(-spread,spread),d[1]+rand(-spread,spread),d[2]+rand(-spread,spread)]),s=spd*rand(.3,1.1);
@@ -1449,12 +1504,16 @@ function doHits(a,prevAng){
    if((ang>=lo&&ang<=hi)||r<.55){a.hitE.add(z);hitZombie(z,a,ang,sg,pvW);k++;break}
   }
  }
- for(const r of rags){
-  if(a.hitR.has(r)||r.keep||r.life>8)continue;
-  for(const p of r.pts){
-   const q=worldToPlane([p.x,p.y,p.z],pvW,d.tilt),rr=Math.hypot(q.x,q.y);if(Math.abs(q.z)>.6||rr>R)continue;
-   const ang=Math.atan2(q.y,q.x)/D2R;if(ang>=lo&&ang<=hi){a.hitR.add(r);hitRag(r,a,swingVel(a,ang,sg),pvW,p,dirW(P.yaw,planeN(d.tilt)));break}
+ if(GORE_B.current.allowRecut){
+  for(const r of rags){
+   if(a.hitR.has(r)||r.keep||r.life>8)continue;
+   for(const p of r.pts){
+    const q=worldToPlane([p.x,p.y,p.z],pvW,d.tilt),rr=Math.hypot(q.x,q.y);if(Math.abs(q.z)>.6||rr>R)continue;
+    const ang=Math.atan2(q.y,q.x)/D2R;if(ang>=lo&&ang<=hi){a.hitR.add(r);hitRag(r,a,swingVel(a,ang,sg),pvW,p,dirW(P.yaw,planeN(d.tilt)));break}
+   }
   }
+  const cpN=dirW(P.yaw,planeN(d.tilt)),cpV=swingVel(a,(lo+hi)/2,sg);
+  for(const C of CORPSES){if(a.hitR.has(C)||C.dead||C.fastAsh)continue;if(cutCorpse(C,pvW,cpN,cpV,R)){a.hitR.add(C);sfx('slice');shake=Math.max(shake,.04)}}
  }
  if(k)afterKills(a,k);
 }
@@ -1471,9 +1530,12 @@ function spinHits(a,prevAng,prevOff){
   const vel=[tn[0]*d.push+rad[0]*3,1.5,tn[2]*d.push+rad[2]*3];
   killZombie(z,{p0:[pvW[0],pvW[1]-.2,pvW[2]],n,vel,mode:z.mini?'line':'waist',reach:3,hs:d.hs,sh:d.sh,impact:[z.x,z.y+1.1*z.s,z.z]});k++;
  }
- for(const r of rags){
-  if(a.hitR.has(r)||r.keep||r.life>8)continue;const q=r.pts[3],dx=q.x-P.x,dz=q.z-P.z,dd=Math.hypot(dx,dz);
-  if(dd>R||!inArc(Math.atan2(dx,dz)))continue;a.hitR.add(r);hitRag(r,a,[dx/(dd||1)*4,2,dz/(dd||1)*4],[pvW[0],q.y,pvW[2]],q,n);
+ if(GORE_B.current.allowRecut){
+  for(const r of rags){
+   if(a.hitR.has(r)||r.keep||r.life>8)continue;const q=r.pts[3],dx=q.x-P.x,dz=q.z-P.z,dd=Math.hypot(dx,dz);
+   if(dd>R||!inArc(Math.atan2(dx,dz)))continue;a.hitR.add(r);hitRag(r,a,[dx/(dd||1)*4,2,dz/(dd||1)*4],[pvW[0],q.y,pvW[2]],q,n);
+  }
+  for(const C of CORPSES){if(a.hitR.has(C)||C.dead||C.fastAsh||!C.chunks.length)continue;const c0=C.chunks[0].c,dx=c0[0]-P.x,dz=c0[2]-P.z,dd=Math.hypot(dx,dz);if(dd>R+.5)continue;if(cutCorpse(C,[pvW[0],c0[1],pvW[2]],n,[dx/(dd||1)*4,2.5,dz/(dd||1)*4],R)){a.hitR.add(C);sfx('slice');shake=Math.max(shake,.04)}}
  }
  if(k)afterKills(a,k);
 }
@@ -1487,7 +1549,10 @@ function hitRag(r,a,vel,p0,p,n){
  const W=weapon(),k=W.blunt?.9:.5;
  for(const q of r.pts)addVel(q,[vel[0]*k,vel[1]*k+2,vel[2]*k]);
  if(W.blunt){spray([p.x,p.y,p.z],vel,14,6,.6);sfx('blunt');shake=Math.max(shake,.12);hitstop=Math.max(hitstop,.05)}
- else if(cutRag(r,p0,n,vel,'near',a.def.reach)){sfx('slice');shake=Math.max(shake,.05)}
+ else if(cutRag(r,p0,n,vel,'near',a.def.reach,GORE_B.current.maxCutsPerHit)){
+  sfx('slice');shake=Math.max(shake,.05);
+  if(!r.convert&&(r.recuts||0)<5){r.recuts=(r.recuts||0)+1;r.life=Math.min(r.life,Math.max(0,(r.ashT0??ASH.t0)-.8))}
+ }
  r.life=Math.min(r.life,4);
 }
 function launchZombie(z,v){if(z.rp){mpHitProxy(z,{vel:v,blunt:1},.8);return}if(z.spider){killSpider(z,{vel:v,blunt:1});return}z.vx=v[0];z.vy=v[1];z.vz=v[2];z.stun=1.7;z.tumble=0;z.tumbleV=rand(7,12)*(Math.random()<.5?-1:1);z.climbing=null;z.grounded=false;z.onGround=false;z.standingOn=null;z.atkWind=0}
@@ -2072,7 +2137,7 @@ function sever(r,list,vel){
   A.stump=B.stump=true;r.bleed.push({i:s.a,t:rand(1.3,2.5)},{i:s.b,t:rand(1.3,2.5)})}
  r.sticks=r.sticks.filter(s=>!set.has(s));r.cuts+=set.size;spinComps(r);sfx('splat');
 }
-function cutRag(r,p0,n,vel,mode,reach){
+function cutRag(r,p0,n,vel,mode,reach,maxCuts){
  let list=[];
  for(const s of r.sticks){const A=r.pts[s.a],B=r.pts[s.b],da=(A.x-p0[0])*n[0]+(A.y-p0[1])*n[1]+(A.z-p0[2])*n[2],db=(B.x-p0[0])*n[0]+(B.y-p0[1])*n[1]+(B.z-p0[2])*n[2];
   if(da*db<0){const t=da/(da-db),ix=A.x+(B.x-A.x)*t,iy=A.y+(B.y-A.y)*t,iz=A.z+(B.z-A.z)*t;if(Math.hypot(ix-p0[0],iy-p0[1],iz-p0[2])<reach+.6)list.push(s)}}
@@ -2080,20 +2145,25 @@ function cutRag(r,p0,n,vel,mode,reach){
  if(mode==='waist')add(2,3);
  if(mode==='split'){add(0,1);add(2,3);if(Math.random()<.6)add(1,4);if(Math.random()<.6)add(3,10)}
  if(!list.length){let bs=null,bd=mode==='near'?.25:1e9;for(const s of r.sticks){const A=r.pts[s.a],B=r.pts[s.b],d=Math.abs(((A.x+B.x)/2-p0[0])*n[0]+((A.y+B.y)/2-p0[1])*n[1]+((A.z+B.z)/2-p0[2])*n[2]);if(d<bd){bd=d;bs=s}}if(bs)list.push(bs)}
- list=list.slice(0,4);sever(r,list,vel);return list.length>0;
+ list=list.slice(0,Math.max(1,maxCuts||GORE_B.current.maxCutsPerHit||4));sever(r,list,vel);return list.length>0;
 }
 function collidePt(p){PHYS.collidePt(p)}
 function updateRag(r){
+ const gb=GORE_B.current;
  r.life+=DT;
- if(r.ash&&r.life>ASH.t0){const u=1-ashK(r.life);if(r.life-DT<=ASH.t0)for(let i=0;i<4;i++){const q=r.pts[ashJoint(.1)]||r.pts[0];ashPuff(q.x,q.y,q.z,1)}else if(tick%2===0){const q=r.pts[ashJoint(u)]||r.pts[0];ashPuff(q.x,q.y,q.z)}if(!r.convert&&r.life>=ASH.t1){r.dead=true;return}}
+ let t0=r.ashT0??ASH.t0,t1=r.ashT1??ASH.t1;
+ if(r.ash&&!r.keep&&!r.convert&&gb.pressure>=.62&&t1>r.life+.35){t0=r.ashT0=Math.min(t0,r.life+.06);t1=r.ashT1=Math.min(t1,r.life+.28)}
+ if(r.ash&&r.life>t0){const u=1-ashKRange(r.life,t0,t1);if(r.life-DT<=t0)for(let i=0;i<4;i++){const q=r.pts[ashJoint(.1)]||r.pts[0];ashPuff(q.x,q.y,q.z,1)}else if(tick%2===0){const q=r.pts[ashJoint(u)]||r.pts[0];ashPuff(q.x,q.y,q.z)}if(!r.convert&&r.life>=t1){r.dead=true;return}}
  for(const p of r.pts){const vx=(p.x-p.px)*.992,vy=(p.y-p.py)*.992,vz=(p.z-p.pz)*.992;p.px=p.x;p.py=p.y;p.pz=p.z;p.x+=vx;p.y+=vy-G*DT*DT;p.z+=vz}
- const it=r.life>2.5?2:3;
+ const it=r.keep?3:(r.life>2.5?Math.min(2,gb.ragSolverIters):gb.ragSolverIters);
+ const fastGround=!r.keep&&gb.ragCollideGroundOnly;
  for(let k=0;k<it;k++){
   for(const s of r.sticks){const A=r.pts[s.a],B=r.pts[s.b];let dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z;const d=Math.hypot(dx,dy,dz)||1e-4,f=(d-s.l)/d*.5;dx*=f;dy*=f;dz*=f;A.x+=dx;A.y+=dy;A.z+=dz;B.x-=dx;B.y-=dy;B.z-=dz}
-  for(const p of r.pts)collidePt(p);
+  if(fastGround){for(const p of r.pts){const gy=groundAt(p.x,p.y+.3,p.z)+p.r;if(p.y<gy){p.y=gy;p.py=gy}}}
+  else for(const p of r.pts)collidePt(p);
  }
  for(let i=r.bleed.length-1;i>=0;i--){const b=r.bleed[i];b.t-=DT;if(b.t<=0){r.bleed.splice(i,1);continue}
-  if(goreLite()){const p=r.pts[b.i];if(tick%12===b.i%12)bloodPool(p.x,p.y,p.z,.04);continue}if(Math.random()<(parts.length>400?.12:.3)){const p=r.pts[b.i],pu=(Math.sin(r.life*14+b.i)+1)*.5;addP({k:'b',x:p.x,y:p.y,z:p.z,vx:(p.x-p.px)/DT*.5+rand(-.6,.6),vy:(p.y-p.py)/DT*.5+rand(.3,2.4)*pu,vz:(p.z-p.pz)/DT*.5+rand(-.6,.6),life:2,max:2,size:rand(.05,.1),c:BLOOD})}}
+  if(!gb.ragBleedEnabled||goreLite()){const p=r.pts[b.i];if(tick%12===b.i%12)bloodPool(p.x,p.y,p.z,.04);continue}if(Math.random()<(parts.length>400?.12:.3)){const p=r.pts[b.i],pu=(Math.sin(r.life*14+b.i)+1)*.5;addP({k:'b',x:p.x,y:p.y,z:p.z,vx:(p.x-p.px)/DT*.5+rand(-.6,.6),vy:(p.y-p.py)/DT*.5+rand(.3,2.4)*pu,vz:(p.z-p.pz)/DT*.5+rand(-.6,.6),life:2,max:2,size:rand(.05,.1),c:BLOOD})}}
  // los trozos se convierten en mini zombis: siempre 2 por zombi normal, donde han caído sus trozos
  if(r.convert){
   r.convert.t-=DT;
@@ -2215,11 +2285,19 @@ function killZombie(e,hit){
  if(!e.alive)return;
  if(kgOn()){if(kgZHit(e,hit))return}else if(e.shp>1){if(time-(e.shT??-9)<.2)return;e.shT=time;e.shp--;const v=hit.vel||[0,1,0],c=[e.x,e.y+e.h*.6,e.z];e.vx+=v[0]*.25;e.vz+=v[2]*.25;e.atkWind=0;spray(c,v,8,4,.6);sparks(c,v,5,[1,.9,.7]);if(!hit.quiet)sfx(hit.blunt?'blunt':'slice');hitstop=Math.max(hitstop,.03);return} // asedio: zombis duros
  e.alive=false;kills++;combo++;comboT=2.4;comboPop=1;onKill(e,hit);
+ const gb=GORE_B.current;
  if(ragBornTick!==tick){ragBornTick=tick;ragBornN=0}
- if(!e.inRag&&(rags.filter(q=>!q.keep).length>=(goreLite()?6:MAX_RAGS)||ragBornN>=(goreLite()?1:3)||GORE.on&&zs.length>=GORE.RAG_BELOW)){
-  // muerte rápida: sin cuerpo con física; sus 2 mini zombis salen donde caerían los trozos
+ if(!e.inRag&&gb.mode==='instant_ash'){
+  // horda extrema / móvil saturado: cero rigidbodies ni cadáveres; ráfaga de ceniza instantánea + minis diferidos
+  const im=hit.impact||[e.x,e.y+.9*e.s,e.z],v=hit.vel||[0,1,0];
+  ashPuff(im[0],im[1],im[2],1);bloodPool(e.x,e.y,e.z,.16);
+  if(!e.mini){const vl=Math.hypot(v[0],v[2])||1;for(let i=0;i<2;i++){const d=rand(.4,1.2)*(i?1:.5);delayedMinis.push({t:rand(.45,.75),sp:[e.x+v[0]/vl*d+rand(-.3,.3),e.y,e.z+v[2]/vl*d+rand(-.3,.3)]})}}
+  if(!hit.quiet)sfx(hit.blunt?'blunt':'slice');shake=Math.max(shake,(hit.sh||.06)*.45);return;
+ }
+ if(!e.inRag&&(gb.mode!=='ragdoll'||rags.filter(q=>!q.keep).length>=gb.maxRags||ragBornN>=gb.ragBornPerTick)){
+  // modo cinemático o disolución rápida en el aire según presupuesto dinámico
   const im=hit.impact||[e.x,e.y+1,e.z],v=hit.vel||[0,1,0];
-  if(GORE.on){dismember(e,hit);if(!hit.quiet)sfx(hit.blunt?'blunt':'slice');hitstop=Math.max(hitstop,hit.hs?hit.hs*.5:0);shake=Math.max(shake,(hit.sh||.08)*.6);return}
+  if(GORE.on){dismember(e,hit,gb);if(!hit.quiet)sfx(hit.blunt?'blunt':'slice');hitstop=Math.max(hitstop,hit.hs?hit.hs*.5:0);shake=Math.max(shake,(hit.sh||.08)*.6);return}
   spray(im,v,6,6,.6);flyCorpse(e,v); // antiguo: cuerpo entero girando (GORE.on=false)
   if(!e.mini){const vl=Math.hypot(v[0],v[2])||1;for(let i=0;i<2;i++){const d=rand(.4,1.4)*(i?1:.5);delayedMinis.push({t:rand(.8,1.2),sp:[e.x+v[0]/vl*d+rand(-.3,.3),e.y,e.z+v[2]/vl*d+rand(-.3,.3)]})}}
   if(!hit.quiet)sfx(hit.blunt?'blunt':'slice');hitstop=Math.max(hitstop,hit.hs?hit.hs*.5:0);shake=Math.max(shake,(hit.sh||.08)*.6);return;
@@ -2234,9 +2312,10 @@ function killZombie(e,hit){
   spray(im,hit.vel,e.mini?8:16,8,.7);
   const cut=[];if(Math.random()<.5){const s=stickOf(r,0,1);if(s)cut.push(s)}if(Math.random()<.4){const s=stickOf(r,...pick([[4,5],[6,7],[8,9],[10,11]]));if(s)cut.push(s)}
   if(cut.length)sever(r,cut,hit.vel);sfx('blunt');sparks(im,hit.vel,6,[1,.85,.6]);
- }else{cutRag(r,hit.p0,hit.n,hit.vel,hit.mode,hit.reach);if(!hit.quiet){sfx('slice');sparks(hit.impact,hit.vel,6)}}
- r.ash=1;if(!e.mini)r.convert={t:ASH.t1};
- rags.push(r);while(rags.length>MAX_RAGS){const i=rags.findIndex(q=>!q.keep&&!q.convert);if(i<0)break;rags.splice(i,1)}
+ }else{cutRag(r,hit.p0,hit.n,hit.vel,hit.mode,hit.reach,gb.maxCutsPerHit);if(!hit.quiet){sfx('slice');sparks(hit.impact,hit.vel,6)}}
+ r.ash=1;if(!e.mini)r.convert={t:gb.convertAshEnd};
+ r.ashT0=r.convert?gb.convertAshStart:gb.ashStart;r.ashT1=r.convert?gb.convertAshEnd:gb.ashEnd;r.recuts=0;
+ rags.push(r);const capR=Math.max(1,gb.maxRags);while(rags.length>capR){const i=rags.findIndex(q=>!q.keep&&!q.convert);if(i<0)break;rags.splice(i,1)}
  hitstop=Math.max(hitstop,(hit.hs||.05)*(e.mini?.6:1));shake=Math.max(shake,(hit.sh||.08)*(e.mini?.6:1));if(hit.blunt&&!e.mini)fovKick=Math.max(fovKick,5);
 }
 function resolvePair(a,b){
@@ -2392,9 +2471,9 @@ function updateSlashes(){
     if(sl.kills<=6)spray([z.x,cy,z.z],[F[0],.6,F[2]],10,7,.5);
    }
   }
-  for(const r of rags){
+  if(GORE_B.current.allowRecut)for(const r of rags){
    if(sl.hitR.has(r)||r.keep)continue;const q=r.pts[3],dx=q.x-sl.x,dz=q.z-sl.z,f=dx*F[0]+dz*F[2],l=Math.abs(dx*F[2]-dz*F[0]);
-   if(f<.6&&f>-st-.7&&l<sl.w&&Math.abs(q.y-sl.y)<1.4){sl.hitR.add(r);for(const p of r.pts)addVel(p,[F[0]*5,3,F[2]*5]);cutRag(r,[q.x,q.y+.2,q.z],[0,1,0],[F[0]*6,2,F[2]*6],'near',2);r.life=Math.min(r.life,4)}
+   if(f<.6&&f>-st-.7&&l<sl.w&&Math.abs(q.y-sl.y)<1.4){sl.hitR.add(r);for(const p of r.pts)addVel(p,[F[0]*5,3,F[2]*5]);cutRag(r,[q.x,q.y+.2,q.z],[0,1,0],[F[0]*6,2,F[2]*6],'near',2,GORE_B.current.maxCutsPerHit);r.life=Math.min(r.life,4)}
   }
   const fade=Math.sqrt(Math.max(0,1-sl.d/sl.max));
   sl.grp.position.set(sl.x-F[0]*sl.w*.8,sl.y,sl.z-F[2]*sl.w*.8);sl.grp.scale.setScalar(1+sl.d/sl.max*.35);
@@ -2535,11 +2614,17 @@ function kfHits(a,h,t0,t1){
      killZombie(z,{p0:hand,n,vel:[dv[0]*Math.min(9,4+sp*.25),dv[1]*Math.min(9,4+sp*.25)+1,dv[2]*Math.min(9,4+sp*.25)],mode:'line',reach:h.reach+.5,hs:.055,sh:.09,impact:p})}
     break}}
   }
-  for(const r of rags){
-   if(a.hitR.has(r)||r.keep||r.life>8)continue;
-   for(const q of r.pts){if(dist([q.x,q.y,q.z])<h.r+.1){a.hitR.add(r);for(const o of r.pts)addVel(o,[dv[0]*4,2,dv[2]*4]);
-    if(W.blunt){spray([q.x,q.y,q.z],dv,12,6,.6);sfx('blunt')}else{let n=[bd[1]*dv[2]-bd[2]*dv[1],bd[2]*dv[0]-bd[0]*dv[2],bd[0]*dv[1]-bd[1]*dv[0]];n=Math.hypot(...n)<.05?[0,1,0]:nrm3(n);if(cutRag(r,hand,n,dv,'near',h.reach))sfx('slice')}
-    r.life=Math.min(r.life,4);break}}
+  if(GORE_B.current.allowRecut){
+   for(const r of rags){
+    if(a.hitR.has(r)||r.keep||r.life>8)continue;
+    for(const q of r.pts){if(dist([q.x,q.y,q.z])<h.r+.1){a.hitR.add(r);for(const o of r.pts)addVel(o,[dv[0]*4,2,dv[2]*4]);
+     if(W.blunt){spray([q.x,q.y,q.z],dv,12,6,.6);sfx('blunt')}else{let n=[bd[1]*dv[2]-bd[2]*dv[1],bd[2]*dv[0]-bd[0]*dv[2],bd[0]*dv[1]-bd[1]*dv[0]];n=Math.hypot(...n)<.05?[0,1,0]:nrm3(n);if(cutRag(r,hand,n,dv,'near',h.reach,GORE_B.current.maxCutsPerHit)){sfx('slice');if(!r.convert&&(r.recuts||0)<5){r.recuts=(r.recuts||0)+1;r.life=Math.min(r.life,Math.max(0,(r.ashT0??ASH.t0)-.8))}}}
+     r.life=Math.min(r.life,4);break}}
+   }
+   if(!W.blunt){
+    let cn=[bd[1]*dv[2]-bd[2]*dv[1],bd[2]*dv[0]-bd[0]*dv[2],bd[0]*dv[1]-bd[1]*dv[0]];cn=Math.hypot(...cn)<.05?[0,1,0]:nrm3(cn);
+    for(const C of CORPSES){if(a.hitR.has(C)||C.dead||C.fastAsh)continue;if(cutCorpse(C,hand,cn,dv,h.reach+.35)){a.hitR.add(C);sfx('slice')}}
+   }
   }
   if(k)afterKills(a,k);
  }
@@ -4974,11 +5059,11 @@ function drawCharZ(J,col,rad,hr){for(const[a,b]of BONES)bSeg(ZB_SEG,J[a],J[b],ra
 const BLK={r:0,g:0,b:0};
 function blobShadow(x,y,z,r){const gy=y<=.06?0:groundAt(x,y+.2,z),h=Math.max(0,y-gy),k=clamp(1-h/3,.25,1);bSph(DSK,[x,gy+.02,z],r*k,BLK)}
 function draw(){
- poolBegin();const zmOn=KGFX.model&&window.ZM;const inkO=!!KGFX.ink&&quality>0;for(const m of INK_B)m.visible=inkO;if(zmOn){zmBoot();ZM.begin();ZM.ink=inkO;if(ZM.lodAt)ZM.lodAt(camTX,camTZ,quality===0?.5:1)}ZMO_ON=!!(zmOn&&window.ZMO&&ZMO.ready);if(ZMO_ON){ZMO.begin();ZMO.ink=inkO;ZMO.lodAt(camTX,camTZ,quality===0?.5:1)}else if(window.ZMO&&ZMO.ready){ZMO.begin();ZMO.end()}/* apagado: vaciar (si no, quedaban onis congelados) */bossMdl(!!zmOn,inkO);const zmpOn=KGFX.pmodel&&window.ZMP;if(zmpOn){zmpBoot();ZMP.begin();ZMP.ink=inkO}if(KGFX.ink&&tick%90===0)inkScan(); // contornos fuera en calidad 0
+ poolBegin();const gb=GORE_B.current;const zmOn=KGFX.model&&window.ZM;const inkO=!!KGFX.ink&&quality>0;for(const m of INK_B)m.visible=inkO;if(zmOn){zmBoot();ZM.begin();ZM.ink=inkO;if(ZM.lodAt)ZM.lodAt(camTX,camTZ,gb.lodScale)}ZMO_ON=!!(zmOn&&window.ZMO&&ZMO.ready);if(ZMO_ON){ZMO.begin();ZMO.ink=inkO;ZMO.lodAt(camTX,camTZ,gb.lodScale)}else if(window.ZMO&&ZMO.ready){ZMO.begin();ZMO.end()}/* apagado: vaciar (si no, quedaban onis congelados) */bossMdl(!!zmOn,inkO);const zmpOn=KGFX.pmodel&&window.ZMP;if(zmpOn){zmpBoot();ZMP.begin();ZMP.ink=inkO}if(KGFX.ink&&tick%90===0)inkScan(); // contornos fuera en calidad 0
  for(const r of rags){
-  const ak=r.ash?ashK(r.life):1,k=(r.keep||r.convert?1:clamp(1-(r.life-7)/1,0,1))*ak;if(k<=.02)continue;const rc=ashCol(r.col,ak);
+  const ak=r.ash?ashKRange(r.life,r.ashT0??ASH.t0,r.ashT1??ASH.t1):1,k=(r.keep||r.convert?1:clamp(1-(r.life-7)/1,0,1))*ak;if(k<=.02)continue;const rc=ashCol(r.col,ak);
   const rad=r.hr<.15?.035:.05;
-  let zI=false;const pr=r.keep&&!r.bot&&!r.zombie,M_=pr?(zmpOn&&ZMP.ready?ZMP:null):r.ykm?YKM[r.ykm]:r.ooni?(ZMG_ON?ZMG:null):r.oni?(ZMO_ON?ZMO:null):(zmOn&&ZM.ready?ZM:null); // el ragdoll del jugador usa su modelo; el del oni, el del oni (ZMO)
+  let zI=false;const pr=r.keep&&!r.bot&&!r.zombie,M_=pr?(zmpOn&&ZMP.ready?ZMP:null):r.ykm?YKM[r.ykm]:r.ooni?(ZMG_ON?ZMG:null):r.oni?(ZMO_ON?ZMO:null):(zmOn&&ZM.ready&&gb.corpseUseModel&&ZM.n<95?ZM:null); // el ragdoll del jugador usa su modelo; el del oni, el del oni (ZMO); en hordas grandes los cadáveres liberan los slots 3D de ZM para zombis vivos
   if(M_&&r.sticks.length){const J=r.pts.map(q=>[q.x,q.y,q.z]);if(r.yaw==null)r.yaw=r.zombie?r.zombie.yaw:pr?P.ryaw:zmYaw(J,0);zI=r.ykm?ykMdl(r.ykm,J,r.yaw,r.yks,rc,-.5,false,zmVis(r.sticks),r.ash?1-ak:0,true,r.ykv):r.ooni?ooniRag(r,J,r.ash?1-ak:0):M_.add(J,r.yaw,pr?1:r.oni?r.oni:(r.hr<.15?.55:1)*(r.zombie?r.zombie.s/(r.zombie.mini?.55:1):1),zmVis(r.sticks),pr?null:r.oni?ONI_TC.set(rc):inkTone(r.col),r.ash?1-ak:0)}
   if(!zI)for(const s of r.sticks){const A=r.pts[s.a],B=r.pts[s.b];bSeg(ZB_SEG,[A.x,A.y,A.z],[B.x,B.y,B.z],rad*k,rc)}
   const h=r.pts[0];if(!zI)bSph(ZB_SPH,[h.x,h.y,h.z],r.hr*k,rc);
@@ -5805,6 +5890,7 @@ function frame(now){
  requestAnimationFrame(frame);
  safeRun(pollPad,'pad');
  const rdt=Math.min(.05,(now-last)/1000);last=now;let dt=rdt;
+ GORE_B.recordFrame(rdt);GORE_B.update(zs.length,quality,rags.length,CORPSES.length,window.ZM?ZM.n:0);
  hitstopBurst(now/1000);
  if(hitstop>0){hitstop-=rdt;dt=0}
  hsLeft=Math.max(0,hitstop);
