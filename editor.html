@@ -3,128 +3,216 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#17151b">
+<meta name="theme-color" content="#12100e">
 <title>Editor de animaciones · Stick Rōnin 3D</title>
 <style>
-/* VOICE: herramienta de taller, precisa y tranquila. IDEA: mesa de animador con papel cebolla y regla de tiempos.
-   PICTURE: el stickman 3D editable ocupa la mitad superior. COLOUR: grafito, papel hueso, rojo bufanda como acento.
-   TYPE: system-ui, 4 tamaños. LAYOUT: vista arriba, regla de tiempo, transporte, pestañas y panel abajo. */
-:root{color-scheme:dark;--bg:#13110f;--panel:#1c1916;--line:#3a342c;--ink:#efe9df;--dim:#bdb3a3;--acc:#c8102e;--acc2:#e2c275;--blue:#6fb6ff}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-#app{position:fixed;inset:0;height:100dvh;overflow:hidden}
-header{display:flex;gap:6px;align-items:center;padding:8px;background:var(--panel);border-bottom:1px solid var(--line)}
-header select{flex:1}
-#bPlayGame{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
-button,select,input[type=text],input[type=number],textarea{font:inherit;color:var(--ink);background:#2c2832;border:1px solid var(--line);border-radius:10px}
-button{min-height:44px;padding:0 12px;font-weight:650;white-space:nowrap}
-button:active{background:#3a3540}
-button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
-button.on{background:#3d2a2e;border-color:var(--acc);color:#fff}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
-select{min-height:44px;padding:0 10px;font-size:16px}
-input[type=text],input[type=number]{min-height:44px;padding:0 10px;font-size:16px;width:100%}
-textarea{width:100%;min-height:96px;padding:8px;font:13px/1.4 ui-monospace,monospace;resize:vertical}
-#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#bPlayGame{display:inline-flex;align-items:center;justify-content:center}
-#sbBar.on{display:flex}
-#sbBar>*{flex:0 0 auto}
-#view.sb #selLabel{display:none}
-#sbBar button,#sbBar select{min-height:36px;font-size:13px;padding:0 10px}
-#sbBar .chip{background:#3d2a2e;border-color:var(--acc);color:#fff}
-#sbBar .chip.cur{box-shadow:0 0 0 2px var(--acc2)}
-#sbBar .lab{font-size:12px;color:var(--dim)}
-#tl{height:70px;background:#1c1a21;border-top:1px solid var(--line);touch-action:none;position:relative}
-#tl canvas{width:100%;height:100%;display:block}
-#transport{display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--panel)}
-#tTime{font-variant-numeric:tabular-nums;min-width:4.6em;text-align:center;color:var(--dim);font-size:13px;white-space:nowrap}
-#transport .grow{flex:1}
-nav{display:flex;background:var(--panel);border-top:1px solid var(--line)}
-nav button{flex:1;border:0;border-radius:0;background:transparent;color:var(--dim)}
-nav button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--acc);background:transparent}
-#panel input[type=color]{width:56px;height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#2c2832}
-.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
-.row>label{flex:0 0 7.5em;color:var(--dim);font-size:13px}
-.row input[type=range]{flex:1;min-width:120px;accent-color:var(--acc);height:32px}
-.val{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
-.card{border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:10px 0;background:#26222b}
-.card h3{margin:4px 0;font-size:15px}
-.hint{color:var(--dim);font-size:13px;margin:6px 0}
-.btns{display:flex;gap:6px;flex-wrap:wrap}
-.chk{display:flex;align-items:center;gap:8px;min-height:44px}
-.chk input{width:22px;height:22px;accent-color:var(--acc)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
-@media (prefers-reduced-motion:reduce){#toast{transition:none}}
-/* ---- distribución (28 nov 2026), inspirada en Cascadeur (barra de herramientas fija + línea de tiempo con sus herramientas)
-   y en Procreate Dreams / Stick Nodes (línea de tiempo táctil siempre a mano, iconos en vez de menús): sin menús desplegables ---- */
-#app{display:flex;flex-direction:column}
-#lib{flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;gap:0;background:var(--panel);border-bottom:1px solid var(--line);padding:4px 0}
-.strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px 6px}
+/* TALLER DE ANIMACIÓN · STICK RŌNIN 3D (Estética Sumi-e / Urushi · Modo Operate)
+   PC (>=960px): Visor 3D + Timeline a la izquierda, Inspector completo a la derecha.
+   Móvil (<960px): Biblioteca + Barra rápida de vista + Visor con raíles sin recortes + Timeline + Panel plegable. */
+@font-face{font-family:"Shippori Mincho";font-style:normal;font-weight:700;font-display:swap;src:url("assets/fonts/shippori-mincho-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Shippori Mincho";font-style:normal;font-weight:700;font-display:swap;src:url("assets/fonts/shippori-mincho-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:500;font-display:swap;src:url("assets/fonts/zen-kaku-gothic-new-500-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:500;font-display:swap;src:url("assets/fonts/zen-kaku-gothic-new-500-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:700;font-display:swap;src:url("assets/fonts/zen-kaku-gothic-new-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Zen Kaku Gothic New";font-style:normal;font-weight:700;font-display:swap;src:url("assets/fonts/zen-kaku-gothic-new-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+ color-scheme:dark;
+ --bg:#12100e;--panel:#1a1714;--panel-2:#231f1b;--panel-3:#2c2722;
+ --line:#38322a;--line-hi:#51483d;
+ --ink:#efe9df;--dim:#bdb3a3;--muted:#9b9182;
+ --acc:#c8102e;--acc-hi:#de2441;--acc-deep:#7a0a1b;
+ --acc2:#e2c275;--gold:#c9a24a;--jade:#5eb881;--cyan:#4cc9e0;--teal:#2ed6c8;--violet:#a685eb;--blue:#6fb6ff;
+ --f-disp:"Shippori Mincho",Georgia,serif;
+ --f-ui:"Zen Kaku Gothic New",system-ui,-apple-system,sans-serif;
+ --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+ --sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+}
+::selection{background:var(--acc);color:var(--ink)}
+*{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:var(--line-hi) transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 14px/1.45 var(--f-ui);overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-font-smoothing:antialiased}
+input,textarea{caret-color:var(--acc2);-webkit-user-select:text;user-select:text}
+.ico{display:inline-block;width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ico.sm{width:14px;height:14px}
+
+button,select,input[type=text],input[type=number],textarea{font:inherit;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-hi);border-radius:8px;transition:background 110ms,border-color 110ms,color 110ms}
+button{min-height:40px;padding:0 11px;font-weight:700;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover{background:var(--panel-3);border-color:var(--gold)}
+button:active{transform:translateY(1px)}
+button.acc{background:var(--acc);border-color:var(--acc-hi);color:#fff}
+button.acc:hover{background:var(--acc-hi);border-color:var(--ink)}
+button.on{background:#341c1f;border-color:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
+select,input[type=text],input[type=number]{min-height:40px;padding:0 10px;font-size:15px;width:100%;background:var(--bg)}
+textarea{width:100%;min-height:88px;padding:8px;font:12.5px/1.4 ui-monospace,monospace;resize:vertical;background:var(--bg)}
+
+/* ===== SHELL RESPONSIVE ===== */
+#app{position:fixed;inset:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+
+/* Biblioteca superior (Armas + Clips) */
+#lib{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;background:var(--panel);border-bottom:1px solid var(--line);padding:calc(4px + var(--sat)) var(--sar) 4px var(--sal)}
+.strip{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 8px;align-items:center}
 .strip::-webkit-scrollbar{display:none}
-.strip button{flex:0 0 auto;min-height:38px;padding:0 12px;border-radius:19px;font-size:14px;background:#2c2832}
-.strip button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-#aStrip button.on{background:#3d2a2e;border-color:var(--acc)}
+.strip button{flex:0 0 auto;min-height:32px;padding:0 11px;border-radius:6px;font-size:13px;background:var(--panel-2);border-color:var(--line)}
+.strip button small{color:var(--muted);font-size:11px;margin-left:2px;font-variant-numeric:tabular-nums}
+.strip button.on{background:var(--acc);border-color:var(--acc-hi);color:#fff}
+.strip button.on small{color:rgba(255,255,255,.85)}
+#aStrip button{font-size:12.5px;min-height:30px;padding:0 10px}
+#aStrip button.on{background:#311c1f;border-color:var(--acc);color:var(--ink)}
 .strip .live{color:var(--acc2)}
-#view{position:relative;flex:1 1 auto;min-height:180px;overflow:hidden;touch-action:none}
-.rail{position:absolute;top:6px;bottom:6px;z-index:5;display:flex;flex-direction:column;gap:4px;overflow-y:auto;scrollbar-width:none;width:54px}
+
+/* Tira de visualización & modelos (despeja el raíl izquierdo) */
+#visBar{flex:0 0 auto;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:4px 8px;background:#161310;border-bottom:1px solid var(--line);align-items:center}
+#visBar::-webkit-scrollbar{display:none}
+.vis-lbl{flex:0 0 auto;font:700 11px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-right:4px}
+#visBar button{flex:0 0 auto;min-height:30px;padding:0 9px;border-radius:6px;font-size:12px;background:var(--panel-2);border-color:var(--line);color:var(--dim)}
+#visBar button.on{background:#301b1e;border-color:var(--acc);color:var(--ink)}
+#visBar #bZp.on,#visBar #bZm.on{background:#2d2415;border-color:var(--gold);color:var(--acc2)}
+#visBar #bMix.on{background:#192e24;border-color:var(--jade);color:#dff8e8}
+
+/* Visor 3D + Raíles despejados */
+#stage{flex:1 1 auto;min-height:180px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+#view{position:relative;flex:1 1 auto;min-height:170px;overflow:hidden;touch-action:none;background:#161411}
+#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rail{position:absolute;top:8px;bottom:8px;z-index:5;display:flex;flex-direction:column;gap:4px;overflow-y:auto;scrollbar-width:none;width:54px}
 .rail::-webkit-scrollbar{display:none}
-#railL{left:6px}#railR{right:6px;top:96px}
-.rail button,.rail a{flex:0 0 auto;min-height:46px;width:54px;padding:2px 0;border-radius:12px;border:1px solid #4a434f;background:rgba(36,33,42,.9);color:#fff;font:700 17px/1.1 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none}
-.rail small{font:600 11px/1.05 system-ui,sans-serif;color:var(--dim);margin-top:2px;white-space:nowrap}
+#railL{left:8px}#railR{right:8px;top:94px}
+.rail button,.rail a{flex:0 0 auto;min-height:42px;width:54px;padding:3px 2px;border-radius:8px;border:1px solid var(--line-hi);background:rgba(22,19,16,.88);color:var(--ink);font:700 15px/1 var(--f-ui);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none}
+.rail small{font:700 11px/1 var(--f-ui);color:var(--dim);white-space:nowrap}
 .rail .on small,.rail .rot small,.rail #bPlayGame small{color:#fff}
-.rail button.on{background:#3d2a2e;border-color:var(--acc)}
-.rail #bAutoPose.on{background:#2d1f47;border-color:#b48bff}
-.rail #bArcs.on{background:#1d3347;border-color:#5ee7ff}
-.rail #bPin.on{background:#3a2b18;border-color:#ffd166}
-.rail #bGuides.on{background:#1f3b2e;border-color:#5cf29b}
-.rail #bPhys.on{background:#10383a;border-color:#2ee6d6}
-.rail #bGzMode.rot{background:var(--acc);border-color:var(--acc)}
-.rail #bPlayGame{background:var(--acc);border-color:var(--acc)}
+.rail button.on{background:#341c1f;border-color:var(--acc)}
+.rail #bAutoPose.on{background:#271e38;border-color:var(--violet)}
+.rail #bArcs.on{background:#162b38;border-color:var(--cyan)}
+.rail #bPin.on{background:#332714;border-color:var(--gold)}
+.rail #bGuides.on{background:#183024;border-color:var(--jade)}
+.rail #bPhys.on{background:#122f2e;border-color:var(--teal)}
+.rail #bGzMode.rot{background:var(--acc);border-color:var(--acc-hi)}
+.rail #bPlayGame{background:var(--acc);border-color:var(--acc-hi);color:#fff}
+.rail #bPlayGame:hover{background:var(--acc-hi)}
 #viewBar{display:contents}
-#gitBox{position:fixed;inset:0;z-index:40;background:rgba(8,6,10,.8);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}#gitBox[hidden]{display:none}
-#gitBox .gb{position:relative;width:min(460px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid #4a434f;border-radius:18px;padding:16px;box-sizing:border-box}
-#gitBox h3{margin:0 44px 8px 0}#gbX{position:absolute;right:10px;top:10px;width:44px;height:44px;padding:0}
-#gitBox .st{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;margin:10px 0}#gitBox .st>b{width:34px;height:34px;border-radius:50%;background:#3d2a2e;display:flex;align-items:center;justify-content:center}
-#gitBox .st>button,#gitBox .st>a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:var(--acc);color:#fff;font:700 15px/1.2 system-ui;text-decoration:none;text-align:center;padding:4px 10px;border:0}
-#gitBox .st .dim{background:#2c2832}#gbList{max-height:110px;overflow:auto;font-size:13px;color:var(--dim);margin:6px 0}#gbMsg{min-height:1.4em;font-weight:700}
-#bGit.todo{border-color:#ffd23a}#bGit.todo small{color:#ffd23a}
-#view #axg{position:absolute;inset:auto;right:6px;top:6px;width:84px;height:84px;z-index:4;touch-action:none}
-#selLabel{position:absolute;left:66px;right:96px;top:6px;font-size:12px;color:var(--dim);pointer-events:none;background:rgba(23,21,27,.7);padding:4px 8px;border-radius:8px}
-#apFloat{position:absolute;left:66px;right:66px;bottom:8px;z-index:5;display:none;justify-content:center;gap:6px;flex-wrap:wrap;pointer-events:none}
+#bGit.todo{border-color:var(--gold)}#bGit.todo small{color:var(--acc2)}
+#view #axg{position:absolute;inset:auto;right:6px;top:6px;width:82px;height:82px;z-index:4;touch-action:none}
+#selLabel{position:absolute;left:70px;right:94px;top:8px;font:600 12px var(--f-ui);color:var(--ink);pointer-events:none;background:rgba(18,16,14,.78);border:1px solid rgba(239,233,223,.14);padding:4px 10px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view.sb #selLabel{display:none}
+#apFloat{position:absolute;left:70px;right:70px;bottom:8px;z-index:5;display:none;justify-content:center;gap:6px;flex-wrap:wrap;pointer-events:none}
 #apFloat.on{display:flex}
-#apFloat button{pointer-events:auto;min-height:38px;padding:0 12px;font-size:13px;border-radius:12px;background:rgba(28,25,34,.94);border:1px solid #4a434f;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.45)}
-#apFloat button.blue{background:#183254;border-color:#4da6ff;color:#e8f3ff}
-#apFloat button.green{background:#19382a;border-color:#5cf29b;color:#e8fff2}
-#apFloat button.gold{background:#3a2b18;border-color:#ffd166;color:#fff7e0}
-#view.apf #actBadge{bottom:54px}
-@media (max-width:560px){#apFloat button{min-height:40px;padding:0 10px;font-size:12px}}
-#sbBar{position:absolute;left:66px;right:66px;bottom:8px;z-index:4;display:none;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;background:rgba(23,21,27,.82);border:1px solid var(--line);border-radius:12px;padding:6px}
-#actBadge{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;font-size:13px;font-weight:700;color:#fff;background:var(--acc);padding:4px 8px;border-radius:8px;display:none}
-#dock{flex:0 0 auto;background:var(--panel);border-top:1px solid var(--line)}
-#transport button{min-width:44px;padding:0 6px}#transport #bUndo,#transport #bRedo{font-size:20px}
-@media (max-width:420px),(orientation:landscape) and (max-height:620px){#transport{gap:3px;padding:6px 4px}#transport button{min-width:0;flex:1 1 40px;max-width:54px;padding:0 2px}#transport .grow{display:none}#tTime{min-width:3.4em;font-size:12px}}
-.row.sl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin:10px 0}
-.row.sl>label{flex:none;line-height:1.2}
+#apFloat button{pointer-events:auto;min-height:36px;padding:0 11px;font-size:12px;border-radius:8px;background:rgba(22,19,16,.94);border:1px solid var(--line-hi);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.48)}
+#apFloat button.blue{background:#172d4a;border-color:var(--blue);color:#e8f3ff}
+#apFloat button.green{background:#183024;border-color:var(--jade);color:#e8fff2}
+#apFloat button.gold{background:#332714;border-color:var(--gold);color:#fff7e0}
+#view.apf #actBadge{bottom:52px}
+#sbBar{position:absolute;left:70px;right:70px;bottom:8px;z-index:4;display:none;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;background:rgba(18,16,14,.9);border:1px solid var(--line-hi);border-radius:8px;padding:6px}
+#sbBar.on{display:flex}#sbBar>*{flex:0 0 auto}
+#sbBar button,#sbBar select{min-height:34px;font-size:12.5px;padding:0 10px}
+#sbBar .chip{background:#341c1f;border-color:var(--acc);color:#fff}
+#sbBar .chip.cur{outline:2px solid var(--acc2)}
+#sbBar .lab{font-size:12px;color:var(--dim)}
+#actBadge{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;font:800 12px var(--f-ui);letter-spacing:.08em;color:#fff;background:var(--acc);padding:4px 10px;border-radius:4px;display:none}
+
+/* Línea de tiempo y transporte */
+#tlWrap{flex:0 0 auto;background:var(--panel);border-top:1px solid var(--line)}
+#tl{height:64px;background:#161310;touch-action:none;position:relative}
+#tl canvas{width:100%;height:100%;display:block}
+#transport{display:flex;gap:5px;align-items:center;padding:5px 8px;background:var(--panel);border-top:1px solid var(--line)}
+#transport button{min-width:40px;min-height:38px;padding:0 8px;font-size:14px}
+#transport #bPlay{min-width:46px}
+#transport #bUndo,#transport #bRedo{font-size:18px}
+#tTime{font:700 13px var(--f-ui);font-variant-numeric:tabular-nums;min-width:4.8em;text-align:center;color:var(--acc2);white-space:nowrap}
+#transport .grow{flex:1}
+@media (max-width:440px){#transport{gap:3px;padding:5px 4px}#transport button{min-width:0;flex:1 1 36px;max-width:48px;padding:0 2px}#transport .grow{display:none}#tTime{min-width:3.8em;font-size:12px}}
+
+/* Dock / Inspector y Pestañas */
+#dock{flex:0 0 auto;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line)}
+nav{display:flex;align-items:stretch;background:#161310;border-bottom:1px solid var(--line)}
+nav button{flex:1;border:0;border-radius:0;background:transparent;color:var(--dim);min-height:44px;padding:4px 2px;font-size:12px;flex-direction:column;gap:2px}
+nav button:hover{background:rgba(239,233,223,.04);color:var(--ink)}
+nav button.on{color:var(--ink);box-shadow:inset 0 -2.5px 0 var(--acc);background:rgba(200,16,46,.08)}
+nav #bFoldPanel{flex:0 0 40px;border-left:1px solid var(--line);font-size:14px;color:var(--muted)}
+#panel{max-height:34vh;overflow-y:auto;padding:10px 12px calc(16px + var(--sab));background:var(--panel)}
+#dock.fold #panel{display:none}
+
+/* Componentes del Inspector */
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin:0 0 10px;background:var(--panel-2)}
+.card.hi-ap{border-color:rgba(94,184,129,.55)}
+.card.hi-ph{border-color:rgba(46,214,200,.5)}
+.card h3{margin:0 0 8px;font:700 14px var(--f-disp);letter-spacing:.04em;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h3 small{font:700 11px var(--f-ui);color:var(--muted);letter-spacing:.04em}
+.hint{color:var(--dim);font-size:12.5px;margin:0 0 8px;line-height:1.45}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btns.eq button{flex:1 1 92px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px}
+.chips button{min-height:34px;padding:0 10px;font-size:12.5px;border-radius:6px;background:var(--bg);border-color:var(--line)}
+.chips button.on{background:#341c1f;border-color:var(--acc);color:#fff}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.35)}
+.lbl{font:700 11px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--acc2);margin:10px 0 4px}
+.lbl:first-child{margin-top:0}
+.chk{display:flex;align-items:center;gap:8px;min-height:38px;font-size:13px;color:var(--ink);cursor:pointer}
+.chk input{width:19px;height:19px;accent-color:var(--acc)}
+.pin-grid{display:grid;grid-template-columns:1fr;gap:4px}
+.acc-box{border:1px solid var(--line);border-radius:10px;background:var(--panel-2);margin:0 0 10px;overflow:hidden}
+.acc-box summary{list-style:none;padding:9px 11px;font:700 13px var(--f-disp);letter-spacing:.03em;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.acc-box summary::-webkit-details-marker{display:none}
+.acc-box summary::after{content:"▾";color:var(--muted);font:700 12px var(--f-ui);transition:transform 140ms}
+.acc-box[open] summary{border-bottom:1px solid var(--line)}
+.acc-box[open] summary::after{transform:rotate(180deg)}
+.acc-box .acc-in{padding:8px 11px 10px}
+
+/* Sliders de precisión */
+.row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.row>label{flex:0 0 7.5em;color:var(--dim);font-size:12.5px}
+.row.sl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin:8px 0}
+.row.sl>label{flex:none;line-height:1.2;color:var(--dim);font-size:12.5px}
 .row.sl .num{display:flex;align-items:center;gap:4px}
-.row.sl .num button{width:44px;min-width:44px;height:44px;padding:0;font:700 22px/1 system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.row.sl .num input{width:68px;height:44px;text-align:center;font:700 16px system-ui,sans-serif;font-variant-numeric:tabular-nums;border-radius:10px;border:1px solid #4a434f;background:#16141a;color:#fff;-moz-appearance:textfield;appearance:textfield}
+.row.sl .num button{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;font:700 19px/1 var(--f-ui);touch-action:manipulation}
+.row.sl .num input{width:64px;height:36px;min-height:36px;text-align:center;font:700 14px var(--f-ui);font-variant-numeric:tabular-nums;border-radius:6px;border:1px solid var(--line-hi);background:var(--bg);color:var(--ink);-moz-appearance:textfield;appearance:textfield}
 .row.sl .num input::-webkit-inner-spin-button,.row.sl .num input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .row.sl .num input:focus{border-color:var(--acc);outline:none}
-.row.sl .num small{min-width:1.1em;color:var(--dim);font-size:12px}
-.row.sl .trk{grid-column:1/-1;position:relative;height:36px;touch-action:pan-y;cursor:ew-resize}
-.row.sl .trk input{position:absolute;inset:0;width:100%;height:36px;margin:0;pointer-events:none}
-.row.sl .trk.fine::after{content:'fino';position:absolute;right:0;top:-12px;font:700 11px system-ui;color:var(--acc)}
-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:48px;font-size:12px;padding:0 2px}
-nav button b{font-size:18px;line-height:1}
-#panel{max-height:32vh;overflow:auto;padding:8px 12px 16px;background:var(--panel)}
-#dock.fold #panel{display:none}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.chips button{min-height:38px;padding:0 10px;font-size:13px;border-radius:19px}
-.chips button.on{background:#3d2a2e;border-color:var(--acc);color:#fff}
-.lbl{font-size:12px;color:var(--dim);margin:8px 0 2px}
-@media (min-width:900px){#panel{max-height:38vh}}
-/* móvil en horizontal: la vista ocupa toda la izquierda; biblioteca, tiempo y panel en una columna a la derecha */
-@media (orientation:landscape) and (max-height:620px){#app{display:grid;grid-template-columns:1fr minmax(300px,42%);grid-template-rows:auto 1fr}#view{grid-column:1;grid-row:1/3;min-height:0}#lib{grid-column:2;grid-row:1}#dock{grid-column:2;grid-row:2;overflow:auto;min-height:0;border-left:1px solid var(--line)}#panel{max-height:none}}
+.row.sl .num small{min-width:1.4em;color:var(--muted);font-size:11.5px}
+.row.sl .trk{grid-column:1/-1;position:relative;height:30px;touch-action:pan-y;cursor:ew-resize}
+.row.sl .trk input{position:absolute;inset:0;width:100%;height:30px;margin:0;pointer-events:none;accent-color:var(--acc)}
+.row.sl .trk.fine::after{content:'fino';position:absolute;right:0;top:-11px;font:700 11px var(--f-ui);color:var(--acc2)}
+
+/* Modal GitHub y Toast */
+#gitBox{position:fixed;inset:0;z-index:40;background:rgba(10,8,6,.82);display:flex;align-items:center;justify-content:center;padding:16px}#gitBox[hidden]{display:none}
+#gitBox .gb{position:relative;width:min(460px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line-hi);border-radius:12px;padding:16px;box-shadow:0 16px 36px rgba(0,0,0,.6)}
+#gitBox h3{margin:0 44px 8px 0;font:700 18px var(--f-disp)}#gbX{position:absolute;right:10px;top:10px;width:40px;height:40px;padding:0}
+#gitBox .st{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;margin:10px 0}#gitBox .st>b{width:32px;height:32px;border-radius:6px;background:#341c1f;border:1px solid var(--acc);display:flex;align-items:center;justify-content:center;font-family:var(--f-disp)}
+#gitBox .st>button,#gitBox .st>a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:8px;background:var(--acc);color:#fff;font:700 14px/1.2 var(--f-ui);text-decoration:none;text-align:center;padding:6px 10px;border:0}
+#gitBox .st .dim{background:var(--panel-2);border:1px solid var(--line-hi)}#gbList{max-height:110px;overflow:auto;font-size:13px;color:var(--dim);margin:6px 0}#gbMsg{min-height:1.4em;font-weight:700;color:var(--acc2)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:rgba(18,16,14,.94);border:1px solid var(--gold);color:var(--ink);padding:8px 14px;border-radius:8px;font:700 12.5px var(--f-ui);opacity:0;transition:opacity 180ms;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){#toast,button{transition:none}}
+
+/* ===== LAYOUT DE ESTUDIO EN ESCRITORIO (>=960px): Visor + Timeline a la izq., Inspector a la dcha. ===== */
+@media (min-width:960px){
+ #app{display:grid;grid-template-columns:1fr 380px;grid-template-rows:auto auto 1fr}
+ #lib{grid-column:1/3;grid-row:1}
+ #visBar{grid-column:1;grid-row:2}
+ #stage{grid-column:1;grid-row:3;min-height:0}
+ #dock{grid-column:2;grid-row:2/4;border-top:0;border-left:1px solid var(--line);min-height:0;overflow:hidden}
+ #dock.fold{display:flex}
+ #dock.fold #panel{display:block}
+ #panel{flex:1 1 auto;max-height:none;min-height:0}
+ nav #bFoldPanel{display:none}
+}
+/* Móvil en vertical: raíles compactos para que quepan todos los botones (incluido Gizmo y Jugar) sin recorte */
+@media (max-width:959px) and (orientation:portrait){
+ .rail{top:5px;bottom:5px;gap:3px;width:50px}
+ .rail button,.rail a{min-height:36px;width:50px;padding:2px}
+ .rail small{font-size:11px;letter-spacing:-.02em}
+ #view #axg{width:58px;height:58px;right:4px;top:4px}
+ #railR{top:64px}
+ #selLabel{left:64px;right:68px;top:5px}
+}
+/* Móvil en horizontal */
+@media (orientation:landscape) and (max-height:620px) and (max-width:959px){
+ #app{display:grid;grid-template-columns:1fr minmax(300px,42%);grid-template-rows:auto auto 1fr}
+ #lib{grid-column:2;grid-row:1}
+ #visBar{grid-column:1;grid-row:1}
+ #stage{grid-column:1;grid-row:2/4;min-height:0}
+ #dock{grid-column:2;grid-row:2/4;border-top:0;border-left:1px solid var(--line);min-height:0;overflow:hidden}
+ #panel{flex:1 1 auto;max-height:none;min-height:0}
+ nav #bFoldPanel{display:none}
+}
 </style>
 </head>
 <body>
@@ -133,52 +221,66 @@ nav button b{font-size:18px;line-height:1}
   <div class="strip" id="wStrip" aria-label="Arma"></div>
   <div class="strip" id="aStrip" aria-label="Animación"></div>
  </header>
- <div id="view">
-  <canvas id="cv3"></canvas>
-  <canvas id="axg" aria-label="Ejes: toca uno para mirar desde ahí"></canvas>
-  <div class="rail" id="railL" aria-label="Herramientas">
-   <button id="bGzMode" type="button" title="Mover o rotar los puntos">✥<small>Mover</small></button>
-   <button id="bChain" title="Mover en cadena: al mover la cadera, el cuerpo la sigue">⛓<small>Cadena</small></button>
-   <button id="bPoles" title="Codos y rodillas: hacia dónde se doblan">◐<small>Codos</small></button>
-   <button id="bGizmo" title="Flechas y anillos para mover y rotar">✛<small>Gizmo</small></button>
-   <button id="bOnion" title="Fantasmas: clave anterior y siguiente">👻<small>Fantasma</small></button>
-   <button id="bPath" title="Recorrido del arma">〰<small>Recorrido</small></button>
-   <button id="bMix" title="Probar en movimiento (mezclado con correr)">🏃<small>Correr</small></button>
-   <button id="bZm" title="Ver el modelo del zombi">🧟<small>Zombi</small></button>
-   <button id="bZp" title="Ver el modelo del protagonista">🥷<small>Prota</small></button>
-   <button id="bAutoPose" class="on" type="button" title="AutoPosing estilo Cascadeur: puntos verdes (pasivos) se adaptan solo al tirón real; puntos azules quedan fijados">✨<small>AutoPose</small></button>
-   <button id="bArcs" class="on" type="button" title="Catmull-Rom + rotación esférica SLERP + anti-penetración en arcos">↷<small>Arcos</small></button>
-   <button id="bPin" class="on" type="button" title="Clavar pies al suelo cuando y <= 0.04 m mientras root avanza (configurable por clave)">📌<small>Pies</small></button>
-   <button id="bGuides" class="on" type="button" title="Proyección CoM al suelo y trayectoria punta del arma por fotograma">◎<small>Guías</small></button>
-   <button id="bPhys" type="button" title="AutoPhysics estilo Cascadeur: muestra el modelo físico en otro color y permite ajustarlo">⚛<small>Física</small></button>
+ <div id="visBar" aria-label="Visualización y modelos">
+  <span class="vis-lbl">Vista</span>
+  <button id="bZp" type="button" title="Ver el modelo 3D del protagonista"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M6 20c1-4 11-4 12 0"/></svg>Prota 3D</button>
+  <button id="bZm" type="button" title="Ver el modelo 3D del zombi"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M9 17h6M10 12h.01M14 12h.01M7 20l2-4h6l2 4"/></svg>Zombi 3D</button>
+  <button id="bMix" type="button" title="Probar en movimiento (mezclado con correr)"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="14" cy="5" r="2"/><path d="M7 17l3-4 4 1 3 5M10 13l2-5 4 2"/></svg>Correr</button>
+  <button id="bOnion" type="button" title="Fantasmas: clave anterior y siguiente"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5" opacity=".55"/></svg>Fantasma</button>
+  <button id="bPath" type="button" title="Recorrido del punto seleccionado"><svg class="ico sm" viewBox="0 0 24 24"><path d="M4 17c4-10 12-10 16 0"/></svg>Recorrido</button>
+  <button id="bPoles" type="button" title="Codos y rodillas: hacia dónde se doblan"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 5v14"/></svg>Codos</button>
+  <button id="bChain" type="button" title="Mover en cadena: al mover la cadera, el cuerpo la sigue"><svg class="ico sm" viewBox="0 0 24 24"><path d="M9 15l6-6M7 11l-2 2a3 3 0 0 0 4 4l2-2M17 13l2-2a3 3 0 0 0-4-4l-2 2"/></svg>Cadena</button>
+ </div>
+ <div id="stage">
+  <div id="view">
+   <canvas id="cv3"></canvas>
+   <canvas id="axg" aria-label="Ejes: toca uno para mirar desde ahí"></canvas>
+   <div class="rail" id="railL" aria-label="Edición y Física">
+    <button id="bGzMode" type="button" title="Mover o rotar los puntos"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><small>Mover</small></button>
+    <button id="bAutoPose" class="on" type="button" title="AutoPosing estilo Cascadeur: puntos verdes (pasivos) se adaptan al tirón; azules quedan fijados"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.5v6M8 10.5l4 1 4-1M12 13.5l-3.5 6.5M12 13.5l3.5 6.5"/></svg><small>AutoPose</small></button>
+    <button id="bPhys" type="button" title="AutoPhysics estilo Cascadeur: muestra el modelo físico paralelo en color"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)"/></svg><small>Física</small></button>
+    <button id="bArcs" class="on" type="button" title="Catmull-Rom + rotación esférica SLERP + anti-penetración en arcos"><svg class="ico" viewBox="0 0 24 24"><path d="M4 17C8 5 16 5 20 17"/><circle cx="4" cy="17" r="1.5"/><circle cx="20" cy="17" r="1.5"/></svg><small>Arcos</small></button>
+    <button id="bPin" class="on" type="button" title="Clavar pies al suelo cuando y <= 0.04 m mientras root avanza"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11M8 15h8M6 19h12"/></svg><small>Pies</small></button>
+    <button id="bGuides" class="on" type="button" title="Proyección CoM al suelo y trayectoria de la punta del arma a 60 fps"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/></svg><small>Guías</small></button>
+    <button id="bGizmo" type="button" title="Flechas y anillos para mover y rotar con precisión"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v8l7 4M12 12l-7 4"/></svg><small>Gizmo</small></button>
+   </div>
+   <div class="rail" id="railR" aria-label="Cámara y proyecto">
+    <div id="viewBar"><button data-v="free" title="Cambiar ángulo de cámara">3D<small>Libre</small></button></div>
+    <button id="bCenter" type="button" title="Centrar la cámara en el personaje"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><small>Centrar</small></button>
+    <button id="bPan" type="button" title="Un dedo desplaza la vista en vez de girarla"><svg class="ico" viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V15a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-3a1.5 1.5 0 0 1 2-1.4"/></svg><small>Paneo</small></button>
+    <button id="bGit" type="button" title="Exportar animaciones a GitHub"><svg class="ico" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><small>GitHub</small></button>
+    <button id="bFull" type="button" title="Pantalla completa"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><small>Pantalla</small></button>
+    <a id="bPlayGame" href="index.html?fs=1" title="Probar tus animaciones en el juego"><svg class="ico" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="currentColor" stroke="none"/></svg><small>Jugar</small></a>
+   </div>
+   <div id="selLabel">Toca un punto para editar</div>
+   <div id="apFloat" aria-label="Control rápido del punto seleccionado"></div>
+   <div id="sbBar" aria-label="Prueba en movimiento"></div>
+   <div id="actBadge">GOLPE ACTIVO</div>
   </div>
-  <div class="rail" id="railR" aria-label="Vista">
-   <div id="viewBar"><button data-v="free" title="Vista libre">3D<small>Libre</small></button></div>
-   <button id="bCenter" title="Centrar la vista en el personaje">⊙<small>Centrar</small></button>
-   <button id="bPan" title="Un dedo mueve la vista en vez de girarla">✋<small>Paneo</small></button>
-   <button id="bGit" title="Exportar animaciones a GitHub">⬆<small>GitHub</small></button>
-   <button id="bFull" title="Pantalla completa">⛶<small>Pantalla</small></button>
-   <a id="bPlayGame" href="index.html?fs=1" title="Probar en el juego">🎮<small>Jugar</small></a>
+  <div id="tlWrap">
+   <div id="tl"><canvas id="tlc"></canvas></div>
+   <div id="transport">
+    <button id="bPrevK" type="button" aria-label="Clave anterior">⏮</button>
+    <button id="bPlay" type="button" class="acc" aria-label="Reproducir">▶</button>
+    <button id="bNextK" type="button" aria-label="Clave siguiente">⏭</button>
+    <span id="tTime">0.00 s</span>
+    <span class="grow"></span>
+    <button id="bUndo" type="button" title="Deshacer" aria-label="Deshacer">↶</button>
+    <button id="bRedo" type="button" title="Rehacer" aria-label="Rehacer">↷</button>
+    <button id="bAddK" type="button" title="Añadir clave aquí">◆＋</button>
+    <button id="bDelK" type="button" title="Borrar la clave">◆✕</button>
+   </div>
   </div>
-  <div id="selLabel">Toca un punto para editar</div>
-  <div id="apFloat" aria-label="Control rápido del punto seleccionado"></div>
-  <div id="sbBar" aria-label="Prueba en movimiento"></div>
-  <div id="actBadge">GOLPE ACTIVO</div>
  </div>
  <div id="dock">
-  <div id="tl"><canvas id="tlc"></canvas></div>
-  <div id="transport">
-   <button id="bPrevK" aria-label="Clave anterior">⏮</button>
-   <button id="bPlay" class="acc" aria-label="Reproducir">▶</button>
-   <button id="bNextK" aria-label="Clave siguiente">⏭</button>
-   <span id="tTime">0.00 s</span>
-   <span class="grow"></span>
-   <button id="bUndo" title="Deshacer" aria-label="Deshacer">↶</button>
-   <button id="bRedo" title="Rehacer" aria-label="Rehacer">↷</button>
-   <button id="bAddK" title="Añadir clave aquí">◆＋</button>
-   <button id="bDelK" title="Borrar la clave">◆✕</button>
-  </div>
-  <nav><button data-tab="pose" class="on"><b>🦴</b>Pose</button><button data-tab="phys"><b>⚛</b>Física</button><button data-tab="col"><b>⚔</b>Golpes</button><button data-tab="fx"><b>✨</b>Efectos</button><button data-tab="anim"><b>🎬</b>Animación</button></nav>
+  <nav>
+   <button type="button" data-tab="pose" class="on"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.5v6M7.5 10.5l4.5 1 4.5-1M12 13.5l-3.5 6.5M12 13.5l3.5 6.5"/></svg>Pose</button>
+   <button type="button" data-tab="phys"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)"/></svg>Física</button>
+   <button type="button" data-tab="col"><svg class="ico sm" viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4"/></svg>Golpes</button>
+   <button type="button" data-tab="fx"><svg class="ico sm" viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>Efectos</button>
+   <button type="button" data-tab="anim"><svg class="ico sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 12h18"/></svg>Clip</button>
+   <button type="button" id="bFoldPanel" title="Plegar o mostrar el panel inferior" aria-label="Plegar panel">▾</button>
+  </nav>
   <section id="panel"></section>
  </div>
 </div>
@@ -729,10 +831,10 @@ function ensureKey(){let i=keyAt(T);if(i<0){const s=sampleRaw(A(),T);A().keys.pu
 /* ============ ESCENA 3D ============ */
 const cv=$('cv3'),renderer=SRThree.configureRenderer(new THREE.WebGLRenderer({canvas:cv,antialias:true}));
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x1b1920);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x161411);
 const camera=new THREE.PerspectiveCamera(45,1,.05,100);
 scene.add(new THREE.HemisphereLight(0xfff2e2,0x3a3030,.9));const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(3,6,4);scene.add(dl);
-const grid=new THREE.GridHelper(6,24,0x5a5260,0x302b36);scene.add(grid);
+const grid=new THREE.GridHelper(6,24,0x4d453b,0x26221d);scene.add(grid);
 {const ax=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),new THREE.Vector3(0,.005,0),.8,0xd1242c,.15,.08);scene.add(ax)}
 const cyl=new THREE.CylinderGeometry(1,1,1,8),sph=new THREE.SphereGeometry(1,16,12),Y=new THREE.Vector3(0,1,0),tv=new THREE.Vector3();
 function mkFigure(color,opacity){
@@ -1179,7 +1281,9 @@ function moveRot(x,y){const k=ensureKey();let th=Math.atan2(-(y-drag.cy),x-drag.
  for(const c in drag.st){const w=add3(drag.P0,rotOf(sub3(drag.st[c],drag.P0),drag.aw,th));let l=bodyInv(toL(k,w),k.rx,k.rz);if(c[0]==='f')l[1]=Math.max(0,l[1]);k.p[c]=l.map(v=>+v.toFixed(3))}
  if(drag.bl)k.blade=nrm3(bodyInvD(toL(k,rotOf(drag.bl,drag.aw,th),true),k.rx,k.rz)).map(v=>+v.toFixed(4));
  $('selLabel').textContent=`${JLABEL[drag.h]} · girando ${Math.round(th*180/Math.PI)}°`}
-$('bGzMode').addEventListener('click',()=>{gzMode=gzMode==='move'?'rot':'move';const b=$('bGzMode');b.innerHTML=gzMode==='rot'?'⟳<small>Rotar</small>':'✥<small>Mover</small>';b.classList.toggle('rot',gzMode==='rot');if(gzMode==='rot'&&!showGizmo){showGizmo=true;$('bGizmo').classList.add('on')}toast(gzMode==='rot'?'Rotar: arrastra un anillo. Gira lo que cuelga del punto (brazo desde el cuello, pierna desde la cadera, el arma desde la mano)':'Mover: arrastra las flechas o el punto')});
+const GZ_ICO_MOVE='<svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><small>Mover</small>';
+const GZ_ICO_ROT='<svg class="ico" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg><small>Rotar</small>';
+$('bGzMode').addEventListener('click',()=>{gzMode=gzMode==='move'?'rot':'move';const b=$('bGzMode');b.innerHTML=gzMode==='rot'?GZ_ICO_ROT:GZ_ICO_MOVE;b.classList.toggle('rot',gzMode==='rot');if(gzMode==='rot'&&!showGizmo){showGizmo=true;$('bGizmo').classList.add('on')}toast(gzMode==='rot'?'Rotar: arrastra un anillo para girar el miembro':'Mover: arrastra las flechas o el punto')});
 function pickGizmo(x,y){if(gzMode==='rot')return -1;if(!gzState||!gizmo.visible)return -1;const s0=screenOf(gzState.p);let best=-1,bd=22;
  gzState.ax.forEach((d,i)=>{const s1=screenOf(add3(gzState.p,mul3(d,gzState.len*1.05)));const vx=s1[0]-s0[0],vy=s1[1]-s0[1],L2=vx*vx+vy*vy;if(L2<100)return;let t=((x-s0[0])*vx+(y-s0[1])*vy)/L2;if(t<.25||t>1.2)return;const dd=Math.hypot(s0[0]+vx*t-x,s0[1]+vy*t-y);if(dd<bd){bd=dd;best=i}});return best}
 // ===== mini ejes de orientación (toca un eje para mirar desde ahí) =====
@@ -1417,16 +1521,16 @@ function drawTL(){
  const w=tlc.clientWidth,h=tlc.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
  if(tlc.width!==Math.round(w*dpr)||tlc.height!==Math.round(h*dpr)){tlc.width=Math.round(w*dpr);tlc.height=Math.round(h*dpr)}
  tctx.setTransform(dpr,0,0,dpr,0,0);tctx.clearRect(0,0,w,h);const a=A();
- tctx.fillStyle='#24212a';tctx.fillRect(PADL,8,w-PADL-PADR,h-16);
- tctx.strokeStyle='#3a3540';tctx.fillStyle='#8a8189';tctx.font='11px system-ui';tctx.textAlign='center';
+ tctx.fillStyle='#1d1915';tctx.fillRect(PADL,8,w-PADL-PADR,h-16);
+ tctx.strokeStyle='#38322a';tctx.fillStyle='#9b9182';tctx.font='600 11px "Zen Kaku Gothic New",system-ui';tctx.textAlign='center';
  const step=a.dur>2.5?.25:.1;for(let t=0;t<=a.dur+1e-6;t+=step){const x=tx2(t),big=Math.abs(t/.5-Math.round(t/.5))<1e-6;tctx.beginPath();tctx.moveTo(x,8);tctx.lineTo(x,big?22:15);tctx.stroke();if(big&&w>320)tctx.fillText(t.toFixed(1),x,34)}
- for(const hb of a.hits){const x0=tx2(hb.s),x1=tx2(hb.e);tctx.fillStyle='rgba(209,36,44,.75)';tctx.fillRect(x0,h-20,Math.max(3,x1-x0),8)}
- for(const e of a.fx){const x=tx2(e.t);if(e.dur&&(e.type==='trail'||e.type==='slowmo'||e.type==='hitstop')){tctx.fillStyle='rgba(111,182,255,.35)';tctx.fillRect(x,8,Math.max(2,tx2(e.t+e.dur)-x),6)}tctx.fillStyle=e===selFx?'#fff':'#6fb6ff';tctx.beginPath();tctx.moveTo(x-5,8);tctx.lineTo(x+5,8);tctx.lineTo(x,16);tctx.closePath();tctx.fill()}
- a.keys.forEach((k,i)=>{const x=tx2(k.t),y=h/2+4,s=i===selKey?9:7;tctx.save();tctx.translate(x,y);tctx.rotate(Math.PI/4);tctx.fillStyle=i===selKey?'#fff':'#f0c35a';tctx.fillRect(-s/2,-s/2,s,s);tctx.restore();
+ for(const hb of a.hits){const x0=tx2(hb.s),x1=tx2(hb.e);tctx.fillStyle='rgba(200,16,46,.82)';tctx.fillRect(x0,h-20,Math.max(3,x1-x0),8)}
+ for(const e of a.fx){const x=tx2(e.t);if(e.dur&&(e.type==='trail'||e.type==='slowmo'||e.type==='hitstop')){tctx.fillStyle='rgba(111,182,255,.35)';tctx.fillRect(x,8,Math.max(2,tx2(e.t+e.dur)-x),6)}tctx.fillStyle=e===selFx?'#efe9df':'#6fb6ff';tctx.beginPath();tctx.moveTo(x-5,8);tctx.lineTo(x+5,8);tctx.lineTo(x,16);tctx.closePath();tctx.fill()}
+ a.keys.forEach((k,i)=>{const x=tx2(k.t),y=h/2+4,s=i===selKey?9:7;tctx.save();tctx.translate(x,y);tctx.rotate(Math.PI/4);tctx.fillStyle=i===selKey?'#efe9df':'#e2c275';tctx.fillRect(-s/2,-s/2,s,s);tctx.restore();
   if(k.pin&&(k.pin.fL||k.pin.fR)){
-   for(const[f,dx]of[['fL',-4],['fR',4]]){const m=k.pin[f];if(!m||m==='auto')continue;tctx.fillStyle=m==='on'?'#ffd166':'#7b8494';tctx.beginPath();tctx.arc(x+dx,y+11,2.4,0,7);tctx.fill()}
+   for(const[f,dx]of[['fL',-4],['fR',4]]){const m=k.pin[f];if(!m||m==='auto')continue;tctx.fillStyle=m==='on'?'#e2c275':'#7b746a';tctx.beginPath();tctx.arc(x+dx,y+11,2.4,0,7);tctx.fill()}
   }});
- const px=tx2(T);tctx.strokeStyle='#d1242c';tctx.lineWidth=2;tctx.beginPath();tctx.moveTo(px,4);tctx.lineTo(px,h-4);tctx.stroke();tctx.lineWidth=1;
+ const px=tx2(T);tctx.strokeStyle='#c8102e';tctx.lineWidth=2;tctx.beginPath();tctx.moveTo(px,4);tctx.lineTo(px,h-4);tctx.stroke();tctx.lineWidth=1;
 }
 tlc.addEventListener('pointerdown',e=>{
  tlc.setPointerCapture(e.pointerId);playing=false;setPlayBtn();const r=tlc.getBoundingClientRect(),x=e.clientX-r.left;
@@ -1475,7 +1579,8 @@ $('bZm').onclick=()=>setModel('z');$('bZp').onclick=()=>setModel('p');
 function newAnim(){const a={name:'Nueva animación '+(lib.anims.length+1),dur:1,loop:false,weapon:W_ORDER.includes(libGroup)?libGroup:'katana',slot:'none',live:false,fx:[],keys:[key(0,IDLE,IDLE_BLADE),key(1,IDLE,IDLE_BLADE)],hurt:{r:.3,h:1.8},hits:[]};lib.anims.push(a);lib.cur=lib.anims.length-1;T=0;selKey=null;commit();fillSel();tab='anim';setTab();toast('Animación creada')}
 
 /* ============ PANELES ============ */
-document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>{const d=$('dock');if(tab===b.dataset.tab){d.classList.toggle('fold')}else{d.classList.remove('fold');tab=b.dataset.tab;setTab()}setTimeout(resize,0)});
+document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>{const d=$('dock');d.classList.remove('fold');if($('bFoldPanel'))$('bFoldPanel').textContent='▾';tab=b.dataset.tab;setTab();setTimeout(resize,0)});
+if($('bFoldPanel'))$('bFoldPanel').onclick=()=>{const d=$('dock');d.classList.toggle('fold');$('bFoldPanel').textContent=d.classList.contains('fold')?'▴':'▾';setTimeout(resize,0)};
 function setTab(){document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));if(tab==='phys'&&!physCfg.on){physCfg.on=true;$('bPhys').classList.add('on')}updateSelLabel();buildPanel()}
 function buildPanelIfPose(){if(tab==='pose')buildPanel()}
 /* control preciso: − número + (mantener repite) y deslizador relativo: no salta al tocarlo y despacio va fino */
@@ -1509,27 +1614,34 @@ function scaleDur(a,d){if(!SCL||SCL.name!==a.name||SCL.sig!==sclSig(a))SCL={name
 function buildPanel(){
  const a=A(),p=$('panel');
  if(tab==='pose'){
-  const ki=keyAt(T),k=ki>=0?a.keys[ki]:null;
-  p.innerHTML=`<p class="hint">${selJ?`<b>${JLABEL[selJ]}</b> seleccionado.`:'Toca un punto para moverlo: rojo articulaciones, rosa pecho, amarillo arma, blanco raíz. Activa “Codos y rodillas” para los puntos azules que deciden hacia dónde se doblan.'} Si mueves un punto donde no hay clave, se crea una sola. Toca los ejes de la esquina (X, Y, Z) para ver de lado, desde arriba o de frente.</p>
-  ${k&&selJ&&JX.includes(selJ)&&k.p[selJ]?`<div class="btns"><button id="bAuto">${selJ==='chest'?'Pecho automático':'Dirección automática'}</button></div>`:''}
-  <div class="card" style="border-color:#3ad18a;margin-top:4px"><h3>🧠 AutoPose · Cascadeur</h3>
-   <div class="btns">${k&&useAutoPose&&selJ&&(JN.includes(selJ)||selJ==='chest')?`<button type="button" id="bApToggle">${apActiveOf(k).has(selJ)?'🔵 Fijado (pasar a Verde)':'🟢 Pasivo (fijar Azul)'}</button>`:''}${k&&useAutoPose?`<button type="button" id="bApClear">↺ Todos pasivos</button>`:''}<button id="bBalStance" type="button" style="border-color:#3ad18a;color:#7ef5bc">⚖ Equilibrar pies</button><button id="bAutoNow" type="button">✨ Recalcular cuerpo</button></div>
-   <label class="chk"><input type="checkbox" id="chk2H"${isTwoHandOn(a.weapon)?' checked':''}> Agarre a 2 manos (katana/kanabō/ōdachi)</label>
-   <div class="lbl">Poses base de combate (1 toque · editable con AutoPose)</div>
+  const ki=keyAt(T),k=ki>=0?a.keys[ki]:null,hasWpnOff=!!(k&&((k.we||0)>.01||(k.wo&&(k.wo[0]||k.wo[1]||k.wo[2]))));
+  p.innerHTML=`<div class="card hi-ap"><h3>AutoPose · Cascadeur <small>${selJ?JLABEL[selJ]:'Toca un punto'}</small></h3>
+   ${k&&selJ&&JX.includes(selJ)&&k.p[selJ]?`<div class="btns" style="margin-bottom:6px"><button id="bAuto">${selJ==='chest'?'Pecho automático':'Dirección automática'}</button></div>`:''}
+   <div class="btns eq">${k&&useAutoPose&&selJ&&(JN.includes(selJ)||selJ==='chest')?`<button type="button" id="bApToggle" class="${apActiveOf(k).has(selJ)?'on':''}">${apActiveOf(k).has(selJ)?'Fijado (soltar)':'Pasivo (fijar)'}</button>`:''}${k&&useAutoPose?`<button type="button" id="bApClear" title="Dejar todas las articulaciones pasivas">Todos pasivos</button>`:''}<button id="bBalStance" type="button" title="Equilibrar el peso del cuerpo sobre los pies" style="border-color:var(--jade);color:#8be0a8">Equilibrar</button><button id="bAutoNow" type="button" title="Recalcular el resto del cuerpo con AutoPose">Recalcular</button></div>
+   <label class="chk"><input type="checkbox" id="chk2H"${isTwoHandOn(a.weapon)?' checked':''}> Agarre a 2 manos (katana / kanabō / ōdachi)</label>
+   <div class="lbl">Poses base de combate (1 toque)</div>
    <div class="chips" id="posePresets">${window.SRAutoPose?Object.entries(SRAutoPose.COMBAT_POSES).map(([id,pr])=>`<button type="button" data-pr="${id}">${pr.label}</button>`).join(''):''}</div>
   </div>
-  ${k?`<div class="lbl">Pies clavados en esta clave (AutoPosing y reproducción)</div>
-  ${chipRow('pinL',[['auto','Pie I: Auto'],['on','📌 Pie I: Clavado'],['off','Pie I: Suelto']],pinModeOf(k,'fL'))}
-  ${chipRow('pinR',[['auto','Pie D: Auto'],['on','📌 Pie D: Clavado'],['off','Pie D: Suelto']],pinModeOf(k,'fR'))}
-  <div class="lbl">Curva hasta la siguiente clave</div>${chipRow('ease',Object.entries(EASES).map(([id,[n]])=>[id,n]),k.ease)}
-  ${slider('ry','Giro del cuerpo',k.ry,-720,720,5,fd)}
-  <p class="hint" style="margin-top:8px"><b>Arma</b>: sepárala de la mano (en la kusarigama se ve la cadena). La línea amarilla enseña su recorrido.</p>
-  ${slider('we','Separar a lo largo del arma (m)',k.we||0,0,5,.05,v=>(+v).toFixed(2))}
-  ${slider('wox','Mover arma ← → (m)',(k.wo||Z3)[0],-3,3,.05,v=>(+v).toFixed(2))}
-  ${slider('woy','Mover arma ↓ ↑ (m)',(k.wo||Z3)[1],-3,3,.05,v=>(+v).toFixed(2))}
-  ${slider('woz','Mover arma atrás / delante (m)',(k.wo||Z3)[2],-3,3,.05,v=>(+v).toFixed(2))}`:`<p class="hint">No hay clave en ${T.toFixed(2)} s. Pulsa “+ Clave” o mueve un punto.</p>`}
-  <div class="btns"><button id="bCopy">Copiar pose</button><button id="bPaste">Pegar pose</button><button id="bMirror">Espejo</button><button id="bReset">Pose de reposo</button></div>
-  ${slider('spd','Velocidad de reproducción',speed,.1,2,.05,v=>(+v).toFixed(2)+'×')}`;
+  ${k?`<div class="card"><h3>Clave actual · ${k.t.toFixed(2)} s</h3>
+   <div class="lbl">Pies clavados al suelo</div>
+   <div class="pin-grid">
+    ${chipRow('pinL',[['auto','Pie I · Auto'],['on','Pie I · Clavado'],['off','Pie I · Suelto']],pinModeOf(k,'fL'))}
+    ${chipRow('pinR',[['auto','Pie D · Auto'],['on','Pie D · Clavado'],['off','Pie D · Suelto']],pinModeOf(k,'fR'))}
+   </div>
+   <div class="lbl">Curva hasta la siguiente clave</div>${chipRow('ease',Object.entries(EASES).map(([id,[n]])=>[id,n]),k.ease)}
+   ${slider('ry','Giro del cuerpo',k.ry,-720,720,5,fd)}
+  </div>
+  <details class="acc-box"${hasWpnOff?' open':''}><summary>Posición libre del arma (offset / cadena)</summary><div class="acc-in">
+   <p class="hint">Separa el arma de la mano (en kusarigama se dibuja la cadena).</p>
+   ${slider('we','Separar a lo largo (m)',k.we||0,0,5,.05,v=>(+v).toFixed(2))}
+   ${slider('wox','Desplazar ← → (m)',(k.wo||Z3)[0],-3,3,.05,v=>(+v).toFixed(2))}
+   ${slider('woy','Desplazar ↓ ↑ (m)',(k.wo||Z3)[1],-3,3,.05,v=>(+v).toFixed(2))}
+   ${slider('woz','Desplazar atrás / delante (m)',(k.wo||Z3)[2],-3,3,.05,v=>(+v).toFixed(2))}
+  </div></details>`:`<div class="card"><p class="hint" style="margin:0">No hay clave en <b>${T.toFixed(2)} s</b>. Mueve un punto en el visor 3D o pulsa <b>◆＋</b> para crearla.</p></div>`}
+  <div class="card"><h3>Acciones de pose</h3>
+   <div class="btns eq"><button id="bCopy">Copiar</button><button id="bPaste">Pegar</button><button id="bMirror">Espejo</button><button id="bReset">Reposo</button></div>
+   ${slider('spd','Velocidad de reproducción',speed,.1,2,.05,v=>(+v).toFixed(2)+'×')}
+  </div>`;
   if($('bBalStance'))$('bBalStance').onclick=()=>{if(!window.SRAutoPose)return;const k2=ensureKey(),r=SRAutoPose.balanceStance(k2);k2.p=r.p;_pinCache.sig='';guideSig='';tipSig='';commit();refreshKeyUI();toast(r.com.balanced?'⚖ Pose equilibrada sobre los pies':'Postura ajustada')};
   if($('bAutoNow'))$('bAutoNow').onclick=()=>{if(!window.SRAutoPose)return;const k2=ensureKey(),r=SRAutoPose.solveAutoPose(k2,'hR',{weapon:a.weapon,twoHanded:twoHandOpt});k2.p=r.p;k2.ry=r.ry;_pinCache.sig='';guideSig='';tipSig='';commit();refreshKeyUI();toast('🧠 Cuerpo recalculado con AutoPose')};
   if($('chk2H'))$('chk2H').onchange=e=>{twoHandOpt=e.target.checked;toast(twoHandOpt?'Agarre a 2 manos activado':'1 mano + contrapeso activado')};
@@ -1570,16 +1682,24 @@ function buildPanel(){
   p.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>{a.fx.splice(+b.dataset.fdel,1);selFx=null;commit();buildPanel();drawTL()});
  }else if(tab==='phys'){
   const pc=v=>Math.round(v*100)+'%',fg=v=>(+v).toFixed(1)+' m/s²';
-  p.innerHTML=`<p class="hint">Simulación <b>AutoPhysics</b> estilo Cascadeur en tiempo real. El modelo de color muestra el resultado físico comparado con tu animación original (sin modificar tus claves hasta que pulses <b>Aplicar</b>).</p>
-  <div class="btns" style="margin:6px 0">
-   <button type="button" id="pToggle" class="${physCfg.on?'on':''}">${physCfg.on?'⚛ Modelo físico: ON':'⚛ Modelo físico: OFF'}</button>
-   <button type="button" id="pSide" class="${physCfg.offsetX>.05?'on':''}">${physCfg.offsetX>.05?'⇄ Al lado':'◎ Superpuesto'}</button>
-   <button type="button" id="pBal" class="${physCfg.ballistic?'on':''}">${physCfg.ballistic?'🪂 Parábola aérea: ON':'🪂 Parábola aérea: OFF'}</button>
+  p.innerHTML=`<div class="card hi-ph"><h3>AutoPhysics · Cascadeur <small>${physCfg.on?'ACTIVO':'APAGADO'}</small></h3>
+   <p class="hint">Simula inercia, equilibrio y movimiento secundario en paralelo sin tocar tus claves hasta que pulses <b>Aplicar</b>.</p>
+   <div class="btns eq" style="margin-bottom:8px">
+    <button type="button" id="pToggle" class="${physCfg.on?'on':''}">${physCfg.on?'Física: ON':'Física: OFF'}</button>
+    <button type="button" id="pSide" class="${physCfg.offsetX>.05?'on':''}">${physCfg.offsetX>.05?'Al lado':'Superpuesto'}</button>
+    <button type="button" id="pBal" class="${physCfg.ballistic?'on':''}">${physCfg.ballistic?'Parábola: ON':'Parábola: OFF'}</button>
+   </div>
+   <div class="btns eq">
+    <button type="button" id="pSnap" class="acc">Aplicar física a claves</button>
+    <button type="button" id="pRst">Restaurar</button>
+   </div>
   </div>
-  <div class="lbl">Ajustes rápidos</div>
-  <div class="chips" id="pPre">${Object.entries(PHYS_PRESETS).map(([id,pr])=>`<button type="button" data-v="${id}">${pr.n}</button>`).join('')}</div>
-  <div class="lbl">Color del modelo físico</div>
-  ${chipRow('pCol',PHYS_COLORS,physCfg.color)}
+  <div class="card"><h3>Presets y color</h3>
+   <div class="lbl">Ajustes rápidos</div>
+   <div class="chips" id="pPre">${Object.entries(PHYS_PRESETS).map(([id,pr])=>`<button type="button" data-v="${id}">${pr.n}</button>`).join('')}</div>
+   <div class="lbl">Color del fantasma físico</div>
+   <div class="chips" id="pCol">${PHYS_COLORS.map(([hex,n])=>`<button type="button" data-v="${hex}" class="${String(physCfg.color)===String(hex)?'on':''}"><i class="sw" style="background:${hex}"></i>${n}</button>`).join('')}</div>
+  </div>
   <div class="card"><h3>Dinámica y peso</h3>
    ${slider('pIn','Peso e inercia (CoM)',physCfg.inertia,0,1,.05,pc)}
    ${slider('pSec','Movimiento secundario',physCfg.secondary,0,1,.05,pc)}
@@ -1589,10 +1709,6 @@ function buildPanel(){
    ${slider('pWw','Peso / inercia del arma',physCfg.weaponWeight,0,1,.05,pc)}
    ${slider('pGr','Gravedad en saltos',physCfg.gravity,0,25,.5,fg)}
    ${slider('pOx','Separación lateral',physCfg.offsetX,0,1.6,.05,fm)}
-  </div>
-  <div class="btns" style="margin-top:8px">
-   <button type="button" id="pSnap" class="acc">⚡ Aplicar física a claves</button>
-   <button type="button" id="pRst">↺ Valores por defecto</button>
   </div>`;
   const dirty=()=>{_physCache.sig='';physLineSig=''};
   $('pToggle').onclick=()=>{physCfg.on=!physCfg.on;$('bPhys').classList.toggle('on',physCfg.on);buildPanel()};
@@ -1609,7 +1725,7 @@ function buildPanel(){
   <div class="card"><h3>Cuerpo (recibe daño)</h3>${slider('hr','Radio',a.hurt.r,.1,.8,.01,fm)}${slider('hh','Altura',a.hurt.h,.5,2.5,.01,fm)}</div>
   ${a.hits.map((h,i)=>`<div class="card"><h3>Golpe ${i+1}</h3>
    ${slider('hs'+i,'Empieza',h.s,0,a.dur,.01,fs)}${slider('he'+i,'Termina',h.e,0,a.dur,.01,fs)}
-   <div class="lbl">Forma</div>${chipRow('sh'+i,[['blade','🗡 Hoja del arma'],['sphere','● Esfera en una articulación']],h.shape)}
+   <div class="lbl">Forma</div>${chipRow('sh'+i,[['blade','Hoja del arma'],['sphere','Esfera en articulación']],h.shape)}
    ${h.shape==='sphere'?`<div class="lbl">Articulación</div>${chipRow('jo'+i,['hR','hL','fR','fL','head','pel'].map(j=>[j,JLABEL[j]]),h.joint)}`:slider('re'+i,'Alcance',h.reach,.4,3,.05,fm)}
    ${slider('rr'+i,'Grosor',h.r,.03,.8,.01,fm)}
    <div class="row"><label for="dm${i}">Daño</label><input type="number" id="dm${i}" min="0" max="999" value="${h.dmg}"></div>
@@ -1627,23 +1743,30 @@ function buildPanel(){
   $('bAddHit').onclick=()=>{a.hits.push({s:+T.toFixed(3),e:+Math.min(a.dur,T+.1).toFixed(3),shape:'blade',joint:'hR',r:.12,reach:1.6,dmg:20});commit();buildPanel();drawTL()};
  }else{
   const L=layerOf(a),pc=v=>Math.round(v*100)+'%';
-  p.innerHTML=`<div class="row"><label for="nm">Nombre</label><input type="text" id="nm" value="${esc(a.name)}" maxlength="60"></div>
-  ${slider('du','Duración (estira claves, golpes y efectos)',a.dur,.1,5,.01,fs)}
-  <div class="lbl">Arma</div>${chipRow('wp',[...W_ORDER.map(w=>[w,W_N[w]]),['none','Sin arma']],a.weapon)}
-  <label class="chk"><input type="checkbox" id="lp"${a.loop?' checked':''}> Repetir en bucle</label>
-  ${a.loop?'':`<div class="card"><h3>Mezcla por capas</h3><p class="hint">Cuánto manda este ataque sobre cada parte del cuerpo cuando corres. Quieto, el ataque se ve tal cual lo animaste. Usa “Mezclar con correr” para verlo.</p>
-   ${slider('la','Brazos y arma',L.arms,0,1,.05,pc)}${slider('lh','Cabeza y cuello',L.head,0,1,.05,pc)}${slider('lc','Pecho',L.chest,0,1,.05,pc)}${slider('lpv','Pelvis',L.pel,0,1,.05,pc)}${slider('ll','Piernas',L.legs,0,1,.05,pc)}
-   ${slider('li','Entrada suave',L.in,0,.5,.01,fs)}${slider('lo','Salida suave',L.out,0,.8,.01,fs)}${slider('lm','Moverse al atacar',L.move,0,1,.05,pc)}</div>`}
-  <div class="card"><h3>En el juego</h3>
-   <div class="lbl">Se usa como</div>${chipRow('sl',Object.entries(SLOTS),a.slot||'none')}
+  p.innerHTML=`<div class="card"><h3>Propiedades del clip</h3>
+   <div class="row"><label for="nm">Nombre</label><input type="text" id="nm" value="${esc(a.name)}" maxlength="60"></div>
+   ${slider('du','Duración (escala claves y golpes)',a.dur,.1,5,.01,fs)}
+   <div class="lbl">Arma</div>${chipRow('wp',[...W_ORDER.map(w=>[w,W_N[w]]),['none','Sin arma']],a.weapon)}
+   <label class="chk"><input type="checkbox" id="lp"${a.loop?' checked':''}> Repetir en bucle</label>
+   <div class="btns eq" style="margin-top:6px"><button id="bDup">Duplicar</button><button id="bDelA">Eliminar</button></div>
+  </div>
+  <div class="card"><h3>Uso en el juego</h3>
+   <div class="lbl">Ranura asignada</div>${chipRow('sl',Object.entries(SLOTS),a.slot||'none')}
    <label class="chk"><input type="checkbox" id="lv"${a.live?' checked':''}${(a.slot||'none')==='none'?' disabled':''}> Usar esta animación al jugar</label>
    ${(()=>{const o=lib.anims.filter(x=>x!==a&&x.live&&x.slot===a.slot&&a.slot&&a.slot!=='none');return o.length&&a.live?`<p class="hint">Otra animación también está activa para “${SLOTS[a.slot]}”: el juego usa la última de la lista.</p>`:''})()}
-   <p class="hint">Al editar una animación con uso asignado se activa sola. Pulsa “Jugar” para probarla.</p></div>
-  <div class="btns"><button id="bDup">Duplicar</button><button id="bDelA">Eliminar animación</button></div>
-  <div class="card"><h3>Exportar</h3><p class="hint">Mismo formato de articulaciones que el juego.</p><textarea id="ex" readonly></textarea>
-   <div class="btns"><button id="bSend" class="acc">📤 Sacar mis animaciones del móvil (archivo)</button></div><div class="btns"><button id="bExA">Esta animación</button><button id="bExAll">Todas</button><button id="bCopyEx" class="acc">Copiar</button></div></div>
-  <div class="card"><h3>Importar</h3><textarea id="im" placeholder="Pega aquí el JSON exportado"></textarea><div class="btns"><button id="bIm" class="acc">Importar</button><button id="bDefaults">Recuperar ejemplos del juego</button></div></div>
-  <p class="hint">Tus animaciones se guardan solo en este navegador. Exporta el JSON para tener una copia o llevarlas a otro dispositivo.</p>`;
+  </div>
+  ${a.loop?'':`<details class="acc-box"><summary>Mezcla por capas al correr</summary><div class="acc-in"><p class="hint">Cuánto manda este ataque sobre cada parte del cuerpo cuando corres.</p>
+   ${slider('la','Brazos y arma',L.arms,0,1,.05,pc)}${slider('lh','Cabeza y cuello',L.head,0,1,.05,pc)}${slider('lc','Pecho',L.chest,0,1,.05,pc)}${slider('lpv','Pelvis',L.pel,0,1,.05,pc)}${slider('ll','Piernas',L.legs,0,1,.05,pc)}
+   ${slider('li','Entrada suave',L.in,0,.5,.01,fs)}${slider('lo','Salida suave',L.out,0,.8,.01,fs)}${slider('lm','Moverse al atacar',L.move,0,1,.05,pc)}</div></details>`}
+  <details class="acc-box"><summary>Exportar animaciones (JSON / archivo)</summary><div class="acc-in">
+   <div class="btns eq" style="margin-bottom:8px"><button id="bSend" class="acc">Guardar archivo</button><button id="bCopyEx">Copiar JSON</button></div>
+   <div class="btns eq" style="margin-bottom:6px"><button id="bExA">Solo esta</button><button id="bExAll">Todas</button></div>
+   <textarea id="ex" readonly></textarea>
+  </div></details>
+  <details class="acc-box"><summary>Importar o recuperar ejemplos</summary><div class="acc-in">
+   <textarea id="im" placeholder="Pega aquí el JSON exportado"></textarea>
+   <div class="btns eq" style="margin-top:6px"><button id="bIm" class="acc">Importar</button><button id="bDefaults">Recuperar ejemplos</button></div>
+  </div></details>`;
   if(!a.loop){const LL=()=>{a.layer=a.layer||{...LAYER_DEF};return a.layer};
    for(const[id,k,f]of[['la','arms',pc],['lh','head',pc],['lc','chest',pc],['lpv','pel',pc],['ll','legs',pc],['li','in',fs],['lo','out',fs],['lm','move',pc]])bindSlider(id,f,v=>{LL()[k]=v})}
   $('nm').oninput=e=>{a.name=e.target.value||'Sin nombre';fillSel()};$('nm').onchange=commit;
