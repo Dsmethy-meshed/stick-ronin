@@ -4,7 +4,15 @@ description: Reglas del proyecto Stick Rōnin 3D, arquitectura del motor, flujo 
 
 # Stick Rōnin 3D — Reglas de trabajo para Antigravity
 
-Survivor 3D de stickmans con armas japonesas, pensado sobre todo para **móvil (Android)** y PC: oleadas de zombis, yokai y jefes, bendiciones de los kami (Kago) y multijugador WebRTC.
+> **DIRECCIÓN ACTUAL (v2.0) Y RELEVO MULTI-AGENTE — LEER PRIMERO AL ENTRAR:**
+> 1. `02-DOCS/wiki/gdd/handoff.md` (estado vivo real: qué SÍ está construido, qué NO, avisos críticos y siguiente paso exacto).
+> 2. `roadmap-data.js` (fuente única del roadmap y bitácora de agentes que alimenta `roadmap.html`).
+> 3. `02-DOCS/wiki/gdd/stick-ronin-gdd.md` y `02-DOCS/wiki/gdd/roadmap.md` (GDD v2.0, metas medibles, puertas Go/No-Go y `Not Now`).
+>
+> **Eje v2.0:** Modo Historia (brawler acrobático vertical estilo Sekiro en mapa semiabierto por distritos, 100 % un jugador, Three.js 0.172.0 Web). **v1.7 congelada como Modo Arena / Arcade.**
+> **Obligatorio antes de cerrar cada bloque:** actualizar `roadmap-data.js` (`meta`, `handoff`, estados de tareas y nueva entrada arriba de `agentLog`) y `02-DOCS/wiki/gdd/handoff.md`.
+
+Survivor/action 3D de stickmans con armas japonesas, pensado sobre todo para **móvil (Android)** y PC.
 El desarrollador es **Daniel** (habla español y juega en Android y PC).
 
 > Este archivo condensa las reglas obligatorias y la arquitectura viva desde `CLAUDE.md` dentro del límite de 24 KB de Antigravity (sin borrar ni modificar `CLAUDE.md`). Para el historial detallado de armas, Kago, fusiones, yokai y forja, consulta `CLAUDE.md`.

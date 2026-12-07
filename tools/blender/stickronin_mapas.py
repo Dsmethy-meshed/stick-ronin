@@ -254,8 +254,10 @@ def sacar():
     return J,{'piezas':len(out),'cajas':nc,'tri':nt,'avisos':av}
 def txt(J):return json.dumps(J,ensure_ascii=False,separators=(',',':'))
 
-# ---------- física del juego (igual que moveBody, near, hookPoints y findHook de index.html) ----------
+# ---------- física del juego (sincronizada con src/story/metrics.js y SRPhysics) ----------
 DT,GRAV,R_,H_,VEL,SALTO=1/60,24.,.28,1.8,6.8,10.5
+MIN_TEJADO_W,MIN_CALLEJON_W,ALTO_PLANTA_1,ALTO_PLANTA_2=2.6,4.0,3.8,7.4
+GANCHO_MIN_DY,GANCHO_MAX_DY,GANCHO_MIN_D,GANCHO_MAX_D=1.3,13.0,1.2,14.0
 class Mundo:
     def __init__(s,cajas,borde):
         e=borde+1.5;s.B=borde;s.suelo=(-e,e,-e,e,-5.,0.,0);s.L=[s.suelo]+[tuple(c) for c in cajas];s.rej={};s.puntos=None

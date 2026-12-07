@@ -1,9 +1,26 @@
 # Stick Rōnin 3D — contexto del proyecto
 
-Survivor 3D de stickmans con armas japonesas, pensado sobre todo para **móvil (Android)**: oleadas de zombis, yokai y jefes, bendiciones de los kami (Kago) y multijugador.
+Survivor/action 3D de stickmans con armas japonesas, pensado sobre todo para **móvil (Android)** y PC.
 El desarrollador es Daniel. Escribe en español y juega en Android (a veces en PC). **Responde siempre en español.**
 
-Versión publicada: **v1.6 (26 nov 2026)**, en GitHub Pages: repositorio `Dsmethy-meshed/stick-ronin`, rama `main`.
+## Dirección actual (v2.0) y protocolo multi-agente (LEER SIEMPRE PRIMERO)
+
+Desde el **7 dic 2026**, el proyecto evoluciona hacia un **Modo Historia** (brawler acrobático vertical estilo Sekiro en mapa único semiabierto por distritos conectados, 100 % un jugador, en **Three.js 0.172.0 Web**), mientras la **v1.7** (Survivor, Kago, 12 armas, Forja sencilla, Árbol del Rōnin, Cacería y Asedio) queda **congelada como Modo Arena / Arcade**.
+
+Daniel trabaja con **varios agentes** (Claude Code, Gemini/Antigravity, Codex, etc.) y sesiones renovadas. Para que nadie se pierda ni duplique trabajo:
+1. **Antes de tocar nada, lee en orden:**
+   - `02-DOCS/wiki/gdd/handoff.md` (foto real de qué SÍ y qué NO está construido + siguiente paso exacto + avisos).
+   - `roadmap-data.js` (estado vivo de fases, tareas y bitácora de agentes que alimenta `roadmap.html`).
+   - `02-DOCS/wiki/gdd/stick-ronin-gdd.md` y `02-DOCS/wiki/gdd/roadmap.md` (diseño v2.0, pilares, puertas Go/No-Go y `Not Now`).
+2. **Al terminar cada bloque de trabajo (obligatorio):**
+   - Actualiza **`roadmap-data.js`** (`meta`, `handoff`, estados de tareas y nueva entrada arriba de `agentLog`).
+   - Actualiza **`02-DOCS/wiki/gdd/handoff.md`** dejando explícito qué construiste/probaste, qué NO tocaste y cuál es el siguiente paso.
+   - Si cambian decisiones o metas, actualiza también `02-DOCS/wiki/gdd/stick-ronin-gdd.md` y `02-DOCS/wiki/gdd/roadmap.md`.
+3. **Web visual del roadmap:** `roadmap.html` (lee `roadmap-data.js`; funciona por `file://`, servidor local y móvil).
+
+---
+
+Versión publicada: **v1.7 (7 dic 2026)**, en GitHub Pages: repositorio `Dsmethy-meshed/stick-ronin`, rama `main`.
 
 **Enlaces para el móvil:**
 - `main` (lo que ven los jugadores): https://dsmethy-meshed.github.io/stick-ronin/
@@ -55,6 +72,9 @@ Versión publicada: **v1.6 (26 nov 2026)**, en GitHub Pages: repositorio `Dsmeth
 | `modelo.html` | Taller de modelos (28 nov 2026): pintar pesos (a qué tramo pertenece cada vértice) y ajustar el esqueleto de referencia, la escala y el estiramiento de cada modelo. |
 | `anim-sync.js` | Lee de GitHub las animaciones exportadas (juego y editor). Al cambiarlo, sube su `?v=` en `index.html` y `editor.html`. |
 | `animaciones/` | Animaciones que Daniel sube desde el editor (`anim-AAAAMMDD-HHMMSS.json`). |
+| `roadmap.html` | Web visual Sumi-e de progreso del Roadmap v2.0 y relevo multi-agente (funciona offline y en móvil). |
+| `roadmap-data.js` | Fuente de datos única del roadmap (`window.ROADMAP_DATA`) que todos los agentes deben mantener al día. |
+| `02-DOCS/wiki/gdd/` | GDD v2.0 (`stick-ronin-gdd.md`), Roadmap (`roadmap.md`) y estado vivo multi-agente (`handoff.md`). |
 | `README.md` | README público corto. |
 | `models/` | Modelos 3D: `player.glb` (protagonista con Dual Quaternion Skinning `ZM_DQS` + estabilización pole-vector en `zmodel.js`), `zombie.glb`/`oni.glb` (+ LOD1/LOD2 troceados en 11 piezas rígidas independientes con tapas de corte carmesí mediante `tools/slice_parts.py`, modo rápido `ZM_RIGID` de 1 hueso por vértice y cabezas 3D decapitables), `zmodel.js`, `src/` y `tools/prep_tripo.py`. |
 

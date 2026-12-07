@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#efe9df">
+<title>Stick Rōnin 3D · Roadmap &amp; Relevo Multi-Agente</title>
+<style>
+  :root {
+    --paper: #efe9df;
+    --paper-deep: #e3dacb;
+    --card: #f8f4ec;
+    --ink: #1a1817;
+    --ink-soft: #5c5750;
+    --ink-line: rgba(26, 24, 23, 0.14);
+    --red: #c8102e;
+    --red-soft: rgba(200, 16, 46, 0.10);
+    --green: #246a49;
+    --green-soft: rgba(36, 106, 73, 0.12);
+    --amber: #b85c14;
+    --amber-soft: rgba(184, 92, 20, 0.13);
+    --shadow: 0 6px 20px rgba(26, 24, 23, 0.08);
+    --radius: 14px;
+  }
+
+  [data-theme="dark"] {
+    --paper: #161413;
+    --paper-deep: #100e0d;
+    --card: #211e1d;
+    --ink: #efe9df;
+    --ink-soft: #aba397;
+    --ink-line: rgba(239, 233, 223, 0.13);
+    --red: #e63950;
+    --red-soft: rgba(230, 57, 80, 0.16);
+    --green: #48b882;
+    --green-soft: rgba(72, 184, 130, 0.15);
+    --amber: #f09746;
+    --amber-soft: rgba(240, 151, 70, 0.16);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(200, 16, 46, 0.05), transparent 34%),
+      radial-gradient(circle at 88% 85%, rgba(26, 24, 23, 0.06), transparent 40%);
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 16px 14px 64px;
+  }
+
+  /* Header Sumi-e */
+  .hero {
+    background: var(--card);
+    border: 1.5px solid var(--ink-line);
+    border-top: 4px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hanko {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border: 2.5px solid var(--red);
+    border-radius: 8px;
+    color: var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: -1px;
+    transform: rotate(-3deg);
+    background: var(--red-soft);
+    user-select: none;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: clamp(20px, 4vw, 26px);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .brand .sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  button, .link-btn {
+    appearance: none;
+    border: 1.5px solid var(--ink-line);
+    background: var(--paper);
+    color: var(--ink);
+    font: 700 13px/1 system-ui, sans-serif;
+    padding: 10px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform .12s ease, border-color .12s ease, background .12s ease;
+  }
+  button:hover, .link-btn:hover { border-color: var(--ink); }
+  button:active, .link-btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+  .btn-primary:hover { border-color: var(--ink); filter: brightness(1.06); }
+
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--ink-line);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  .meta-strip b { color: var(--ink); }
+
+  /* Progress bar */
+  .prog-block { margin-top: 14px; }
+  .prog-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .prog-pct {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--red);
+  }
+  .bar {
+    height: 12px;
+    background: var(--paper-deep);
+    border-radius: 99px;
+    overflow: hidden;
+    border: 1px solid var(--ink-line);
+  }
+  .bar > i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--ink) 0%, var(--red) 100%);
+    transition: width .4s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .kpi {
+    background: var(--paper);
+    border: 1px solid var(--ink-line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .kpi b { display: block; font-size: 19px; line-height: 1.1; }
+  .kpi span { font-size: 11px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; }
+  .kpi.k-done b { color: var(--green); }
+  .kpi.k-prog b { color: var(--red); }
+  .kpi.k-blk b { color: var(--amber); }
+
+  /* Handoff Banner */
+  .handoff-card {
+    background: var(--card);
+    border: 1.5px solid var(--red);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .handoff-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .handoff-title h2 {
+    margin: 0;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill-active {
+    background: var(--red);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  .handoff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .hbox {
+    background: var(--paper);
+    border: 1px solid var(--ink-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+  .hbox .lbl {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .hbox.next { border-left: 4px solid var(--red); }
+
+  .warn-list {
+    margin: 10px 0 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--amber-soft);
+    border: 1px solid rgba(184, 92, 20, 0.35);
+    font-size: 12.5px;
+  }
+  .warn-list b { color: var(--amber); display: block; margin-bottom: 4px; }
+  .warn-list ul { margin: 0; padding-left: 18px; }
+  .warn-list li { margin: 2px 0; }
+
+  .notes-wrap {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  .notes-wrap textarea {
+    flex: 1 1 280px;
+    min-height: 46px;
+    resize: vertical;
+    border: 1.5px solid var(--ink-line);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 13px/1.35 system-ui, sans-serif;
+    padding: 9px 11px;
+  }
+  .notes-wrap textarea:focus { outline: none; border-color: var(--red); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .tab {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1.5px solid var(--ink-line);
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .tab.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Filters */
+  .filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .fbtn {
+    padding: 7px 11px;
+    font-size: 12px;
+    border-radius: 99px;
+    background: var(--card);
+  }
+  .fbtn.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+  .search {
+    margin-left: auto;
+    min-width: 180px;
+    flex: 1 1 180px;
+    max-width: 280px;
+    border: 1.5px solid var(--ink-line);
+    border-radius: 99px;
+    background: var(--card);
+    color: var(--ink);
+    padding: 7px 12px;
+    font: 13px system-ui, sans-serif;
+  }
+  .search:focus { outline: none; border-color: var(--ink); }
+
+  /* Phase cards */
+  .phase {
+    background: var(--card);
+    border: 1.5px solid var(--ink-line);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .phase.is-active { border-color: var(--red); }
+
+  .phase-head {
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .phase-code {
+    flex: 0 0 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 900;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .phase.is-done .phase-code { background: var(--green); color: #fff; }
+  .phase.is-active .phase-code { background: var(--red); color: #fff; }
+
+  .phase-info { flex: 1; min-width: 0; }
+  .phase-info h3 { margin: 0; font-size: 16px; line-height: 1.25; }
+  .phase-info p { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+
+  .phase-right {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .b-done { background: var(--green-soft); color: var(--green); }
+  .b-in_progress { background: var(--red-soft); color: var(--red); }
+  .b-pending { background: var(--paper-deep); color: var(--ink-soft); }
+  .b-blocked { background: var(--amber-soft); color: var(--amber); }
+
+  .phase-bar {
+    height: 4px;
+    background: var(--paper-deep);
+  }
+  .phase-bar i {
+    display: block;
+    height: 100%;
+    background: var(--red);
+    transition: width .3s ease;
+  }
+  .phase.is-done .phase-bar i { background: var(--green); }
+
+  .phase-body {
+    padding: 12px 16px 16px;
+    border-top: 1px solid var(--ink-line);
+  }
+  .phase.collapsed .phase-body { display: none; }
+
+  .gate-box {
+    background: var(--paper);
+    border-left: 3px solid var(--ink);
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+  .phase.is-active .gate-box { border-left-color: var(--red); }
+  .gate-box b { text-transform: uppercase; font-size: 11px; letter-spacing: .04em; color: var(--red); margin-right: 6px; }
+
+  .metrics-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .mchip {
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--paper);
+    border: 1px solid var(--ink-line);
+    color: var(--ink-soft);
+  }
+
+  /* Tasks */
+  .task-list { display: flex; flex-direction: column; gap: 8px; }
+  .task {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 11px;
+    border-radius: 10px;
+    background: var(--paper);
+    border: 1px solid var(--ink-line);
+  }
+  .task.t-done { opacity: 0.78; }
+  .task.t-done .t-title { text-decoration: line-through; }
+
+  .chk {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 2px solid var(--ink-soft);
+    background: transparent;
+    color: #fff;
+    font-weight: 900;
+    font-size: 14px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .chk.checked { background: var(--green); border-color: var(--green); }
+  .chk.local { box-shadow: 0 0 0 2px var(--red-soft); border-color: var(--red); }
+
+  .t-body { flex: 1; min-width: 0; }
+  .t-top {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .t-title { font-weight: 700; font-size: 14px; }
+  .t-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--paper-deep);
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+  .t-local {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--red-soft);
+    color: var(--red);
+  }
+  .t-notes { font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; }
+  .t-meta { font-size: 11px; color: var(--ink-soft); margin-top: 4px; opacity: 0.85; }
+
+  /* Two col cards */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .box {
+    background: var(--card);
+    border: 1.5px solid var(--ink-line);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+  }
+  .box h3 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 7px; }
+  .clean-list { margin: 0; padding-left: 18px; font-size: 13.5px; }
+  .clean-list li { margin: 6px 0; }
+
+  /* Pillars */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .pillar {
+    background: var(--card);
+    border: 1.5px solid var(--ink-line);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+  }
+  .p-kanji {
+    flex: 0 0 38px;
+    height: 38px;
+    border-radius: 9px;
+    border: 2px solid var(--red);
+    color: var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 19px;
+    background: var(--red-soft);
+  }
+  .pillar b { display: block; font-size: 14px; margin-bottom: 3px; }
+  .pillar span { font-size: 12.5px; color: var(--ink-soft); }
+
+  /* Agent log */
+  .log-item {
+    background: var(--paper);
+    border: 1px solid var(--ink-line);
+    border-left: 4px solid var(--ink);
+    border-radius: 10px;
+    padding: 11px 13px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .log-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .log-head b { color: var(--ink); font-size: 13px; }
+  .log-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+  }
+  .fchip {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--card);
+    border: 1px solid var(--ink-line);
+    color: var(--ink-soft);
+  }
+
+  .links-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 16px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 50;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .error-box {
+    background: var(--red-soft);
+    border: 2px solid var(--red);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 720px) {
+    .handoff-grid, .two-col { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .phase-head { align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script src="./roadmap-data.js"></script>
+<script>
+(function () {
+  const LS_CHECKS = "stickronin_roadmap_local_checks_v1";
+  const LS_NOTES = "stickronin_roadmap_daniel_notes_v1";
+  const LS_THEME = "stickronin_roadmap_theme_v1";
+
+  const STATUS_LABEL = {
+    done: "Hecho",
+    in_progress: "En curso",
+    pending: "Pendiente",
+    blocked: "Bloqueado"
+  };
+
+  let state = {
+    tab: "hitos",
+    filter: "all",
+    query: "",
+    collapsed: {},
+    localChecks: loadJSON(LS_CHECKS, {}),
+    danielNotes: loadText(LS_NOTES, ""),
+    theme: loadText(LS_THEME, "light")
+  };
+
+  applyTheme(state.theme);
+
+  function loadJSON(k, fb) {
+    try { return JSON.parse(localStorage.getItem(k) || "null") || fb; } catch (_) { return fb; }
+  }
+  function loadText(k, fb) {
+    try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (_) { return fb; }
+  }
+  function saveJSON(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+  }
+  function saveText(k, v) {
+    try { localStorage.setItem(k, v); } catch (_) {}
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#161413" : "#efe9df");
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  const D = window.ROADMAP_DATA;
+  if (!D || !Array.isArray(D.phases)) {
+    document.getElementById("app").innerHTML =
+      '<div class="error-box"><h2>No se pudo cargar <code>roadmap-data.js</code></h2>' +
+      '<p>Comprueba que <code>roadmap-data.js</code> está junto a <code>roadmap.html</code> y sin errores de sintaxis.</p></div>';
+    return;
+  }
+
+  function effectiveStatus(task) {
+    if (Object.prototype.hasOwnProperty.call(state.localChecks, task.id)) {
+      return state.localChecks[task.id] ? "done" : (task.status === "done" ? "pending" : task.status);
+    }
+    return task.status;
+  }
+
+  function isLocalOverride(task) {
+    if (!Object.prototype.hasOwnProperty.call(state.localChecks, task.id)) return false;
+    return effectiveStatus(task) !== task.status;
+  }
+
+  function computeStats() {
+    let total = 0, done = 0, inProg = 0, pending = 0, blocked = 0;
+    const phaseStats = {};
+    D.phases.forEach(p => {
+      let pt = p.tasks.length, pd = 0, pip = 0, pb = 0;
+      p.tasks.forEach(t => {
+        const st = effectiveStatus(t);
+        total++;
+        if (st === "done") { done++; pd++; }
+        else if (st === "in_progress") { inProg++; pip++; }
+        else if (st === "blocked") { blocked++; pb++; }
+        else { pending++; }
+      });
+      const pct = pt ? Math.round((pd / pt) * 100) : 0;
+      phaseStats[p.id] = { total: pt, done: pd, inProg: pip, blocked: pb, pct };
+    });
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    return { total, done, inProg, pending, blocked, pct, phaseStats };
+  }
+
+  function buildHandoffPrompt() {
+    const st = computeStats();
+    const activePhase = D.phases.find(p => p.id === D.meta.activePhaseId) || D.phases[0];
+    const overrides = [];
+    D.phases.forEach(p => p.tasks.forEach(t => {
+      if (isLocalOverride(t)) {
+        overrides.push(`- [${effectiveStatus(t) === "done" ? "MARCADA HECHA" : "REABIERTA"}] ${t.id}: ${t.title}`);
+      }
+    }));
+
+    const lines = [
+      `Vamos a continuar Stick Rōnin 3D (${D.meta.direction}).`,
+      ``,
+      `Antes de tocar nada, lee en orden:`,
+      `1. 02-DOCS/wiki/gdd/handoff.md`,
+      `2. roadmap-data.js`,
+      `3. 02-DOCS/wiki/gdd/stick-ronin-gdd.md y 02-DOCS/wiki/gdd/roadmap.md`,
+      `4. CLAUDE.md (reglas de ramas dev/main y proyecto)`,
+      ``,
+      `Estado actual (${D.meta.updatedAt}, progreso global ${st.pct}% · ${st.done}/${st.total} tareas):`,
+      `- Fase activa: ${activePhase ? activePhase.title : D.meta.activePhaseId}`,
+      `- Dónde lo dejamos: ${D.handoff.whereWeLeftOff}`,
+      `- Siguiente paso exacto: ${D.handoff.nextExactStep}`,
+      ``,
+      `Avisos importantes:`,
+      ...D.handoff.warnings.map(w => `- ${w}`),
+      ``
+    ];
+
+    if (overrides.length) {
+      lines.push(`Cambios marcados manualmente por Daniel en la web (sincronizar en roadmap-data.js):`);
+      lines.push(...overrides);
+      lines.push(``);
+    }
+
+    if (state.danielNotes.trim()) {
+      lines.push(`Notas de Daniel para esta sesión:`);
+      lines.push(state.danielNotes.trim());
+      lines.push(``);
+    }
+
+    lines.push(`Al terminar, actualiza SIEMPRE roadmap-data.js y 02-DOCS/wiki/gdd/handoff.md con lo construido, lo que NO se tocó y el siguiente paso exacto.`);
+    return lines.join("\n");
+  }
+
+  async function copyPrompt() {
+    const txt = buildHandoffPrompt();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(txt);
+        toast("📋 Prompt de relevo copiado para pegar en cualquier agente");
+        return;
+      }
+    } catch (_) {}
+    const ta = document.createElement("textarea");
+    ta.value = txt;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      toast("📋 Prompt de relevo copiado");
+    } catch (_) {
+      window.prompt("Copia este prompt de relevo:", txt);
+    }
+    ta.remove();
+  }
+
+  function render() {
+    const st = computeStats();
+    const activePhase = D.phases.find(p => p.id === D.meta.activePhaseId);
+    const localCount = Object.keys(state.localChecks).filter(id => {
+      for (const p of D.phases) {
+        const t = p.tasks.find(x => x.id === id);
+        if (t && isLocalOverride(t)) return true;
+      }
+      return false;
+    }).length;
+
+    const app = document.getElementById("app");
+    app.innerHTML = `
+      <header class="hero">
+        <div class="hero-top">
+          <div class="brand">
+            <div class="hanko" aria-hidden="true">浪人</div>
+            <div>
+              <h1>${esc(D.meta.project)} · Roadmap</h1>
+              <div class="sub">${esc(D.meta.direction)} · ${esc(D.meta.baseline)}</div>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" id="btnCopy">📋 Copiar relevo</button>
+            <button type="button" id="btnTheme">${state.theme === "dark" ? "☀️ Papel" : "🌙 Tinta"}</button>
+            ${localCount ? `<button type="button" id="btnResetLocal">↺ Limpiar ${localCount} check(s)</button>` : ""}
+          </div>
+        </div>
+
+        <div class="meta-strip">
+          <span><b>Último relevo:</b> ${esc(D.meta.updatedAt)}</span>
+          <span><b>Último agente:</b> ${esc(D.meta.updatedBy)}</span>
+          <span><b>Motor:</b> ${esc(D.meta.engine)}</span>
+        </div>
+
+        <div class="prog-block">
+          <div class="prog-head">
+            <span><b>Progreso global del plan v2.0</b> · ${st.done} de ${st.total} tareas completadas</span>
+            <span class="prog-pct">${st.pct}%</span>
+          </div>
+          <div class="bar"><i style="width:${st.pct}%"></i></div>
+          <div class="kpi-row">
+            <div class="kpi k-done"><b>${st.done}</b><span>Hechas</span></div>
+            <div class="kpi k-prog"><b>${st.inProg}</b><span>En curso</span></div>
+            <div class="kpi"><b>${st.pending}</b><span>Pendientes</span></div>
+            <div class="kpi k-blk"><b>${st.blocked}</b><span>Bloqueadas</span></div>
+          </div>
+        </div>
+      </header>
+
+      <section class="handoff-card">
+        <div class="handoff-title">
+          <h2>🔄 Dónde lo dejamos (Continuidad al renovar sesión)</h2>
+          <span class="pill-active">Activa: ${esc(activePhase ? activePhase.code : D.meta.activePhaseId)}</span>
+        </div>
+        <div class="handoff-grid">
+          <div class="hbox">
+            <div class="lbl">Último estado guardado</div>
+            <div>${esc(D.handoff.whereWeLeftOff)}</div>
+          </div>
+          <div class="hbox next">
+            <div class="lbl">Siguiente paso exacto</div>
+            <div>${esc(D.handoff.nextExactStep)}</div>
+          </div>
+        </div>
+        ${D.handoff.warnings && D.handoff.warnings.length ? `
+          <div class="warn-list">
+            <b>⚠ Avisos críticos para el próximo agente</b>
+            <ul>${D.handoff.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
+          </div>` : ""}
+        <div class="notes-wrap">
+          <textarea id="danielNotes" placeholder="Notas rápidas de Daniel para el próximo agente (se incluyen al pulsar «Copiar relevo»)...">${esc(state.danielNotes)}</textarea>
+          <button type="button" class="btn-primary" id="btnCopy2">📋 Copiar prompt completo</button>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab ${state.tab === "hitos" ? "active" : ""}" data-tab="hitos">🗺 Hitos y Tareas</button>
+        <button type="button" class="tab ${state.tab === "relevo" ? "active" : ""}" data-tab="relevo">🤖 Relevo y Agentes (${D.agentLog.length})</button>
+        <button type="button" class="tab ${state.tab === "pilares" ? "active" : ""}" data-tab="pilares">⛩ Pilares y Not Now</button>
+      </nav>
+
+      <section class="panel ${state.tab === "hitos" ? "active" : ""}" id="panel-hitos">
+        <div class="filters">
+          ${["all", "in_progress", "pending", "done", "blocked"].map(f => `
+            <button type="button" class="fbtn ${state.filter === f ? "active" : ""}" data-filter="${f}">
+              ${f === "all" ? "Todas" : STATUS_LABEL[f]}
+            </button>
+          `).join("")}
+          <input class="search" id="searchBox" type="search" placeholder="Filtrar tarea o etiqueta..." value="${esc(state.query)}">
+        </div>
+        ${renderPhases(st)}
+      </section>
+
+      <section class="panel ${state.tab === "relevo" ? "active" : ""}" id="panel-relevo">
+        <div class="two-col">
+          <div class="box">
+            <h3>✅ Qué SÍ está construido hoy</h3>
+            <ul class="clean-list">${D.handoff.builtNow.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+          </div>
+          <div class="box">
+            <h3>⬜ Qué NO está construido todavía</h3>
+            <ul class="clean-list">${D.handoff.notBuiltYet.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+          </div>
+        </div>
+        <div class="box">
+          <h3>📜 Bitácora de sesiones y agentes</h3>
+          ${D.agentLog.map(item => `
+            <div class="log-item">
+              <div class="log-head">
+                <b>${esc(item.agent)} · Fase ${esc(item.phase)}</b>
+                <span>${esc(item.date)}</span>
+              </div>
+              <div><b>Construido:</b> ${esc(item.done)}</div>
+              <div style="margin-top:4px;color:var(--ink-soft)"><b>No tocado / pendiente:</b> ${esc(item.notDone)}</div>
+              ${item.files && item.files.length ? `
+                <div class="log-files">${item.files.map(f => `<span class="fchip">${esc(f)}</span>`).join("")}</div>
+              ` : ""}
+            </div>
+          `).join("")}
+        </div>
+      </section>
+
+      <section class="panel ${state.tab === "pilares" ? "active" : ""}" id="panel-pilares">
+        <div class="pillars">
+          ${D.pillars.map(p => `
+            <div class="pillar">
+              <div class="p-kanji">${esc(p.kanji)}</div>
+              <div>
+                <b>${esc(p.title)}</b>
+                <span>${esc(p.desc)}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="two-col">
+          <div class="box">
+            <h3>🚫 Explícitamente FUERA por ahora (Not Now)</h3>
+            <ul class="clean-list">${D.notNow.map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+          </div>
+          <div class="box">
+            <h3>📚 Documentos y accesos del proyecto</h3>
+            <p style="font-size:13px;color:var(--ink-soft);margin-top:0">
+              Todos los agentes leen estos archivos al arrancar y actualizan <code>roadmap-data.js</code> + <code>handoff.md</code> al cerrar cada bloque.
+            </p>
+            <div class="links-row">
+              <a class="link-btn" href="./index.html">⚔️ Abrir Juego</a>
+              <a class="link-btn" href="./editor.html">🎬 Editor Animaciones</a>
+              <a class="link-btn" href="./02-DOCS/wiki/gdd/stick-ronin-gdd.md">📖 GDD v2.0</a>
+              <a class="link-btn" href="./02-DOCS/wiki/gdd/roadmap.md">🗺 Roadmap MD</a>
+              <a class="link-btn" href="./02-DOCS/wiki/gdd/handoff.md">🔄 Handoff MD</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+
+    wireEvents();
+  }
+
+  function renderPhases(st) {
+    const q = state.query.trim().toLowerCase();
+    return D.phases.map(p => {
+      const ps = st.phaseStats[p.id];
+      const filteredTasks = p.tasks.filter(t => {
+        const est = effectiveStatus(t);
+        if (state.filter !== "all" && est !== state.filter) return false;
+        if (q) {
+          const hay = (t.title + " " + t.tag + " " + (t.notes || "") + " " + (t.owner || "")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if ((state.filter !== "all" || q) && !filteredTasks.length) return "";
+
+      const isActive = p.id === D.meta.activePhaseId;
+      const isDone = ps.pct === 100 && ps.total > 0;
+      const collapsed = !!state.collapsed[p.id];
+      const phaseBadge = isDone ? "done" : (isActive ? "in_progress" : p.status);
+
+      return `
+        <article class="phase ${isActive ? "is-active" : ""} ${isDone ? "is-done" : ""} ${collapsed ? "collapsed" : ""}">
+          <div class="phase-head" data-toggle="${esc(p.id)}">
+            <div class="phase-code">${esc(p.code)}</div>
+            <div class="phase-info">
+              <h3>${esc(p.title)}</h3>
+              <p>${esc(p.subtitle)}</p>
+            </div>
+            <div class="phase-right">
+              <span class="badge b-${esc(phaseBadge)}">${esc(STATUS_LABEL[phaseBadge] || phaseBadge)}</span>
+              <span style="font-size:12px;font-weight:800;color:var(--ink-soft)">${ps.done}/${ps.total} · ${ps.pct}%</span>
+            </div>
+          </div>
+          <div class="phase-bar"><i style="width:${ps.pct}%"></i></div>
+          <div class="phase-body">
+            ${p.gate ? `<div class="gate-box"><b>Gate</b>${esc(p.gate)}</div>` : ""}
+            ${p.metrics && p.metrics.length ? `
+              <div class="metrics-list">${p.metrics.map(m => `<span class="mchip">🎯 ${esc(m)}</span>`).join("")}</div>
+            ` : ""}
+            <div class="task-list">
+              ${filteredTasks.map(t => {
+                const est = effectiveStatus(t);
+                const local = isLocalOverride(t);
+                const checked = est === "done";
+                return `
+                  <div class="task t-${esc(est)}">
+                    <button type="button" class="chk ${checked ? "checked" : ""} ${local ? "local" : ""}" data-check="${esc(t.id)}" title="Marcar localmente para el próximo relevo">
+                      ${checked ? "✓" : ""}
+                    </button>
+                    <div class="t-body">
+                      <div class="t-top">
+                        <span class="t-title">${esc(t.title)}</span>
+                        <span class="t-tag">${esc(t.tag)}</span>
+                        <span class="badge b-${esc(est)}">${esc(STATUS_LABEL[est] || est)}</span>
+                        ${local ? '<span class="t-local">Check local</span>' : ""}
+                      </div>
+                      ${t.notes ? `<div class="t-notes">${esc(t.notes)}</div>` : ""}
+                      <div class="t-meta">ID: ${esc(t.id)} · Responsable: ${esc(t.owner || "Por asignar")}</div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("") || '<div class="box"><p style="margin:0;color:var(--ink-soft)">No hay tareas que coincidan con este filtro.</p></div>';
+  }
+
+  function wireEvents() {
+    document.getElementById("btnCopy").addEventListener("click", copyPrompt);
+    document.getElementById("btnCopy2").addEventListener("click", copyPrompt);
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveText(LS_THEME, state.theme);
+      applyTheme(state.theme);
+      render();
+    });
+    const resetBtn = document.getElementById("btnResetLocal");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.localChecks = {};
+        saveJSON(LS_CHECKS, state.localChecks);
+        toast("Checks locales restablecidos al estado oficial");
+        render();
+      });
+    }
+    const notesEl = document.getElementById("danielNotes");
+    notesEl.addEventListener("input", () => {
+      state.danielNotes = notesEl.value;
+      saveText(LS_NOTES, state.danielNotes);
+    });
+    document.querySelectorAll("[data-tab]").forEach(b => {
+      b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); });
+    });
+    document.querySelectorAll("[data-filter]").forEach(b => {
+      b.addEventListener("click", () => { state.filter = b.dataset.filter; render(); });
+    });
+    const sb = document.getElementById("searchBox");
+    if (sb) {
+      sb.addEventListener("input", () => {
+        state.query = sb.value;
+        const pos = sb.selectionStart;
+        render();
+        const nb = document.getElementById("searchBox");
+        if (nb) { nb.focus(); nb.setSelectionRange(pos, pos); }
+      });
+    }
+    document.querySelectorAll("[data-toggle]").forEach(h => {
+      h.addEventListener("click", () => {
+        const id = h.dataset.toggle;
+        state.collapsed[id] = !state.collapsed[id];
+        render();
+      });
+    });
+    document.querySelectorAll("[data-check]").forEach(c => {
+      c.addEventListener("click", () => {
+        const id = c.dataset.check;
+        let orig = null;
+        for (const p of D.phases) {
+          const found = p.tasks.find(x => x.id === id);
+          if (found) { orig = found; break; }
+        }
+        if (!orig) return;
+        const nextDone = effectiveStatus(orig) !== "done";
+        if ((nextDone && orig.status === "done") || (!nextDone && orig.status !== "done")) {
+          delete state.localChecks[id];
+        } else {
+          state.localChecks[id] = nextDone;
+        }
+        saveJSON(LS_CHECKS, state.localChecks);
+        render();
+      });
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
