@@ -163,14 +163,14 @@ canvas{display:block;touch-action:none}
 @keyframes pl{50%{opacity:.5}}
 @media (prefers-reduced-motion:reduce){#ov .go{animation:none}}
 
-/* ===== PANELES DE SISTEMA (Forja antigua, Dojo, Controles, Versiones, Multijugador) ===== */
-#forge,#dojo,#keys{position:fixed;inset:0;display:none;z-index:66;background:rgba(16,14,12,.97);color:var(--washi);font:14px var(--f-ui);overflow-y:auto;-webkit-overflow-scrolling:touch}
-#forge .fin,#dojo .fin,#keys .fin{width:100%;max-width:540px;margin:0 auto;padding:calc(12px + var(--sat)) 14px calc(40px + var(--sab));box-sizing:border-box}
-#forge .fh,#dojo .dh,#keys .dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:rgba(16,14,12,.98);border-bottom:1px solid var(--sumi-line);padding:8px 0 10px;z-index:2}
-#forge .fh b,#dojo .dh b,#keys .dh b{flex:1;font:800 19px var(--f-disp);letter-spacing:.04em}
-#forge .fh span{flex:1;font-size:12px;color:var(--washi-dim)}
-#forge button,#dojo button,#keys .kb{min-height:42px;padding:0 12px;border-radius:8px;border:1px solid var(--sumi-line-hi);background:var(--sumi-2);color:var(--washi);font:700 13px var(--f-ui);cursor:pointer}
-#forge button[disabled]{opacity:.4}#forge .fh button,#dojo .dh button{background:var(--red);border-color:var(--red-hi)}
+/* ===== PANELES DE SISTEMA (Dojo, Controles) ===== */
+#dojo,#keys{position:fixed;inset:0;display:none;z-index:66;background:var(--sumi);color:var(--washi);font:14px var(--f-ui);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#dojo .fin,#keys .fin{width:100%;max-width:540px;margin:0 auto;padding:calc(12px + var(--sat)) 14px calc(40px + var(--sab));box-sizing:border-box}
+#dojo .dh,#keys .dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:var(--sumi);border-bottom:1px solid var(--sumi-line);padding:8px 0 10px;z-index:2}
+#dojo .dh b,#keys .dh b{flex:1;font:800 19px var(--f-disp);letter-spacing:.04em}
+#dojo button,#keys .kb{min-height:42px;padding:0 12px;border-radius:8px;border:1px solid var(--sumi-line-hi);background:var(--sumi-2);color:var(--washi);font:700 13px var(--f-ui);cursor:pointer}
+#dojo .dh button{background:var(--red);border-color:var(--red-hi)}
+#dojo .dh button.secb{background:var(--sumi-2);border-color:var(--sumi-line-hi);color:var(--washi)}
 #dojo .sec{margin:16px 0 7px;font:800 11px var(--f-ui);color:var(--gold-hi);text-transform:uppercase;letter-spacing:.12em}
 #dojo .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
 #dojo button.on{background:rgba(201,162,74,.22);border-color:var(--gold);color:var(--gold-hi)}
@@ -181,25 +181,6 @@ canvas{display:block;touch-action:none}
 #keys table{width:100%;border-collapse:collapse}#keys td{padding:6px 4px;border-bottom:1px solid var(--sumi-line)}#keys td:first-child{width:38%;color:var(--washi-dim)}
 #keys .kb{min-width:84px;min-height:36px}#keys .kb.wait{background:var(--red);border-color:var(--washi);animation:pl 1s infinite}
 button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offset:2px}
-.radial{position:fixed;inset:0;z-index:68;background:rgba(12,10,8,.62);animation:rfade .12s ease-out}
-.radial .rc{position:fixed;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:var(--sumi-2);border:2px solid var(--washi);display:flex;align-items:center;justify-content:center;font-size:26px}
-@keyframes rfade{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.radial,.radial .rb{animation:none}}
-#forge .guide{position:fixed;inset:0;z-index:70;background:rgba(12,10,8,.84);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:14px 10px}
-#forge .gcard{width:min(460px,100%);background:var(--sumi-2);border:1px solid var(--sumi-line-hi);border-radius:12px;padding:12px}
-#forge .fc{isolation:isolate;position:relative;border:1.5px solid var(--sumi-line-hi);border-radius:10px;padding:8px 6px;background:var(--sumi-2);text-align:center;min-height:84px;box-sizing:border-box}
-#forge .fc[data-drag]{cursor:grab}#forge .fc.lift{opacity:.3}
-.fc.ghost{position:fixed;z-index:100;pointer-events:none;transform:rotate(-4deg) scale(1.06);box-shadow:0 10px 26px rgba(0,0,0,.6);background:var(--sumi-3);border:2px solid var(--washi);border-radius:10px;padding:8px 6px;text-align:center;color:var(--washi);font:12px var(--f-ui);opacity:.95}.fc.ghost sup{color:var(--gold-hi);font-weight:800}
-#forge .fc.sel{border-color:var(--washi)}#forge .fc.on{background:#272017;border-color:var(--gold)}
-#forge .nm{font-size:11px;line-height:1.2;margin-top:2px}#forge .rk{font-size:11px;margin-top:2px;color:var(--washi-dim)}
-#forge .tag{position:absolute;top:-8px;right:-4px;background:var(--red);border-radius:4px;font-size:10px;padding:1px 6px}
-#forge .dt{font-weight:800;font-size:15px}#forge .dd{font-size:12px;color:var(--washi-dim);margin:6px 0}
-#forge .fs{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;position:relative}
-#forge .fs.tap{background:var(--sumi-3);cursor:pointer}#forge .fs.tap:active{transform:scale(.98)}
-#forge .fs .dz{opacity:.75;font-size:16px}#forge .fs.hit{animation:shit 1.4s ease-out}
-#forge .fs .fl{position:absolute;left:40px;top:-4px;font:800 18px var(--f-disp);color:var(--washi);animation:sfl 1.3s ease-out forwards;pointer-events:none}
-@keyframes shit{0%{background:var(--sc)}100%{background:transparent}}
-@keyframes sfl{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 @keyframes fxpop{0%{transform:scale(.82);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-8px,4px)}75%{transform:translate(8px,-4px)}}
 
@@ -450,11 +431,14 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 #klab b.km{font:800 16px var(--f-ui);width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:rgba(18,16,14,.88);border:2px solid currentColor}#klab b.km.off{opacity:.8}
 #klab b.kc{font:800 22px var(--f-disp);text-shadow:0 2px 6px rgba(0,0,0,.85)}
 #klab b.kh{font-size:24px;opacity:.8}#klab b.kh.on{opacity:1;font-size:30px}
-#kgCodex{position:fixed;inset:0;z-index:80;background:rgba(16,14,12,.98);color:var(--washi);overflow-y:auto;padding:calc(12px + var(--sat)) 14px calc(24px + var(--sab));font:13px var(--f-ui);display:none}
+#kgCodex{position:fixed;inset:0;z-index:80;background:var(--sumi);color:var(--washi);overflow-y:auto;padding:calc(8px + var(--sat)) 14px calc(28px + var(--sab));font:13px var(--f-ui);display:none}
+#kgCodex .cx-in{max-width:680px;margin:0 auto}
+#kgCodex .cx-hd{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sumi);border-bottom:1px solid var(--sumi-line);padding:10px 0;margin-bottom:8px;z-index:2}
+#kgCodex .cx-hd b{font:800 19px var(--f-disp);letter-spacing:.06em;color:var(--washi)}
 #kgCodex h3{margin:16px 0 6px;font:800 15px var(--f-disp);letter-spacing:.06em;color:var(--gold-hi)}
 #kgCodex .cx{border:1px solid var(--sumi-line);background:var(--sumi-2);border-radius:8px;padding:8px 10px;margin:6px 0}
 #kgCodex .cx b{display:block;font:800 14px var(--f-disp);color:var(--washi)}#kgCodex .cx small{display:block;color:var(--washi-dim);margin-top:3px;line-height:1.45}
-#kgCodex button{position:sticky;top:0;width:100%;background:var(--red);color:var(--washi);border:1px solid var(--red-hi);border-radius:8px;padding:11px;font:800 14px var(--f-ui);z-index:2;cursor:pointer}
+#kgCodex button{background:var(--red);color:var(--washi);border:1px solid var(--red-hi);border-radius:8px;min-height:40px;padding:0 16px;font:700 13px var(--f-ui);cursor:pointer}
 @media (max-width:640px){.kcard{flex:1 1 100%;max-width:none;min-height:0}#kgo .ktitle{font-size:21px}.kcard .kname{font-size:17px}}
 @media (prefers-reduced-motion:reduce){
  .kcard,.fjp,.fjblade,.sr-brand h1,.sr-enso path,.sr-hanko,.sr-hanko::after,.sr-rule,.sr-shell,.sr-cta,.sr-card,.sr-grid,.sr-info-scroll,#ov .edl.edbig,#kgo .ktitle::after,#banner.in,#combo.stamp::after,.b.on::after,#hp.dmg,#inkSlash,#inkSlash::before,#inkSlash::after{animation:none!important;transition-duration:.08s!important;clip-path:none!important;stroke-dashoffset:0!important}
@@ -490,7 +474,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/sfx.js?v=20261206d"></script>
 <script src="engine/gpu-crowd.js?v=20261206c"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
-<script src="anim-sync.js?v=20261129a"></script>
+<script src="anim-sync.js?v=20261207a"></script>
 <script src="models/zmodel.js?v=20261206c"></script>
 <script src="engine/sumie-post.js?v=20261205b"></script>
 <script>
@@ -1320,7 +1304,15 @@ function actPress(a){if(a==='swap'){if((NET.on||SIEGE.on)&&NET.pickNear){mpPickA
 function menuConfirm(){if($('keys').style.display==='block')return;if(mtTreeOpen())return;if(state==='title'&&(!playerName||!$('bName')))return;if(state==='title'||(state==='dead'&&deadT>1.2)){initAudio();startGame()}else if(state==='pause')resumeGame()}
 addEventListener('keydown',e=>{initAudio();if((NET.on||SIEGE.on)&&NET.pickNear&&state==='play'&&e.code==='KeyX'){mpPickAct(false);return}
  if(rebind&&rebind.dev==='kb'){e.preventDefault();if(e.code==='Backspace'||e.code==='Delete')CTRL.kb[rebind.a][rebind.slot]='';else{for(const a in CTRL.kb)CTRL.kb[a]=CTRL.kb[a].map(c=>c===e.code?'':c);CTRL.kb[rebind.a][rebind.slot]=e.code}rebind=null;saveCtrl();renderKeys();return}
- if($('keys').style.display==='block'){if(e.code==='Escape')closeKeys();return}
+ if(e.code==='Escape'&&!e.repeat){
+  const cx=$('kgCodex');if(cx&&cx.style.display==='block'){cx.style.display='none';return}
+  if($('keys').style.display==='block'){closeKeys();return}
+  if(state==='dojo'){closeDojo();return}
+  if(typeof KGO!=='undefined'&&KGO&&KGO.style.display!=='none'){const md=KGO.dataset.mode;if(md==='tree'){KGH.mtGo();return}if(md==='arm'){goMenu();return}if(md==='cards'&&KOFFK==='start'){KGH.startBack();return}}
+  if(state==='pause'){resumeGame();return}
+  if($('ov').style.display==='flex'){const o=$('ov');if(o.querySelector('[data-mp="open"]')){mpScreen();return}if(o.querySelector('[data-mp="back"]')){mpAct('back');return}if(o.querySelector('#bBack')){if(state==='dead')showDead();else showTitle();return}}
+ }
+ if($('keys').style.display==='block')return;
  const k=KM[e.code];
  if(state!=='play'){if(e.repeat)return;if(k==='menu'&&state==='pause'){resumeGame();return}if(k==='jump'||k==='atk'||e.code==='Enter')menuConfirm();return}
  if(!k)return;e.preventDefault();if(e.repeat&&(k==='swap'||k==='menu'))return;
@@ -1375,7 +1367,7 @@ function autoProfile(gp){const pid=gp.id+'#v2';if(CTRL.customPad===gp.id||CTRL.p
 /* navegación de menús con mando */
 const gnav={el:null,rep:0,dir:''};
 function menuRoot(){if($('keys').style.display==='block')return $('keys');const vis=id=>{const e=$(id);return e&&getComputedStyle(e).display!=='none'};if(state==='forge'&&vis('kgo'))return $('kgo');if(state==='dojo'&&vis('dojo'))return $('dojo');if(state!=='play'&&vis('ov'))return $('ov');return null}
-function navItems(root){const rd=root.querySelector('.radial,.guide .gcard');if(rd)root=rd;return Array.from(root.querySelectorAll('button,a,.go,[data-k],[data-a],[data-act],[data-d],[data-u],[data-v],[data-n],select')).filter(e=>{if(e.disabled||e.classList.contains('radial'))return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden'})}
+function navItems(root){return Array.from(root.querySelectorAll('button,a,.go,[data-k],[data-a],[data-act],[data-d],[data-u],[data-v],[data-n],select')).filter(e=>{if(e.disabled)return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden'})}
 function navSig(e){const d=e.dataset||{};return [e.tagName,e.id,d.act,d.u,d.s,d.v,d.d,d.n,d.k,d.a].join('|')}
 function navSet(e){if(gnav.el)gnav.el.classList.remove('gpf');gnav.el=e;if(e){const sg=navSig(e),r=gnav.root||document;gnav.sig=sg;gnav.sidx=navItems(r).filter(x=>navSig(x)===sg).indexOf(e);e.classList.add('gpf');try{e.scrollIntoView({block:'nearest'})}catch(_){}}}
 function navMove(root,d){const it=navItems(root);if(!it.length)return;if(!gnav.el||!it.includes(gnav.el)){navSet(it.find(e=>e.id==='bCont'||e.id==='bResume')||it.find(e=>e.classList.contains('go'))||it.find(e=>e.dataset.act&&e.dataset.act!=='go')||it[0]);return}
@@ -1420,12 +1412,12 @@ function goMenu(){if(NET.on)mpLeave();if(SIEGE.on)siegeStop();SIEGE.held=null;SI
 function openKeys(){rebind=null;$('keys').style.display='block';renderKeys()}
 function closeKeys(){rebind=null;wiz=null;$('keys').style.display='none';if(state==='title')showTitle()}
 function renderKeys(){const k=$('keys');if(k.style.display!=='block')return;const w=(d,a,sl)=>rebind&&rebind.dev===d&&rebind.a===a&&rebind.slot===sl;
- k.innerHTML=`<div class="fin"><div class="dh"><b>🎮 Controles</b><button class="kb" data-k="def">Restaurar</button><button class="kb" data-k="close" style="background:#d1242c;border-color:#d1242c">✕ Cerrar</button></div>
- <p style="opacity:.7;margin:4px 0">Toca una casilla y pulsa la tecla o el botón del mando que quieras. Retroceso/Supr deja la tecla vacía. Se guardan en este navegador.</p>
- ${wiz?`<div style="background:#2c2832;border:2px solid #d1242c;border-radius:12px;padding:14px;margin:10px 0;text-align:center"><div style="opacity:.7">Paso ${wiz.i+1} de ${wiz.steps.length}</div><div style="font:800 20px system-ui;margin:8px 0;color:#fff">${wiz.steps[wiz.i]?wiz.steps[wiz.i].m:''}</div><div style="opacity:.7;margin-bottom:8px">${wiz.wait?(wiz.why?'⏳ '+wiz.why:'Suelta todo…'):'✔ Listo: hazlo ahora'}</div><button class="kb" data-k="wizx">Omitir</button> <button class="kb" data-k="wizc">Terminar</button></div>`:
- `<button class="kb" data-k="wiz" style="width:100%;min-height:48px;margin:8px 0;background:#d1242c;border-color:#d1242c;font-size:15px">🎮 Configurar mando paso a paso</button>`}
- <pre id="padDiag" style="background:#1b181e;border-radius:10px;padding:8px;font:12px ui-monospace,monospace;white-space:pre-wrap;margin:4px 0">…</pre>
- <p style="opacity:.7;margin:4px 0;font-size:12px">8BitDo: si va raro, ponlo en modo <b>X-input</b> (según modelo: interruptor «X» o mantener Start+X al encenderlo) y luego usa «Configurar mando».</p>
+ k.innerHTML=`<div class="fin"><div class="dh"><b>Controles</b><button class="kb" data-k="def" type="button">Restaurar</button><button class="kb" data-k="close" type="button" style="background:var(--red);border-color:var(--red-hi)">← Volver</button></div>
+ <p style="color:var(--washi-dim);margin:8px 0 6px">Toca una casilla y pulsa la tecla o el botón del mando que quieras. Retroceso/Supr deja la tecla vacía. Se guardan en este navegador.</p>
+ ${wiz?`<div style="background:var(--sumi-2);border:1.5px solid var(--red);border-radius:10px;padding:14px;margin:10px 0;text-align:center"><div style="color:var(--washi-dim)">Paso ${wiz.i+1} de ${wiz.steps.length}</div><div style="font:800 19px var(--f-disp);margin:8px 0;color:var(--washi)">${wiz.steps[wiz.i]?wiz.steps[wiz.i].m:''}</div><div style="color:var(--washi-dim);margin-bottom:10px">${wiz.wait?(wiz.why||'Suelta todo…'):'Listo: hazlo ahora'}</div><button class="kb" data-k="wizx" type="button">Omitir</button> <button class="kb" data-k="wizc" type="button">Terminar</button></div>`:
+ `<button class="kb" data-k="wiz" type="button" style="width:100%;min-height:46px;margin:8px 0;background:var(--red);border-color:var(--red-hi);font-size:14px">Configurar mando paso a paso</button>`}
+ <pre id="padDiag" style="background:var(--sumi-2);border:1px solid var(--sumi-line);border-radius:8px;padding:8px 10px;font:12px ui-monospace,monospace;white-space:pre-wrap;margin:6px 0;color:var(--washi-dim)">…</pre>
+ <p style="color:var(--washi-dim);margin:4px 0 10px;font-size:12px">8BitDo: si va raro, ponlo en modo <b>X-input</b> (según modelo: interruptor «X» o mantener Start+X al encenderlo) y luego usa «Configurar mando».</p>
  <table><tr><td></td><td><b>Tecla</b></td><td><b>Alternativa</b></td><td><b>Mando</b></td></tr>${ACTS.map(([a,n])=>`<tr><td>${n}</td>
  <td><button class="kb${w('kb',a,0)?' wait':''}" data-k="kb" data-a="${a}" data-s="0">${w('kb',a,0)?'pulsa…':keyName(CTRL.kb[a][0])}</button></td>
  <td><button class="kb${w('kb',a,1)?' wait':''}" data-k="kb" data-a="${a}" data-s="1">${w('kb',a,1)?'pulsa…':keyName(CTRL.kb[a][1])}</button></td>
@@ -2654,7 +2646,7 @@ function kfRepo(){if(!window.ANSY||/github\.io$/.test(location.hostname))return;
 function loadKF(){
  KF={};
  try{let lib=null;try{lib=JSON.parse(localStorage.getItem('animeditor_v1'))}catch(e){}if(!lib||!Array.isArray(lib.anims))lib=JSON.parse(JSON.stringify(BUILTIN));if(lib&&Array.isArray(lib.anims))for(const a of lib.anims){
-  if(!a||!a.live||!(KF_SLOTS.includes(a.slot)||/^[a-z]+:[a-z0-9]+$/.test(a.slot))||!Array.isArray(a.keys)||!a.keys.length)continue;
+  if(!a||!a.live||a.weapon==='tessen'||a.weapon==='yari'||/^(?:tessen|yari):/.test(a.slot||'')||!(KF_SLOTS.includes(a.slot)||/^[a-z]+:[a-z0-9]+$/.test(a.slot))||!Array.isArray(a.keys)||!a.keys.length)continue;
   if(!a.keys.every(k=>k&&k.p&&['head','neck','pel','hL','hR','fL','fR'].every(j=>Array.isArray(k.p[j])&&k.p[j].length===3)))continue;
   a.keys.forEach(k=>{k.blade=k.blade||[.12,-.38,.92];k.root=k.root||[0,0,0];k.ry=k.ry||0;k.rx=k.rx||0;k.rz=k.rz||0});a.keys.sort((x,y)=>x.t-y.t);a.hits=Array.isArray(a.hits)?a.hits:[];a.dur=Math.max(.1,+a.dur||1);
   KF[a.slot]=a;}}catch(e){}
@@ -4287,7 +4279,7 @@ function kgRenderOffer(anim){const G=RUN.kg,hk=G.hok&&G.hok[G.hokSel];const kami
  const title=KOFFK==='start'?'ELIGE TU PRIMERA BENDICIÓN':KOFFK==='orb'?'ORBE DEL KAMI':'ELIGE UNA BENDICIÓN';
  KGO.innerHTML=`<div class="krays" style="--kc:${kami?kami.c:'#ffd23a'}"></div><div class="kwrap${anim?' anim':''}">${kgHead(title,KOFFK==='start'?'Para el botón de ataque':KOFFK==='orb'?'Regalo de un minijefe':`OLEADA ${wave} ✔`)}${kami?`<div class="kgod" style="--kc:${kami.c}">⛩ ${kami.k} ${kami.n.toUpperCase()}<small>${kami.st?kami.st+': '+kgTxt(kami.sd,1):kami.sd}</small></div>`:''}
  <div class="krow">${KOFF.o.map((o,i)=>kgCardHTML(o,i)).join('')}</div>
- <div class="kfoot">${KOFFK==='wave'&&P.hp<P.hpMax&&G.done.heal!==wave?`<button data-k="heal" class="kb" ${RUN.tama<KG.shop.hokora?'disabled':''}>⛩ Curar +30 · ${KG.shop.hokora} 魂</button>`:''}<span class="khelp">Toca para elegir · mantén para ver detalles</span></div></div>`;
+ <div class="kfoot">${KOFFK==='start'?'<button data-k="startBack" class="kb" type="button">← Armería</button>':''}${KOFFK==='wave'&&P.hp<P.hpMax&&G.done.heal!==wave?`<button data-k="heal" class="kb" ${RUN.tama<KG.shop.hokora?'disabled':''}>⛩ Curar +30 · ${KG.shop.hokora} 魂</button>`:''}<span class="khelp">Toca para elegir · mantén para ver detalles</span></div></div>`;
  if(anim){KGO.classList.add('lock');setTimeout(()=>KGO&&KGO.classList.remove('lock'),650)}
  if(KOFFK==='start')kgTip()}
 function kgTip(){try{if(localStorage.getItem('stickronin_kgtip'))return;localStorage.setItem('stickronin_kgtip','1')}catch(_){return}
@@ -4575,10 +4567,10 @@ function mtTreeOpen(){return!!(KGO&&KGO.style.display!=='none'&&KGO.dataset.mode
 function mtOpen(from){MTFROM=from;MTSEL=null;kgOverlay('tree').dataset.mode='tree';mtRender(true);KGO.classList.add('lock');setTimeout(()=>KGO&&KGO.classList.remove('lock'),from==='end'?700:150)}
 function mtRender(anim){const l=mtLv(),a=l?MT.lvNeed(l):0,b=MT.lvNeed(l+1),f=clamp((META.total-a)/(b-a),0,1),up=MTFROM==='end'&&l>(mtRun.lv0??l);let det='<div class="mtdet mtem">Toca una habilidad</div>';
  if(MTSEL){const B=MTREE[MTSEL[0]],N=B.L[MTSEL[1]],n=META.t[N[0]]|0,lk=mtLock(B,MTSEL[1]),mx=n>=N[4],c=mtCost(N),ok=!lk&&!mx&&META.gold>=c;det=`<div class="mtdet" style="--kc:${B.c}"><i>${N[1]}</i><div><b>${N[2]} <small>${n}/${N[4]}</small></b><span>${N[3]}${N[4]>1?' por nivel':''}</span></div><button data-k="mtBuy" class="kb${ok?' ok':''}" ${ok?'':'disabled'}>${mx?'✔ Máx.':lk?'🔒 '+lk:'🪙 '+c}</button></div>`}
- KGO.innerHTML=`<div class="krays" style="--kc:#ffd23a"></div><div class="kwrap mtwrap${anim?' anim':''}"><div class="khead"><div class="kbar"><span class="ktama">🪙 ${Math.floor(META.gold)}</span><span class="kwave">${MTFROM==='end'?`Esta partida: <b>+${Math.floor(mtRun.gold||0)} 🪙</b> · oleada ${wave}`:'Lo que compras se queda para siempre'}</span></div>
+ KGO.innerHTML=`<div class="krays" style="--kc:#ffd23a"></div><div class="kwrap mtwrap${anim?' anim':''}"><div class="khead"><div class="kbar"><span class="ktama">🪙 ${Math.floor(META.gold)}</span><span class="kwave">${MTFROM==='end'?`Esta partida: <b>+${Math.floor(mtRun.gold||0)} 🪙</b> · oleada ${wave}`:'Lo que compras se queda para siempre'}</span>${MTFROM!=='end'?'<button data-k="mtGo" class="kb" type="button">← Volver</button>':''}</div>
  <div class="ktitle">ÁRBOL DEL RŌNIN</div><div class="mtlv${up?' up':''}"><b>威 ${l}</b><div class="mtbar"><i style="width:${(f*100).toFixed(1)}%"></i><em>${up?'¡Sube de prestigio! · ':''}${Math.floor(META.total-a)} / ${b-a} 🪙 · +${Math.min(l,MT.lvCap)} % daño y vida</em></div></div></div>
  <div class="mttree">${MTREE.map((B,bi)=>`<div class="mtbr" style="--kc:${B.c}"><div class="mtbn">${B.k} ${B.n}</div>${B.L.map((N,i)=>{const n=META.t[N[0]]|0,lk=mtLock(B,i),mx=n>=N[4],ok=!lk&&!mx&&META.gold>=mtCost(N);return`<div class="mtln${n||!i?' on':''}"></div><button data-k="mtSel" data-b="${bi}" data-i="${i}" class="mtn${n?' on':''}${mx?' mx':''}${lk?' lk':''}${ok?' ok':''}${MTSEL&&MTSEL[0]===bi&&MTSEL[1]===i?' sel':''}${i===4?' cap':''}"><i>${lk&&!n?'🔒':N[1]}</i><u>${mx?'✔':n+'/'+N[4]}</u></button>`}).join('')}</div>`).join('')}</div>
- ${det}<button data-k="mtGo" class="kgo">${MTFROM==='arm'?'◀ Armería':'Seguir ▶'}</button></div>`}
+ ${det}<button data-k="mtGo" class="kgo">${MTFROM==='arm'?'← Armería':MTFROM==='title'?'← Menú':MTFROM==='dead'?'← Volver':'Seguir ▶'}</button></div>`}
 KGH.mtSel=b=>{if(KGO.classList.contains('lock'))return;MTSEL=[+b.dataset.b,+b.dataset.i];sfx('swish');mtRender()};
 KGH.mtBuy=b=>{if(!MTSEL)return;const B=MTREE[MTSEL[0]],N=B.L[MTSEL[1]],n=META.t[N[0]]|0,c=mtCost(N);if(n>=N[4]||mtLock(B,MTSEL[1])||META.gold<c)return;META.gold-=c;META.t[N[0]]=n+1;mtSave();mtCalc();sfx('parry');kgVib(30,true);const el=KGO.querySelector('.mtn.sel');if(el)kgBurst(el,B.c);mtRender()};
 KGH.mtOpen=b=>mtOpen(b.dataset.v||'title');
@@ -4609,12 +4601,14 @@ function kgRenderArm(){const A=KARM,skc={'Fácil':'#7dc48d','Media':'#e2c275','D
  const styRow=j=>{const t=A.w[j],R=RYU[t],un=!!RYUM.u[t],cur=A.sty[t]||null,K=KAI[t];return`<div class="kas${A.sel===j?' act':''}" data-k="asel" data-j="${j}"><div class="kah">${'①②'[j]} ${wIcon(t,'#e2c275',30)} <b>${TYPE_N[t]}</b><span>会心 ×${String(K.m).replace('.',',')}: ${K.d}</span></div>
   <div class="kar"><button data-k="asty" data-j="${j}" data-v="" class="${!cur?'on':''}">基本 Kihon</button><button data-k="asty" data-j="${j}" data-v="${R[0]}" class="${cur===R[0]?'on':''}" ${un?'':'disabled'}>${un?`流 ${R[1]} · Nv ${ryuLevel(R[0])}`:`🔒 ${R[1]}`}</button></div>
   <div class="kad">${un?R[2]+(RYU_UP[R[0]]&&cur===R[0]?'<span class="kup">'+RYU_UP[R[0]].map((x,i)=>`<i class="${ryuLevel(R[0])>=i+2?'on':''}">Nv ${i+2} · ${x}</i>`).join('')+'</span>':''):'Reto: vence a un jefe con la '+TYPE_N[t]+' en la mano'}</div></div>`};
- KGO.innerHTML=`<div class="krays" style="--kc:#c8102e"></div><div class="kwrap anim"><div class="khead"><div class="ktitle">ARMERÍA</div><div class="kwave">Toca una ranura y elige arma</div></div>
+ KGO.innerHTML=`<div class="krays" style="--kc:#c8102e"></div><div class="kwrap anim"><div class="khead"><div class="kbar"><button data-k="armBack" class="kb" type="button">← Menú</button><span class="kwave" style="text-align:right">Toca una ranura y elige arma</span></div><div class="ktitle">ARMERÍA</div></div>
  ${styRow(0)}${styRow(1)}${Object.keys(TYPE_N).every(wpOK)?'':`<div class="wphow${A.tip?' on':''}"><span>🔒</span><span>▶</span><span><small>${A.tip?'Coge '+TYPE_N[A.tip]+' del suelo':'Cógela del suelo'}</small></span><span>▶</span><span><small>${A.tip?'×'+wpNeed(A.tip)+' bajas':'Consigue bajas'}</small></span><span>▶</span><span>🔓</span></div>`}<div class="kgrid">${Object.keys(TYPE_N).map(tile).join('')}</div>
  <div class="kfx"><button data-k="fx" data-v="shake" class="${KGFX.shake?'on':''}">Temblor</button><button data-k="fx" data-v="flash" class="${KGFX.flash?'on':''}">Destellos</button><button data-k="fx" data-v="vib" class="${KGFX.vib?'on':''}">Vibración</button><button data-k="fx" data-v="num" class="${KGFX.num?'on':''}">Daño</button><button data-k="fx" data-v="model" class="${KGFX.model?'on':''}">Modelos 3D</button><button data-k="fx" data-v="ink" class="${KGFX.ink?'on':''}">Estilo tinta</button><button data-k="fx" data-v="pmodel" class="${KGFX.pmodel?'on':''}">Prota 3D</button><button data-k="fx" data-v="full" class="${KGFX.full?'on':''}">Pantalla completa</button></div>
  <div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de sakura · supera la oleada '+BOSS2+' en Azoteas':KARM.map?'Mapa: Bosque de sakura 難':'Mapa: Azoteas'}${mapOK()?' · cambiar':''}</button></div>
  <div class="mtrow"><button data-k="mtOpen" data-v="arm" class="kb">Árbol · ${Math.floor(META.gold)} oro</button><button data-k="mtPres" class="kb${KARM.pres&&presOK()?' act':''}" ${presOK()?'':'disabled'}>${presOK()?'威 Prestigio: '+(KARM.pres?'SÍ':'NO'):'Prestigio · supera la oleada '+BOSS2+' en Azoteas'}</button></div>
  <button data-k="ago" class="kgo">ENTRAR EN COMBATE</button></div>`}
+KGH.armBack=()=>goMenu();
+KGH.startBack=()=>{KOFF=null;resetGame();kgArmeria()};
 KGH.alk=b=>{KARM.tip=b.dataset.t;sfx('block');kgVib(20);kgRenderArm()};
 KGH.aw=b=>{KARM.tip=null;const t=b.dataset.t,A=KARM,o=A.w.indexOf(t);if(o>=0&&o!==A.sel){A.w[o]=A.w[A.sel]}A.w[A.sel]=t;A.sel=1-A.sel;sfx('swish');kgRenderArm()};
 KGH.asel=b=>{KARM.sel=+b.dataset.j;kgRenderArm()};
@@ -4638,7 +4632,7 @@ function kgCodex(){const kami=KAMI_IDS.map(k=>{const K=KAMI[k];return`<div class
  const fj=`<div class="cx"><b>等級 Rareza</b><span>${FJ.rarN.map((n,i)=>`<b style="color:${FJ.rarC[i]}">${n}</b> ×${String(FJ.rarM[i]).replace('.',',')}`).join(' · ')}</span><small>La rareza sube el daño y además la velocidad de ataque, la carga y la recarga del especial (+6/12/20 %). En la ofuda también sube los talismanes por toque (1·1·3 → 1·1·4 → 1·2·4 → 2·2·5), su alcance y su explosión (+15/30/50 %). Las armas iguales llenan la barra de fusión; las de otro tipo se cambian, se venden o se funden en acero; el botón bajo el de cambiar arma elige qué pasa con las del suelo: ✋ Manual (las iguales se fusionan y el resto pregunta), 魂 Auto-venta (se vende todo lo que pisas) o ⛓ Auto-forja (las iguales se fusionan y el resto se hace acero). El arma que acabas de soltar sigue igual, con su afilado, y durante esa oleada siempre te pregunta. Las sueltan zombis, arañas, yokai, minijefes, onis y jefes.</small></div>`+`<div class="cx"><b>研 Afilado</b><span>${FJ.afi.map(a=>(a.k?a.k+' ':'')+a.n).join(' · ')}</span><small>Terrorífica: una estadística +60 % y otra −30 %. Divina: +50 % de daño y +20 % a todo.</small></div>`+Object.keys(FJ.st).map(k=>`<div class="cx" style="--kc:${FJ.st[k].c}"><b>${FJ.st[k].k} ${FJ.st[k].n}</b><span>${FJ.st[k].d}</span></div>`).join('')+`<div class="cx"><b>⛏ Menas</b><span>Al empezar cada oleada aparecen rocas con vetas: 3 golpes y sueltan una piedra. También las dan los minijefes.</span></div>`;
  return`<h3>⛩ Los 8 kami</h3>${kami}<h3>結 Musubi (dúos)</h3>${duo}<h3>変 Henge</h3>${hg}<h3>祟 Campeones</h3>${ta}<h3>⚔ Armas</h3>${ar}<h3>鍛 Forja</h3>${fj}${fusBook()}`}
 
-function kgShowCodex(){let d=$('kgCodex');if(!d){d=document.createElement('div');d.id='kgCodex';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target.closest('button'))d.style.display='none'})}d.innerHTML='<button>✖ Cerrar códice</button>'+kgCodex();d.style.display='block';d.scrollTop=0}
+function kgShowCodex(){let d=$('kgCodex');if(!d){d=document.createElement('div');d.id='kgCodex';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target.closest('button'))d.style.display='none'})}d.innerHTML='<div class="cx-in"><div class="cx-hd"><b>CÓDICE</b><button type="button">← Volver</button></div>'+kgCodex()+'</div>';d.style.display='block';d.scrollTop=0}
 
 
 // ===== comportamiento propio de cada tipo de arma =====
@@ -5128,7 +5122,7 @@ function dojoSpawn(kind,n){
 }
 function dojoFreeze(on){TRAIN.freeze=on;for(const e of zs){if(e.kind||e.spider){e.atkCd=on?1e9:1;continue}if(on){if(e.spd0===undefined)e.spd0=e.speed;e.speed=0;e.atkCd=1e9}else{if(e.spd0!==undefined)e.speed=e.spd0;e.atkCd=1}}}
 function renderDojo(){const T=TRAIN,W=RUN.wpn[T.slot];
- let h=`<div class="dh"><b>⚙ DOJO</b><button data-d="close">Volver ▶</button></div>`;
+ let h=`<div class="dh"><b>DOJO</b><button data-d="exit" class="secb" type="button">← Menú</button><button data-d="close" type="button">Entrenar ▶</button></div>`;
  h+=`<div class="sec">Arma en ranura ${T.slot+1}: ${W.name}</div><div class="row"><button data-d="slot" data-v="0" class="${T.slot===0?'on':''}">Ranura ① ${TYPE_N[RUN.wpn[0].type]}</button><button data-d="slot" data-v="1" class="${T.slot===1?'on':''}">Ranura ② ${TYPE_N[RUN.wpn[1].type]}</button></div>`;
  h+=`<div class="sec">Elegir arma</div><div class="gr">${TYPES.map(t=>`<button class="wb${W.type===t?' on':''}" data-d="wpn" data-v="${t}"><span>${TYPE_I[t]}</span>${TYPE_N[t]}</button>`).join('')}</div><div class="sec" style="text-transform:none;opacity:.85">${WDESC[W.type]}</div>`;
  {const R=RYU[W.type],c=RUN.sty&&RUN.sty[W.type],lv=T.styLv||1;h+=`<div class="sec">Estilo (aquí puedes probarlo aunque no lo tengas)</div><div class="row"><button data-d="sty" data-v="" class="${c?'':'on'}">基本 Kihon</button><button data-d="sty" data-v="${R[0]}" class="${c?'on':''}">流 ${R[1]}</button>${c?`<button data-d="slv">Nivel ${lv} ▸</button>`:''}</div>${c?`<div class="sec" style="text-transform:none;opacity:.85">${R[2]}${RYU_UP[c]?' · '+RYU_UP[c].slice(0,lv-1).map((x,i)=>'Nv '+(i+2)+': '+x).join(' · '):''}</div>`:''}`}
@@ -5447,26 +5441,30 @@ function mpTags(){let box=document.getElementById('mpTags');if(!box){box=documen
   p.tag.style.display='block';p.tag.style.left=((vTag.x+1)/2*innerWidth)+'px';p.tag.style.top=((1-vTag.y)/2*innerHeight)+'px'}}
 // --- pantallas ---
 function mpScreen(msg,err){const o=$('ov');o.style.display='flex';
- o.innerHTML=`<h1 style="font-size:40px">👥 MULTIJUGADOR</h1>
- <p style="font:14px system-ui;opacity:.75;margin:0 0 6px">Hasta 4 jugadores · comparte el código de la sala</p>
- ${msg?`<p style="font:700 15px system-ui;color:${err?'#ff6a5a':'#ffd04a'}">${esc(msg)}</p>`:''}
- <button class="edl" data-mp="create" type="button" style="font-size:17px;padding:12px 20px;background:#d1242c;border-color:#d1242c">➕ Crear sala</button>
- <div style="display:flex;gap:8px;align-items:center;margin:6px 0"><input id="mpIn" maxlength="4" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" style="width:120px;font:800 22px system-ui;letter-spacing:4px;text-align:center;text-transform:uppercase;padding:8px;border-radius:10px;border:2px solid #555;background:#1e1a21;color:#fff"><button class="edl" data-mp="join" type="button" style="font-size:17px;padding:12px 18px">Unirse ▶</button></div>
- <button class="edl" data-mp="siege" type="button" style="font-size:15px">🏯 Probar Asedio con 3 bots</button>
- <div style="display:flex;gap:8px"><button class="edl" data-mp="info" type="button">ℹ Info</button><button class="edl" data-mp="back" type="button">← Volver</button></div>${verTag()}`;
+ o.innerHTML=`<div class="sr-shell" style="width:min(400px,94vw)">
+ <div class="sr-brand"><h1 style="font-size:clamp(26px,7.5vw,40px)">SALA</h1><span class="sr-hanko" aria-hidden="true">共闘</span></div>
+ <div class="sr-rule"></div>
+ <p style="color:var(--washi-dim);font-size:13px;margin:0">Hasta 4 jugadores · comparte el código de la sala</p>
+ ${msg?`<p style="font:700 14px var(--f-ui);color:${err?'#eb8b8b':'var(--gold-hi)'};margin:2px 0">${esc(msg)}</p>`:''}
+ <button class="sr-cta" data-mp="create" type="button">CREAR SALA</button>
+ <div style="display:flex;gap:8px;align-items:stretch;width:100%"><input id="mpIn" maxlength="4" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0;font:700 20px var(--f-disp);letter-spacing:4px;text-align:center;text-transform:uppercase;padding:10px 8px;border-radius:8px;border:1.5px solid var(--sumi-line-hi);background:var(--sumi-2);color:var(--washi)"><button class="edl primary" data-mp="join" type="button" style="flex:0 0 auto;min-width:116px">Unirse ▶</button></div>
+ <button class="edl" data-mp="siege" type="button" style="width:100%">Asedio cooperativo (3 bots)</button>
+ <div class="sr-actions"><button class="edl" data-mp="info" type="button">${UI_ICO.info} Cómo jugar</button><button class="edl" data-mp="back" type="button">← Volver</button></div>
+ ${verTag()}</div>`;
  const i=$('mpIn');if(i)i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')mpAct('join')})}
 function mpInfo(){const o=$('ov');o.style.display='flex';
- o.innerHTML=`<h2 style="margin:0 0 8px">👥 Cómo funciona</h2>
+ o.innerHTML=`<div class="sr-shell" style="width:min(520px,94vw)">
+ <div class="sr-brand"><h1 style="font-size:clamp(24px,6.8vw,34px)">MULTIJUGADOR</h1><span class="sr-hanko" aria-hidden="true">共闘</span></div>
  <div class="mpi">
- <div><b>🔗 Conectarse</b><span>Uno pulsa «Crear sala» y los demás escriben su código. Vale en la misma wifi o desde casas distintas. Solo en la versión de GitHub.</span></div>
- <div><b>🏯 Sala libre</b><span>Al entrar no hay daño: moveos y esperad a todos.</span></div>
- <div><b>⚔ Cacería</b><span>El anfitrión la empieza. Todos contra todos; gana el primero a 10 bajas o el que más tenga a los 5 min. Reapareces a los 3 s.</span></div>
- <div><b>🗡 Armas</b><span>Empezáis con katana. Salen armas por el mapa: al empezar y cada vez que reapareces puedes coger una: pasa por encima y pulsa el botón que aparece sobre el especial (✖ la quita). Mientras sigas vivo te quedas con ella 🔒. Cada una trae bendiciones de los kami (🔥 quema, ❄ ralentiza, ⚡ rayo, 🩸 herida que estalla, 🌸 controles al revés, 🌙 críticos, 🌪 empuje, 🦊 robo de vida): cuanto más avanza la partida, más bendiciones y de más nivel.</span></div>
- <div><b>🛡 Parry</b><span>Ataca justo cuando te golpean, de frente: bloqueas y lanzas volando al otro. Luego 1 s de recarga. No machaques: si pulsas seguido casi no sirve y, si fallas, esperas medio segundo.</span></div>
- <div><b>🏹 Disparos</b><span>Apuntan con un poco de retraso: muévete para esquivarlos o atácalos para desviarlos. Los cargados no se desvían.</span></div>
- <div><b>🏯 Asedio (prueba)</b><span>Tú y 3 compañeros IA contra oleadas de zombis duros (4 golpes, pegan fuerte), yokai y arañas. Empiezas con un arma al azar y una bendición. Llevas 2 armas en mano (cámbialas con ⇄); las del suelo se equipan con ✔ o se dejan con ✖. Al acabar cada oleada eliges una bendición de los kami, como en el modo normal: los santuarios ⛩ deciden de qué kami es. Tus bendiciones no afectan a los compañeros IA. Cada 3 oleadas sale un jefe, alternando. 迦楼羅 Karura (tengu-grifo de 4 patas y 4 alas, muy rápido): su ventarrón te aleja y, de cerca, te lanza con daño (con el gancho lanzado no te hace daño); se eleva y embiste contra uno; desde el cielo lanza una lluvia de plumas que daña a todos en un área grande (mira las marcas del suelo); y corre a por uno y se lo lleva volando (solo se le alcanza con el gancho desde un sitio alto, o enganchándole mientras agarra). Usa el gancho para subirte a su espalda y pegarle ×2 (SALTO para bajar); flechas y disparos solo le dañan desde abajo o por la espalda, y los cargados hacen poco. Si os subís los 4 se zarandea, huye a una esquina y se cura hasta un 15 % (2 veces por combate, o siempre si le quitáis más del 30 % los 4 encima). 大鬼 Ō-oni: lanza zombis, barre con el kanabō, salta y aplasta, y si estás muy cerca te agarra: machaca ATACAR o te lanza muerto. Salta para esquivar sus golpes (el barrido de frente solo si saltas muy alto) y pégale por la espalda para hacer ×2,5. Para levantar a un caído, quédate encima de su cuerpo 1,5 s. Si caéis todos, se acaba.</span></div>
+ <div><b>Conectarse</b><span>Uno pulsa «Crear sala» y los demás escriben su código. Vale en la misma wifi o desde casas distintas. Solo en la versión de GitHub.</span></div>
+ <div><b>Sala libre</b><span>Al entrar no hay daño: moveos y esperad a todos.</span></div>
+ <div><b>Cacería</b><span>El anfitrión la empieza. Todos contra todos; gana el primero a 10 bajas o el que más tenga a los 5 min. Reapareces a los 3 s.</span></div>
+ <div><b>Armas</b><span>Empezáis con katana. Salen armas por el mapa: al empezar y cada vez que reapareces puedes coger una: pasa por encima y pulsa el botón que aparece sobre el especial (✖ la quita). Mientras sigas vivo te quedas con ella. Cada una trae bendiciones de los kami: cuanto más avanza la partida, más bendiciones y de más nivel.</span></div>
+ <div><b>Parry</b><span>Ataca justo cuando te golpean, de frente: bloqueas y lanzas volando al otro. Luego 1 s de recarga. No machaques: si pulsas seguido casi no sirve y, si fallas, esperas medio segundo.</span></div>
+ <div><b>Disparos</b><span>Apuntan con un poco de retraso: muévete para esquivarlos o atácalos para desviarlos. Los cargados no se desvían.</span></div>
+ <div><b>Asedio (3 bots)</b><span>Tú y 3 compañeros IA contra oleadas de zombis duros (4 golpes, pegan fuerte), yokai y arañas. Empiezas con un arma al azar y una bendición. Llevas 2 armas en mano (cámbialas con ⇄); las del suelo se equipan con ✔ o se dejan con ✖. Al acabar cada oleada eliges una bendición de los kami, como en el modo normal: los santuarios ⛩ deciden de qué kami es. Tus bendiciones no afectan a los compañeros IA. Cada 3 oleadas sale un jefe, alternando (迦楼羅 Karura y 大鬼 Ō-oni). Para levantar a un caído, quédate encima de su cuerpo 1,5 s. Si caéis todos, se acaba.</span></div>
  </div>
- <button class="edl" data-mp="open" type="button" style="font-size:16px;padding:10px 18px">← Volver</button>`}
+ <button class="edl primary" data-mp="open" type="button" style="min-width:160px">← Volver</button></div>`}
 function mpAct(a){if(a==='siege'){siegeStart();return}if(a==='siegeExit'){goMenu();return}if(a==='open'){mpScreen();return}if(a==='info'){mpInfo();return}if(a==='hunt'){mpStartHunt();return}if(a==='endhunt'){mpEnd();return}if(a==='free'){const m={t:'free'};mpSend('all',m);mpDeliver(m);return}if(a==='leave'){goMenu();return}if(a==='back'){mpLeave(true);showTitle();return}
  if(a==='create'){mpStart(true);return}
  if(a==='join'){const v=(($('mpIn')||{}).value||'').trim().toUpperCase();if(v.length!==4){mpScreen('Escribe el código de 4 letras',true);return}mpStart(false,v);return}}
@@ -6040,7 +6038,7 @@ async function showRanking(){const o=$('ov');o.style.display='flex';
  o.innerHTML=`<div class="sr-shell"><div class="sr-brand"><h1 style="font-size:clamp(28px,8vw,40px)">TOP 10</h1><span class="sr-hanko" aria-hidden="true">順位</span></div><div class="sr-card"><div id="rkList">Cargando…</div></div><button class="edl primary" id="bBack" type="button" style="min-width:160px">← Volver</button></div>`;fillRank($('rkList'))}
 function showDead(){inkSlash('#c8102e');const o=$('ov');o.style.display='flex';o.innerHTML=`<div class="sr-shell dead" style="width:min(380px,92vw)"><div class="sr-brand"><svg class="sr-enso" viewBox="0 0 120 120" aria-hidden="true"><path d="M98,42 A44,44 0 1,0 102,74"/></svg><h1 style="color:var(--red-hi)">HAS CAÍDO</h1><span class="sr-hanko" aria-hidden="true">無念</span></div><h2>Oleada ${wave} · ${kills} bajas · récord ${best}</h2><p id="rankMsg">${esc(rankMsg)}</p><button class="sr-cta go" type="button">${UI_ICO.play} REINTENTAR</button><div class="sr-actions"><button class="edl" id="bTreeD" type="button">${UI_ICO.tree} Árbol · ${Math.floor(META.gold)}</button><button class="edl" id="bRankD" type="button">${UI_ICO.rank} Ranking</button><button class="edl" id="bMenuD" type="button">Menú</button></div></div>`}
 $('dojo').addEventListener('click',dojoAct);$('bDojo').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();openDojo()});
-$('ov').addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;{const mb=e.target.closest('[data-mp]');if(mb){e.preventDefault();mpAct(mb.dataset.mp);return}if(e.target.id==='mpIn')return;}if(e.target.id==='bTree'||e.target.id==='bTreeD'){e.preventDefault();e.stopPropagation();mtOpen(state==='dead'?'dead':'title');return}if(e.target.id==='bKeys'||e.target.id==='bKeys2'){e.preventDefault();openKeys();return}if(e.target.id==='bRank'||e.target.id==='bRankD'){e.preventDefault();showRanking();return}if(e.target.id==='bName'){e.preventDefault();showName();return}if(e.target.id==='bInfo'){e.preventDefault();showInfo();return}if(e.target.id==='bNmOk'){e.preventDefault();saveName();return}if(e.target.id==='bBack'){e.preventDefault();if(state==='dead'){showDead()}else showTitle();return}if(e.target.id==='nmIn'||document.getElementById('nmIn')||(document.getElementById('rkList')&&state!=='title')||document.getElementById('bInfo')&&e.target.closest('#rkList'))return;if(state==='title'&&!$('bName')&&!e.target.closest('.go,#bCont,#bHorde,#bYokai,#bTrain'))return;if(e.target.id==='bResume'){e.preventDefault();resumeGame();return}if(e.target.id==='bToMenu'){e.preventDefault();goMenu();return}if(e.target.id==='bMenuD'){e.preventDefault();goMenu();return}if(state==='pause')return;if(e.target.id==='bHorde'){e.preventDefault();initAudio();startGame(true);return}if(e.target.id==='bCont'){e.preventDefault();initAudio();continueRun();return}if(e.target.id==='bTrain'){e.preventDefault();initAudio();startDojo();return}if(e.target.id==='bYokai'){e.preventDefault();initAudio();startGame();YK_KINDS.forEach((k,i)=>setTimeout(()=>{if(state==='play')spawnYokai(k,i*1.256)},800+i*900));return}e.preventDefault();initAudio();if(state==='title'||(state==='dead'&&deadT>1.2))startGame()});
+$('ov').addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;{const mb=e.target.closest('[data-mp]');if(mb){e.preventDefault();mpAct(mb.dataset.mp);return}if(e.target.id==='mpIn')return;}const btn=e.target.closest('button'),tid=btn?btn.id:e.target.id;if(tid==='bTree'||tid==='bTreeD'){e.preventDefault();e.stopPropagation();mtOpen(state==='dead'?'dead':'title');return}if(tid==='bKeys'||tid==='bKeys2'){e.preventDefault();openKeys();return}if(tid==='bRankD'){e.preventDefault();showRanking();return}if(tid==='bName'){e.preventDefault();showName();return}if(tid==='bInfo'){e.preventDefault();showInfo();return}if(tid==='bNmOk'){e.preventDefault();saveName();return}if(tid==='bBack'){e.preventDefault();if(state==='dead'){showDead()}else showTitle();return}if(e.target.id==='nmIn'||document.getElementById('nmIn')||(document.getElementById('rkList')&&state!=='title')||document.getElementById('bInfo')&&e.target.closest('#rkList'))return;if(state==='title'&&!$('bName')&&!e.target.closest('.go,#bCont,#bTrain'))return;if(tid==='bResume'){e.preventDefault();resumeGame();return}if(tid==='bToMenu'||tid==='bMenuD'){e.preventDefault();goMenu();return}if(state==='pause')return;if(tid==='bCont'){e.preventDefault();initAudio();continueRun();return}if(tid==='bTrain'){e.preventDefault();initAudio();startDojo();return}e.preventDefault();initAudio();if(state==='title'||(state==='dead'&&deadT>1.2))startGame()});
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);
 resetGame();resize();showTitle();hudShow(false);

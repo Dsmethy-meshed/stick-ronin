@@ -145,8 +145,8 @@ async function main() {
     // Click "10 zombies" and then "Volver ▶" inside Dojo
     await page.locator('#dojo button', { hasText: '10 zombies' }).click();
     await sleep(150);
-    if (await page.locator('#dojo .dh button').isVisible()) {
-      await page.locator('#dojo .dh button').click();
+    if (await page.locator('#dojo .dh [data-d="close"]').isVisible()) {
+      await page.locator('#dojo .dh [data-d="close"]').click();
     }
     await sleep(650);
 
@@ -181,8 +181,8 @@ async function main() {
     const sakuraBtn = page.locator('#dojo button', { hasText: /Bosque|Sakura/i }).first();
     await sakuraBtn.click();
     await sleep(300);
-    if (await page.locator('#dojo .dh button').isVisible()) {
-      await page.locator('#dojo .dh button').click();
+    if (await page.locator('#dojo .dh [data-d="close"]').isVisible()) {
+      await page.locator('#dojo .dh [data-d="close"]').click();
     }
     await sleep(800);
 

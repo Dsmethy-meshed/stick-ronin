@@ -3,41 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#17151b">
+<meta name="theme-color" content="#12100e">
 <title>Modelo y pesos</title>
 <style>
 /* Taller de modelos: pintar los pesos (a qué tramo del esqueleto de palos pertenece cada vértice) y ajustar el esqueleto de referencia.
    Misma estética que el editor: grafito, papel hueso, rojo bufanda. Pensado para el móvil (vista arriba, panel abajo). */
-:root{color-scheme:dark;--bg:#17151b;--panel:#211e26;--line:#3a3540;--ink:#ece6dd;--dim:#a49b92;--acc:#d1242c;--acc2:#f0c35a}
+:root{color-scheme:dark;--bg:#12100e;--panel:#1a1714;--line:#38322a;--ink:#efe9df;--dim:#bdb3a3;--acc:#c8102e;--acc2:#e2c275}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;height:100dvh}
 #view{position:relative;flex:1 1 55%;min-height:200px;touch-action:none}
 #view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #top{position:absolute;left:6px;right:6px;top:6px;display:flex;gap:6px;flex-wrap:wrap;z-index:3}
-#top a,#top button{min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:rgba(33,30,38,.9);color:var(--ink);font:650 14px system-ui;display:inline-flex;align-items:center;text-decoration:none}
-#top .on,.chips .on,.btns .on{background:#3d2a2e;border-color:var(--acc);color:#fff}
-#mode{position:absolute;right:8px;bottom:8px;z-index:3;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:800 14px system-ui}
-#mode.rot{background:rgba(33,30,38,.92);border-color:var(--line)}
-#info{position:absolute;left:8px;bottom:8px;z-index:3;font-size:12px;color:var(--dim);background:rgba(23,21,27,.75);padding:4px 8px;border-radius:8px;max-width:60%}
+#top a,#top button{min-height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:rgba(26,23,20,.92);color:var(--ink);font:650 14px system-ui;display:inline-flex;align-items:center;text-decoration:none}
+#top .on,.chips .on,.btns .on{background:#341c1f;border-color:var(--acc);color:#fff}
+#mode{position:absolute;right:8px;bottom:8px;z-index:3;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:800 14px system-ui}
+#mode.rot{background:rgba(26,23,20,.92);border-color:var(--line)}
+#info{position:absolute;left:8px;bottom:8px;z-index:3;font-size:12px;color:var(--dim);background:rgba(18,16,14,.82);padding:4px 8px;border-radius:8px;max-width:60%}
 #dock{flex:0 0 auto;max-height:45dvh;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line)}
 nav{display:flex}
 nav button{flex:1;min-height:44px;border:0;background:transparent;color:var(--dim);font:650 14px system-ui}
 nav button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--acc)}
-#panel{overflow:auto;padding:8px 12px 18px}
-button,select,textarea{font:inherit;color:var(--ink);background:#2c2832;border:1px solid var(--line);border-radius:10px}
+#panel{overflow:auto;padding:12px 14px 20px}
+button,select,textarea{font:inherit;color:var(--ink);background:#231f1b;border:1px solid var(--line);border-radius:8px}
 button{min-height:40px;padding:0 10px;font-weight:650}
-button:active{background:#3a3540}
+button:active{background:#302b24}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
 select{min-height:40px;padding:0 8px;font-size:15px}
-.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.row{display:flex;gap:10px;align-items:center;margin:10px 0}
 .row>label{flex:0 0 7.5em;color:var(--dim);font-size:13px}
 .row input[type=range]{flex:1;accent-color:var(--acc);height:30px}
 .val{min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
 .chips,.btns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .chips button{min-height:36px;font-size:13px;padding:0 8px;display:inline-flex;align-items:center;gap:6px}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:0 0 auto}
-h3{margin:10px 0 4px;font-size:14px}
+h3{margin:14px 0 6px;font-size:14px}
 .hint{color:var(--dim);font-size:13px;margin:4px 0}
 textarea{width:100%;min-height:80px;padding:8px;font:12px/1.4 ui-monospace,monospace}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
@@ -48,8 +48,8 @@ textarea{width:100%;min-height:80px;padding:8px;font:12px/1.4 ui-monospace,monos
  <div id="view">
   <canvas id="cv"></canvas>
   <div id="top">
-   <a href="editor.html">← Editor</a>
-   <button id="mP" class="on">🥷 Protagonista</button><button id="mZ">🧟 Zombi</button>
+   <a href="index.html">← Juego</a><a href="editor.html">← Editor</a><a href="shaders.html">Tinta</a>
+   <button id="mP" class="on">Protagonista</button><button id="mZ">Zombi</button>
    <button data-v="front">Frente</button><button data-v="side">Lado</button><button data-v="back">Espalda</button>
   </div>
   <div id="info">Cargando…</div>

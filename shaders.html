@@ -3,36 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#17151b">
+<meta name="theme-color" content="#12100e">
 <title>Estilo tinta · shaders</title>
 <style>
 /* Banco de pruebas del estilo tinta: una escena como la del juego (suelo, edificios con sombra, protagonista y zombis) y todos los
    ajustes de models/inkstyle.js agrupados y plegables. Misma estética que el editor. Vista arriba, ajustes abajo (móvil). */
-:root{color-scheme:dark;--bg:#17151b;--panel:#211e26;--line:#3a3540;--ink:#ece6dd;--dim:#a49b92;--acc:#d1242c;--acc2:#f0c35a}
+:root{color-scheme:dark;--bg:#12100e;--panel:#1a1714;--line:#38322a;--ink:#efe9df;--dim:#bdb3a3;--acc:#c8102e;--acc2:#e2c275}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;height:100dvh}
 #view{position:relative;flex:1 1 55%;min-height:220px;touch-action:none}
 #view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #top{position:absolute;left:6px;right:6px;top:6px;display:flex;gap:6px;flex-wrap:wrap;z-index:3}
-#top a,#top button{min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:rgba(33,30,38,.9);color:var(--ink);font:650 14px system-ui;display:inline-flex;align-items:center;text-decoration:none}
-#top .on{background:#3d2a2e;border-color:var(--acc);color:#fff}
+#top a,#top button{min-height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:rgba(26,23,20,.92);color:var(--ink);font:650 14px system-ui;display:inline-flex;align-items:center;text-decoration:none}
+#top .on{background:#341c1f;border-color:var(--acc);color:#fff}
 #cmp{position:absolute;left:8px;bottom:8px;z-index:3;font-size:12px;color:#fff;background:var(--acc);padding:4px 10px;border-radius:8px;display:none}
-#dock{flex:0 0 auto;max-height:46dvh;overflow:auto;background:var(--panel);border-top:1px solid var(--line);padding:6px 12px 18px}
-details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#26222b}
+#dock{flex:0 0 auto;max-height:46dvh;overflow:auto;background:var(--panel);border-top:1px solid var(--line);padding:10px 14px 20px}
+details{border:1px solid var(--line);border-radius:10px;margin:12px 0;background:#201c18}
 summary{min-height:44px;display:flex;align-items:center;padding:0 12px;font-weight:700;cursor:pointer;list-style:none}
 summary::after{content:'▾';margin-left:auto;color:var(--dim)}
 details[open] summary::after{content:'▴'}
-details .in{padding:0 12px 8px}
-.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+details .in{padding:2px 14px 12px}
+.row{display:flex;gap:10px;align-items:center;margin:10px 0}
 .row>label{flex:0 0 9em;color:var(--dim);font-size:13px}
 .row input[type=range]{flex:1;accent-color:var(--acc);height:30px}
-.row input[type=color]{width:56px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#2c2832}
+.row input[type=color]{width:56px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#231f1b}
 .val{min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--acc)}
-.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-button,textarea{font:inherit;color:var(--ink);background:#2c2832;border:1px solid var(--line);border-radius:10px}
-button{min-height:42px;padding:0 12px;font-weight:650}button:active{background:#3a3540}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+button,textarea{font:inherit;color:var(--ink);background:#231f1b;border:1px solid var(--line);border-radius:8px}
+button{min-height:42px;padding:0 12px;font-weight:650}button:active{background:#302b24}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
 .reset{min-height:32px;font-size:12px;padding:0 8px;color:var(--dim)}
 .hint{color:var(--dim);font-size:13px;margin:4px 0}
@@ -45,8 +45,8 @@ textarea{width:100%;min-height:70px;padding:8px;font:12px/1.4 ui-monospace,monos
  <div id="view">
   <canvas id="cv"></canvas>
   <div id="top">
-   <a href="editor.html">← Editor</a><a href="modelo.html">🧍 Modelo</a>
-   <button id="bInk" class="on">🖌 Tinta</button><button id="bCmp">◐ Mantén: antes</button><button id="bAsh" class="on">🔥 Ceniza</button><button id="bRot">⟳ Girar</button>
+   <a href="index.html">← Juego</a><a href="editor.html">← Editor</a><a href="modelo.html">Modelo</a>
+   <button id="bInk" class="on">Tinta</button><button id="bCmp">Mantén: antes</button><button id="bAsh" class="on">Ceniza</button><button id="bRot">Girar</button>
   </div>
   <div id="cmp">Sin estilo tinta</div>
  </div>
