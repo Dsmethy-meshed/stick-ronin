@@ -73,6 +73,10 @@ nav button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--acc);background:transpa
 .rail small{font:600 9px/1.1 system-ui,sans-serif;color:var(--dim);margin-top:2px;white-space:nowrap}
 .rail .on small,.rail .rot small{color:#fff}
 .rail button.on{background:#3d2a2e;border-color:var(--acc)}
+.rail #bAutoPose.on{background:#2d1f47;border-color:#b48bff}
+.rail #bArcs.on{background:#1d3347;border-color:#5ee7ff}
+.rail #bPin.on{background:#3a2b18;border-color:#ffd166}
+.rail #bGuides.on{background:#1f3b2e;border-color:#5cf29b}
 .rail #bGzMode.rot{background:var(--acc);border-color:var(--acc)}
 .rail #bPlayGame{background:var(--acc);border-color:var(--acc)}
 #viewBar{display:contents}
@@ -85,13 +89,6 @@ nav button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--acc);background:transpa
 #bGit.todo{border-color:#ffd23a}#bGit.todo small{color:#ffd23a}
 #view #axg{position:absolute;inset:auto;right:6px;top:6px;width:84px;height:84px;z-index:4;touch-action:none}
 #selLabel{position:absolute;left:66px;right:96px;top:6px;font-size:12px;color:var(--dim);pointer-events:none;background:rgba(23,21,27,.7);padding:4px 8px;border-radius:8px}
-#v2Bar{position:absolute;left:66px;right:96px;top:34px;z-index:5;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
-#v2Bar>*{flex:0 0 auto}
-#v2Bar button{min-height:34px;padding:0 10px;font-size:12px;border-radius:10px;background:rgba(33,30,38,.92);border:1px solid var(--line);color:var(--dim);backdrop-filter:blur(4px)}
-#v2Bar button.on{background:#1f3b2e;border-color:#5cf29b;color:#eefbf3}
-#v2Bar button#bAutoPose.on{background:#2d1f47;border-color:#b48bff;color:#f5eeff}
-#v2Bar button#bArcs.on{background:#1d3347;border-color:#5ee7ff;color:#eef9ff}
-#v2Bar button#bPin.on{background:#3a2b18;border-color:#ffd166;color:#fff7e0}
 #apFloat{position:absolute;left:66px;right:66px;bottom:8px;z-index:5;display:none;justify-content:center;gap:6px;flex-wrap:wrap;pointer-events:none}
 #apFloat.on{display:flex}
 #apFloat button{pointer-events:auto;min-height:38px;padding:0 12px;font-size:13px;border-radius:12px;background:rgba(28,25,34,.94);border:1px solid #4a434f;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.45)}
@@ -99,8 +96,7 @@ nav button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--acc);background:transpa
 #apFloat button.green{background:#19382a;border-color:#5cf29b;color:#e8fff2}
 #apFloat button.gold{background:#3a2b18;border-color:#ffd166;color:#fff7e0}
 #view.apf #actBadge{bottom:54px}
-@media (max-width:560px){#v2Bar{display:grid;grid-template-columns:1fr 1fr;gap:4px;right:94px}#v2Bar button{min-height:36px;padding:0 6px;font-size:12px;text-align:center}#apFloat button{min-height:40px;padding:0 10px;font-size:12px}}
-@media (orientation:landscape) and (max-height:620px){#v2Bar{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#v2Bar button{min-height:32px;padding:0 8px;font-size:11px}}
+@media (max-width:560px){#apFloat button{min-height:40px;padding:0 10px;font-size:12px}}
 #sbBar{position:absolute;left:66px;right:66px;bottom:8px;z-index:4;display:none;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;background:rgba(23,21,27,.82);border:1px solid var(--line);border-radius:12px;padding:6px}
 #actBadge{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;font-size:13px;font-weight:700;color:#fff;background:var(--acc);padding:4px 8px;border-radius:8px;display:none}
 #dock{flex:0 0 auto;background:var(--panel);border-top:1px solid var(--line)}
@@ -149,6 +145,10 @@ nav button b{font-size:18px;line-height:1}
    <button id="bMix" title="Probar en movimiento (mezclado con correr)">🏃<small>Correr</small></button>
    <button id="bZm" title="Ver el modelo del zombi">🧟<small>Zombi</small></button>
    <button id="bZp" title="Ver el modelo del protagonista">🥷<small>Prota</small></button>
+   <button id="bAutoPose" class="on" type="button" title="AutoPosing estilo Cascadeur: puntos verdes (pasivos) se adaptan solo al tirón real; puntos azules quedan fijados">✨<small>AutoPose</small></button>
+   <button id="bArcs" class="on" type="button" title="Catmull-Rom + rotación esférica SLERP + anti-penetración en arcos">↷<small>Arcos</small></button>
+   <button id="bPin" class="on" type="button" title="Clavar pies al suelo cuando y <= 0.04 m mientras root avanza (configurable por clave)">📌<small>Pies</small></button>
+   <button id="bGuides" class="on" type="button" title="Proyección CoM al suelo y trayectoria punta del arma por fotograma">◎<small>Guías</small></button>
   </div>
   <div class="rail" id="railR" aria-label="Vista">
    <div id="viewBar"><button data-v="free" title="Vista libre">3D<small>Libre</small></button></div>
@@ -158,13 +158,7 @@ nav button b{font-size:18px;line-height:1}
    <button id="bFull" title="Pantalla completa">⛶<small>Pantalla</small></button>
    <a id="bPlayGame" href="index.html?fs=1" title="Probar en el juego">🎮<small>Jugar</small></a>
   </div>
-  <div id="selLabel">Toca un punto rojo para editar</div>
-  <div id="v2Bar" aria-label="Mejoras v2">
-   <button id="bAutoPose" class="on" type="button" title="AutoPosing estilo Cascadeur: puntos verdes (pasivos) se adaptan solo al tirón real; puntos azules quedan fijados">✨ AutoPose</button>
-   <button id="bArcs" class="on" type="button" title="Catmull-Rom + rotación esférica SLERP + anti-penetración en arcos">〰 Arcos</button>
-   <button id="bPin" class="on" type="button" title="Clavar pies al suelo cuando y <= 0.04 m mientras root avanza (configurable por clave)">📌 Pies</button>
-   <button id="bGuides" class="on" type="button" title="Proyección CoM al suelo y trayectoria punta del arma por fotograma">◎ Guías</button>
-  </div>
+  <div id="selLabel">Toca un punto para editar</div>
   <div id="apFloat" aria-label="Control rápido del punto seleccionado"></div>
   <div id="sbBar" aria-label="Prueba en movimiento"></div>
   <div id="actBadge">GOLPE ACTIVO</div>
