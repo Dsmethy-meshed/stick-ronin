@@ -189,22 +189,36 @@ async function main() {
     await page.screenshot({ path: path.join(shotsDir, '02-juego-bosque-sakura.png') });
     console.log('[E2E] Saved 02-juego-bosque-sakura.png');
 
-    // Open live Sumi-e panel (#smBtn), test toggling #smOn off & back on, and capture screenshot
-    await page.click('#smBtn');
+    // Open Pause -> Ajustes -> Gráficos (integrated Sumi-e shader controls), test toggling Sumi-e off & back on, and check Sonido/Controles tabs
+    await page.keyboard.press('Escape');
     await sleep(250);
-    const panelVisible = await page.locator('#smP').isVisible();
-    if (!panelVisible) errors.push('Sumi-e panel #smP did not open on #smBtn click');
-    await page.click('#smOn');
+    await page.click('#bKeys2');
+    await sleep(250);
+    const panelVisible = await page.locator('#keys').isVisible();
+    if (!panelVisible) errors.push('Settings panel #keys did not open from Pause -> Ajustes');
+    await page.click('#keys [data-st="sumieOn"]');
     await sleep(200);
     const offState = await page.evaluate(() => Boolean(window.SUMIE && window.SUMIE.on));
-    if (offState) errors.push('Expected SUMIE.on === false after unchecking #smOn');
-    await page.click('#smOn');
+    if (offState) errors.push('Expected SUMIE.on === false after toggling sumieOn off');
+    await page.click('#keys [data-st="sumieOn"]');
     await sleep(250);
     const onState = await page.evaluate(() => Boolean(window.SUMIE && window.SUMIE.on));
-    if (!onState) errors.push('Expected SUMIE.on === true after re-checking #smOn');
+    if (!onState) errors.push('Expected SUMIE.on === true after toggling sumieOn back on');
 
     await page.screenshot({ path: path.join(shotsDir, '03-panel-sumie.png') });
     console.log('[E2E] Saved 03-panel-sumie.png');
+
+    // Quick smoke on Sonido & Controles tabs inside Ajustes
+    await page.click('#keys [data-stab="audio"]');
+    await sleep(150);
+    const hasAudioSliders = await page.locator('#keys [data-aud="volume"]').isVisible();
+    if (!hasAudioSliders) errors.push('Audio tab volume slider not visible in Ajustes');
+    await page.click('#keys [data-stab="ctrl"]');
+    await sleep(150);
+    const hasPadDiag = await page.locator('#padDiag').isVisible();
+    if (!hasPadDiag) errors.push('Controls tab #padDiag not visible in Ajustes');
+    await page.keyboard.press('Escape');
+    await sleep(200);
 
     const finalErrs = await page.evaluate(() => (window.__errs || []).length);
     if (finalErrs > 0) errors.push(`index.html ended with ${finalErrs} runtime __errs`);

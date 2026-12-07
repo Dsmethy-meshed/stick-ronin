@@ -88,4 +88,28 @@ describe('sumie-post configuration and runtime', () => {
     SUMIE.applyPreset('clasico');
     expect(SUMIE.on).toBe(true);
   });
+
+  it('supports setParam, reset, metadata lists, and floating button visibility toggle', () => {
+    expect(SUMIE.presets).toBe(SUMIE_PRESETS);
+    expect(SUMIE.sliders.length).toBe(12);
+    expect(SUMIE.colors.length).toBe(3);
+
+    SUMIE.setParam('edge', 2.2);
+    expect(SUMIE.cfg().edge).toBeCloseTo(2.2, 5);
+    expect(SUMIE.cfg().preset).toBe('custom');
+
+    SUMIE.setParam('groundBrush', true);
+    expect(SUMIE.cfg().groundBrush).toBe(1);
+
+    expect(SUMIE.isFloatingVisible()).toBe(false);
+    SUMIE.setFloatingVisible(true);
+    expect(SUMIE.isFloatingVisible()).toBe(true);
+    SUMIE.setFloatingVisible(false);
+    expect(SUMIE.isFloatingVisible()).toBe(false);
+
+    SUMIE.reset();
+    expect(SUMIE.on).toBe(true);
+    expect(SUMIE.cfg().preset).toBe('clasico');
+    expect(SUMIE.cfg().groundBrush).toBe(0);
+  });
 });

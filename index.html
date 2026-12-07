@@ -178,6 +178,41 @@ canvas{display:block;touch-action:none}
 #dojo .row{display:flex;gap:6px;flex-wrap:wrap}#dojo .row button{flex:1}
 #dojo .km{display:grid;grid-template-columns:1fr repeat(5,40px);gap:4px;align-items:center;font-size:13px;margin:4px 0}#dojo .km button{min-height:38px;padding:0}
 #keys h3{margin:16px 0 6px;font:800 14px var(--f-disp);letter-spacing:.06em;color:var(--gold-hi)}
+#keys .st-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:58px;background:var(--sumi);padding:8px 0 10px;border-bottom:1px solid var(--sumi-line);z-index:2}
+#keys .st-tabs button{min-height:42px;border-radius:8px;border:1px solid var(--sumi-line);background:var(--sumi-2);color:var(--washi-dim);font:700 13px var(--f-ui);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+#keys .st-tabs button.on{background:#2d181b;border-color:var(--red);color:var(--washi)}
+#keys .st-card{background:var(--sumi-2);border:1px solid var(--sumi-line);border-radius:10px;padding:12px 14px;margin:12px 0}
+#keys .st-card h4{margin:0 0 4px;font:700 16px var(--f-disp);letter-spacing:.04em;color:var(--washi);display:flex;align-items:center;justify-content:space-between;gap:8px}
+#keys .st-sub{margin:0 0 10px;font-size:12.5px;color:var(--washi-dim);line-height:1.4}
+#keys .st-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}
+#keys .st-seg button{min-height:40px;padding:0 6px;border-radius:8px;border:1px solid var(--sumi-line-hi);background:var(--sumi);color:var(--washi-dim);font:700 12.5px var(--f-ui);cursor:pointer}
+#keys .st-seg button.on{background:var(--red);border-color:var(--red-hi);color:#fff}
+#keys .st-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#keys .st-tog{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 11px;border-radius:8px;border:1px solid var(--sumi-line-hi);background:var(--sumi);color:var(--washi-dim);font:700 12.5px var(--f-ui);cursor:pointer;text-align:left}
+#keys .st-tog b{font-weight:700;color:inherit}
+#keys .st-tog em{font-style:normal;font-size:11px;padding:2px 6px;border-radius:4px;background:var(--sumi-3);color:var(--washi-muted);flex:none}
+#keys .st-tog.on{border-color:var(--jade);background:#17231b;color:var(--washi)}
+#keys .st-tog.on em{background:var(--jade);color:#0f1611}
+#keys .st-tog.red.on{border-color:var(--red);background:#2e171a;color:var(--washi)}
+#keys .st-tog.red.on em{background:var(--red);color:#fff}
+#keys .st-pr{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0 10px}
+#keys .st-pr button{min-height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--sumi-line-hi);background:var(--sumi);color:var(--washi-dim);font:700 12.5px var(--f-ui);cursor:pointer}
+#keys .st-pr button.on{background:var(--red);border-color:var(--red-hi);color:#fff}
+#keys .st-sl{margin:10px 0}
+#keys .st-sl-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--washi);margin-bottom:4px}
+#keys .st-sl-h span{color:var(--gold-hi);font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px}
+#keys .st-sl input[type=range]{width:100%;height:26px;accent-color:var(--red);cursor:pointer}
+#keys .st-colors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}
+#keys .st-col{display:flex;align-items:center;gap:8px;background:var(--sumi);border:1px solid var(--sumi-line);border-radius:8px;padding:6px 8px;font-size:12.5px;color:var(--washi)}
+#keys .st-col input[type=color]{width:30px;height:28px;border:1px solid var(--sumi-line-hi);border-radius:5px;padding:0;background:none;cursor:pointer}
+#keys details.st-acc{margin:10px 0 0;border:1px solid var(--sumi-line);border-radius:8px;background:var(--sumi)}
+#keys details.st-acc summary{list-style:none;cursor:pointer;padding:10px 12px;font:700 13px var(--f-ui);color:var(--gold-hi);display:flex;align-items:center;justify-content:space-between}
+#keys details.st-acc summary::after{content:"▾";color:var(--washi-dim)}
+#keys details.st-acc[open] summary::after{content:"▴"}
+#keys details.st-acc .st-acc-in{padding:4px 12px 12px;border-top:1px solid var(--sumi-line)}
+#keys .st-grp{margin:12px 0 6px;font:700 11.5px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--washi-muted)}
+#keys .st-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#keys .st-row button{flex:1;min-width:110px}
 #keys table{width:100%;border-collapse:collapse}#keys td{padding:6px 4px;border-bottom:1px solid var(--sumi-line)}#keys td:first-child{width:38%;color:var(--washi-dim)}
 #keys .kb{min-width:84px;min-height:36px}#keys .kb.wait{background:var(--red);border-color:var(--washi);animation:pl 1s infinite}
 button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offset:2px}
@@ -323,12 +358,6 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 .wpb{position:relative;display:block;width:100%;height:14px;border-radius:4px;background:var(--sumi);border:1px solid var(--sumi-line-hi);overflow:hidden;box-sizing:border-box}.wpb s{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7c5e1f,var(--gold));text-decoration:none}.wpb small{position:relative;display:block;font:800 10px/12px var(--f-ui)!important;font-variant-numeric:tabular-nums;color:var(--washi)!important;text-align:center;opacity:1!important;margin:0!important}.wpb.big{height:20px;margin-top:4px}.wpb.big small{font:800 11px/18px var(--f-ui)!important}
 .wphow{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 4px;font-size:18px;line-height:1;color:var(--washi-dim)}.wphow span{display:flex;flex-direction:column;align-items:center;gap:2px}.wphow span:nth-child(even){font-size:11px;opacity:.5}.wphow small{font:700 11px var(--f-ui);color:var(--gold-hi)}.wphow.on small{color:var(--washi);font-size:12px}
 #wprog{position:fixed;z-index:11;width:96px;height:16px;border-radius:4px;background:rgba(18,16,14,.85);border:1px solid var(--gold);overflow:hidden;pointer-events:none}#wprog i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7c5e1f,var(--gold))}#wprog span{position:relative;display:block;font:800 11px/14px var(--f-ui);font-variant-numeric:tabular-nums;color:var(--washi);text-align:center}
-#kgo .kfx{display:flex;gap:6px;justify-content:center;margin-top:12px;flex-wrap:wrap}
-#kgo .kfx button{background:var(--sumi-2);color:var(--washi-dim);border:1px solid var(--sumi-line);border-radius:8px;padding:7px 11px;font:700 12px var(--f-ui);min-height:38px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-#kgo .kfx button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sumi-line-hi);flex:none}
-#kgo .kfx button.on{color:var(--washi);border-color:var(--jade);background:#1a221c}
-#kgo .kfx button.on::before{background:var(--jade)}
-
 /* Forja pantalla completa (#kgo.fjo) */
 #kgo.fjo{overflow:hidden;touch-action:none}
 #kgo.fjo .fjwrap{height:100%;max-width:900px;width:100%;display:flex;flex-direction:column;gap:6px;padding:calc(6px + var(--sat)) calc(12px + var(--sar)) calc(8px + var(--sab)) calc(12px + var(--sal));box-sizing:border-box}
@@ -471,12 +500,12 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/three-runtime.js?v=20261205a"></script>
 <script src="engine/physics.js?v=20261205a"></script>
 <script src="engine/gore-budget.js?v=20261206a"></script>
-<script src="engine/sfx.js?v=20261206d"></script>
+<script src="engine/sfx.js?v=20261207a"></script>
 <script src="engine/gpu-crowd.js?v=20261206c"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261207a"></script>
 <script src="models/zmodel.js?v=20261206c"></script>
-<script src="engine/sumie-post.js?v=20261205b"></script>
+<script src="engine/sumie-post.js?v=20261207a"></script>
 <script>
 {
 'use strict';
@@ -1227,7 +1256,7 @@ const JUICE={
  master:true,MASTER_GAIN:.8,COMP_THRESHOLD:-14,COMP_RATIO:4,COMP_ATTACK:.003,COMP_RELEASE:.12
 };
 /* ================= AUDIO (engine/sfx.js · SRSFX) ================= */
-function initAudio(){if(window.SRSFX)SRSFX.init(JUICE)}
+function initAudio(){if(window.SRSFX){if(typeof KAUD==='object'&&SRSFX.applyConfig)SRSFX.applyConfig(KAUD);SRSFX.init(JUICE)}}
 function sfx(n){if(window.SRSFX)SRSFX.play(n)}
 
 /* ================= POSES ================= */
@@ -1406,26 +1435,173 @@ function pollPad(){const gp=pickPad();
  pad.prev=bs}
 function updPadDiag(){const d=document.getElementById('padDiag');if(!d)return;d.textContent=pad.on?`${pad.id}\nmapeo: ${pad.map} · ${pad.nb} botones · ${pad.na} ejes\npulsados: ${pad.live&&pad.live.length?pad.live.join(', '):'—'}\nejes: ${(pad.axes||[]).join('  ')}`:(padErr?'Error del navegador: '+padErr:'No se detecta ningún mando. Pulsa un botón del mando con esta ventana activa.')}
 function pauseGame(){if(state!=='play')return;state='pause';for(const k in held)held[k]=false;for(const k in keys)keys[k]=false;hudShow(false);const o=$('ov');o.style.display='flex';
- o.innerHTML=`<div class="sr-shell" style="width:min(360px,92vw)"><div class="sr-brand"><h1 style="font-size:clamp(30px,8vw,44px)">PAUSA</h1><span class="sr-hanko" aria-hidden="true">休止</span></div><h2>${TRAIN&&TRAIN.mp?'Sala '+NET.code+(NET.host?' · Anfitrión':''):TRAIN?'Dojo de entrenamiento':'Oleada '+wave+' · '+kills+' bajas'}</h2><button class="sr-cta" id="bResume" type="button">${UI_ICO.play} CONTINUAR</button>${TRAIN&&TRAIN.mp&&NET.host&&!(NET.match&&NET.match.on)?'<button class="edl primary" data-mp="hunt" type="button" style="width:100%">⚔ Empezar Cacería</button>':''}${TRAIN&&TRAIN.mp&&NET.host&&NET.match&&NET.match.on?'<button class="edl" data-mp="endhunt" type="button" style="width:100%">Terminar la Cacería</button>':''}<div class="sr-actions"><button class="edl" id="bKeys2" type="button">${UI_ICO.pad} Controles</button><button class="edl" id="bToMenu" type="button">${TRAIN&&TRAIN.mp?'Salir de la sala':'Menú principal'}</button></div>${verTag()}<p style="font-size:12px;color:var(--washi-muted);margin-top:6px">${TRAIN&&TRAIN.mp?(NET.host?'Si sales, la sala se cierra para todos.':''):TRAIN?'':'La partida se guarda al superar cada oleada.'}</p></div>`}
+ o.innerHTML=`<div class="sr-shell" style="width:min(360px,92vw)"><div class="sr-brand"><h1 style="font-size:clamp(30px,8vw,44px)">PAUSA</h1><span class="sr-hanko" aria-hidden="true">休止</span></div><h2>${TRAIN&&TRAIN.mp?'Sala '+NET.code+(NET.host?' · Anfitrión':''):TRAIN?'Dojo de entrenamiento':'Oleada '+wave+' · '+kills+' bajas'}</h2><button class="sr-cta" id="bResume" type="button">${UI_ICO.play} CONTINUAR</button>${TRAIN&&TRAIN.mp&&NET.host&&!(NET.match&&NET.match.on)?'<button class="edl primary" data-mp="hunt" type="button" style="width:100%">⚔ Empezar Cacería</button>':''}${TRAIN&&TRAIN.mp&&NET.host&&NET.match&&NET.match.on?'<button class="edl" data-mp="endhunt" type="button" style="width:100%">Terminar la Cacería</button>':''}<div class="sr-actions"><button class="edl" id="bKeys2" type="button">${UI_ICO.gear} Ajustes</button><button class="edl" id="bToMenu" type="button">${TRAIN&&TRAIN.mp?'Salir de la sala':'Menú principal'}</button></div>${verTag()}<p style="font-size:12px;color:var(--washi-muted);margin-top:6px">${TRAIN&&TRAIN.mp?(NET.host?'Si sales, la sala se cierra para todos.':''):TRAIN?'':'La partida se guarda al superar cada oleada.'}</p></div>`}
 function resumeGame(){if(state!=='pause')return;$('ov').style.display='none';state='play';hudShow(true)}
-function goMenu(){if(NET.on)mpLeave();if(SIEGE.on)siegeStop();SIEGE.held=null;SIEGE.feathers.length=0;SIEGE.hits.length=0;siegeUI(false);closeKeys();state='title';TRAIN=null;$('dojo').style.display='none';{const k=$('kgo');if(k)k.style.display='none'}resetGame();showTitle();hudShow(false)}
-function openKeys(){rebind=null;$('keys').style.display='block';renderKeys()}
-function closeKeys(){rebind=null;wiz=null;$('keys').style.display='none';if(state==='title')showTitle()}
-function renderKeys(){const k=$('keys');if(k.style.display!=='block')return;const w=(d,a,sl)=>rebind&&rebind.dev===d&&rebind.a===a&&rebind.slot===sl;
- k.innerHTML=`<div class="fin"><div class="dh"><b>Controles</b><button class="kb" data-k="def" type="button">Restaurar</button><button class="kb" data-k="close" type="button" style="background:var(--red);border-color:var(--red-hi)">← Volver</button></div>
- <p style="color:var(--washi-dim);margin:8px 0 6px">Toca una casilla y pulsa la tecla o el botón del mando que quieras. Retroceso/Supr deja la tecla vacía. Se guardan en este navegador.</p>
- ${wiz?`<div style="background:var(--sumi-2);border:1.5px solid var(--red);border-radius:10px;padding:14px;margin:10px 0;text-align:center"><div style="color:var(--washi-dim)">Paso ${wiz.i+1} de ${wiz.steps.length}</div><div style="font:800 19px var(--f-disp);margin:8px 0;color:var(--washi)">${wiz.steps[wiz.i]?wiz.steps[wiz.i].m:''}</div><div style="color:var(--washi-dim);margin-bottom:10px">${wiz.wait?(wiz.why||'Suelta todo…'):'Listo: hazlo ahora'}</div><button class="kb" data-k="wizx" type="button">Omitir</button> <button class="kb" data-k="wizc" type="button">Terminar</button></div>`:
- `<button class="kb" data-k="wiz" type="button" style="width:100%;min-height:46px;margin:8px 0;background:var(--red);border-color:var(--red-hi);font-size:14px">Configurar mando paso a paso</button>`}
- <pre id="padDiag" style="background:var(--sumi-2);border:1px solid var(--sumi-line);border-radius:8px;padding:8px 10px;font:12px ui-monospace,monospace;white-space:pre-wrap;margin:6px 0;color:var(--washi-dim)">…</pre>
- <p style="color:var(--washi-dim);margin:4px 0 10px;font-size:12px">8BitDo: si va raro, ponlo en modo <b>X-input</b> (según modelo: interruptor «X» o mantener Start+X al encenderlo) y luego usa «Configurar mando».</p>
- <table><tr><td></td><td><b>Tecla</b></td><td><b>Alternativa</b></td><td><b>Mando</b></td></tr>${ACTS.map(([a,n])=>`<tr><td>${n}</td>
- <td><button class="kb${w('kb',a,0)?' wait':''}" data-k="kb" data-a="${a}" data-s="0">${w('kb',a,0)?'pulsa…':keyName(CTRL.kb[a][0])}</button></td>
- <td><button class="kb${w('kb',a,1)?' wait':''}" data-k="kb" data-a="${a}" data-s="1">${w('kb',a,1)?'pulsa…':keyName(CTRL.kb[a][1])}</button></td>
- <td><button class="kb${w('pad',a,0)?' wait':''}" data-k="pad" data-a="${a}">${w('pad',a,0)?'pulsa…':('udlr'.includes(a)&&a.length===1&&CTRL.ax.hat>=0?'Cruceta':CTRL.pad[a]>=0?(pad.map==='standard'?PAD_N[CTRL.pad[a]]:'Botón '+CTRL.pad[a]):'—')}</button></td></tr>`).join('')}</table></div>`;updPadDiag()}
-$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
- if(k==='close'){closeKeys();return}if(k==='def'){pad.prev=[];CTRL={profFor:'',customPad:'',kb:JSON.parse(JSON.stringify(KB_DEF)),pad:Object.assign({},PAD_DEF),ax:JSON.parse(JSON.stringify(AX_DEF))};wiz=null;saveCtrl();renderKeys();return}
- if(k==='wiz'){startWiz();return}if(k==='wizx'){if(wiz){wiz.i++;wiz.wait=true;if(!wiz.steps[wiz.i]){wiz=null;saveCtrl()}renderKeys()}return}if(k==='wizc'){wiz=null;saveCtrl();renderKeys();return}
- if(k==='kb'||k==='pad'){rebind={dev:k,a:b.dataset.a,slot:+(b.dataset.s||0)};renderKeys()}});
+function goMenu(){if(NET.on)mpLeave();if(SIEGE.on)siegeStop();SIEGE.held=null;SIEGE.feathers.length=0;SIEGE.hits.length=0;siegeUI(false);closeSettings();state='title';TRAIN=null;$('dojo').style.display='none';{const k=$('kgo');if(k)k.style.display='none'}resetGame();showTitle();hudShow(false)}
+let setTab='gfx',setFrom='',setAccOpen={sm:false,ink:false};
+function openSettings(t,from){rebind=null;setTab=t||'gfx';setFrom=from||'';$('keys').style.display='block';$('keys').scrollTop=0;renderSettings()}
+function closeSettings(){rebind=null;wiz=null;$('keys').style.display='none';const fr=setFrom;setFrom='';if(fr==='arm'){kgRenderArm();return}if(state==='title')showTitle()}
+function openKeys(){openSettings('ctrl')}
+function closeKeys(){closeSettings()}
+function renderKeys(){renderSettings()}
+function renderSettings(){
+ const k=$('keys');if(k.style.display!=='block')return;
+ const accSm=k.querySelector('#accSm'),accInk=k.querySelector('#accInk');
+ if(accSm)setAccOpen.sm=accSm.open;
+ if(accInk)setAccOpen.ink=accInk.open;
+ const tog=(st,val,lbl,on,red)=>`<button type="button" class="st-tog${on?' on':''}${red?' red':''}" data-st="${st}"${val!==null?` data-v="${val}"`:''}><b>${lbl}</b><em>${on?'ON':'OFF'}</em></button>`;
+ let body='';
+ if(setTab==='gfx'){
+  const q=KGFX.qual??'auto';
+  const smOn=!!(window.SUMIE&&SUMIE.on),smCfg=window.SUMIE?SUMIE.cfg():null;
+  const smPresets=window.SUMIE&&SUMIE.presets?Object.entries(SUMIE.presets):[];
+  const smSliders=window.SUMIE&&SUMIE.sliders?SUMIE.sliders:[];
+  const smColors=window.SUMIE&&SUMIE.colors?SUMIE.colors:[];
+  let inkHtml='';
+  if(window.INKS&&Array.isArray(INKS.DEF)){
+   const grps={};for(const d of INKS.DEF)(grps[d[1]]||(grps[d[1]]=[])).push(d);
+   for(const g in grps){
+    inkHtml+=`<div class="st-grp">${g}</div>`;
+    for(const[ck,_g,lbl,tp,_def,mi,ma,st]of grps[g]){
+     const v=INKS.v[ck];
+     if(tp==='color')inkHtml+=`<label class="st-col" style="margin:6px 0"><input type="color" data-ink="${ck}" value="${v}"><span>${lbl}</span></label>`;
+     else if(tp==='bool')inkHtml+=`<div style="margin:6px 0">${tog('inkBool',ck,lbl,!!v)}</div>`;
+     else inkHtml+=`<div class="st-sl"><div class="st-sl-h"><label for="ik_${ck}">${lbl}</label><span id="ikv_${ck}">${Number(v).toFixed(st<.01?3:st<1?2:0)}</span></div><input id="ik_${ck}" type="range" data-ink="${ck}" min="${mi}" max="${ma}" step="${st}" value="${v}"></div>`;
+    }
+   }
+  }
+  body=`<div class="st-card"><h4>Rendimiento y pantalla</h4><p class="st-sub">Calidad gráfica y modelos 3D. En «Auto» se adapta a los FPS de tu dispositivo.</p>
+   <div class="st-seg">
+    <button type="button" data-st="qual" data-v="auto" class="${q==='auto'?'on':''}">Auto</button>
+    <button type="button" data-st="qual" data-v="0" class="${q===0?'on':''}">Baja</button>
+    <button type="button" data-st="qual" data-v="1" class="${q===1?'on':''}">Media</button>
+    <button type="button" data-st="qual" data-v="2" class="${q===2?'on':''}">Alta</button>
+   </div>
+   <div class="st-grid">
+    ${tog('fx','model','Modelos 3D',!!KGFX.model)}
+    ${tog('fx','pmodel','Prota 3D',!!KGFX.pmodel)}
+    ${tog('fx','num','Números de daño',!!KGFX.num)}
+    ${tog('fx','full','Pantalla completa',!!KGFX.full)}
+   </div></div>
+   <div class="st-card"><h4>Efectos de combate</h4><p class="st-sub">Respuesta visual y táctil al golpear o recibir daño.</p>
+   <div class="st-grid">
+    ${tog('fx','shake','Temblor',!!KGFX.shake)}
+    ${tog('fx','flash','Destellos',!!KGFX.flash)}
+    ${tog('fx','vib','Vibración',!!KGFX.vib)}
+   </div></div>
+   <div class="st-card"><h4>Shaders y estilo Sumi-e</h4><p class="st-sub">Postprocesado de tinta japonesa, contornos, papel washi y presets rápidos.</p>
+   <div class="st-grid" style="margin-bottom:8px">
+    ${tog('sumieOn',null,'Postprocesado Sumi-e',smOn,true)}
+    ${tog('fx','ink','Estilo tinta (materiales)',!!KGFX.ink,true)}
+   </div>
+   ${smPresets.length?`<div class="st-pr">${smPresets.map(([id,pr])=>`<button type="button" data-st="smPr" data-v="${id}" class="${smOn&&smCfg&&smCfg.preset===id?'on':''}">${pr.label}</button>`).join('')}</div>`:''}
+   <div class="st-grid">
+    ${tog('smGround',null,'Suelo pincelado',!!(smCfg&&smCfg.groundBrush))}
+    ${tog('smBtn',null,'Botón rápido 墨',!!KGFX.smBtn)}
+   </div>
+   ${smCfg?`<details class="st-acc" id="accSm"${setAccOpen.sm?' open':''}><summary>Ajuste fino · Shader Sumi-e</summary><div class="st-acc-in">
+    <div class="st-colors">${smColors.map(([ck,lbl])=>`<label class="st-col"><input type="color" data-sm="${ck}" value="${smCfg[ck]}"><span>${lbl}</span></label>`).join('')}</div>
+    ${smSliders.map(([ck,lbl,mi,ma,st])=>`<div class="st-sl"><div class="st-sl-h"><label for="sm_${ck}">${lbl}</label><span id="smv2_${ck}">${Number(smCfg[ck]).toFixed(st<.01?4:st<1?2:0)}</span></div><input id="sm_${ck}" type="range" data-sm="${ck}" min="${mi}" max="${ma}" step="${st}" value="${smCfg[ck]}"></div>`).join('')}
+    <div class="st-row"><button type="button" class="kb" data-st="smCopy">Copiar JSON</button><button type="button" class="kb" data-st="smReset">Restaurar Sumi-e</button></div>
+   </div></details>`:''}
+   ${inkHtml?`<details class="st-acc" id="accInk"${setAccOpen.ink?' open':''}><summary>Ajuste fino · Tinta, luz y contorno</summary><div class="st-acc-in">
+    ${inkHtml}
+    <div class="st-row"><button type="button" class="kb" data-st="inkReset">Restaurar tinta</button></div>
+   </div></details>`:''}
+   </div>`;
+ }else if(setTab==='audio'){
+  const pct=v=>Math.round((Number(v)||0)*100)+'%';
+  body=`<div class="st-card"><h4>Volumen general</h4><p class="st-sub">Control de salida para los 37 efectos reales de acero, impactos y movimiento.</p>
+   <div style="margin-bottom:10px">${tog('audMute',null,KAUD.muted?'Sonido silenciado':'Sonido activado',!KAUD.muted,true)}</div>
+   <div class="st-sl"><div class="st-sl-h"><label for="au_vol">Volumen maestro</label><span id="auv_volume">${pct(KAUD.volume)}</span></div><input id="au_vol" type="range" data-aud="volume" min="0" max="1" step="0.02" value="${KAUD.volume}"></div>
+   <div class="st-sl"><div class="st-sl-h"><label for="au_comb">Combate y acero</label><span id="auv_combat">${pct(KAUD.combat)}</span></div><input id="au_comb" type="range" data-aud="combat" min="0" max="1" step="0.02" value="${KAUD.combat}"></div>
+   <div class="st-sl"><div class="st-sl-h"><label for="au_mov">Movimiento y avisos</label><span id="auv_move">${pct(KAUD.move)}</span></div><input id="au_mov" type="range" data-aud="move" min="0" max="1" step="0.02" value="${KAUD.move}"></div>
+   </div>
+   <div class="st-card"><h4>Ambiente y realismo</h4><p class="st-sub">Reverberación de patio de piedra y variación sutil para evitar repetición.</p>
+   <div class="st-sl"><div class="st-sl-h"><label for="au_rev">Reverberación</label><span id="auv_reverb">${pct(KAUD.reverb)}</span></div><input id="au_rev" type="range" data-aud="reverb" min="0" max="1" step="0.02" value="${KAUD.reverb}"></div>
+   <div style="margin-top:8px">${tog('audPitch',null,'Variación natural de tono',!!KAUD.pitchVar)}</div>
+   </div>
+   <div class="st-card"><h4>Probar sonido</h4><p class="st-sub">Escucha el volumen actual en directo.</p>
+   <div class="st-row">
+    <button type="button" class="kb" data-st="audTest" data-v="slice">Corte katana</button>
+    <button type="button" class="kb" data-st="audTest" data-v="parry">Choque acero</button>
+    <button type="button" class="kb" data-st="audTest" data-v="boom">Impacto</button>
+   </div>
+   <div class="st-row"><button type="button" class="kb" data-st="audReset">Restaurar sonido</button></div>
+   </div>`;
+ }else{
+  const w=(d,a,sl)=>rebind&&rebind.dev===d&&rebind.a===a&&rebind.slot===sl;
+  body=`<div class="st-card"><h4>Teclado y mando</h4>
+   <p class="st-sub">Toca una casilla y pulsa la tecla o botón del mando que quieras. Retroceso/Supr deja la tecla vacía.</p>
+   ${wiz?`<div style="background:var(--sumi);border:1.5px solid var(--red);border-radius:10px;padding:14px;margin:10px 0;text-align:center"><div style="color:var(--washi-dim)">Paso ${wiz.i+1} de ${wiz.steps.length}</div><div style="font:800 19px var(--f-disp);margin:8px 0;color:var(--washi)">${wiz.steps[wiz.i]?wiz.steps[wiz.i].m:''}</div><div style="color:var(--washi-dim);margin-bottom:10px">${wiz.wait?(wiz.why||'Suelta todo…'):'Listo: hazlo ahora'}</div><button class="kb" data-k="wizx" type="button">Omitir</button> <button class="kb" data-k="wizc" type="button">Terminar</button></div>`:
+   `<button class="kb" data-k="wiz" type="button" style="width:100%;min-height:46px;margin:4px 0 8px;background:var(--red);border-color:var(--red-hi);font-size:14px">Configurar mando paso a paso</button>`}
+   <pre id="padDiag" style="background:var(--sumi);border:1px solid var(--sumi-line);border-radius:8px;padding:8px 10px;font:12px ui-monospace,monospace;white-space:pre-wrap;margin:6px 0;color:var(--washi-dim)">…</pre>
+   <p style="color:var(--washi-dim);margin:4px 0 10px;font-size:12px">8BitDo: si va raro, ponlo en modo <b>X-input</b> (interruptor «X» o mantener Start+X al encenderlo) y luego usa «Configurar mando».</p>
+   <table><tr><td></td><td><b>Tecla</b></td><td><b>Alternativa</b></td><td><b>Mando</b></td></tr>${ACTS.map(([a,n])=>`<tr><td>${n}</td>
+   <td><button class="kb${w('kb',a,0)?' wait':''}" data-k="kb" data-a="${a}" data-s="0">${w('kb',a,0)?'pulsa…':keyName(CTRL.kb[a][0])}</button></td>
+   <td><button class="kb${w('kb',a,1)?' wait':''}" data-k="kb" data-a="${a}" data-s="1">${w('kb',a,1)?'pulsa…':keyName(CTRL.kb[a][1])}</button></td>
+   <td><button class="kb${w('pad',a,0)?' wait':''}" data-k="pad" data-a="${a}">${w('pad',a,0)?'pulsa…':('udlr'.includes(a)&&a.length===1&&CTRL.ax.hat>=0?'Cruceta':CTRL.pad[a]>=0?(pad.map==='standard'?PAD_N[CTRL.pad[a]]:'Botón '+CTRL.pad[a]):'—')}</button></td></tr>`).join('')}</table>
+   <div class="st-row"><button class="kb" data-k="def" type="button">Restaurar controles</button></div>
+   </div>`;
+ }
+ k.innerHTML=`<div class="fin">
+  <div class="dh"><b>AJUSTES</b><span class="sr-hanko" aria-hidden="true" style="width:28px;height:28px;font-size:12px">設定</span><button class="kb" data-k="close" type="button" style="background:var(--red);border-color:var(--red-hi)">← Volver</button></div>
+  <div class="st-tabs" role="tablist">
+   <button type="button" role="tab" data-stab="gfx" class="${setTab==='gfx'?'on':''}">Gráficos</button>
+   <button type="button" role="tab" data-stab="audio" class="${setTab==='audio'?'on':''}">Sonido</button>
+   <button type="button" role="tab" data-stab="ctrl" class="${setTab==='ctrl'?'on':''}">Controles</button>
+  </div>
+  ${body}
+ </div>`;
+ if(setTab==='ctrl')updPadDiag();
+}
+$('keys').addEventListener('click',e=>{
+ const tb=e.target.closest('[data-stab]');
+ if(tb){rebind=null;wiz=null;setTab=tb.dataset.stab;$('keys').scrollTop=0;renderSettings();return}
+ const b=e.target.closest('button');if(!b)return;
+ const k=b.dataset.k,st=b.dataset.st,v=b.dataset.v;
+ if(k==='close'){closeSettings();return}
+ if(k==='def'){pad.prev=[];CTRL={profFor:'',customPad:'',kb:JSON.parse(JSON.stringify(KB_DEF)),pad:Object.assign({},PAD_DEF),ax:JSON.parse(JSON.stringify(AX_DEF))};wiz=null;saveCtrl();renderSettings();return}
+ if(k==='wiz'){startWiz();return}
+ if(k==='wizx'){if(wiz){wiz.i++;wiz.wait=true;if(!wiz.steps[wiz.i]){wiz=null;saveCtrl()}renderSettings()}return}
+ if(k==='wizc'){wiz=null;saveCtrl();renderSettings();return}
+ if(k==='kb'||k==='pad'){rebind={dev:k,a:b.dataset.a,slot:+(b.dataset.s||0)};renderSettings();return}
+ if(st==='fx'){KGFX[v]=!KGFX[v];kgFxSave();if(v==='ink')inkApply();if(v==='full')KGFX.full?FS.in():FS.out();renderSettings();return}
+ if(st==='qual'){KGFX.qual=v==='auto'?'auto':+v;kgFxSave();applyQualityMode();renderSettings();return}
+ if(st==='sumieOn'&&window.SUMIE){SUMIE.setEnabled(!SUMIE.on);renderSettings();return}
+ if(st==='smPr'&&window.SUMIE){SUMIE.applyPreset(v);renderSettings();return}
+ if(st==='smGround'&&window.SUMIE){SUMIE.setParam('groundBrush',!SUMIE.cfg().groundBrush);renderSettings();return}
+ if(st==='smBtn'){KGFX.smBtn=!KGFX.smBtn;kgFxSave();if(window.SUMIE&&SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(!!KGFX.smBtn);renderSettings();return}
+ if(st==='smCopy'&&window.SUMIE){const txt=JSON.stringify(SUMIE.cfg(),null,2);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).catch(()=>{});b.textContent='Copiado';setTimeout(()=>{if(b)b.textContent='Copiar JSON'},1200);return}
+ if(st==='smReset'&&window.SUMIE){SUMIE.reset();renderSettings();return}
+ if(st==='inkBool'&&window.INKS){INKS.set(v,!INKS.v[v]);renderSettings();return}
+ if(st==='inkReset'&&window.INKS){INKS.reset();renderSettings();return}
+ if(st==='audMute'){KAUD.muted=!KAUD.muted;kgAudSave();kgAudApply();renderSettings();return}
+ if(st==='audPitch'){KAUD.pitchVar=!KAUD.pitchVar;kgAudSave();kgAudApply();renderSettings();return}
+ if(st==='audTest'){initAudio();sfx(v||'slice');return}
+ if(st==='audReset'){Object.assign(KAUD,KAUD_DEF);kgAudSave();kgAudApply();renderSettings();return}
+});
+$('keys').addEventListener('input',e=>{
+ const i=e.target;if(!i)return;
+ if(i.dataset.sm&&window.SUMIE){
+  const ck=i.dataset.sm,val=i.type==='color'?i.value:Number(i.value);
+  SUMIE.setParam(ck,val);
+  const vEl=$('smv2_'+ck);if(vEl){const st=Number(i.step);vEl.textContent=Number(val).toFixed(st<.01?4:st<1?2:0)}
+  $('keys').querySelectorAll('[data-st="smPr"]').forEach(b=>b.classList.remove('on'));
+  return;
+ }
+ if(i.dataset.ink&&window.INKS){
+  const ck=i.dataset.ink,val=i.type==='color'?i.value:Number(i.value);
+  INKS.set(ck,val);
+  const vEl=$('ikv_'+ck);if(vEl){const st=Number(i.step);vEl.textContent=Number(val).toFixed(st<.01?3:st<1?2:0)}
+  return;
+ }
+ if(i.dataset.aud){
+  const ck=i.dataset.aud,val=Number(i.value);
+  KAUD[ck]=val;kgAudSave();kgAudApply();
+  const vEl=$('auv_'+ck);if(vEl)vEl.textContent=Math.round(val*100)+'%';
+ }
+});
 $('bMenu').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();pauseGame()});
 function readInput(){
  let ix=0,iy=0;
@@ -3574,7 +3750,12 @@ const ZTYPE={yoroi:{n:'Yoroi-zombi',w:4,p:.08,c:'#6d737c'},yumi:{n:'Yumi-zombi',
 let KS={slot:{},st:{},pas:{},duo:{},sp:{},ham:{},hg:{},kam:{},sty:null,styLv:1,pr:{},critCh:0,air:0,kb:1,tamaK:1,on:false};
 let ZN=[],EP=[],CLONES=[],TUR=[],KNUM=[],KST=new Set();
 // interruptores de efectos; los números de daño vienen encendidos en pruebas (dev) y apagados por defecto en la web oficial (github.io)
-const KGFX=(()=>{let o={full:true,shake:true,flash:true,vib:true,model:true,pmodel:!/github\.io$/.test(location.hostname),ink:!/github\.io$/.test(location.hostname),num:!/github\.io$/.test(location.hostname)};try{const r=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r){o.shake=false;o.flash=false}Object.assign(o,JSON.parse(localStorage.getItem('stickronin_fx')||'{}'))}catch(_){}return o})();
+const KGFX=(()=>{let o={full:true,shake:true,flash:true,vib:true,model:true,pmodel:!/github\.io$/.test(location.hostname),ink:!/github\.io$/.test(location.hostname),num:!/github\.io$/.test(location.hostname),qual:'auto',smBtn:false};try{const r=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r){o.shake=false;o.flash=false}Object.assign(o,JSON.parse(localStorage.getItem('stickronin_fx')||'{}'))}catch(_){}return o})();
+const KAUD_DEF={muted:false,volume:.92,combat:1,move:1,reverb:.5,pitchVar:true};
+const KAUD=(()=>{const o={...KAUD_DEF};try{Object.assign(o,JSON.parse(localStorage.getItem('stickronin_audio')||'{}'))}catch(_){}return o})();
+function kgAudSave(){try{localStorage.setItem('stickronin_audio',JSON.stringify(KAUD))}catch(_){}}
+function kgAudApply(){JUICE.pitchVar=!!KAUD.pitchVar;if(window.SRSFX&&SRSFX.applyConfig)SRSFX.applyConfig(KAUD)}
+kgAudApply();
 // modelos 3D de los zombis (models/zombie.glb) y sus clips (reverencia, trepar)
 let ZMO_ON=false;const ONI_TC=new THREE.Color();
 // jefes con modelo y esqueleto propio (models/rigs/*.json, prep_rig.py): Karura (ZMK) y Ō-oni (ZMG); con textura, color blanco = la textura tal cual
@@ -3662,7 +3843,7 @@ function inkApply(){const on=!!KGFX.ink,v=INKS.v;INKS.u.on.value=on?1:0;for(cons
  inkScan();if(window.SUMIE&&SUMIE.onSceneSync)SUMIE.onSceneSync()}
 INKS.onChange(()=>inkApply());
 inkApply();
-if(window.SUMIE)safeRun(()=>SUMIE.init({THREE,renderer,scene,camera,COL,matGround,rings,flashes,getQuality:()=>quality,getMap:()=>MAP}),'sumie');
+if(window.SUMIE)safeRun(()=>{SUMIE.init({THREE,renderer,scene,camera,COL,matGround,rings,flashes,getQuality:()=>quality,getMap:()=>MAP});if(SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(!!KGFX.smBtn)},'sumie');
 let vibT=0;function kgVib(p,force){if(!KGFX.vib||!('vibrate' in navigator))return;const n=performance.now();if(!force&&n-vibT<100)return;vibT=n;try{navigator.vibrate(p)}catch(_){}}
 function kgOn(){return!!RUN&&!NET.on&&!(TRAIN&&TRAIN.mp)}
 function kgNew(){return{fus:{},slots:{},pas:{},duo:{},shinpo:{},ham:[],kam:{},rr:1,rrN:0,ban:3,banned:[],pact:null,boons:{},buy:{},oniTaken:false,done:{},hok:null,hokSel:0,hurtBoss:false,breath:0,omikiTok:0}}
@@ -4601,19 +4782,18 @@ function kgRenderArm(){const A=KARM,skc={'Fácil':'#7dc48d','Media':'#e2c275','D
  const styRow=j=>{const t=A.w[j],R=RYU[t],un=!!RYUM.u[t],cur=A.sty[t]||null,K=KAI[t];return`<div class="kas${A.sel===j?' act':''}" data-k="asel" data-j="${j}"><div class="kah">${'①②'[j]} ${wIcon(t,'#e2c275',30)} <b>${TYPE_N[t]}</b><span>会心 ×${String(K.m).replace('.',',')}: ${K.d}</span></div>
   <div class="kar"><button data-k="asty" data-j="${j}" data-v="" class="${!cur?'on':''}">基本 Kihon</button><button data-k="asty" data-j="${j}" data-v="${R[0]}" class="${cur===R[0]?'on':''}" ${un?'':'disabled'}>${un?`流 ${R[1]} · Nv ${ryuLevel(R[0])}`:`🔒 ${R[1]}`}</button></div>
   <div class="kad">${un?R[2]+(RYU_UP[R[0]]&&cur===R[0]?'<span class="kup">'+RYU_UP[R[0]].map((x,i)=>`<i class="${ryuLevel(R[0])>=i+2?'on':''}">Nv ${i+2} · ${x}</i>`).join('')+'</span>':''):'Reto: vence a un jefe con la '+TYPE_N[t]+' en la mano'}</div></div>`};
- KGO.innerHTML=`<div class="krays" style="--kc:#c8102e"></div><div class="kwrap anim"><div class="khead"><div class="kbar"><button data-k="armBack" class="kb" type="button">← Menú</button><span class="kwave" style="text-align:right">Toca una ranura y elige arma</span></div><div class="ktitle">ARMERÍA</div></div>
+ KGO.innerHTML=`<div class="krays" style="--kc:#c8102e"></div><div class="kwrap anim"><div class="khead"><div class="kbar"><button data-k="armBack" class="kb" type="button">← Menú</button><span class="kwave" style="text-align:center">Toca una ranura y elige arma</span><button data-k="armSet" class="kb" type="button">Ajustes</button></div><div class="ktitle">ARMERÍA</div></div>
  ${styRow(0)}${styRow(1)}${Object.keys(TYPE_N).every(wpOK)?'':`<div class="wphow${A.tip?' on':''}"><span>🔒</span><span>▶</span><span><small>${A.tip?'Coge '+TYPE_N[A.tip]+' del suelo':'Cógela del suelo'}</small></span><span>▶</span><span><small>${A.tip?'×'+wpNeed(A.tip)+' bajas':'Consigue bajas'}</small></span><span>▶</span><span>🔓</span></div>`}<div class="kgrid">${Object.keys(TYPE_N).map(tile).join('')}</div>
- <div class="kfx"><button data-k="fx" data-v="shake" class="${KGFX.shake?'on':''}">Temblor</button><button data-k="fx" data-v="flash" class="${KGFX.flash?'on':''}">Destellos</button><button data-k="fx" data-v="vib" class="${KGFX.vib?'on':''}">Vibración</button><button data-k="fx" data-v="num" class="${KGFX.num?'on':''}">Daño</button><button data-k="fx" data-v="model" class="${KGFX.model?'on':''}">Modelos 3D</button><button data-k="fx" data-v="ink" class="${KGFX.ink?'on':''}">Estilo tinta</button><button data-k="fx" data-v="pmodel" class="${KGFX.pmodel?'on':''}">Prota 3D</button><button data-k="fx" data-v="full" class="${KGFX.full?'on':''}">Pantalla completa</button></div>
  <div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de sakura · supera la oleada '+BOSS2+' en Azoteas':KARM.map?'Mapa: Bosque de sakura 難':'Mapa: Azoteas'}${mapOK()?' · cambiar':''}</button></div>
  <div class="mtrow"><button data-k="mtOpen" data-v="arm" class="kb">Árbol · ${Math.floor(META.gold)} oro</button><button data-k="mtPres" class="kb${KARM.pres&&presOK()?' act':''}" ${presOK()?'':'disabled'}>${presOK()?'威 Prestigio: '+(KARM.pres?'SÍ':'NO'):'Prestigio · supera la oleada '+BOSS2+' en Azoteas'}</button></div>
  <button data-k="ago" class="kgo">ENTRAR EN COMBATE</button></div>`}
 KGH.armBack=()=>goMenu();
+KGH.armSet=()=>openSettings('gfx','arm');
 KGH.startBack=()=>{KOFF=null;resetGame();kgArmeria()};
 KGH.alk=b=>{KARM.tip=b.dataset.t;sfx('block');kgVib(20);kgRenderArm()};
 KGH.aw=b=>{KARM.tip=null;const t=b.dataset.t,A=KARM,o=A.w.indexOf(t);if(o>=0&&o!==A.sel){A.w[o]=A.w[A.sel]}A.w[A.sel]=t;A.sel=1-A.sel;sfx('swish');kgRenderArm()};
 KGH.asel=b=>{KARM.sel=+b.dataset.j;kgRenderArm()};
 KGH.asty=b=>{const t=KARM.w[+b.dataset.j];KARM.sty[t]=b.dataset.v||null;sfx('swish');kgRenderArm()};
-KGH.fx=b=>{const v=b.dataset.v;KGFX[v]=!KGFX[v];kgFxSave();if(v==='ink')inkApply();if(v==='full')KGFX.full?FS.in():FS.out();kgRenderArm()};
 KGH.ago=()=>{const A=KARM;try{localStorage.setItem('stickronin_arm',JSON.stringify({w:A.w,sty:A.sty,pres:A.pres,map:A.map}))}catch(_){}
  RUN.wpn=A.w.map(t=>genWeapon(t));RUN.sty={};for(const t of A.w)if(A.sty[t]&&RYUM.u[t])RUN.sty[t]=A.sty[t];RUN.pres=A.pres&&presOK()?1:0;wIdx=0;RUN.map=A.map&&mapOK()?1:0;setMap(RUN.map);if(RUN.map){P.x=0;P.y=0;P.z=2}mtStart();refreshSM();updWUI();sfx('ready');inkSlash('#e2c275');kgOfferScreen('start')};
 const mapOK=()=>!!META.p20;/* el bosque (y el prestigio) se abren al superar la oleada 20 en las azoteas, también en pruebas (dev); para mirarlo sin ganarlo queda el dojo */
@@ -5306,6 +5486,7 @@ const UI_ICO={
  user:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-4 12.5-4 14 0"/></svg>',
  info:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
  pad:'<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="4"/><path d="M7 12h4M9 10v4M16 11h.01M18 13h.01"/></svg>',
+ gear:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
  tree:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 20V7M12 13l-5-4M12 11l5-4M7 9a2 2 0 1 1 0-4M17 7a2 2 0 1 1 0-4"/></svg>',
  dojo:'<svg class="ico" viewBox="0 0 24 24"><path d="M3 7h18M5 11h14M7 7v13M17 7v13"/></svg>',
  mp:'<svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="16" cy="10" r="2.5"/><path d="M3.5 19c1-3.2 9.5-3.2 11 0M14.5 19c.7-2.2 5.2-2.2 6 0"/></svg>',
@@ -5325,7 +5506,7 @@ function showTitle(){
    <button class="edl" id="bTrain" type="button">${UI_ICO.dojo} Dojo</button>
    <button class="edl" data-mp="open" type="button">${UI_ICO.mp} Sala</button>
    <button class="edl" id="bName" type="button">${UI_ICO.user} ${esc(playerName)}</button>
-   <button class="edl" id="bKeys" type="button">${UI_ICO.pad} Controles</button>
+   <button class="edl" id="bKeys" type="button">${UI_ICO.gear} Ajustes</button>
    <button class="edl" id="bInfo" type="button">${UI_ICO.info} Guía</button>
   </div>
   ${/github\.io$/.test(location.hostname)?'':`<a class="edl edbig" href="editor.html">${UI_ICO.film} Editor de animaciones${km?` · ${km} en uso`:''}</a>`}
@@ -5343,7 +5524,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>En el aire:</b> ⚔ ejecuta el golpe en caída (con ofuda te teletransportas al suelo con onda). Salta sobre las cabezas y vuelve a saltar para pisotearlos. Los trozos cortados se levantan como mini zombis: acaba con todos.</p>
    <p><b>Voladores (tengu, cuervos e ittan-momen):</b> engánchalos con el gancho para colgarte en vuelo; ataca para rematarlos, pulsa <b>SALTO</b> para soltarte o <b>GANCHO</b> para saltar al siguiente. Encadenar bajas aéreas cura y reduce recarga.</p>
    <h3>Armería, bendiciones y forja</h3>
-   <p><b>Armería (2 armas):</b> empiezas con Katana, Nitō, Yumi y Tanegashima; las otras 8 se desbloquean recogiéndolas del suelo y sumando bajas (Kanabō 200, Naginata 300, Kama 400, Shuriken 500, Tekkō 600, Ofuda 700, Ōdachi 800, Kusarigama 1000). Vence a un jefe con un arma para abrir su estilo 流. Si el móvil va justo, apaga <b>Modelos 3D</b> en la armería.</p>
+   <p><b>Armería (2 armas):</b> empiezas con Katana, Nitō, Yumi y Tanegashima; las otras 8 se desbloquean recogiéndolas del suelo y sumando bajas (Kanabō 200, Naginata 300, Kama 400, Shuriken 500, Tekkō 600, Ofuda 700, Ōdachi 800, Kusarigama 1000). Vence a un jefe con un arma para abrir su estilo 流. Si el móvil va justo, baja la calidad o apaga <b>Modelos 3D</b> en <b>Ajustes → Gráficos</b> (donde también tienes los shaders Sumi-e, sonido y controles).</p>
    <p><b>Bendiciones 加護:</b> cada oleada aparece un santuario (dos cada 3 oleadas) que ofrece 1 de 3 cartas por botón, incluyendo esquiva perfecta 避 (cámara lenta y siguiente golpe ×2). 2 kami abren dúos 結; 3 del mismo, su legendaria ★. Los <b>Kamon 鬼</b> (3 del mismo juego) activan transformación Henge, y la <b>tama 魂</b> se gasta en la tienda del tanuki, en cambios de cartas o curación.</p>
    <h3>Enemigos, jefes y progresión</h3>
    <p><b>Yokai y campeones:</b> aparecen arañas, onis de colores, variantes yokai desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. El Amanojaku huye con gancho (tráelo con el tuyo), la Nure-onna escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte).</p>
@@ -6038,14 +6219,15 @@ async function showRanking(){const o=$('ov');o.style.display='flex';
  o.innerHTML=`<div class="sr-shell"><div class="sr-brand"><h1 style="font-size:clamp(28px,8vw,40px)">TOP 10</h1><span class="sr-hanko" aria-hidden="true">順位</span></div><div class="sr-card"><div id="rkList">Cargando…</div></div><button class="edl primary" id="bBack" type="button" style="min-width:160px">← Volver</button></div>`;fillRank($('rkList'))}
 function showDead(){inkSlash('#c8102e');const o=$('ov');o.style.display='flex';o.innerHTML=`<div class="sr-shell dead" style="width:min(380px,92vw)"><div class="sr-brand"><svg class="sr-enso" viewBox="0 0 120 120" aria-hidden="true"><path d="M98,42 A44,44 0 1,0 102,74"/></svg><h1 style="color:var(--red-hi)">HAS CAÍDO</h1><span class="sr-hanko" aria-hidden="true">無念</span></div><h2>Oleada ${wave} · ${kills} bajas · récord ${best}</h2><p id="rankMsg">${esc(rankMsg)}</p><button class="sr-cta go" type="button">${UI_ICO.play} REINTENTAR</button><div class="sr-actions"><button class="edl" id="bTreeD" type="button">${UI_ICO.tree} Árbol · ${Math.floor(META.gold)}</button><button class="edl" id="bRankD" type="button">${UI_ICO.rank} Ranking</button><button class="edl" id="bMenuD" type="button">Menú</button></div></div>`}
 $('dojo').addEventListener('click',dojoAct);$('bDojo').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();openDojo()});
-$('ov').addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;{const mb=e.target.closest('[data-mp]');if(mb){e.preventDefault();mpAct(mb.dataset.mp);return}if(e.target.id==='mpIn')return;}const btn=e.target.closest('button'),tid=btn?btn.id:e.target.id;if(tid==='bTree'||tid==='bTreeD'){e.preventDefault();e.stopPropagation();mtOpen(state==='dead'?'dead':'title');return}if(tid==='bKeys'||tid==='bKeys2'){e.preventDefault();openKeys();return}if(tid==='bRankD'){e.preventDefault();showRanking();return}if(tid==='bName'){e.preventDefault();showName();return}if(tid==='bInfo'){e.preventDefault();showInfo();return}if(tid==='bNmOk'){e.preventDefault();saveName();return}if(tid==='bBack'){e.preventDefault();if(state==='dead'){showDead()}else showTitle();return}if(e.target.id==='nmIn'||document.getElementById('nmIn')||(document.getElementById('rkList')&&state!=='title')||document.getElementById('bInfo')&&e.target.closest('#rkList'))return;if(state==='title'&&!$('bName')&&!e.target.closest('.go,#bCont,#bTrain'))return;if(tid==='bResume'){e.preventDefault();resumeGame();return}if(tid==='bToMenu'||tid==='bMenuD'){e.preventDefault();goMenu();return}if(state==='pause')return;if(tid==='bCont'){e.preventDefault();initAudio();continueRun();return}if(tid==='bTrain'){e.preventDefault();initAudio();startDojo();return}e.preventDefault();initAudio();if(state==='title'||(state==='dead'&&deadT>1.2))startGame()});
+$('ov').addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;{const mb=e.target.closest('[data-mp]');if(mb){e.preventDefault();mpAct(mb.dataset.mp);return}if(e.target.id==='mpIn')return;}const btn=e.target.closest('button'),tid=btn?btn.id:e.target.id;if(tid==='bTree'||tid==='bTreeD'){e.preventDefault();e.stopPropagation();mtOpen(state==='dead'?'dead':'title');return}if(tid==='bKeys'||tid==='bKeys2'){e.preventDefault();openSettings('gfx');return}if(tid==='bRankD'){e.preventDefault();showRanking();return}if(tid==='bName'){e.preventDefault();showName();return}if(tid==='bInfo'){e.preventDefault();showInfo();return}if(tid==='bNmOk'){e.preventDefault();saveName();return}if(tid==='bBack'){e.preventDefault();if(state==='dead'){showDead()}else showTitle();return}if(e.target.id==='nmIn'||document.getElementById('nmIn')||(document.getElementById('rkList')&&state!=='title')||document.getElementById('bInfo')&&e.target.closest('#rkList'))return;if(state==='title'&&!$('bName')&&!e.target.closest('.go,#bCont,#bTrain'))return;if(tid==='bResume'){e.preventDefault();resumeGame();return}if(tid==='bToMenu'||tid==='bMenuD'){e.preventDefault();goMenu();return}if(state==='pause')return;if(tid==='bCont'){e.preventDefault();initAudio();continueRun();return}if(tid==='bTrain'){e.preventDefault();initAudio();startDojo();return}e.preventDefault();initAudio();if(state==='title'||(state==='dead'&&deadT>1.2))startGame()});
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);
 resetGame();resize();showTitle();hudShow(false);
 {const ms=slashMats(),wm=new THREE.Mesh(new THREE.PlaneGeometry(.01,.01),ms[0]),wm2=new THREE.Mesh(new THREE.PlaneGeometry(.01,.01),ms[1]);wm.position.set(0,-5,0);wm2.position.set(0,-5,0);scene.add(wm,wm2);try{renderer.compile(scene,camera)}catch(e){}scene.remove(wm,wm2);slashMatPool.push(ms)}
 let last=performance.now(),acc=0,deadShown=false,perfAcc=0,perfN=0,quality=2,qGood=0,qDownT=-1e9;
 // móviles modestos empiezan en calidad media; si el móvil se queda sin memoria gráfica, se guarda y se ofrece recargar
-{const lowEnd=IS_MOBILE||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);if(lowEnd)setTimeout(()=>{if(quality>1){quality=1;applyQuality()}},0)}
+function applyQualityMode(){if(KGFX.qual===0||KGFX.qual===1||KGFX.qual===2){quality=KGFX.qual;applyQuality()}else{const lowEnd=IS_MOBILE||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);if(lowEnd&&quality>1){quality=1;applyQuality()}}}
+setTimeout(applyQualityMode,0);
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{if(state==='play'||state==='forge')saveRun()}catch(_){}const o=$('ov');o.style.display='flex';
  o.innerHTML='<h2>El móvil se ha quedado sin memoria gráfica</h2><p style="opacity:.8">Tu partida está guardada en la última oleada.</p><button class="edl" type="button" onclick="location.reload()" style="font-size:18px;padding:12px 20px;background:#d1242c;border-color:#d1242c">↻ Recargar y continuar</button>'},false);
 function applyQuality(){
@@ -6086,11 +6268,11 @@ function frame(now){
  /* en los menús el juego se para del todo (antes acc=0 iba delante de la suma y a 60 fps seguía dando un paso por fotograma). En una sala con gente no: los demás siguen jugando */
  const frozen=(state==='forge'||state==='dojo'||state==='pause')&&!NET.on;if(frozen){acc=0;dt=0;held.atk=false;input.atkN=0;input.jumpP=input.atkP=input.dashP=input.hookP=false}
  acc+=dt*ts;let n=0;while(acc>=DT&&n<3){safeRun(step,'step');acc-=DT;n++}if(n>=3)acc=0;
- perfAcc+=rdt;perfN++;if(perfN>=45){const avg=perfAcc/perfN;
-   // baja de calidad si va a menos de ~42 fps; si va sobrado unos 4 s seguidos (y hace 20 s que no bajó), vuelve a subir
+ if(KGFX.qual==='auto'){perfAcc+=rdt;perfN++;if(perfN>=45){const avg=perfAcc/perfN;
+   /* baja de calidad si va a menos de ~42 fps; si va sobrado unos 4 s seguidos (y hace 20 s que no bajó), vuelve a subir */
    if(avg>.024&&quality>0){quality--;applyQuality();qDownT=performance.now();qGood=0}
    else if(avg<.0185&&quality<2&&state==='play'){qGood++;if(qGood>=5&&performance.now()-qDownT>20000){quality++;applyQuality();qGood=0}}else qGood=0;
-   perfAcc=perfN=0}
+   perfAcc=perfN=0}}
  if(state==='dead'&&deadT>1&&!deadShown){deadShown=true;showDead();hudShow(false);if(mtRun.show)mtOpen('end')}
  if(state==='play')deadShown=false;
  NET.dt=rdt;safeRun(placeCamera,'cam');safeRun(draw,'draw');safeRun(hud,'hud');if(NET.on)safeRun(()=>mpTick(rdt),'net');

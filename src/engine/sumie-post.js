@@ -562,6 +562,9 @@ function createRuntime() {
     ['red', 'Rojo'],
   ];
 
+  let syncPanelUI = null;
+  let floatVisible = false;
+
   function buildPanel() {
     if (typeof document === 'undefined' || document.getElementById('smBtn')) return;
     const css = document.createElement('style');
@@ -587,6 +590,7 @@ function createRuntime() {
     b.type = 'button';
     b.textContent = '墨';
     b.title = 'Posprocesado Sumi-e (墨)';
+    b.style.display = floatVisible ? '' : 'none';
 
     const p = document.createElement('div');
     p.id = 'smP';
@@ -686,11 +690,16 @@ function createRuntime() {
       save();
     });
 
+    syncPanelUI = syncUI;
     syncUI();
   }
 
   const SUMIE = {
     on: false,
+    presets: SUMIE_PRESETS,
+    defaults: SUMIE_DEFAULTS,
+    sliders: SLIDERS,
+    colors: COLORS,
     init(sr) {
       try {
         SR = sr;
@@ -715,12 +724,53 @@ function createRuntime() {
       SUMIE.on = true;
       applyScene();
       save();
+      if (syncPanelUI) syncPanelUI();
     },
     setEnabled(enabled) {
       C.on = enabled ? 1 : 0;
       SUMIE.on = !!C.on;
       applyScene();
       save();
+      if (syncPanelUI) syncPanelUI();
+    },
+    setParam(k, val) {
+      if (k === 'on') {
+        SUMIE.setEnabled(!!val);
+        return;
+      }
+      if (k === 'groundBrush') {
+        C.groundBrush = val ? 1 : 0;
+        applyScene();
+        save();
+        if (syncPanelUI) syncPanelUI();
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(SUMIE_DEFAULTS, k)) {
+        C = normalizeConfig(Object.assign({}, C, { [k]: val, preset: 'custom' }));
+        syncUniforms();
+        applyScene();
+        save();
+        if (syncPanelUI) syncPanelUI();
+      }
+    },
+    reset() {
+      C = normalizeConfig(SUMIE_DEFAULTS);
+      SUMIE.on = true;
+      applyScene();
+      save();
+      if (syncPanelUI) syncPanelUI();
+    },
+    setFloatingVisible(show) {
+      floatVisible = !!show;
+      if (typeof document !== 'undefined') {
+        const b = document.getElementById('smBtn');
+        const p = document.getElementById('smP');
+        if (b) b.style.display = floatVisible ? '' : 'none';
+        if (!floatVisible && p) p.style.display = 'none';
+      }
+    },
+    isFloatingVisible() {
+      return floatVisible;
     },
     tintSlash(ms, k) {
       if (!SUMIE.on || !ms || !ms[0]) return;

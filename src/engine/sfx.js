@@ -10,7 +10,7 @@
  * procedural limpio para no quedarse nunca en silencio.
  */
 
-export const SFX_VER = '20261206d';
+export const SFX_VER = '20261207a';
 
 export const SFX_MANIFEST = {
   swish: { files: ['audio/sfx/swish_1.mp3', 'audio/sfx/swish_2.mp3', 'audio/sfx/swish_3.mp3'], vol: 0.72, wet: 0.16, pitch: 0.06 },
@@ -39,6 +39,19 @@ export const SFX_MANIFEST = {
 };
 
 export const SFX_CUES = Object.keys(SFX_MANIFEST);
+
+export const SFX_CATEGORIES = {
+  combat: [
+    'swish', 'spin', 'whoosh', 'slice', 'splat', 'blunt', 'boom',
+    'parry', 'block', 'unsheathe', 'sheath', 'iai', 'hurt', 'kick',
+  ],
+  move: [
+    'dash', 'jump', 'land', 'skid', 'hook', 'zip', 'morph', 'ready', 'charge',
+  ],
+};
+
+const MOVE_SET = new Set(SFX_CATEGORIES.move);
+const clamp01 = (v) => Math.max(0, Math.min(1, Number.isFinite(Number(v)) ? Number(v) : 0));
 
 function makeRoomIR(AC) {
   const sr = AC.sampleRate;
@@ -79,6 +92,14 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
   let FALLBACK_BUF = null;
   let lastSource = null;
   let opts = { pitchVar: true, PITCH_VAR: 0.055, VOL_VAR: 0.09, MASTER_GAIN: 0.92 };
+  const audioCfg = { muted: false, volume: 0.92, combat: 1.0, move: 1.0, reverb: 0.5, pitchVar: true };
+
+  const effectiveMasterGain = () => (audioCfg.muted ? 0 : Math.pow(clamp01(audioCfg.volume), 2));
+  const effectiveWetGain = () => clamp01(audioCfg.reverb) * 0.32;
+  const cueCategoryGain = (name) => {
+    const v = MOVE_SET.has(name) ? audioCfg.move : audioCfg.combat;
+    return Math.pow(clamp01(v), 2);
+  };
 
   const lastS = {};
   const lastTake = {};
@@ -146,9 +167,15 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
   }
 
   function init(juiceCfg) {
-    if (juiceCfg) opts = Object.assign({}, opts, juiceCfg);
+    if (juiceCfg) {
+      opts = Object.assign({}, opts, juiceCfg);
+      if (juiceCfg.pitchVar !== undefined) audioCfg.pitchVar = !!juiceCfg.pitchVar;
+    }
+    opts.pitchVar = audioCfg.pitchVar;
     if (AC) {
       if (AC.state === 'suspended') AC.resume().catch(() => {});
+      if (MASTER) MASTER.gain.value = effectiveMasterGain();
+      if (WET) WET.gain.value = effectiveWetGain();
       for (const item of allUrls) decodeForCue(item.cue, item.url);
       return true;
     }
@@ -159,7 +186,7 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
       FALLBACK_BUF = makeFallbackNoise(AC);
 
       MASTER = AC.createGain();
-      MASTER.gain.value = opts.MASTER_GAIN != null ? opts.MASTER_GAIN : 0.92;
+      MASTER.gain.value = effectiveMasterGain();
 
       const comp = AC.createDynamicsCompressor();
       comp.threshold.value = -8;
@@ -176,7 +203,7 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
         const conv = AC.createConvolver();
         conv.buffer = makeRoomIR(AC);
         WET = AC.createGain();
-        WET.gain.value = 0.16;
+        WET.gain.value = effectiveWetGain();
         WET.connect(conv).connect(comp);
       } catch (_) {
         WET = null;
@@ -193,10 +220,50 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
   }
 
   function setVolume(slider01) {
-    const v = Math.max(0, Math.min(1, Number(slider01) || 0));
-    const gain = v <= 0 ? 0 : v * v;
+    audioCfg.volume = clamp01(slider01);
+    const gain = effectiveMasterGain();
     opts.MASTER_GAIN = gain;
     if (MASTER) MASTER.gain.value = gain;
+  }
+
+  function setMuted(muted) {
+    audioCfg.muted = !!muted;
+    const gain = effectiveMasterGain();
+    opts.MASTER_GAIN = gain;
+    if (MASTER) MASTER.gain.value = gain;
+  }
+
+  function setReverb(reverb01) {
+    audioCfg.reverb = clamp01(reverb01);
+    if (WET) WET.gain.value = effectiveWetGain();
+  }
+
+  function setCategoryVolume(cat, slider01) {
+    if (cat === 'combat' || cat === 'move') {
+      audioCfg[cat] = clamp01(slider01);
+    }
+  }
+
+  function applyConfig(cfg) {
+    if (!cfg || typeof cfg !== 'object') return getConfig();
+    if (cfg.muted !== undefined) audioCfg.muted = !!cfg.muted;
+    if (cfg.volume !== undefined) audioCfg.volume = clamp01(cfg.volume);
+    if (cfg.combat !== undefined) audioCfg.combat = clamp01(cfg.combat);
+    if (cfg.move !== undefined) audioCfg.move = clamp01(cfg.move);
+    if (cfg.reverb !== undefined) audioCfg.reverb = clamp01(cfg.reverb);
+    if (cfg.pitchVar !== undefined) {
+      audioCfg.pitchVar = !!cfg.pitchVar;
+      opts.pitchVar = audioCfg.pitchVar;
+    }
+    const mg = effectiveMasterGain();
+    opts.MASTER_GAIN = mg;
+    if (MASTER) MASTER.gain.value = mg;
+    if (WET) WET.gain.value = effectiveWetGain();
+    return getConfig();
+  }
+
+  function getConfig() {
+    return { ...audioCfg };
   }
 
   function route(node, wetAmt) {
@@ -231,8 +298,11 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
       src.playbackRate.value = Math.max(0.5, 1 + (Math.random() * 2 - 1) * pVar);
     }
 
+    const catG = cueCategoryGain(name);
+    if (audioCfg.muted || catG <= 0.001) return false;
+
     const g = AC.createGain();
-    g.gain.value = Math.max(0.01, (spec.vol || 0.8) * (1 + (Math.random() * 2 - 1) * vVar));
+    g.gain.value = Math.max(0.005, (spec.vol || 0.8) * catG * (1 + (Math.random() * 2 - 1) * vVar));
 
     src.connect(g);
     route(g, spec.wet || 0.16);
@@ -254,9 +324,12 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
     fl.frequency.setValueAtTime(isHeavy ? 420 : isMetal ? 2600 : 1200, t);
     fl.frequency.exponentialRampToValueAtTime(isHeavy ? 90 : isMetal ? 1800 : 520, t + 0.14);
 
+    const catG = cueCategoryGain(name);
+    if (audioCfg.muted || catG <= 0.001) return false;
+
     const g = AC.createGain();
     g.gain.setValueAtTime(0.001, t);
-    g.gain.linearRampToValueAtTime((spec.vol || 0.7) * 0.35, t + 0.005);
+    g.gain.linearRampToValueAtTime((spec.vol || 0.7) * 0.35 * catG, t + 0.005);
     g.gain.exponentialRampToValueAtTime(0.0008, t + (isHeavy ? 0.22 : 0.15));
 
     src.connect(fl).connect(g);
@@ -322,8 +395,14 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
     prefetch,
     play,
     setVolume,
+    setMuted,
+    setReverb,
+    setCategoryVolume,
+    applyConfig,
+    getConfig,
     stats,
     cues: SFX_CUES,
+    categories: SFX_CATEGORIES,
     manifest: SFX_MANIFEST,
     get ready() {
       return !!AC;

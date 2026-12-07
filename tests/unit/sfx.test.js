@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createAudioEngine, SFX_CUES, SFX_MANIFEST } from '../../src/engine/sfx.js';
+import { createAudioEngine, SFX_CUES, SFX_MANIFEST, SFX_CATEGORIES } from '../../src/engine/sfx.js';
 
 function makeMockAudioContext() {
   const oscTypes = [];
@@ -127,6 +127,43 @@ describe('SRSFX real CC0 Foley audio library engine', () => {
 
       expect(oscTypes).not.toContain('square');
       expect(oscTypes).not.toContain('sawtooth');
+    } finally {
+      globalThis.AudioContext = prevCtx;
+      globalThis.fetch = prevFetch;
+    }
+  });
+
+  it('supports applyConfig, getConfig, setMuted, setCategoryVolume, and setReverb', async () => {
+    const { MockCtx, advance } = makeMockAudioContext();
+    const prevCtx = globalThis.AudioContext;
+    const prevFetch = globalThis.fetch;
+    globalThis.AudioContext = MockCtx;
+    globalThis.fetch = async () => ({ ok: true, arrayBuffer: async () => new Uint8Array([1]).buffer });
+
+    try {
+      const covered = new Set([...SFX_CATEGORIES.combat, ...SFX_CATEGORIES.move]);
+      for (const c of SFX_CUES) expect(covered.has(c)).toBe(true);
+
+      const eng = createAudioEngine({ autoPrefetch: false });
+      eng.applyConfig({ volume: 0.7, combat: 0.8, move: 0.5, reverb: 0.25, pitchVar: false, muted: false });
+      expect(eng.getConfig()).toEqual({ muted: false, volume: 0.7, combat: 0.8, move: 0.5, reverb: 0.25, pitchVar: false });
+
+      expect(eng.init()).toBe(true);
+      await new Promise((r) => setTimeout(r, 15));
+      expect(eng.play('slice')).toBe(true);
+
+      eng.setMuted(true);
+      advance(0.1);
+      expect(eng.play('slice')).toBe(false);
+
+      eng.setMuted(false);
+      eng.setCategoryVolume('move', 0);
+      advance(0.1);
+      expect(eng.play('jump')).toBe(false);
+      expect(eng.play('slice')).toBe(true);
+
+      eng.setReverb(0.8);
+      expect(eng.getConfig().reverb).toBeCloseTo(0.8, 5);
     } finally {
       globalThis.AudioContext = prevCtx;
       globalThis.fetch = prevFetch;
