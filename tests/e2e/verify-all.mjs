@@ -209,15 +209,63 @@ async function main() {
     if (finalErrs > 0) errors.push(`index.html ended with ${finalErrs} runtime __errs`);
     await ctx.close();
 
-    // 2. editor.html
+    // 2. editor.html (unificado: Three.js r172 + ZM/ZMP + SRSFX CC0 + Arcos/Pies/Guías + Cascadeur AutoPose)
     const ctxEd = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const pEd = await ctxEd.newPage();
     await openAndTrack(pEd, '/editor.html');
-    await pEd.waitForFunction(() => window.THREE && window.THREE.REVISION === '172', { timeout: 10000 });
-    await sleep(900);
+    await pEd.waitForFunction(() => window.THREE && window.THREE.REVISION === '172' && window.__editorUnified && window.SRAutoPose && window.SRSFX, { timeout: 12000 });
+    await sleep(600);
+    const edCheck = await pEd.evaluate(async () => {
+      const api = window.__editorUnified;
+      const before = api.getFlags();
+      SRSFX.init();
+      const presetOk = api.applyPreset('jodan');
+      const bal = api.balanceCurrent();
+      const rec = api.recalcBody();
+      api.setPin('fL', 'on');
+      api.toggleArcs();
+      api.toggleArcs();
+      await api.setModel('p');
+      const com = api.getCom();
+      return {
+        before,
+        presetOk,
+        presetsCount: Object.keys(SRAutoPose.COMBAT_POSES).length,
+        balOk: Boolean(bal && Array.isArray(bal.com) && bal.com.length === 3),
+        recOk: Boolean(rec && Array.isArray(rec.com) && rec.com.length === 3),
+        zmpReady: Boolean(window.ZMP && window.ZMP.ready),
+        comLen: Array.isArray(com) ? com.length : 0,
+        after: api.getFlags(),
+      };
+    });
+    await sleep(450);
+    const edSfx = await pEd.evaluate(() => {
+      SRSFX.play('swish');
+      return SRSFX.stats();
+    });
+    console.log('[E2E] editor.html unified check:', JSON.stringify({ edCheck, edSfx }));
+    if (!edCheck.presetOk || edCheck.presetsCount < 8 || !edCheck.balOk || !edCheck.recOk) {
+      errors.push(`editor.html SRAutoPose integration failed: ${JSON.stringify(edCheck)}`);
+    }
+    if (!edCheck.zmpReady) {
+      errors.push(`editor.html failed to load 3D Prota model (ZMP.ready=false): ${JSON.stringify(edCheck)}`);
+    }
+    if (!edSfx || edSfx.decoded < 37 || edSfx.lastSource !== 'sample') {
+      errors.push(`editor.html SRSFX failed to decode/play CC0 samples: ${JSON.stringify(edSfx)}`);
+    }
     await pEd.screenshot({ path: path.join(shotsDir, '04-editor.png') });
     console.log('[E2E] Saved 04-editor.png');
     await ctxEd.close();
+
+    // 2b. editor.html en móvil (412x915)
+    const ctxEdMob = await browser.newContext({ viewport: { width: 412, height: 915 } });
+    const pEdMob = await ctxEdMob.newPage();
+    await openAndTrack(pEdMob, '/editor.html');
+    await pEdMob.waitForFunction(() => window.__editorUnified && window.THREE && window.THREE.REVISION === '172', { timeout: 12000 });
+    await sleep(650);
+    await pEdMob.screenshot({ path: path.join(shotsDir, '04b-editor-mobile.png') });
+    console.log('[E2E] Saved 04b-editor-mobile.png');
+    await ctxEdMob.close();
 
     // 3. modelo.html
     const ctxMod = await browser.newContext({ viewport: { width: 1280, height: 720 } });

@@ -5199,7 +5199,7 @@ function showTitle(){
  if(!playerName){showName(true);return}
  const o=$('ov');o.style.display='flex';
  o.innerHTML=`<h1>STICK RŌNIN</h1>
- ${/github\.io$/.test(location.hostname)?'':`<div><a class="edl edbig" href="editor-arcos.html">🎬 Editor de animaciones${(n=>n?` · ${n} tuya${n>1?'s':''} en uso`:'')((loadKF(),kfMine()))}</a></div>`}
+ ${/github\.io$/.test(location.hostname)?'':`<div><a class="edl edbig" href="editor.html">🎬 Editor de animaciones${(n=>n?` · ${n} tuya${n>1?'s':''} en uso`:'')((loadKF(),kfMine()))}</a></div>`}
  <div style="width:min(400px,92vw);margin:2px 0 8px"><div style="font:800 13px system-ui;letter-spacing:2px;opacity:.75;margin-bottom:4px">🏆 TOP 10</div><div id="rkList" style="text-align:left;font:14px system-ui;max-height:42vh;overflow-y:auto">Cargando…</div></div>
  ${savedRun()?`<button class="edl" id="bCont" type="button" style="font-size:16px;padding:12px 18px;background:#d1242c;border-color:#d1242c">▶ Continuar partida (oleada ${savedRun().wave})</button>`:''}<div class="go">${savedRun()?'Toca fuera para empezar una nueva':'Toca para empezar'}</div>
  <div><button class="edl" id="bName" type="button">👤 ${esc(playerName)} ✎</button> <button class="edl" id="bInfo" type="button">ℹ Info</button> <button class="edl" id="bKeys" type="button">🎮 Controles</button> <button class="edl" id="bTree" type="button">🌳 Árbol · 威 ${mtLv()}</button> <button class="edl" id="bTrain" type="button">⚙ Dojo</button> <button class="edl" data-mp="open" type="button">👥 Multijugador</button></div>
