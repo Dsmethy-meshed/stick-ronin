@@ -9,6 +9,7 @@ Este proyecto lo desarrolla **Daniel** en español (prioridad: **Android táctil
 4. `CLAUDE.md` — Reglas de ramas (`dev`/`main`), ranking, Sentry, editor de animaciones y arquitectura heredada.
 
 ## Qué no debes romper ni asumir
+- **REGLA INQUEBRANTABLE — SIEMPRE SOBRE EL MOTOR REAL DE `index.html`:** PROHIBIDO crear una página o juego aparte (como un `historia.html` paralelo con muñecos de cajas). El Modo Historia se construye **DENTRO de `index.html`** (como un modo más tipo `TRAIN`/`SIEGE`) reutilizando al 100 % el protagonista `ZMP`, las animaciones de katana de Daniel (`BUILTIN`/`editor.html`), el parkour (`wallRun`/`stabWall`/`vault`), el gancho real (`findHook`/`updateHook`/`hookVault`), `ZM`/`ZMO`, `SUMIE`, `SRSFX`, `SRGore` y mapas `MAPJ`.
 - **No asumas que algo del GDD ya existe en código:** comprueba siempre `handoff.md` y el código real en disco.
 - **v1.7 congelada como Modo Arena:** no modifiques ni amplíes mecánicas del Survivor/Kago/Cacería/Asedio salvo lo estrictamente necesario en Fase 0 para aislarlo como modo seleccionable.
 - **Puertas Go/No-Go:** no empieces el Hito B (Distrito Piloto) antes de que Daniel valide el Hito A («Callejón de Duelo») en su Android a 45–60 fps.

@@ -5,7 +5,7 @@ El desarrollador es Daniel. Escribe en español y juega en Android (a veces en P
 
 ## Dirección actual (v2.0) y protocolo multi-agente (LEER SIEMPRE PRIMERO)
 
-Desde el **7 dic 2026**, el proyecto evoluciona hacia un **Modo Historia** (brawler acrobático vertical estilo Sekiro en mapa único semiabierto por distritos conectados, 100 % un jugador, en **Three.js 0.172.0 Web**), mientras la **v1.7** (Survivor, Kago, 12 armas, Forja sencilla, Árbol del Rōnin, Cacería y Asedio) queda **congelada como Modo Arena / Arcade**.
+Desde el **7 dic 2026**, el proyecto evoluciona hacia un **Modo Historia** (brawler acrobático vertical estilo Sekiro en mapa único semiabierto por distritos conectados, 100 % un jugador, en **Three.js 0.172.0 Web**), mientras la **v1.7** (Survivor, Kago, 12 armas, Forja sencilla, Árbol del Rōnin, Cacería y Asedio) queda **congelada como Modo Arena / Arcade**. **REGLA INQUEBRANTABLE:** el Modo Historia se construye **siempre DENTRO de `index.html`** reutilizando al 100 % el protagonista `ZMP`, el parkour real, el gancho real, las animaciones `BUILTIN`/editor de Daniel, `ZM`/`ZMO`, `SUMIE`, `SRSFX` y `MAPJ` (prohibido crear HTML/juegos aparte).
 
 Daniel trabaja con **varios agentes** (Claude Code, Gemini/Antigravity, Codex, etc.) y sesiones renovadas. Para que nadie se pierda ni duplique trabajo:
 1. **Antes de tocar nada, lee en orden:**

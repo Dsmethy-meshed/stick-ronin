@@ -10,6 +10,7 @@ description: Reglas del proyecto Stick Rōnin 3D, arquitectura del motor, flujo 
 > 3. `02-DOCS/wiki/gdd/stick-ronin-gdd.md` y `02-DOCS/wiki/gdd/roadmap.md` (GDD v2.0, metas medibles, puertas Go/No-Go y `Not Now`).
 >
 > **Eje v2.0:** Modo Historia (brawler acrobático vertical estilo Sekiro en mapa semiabierto por distritos, 100 % un jugador, Three.js 0.172.0 Web). **v1.7 congelada como Modo Arena / Arcade.**
+> **REGLA INQUEBRANTABLE:** El Modo Historia se construye **SIEMPRE DENTRO de `index.html`** reutilizando al 100 % el protagonista `ZMP`, las animaciones de Daniel (`BUILTIN`/`editor.html`), el parkour (`wallRun`/`stabWall`/`vault`), el gancho real, `ZM`/`ZMO`, `SUMIE`, `SRSFX` y mapas `MAPJ`. **PROHIBIDO** crear juegos/HTML aparte con muñecos de cajas.
 > **Obligatorio antes de cerrar cada bloque:** actualizar `roadmap-data.js` (`meta`, `handoff`, estados de tareas y nueva entrada arriba de `agentLog`) y `02-DOCS/wiki/gdd/handoff.md`.
 
 Survivor/action 3D de stickmans con armas japonesas, pensado sobre todo para **móvil (Android)** y PC.

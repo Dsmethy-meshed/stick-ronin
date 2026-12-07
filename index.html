@@ -5499,8 +5499,7 @@ function showTitle(){
  o.innerHTML=`<div class="sr-shell">
   <div class="sr-brand"><svg class="sr-enso" viewBox="0 0 120 120" aria-hidden="true"><path d="M98,42 A44,44 0 1,0 102,74"/></svg><h1>STICK RŌNIN</h1><span class="sr-hanko" aria-hidden="true">浪人</span></div>
   <div class="sr-rule"></div>
-  ${sr?`<button class="sr-cta" id="bCont" type="button">${UI_ICO.play} CONTINUAR ARENA · OLEADA ${sr.wave}</button><div class="go sr-subgo">Empezar nueva Arena (v1.7)</div>`:`<button class="sr-cta go" type="button">${UI_ICO.play} MODO ARENA · v1.7</button>`}
-  <a class="edl edbig" id="bStory" href="historia.html" style="border-style:solid;border-color:var(--red);color:var(--washi);background:linear-gradient(90deg,rgba(200,16,46,.22),rgba(28,24,20,.92))">⚔ MODO HISTORIA · CALLEJÓN (v2.0)</a>
+  ${sr?`<button class="sr-cta" id="bCont" type="button">${UI_ICO.play} CONTINUAR · OLEADA ${sr.wave}</button><div class="go sr-subgo">Empezar nueva partida</div>`:`<button class="sr-cta go" type="button">${UI_ICO.play} EMPEZAR</button>`}
   <div class="sr-card"><div class="sr-card-h"><span>CLASIFICACIÓN · TOP 10</span><span>位</span></div><div id="rkList" style="max-height:28vh;overflow-y:auto">Cargando…</div></div>
   <div class="sr-grid">
    <button class="edl" id="bTree" type="button">${UI_ICO.tree} Árbol · 威${mtLv()}</button>

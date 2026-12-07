@@ -4,6 +4,11 @@
    REGLA PARA TODOS LOS AGENTES:
    - Este archivo alimenta directamente `roadmap.html` (funciona en local file://,
      servidor local y GitHub Pages sin CORS).
+   - REGLA INQUEBRANTABLE: El Modo Historia se construye SIEMPRE DENTRO del motor
+     real de `index.html` reutilizando TODO lo existente (parkour, wallRun/stabWall,
+     gancho real, animaciones de katana BUILTIN/editor, modelos 3D ZMP/ZM/ZMO,
+     postprocesado SUMIE, gore SRGore, audio SRSFX y mapas MAPJ).
+     PROHIBIDO crear juegos aparte o muñecos de cajas fuera del motor real.
    - Al terminar cualquier tarea o sesión, actualiza:
        1) `meta.updatedAt`, `meta.updatedBy`, `meta.activePhaseId`, `meta.summary`
        2) `handoff` (qué se hizo, qué NO se hizo, avisos y siguiente paso exacto)
@@ -17,39 +22,37 @@ window.ROADMAP_DATA = {
     project: "Stick Rōnin 3D",
     direction: "Dirección v2.0 · Brawler acrobático vertical estilo Sekiro",
     baseline: "v1.7 congelada como Modo Arena / Arcade",
-    engine: "Three.js 0.172.0 Web (Sumi-e + Blender + Editor propio)",
-    updatedAt: "2026-12-08 00:24",
-    updatedBy: "Antigravity (Fase 0 completa + Hito A jugable con Game Feel Sumi-e)",
-    activePhaseId: "hito-a",
+    engine: "Three.js 0.172.0 Web (motor real de index.html + Sumi-e + Blender + Editor)",
+    updatedAt: "2026-12-08 00:46",
+    updatedBy: "Antigravity (limpieza de prototipo aparte + corrección de rumbo)",
+    activePhaseId: "fase-0",
     summary:
-      "Fase 0 completada (100 %). Primer prototipo jugable del Hito A («Callejón de Duelo») en historia.html + engine/story-alley.js con estela Sumi-e, remate en picado, manteo de cornisas, audio ducking real y 60 FPS en móvil simulado (0 errores). Subido a dev listo para prueba real en Android."
+      "Se eliminó el prototipo aparte (historia.html) por no reutilizar el juego real. Fase 0 sigue en curso: falta conectar un modo STORY dentro de index.html reutilizando parkour, gancho, animaciones BUILTIN de katana, modelos 3D ZMP/ZM y SUMIE reales."
   },
 
   handoff: {
     whereWeLeftOff:
-      "Fase 0 cerrada al 100 % y Hito A («Callejón de Duelo») jugable y subido a rama dev: controles táctiles 2 pulgares, parry/Mikiri/危, estela de pincelada Sumi-e en katana, remate aéreo en picado con onda, manteo en bordes de tejado, audio ducking real en SRSFX y 3 rivales (Ashigaru, Vigía en tejado, Samurái 2 fases). 33/33 tests Vitest + Playwright 0 errores a 60 FPS en 412×915 CPU ×4 + regresión completa Arena/editores en verde.",
+      "Se descartó y borró historia.html (prototipo aparte rechazado por Daniel por no reutilizar el motor real del juego). Quedan listos: repo sincronizado a v1.7, GDD/Roadmap/web de seguimiento, métricas bloqueadas y los módulos de lógica pura engine/story-core.js (pendientes de enchufar dentro de index.html).",
     nextExactStep:
-      "1) Que Daniel pruebe historia.html y roadmap.html en su Android real desde dev para recoger sensaciones de tacto/parry/gancho (ha-6). 2) Según feedback: integrar modelos 3D reales (ZMP/ZM o props del callejón modelados en Blender vía MCP), exponer clips de parry/ejecución en editor.html y cerrar los ajustes finales de Hito A antes de abrir Hito B (Distrito Piloto).",
+      "Integrar un modo `STORY` (similar a `TRAIN` / `SIEGE` / `NET`) DENTRO del propio `index.html` que cargue `engine/story-core.js` y reutilice al 100 % el protagonista real (`ZMP`), las animaciones reales de katana de Daniel (`BUILTIN`/`editor.html`), el parkour (`wallRun`, `stabWall`, `vault`), el gancho real (`findHook`, `updateHook`, `hookVault`), el postprocesado `SUMIE` y los mapas `MAPJ` — sin rehacer nada desde cero.",
     builtNow: [
-      "Copia local sincronizada con v1.7 (merge limpio de origin/dev e5bd3f3 + npm ci + regresión E2E Arena/editores en verde)",
-      "Métricas físicas y de combate bloqueadas en src/story/metrics.js, 02-DOCS/wiki/stack/level-design.md y tools/blender/stickronin_mapas.py",
-      "Núcleo modular puro del Modo Historia (src/story/{metrics,posture,hook,camera,sectors,controls,index}.js → engine/story-core.js, 9.8 KB) con 8 tests unitarios en tests/unit/story-core.test.js",
-      "Selector limpio Modo Historia vs Modo Arena (v1.7) en index.html + acceso dev a roadmap.html",
-      "Prototipo jugable completo del Hito A («Callejón de Duelo») en historia.html + src/story/alley-runtime.js (→ engine/story-alley.js, 33.0 KB): 2 pulgares + menú único ☰, 3 rivales (Ashigaru, Vigía en tejado, Samurái 2 fases), gancho híbrido con manteo en tejado, combo aéreo + remate en picado con onda, estela Sumi-e de katana, parry/Mikiri/危, flash negativo Sumi-e, sellos hanko y audio ducking real en SRSFX",
-      "Suite E2E Playwright (tests/e2e/verify-story.mjs) verificada con 0 errores y 60 FPS en móvil 412×915 CPU ×4"
+      "GDD v2.0, Roadmap y protocolo multi-agente (02-DOCS/wiki/gdd/*, roadmap.html, roadmap-data.js, CLAUDE.md, GEMINI.md, AGENTS.md)",
+      "Copia local sincronizada con v1.7 (origin/dev e5bd3f3 + npm ci + 33/33 tests Vitest verdes)",
+      "Métricas físicas bloqueadas en src/story/metrics.js, 02-DOCS/wiki/stack/level-design.md y tools/blender/stickronin_mapas.py",
+      "Librería pura de lógica Sekiro/sectores (src/story/{metrics,posture,hook,camera,sectors,controls,index}.js → engine/story-core.js, 9.8 KB) aún NO conectada a index.html"
     ],
     notBuiltYet: [
-      "Integración de modelos 3D reales (ZMP/ZM o arquitectura Sumi-e refinada en Blender MCP) en historia.html",
-      "Exponer las nuevas animaciones de parry, Mikiri y ejecución mortal en editor.html",
-      "Validación en Android real de Daniel (Puerta Go/No-Go ha-6)",
-      "Hito B: Distrito Piloto (Azoteas → entrada del Bosque), Altares estrictos, 3 misiones visuales y Jefe Samurái completo",
-      "Hito C: puente de cuenta Historia ↔ Arena, Ō-oni/Karura con postura y distritos adicionales"
+      "f0-2: Modo `STORY` seleccionable dentro del propio `index.html` (reutilizando todo el motor real v1.7)",
+      "f0-3: Conectar `engine/story-core.js` dentro de `index.html` encima del parkour, gancho y combate existentes",
+      "Hito A («Callejón de Duelo»): 0 % construido dentro del motor real de `index.html`",
+      "Hito B («Distrito Piloto: Azoteas → Bosque»): sin iniciar",
+      "Hito C («Puente de Cuenta y Expansión Multi-Distrito»): sin iniciar"
     ],
     warnings: [
-      "Subido solo a rama `dev` (`git push origin dev`); NUNCA hacer push a `main` sin permiso explícito de Daniel.",
-      "El sandbox de PowerShell no monta la unidad F:, por lo que los comandos node/npm/git sobre f:\\STICKRONIN requieren ejecutarse fuera del sandbox.",
-      "No tocar ni ampliar mecánicas del Survivor v1.7 (queda congelado como Modo Arena / Arcade).",
-      "No empezar el mapa del Distrito Piloto (Hito B) antes de que Daniel valide el «Callejón de Duelo» (Hito A) en su Android real."
+      "PROHIBIDO crear páginas/juegos aparte con muñecos de cajas (como el descartado historia.html). El Modo Historia DEBE construirse DENTRO de `index.html` reutilizando el parkour real, el gancho real, las animaciones de katana de Daniel (BUILTIN), los modelos 3D (ZMP/ZM/ZMO), `SUMIE`, `SRSFX`, `SRGore` y `MAPJ`.",
+      "No tocar ni romper las mecánicas del Modo Arena v1.7: el nuevo modo `STORY` se aísla por bandera de modo dentro de `index.html` (como `TRAIN` o `SIEGE`).",
+      "No empezar Hito B (Distrito Piloto) antes de que Daniel valide el Hito A en su Android real.",
+      "Solo subir a `dev` (`git push origin dev`); NUNCA hacer push a `main` sin permiso explícito de Daniel."
     ]
   },
 
@@ -57,7 +60,7 @@ window.ROADMAP_DATA = {
     {
       kanji: "跳",
       title: "Acrobacia vertical y gancho",
-      desc: "Tejados, ramas, saltos, gancho a anclajes y gancho ofensivo hacia enemigos con combos aéreos."
+      desc: "Tejados, parkour en paredes, saltos, gancho real y combos aéreos sobre el motor existente."
     },
     {
       kanji: "剣",
@@ -77,6 +80,7 @@ window.ROADMAP_DATA = {
   ],
 
   notNow: [
+    "Crear un motor o HTML paralelo que ignore el parkour, gancho, modelos 3D o animaciones de `index.html`.",
     "Multijugador en el Modo Historia (Historia es 100 % un jugador; Cacería y Asedio se quedan en Modo Arena).",
     "Otros distritos más allá del Distrito Piloto antes de validar Hito A y Hito B en Android.",
     "Narrativa extensa con diálogos largos o árboles de conversación.",
@@ -127,13 +131,13 @@ window.ROADMAP_DATA = {
     {
       id: "fase-0",
       code: "F0",
-      title: "Fase 0 · Base Modular y Congelación de Arena (v1.7)",
-      subtitle: "Proteger la v1.7 como Modo Arena estable y preparar módulos limpios + métricas fijas.",
-      status: "done",
-      gate: "SUPERADO: Arena v1.7 intacta + engine/story-core.js con 33/33 tests verdes + métricas bloqueadas.",
+      title: "Fase 0 · Base Modular y Modo STORY dentro de index.html",
+      subtitle: "Proteger la v1.7 como Modo Arena y enchufar los módulos v2.0 sobre el motor real de index.html.",
+      status: "in_progress",
+      gate: "Modo STORY operativo dentro de index.html con parkour, gancho, ZMP, animaciones BUILTIN y SUMIE reales + 0 regresiones en Arena v1.7.",
       metrics: [
         "0 regresiones en Modo Arena v1.7 (guardado, ranking, Kago, Cacería/Asedio)",
-        "Métricas de jugador/salto/gancho/tejado cerradas en código, wiki y Blender"
+        "100 % reutilización del protagonista ZMP, parkour, gancho, animaciones katana y SUMIE de index.html"
       ],
       tasks: [
         {
@@ -142,23 +146,23 @@ window.ROADMAP_DATA = {
           tag: "Arquitectura",
           status: "done",
           owner: "Antigravity",
-          notes: "Merge limpio de origin/dev (e5bd3f3, v1.7), npm ci y verificación de los 25 tests base."
+          notes: "Merge limpio de origin/dev (e5bd3f3, v1.7), npm ci y verificación de tests base."
         },
         {
           id: "f0-2",
-          title: "Añadir selector de modo limpio: Modo Historia (prototipo) vs Modo Arena (v1.7)",
+          title: "Añadir modo STORY seleccionable DENTRO de index.html (sin juego aparte)",
           tag: "Producto",
-          status: "done",
-          owner: "Antigravity",
-          notes: "Botón #bStory en showTitle() de index.html hacia historia.html aislada + acceso a roadmap.html en dev."
+          status: "pending",
+          owner: "Siguiente agente",
+          notes: "Igual que TRAIN/SIEGE: arranca en index.html con ZMP, animaciones BUILTIN de katana, parkour, gancho y SUMIE reales, sin oleadas ni Kago."
         },
         {
           id: "f0-3",
-          title: "Separar módulos base del nuevo modo (combate, postura, cámara, controles, sectores)",
+          title: "Conectar módulos puros engine/story-core.js sobre el motor real de index.html",
           tag: "Arquitectura",
-          status: "done",
-          owner: "Antigravity",
-          notes: "src/story/{metrics,posture,hook,camera,sectors,controls,index}.js → engine/story-core.js (9.8 KB) + 8 tests unitarios."
+          status: "in_progress",
+          owner: "Siguiente agente",
+          notes: "Lógica pura creada y testeada en src/story/* (33/33 Vitest). Falta enchufarla al bucle step()/draw()/HUD de index.html cuando STORY.on esté activo."
         },
         {
           id: "f0-4",
@@ -173,10 +177,10 @@ window.ROADMAP_DATA = {
     {
       id: "hito-a",
       code: "A",
-      title: "Hito A · «Callejón de Duelo» (Vertical Slice de Combate y Feel)",
-      subtitle: "Probar en Android los 30 segundos clave de combate Sekiro, peso y gancho antes del mapa grande.",
-      status: "in_progress",
-      gate: "GO / NO-GO: Daniel juega en su Android a 45–60 fps y confirma que los golpes duelen, el parry responde justo y el gancho fluye.",
+      title: "Hito A · «Callejón de Duelo» (sobre el motor real de index.html)",
+      subtitle: "Probar en Android los 30 segundos clave de combate Sekiro, peso y gancho usando ZMP, parkour y animaciones reales.",
+      status: "pending",
+      gate: "GO / NO-GO: Daniel juega en su Android a 45–60 fps dentro de index.html y confirma que los golpes duelen, el parry responde justo y el gancho/parkour fluyen.",
       metrics: [
         "≥45–60 fps constantes en Android gama media (4–5 enemigos activos)",
         "Parry calibrado en ~220–250 ms + cancelación temprana de ataque",
@@ -185,43 +189,43 @@ window.ROADMAP_DATA = {
       tasks: [
         {
           id: "ha-1",
-          title: "Controles táctiles de 2 pulgares (4 botones + Lock-on inteligente + Gancho contextual)",
+          title: "Adaptar HUD táctil de index.html en modo STORY (4 botones + Lock-on + Gancho contextual)",
           tag: "Móvil",
-          status: "in_progress",
-          owner: "Antigravity",
-          notes: "Implementado y validado en 412×915 (historia.html, menú único ☰ y sigilo sobre joystick). Falta prueba táctil real de Daniel."
+          status: "pending",
+          owner: "Por asignar",
+          notes: "Reutilizar joystick/cámara existentes de index.html con Ataque, Guardia/Parry, Esquiva/Mikiri, Salto y Gancho contextual."
         },
         {
           id: "ha-2",
-          title: "Sistema de Postura, Parry generoso (~220–250 ms), cancelación y señales blanco/危",
+          title: "Sistema de Postura, Parry generoso (~220–250 ms), cancelación y señales blanco/危 en index.html",
           tag: "Combate",
-          status: "in_progress",
-          owner: "Antigravity",
-          notes: "Lógica verificada con Vitest (240 ms parry, 140 ms cancel, Mikiri y salto de barrido) y activa en Callejón. Falta sonido grave propio de 危 y ajuste fino en combate."
+          status: "pending",
+          owner: "Por asignar",
+          notes: "Conectar SRStory.posture sobre las animaciones reales de katana BUILTIN y añadir lectura 危 (Mikiri / salto)."
         },
         {
           id: "ha-3",
-          title: "Capas de Game Feel («que los golpes duelan») + accesibilidad",
+          title: "Elevar Game Feel real sobre SUMIE, trMat y SRSFX («que los golpes duelan») + accesibilidad",
           tag: "Game Feel",
-          status: "in_progress",
-          owner: "Antigravity",
-          notes: "4 tiers, hit-stop, trauma en tiempo real, flash negativo Sumi-e, estela de pincelada Sumi-e, sellos hanko, chispas, audio ducking real en SRSFX y toggles listos. Falta ajuste fino tras prueba en Android real."
+          status: "pending",
+          owner: "Por asignar",
+          notes: "4 tiers, hit-stop escalado, trauma real, flash negativo en SUMIE, sello hanko, audio ducking y toggles de accesibilidad."
         },
         {
           id: "ha-4",
-          title: "Gancho híbrido (anclajes de tejado + gancho ofensivo a enemigos) y combo aéreo",
+          title: "Extender el gancho real (findHook/updateHook) a gancho híbrido ofensivo y combo aéreo",
           tag: "Combate",
-          status: "in_progress",
-          owner: "Antigravity",
-          notes: "Anclajes con manteo limpio en tejado, gancho ofensivo, asesinato aéreo, micro-suspensión aérea y remate en picado con onda operativos. Falta prueba de fluidez en Android real."
+          status: "pending",
+          owner: "Por asignar",
+          notes: "Mantener el parkour de paredes y el gancho con cuerda física existentes; sumar enganche a enemigos y combo aéreo."
         },
         {
           id: "ha-5",
-          title: "Montar escenario «Callejón de Duelo» con 3 enemigos de prueba y animaciones en editor",
+          title: "Escenario «Callejón de Duelo» en formato MAPJ (Blender) con 3 enemigos reales (ZM/ZMO) y clips en editor.html",
           tag: "Contenido",
-          status: "in_progress",
-          owner: "Antigravity",
-          notes: "Blockout 3D Sumi-e con 2 alturas, Torii, Ashigaru, Vigía en tejado y Samurái 2 fases jugable. Falta integrar modelos 3D / piezas Blender y exponer clips en editor.html."
+          status: "pending",
+          owner: "Por asignar",
+          notes: "Usar el formato MAPJ real de Azoteas/Bosque + modelos 3D reales + animaciones editables en editor.html."
         },
         {
           id: "ha-6",
@@ -354,33 +358,37 @@ window.ROADMAP_DATA = {
 
   agentLog: [
     {
-      date: "2026-12-08 00:24",
+      date: "2026-12-08 00:46",
       agent: "Antigravity (Gemini)",
-      phase: "F0 → A",
+      phase: "F0 (corrección)",
       done:
-        "Completó Fase 0 al 100 % (merge limpio de origin/dev v1.7, métricas bloqueadas en código/wiki/Blender, núcleo modular engine/story-core.js con 33/33 tests Vitest y selector Modo Historia vs Arena en index.html) y construyó el prototipo jugable del Hito A («Callejón de Duelo») en historia.html + engine/story-alley.js con estela Sumi-e, remate en picado, manteo de tejado, audio ducking real y 60 FPS (0 errores) en Playwright móvil 412×915 + regresión completa de Arena y editores en verde. Subido a rama dev.",
+        "Eliminó el prototipo aparte historia.html/story-alley.js (rechazado por Daniel por no reutilizar el motor real de index.html), devolvió Hito A a pending y f0-2 a pending, y fijó la regla inquebrantable de construir el Modo Historia DENTRO de index.html reutilizando parkour, gancho, animaciones BUILTIN de katana, ZMP/ZM y SUMIE reales.",
       notDone:
-        "Pendiente integrar modelos 3D reales (ZMP/ZM o props Blender MCP) en historia.html, exponer clips de parry/ejecución en editor.html y pasar la prueba real de Daniel en Android (ha-6) antes de abrir Hito B.",
+        "Aún no existe el modo STORY conectado dentro de index.html ni ningún elemento del Hito A sobre el motor real.",
       files: [
-        "src/story/metrics.js",
-        "src/story/posture.js",
-        "src/story/hook.js",
-        "src/story/camera.js",
-        "src/story/sectors.js",
-        "src/story/controls.js",
-        "src/story/index.js",
-        "src/story/alley-runtime.js",
-        "engine/story-core.js",
-        "engine/story-alley.js",
-        "historia.html",
         "index.html",
         "scripts/build-engine.mjs",
-        "tools/blender/stickronin_mapas.py",
-        "02-DOCS/wiki/stack/level-design.md",
-        "tests/unit/story-core.test.js",
-        "tests/e2e/verify-story.mjs",
         "roadmap-data.js",
-        "02-DOCS/wiki/gdd/handoff.md"
+        "02-DOCS/wiki/gdd/handoff.md",
+        "AGENTS.md",
+        "GEMINI.md",
+        "CLAUDE.md"
+      ]
+    },
+    {
+      date: "2026-12-08 00:24",
+      agent: "Antigravity (Gemini)",
+      phase: "F0 (parcial)",
+      done:
+        "Sincronizó copia local con origin/dev (v1.7), bloqueó métricas físicas en src/story/metrics.js + level-design.md + stickronin_mapas.py y creó la librería pura engine/story-core.js con 8 tests Vitest (33/33 verdes). (El prototipo aparte historia.html creado en ese commit fue descartado y borrado en 00:46.)",
+      notDone:
+        "Conectar modo STORY dentro de index.html.",
+      files: [
+        "src/story/*",
+        "engine/story-core.js",
+        "02-DOCS/wiki/stack/level-design.md",
+        "tools/blender/stickronin_mapas.py",
+        "tests/unit/story-core.test.js"
       ]
     },
     {
@@ -388,19 +396,15 @@ window.ROADMAP_DATA = {
       agent: "Antigravity (Gemini)",
       phase: "PRE",
       done:
-        "Cerró el Grill-Me v2.0 con Daniel; redactó GDD y Roadmap; creó la web interactiva Sumi-e del roadmap (roadmap.html + roadmap-data.js) y actualizó el contexto multi-agente.",
+        "Cerró el Grill-Me v2.0 con Daniel; redactó GDD y Roadmap; creó la web interactiva Sumi-e del roadmap (roadmap.html + roadmap-data.js) y el protocolo multi-agente.",
       notDone:
-        "No se modificó código del juego (index.html / editor.html). Queda pendiente sincronizar la copia local con v1.7 antes de empezar Fase 0.",
+        "Sin cambios de código en el juego.",
       files: [
         "02-DOCS/wiki/gdd/stick-ronin-gdd.md",
         "02-DOCS/wiki/gdd/roadmap.md",
         "02-DOCS/wiki/gdd/handoff.md",
         "roadmap.html",
-        "roadmap-data.js",
-        "CLAUDE.md",
-        "GEMINI.md",
-        "AGENTS.md",
-        "02-DOCS/wiki/index.md"
+        "roadmap-data.js"
       ]
     }
   ]
