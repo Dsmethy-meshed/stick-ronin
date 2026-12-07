@@ -44,7 +44,10 @@ canvas{display:block;touch-action:none}
 /* ===== HUD EN COMBATE ===== */
 #hud{position:fixed;inset:0;pointer-events:none;color:var(--washi);z-index:10}
 #hp{position:absolute;left:calc(14px + var(--sal));top:calc(14px + var(--sat));width:154px;height:13px;background:rgba(18,16,14,.82);border:1.5px solid rgba(239,233,223,.38);border-radius:3px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.38)}
-#hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9b0d24,var(--red));transition:width .14s ease-out}
+#hp s{position:absolute;left:0;top:0;bottom:0;width:100%;background:rgba(239,233,223,.72);text-decoration:none;transition:width .44s .12s cubic-bezier(.16,1,.3,1);z-index:1}
+#hp i{position:relative;z-index:2;display:block;height:100%;width:100%;background:linear-gradient(90deg,#9b0d24,var(--red));transition:width .13s cubic-bezier(.16,1,.3,1)}
+#hp.dmg{animation:hpJolt .2s cubic-bezier(.16,1,.3,1)}
+@keyframes hpJolt{0%{transform:translateX(0)}25%{transform:translateX(-4px)}60%{transform:translateX(3px)}100%{transform:translateX(0)}}
 #post{position:absolute;left:calc(14px + var(--sal));top:calc(31px + var(--sat));width:154px;height:5px;background:rgba(18,16,14,.75);border:1px solid rgba(201,162,74,.4);border-radius:2px;overflow:hidden;opacity:0;transition:opacity .2s}
 #post i{display:block;height:100%;width:0;background:var(--gold)}
 #hpl{position:absolute;left:calc(175px + var(--sal));top:calc(13px + var(--sat));font:800 11px/1.2 var(--f-ui);letter-spacing:.1em;color:var(--washi);background:rgba(18,16,14,.62);padding:2px 6px;border-radius:3px}
@@ -68,12 +71,19 @@ canvas{display:block;touch-action:none}
 #kgHud .kh,#kgHud .kp{margin-left:4px}#kgHud .kg{color:var(--hc);font-family:var(--f-disp);font-size:15px}
 
 /* Combo estilo sello hanko y banners estilo rótulo samurái (sin recortes en 412px) */
-#combo{position:absolute;left:50%;top:calc(62px + var(--sat));transform:translateX(-50%);font:800 32px/1 var(--f-disp);font-variant-numeric:tabular-nums;color:var(--washi);background:var(--red);border:2px solid var(--washi);padding:4px 14px 6px;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.45);opacity:0;letter-spacing:.03em}
-#banner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);max-width:calc(100vw - 28px);padding:8px 18px;box-sizing:border-box;text-align:center;font:800 clamp(20px,6vw,36px)/1.15 var(--f-disp);letter-spacing:.06em;color:var(--washi);background:rgba(18,16,14,.88);border-top:2px solid var(--red);border-bottom:2px solid var(--red);white-space:normal;text-wrap:balance;box-shadow:0 12px 28px rgba(0,0,0,.55);opacity:0}
+#combo{position:absolute;left:50%;top:calc(62px + var(--sat));transform:translateX(-50%) rotate(-2deg);font:800 32px/1 var(--f-disp);font-variant-numeric:tabular-nums;color:var(--washi);background:var(--red);border:2px solid var(--washi);padding:4px 14px 6px;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.45);opacity:0;letter-spacing:.03em}
+#combo::after{content:"";position:absolute;inset:-4px;border:2px solid var(--red);border-radius:6px;opacity:0;pointer-events:none}
+#combo.stamp::after{animation:hankoPulse .34s cubic-bezier(.16,1,.3,1) forwards}
+#banner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);max-width:calc(100vw - 28px);padding:8px 20px;box-sizing:border-box;text-align:center;font:800 clamp(20px,6vw,36px)/1.15 var(--f-disp);letter-spacing:.06em;color:var(--washi);background:rgba(18,16,14,.9);border-top:2px solid var(--red);border-bottom:2px solid var(--red);white-space:normal;text-wrap:balance;box-shadow:0 12px 28px rgba(0,0,0,.55);opacity:0}
+#banner.in{animation:banCut .28s cubic-bezier(.16,1,.3,1) both}
+@keyframes banCut{0%{clip-path:inset(0 50% 0 50%)}100%{clip-path:inset(0 0 0 0)}}
 
-/* Controles táctiles de combate: medallones de tinta sumi */
-.b{position:fixed;border-radius:50%;background:rgba(18,16,14,.64);border:1.5px solid rgba(239,233,223,.52);box-shadow:inset 0 0 0 3px rgba(18,16,14,.55),0 6px 16px rgba(0,0,0,.38);color:var(--washi);display:flex;align-items:center;justify-content:center;font:800 12px var(--f-ui);letter-spacing:.06em;touch-action:none;pointer-events:auto;transition:transform .08s,background .1s,border-color .1s}
-.b.on{background:rgba(200,16,46,.82);border-color:var(--washi);transform:scale(.95)}
+/* Controles táctiles de combate: medallones de tinta sumi con onda de pincel al pulsar */
+.b{position:fixed;border-radius:50%;background:rgba(18,16,14,.64);border:1.5px solid rgba(239,233,223,.52);box-shadow:inset 0 0 0 3px rgba(18,16,14,.55),0 6px 16px rgba(0,0,0,.38);color:var(--washi);display:flex;align-items:center;justify-content:center;font:800 12px var(--f-ui);letter-spacing:.06em;touch-action:none;pointer-events:auto;transition:transform 90ms cubic-bezier(.16,1,.3,1),background 110ms,border-color 110ms}
+.b::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--washi);opacity:0;transform:scale(.88);pointer-events:none}
+.b.on{background:rgba(200,16,46,.84);border-color:var(--washi);transform:scale(.93)}
+.b.on::after{animation:inkRipple .28s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes inkRipple{0%{opacity:.72;transform:scale(.92)}100%{opacity:0;transform:scale(1.28)}}
 #bAtk{width:92px;height:92px;right:calc(20px + var(--sar));bottom:calc(30px + var(--sab));font-size:34px;border-width:2px;border-color:rgba(200,16,46,.9);background:rgba(24,14,15,.78)}
 #bJump{width:68px;height:68px;right:calc(128px + var(--sar));bottom:calc(18px + var(--sab))}
 #bDash{width:62px;height:62px;right:calc(32px + var(--sar));bottom:calc(138px + var(--sab));font-size:11px}
@@ -88,28 +98,57 @@ canvas{display:block;touch-action:none}
 #ov h1{margin:0;font:800 clamp(34px,9.5vw,58px)/1.02 var(--f-disp);letter-spacing:.06em;color:var(--washi);text-shadow:0 4px 18px rgba(0,0,0,.6)}
 #ov h2{margin:8px 0 14px;font:700 15px var(--f-ui);letter-spacing:.05em;color:var(--gold-hi)}
 #ov p{margin:4px 0;font:500 14px/1.55 var(--f-ui);max-width:44ch;color:var(--washi-dim)}
-.sr-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:4px}
-.sr-brand h1{white-space:nowrap;font-size:clamp(28px,8vw,46px)}
-.sr-hanko{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:2px solid var(--red);background:var(--red);color:var(--washi);font:800 15px/1.05 var(--f-disp);writing-mode:vertical-rl;border-radius:4px;transform:rotate(-5deg);box-shadow:0 4px 12px rgba(0,0,0,.45);flex:none}
-.sr-rule{width:min(240px,62vw);height:1px;background:linear-gradient(90deg,transparent,var(--red) 25%,var(--gold) 75%,transparent);margin:10px auto 14px;opacity:.85}
-.sr-shell{width:min(420px,94vw);display:flex;flex-direction:column;align-items:center;gap:10px}
-.sr-cta{width:100%;min-height:54px;padding:12px 22px;border-radius:8px;border:1.5px solid var(--red-hi);background:var(--red);color:var(--washi);font:800 17px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.48),0 3px 0 var(--red-deep);transition:transform .1s,background .12s;box-sizing:border-box}
-.sr-cta:hover{background:var(--red-hi)}.sr-cta:active{transform:translateY(2px);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+/* ===== COREOGRAFÍA SUMI-E (Ensō, Hanko, Pergamino y Corte de Katana) ===== */
+.sr-brand{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:4px}
+.sr-brand h1{position:relative;z-index:1;white-space:nowrap;font-size:clamp(28px,8vw,46px);animation:inkUnveil .44s cubic-bezier(.16,1,.3,1) both}
+.sr-enso{position:absolute;left:50%;top:50%;width:128px;height:128px;transform:translate(-50%,-52%);pointer-events:none;z-index:0;opacity:.34}
+.sr-enso path{fill:none;stroke:var(--red);stroke-width:6.5;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340;animation:ensoDraw .68s .04s cubic-bezier(.16,1,.3,1) forwards}
+.sr-hanko{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:2px solid var(--red);background:var(--red);color:var(--washi);font:800 15px/1.05 var(--f-disp);writing-mode:vertical-rl;border-radius:4px;transform:rotate(-5deg);box-shadow:0 4px 12px rgba(0,0,0,.45);flex:none;animation:hankoDrop .26s .22s cubic-bezier(.16,1,.3,1) both}
+.sr-hanko::after{content:"";position:absolute;inset:-4px;border:2px solid var(--red);border-radius:6px;opacity:0;pointer-events:none;animation:hankoPulse .42s .34s cubic-bezier(.16,1,.3,1) forwards}
+.sr-rule{width:min(240px,62vw);height:1.5px;background:linear-gradient(90deg,transparent,var(--red) 25%,var(--gold) 75%,transparent);margin:10px auto 14px;opacity:.9;transform-origin:center;animation:ruleSweep .42s .12s cubic-bezier(.16,1,.3,1) both}
+.sr-shell{width:min(420px,94vw);display:flex;flex-direction:column;align-items:center;gap:10px;animation:ovFade .26s ease-out both}
+.sr-shell.dead h1{animation:deadDrop .46s cubic-bezier(.16,1,.3,1) both}
+.sr-cta{position:relative;overflow:hidden;width:100%;min-height:54px;padding:12px 22px;border-radius:8px;border:1.5px solid var(--red-hi);background:var(--red);color:var(--washi);font:800 17px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.48),0 3px 0 var(--red-deep);transition:transform 110ms cubic-bezier(.16,1,.3,1),background 140ms;box-sizing:border-box;animation:scrollRise .32s .14s cubic-bezier(.16,1,.3,1) both}
+.sr-cta::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(239,233,223,.22) 50%,transparent 65%);transform:translateX(-120%);transition:transform .38s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.sr-cta:hover{background:var(--red-hi)}.sr-cta:hover::after{transform:translateX(120%)}
+.sr-cta:active{transform:translateY(2px);box-shadow:0 2px 8px rgba(0,0,0,.45)}
 #ov .go{margin-top:0}
 #ov .go.sr-subgo{margin-top:2px;font:700 13px var(--f-ui);letter-spacing:.05em;color:var(--washi-dim);padding:6px 12px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;animation:none}
-.sr-card{width:100%;background:rgba(24,21,18,.92);border:1px solid var(--sumi-line);border-radius:10px;padding:10px 12px;box-sizing:border-box;box-shadow:var(--sh-card);text-align:left}
+.sr-card{width:100%;background:rgba(24,21,18,.92);border:1px solid var(--sumi-line);border-radius:10px;padding:10px 12px;box-sizing:border-box;box-shadow:var(--sh-card);text-align:left;animation:scrollUnroll .34s .18s cubic-bezier(.16,1,.3,1) both}
 .sr-card-h{display:flex;align-items:center;justify-content:space-between;font:800 11px var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi);padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid var(--sumi-line)}
-.sr-grid{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.sr-grid{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;animation:scrollRise .32s .22s cubic-bezier(.16,1,.3,1) both}
 @media (max-width:360px){.sr-grid{grid-template-columns:repeat(2,1fr)}}
-#ov .edl{margin-top:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:8px;background:var(--sumi-2);border:1px solid var(--sumi-line-hi);color:var(--washi);font:700 13px var(--f-ui);text-decoration:none;cursor:pointer;box-sizing:border-box;transition:background .12s,border-color .12s}
+#ov .edl{margin-top:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:8px;background:var(--sumi-2);border:1px solid var(--sumi-line-hi);color:var(--washi);font:700 13px var(--f-ui);text-decoration:none;cursor:pointer;box-sizing:border-box;transition:background 130ms,border-color 130ms,transform 100ms}
 #ov .edl:hover{background:var(--sumi-3);border-color:var(--gold)}
 #ov .edl:active{transform:translateY(1px)}
-#ov .edl.edbig{width:100%;min-height:42px;font:700 13px var(--f-ui);background:rgba(28,24,20,.88);border:1px dashed var(--gold);color:var(--gold-hi)}
+#ov .edl.edbig{width:100%;min-height:42px;font:700 13px var(--f-ui);background:rgba(28,24,20,.88);border:1px dashed var(--gold);color:var(--gold-hi);animation:scrollRise .3s .26s cubic-bezier(.16,1,.3,1) both}
 #ov .edl.edbig:hover{background:var(--sumi-3);border-style:solid}
 #ov .edl.primary{background:var(--red);border-color:var(--red-hi);color:var(--washi);box-shadow:0 3px 0 var(--red-deep)}
 .sr-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:8px}
 .sr-actions .edl{flex:1 1 130px}
-.sr-info-scroll{width:min(520px,94vw);max-height:66vh;overflow-y:auto;text-align:left;background:rgba(22,19,16,.95);border:1px solid var(--sumi-line);border-radius:10px;padding:14px 16px;box-sizing:border-box;box-shadow:var(--sh-card);margin:10px 0 12px}
+.sr-info-scroll{width:min(520px,94vw);max-height:66vh;overflow-y:auto;text-align:left;background:rgba(22,19,16,.95);border:1px solid var(--sumi-line);border-radius:10px;padding:14px 16px;box-sizing:border-box;box-shadow:var(--sh-card);margin:10px 0 12px;animation:scrollUnroll .34s .08s cubic-bezier(.16,1,.3,1) both}
+
+/* Corte diagonal de katana entre escenas (Kirisaki) */
+#inkSlash{position:fixed;inset:0;z-index:99;pointer-events:none;opacity:0;overflow:hidden}
+#inkSlash::before,#inkSlash::after{content:"";position:absolute;left:-20%;top:50%;width:140%;transform-origin:left center}
+#inkSlash::before{height:48px;margin-top:-24px;background:linear-gradient(90deg,transparent,rgba(18,16,14,.92) 18%,rgba(18,16,14,.92) 82%,transparent);transform:rotate(-14deg) scaleX(0)}
+#inkSlash::after{height:3px;margin-top:-1.5px;background:linear-gradient(90deg,transparent,var(--slash-col,var(--red)) 15%,var(--washi) 50%,var(--slash-col,var(--red)) 85%,transparent);transform:rotate(-14deg) scaleX(0)}
+#inkSlash.go{opacity:1;animation:slashFade .34s cubic-bezier(.16,1,.3,1) forwards}
+#inkSlash.go::before{animation:slashBand .32s cubic-bezier(.16,1,.3,1) forwards}
+#inkSlash.go::after{animation:slashEdge .30s cubic-bezier(.16,1,.3,1) forwards}
+
+@keyframes ovFade{from{opacity:0}to{opacity:1}}
+@keyframes inkUnveil{0%{clip-path:inset(0 100% 0 0);opacity:.2}100%{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes ensoDraw{to{stroke-dashoffset:0}}
+@keyframes hankoDrop{0%{transform:scale(1.65) rotate(-14deg);opacity:0}100%{transform:scale(1) rotate(-5deg);opacity:1}}
+@keyframes hankoPulse{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes ruleSweep{0%{transform:scaleX(0);opacity:0}100%{transform:scaleX(1);opacity:.9}}
+@keyframes scrollRise{0%{transform:translateY(12px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes scrollUnroll{0%{clip-path:inset(0 0 22% 0);transform:translateY(8px);opacity:0}100%{clip-path:inset(0 0 0 0);transform:none;opacity:1}}
+@keyframes deadDrop{0%{transform:translateY(-22px) scale(1.06);opacity:0}100%{transform:none;opacity:1}}
+@keyframes slashFade{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+@keyframes slashBand{0%{transform:rotate(-14deg) scaleX(0) scaleY(1.4)}48%{transform:rotate(-14deg) scaleX(1) scaleY(1)}100%{transform:rotate(-14deg) scaleX(1) scaleY(0)}}
+@keyframes slashEdge{0%{transform:rotate(-14deg) scaleX(0)}45%{transform:rotate(-14deg) scaleX(1)}100%{transform:rotate(-14deg) translateX(26%) scaleX(.2)}}
 .sr-info-scroll h3{margin:14px 0 6px;font:800 13px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi);border-bottom:1px solid var(--sumi-line);padding-bottom:4px}
 .sr-info-scroll h3:first-child{margin-top:0}
 .sr-info-scroll p{margin:5px 0;font:500 13px/1.55 var(--f-ui);color:var(--washi-dim);max-width:none}
@@ -221,7 +260,8 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 #kgo .ksl b{font-size:11px;color:var(--washi-dim)}#kgo .ksl i{font-style:normal;font-size:18px}
 #kgo .ksl u{position:absolute;right:-5px;top:-6px;background:var(--gold);color:var(--sumi);font:800 11px var(--f-ui);border-radius:4px;padding:0 4px;text-decoration:none}
 #kgo .kgsets{display:flex;gap:8px;justify-content:center;font-size:12px;min-height:4px}#kgo .kgsets span{color:var(--hc)}
-#kgo .ktitle{text-align:center;font:800 clamp(21px,5.2vw,28px) var(--f-disp);letter-spacing:.08em;margin:10px 0 4px;color:var(--washi)}
+#kgo .ktitle{position:relative;text-align:center;font:800 clamp(21px,5.2vw,28px) var(--f-disp);letter-spacing:.08em;margin:10px 0 8px;padding-bottom:6px;color:var(--washi)}
+#kgo .ktitle::after{content:"";display:block;width:120px;height:1.5px;margin:6px auto 0;background:linear-gradient(90deg,transparent,var(--red) 30%,var(--gold) 70%,transparent);transform-origin:center;animation:ruleSweep .38s .06s cubic-bezier(.16,1,.3,1) both}
 #kgo .kgod{text-align:center;font:800 18px var(--f-disp);color:var(--kc);margin:2px 0 10px;animation:kdrop .3s .08s both}
 #kgo .kgod small{display:block;font:600 12px var(--f-ui);color:var(--washi-dim);margin-top:3px}
 
@@ -244,12 +284,13 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 .mtem{justify-content:center;color:var(--washi-dim);font:600 13px var(--f-ui)}.mtrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
 @media(max-height:520px){.mttree{flex-direction:column;gap:6px}.mtbr{flex-direction:row;justify-content:center}.mtbn{width:74px;margin:0;text-align:right;padding-right:8px}.mtln{width:22px;height:2px}.mtn{width:46px;height:46px}.mtn i{font-size:19px}.mtdet{min-height:44px;padding:4px 10px;margin:4px 0}.mtwrap{max-width:640px!important;padding:4px 12px!important}.mtwrap .ktitle{font-size:16px;margin:0}.mtlv{margin:0 0 4px}.mtwrap .kgo{margin:4px auto!important;padding:8px 24px!important;font-size:15px!important}}
 
-/* Cartas de Bendición Kago (estampas ofuda limpias, sin neon glow ni marquee) */
+/* Cartas de Bendición Kago (estampas ofuda con entrada caligráfica y sello bermellón al elegir) */
 #kgo .krow{display:flex;gap:12px;justify-content:center;align-items:stretch;flex-wrap:wrap}
-.kcard{position:relative;flex:1 1 240px;max-width:304px;min-height:146px;cursor:pointer;animation:kin .32s var(--d,0s) cubic-bezier(.2,1.15,.35,1) both}
-@keyframes kin{0%{transform:translateY(22px) scale(.95);opacity:0}100%{transform:none;opacity:1}}
-.kcard .kin{position:relative;height:100%;box-sizing:border-box;border-radius:12px;padding:14px 14px 12px;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--kc) 16%,var(--sumi-2)),var(--sumi) 72%);border:2px solid var(--rc);box-shadow:var(--sh-card);transition:transform .12s,border-color .12s}
-.kcard:hover .kin{transform:translateY(-2px)}.kcard:active .kin{transform:scale(.98)}
+.kcard{position:relative;flex:1 1 240px;max-width:304px;min-height:146px;cursor:pointer;animation:ofudaIn .36s var(--d,0s) cubic-bezier(.16,1,.3,1) both}
+@keyframes ofudaIn{0%{transform:translateY(20px) rotate(-1.2deg);opacity:0;clip-path:inset(0 0 18% 0)}100%{transform:none;opacity:1;clip-path:inset(0 0 0 0)}}
+.kcard .kin{position:relative;height:100%;box-sizing:border-box;border-radius:12px;padding:14px 14px 12px;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--kc) 16%,var(--sumi-2)),var(--sumi) 72%);border:2px solid var(--rc);box-shadow:var(--sh-card);transition:transform 140ms cubic-bezier(.16,1,.3,1),border-color 140ms}
+.kcard:hover .kin{transform:translateY(-3px)}.kcard:active .kin{transform:scale(.98)}
+.kcard.pick::after{content:"印";position:absolute;right:14px;top:12px;width:44px;height:44px;border:2.5px solid var(--red);border-radius:6px;background:var(--washi);color:var(--red);font:800 24px/39px var(--f-disp);text-align:center;z-index:6;box-shadow:0 6px 16px rgba(0,0,0,.55);animation:hankoDrop .2s cubic-bezier(.16,1,.3,1) both}
 .kcard .kbg{position:absolute;right:4px;bottom:-12px;font:800 84px var(--f-disp);color:var(--kc);opacity:.11;pointer-events:none;line-height:1}
 .kcard .ktop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .kcard .kico{font-size:26px;line-height:1;display:flex}
@@ -264,10 +305,10 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 .kcard.pact .kin{background:linear-gradient(165deg,#241530,var(--sumi));border-color:#9e73e8}
 .kcard.pact .kname{color:#d8c1ff}
 .kcard.skip{flex:0 1 140px;min-height:80px}.kcard.skip .kin{display:flex;align-items:center;justify-content:center;background:var(--sumi-2);border-color:var(--sumi-line-hi)}
-.kcard.pick{animation:kpick .42s ease-out forwards;z-index:5}
-@keyframes kpick{35%{transform:scale(1.06)}100%{transform:scale(1.02) translateY(-28px);opacity:0}}
+.kcard.pick{animation:kpick .36s cubic-bezier(.16,1,.3,1) forwards;z-index:5}
+@keyframes kpick{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1.01) translateY(-18px);opacity:0}}
 .kcard.pick .kin{border-color:var(--washi)}
-.kcard.gone{animation:kgone .32s ease-in forwards}@keyframes kgone{to{transform:translateY(48px) scale(.92);opacity:0}}
+.kcard.gone{animation:kgone .22s ease-in forwards}@keyframes kgone{to{transform:translateY(24px) scale(.96);opacity:0}}
 #kgo .kfoot{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px}
 #kgo .khelp{font-size:12px;color:var(--washi-muted)}
 #kgo .kgo{display:block;margin:16px auto 0;background:var(--red);color:var(--washi);border:1.5px solid var(--red-hi);border-radius:8px;padding:13px 28px;font:800 17px var(--f-disp);letter-spacing:.1em;box-shadow:0 4px 0 var(--red-deep),0 10px 22px rgba(0,0,0,.45);min-height:50px;cursor:pointer}
@@ -415,12 +456,15 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 #kgCodex .cx b{display:block;font:800 14px var(--f-disp);color:var(--washi)}#kgCodex .cx small{display:block;color:var(--washi-dim);margin-top:3px;line-height:1.45}
 #kgCodex button{position:sticky;top:0;width:100%;background:var(--red);color:var(--washi);border:1px solid var(--red-hi);border-radius:8px;padding:11px;font:800 14px var(--f-ui);z-index:2;cursor:pointer}
 @media (max-width:640px){.kcard{flex:1 1 100%;max-width:none;min-height:0}#kgo .ktitle{font-size:21px}.kcard .kname{font-size:17px}}
-@media (prefers-reduced-motion:reduce){.kcard,.fjp,.fjblade{animation:none!important}}
+@media (prefers-reduced-motion:reduce){
+ .kcard,.fjp,.fjblade,.sr-brand h1,.sr-enso path,.sr-hanko,.sr-hanko::after,.sr-rule,.sr-shell,.sr-cta,.sr-card,.sr-grid,.sr-info-scroll,#ov .edl.edbig,#kgo .ktitle::after,#banner.in,#combo.stamp::after,.b.on::after,#hp.dmg,#inkSlash,#inkSlash::before,#inkSlash::after{animation:none!important;transition-duration:.08s!important;clip-path:none!important;stroke-dashoffset:0!important}
+ .sr-cta::after{display:none!important}
+}
 </style>
 </head>
 <body>
 <div id="hud">
- <div id="hp"><i></i></div><div id="post"><i></i></div><div id="hpl">VIDA</div><div id="kgHud"></div>
+ <div id="hp"><i></i><s></s></div><div id="post"><i></i></div><div id="hpl">VIDA</div><div id="kgHud"></div>
  <div id="kills">BAJAS 0</div>
  <button id="wbtn">⇄ KATANA</button><button id="bAuto" style="display:none"></button><button id="bDojo">⚙ DOJO</button><button id="bMenu">☰ MENÚ</button>
  <div id="combo"></div>
@@ -433,7 +477,7 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 <div class="b off" id="bHook">GANCHO</div>
 <div class="b" id="bJump">SALTO</div>
 <div class="b" id="bAtk">⚔</div>
-<div id="ov"></div><div id="dojo"></div><div id="keys"></div>
+<div id="ov"></div><div id="dojo"></div><div id="keys"></div><div id="inkSlash" aria-hidden="true"></div>
 <script>
 /* Sentry: avisa de los errores que les pasan a los jugadores (no en pruebas locales). Solo errores, sin grabar pantallas ni datos personales. */
 window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.GAME_VER_TAG||'dev'),environment:/github\.io$/.test(location.hostname)?'github':/claude/.test(location.hostname)?'claude':'dev',sampleRate:1,tracesSampleRate:0,replaysSessionSampleRate:0,replaysOnErrorSampleRate:0,autoSessionTracking:false,
@@ -1491,7 +1535,8 @@ function resetGame(){if(typeof ROCKS!=='undefined')ROCKS.length=0;if(typeof BPOO
  camYaw=0;camTX=P.x;camTY=1.5;camTZ=P.z;
 }
 let horde300=false;
-function startGame(horde){setMap(0);TRAIN=null;loadKF();resetGame();updWUI();horde300=horde===true;if(horde===true){wave=8;waveQueue=300;banner('HORDA: 300')}state='play';$('ov').style.display='none';hudShow(true);kgReset();refreshSM();if(!horde300&&!KGskip)Promise.resolve().then(()=>{if(kgOn()&&!TRAIN&&state==='play')kgArmeria()})}
+function inkSlash(col){const el=$('inkSlash');if(!el)return;if(col)el.style.setProperty('--slash-col',col);else el.style.removeProperty('--slash-col');el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
+function startGame(horde){inkSlash('#c8102e');setMap(0);TRAIN=null;loadKF();resetGame();updWUI();horde300=horde===true;if(horde===true){wave=8;waveQueue=300;banner('HORDA: 300')}state='play';$('ov').style.display='none';hudShow(true);kgReset();refreshSM();if(!horde300&&!KGskip)Promise.resolve().then(()=>{if(kgOn()&&!TRAIN&&state==='play')kgArmeria()})}
 function fwdW(){return[Math.sin(P.yaw),0,Math.cos(P.yaw)]}
 function nearestZombie(maxD,dir,maxAng){let best=null,bd=1e9;for(const z of zs){if(!z.alive||z.iaiT>0)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,dz);if(d>maxD||Math.abs(z.y-P.y)>2.2)continue;const a=Math.abs(angDiff(dir,Math.atan2(dx,dz)));if(a>maxAng)continue;const s=d+a*1.5;if(s<bd){bd=s;best=z}}return best}
 function canAct(){if(P&&(P.whirl||P.kHold||P.khook&&P.khook.ph==='out'))return false;const a=P.atk;if(!a)return true;if(a.type==='iai')return false;if(a.kf)return kfCanAct(a);const d=a.def,T2=d.wind+d.strike,T3=T2+d.hold;return(d.slam||d.plunge||d.spin||d.wave)?a.t>=T3+d.rec*.4:a.t>=T2+d.hold*.6}
@@ -3271,7 +3316,7 @@ for(const S of zs){if(!S.kind||!S.alive)continue;if(!S.J&&S.kind!=='kasa')YK[S.k
 /* ================= OLEADAS ================= */
 // menos zombis que antes (había 8·1,6ⁿ); a cambio, más onis y jefes
 const waveCount=n=>Math.min(220,Math.round(6*Math.pow(1.5,n-1))),maxAlive=n=>Math.min(MAX_TOTAL,waveCount(n));
-function banner(t){const b=$('banner');b.textContent=t;bannerT=2.2}
+function banner(t){const b=$('banner');b.textContent=t;b.classList.remove('in');void b.offsetWidth;b.classList.add('in');bannerT=2.2}
 function updateWaves(){
  if(TRAIN)return;
  if(waveBreak>0){waveBreak-=DT;if(waveBreak<=0){if(horde300){wave++;waveQueue=waveCount(wave);waveSpawnT=.5;banner('OLEADA '+wave)}else openForge()}return}
@@ -4576,7 +4621,7 @@ KGH.asel=b=>{KARM.sel=+b.dataset.j;kgRenderArm()};
 KGH.asty=b=>{const t=KARM.w[+b.dataset.j];KARM.sty[t]=b.dataset.v||null;sfx('swish');kgRenderArm()};
 KGH.fx=b=>{const v=b.dataset.v;KGFX[v]=!KGFX[v];kgFxSave();if(v==='ink')inkApply();if(v==='full')KGFX.full?FS.in():FS.out();kgRenderArm()};
 KGH.ago=()=>{const A=KARM;try{localStorage.setItem('stickronin_arm',JSON.stringify({w:A.w,sty:A.sty,pres:A.pres,map:A.map}))}catch(_){}
- RUN.wpn=A.w.map(t=>genWeapon(t));RUN.sty={};for(const t of A.w)if(A.sty[t]&&RYUM.u[t])RUN.sty[t]=A.sty[t];RUN.pres=A.pres&&presOK()?1:0;wIdx=0;RUN.map=A.map&&mapOK()?1:0;setMap(RUN.map);if(RUN.map){P.x=0;P.y=0;P.z=2}mtStart();refreshSM();updWUI();sfx('ready');kgOfferScreen('start')};
+ RUN.wpn=A.w.map(t=>genWeapon(t));RUN.sty={};for(const t of A.w)if(A.sty[t]&&RYUM.u[t])RUN.sty[t]=A.sty[t];RUN.pres=A.pres&&presOK()?1:0;wIdx=0;RUN.map=A.map&&mapOK()?1:0;setMap(RUN.map);if(RUN.map){P.x=0;P.y=0;P.z=2}mtStart();refreshSM();updWUI();sfx('ready');inkSlash('#e2c275');kgOfferScreen('start')};
 const mapOK=()=>!!META.p20;/* el bosque (y el prestigio) se abren al superar la oleada 20 en las azoteas, también en pruebas (dev); para mirarlo sin ganarlo queda el dojo */
 KGH.mapT=()=>{if(!mapOK())return;KARM.map=KARM.map?0:1;sfx('swish');kgRenderArm()};
 // ---------- marcador en pantalla ----------
@@ -5251,13 +5296,14 @@ function draw(){
  {const U=trMat.uniforms,ink=!!KGFX.ink,sk=KS.slot&&KS.slot.kiri;U.uC.value.set(ink?(W.blunt?0x2a221c:0x111015):(W.blunt?0xffd2a8:0xf4f1ea));U.uE.value.set(sk?fusTint(sk):ink?0xc8102e:(W.blunt?0xffb060:0x9fe3ff));U.uBl.value=W.blunt?1:0}writeTrail();writeParts();
 }
 /* HUD */
-const hpI=$('hp').firstElementChild,killsEl=$('kills'),comboEl=$('combo'),waveEl=$('wave'),banEl=$('banner'),hookB=$('bHook');
+const hpBox=$('hp'),hpI=hpBox.firstElementChild,hpGhost=hpBox.lastElementChild,killsEl=$('kills'),comboEl=$('combo'),waveEl=$('wave'),banEl=$('banner'),hookB=$('bHook');
+let _lastHpPct=100,_lastCombo=0;
 function hudShow(on){$('bDojo').style.display=on&&TRAIN&&!TRAIN.mp&&!TRAIN.siege?'block':'none';for(const id of['bAtk','bJump','bDash','bHook'])$(id).style.display=on?'flex':'none';$('hint').style.display=on?'block':'none';$('hud').style.display=on?'block':'none'}
 function hud(){try{kgLabels();wpHud()}catch(_){}
- if(!P)return;hpI.style.width=Math.max(0,P.hp/(P.hpMax||100)*100)+'%';{const pe=$('post');pe.style.opacity=P.post>1?1:0;pe.firstElementChild.style.width=Math.min(100,P.post||0)+'%';pe.firstElementChild.style.background=P.post>75?'#ff4a2a':'#f0a020'}killsEl.textContent='BAJAS '+kills;
+ if(!P)return;const hpPct=Math.max(0,P.hp/(P.hpMax||100)*100);hpI.style.width=hpPct+'%';if(hpGhost&&hpGhost!==hpI)hpGhost.style.width=hpPct+'%';if(hpPct<_lastHpPct-0.5){hpBox.classList.remove('dmg');void hpBox.offsetWidth;hpBox.classList.add('dmg')}_lastHpPct=hpPct;{const pe=$('post');pe.style.opacity=P.post>1?1:0;pe.firstElementChild.style.width=Math.min(100,P.post||0)+'%';pe.firstElementChild.style.background=P.post>75?'#ff4a2a':'#f0a020'}killsEl.textContent='BAJAS '+kills;
  const left=waveQueue+oniLeft+(MAP===1?flyLeft:0)+zs.length+miniQueue.length+delayedMinis.length+rags.filter(r=>r.convert&&!r.dead).length*2+CORPSES.filter(C=>C.convert).length*2;waveEl.textContent=SIEGE.on?siegeLabel():TRAIN&&TRAIN.mp&&mpHuntLabel()?mpHuntLabel():TRAIN&&TRAIN.mp?'SALA '+NET.code+' · '+(1+Object.keys(NET.peers).length)+' jugador'+(Object.keys(NET.peers).length?'es':''):TRAIN?'DOJO · '+zs.filter(z=>z.alive).length+' enemigos':waveBreak>0?'OLEADA '+wave+' ✓':'OLEADA '+wave+' · quedan '+left;
- if(combo>1){comboEl.textContent='x'+combo;comboEl.style.opacity=Math.min(1,comboT);comboEl.style.transform=`translateX(-50%) scale(${1+comboPop*.5})`}else comboEl.style.opacity=0;
- banEl.style.opacity=Math.min(1,bannerT*1.5);banEl.style.transform=`translate(-50%,-50%) scale(${1+Math.max(0,bannerT-1.8)*.6})`;
+ if(combo>1){if(combo!==_lastCombo){comboEl.classList.remove('stamp');void comboEl.offsetWidth;comboEl.classList.add('stamp')}_lastCombo=combo;comboEl.textContent='x'+combo;comboEl.style.opacity=Math.min(1,comboT);comboEl.style.transform=`translateX(-50%) rotate(${(-2-comboPop*5).toFixed(1)}deg) scale(${1+comboPop*.45})`}else{_lastCombo=0;comboEl.style.opacity=0}
+ banEl.style.opacity=Math.min(1,bannerT*1.5);banEl.style.transform=`translate(-50%,-50%) scale(${1+Math.max(0,bannerT-1.8)*.35})`;
  hookB.classList.toggle('off',!hookTarget||!!P.grap);specHUD();fjModeUI();{const jb=$('bJump'),t=P.ride?'⬇ BAJAR':'SALTO';if(jb.textContent!==t)jb.textContent=t}
  renderer.domElement.style.filter=dmgFlash>0?`saturate(${1+dmgFlash*2}) brightness(${1-dmgFlash*.3})`:'';
 }
@@ -5276,7 +5322,7 @@ function showTitle(){
  if(!playerName){showName(true);return}
  const o=$('ov');o.style.display='flex';const sr=savedRun();const km=(loadKF(),kfMine());
  o.innerHTML=`<div class="sr-shell">
-  <div class="sr-brand"><h1>STICK RŌNIN</h1><span class="sr-hanko" aria-hidden="true">浪人</span></div>
+  <div class="sr-brand"><svg class="sr-enso" viewBox="0 0 120 120" aria-hidden="true"><path d="M98,42 A44,44 0 1,0 102,74"/></svg><h1>STICK RŌNIN</h1><span class="sr-hanko" aria-hidden="true">浪人</span></div>
   <div class="sr-rule"></div>
   ${sr?`<button class="sr-cta" id="bCont" type="button">${UI_ICO.play} CONTINUAR · OLEADA ${sr.wave}</button><div class="go sr-subgo">Empezar nueva partida</div>`:`<button class="sr-cta go" type="button">${UI_ICO.play} EMPEZAR</button>`}
   <div class="sr-card"><div class="sr-card-h"><span>CLASIFICACIÓN · TOP 10</span><span>位</span></div><div id="rkList" style="max-height:28vh;overflow-y:auto">Cargando…</div></div>
@@ -5992,7 +6038,7 @@ async function fillRank(list){if(!list)return;const rows=await loadRank();if(!do
 setInterval(()=>{if(state==='title'&&document.hidden!==true){const l=document.getElementById('rkList');if(l&&document.getElementById('bName')&&!document.querySelector('#keys[style*="block"]'))fillRank(l)}},30000);
 async function showRanking(){const o=$('ov');o.style.display='flex';
  o.innerHTML=`<div class="sr-shell"><div class="sr-brand"><h1 style="font-size:clamp(28px,8vw,40px)">TOP 10</h1><span class="sr-hanko" aria-hidden="true">順位</span></div><div class="sr-card"><div id="rkList">Cargando…</div></div><button class="edl primary" id="bBack" type="button" style="min-width:160px">← Volver</button></div>`;fillRank($('rkList'))}
-function showDead(){const o=$('ov');o.style.display='flex';o.innerHTML=`<div class="sr-shell" style="width:min(380px,92vw)"><div class="sr-brand"><h1 style="color:var(--red-hi)">HAS CAÍDO</h1><span class="sr-hanko" aria-hidden="true">無念</span></div><h2>Oleada ${wave} · ${kills} bajas · récord ${best}</h2><p id="rankMsg">${esc(rankMsg)}</p><button class="sr-cta go" type="button">${UI_ICO.play} REINTENTAR</button><div class="sr-actions"><button class="edl" id="bTreeD" type="button">${UI_ICO.tree} Árbol · ${Math.floor(META.gold)}</button><button class="edl" id="bRankD" type="button">${UI_ICO.rank} Ranking</button><button class="edl" id="bMenuD" type="button">Menú</button></div></div>`}
+function showDead(){inkSlash('#c8102e');const o=$('ov');o.style.display='flex';o.innerHTML=`<div class="sr-shell dead" style="width:min(380px,92vw)"><div class="sr-brand"><svg class="sr-enso" viewBox="0 0 120 120" aria-hidden="true"><path d="M98,42 A44,44 0 1,0 102,74"/></svg><h1 style="color:var(--red-hi)">HAS CAÍDO</h1><span class="sr-hanko" aria-hidden="true">無念</span></div><h2>Oleada ${wave} · ${kills} bajas · récord ${best}</h2><p id="rankMsg">${esc(rankMsg)}</p><button class="sr-cta go" type="button">${UI_ICO.play} REINTENTAR</button><div class="sr-actions"><button class="edl" id="bTreeD" type="button">${UI_ICO.tree} Árbol · ${Math.floor(META.gold)}</button><button class="edl" id="bRankD" type="button">${UI_ICO.rank} Ranking</button><button class="edl" id="bMenuD" type="button">Menú</button></div></div>`}
 $('dojo').addEventListener('click',dojoAct);$('bDojo').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();openDojo()});
 $('ov').addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;{const mb=e.target.closest('[data-mp]');if(mb){e.preventDefault();mpAct(mb.dataset.mp);return}if(e.target.id==='mpIn')return;}if(e.target.id==='bTree'||e.target.id==='bTreeD'){e.preventDefault();e.stopPropagation();mtOpen(state==='dead'?'dead':'title');return}if(e.target.id==='bKeys'||e.target.id==='bKeys2'){e.preventDefault();openKeys();return}if(e.target.id==='bRank'||e.target.id==='bRankD'){e.preventDefault();showRanking();return}if(e.target.id==='bName'){e.preventDefault();showName();return}if(e.target.id==='bInfo'){e.preventDefault();showInfo();return}if(e.target.id==='bNmOk'){e.preventDefault();saveName();return}if(e.target.id==='bBack'){e.preventDefault();if(state==='dead'){showDead()}else showTitle();return}if(e.target.id==='nmIn'||document.getElementById('nmIn')||(document.getElementById('rkList')&&state!=='title')||document.getElementById('bInfo')&&e.target.closest('#rkList'))return;if(state==='title'&&!$('bName')&&!e.target.closest('.go,#bCont,#bHorde,#bYokai,#bTrain'))return;if(e.target.id==='bResume'){e.preventDefault();resumeGame();return}if(e.target.id==='bToMenu'){e.preventDefault();goMenu();return}if(e.target.id==='bMenuD'){e.preventDefault();goMenu();return}if(state==='pause')return;if(e.target.id==='bHorde'){e.preventDefault();initAudio();startGame(true);return}if(e.target.id==='bCont'){e.preventDefault();initAudio();continueRun();return}if(e.target.id==='bTrain'){e.preventDefault();initAudio();startDojo();return}if(e.target.id==='bYokai'){e.preventDefault();initAudio();startGame();YK_KINDS.forEach((k,i)=>setTimeout(()=>{if(state==='play')spawnYokai(k,i*1.256)},800+i*900));return}e.preventDefault();initAudio();if(state==='title'||(state==='dead'&&deadT>1.2))startGame()});
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
