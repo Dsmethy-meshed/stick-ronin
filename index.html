@@ -65,6 +65,32 @@ canvas{display:block;touch-action:none}
 #bAuto.flash{background:var(--red);border-color:var(--washi)}
 #kgHud{position:absolute;left:calc(14px + var(--sal));top:calc(124px + var(--sat));display:flex;gap:4px;align-items:center;font:800 12px var(--f-ui);font-variant-numeric:tabular-nums;pointer-events:none;background:rgba(18,16,14,.62);padding:3px 7px;border-radius:4px}
 #kgHud:empty{display:none}
+#kgHud .kd{font-size:13px;margin-left:2px;position:relative}#kgHud .kd sub{font-size:9px;color:var(--hc)}#kgHud .kx{color:#ffd23a;margin-left:5px;font-size:11px}
+#kgo .chwrap{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:600px}
+#kgo .chbox{position:relative;width:120px;height:92px;margin-top:6px;flex:none;animation:chShake .7s cubic-bezier(.36,.07,.19,.97) both}
+#kgo .chbody{position:absolute;left:0;right:0;bottom:0;height:62px;background:#1a1210;border:3px solid #d9a43a;border-radius:6px;display:flex;align-items:center;justify-content:center;font:900 30px var(--f-disp);color:#d9a43a}
+#kgo .chlid{position:absolute;left:-6px;right:-6px;top:6px;height:26px;background:#c8102e;border:3px solid #d9a43a;border-radius:8px 8px 3px 3px;transform-origin:0 100%;animation:chLid .45s .62s cubic-bezier(.16,1,.3,1) both;z-index:1}
+#kgo .chbox.gold .chbody{background:#d9a43a;color:#1a1210;border-color:#fff1c0}#kgo .chbox.gold .chlid{background:#1a1210;border-color:#fff1c0}
+#kgo .chbox::after{content:"";position:absolute;left:50%;top:32px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff6d0;box-shadow:0 0 40px 24px var(--gl,#ff5a4a);opacity:0;animation:chGlow .6s .62s ease-out both}
+#kgo .chbox.gold::after{--gl:#ffd23a}
+#kgo .chres{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+#kgo .chc{flex:1 1 150px;max-width:220px;background:var(--sumi-2);border:2px solid var(--kc);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;animation:chPop .45s var(--d) cubic-bezier(.34,1.56,.64,1) both;box-shadow:0 0 22px color-mix(in srgb,var(--kc) 30%,transparent)}
+#kgo .chc i{font-style:normal;font-size:38px;line-height:1}
+#kgo .chc b{font:800 16px var(--f-disp)}#kgo .chc b u{text-decoration:none;font:800 11px var(--f-ui);background:var(--kc);color:var(--sumi);border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle}
+#kgo .chc span{font-size:12px;color:var(--washi-dim)}#kgo .chc em{font-style:normal;color:var(--kc);letter-spacing:2px}
+#kgo .chc.hg{flex-basis:100%;max-width:340px;border-width:3px}#kgo .chc.hg i{font-family:var(--f-disp);color:var(--kc);font-size:44px}
+#kgo .chinv{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:center}
+#kgo .chinv span{position:relative;width:34px;height:34px;border-radius:7px;border:1.5px solid var(--kc);display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--sumi-2)}
+#kgo .chinv sub,#kgo .chr sub{font:800 10px var(--f-ui);color:var(--gold-hi)}#kgo .chinv span sub{position:absolute;right:-4px;bottom:-5px;background:var(--sumi);border-radius:3px;padding:0 2px}
+#kgo .chinv small{color:var(--washi-muted);font-size:11px}
+#kgo .chrecs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#kgo .chr{display:flex;align-items:center;gap:5px;background:var(--sumi-2);border:1px solid var(--sumi-line);border-radius:8px;padding:4px 8px;font-size:15px}#kgo .chr b{font:800 15px var(--f-disp);color:var(--kc)}#kgo .chr.on{border-color:var(--kc);background:color-mix(in srgb,var(--kc) 16%,var(--sumi-2))}
+#kgo .chwrap .kgo{margin-top:4px}
+@keyframes chShake{0%,100%{transform:none}10%,50%{transform:rotate(-6deg) translateY(-2px)}30%,70%{transform:rotate(6deg) translateY(-2px)}85%{transform:scale(1.1)}}
+@keyframes chLid{to{transform:translate(-4px,-16px) rotate(-24deg)}}
+@keyframes chGlow{0%{opacity:0}40%{opacity:1}100%{opacity:.55}}
+@keyframes chPop{0%{opacity:0;transform:translateY(24px) scale(.6)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#kgo .chbox,#kgo .chlid,#kgo .chc,#kgo .chbox::after{animation:none!important}#kgo .chbox::after{opacity:.55}}
 #kgHud .kt{color:var(--gold-hi);margin-right:4px}
 #kgHud i{font-style:normal;width:22px;height:22px;border-radius:4px;border:1.5px solid var(--kc);display:flex;align-items:center;justify-content:center;font-size:11px;background:rgba(18,16,14,.85);opacity:.62}
 #kgHud i.on{opacity:1;background:color-mix(in srgb,var(--kc) 22%,#12100e)}
@@ -307,7 +333,7 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 .mtdet{display:flex;align-items:center;gap:10px;min-height:66px;box-sizing:border-box;margin:12px 0;padding:10px 14px;border-radius:10px;background:var(--sumi-2);border:1.5px solid var(--kc,var(--sumi-line-hi))}
 .mtdet>i{font:normal 28px var(--f-ui)}.mtdet>div{flex:1}.mtdet b{display:block;font:800 16px var(--f-disp)}.mtdet small{color:var(--washi-dim)}.mtdet span{font:500 13px var(--f-ui);color:var(--washi-dim)}.mtdet .kb.ok{background:var(--red);border-color:var(--red-hi)}
 .mtem{justify-content:center;color:var(--washi-dim);font:600 13px var(--f-ui)}.mtrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
-@media(max-height:520px){.mttree{flex-direction:column;gap:6px}.mtbr{flex-direction:row;justify-content:center}.mtbn{width:74px;margin:0;text-align:right;padding-right:8px}.mtln{width:22px;height:2px}.mtn{width:46px;height:46px}.mtn i{font-size:19px}.mtdet{min-height:44px;padding:4px 10px;margin:4px 0}.mtwrap{max-width:640px!important;padding:4px 12px!important}.mtwrap .ktitle{font-size:16px;margin:0}.mtlv{margin:0 0 4px}.mtwrap .kgo{margin:4px auto!important;padding:8px 24px!important;font-size:15px!important}}
+@media(max-height:520px){.mttree{flex-direction:column;gap:6px}.mtbr{flex-direction:row;justify-content:center}.mtbn{width:90px;white-space:nowrap;margin:0;text-align:right;padding-right:8px}.mtln{width:22px;height:2px}.mtn{width:46px;height:46px}.mtn i{font-size:19px}.mtdet{min-height:44px;padding:4px 10px;margin:4px 0}.mtwrap{max-width:640px!important;padding:4px 12px!important}.mtwrap .ktitle{font-size:16px;margin:0}.mtlv{margin:0 0 4px}.mtwrap .kgo{margin:4px auto!important;padding:8px 24px!important;font-size:15px!important}}
 
 /* Cartas de Bendición Kago (estampas ofuda con entrada caligráfica y sello bermellón al elegir) */
 #kgo .krow{display:flex;gap:12px;justify-content:center;align-items:stretch;flex-wrap:wrap}
@@ -1347,7 +1373,7 @@ addEventListener('keydown',e=>{initAudio();if((NET.on||SIEGE.on)&&NET.pickNear&&
   const cx=$('kgCodex');if(cx&&cx.style.display==='block'){cx.style.display='none';return}
   if($('keys').style.display==='block'){closeKeys();return}
   if(state==='dojo'){closeDojo();return}
-  if(typeof KGO!=='undefined'&&KGO&&KGO.style.display!=='none'){const md=KGO.dataset.mode;if(md==='tree'){KGH.mtGo();return}if(md==='arm'){goMenu();return}if(md==='cards'&&KOFFK==='start'){KGH.startBack();return}}
+  if(typeof KGO!=='undefined'&&KGO&&KGO.style.display!=='none'){const md=KGO.dataset.mode;if(md==='tree'){KGH.mtGo();return}if(md==='chest'){KGH.chGo();return}if(md==='arm'){goMenu();return}if(md==='cards'&&KOFFK==='start'){KGH.startBack();return}}
   if(state==='pause'){resumeGame();return}
   if($('ov').style.display==='flex'){const o=$('ov');if(o.querySelector('[data-mp="open"]')){mpScreen();return}if(o.querySelector('[data-mp="back"]')){mpAct('back');return}if(o.querySelector('#bBack')){if(state==='dead')showDead();else showTitle();return}}
  }
@@ -3630,7 +3656,7 @@ function updateLoot(){
  LOOT=LOOT.filter(L=>!L.got&&(L.t<60||L.item.kind==='arma'&&L.t<90));
 }
 const ORBC={};
-function drawArsenal(){
+function drawArsenal(){chDraw();
  for(const M of MENAS){const c=FJC[M.st],h=M.y+1.7+.12*Math.sin(time*3+M.x);gl([M.x,M.y+.6,M.z],[M.x,M.y+4.2,M.z],.05+.015*Math.sin(time*6+M.z),c);gp([M.x,h,M.z],.2,c);const a=time*2;for(let j=0;j<2;j++)gp([M.x+Math.cos(a+j*3.14)*.75,M.y+.15,M.z+Math.sin(a+j*3.14)*.75],.08,c)}
  for(const L of LOOT){const c=L.item.kind==='arma'?AR_RC[L.item.rar||0]:AR_RC[2],b=Math.sin(L.t*3)*.08;limb([L.x,L.y,L.z],[L.x,L.y+2.4,L.z],.025+.01*Math.sin(L.t*6),c);
   const y=L.y+.75+b,a=L.t*2;if(L.item.kind==='piedra'){head([L.x,y,L.z],.15,FJC[L.item.st]);head([L.x+.12,y-.06,L.z],.09,FJC[L.item.st])}else if(L.item.kind==='orb'){const oc=ORBC[L.item.ka]||(ORBC[L.item.ka]=new THREE.Color(KAMI[L.item.ka].c));head([L.x,y+.15,L.z],.26+.03*Math.sin(L.t*8),oc);limb([L.x,L.y,L.z],[L.x,L.y+3.2,L.z],.05,oc)}else if(L.item.kind==='kamon')head([L.x,y,L.z],.16,c);else{const d=[Math.cos(a)*.45,.25,Math.sin(a)*.45];limb([L.x-d[0],y-d[1],L.z-d[2]],[L.x+d[0],y+d[1],L.z+d[2]],L.item.type==='maza'?.06:.03,c)}}
@@ -3891,7 +3917,7 @@ inkApply();
 if(window.SUMIE)safeRun(()=>{SUMIE.init({THREE,renderer,scene,camera,COL,matGround,rings,flashes,getQuality:()=>quality,getMap:()=>MAP});if(SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(!!KGFX.smBtn)},'sumie');
 let vibT=0;function kgVib(p,force){if(!KGFX.vib||!('vibrate' in navigator))return;const n=performance.now();if(!force&&n-vibT<100)return;vibT=n;try{navigator.vibrate(p)}catch(_){}}
 function kgOn(){return!!RUN&&!NET.on&&!(TRAIN&&TRAIN.mp)}
-function kgNew(){return{fus:{},slots:{},pas:{},duo:{},shinpo:{},ham:[],kam:{},rr:1,rrN:0,ban:3,banned:[],pact:null,boons:{},buy:{},oniTaken:false,done:{},hok:null,hokSel:0,hurtBoss:false,breath:0,omikiTok:0}}
+function kgNew(){return{dogu:{},hgI:{},chN:0,chK:0,chQ:[],fus:{},slots:{},pas:{},duo:{},shinpo:{},ham:[],kam:{},rr:1,rrN:0,ban:3,banned:[],pact:null,boons:{},buy:{},oniTaken:false,done:{},hok:null,hokSel:0,hurtBoss:false,breath:0,omikiTok:0}}
 const kv=c=>KG.base*KG.lvmul[Math.min(3,(c.lv||1)-1)]*(1+(c.bon||0));
 const kgTxt=(s,m)=>s.replace(/\{(\d+)\}/g,(_,n)=>Math.round(+n*m));
 function kgCount(ka){const G=RUN.kg;let n=0;for(const s in G.slots)if(G.slots[s].ka===ka||G.slots[s].kb===ka)n++;if(G.pas[ka])n++;return n}
@@ -3910,7 +3936,7 @@ function kgCalc(){
  for(const d in G.duo)K.duo[d]=1;for(const s in G.shinpo)K.sp[s]=1;
  for(const h of G.ham)if(h.w===W)K.ham[h.id]=1;
  const sets={};for(const id in G.kam){const n=G.kam[id];if(!n)continue;const k=KAMON[id];sets[k.set]=(sets[k.set]||0)+n;K.kam[id]=n}
- for(const s in sets)if(sets[s]>=3)K.hg[s]=1;K.sets=sets;
+ for(const s in sets)if(sets[s]>=3)K.hg[s]=1;K.sets=sets;for(const s in G.hgI||{})K.hg[s]=1;/* también por objetos 道具 de los cofres */
  const sty=RUN.sty&&RUN.sty[W];if(sty){K.sty=sty;K.styLv=TRAIN&&TRAIN.styLv||ryuLevel(sty)}
  for(const p in(G.boons||{}))K.pr[p]=1;
  // estadísticas
@@ -3918,6 +3944,8 @@ function kgCalc(){
  for(const id in K.kam){const k=KAMON[id],n=K.kam[id];if(k.eff){EF[k.eff]=Math.min(4,(EF[k.eff]||0)+n);continue}const st=k.st||{};
   ups+=(st.ups||0)*n;hp+=(st.hp||0)*n;def+=(st.def||0)*n;K.kb+=(st.kb||0)*n;K.air+=(st.air||0)*n;K.tamaK+=(st.tama||0)*n;K.critCh+=(st.crit||0)*n;
   if(st.spc)SM.spc*=1+st.spc*n;if(st.jmp)K.jmp=(K.jmp||0)+st.jmp*n;if(st.dcd)K.dcd=(K.dcd||0)+st.dcd*n;if(st.rng)SM.rng*=1+st.rng*n}
+ {const D=G.dogu||{};for(const id in D){const n=D[id]|0,q=DOGU[id]&&DOGU[id].st;if(!q||!n)continue;mult*=1+(q.dmg||0)*n;def+=(q.def||0)*n;K.critCh+=(q.crit||0)*n;K.kb+=(q.kb||0)*n;
+  if(q.mov)SM.mov*=1+q.mov*n;if(q.spd)SM.spd*=1+q.spd*n;if(q.cd){SM.cd*=1+q.cd*n;SM.chg*=1+q.cd*n}if(q.rng)SM.rng*=1+q.rng*n;if(q.spc)SM.spc*=1+q.spc*n;K.reg=(K.reg||0)+(q.reg||0)*n;K.gold=(K.gold||0)+(q.gold||0)*n;K.chest=(K.chest||0)+(q.chest||0)*n}}
  if(K.hg.oni){mult*=1.5;K.kb*=1.5;hp+=30}hp-=G.hpPen||0;
  if(K.sty==='muramasa'){mult*=1.4;hp-=20}
  if(K.sty){mult*=1+STY.lvDmg*((K.styLv>=2)+(K.styLv>=4));if(K.sty==='kusarikama')SM.rng*=STY.kusarikama.rng;SM.teK=1;if(K.sty!=='muramasa')P.sed=0}
@@ -4193,7 +4221,7 @@ function kgProjHit(p,z){if(!KS.on)return false;
 
 // ---------- muertes, aparición, IA nueva, daño recibido ----------
 function kgTama(n){if(!RUN||!n)return;RUN.tamaF=(RUN.tamaF||0)+n*(KS.tamaK||1)*(forOn()?FORH.tama:1);const w=Math.floor(RUN.tamaF);if(w>0){RUN.tama+=w;RUN.tamaF-=w;kgHudUpd()}}
-function kgOnKill(e,hit){if(!KS.on)return;mtKill(e);wpKill();styKill(e,hit);const G=RUN.kg,c=[e.x,(e.y||0)+1,e.z];
+function kgOnKill(e,hit){if(!KS.on)return;mtKill(e);wpKill();styKill(e,hit);chestKill(e);const G=RUN.kg,c=[e.x,(e.y||0)+1,e.z];
  kgTama(e.kind==='ooni'||e.kind==='karura'?KG.tama.boss:e.kind==='oni'?(e.drip?ONID.tama:KG.tama.oni):e.flyer?FLY_.tama:e.kind?KG.tama.yokai:Math.random()<KG.tama.zombie?1:0);
  if(e.stun>0&&!e.kind&&e.brk!==undefined){}
  if(KS.pas.chimatsuri&&!(hit&&hit.proc))P.chimaT=3;
@@ -4358,6 +4386,7 @@ function kgLabels(){if(!KLAB){KLAB=document.createElement('div');KLAB.id='klab';
  if(KS.on&&state==='play'){for(const q of KNUM){q.t-=1/60;q.y+=.02;const k=q.t/.75;put(q.x,q.y,q.z,q.txt,'kn',q.col,q.big*(k>.8?1+(k-.8)*3:1))}KNUM=KNUM.filter(q=>q.t>0);
   let c=0;for(const e of zs){if(c>=8)break;if(e.alive&&e.champ&&Math.hypot(e.x-P.x,e.z-P.z)<16){c++;const T=TATARI[e.champ];put(e.x,e.y+(e.h||1.8)+.55,e.z,T.k,'kc',T.c,1+.12*Math.sin(time*6))}}
   for(const M of MENAS){if(n>=els.length)break;KV3.set(M.x,M.y+2.3,M.z).project(camera);const back=KV3.z>1;let u=back?-KV3.x:KV3.x,v=back?-1:KV3.y;const off=back||Math.abs(u)>.86||v>.5||v<-.4;u=clamp(u,-.86,.86);v=clamp(v,-.4,.5);const el=els[n++];el.className='km'+(off?' off':'');el.textContent='⛏';el.style.color=FJ.st[M.st].c;el.style.transform=`translate(${((u+1)/2*W).toFixed(0)}px,${((1-v)/2*H).toFixed(0)}px) translate(-50%,-50%)`;el.style.display='block'}
+  for(const C of CHESTS){if(n>=els.length)break;KV3.set(C.x,C.y+1.9,C.z).project(camera);const back=KV3.z>1;let u=back?-KV3.x:KV3.x,v=back?-1:KV3.y;const off=back||Math.abs(u)>.86||v>.5||v<-.4;u=clamp(u,-.86,.86);v=clamp(v,-.4,.5);const el=els[n++];el.className='km'+(off?' off':'');el.textContent='箱';el.style.color=C.gold?'#ffd23a':'#ff5a4a';el.style.transform=`translate(${((u+1)/2*W).toFixed(0)}px,${((1-v)/2*H).toFixed(0)}px) translate(-50%,-50%)`;el.style.display='block'}
   const G=RUN.kg;if(G&&G.hok)G.hok.forEach((h,i)=>put(h.x,h.y+2.5,h.z,KAMI[h.ka].ico,'kh'+(i===G.hokSel?' on':''),'#fff',1))}
  if(state==='play')perilLabels(put);
  for(let i=n;i<els.length;i++)if(els[i].style.display!=='none')els[i].style.display='none'}
@@ -4763,11 +4792,79 @@ function kgResumeFX(){ring([P.x,P.y,P.z],3.5,.45);P.inv=Math.max(P.inv,.75);kgHu
  Oro 🪙 por bajas y oleadas (partida normal). Se gasta en el árbol; el total ganado sube el nivel de prestigio 威. */
 const MT={key:'stickronin_meta',gold:{zombie:.2,mini:.05,yokai:3,oni:4,drip:2,champ:4,boss:40,wave:w=>5+2*w},lvNeed:n=>Math.round(300*Math.pow(n,1.5)),lvDmg:.01,lvHp:1,lvCap:50,
  pres:{hp:1.8,champ:3.5,cap:.45,gold:2}};
+/* ===== COFRES 箱 Y OBJETOS 道具 (8 dic 2026, Daniel: «cofres de Vampire Survivors… juntar items para conseguir transformaciones») =====
+ Cada CH.need(n) bajas (la barra 箱 del marcador) aparece un cofre en el suelo, como mucho CH.max a la vez; al pisarlo se abre (juego en pausa)
+ y da un objeto pasivo 道具 nuevo o sube uno que ya tienes (nivel 1-CH.lvMax, como mucho CH.slots distintos). Dos objetos de la misma pareja
+ DGREC a nivel CH.recLv → transformación Henge (la misma que con 3 kamon; G.hgI). Jefes: cofre dorado con CH.bossN. Solo en la partida normal
+ (no dojo, Asedio, Cacería ni horda). Estado en RUN.kg: dogu {id:nivel}, chN cofres dados, chK bajas acumuladas, chQ cofres por abrir
+ (1 = dorado; viaja en la partida guardada y se vuelven a poner al continuar), hgI transformaciones por objetos. Árbol: rama 宝 Tesoro. */
+const DOGU={
+ tsuba:{k:'鍔',n:'Tsuba',ico:'⚔',c:'#e0453a',d:'+8 % de daño',st:{dmg:.08}},
+ do:{k:'胴',n:'Dō',ico:'🛡',c:'#9aa0aa',d:'−5 % de daño recibido',st:{def:.05}},
+ waraji:{k:'草鞋',n:'Waraji',ico:'👣',c:'#d9b26a',d:'+5 % de movimiento',st:{mov:.05}},
+ uchiwa:{k:'団扇',n:'Uchiwa',ico:'🪭',c:'#8fd6c0',d:'+8 % de empuje y de daño del especial',st:{kb:.08,spc:.08}},
+ magatama:{k:'勾玉',n:'Magatama',ico:'🟢',c:'#4ee07a',d:'+4 % de crítico',st:{crit:.04}},
+ maneki:{k:'招猫',n:'Maneki-neko',ico:'🐱',c:'#ffd23a',d:'+12 % de oro y cofres un 5 % antes',st:{gold:.12,chest:.05}},
+ hyotan:{k:'瓢箪',n:'Hyōtan',ico:'🍶',c:'#7ad0ff',d:'Recuperas 0,3 de vida por segundo',st:{reg:.3}},
+ koro:{k:'香炉',n:'Kōro',ico:'🪔',c:'#ffb347',d:'+6 % de recarga y carga',st:{cd:.06}},
+ taiko:{k:'太鼓',n:'Taiko',ico:'🥁',c:'#c8102e',d:'+6 % de velocidad de ataque',st:{spd:.06}},
+ juzu:{k:'数珠',n:'Juzu',ico:'📿',c:'#b48cff',d:'+6 % de alcance',st:{rng:.06}}};
+const DOGU_IDS=Object.keys(DOGU);
+const DGREC={oni:['tsuba','do'],tengu:['waraji','uchiwa'],kitsune:['magatama','maneki'],ryu:['hyotan','koro'],shinobi:['taiko','juzu']};
+const CH={need:n=>Math.round(30*1.25**n),slots:6,lvMax:5,recLv:3,max:3,reach:1.3,bossN:3};
+const CHESTS=[];let CHGEO=null,CHC=null,CHR=[];
+function chOn(){return!!(RUN&&RUN.kg&&kgOn()&&!TRAIN&&!SIEGE.on&&!horde300)}
+function chSet(id){for(const s in DGREC)if(DGREC[s].includes(id))return s}
+function chRecLv(){return Math.max(1,CH.recLv-(MTS.rec||0))}
+function chReset(){for(const C of CHESTS)scene.remove(C.g);CHESTS.length=0}
+function chMesh(gold){if(!CHGEO){const L=c=>new THREE.MeshLambertMaterial({color:c});CHGEO={b:new THREE.BoxGeometry(.9,.46,.6),l:new THREE.BoxGeometry(.98,.16,.68),band:new THREE.BoxGeometry(.14,.5,.64),k:L(0x1a1210),r:L(0xc8102e),g:L(0xd9a43a)}}
+ const C=CHGEO,g=new THREE.Group(),body=new THREE.Mesh(C.b,gold?C.g:C.k),lid=new THREE.Mesh(C.l,gold?C.k:C.r),bd=new THREE.Mesh(C.band,gold?C.k:C.g);
+ body.position.y=.23;lid.position.y=.54;bd.position.y=.25;for(const m of[body,lid,bd]){m.castShadow=true;g.add(m)}return g}
+/* x/z dados (jefe) o un sitio libre en el suelo a 6-13 m; q = se vuelve a poner uno que ya estaba en la cola */
+function chestSpawn(x,z,gold,q){const G=RUN.kg,Q=G.chQ||(G.chQ=[]);if(!q)Q.push(gold?1:0);let y=0,ok=x!=null;if(ok)y=Math.max(0,groundAt(x,30,z));
+ for(let k=0;k<60&&!ok;k++){const a=Math.random()*6.283,r=rand(6,13);x=clamp(P.x+Math.cos(a)*r,-WB(15),WB(15));z=clamp(P.z+Math.sin(a)*r,-WB(15),WB(15));y=groundAt(x,30,z);
+  ok=y<.5&&!pointBox(x,y+.5,z)&&!pointBox(x+.7,y+.5,z)&&!pointBox(x-.7,y+.5,z)&&!pointBox(x,y+.5,z+.7)&&!pointBox(x,y+.5,z-.7)&&Math.hypot(x-P.x,z-P.z)>3&&CHESTS.every(c=>Math.hypot(x-c.x,z-c.z)>2)}
+ if(!ok)return;/* sin sitio: sigue en la cola y se prueba otra vez */
+ const g=chMesh(gold);g.position.set(x,y,z);g.rotation.y=Math.random()*6.283;scene.add(g);CHESTS.push({x,y,z,gold:!!gold,g,t:0});
+ if(!q){kgNum([P.x,P.y+2.5,P.z],gold?'金箱':'箱',1.5,gold?'#ffd23a':'#ff5a4a');sfx('ready')}}
+function chestKill(e){if(!chOn())return;const G=RUN.kg;
+ if(e.kind==='ooni'||e.kind==='karura'){chestSpawn(e.x,e.z,true);return}
+ G.chK=(G.chK||0)+(e.mini?.5:e.kind?3:1)*(1+(KS.chest||0)+(MTS.chs||0));const need=CH.need(G.chN|0);
+ if(G.chK>=need&&(G.chQ||[]).length<CH.max){G.chK-=need;G.chN=(G.chN|0)+1;chestSpawn(null,null,Math.random()<(MTS.gch||0))}}
+function chestStep(){if(!RUN||!RUN.kg)return;if(KS.on&&KS.reg&&!P.dead&&P.hp<P.hpMax)P.hp=Math.min(P.hpMax,P.hp+KS.reg*DT);
+ if(!chOn())return;const Q=RUN.kg.chQ||[];if(CHESTS.length<Q.length&&Math.random()<.05){const ng=CHESTS.filter(c=>c.gold).length;chestSpawn(null,null,Q.filter(v=>v).length>ng,true)}
+ for(const C of CHESTS){C.t+=DT;const h=C.t%2.2;C.g.position.y=C.y+(h<.5?.14*Math.sin(h/.5*Math.PI):0);C.g.rotation.z=h<.5?.06*Math.sin(h*40):0;
+  if(!P.dead&&Math.hypot(P.x-C.x,P.z-C.z)<CH.reach&&Math.abs(P.y-C.y)<1.4){chestOpen(C);break}}}
+function chDraw(){if(!CHESTS.length)return;if(!CHC)CHC=[kcol('#ff5a4a'),kcol('#ffd23a')];
+ for(const C of CHESTS){const c=CHC[C.gold?1:0];gl([C.x,C.y+.7,C.z],[C.x,C.y+5.5,C.z],.06+.02*Math.sin(time*5+C.x),c);gp([C.x,C.y+.75+.1*Math.sin(time*3),C.z],.16,c)}}
+/* qué sale: primero una transformación si ya tienes la pareja; si no, un objeto (60 % subir uno tuyo, con preferencia por los que ya tienen pareja) */
+function chRoll(G){const D=G.dogu||(G.dogu={}),I=G.hgI||(G.hgI={}),lv=chRecLv();
+ for(const s in DGREC){const[a,b]=DGREC[s];if(!KS.hg[s]&&!I[s]&&(D[a]|0)>=lv&&(D[b]|0)>=lv)return{t:'hg',s}}
+ const own=DOGU_IDS.filter(k=>D[k]>0),up=own.filter(k=>D[k]<CH.lvMax),nw=own.length<CH.slots+(MTS.slot||0)?DOGU_IDS.filter(k=>!D[k]):[];
+ if(!up.length&&!nw.length)return{t:'oro'};
+ const pool=up.length&&(!nw.length||Math.random()<.6)?up:nw,w=pool.map(k=>{const o=DGREC[chSet(k)].find(q=>q!==k);return 1+((D[o]|0)>0?1.5:0)});
+ let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<pool.length-1&&(r-=w[i])>0)i++;return{t:'dg',id:pool[i],lv:(D[pool[i]]|0)+1}}
+function chApply(G,r){if(r.t==='dg')G.dogu[r.id]=r.lv;else if(r.t==='hg'){G.hgI[r.s]=1;KS.hg[r.s]=1}else{RUN.tama+=5;P.hp=Math.min(P.hpMax,P.hp+25);mtGold(20)}}
+function chestOpen(C){const G=RUN.kg;scene.remove(C.g);CHESTS.splice(CHESTS.indexOf(C),1);const Q=G.chQ||[],i=Q.indexOf(C.gold?1:0);if(i>=0)Q.splice(i,1);
+ CHR=[];for(let k=0;k<(C.gold?CH.bossN:1);k++){const r=chRoll(G);chApply(G,r);CHR.push(r)}
+ refreshSM();sfx('ready');kgVib([20,40,60],true);P.atk=null;P.charge=null;state='forge';hudShow(false);
+ kgOverlay('cho').dataset.mode='chest';chRender(C.gold)}
+function chRender(gold){const G=RUN.kg,D=G.dogu||{},lv=chRecLv();
+ const card=(r,i)=>{const d=`--d:${(.75+i*.2).toFixed(2)}s`;if(r.t==='hg'){const H=HENGE[r.s];return`<div class="chc hg" style="--kc:${H.c};${d}"><i>変</i><b>HENGE · ${H.k} ${H.n}</b><span>${H.d}</span></div>`}
+  if(r.t==='oro')return`<div class="chc" style="--kc:#ffd23a;${d}"><i>🪙</i><b>Todo al máximo</b><span>+5 魂 · +25 de vida · oro</span></div>`;
+  const O=DOGU[r.id];return`<div class="chc" style="--kc:${O.c};${d}"><i>${O.ico}</i><b>${O.k} ${O.n}<u>${r.lv===1?'NUEVO':'Nv '+r.lv}</u></b><span>${O.d}${r.lv>1?' · ×'+r.lv:''}</span><em>${'●'.repeat(r.lv)}${'○'.repeat(CH.lvMax-r.lv)}</em></div>`};
+ const rec=Object.keys(DGREC).map(s=>{const[a,b]=DGREC[s],H=HENGE[s];return`<div class="chr${KS.hg[s]?' on':''}" style="--kc:${H.c}"><b>${H.k}</b><span>${DOGU[a].ico}<sub>${Math.min(lv,D[a]|0)}/${lv}</sub> ${DOGU[b].ico}<sub>${Math.min(lv,D[b]|0)}/${lv}</sub></span></div>`}).join('');
+ const inv=DOGU_IDS.filter(k=>D[k]).map(k=>`<span style="--kc:${DOGU[k].c}">${DOGU[k].ico}<sub>${D[k]}</sub></span>`).join('');
+ KGO.innerHTML=`<div class="krays" style="--kc:${gold?'#ffd23a':'#c8102e'}"></div><div class="kwrap chwrap"><div class="chbox${gold?' gold':''}"><div class="chlid"></div><div class="chbody">箱</div></div><div class="chres">${CHR.map(card).join('')}</div><div class="chinv">${inv}<small>${Object.keys(D).filter(k=>D[k]).length}/${CH.slots+(MTS.slot||0)}</small></div><div class="chrecs">${rec}</div><button data-k="chGo" class="kgo" type="button">Seguir ▶</button></div>`;
+ KGO.classList.add('lock');setTimeout(()=>KGO&&KGO.classList.remove('lock'),900)}
+KGH.chGo=()=>{if(KGO.classList.contains('lock'))return;const hg=CHR.filter(r=>r.t==='hg');CHR=[];kgHide();KGO.dataset.mode='';state='play';hudShow(true);P.inv=Math.max(P.inv,.8);refreshSM();for(const r of hg)kgHengeFX(r.s)};
+
 const MTREE=[{id:'f',k:'力',n:'Fuerza',c:'#ff5a4a',L:[['dmg','⚔','Filo','+3 % de daño',5,30],['spd','⚡','Presteza','+2 % de velocidad de ataque',5,50],['crit','🎯','Ojo','+2 % de crítico',4,80],['cd','技','Maestría','+4 % de recarga y carga',4,120],['rar','★','Herencia','Empiezas con las 2 armas Raras',1,400]]},
  {id:'v',k:'命',n:'Vida',c:'#4ee07a',L:[['hp','❤','Vigor','+6 de vida máxima',5,30],['mov','💨','Pies ligeros','+2 % de movimiento',4,50],['heal','🍙','Calma','+3 de cura por oleada',4,80],['def','🛡','Coraza','−3 % de daño recibido',4,120],['life','魂','Segunda vida','Revives una vez por partida',1,400]]},
- {id:'l',k:'運',n:'Fortuna',c:'#ffd23a',L:[['gold','🪙','Codicia','+8 % de oro',5,30],['rr','🎲','Dados','+1 cambio de cartas gratis',3,50],['ban','🚫','Sellos','+1 destierro',3,80],['st','研','Piedras','Empiezas con 1 toishi más',3,120],['c4','🎴','Cuarta carta','Siempre eliges entre 4',1,400]]}];
+ {id:'l',k:'運',n:'Fortuna',c:'#ffd23a',L:[['gold','🪙','Codicia','+8 % de oro',5,30],['rr','🎲','Dados','+1 cambio de cartas gratis',3,50],['ban','🚫','Sellos','+1 destierro',3,80],['st','研','Piedras','Empiezas con 1 toishi más',3,120],['c4','🎴','Cuarta carta','Siempre eliges entre 4',1,400]]},
+ {id:'t',k:'宝',n:'Tesoro',c:'#b48cff',L:[['chs','箱','Olfato','Cofres un 6 % antes',4,40],['dg0','道','Equipaje','Empiezas con 1 objeto al azar',2,90],['gch','金','Cofre dorado','+8 % de que un cofre sea dorado (3 objetos)',3,120],['slot','⊕','Alforja','+1 hueco de objeto',1,250],['rec','変','Atajo','Las transformaciones piden nivel 2',1,400]]}];
 const MTREQ=[0,0,1,2,3];/* nivel de prestigio que pide cada fila */
-const MTV={dmg:.03,spd:.02,crit:.02,cd:.04,hp:6,mov:.02,heal:3,def:.03,gold:.08,rr:1,ban:1,st:1,rar:1,life:1,c4:1};
+const MTV={chs:.06,dg0:1,gch:.08,slot:1,rec:1,dmg:.03,spd:.02,crit:.02,cd:.04,hp:6,mov:.02,heal:3,def:.03,gold:.08,rr:1,ban:1,st:1,rar:1,life:1,c4:1};
 const MT0={};for(const k in MTV)MT0[k]=0;
 let META={gold:0,total:0,t:{}};try{const q=JSON.parse(localStorage.getItem(MT.key)||'null');if(q&&typeof q==='object')META={gold:+q.gold||0,total:+q.total||0,p20:q.p20?1:0,t:q.t&&typeof q.t==='object'?q.t:{}}}catch(_){}
 let MTS={...MT0},mtRun={bank:0},MTSEL=null,MTFROM='title';
@@ -4781,12 +4878,12 @@ const FORH={hp:2.6,dmg:1.6,cd:.7,ahead:8,champ:2.2,champCap:.5,gold:2.5,tama:1.5
 const forOn=()=>MAP===1&&!TRAIN&&!SIEGE.on&&!horde300&&kgOn(),fw=()=>wave+(forOn()?FORH.ahead:0);
 const presOK=()=>!!META.p20,presOn=()=>!!(RUN&&RUN.pres&&!TRAIN&&!SIEGE.on&&!horde300),presHp=()=>(presOn()?MT.pres.hp:1)*(forOn()?FORH.hp:1);
 const champP=w=>{const c=KG.champ(w+(forOn()?FORH.ahead:0)),k=(presOn()?MT.pres.champ:1)*(forOn()?FORH.champ:1);return k>1?Math.min(forOn()?FORH.champCap:MT.pres.cap,c*k):c};
-function mtGold(n){if(!RUN||TRAIN||SIEGE.on||horde300||!n)return;RUN.gold=(RUN.gold||0)+n*(1+MTS.gold)*(presOn()?MT.pres.gold:1)*(forOn()?FORH.gold:1)}
+function mtGold(n){if(!RUN||TRAIN||SIEGE.on||horde300||!n)return;RUN.gold=(RUN.gold||0)+n*(1+MTS.gold+(KS.gold||0))*(presOn()?MT.pres.gold:1)*(forOn()?FORH.gold:1)}
 function mtKill(e){const g=MT.gold;mtGold(e.kind==='ooni'||e.kind==='karura'?g.boss:e.kind==='oni'?(e.drip?g.drip:g.oni):e.flyer?FLY_.gold:e.kind?g.yokai:e.mini?g.mini:g.zombie);if(e.champ)mtGold(g.champ)}
 function mtWave(){if(!kgOn())return;mtGold(MT.gold.wave(wave));if(wave>=BOSS2&&MAP===0&&!TRAIN&&!SIEGE.on&&!horde300&&!META.p20){META.p20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'威',kan:'威',name:'¡MAPAS DESBLOQUEADOS!',desc:'🌸 Bosque de sakura y 威 mapa de prestigio, en la armería'}),900)}}
 /* pasa a la cuenta el oro de la partida que aún no se había contado; RUN.goldBk viaja en la partida guardada, así que continuar no lo duplica */
 function mtBank(){if(WPU.dirty)wpSave();if(!RUN||TRAIN||SIEGE.on||horde300)return;const d=(RUN.gold||0)-(RUN.goldBk||0);if(d>0){RUN.goldBk=RUN.gold;META.gold+=d;META.total+=d;mtSave();mtCalc()}}
-function mtStart(){mtRun={bank:0};RUN.lv0=mtLv();if(TRAIN)return;const G=RUN.kg,M=MTS;G.rr+=M.rr;G.ban+=M.ban;if(M.st){const S=G.stones||(G.stones={});S.toishi=(S.toishi||0)+M.st}if(M.rar)for(const w of RUN.wpn)w.rar=Math.max(1,w.rar||0);if(M.life)G.boons.life=1;if(M.c4)G.boons.card4=1}
+function mtStart(){mtRun={bank:0};RUN.lv0=mtLv();if(TRAIN)return;const G=RUN.kg,M=MTS;G.rr+=M.rr;G.ban+=M.ban;if(M.st){const S=G.stones||(G.stones={});S.toishi=(S.toishi||0)+M.st}if(M.rar)for(const w of RUN.wpn)w.rar=Math.max(1,w.rar||0);if(M.dg0){const D=G.dogu||(G.dogu={});for(let i=0;i<M.dg0;i++){const f=DOGU_IDS.filter(k=>!D[k]);if(f.length)D[f[Math.random()*f.length|0]]=1}}if(M.life)G.boons.life=1;if(M.c4)G.boons.card4=1}
 function mtEnd(){if(TRAIN||SIEGE.on||horde300||!kgOn()){mtRun={bank:0};return}const l0=RUN.lv0??mtLv();mtBank();mtRun={show:1,gold:RUN.gold||0,lv0:l0}}
 function mtCost(N){return N[5]*((META.t[N[0]]|0)+1)}
 function mtLock(B,i){if(mtLv()<MTREQ[i])return'Nivel de prestigio 威 '+MTREQ[i];if(i&&!(META.t[B.L[i-1][0]]|0))return'Antes: '+B.L[i-1][2];return''}
@@ -4847,7 +4944,7 @@ KGH.mapT=()=>{if(!mapOK())return;KARM.map=KARM.map?0:1;sfx('swish');kgRenderArm(
 // ---------- marcador en pantalla ----------
 let kgHudK='';
 function kgHudUpd(){const el=$('kgHud');if(!el)return;if(!KS.on||!RUN||!RUN.kg){if(kgHudK){el.innerHTML='';kgHudK=''}return}const G=RUN.kg,hk=G.hok&&G.hok[G.hokSel];
- const h=`<span class="kt">魂 ${RUN.tama}</span>${KSLOT.map(([s,k])=>{const c=G.slots[s];return`<i style="--kc:${c?c.fus?FUS[c.fus].c:KAMI[c.ka].c:'#555'}" class="${c?'on':''}">${c?c.fus?FUS[c.fus].ico:KAMI[c.ka].ico:k}</i>`}).join('')}${hk?`<span class="kh">⛩${KAMI[hk.ka].ico}</span>`:''}${G.pact&&G.pact.left>0?`<span class="kp">💀${G.pact.left}</span>`:''}${Object.keys(KS.hg).map(s=>`<span class="kg" style="--hc:${HENGE[s].c}">${HENGE[s].k}</span>`).join('')}`;
+ const h=`<span class="kt">魂 ${RUN.tama}</span>${KSLOT.map(([s,k])=>{const c=G.slots[s];return`<i style="--kc:${c?c.fus?FUS[c.fus].c:KAMI[c.ka].c:'#555'}" class="${c?'on':''}">${c?c.fus?FUS[c.fus].ico:KAMI[c.ka].ico:k}</i>`}).join('')}${hk?`<span class="kh">⛩${KAMI[hk.ka].ico}</span>`:''}${G.pact&&G.pact.left>0?`<span class="kp">💀${G.pact.left}</span>`:''}${Object.keys(KS.hg).map(s=>`<span class="kg" style="--hc:${HENGE[s].c}">${HENGE[s].k}</span>`).join('')}${DOGU_IDS.filter(id=>(G.dogu||{})[id]).map(id=>`<span class="kd" style="--hc:${DOGU[id].c}">${DOGU[id].ico}<sub>${G.dogu[id]}</sub></span>`).join('')}${chOn()?`<span class="kx">箱${Math.min(90,Math.floor((G.chK||0)/CH.need(G.chN|0)*10)*10)}%</span>`:''}`;
  if(h!==kgHudK){kgHudK=h;el.innerHTML=h}}
 // ---------- códice (menú ℹ Info) ----------
 function kgCodex(){const kami=KAMI_IDS.map(k=>{const K=KAMI[k];return`<div class="cx" style="--kc:${K.c}"><b>${K.ico} ${K.k} ${K.n}</b><span>${K.st?K.st+': '+kgTxt(K.sd,1):K.sd}</span><small>Pasiva ${K.pas[1]}: ${K.pas[2]} · ★ ${SHINPO[k][0]}: ${SHINPO[k][1]}</small></div>`}).join('');
@@ -4856,7 +4953,8 @@ function kgCodex(){const kami=KAMI_IDS.map(k=>{const K=KAMI[k];return`<div class
  const ta=Object.keys(TATARI).map(t=>`<div class="cx" style="--kc:${TATARI[t].c}"><b>${TATARI[t].k} ${t==='o'?'Ō':t[0].toUpperCase()+t.slice(1)}</b><span>${TATARI[t].d}</span></div>`).join('');
  const ar=Object.keys(TYPE_N).map(t=>`<div class="cx"><b>${TYPE_N[t]} · ${KAI[t].sk}</b><span>会心 ×${String(KAI[t].m).replace('.',',')}: ${KAI[t].d}</span><small>⚒ ${TSUCHI[t].map(h=>h[1]+': '+h[2]).join(' · ')}<br>流 ${RYU[t][1]}: ${RYU[t][2]}</small></div>`).join('');
  const fj=`<div class="cx"><b>等級 Rareza</b><span>${FJ.rarN.map((n,i)=>`<b style="color:${FJ.rarC[i]}">${n}</b> ×${String(FJ.rarM[i]).replace('.',',')}`).join(' · ')}</span><small>La rareza sube el daño y además la velocidad de ataque, la carga y la recarga del especial (+6/12/20 %). En la ofuda también sube los talismanes por toque (1·1·3 → 1·1·4 → 1·2·4 → 2·2·5), su alcance y su explosión (+15/30/50 %). Las armas iguales llenan la barra de fusión; las de otro tipo se cambian, se venden o se funden en acero; el botón bajo el de cambiar arma elige qué pasa con las del suelo: ✋ Manual (las iguales se fusionan y el resto pregunta), 魂 Auto-venta (se vende todo lo que pisas) o ⛓ Auto-forja (las iguales se fusionan y el resto se hace acero). El arma que acabas de soltar sigue igual, con su afilado, y durante esa oleada siempre te pregunta. Las sueltan zombis, arañas, yokai, minijefes, onis y jefes.</small></div>`+`<div class="cx"><b>研 Afilado</b><span>${FJ.afi.map(a=>(a.k?a.k+' ':'')+a.n).join(' · ')}</span><small>Terrorífica: una estadística +60 % y otra −30 %. Divina: +50 % de daño y +20 % a todo.</small></div>`+Object.keys(FJ.st).map(k=>`<div class="cx" style="--kc:${FJ.st[k].c}"><b>${FJ.st[k].k} ${FJ.st[k].n}</b><span>${FJ.st[k].d}</span></div>`).join('')+`<div class="cx"><b>⛏ Menas</b><span>Al empezar cada oleada aparecen rocas con vetas: 3 golpes y sueltan una piedra. También las dan los minijefes.</span></div>`;
- return`<h3>⛩ Los 8 kami</h3>${kami}<h3>結 Musubi (dúos)</h3>${duo}<h3>変 Henge</h3>${hg}<h3>祟 Campeones</h3>${ta}<h3>⚔ Armas</h3>${ar}<h3>鍛 Forja</h3>${fj}${fusBook()}`}
+ const dg=`<div class="cx" style="--kc:#ffd23a"><b>箱 Cofres</b><span>Matar llena la barra 箱 del marcador; al llenarse aparece un cofre en el suelo (marca roja 箱). Pisarlo lo abre: un objeto 道具 nuevo o uno que ya tienes sube de nivel (1-5, como mucho ${CH.slots} distintos). Los jefes dejan un cofre dorado con 3.</span><small>変 Transformación: dos objetos de la misma pareja a nivel ${CH.recLv} → Henge, igual que con 3 kamon.</small></div>`+DOGU_IDS.map(id=>{const O=DOGU[id],s=chSet(id),o=DGREC[s].find(q=>q!==id);return`<div class="cx" style="--kc:${O.c}"><b>${O.ico} ${O.k} ${O.n}</b><span>${O.d} por nivel</span><small>Pareja: ${DOGU[o].ico} ${DOGU[o].n} → ${HENGE[s].k} ${HENGE[s].n}</small></div>`}).join('');
+ return`<h3>⛩ Los 8 kami</h3>${kami}<h3>結 Musubi (dúos)</h3>${duo}<h3>変 Henge</h3>${hg}<h3>箱 Cofres y objetos 道具</h3>${dg}<h3>祟 Campeones</h3>${ta}<h3>⚔ Armas</h3>${ar}<h3>鍛 Forja</h3>${fj}${fusBook()}`}
 
 function kgShowCodex(){let d=$('kgCodex');if(!d){d=document.createElement('div');d.id='kgCodex';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target.closest('button'))d.style.display='none'})}d.innerHTML='<div class="cx-in"><div class="cx-hd"><b>CÓDICE</b><button type="button">← Volver</button></div>'+kgCodex()+'</div>';d.style.display='block';d.scrollTop=0}
 
@@ -4940,7 +5038,7 @@ function fjPickWeapon(item){const i=RUN.wpn.findIndex((w,j)=>w&&w.type===item.ty
  refreshSM();updWUI()}
 // menas: rocas con vetas que aparecen al empezar cada oleada; 3 golpes y sueltan una piedra
 const MENAS=[];
-function fjReset(){for(const M of MENAS)scene.remove(M.g);MENAS.length=0;fjNear(null);FJNskip=null;THROWN.length=0;BIRD=null;craneG.visible=false;EV.last=time-EV.gap+EV.start}
+function fjReset(){chReset();for(const M of MENAS)scene.remove(M.g);MENAS.length=0;fjNear(null);FJNskip=null;THROWN.length=0;BIRD=null;craneG.visible=false;EV.last=time-EV.gap+EV.start}
 const MENA_G=new THREE.DodecahedronGeometry(.5,0),MENA_M={};
 function menaSpawn(){for(const M of MENAS)scene.remove(M.g);MENAS.length=0;if(!kgOn()||TRAIN&&TRAIN.siege)return;
  const mn=(FJ&&FJ.mena)||{n:[2,3],hits:3},n=mn.n[0]+(Math.random()<.5?1:0);
@@ -5382,7 +5480,7 @@ function step(){
  input.jumpP=input.atkP=input.dashP=input.hookP=false;
  if(state!=='title'){
   if(SIEGE.on){siegeAI();siegeStep()}else{updateZombies();updateSpiders();updateYokai();bossFx()}updateFalls();mpProxyPush('proj');updateSlashes();updateProj();mpProxyPop();kgStep();if(state==='play')updateLoot();for(const r of rags)updateRag(r);rags=rags.filter(r=>!r.dead&&(r.keep||r.convert||r.life<8));
-  if(state==='play'){updateWaves();perilStep()}
+  if(state==='play'){updateWaves();perilStep();chestStep()}
   comboT-=DT;if(comboT<=0)combo=0;if(state==='dead')deadT+=DT;
  }
  bannerT=Math.max(0,bannerT-DT);
