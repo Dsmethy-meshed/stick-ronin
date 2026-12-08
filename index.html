@@ -3151,7 +3151,7 @@ function spawnYokai(kind,ang,opt){
  const D={nureonna:{s:1,r:.38,h:1.45,hp:3},kurage:{s:.85,r:.4,h:1.3,hp:1.2},karasu:{s:.7,r:.35,h:.7,hp:.9},ittan:{s:1,r:.42,h:1,hp:2.2},amanojaku:{s:.85,r:.3,h:1.5,hp:1.5},oni:{s:1.45,r:.55,h:2.5,hp:5},kappa:{s:.72,r:.3,h:1.1,hp:1},kasa:{s:1,r:.35,h:1.4,hp:1},rokuro:{s:1,r:.3,h:1.75,hp:2},tengu:{s:1,r:.32,h:1.7,hp:2},ooni:{s:2.3,r:1,h:4.3,hp:40},karura:{s:1.6,r:1.1,h:3,hp:KAR.hp}}[kind];
  const S={spider:true,kind,alive:true,x,y,z,vx:0,vy:0,vz:0,...D,maxHp:D.hp,mini:false,iaiT:0,inRag:null,spawnT:0,stun:0,grounded:true,mass:0,
   yaw:Math.atan2(P.x-x,P.z-z),t:Math.random()*9,st:'walk',stT:0,atkCd:rand(1,2),hurtT:0,ph:0,orb:Math.random()*6.3,zig:1,J:null};
- {const w=Math.max(1,wave),k=((kind==='ooni'||kind==='karura')?1+.1*(w-1):1+.15*(w-1))*KG.ykExp**(w-1);S.hp=S.maxHp=Math.round(D.hp*k*10)/10} // yokai y jefes también se endurecen
+ {const w=Math.max(1,wave),k=((kind==='ooni'||kind==='karura')?1+.1*(w-1):1+.15*(w-1))*KG.ykExp**(w-1)*lateK(w,'hp');S.hp=S.maxHp=Math.round(D.hp*k*10)/10} // yokai y jefes también se endurecen
  if(kind==='oni')oniVariant(S);else if(opt&&opt.var==='mini'){S.var='mini';S.vname='';S.vcol=YV.kasa.v.ao.col;S.s=.6;S.r=.22;S.h=.85;S.hp=S.maxHp=1}else ykVariant(S,opt&&opt.var);
  if(kgOn())kgSpawnY(S);zs.push(S);if(!(opt&&opt.quiet)&&(kind==='ooni'||kind==='karura'))banner(S.vname||YK_NAME[kind]);sfx('charge');dust([x,y,z],8,2);return S;
 }
@@ -3674,6 +3674,8 @@ function specHUD(){pipsHUD();const b=$('bDash');if(!b||!P)return;const W=weapon(
 function updWUI(){lastSpecLbl='';const b=$('wbtn');b.textContent='⇄ '+weapon().name+fjTag(RUN&&RUN.wpn[wIdx])+hbIcons(RUN&&RUN.wpn[wIdx]);$('bDash').textContent=SPN[weapon().special]||'DASH';if(RUN)b.style.boxShadow='inset 0 0 0 2px #ffd04a'}
 /* ================= KAGO 加護 · bendiciones de los kami (Hades) + kamon Henge (Isaac) =================
    Escala: 1 unidad interna de daño/vida = 10 en pantalla. TODO lo ajustable está en KG y en las tablas de abajo. */
+/* multiplicador de la dificultad tardía (KG.late): 1 hasta la oleada 10 */
+function lateK(w,k){const L=KG.late,n=Math.max(0,w-L.from);return k==='spd'?Math.min(L.spdCap,1+L.spd*n):1+L[k]*n}
 const KG={
  pdWin:.35,pdCd:1.5,pdMul:2, // esquiva perfecta: ventana desde que empiezas el dash (s), recarga y daño del golpe siguiente
  siegeHp:3,botHits:4, // asedio: zombis con ×3 de vida; un bot los mata en 4 golpes (sus golpes no usan tus bendiciones)
@@ -3682,11 +3684,12 @@ const KG={
  kiriSwap:.06,                           // peso de las cartas que cambian tu bendición de ataque (斬) ya puesta: muy raras (comparadas con las de las demás ranuras, 1; las libres pesan 1.2)
  base:1.3,                               // valor de toda bendición (sin rarezas); el {n} de los textos ya va ×base
  lvmul:[1,1.3,1.55,1.75],                // Omiki: +30 %, +25 %, +20 % del valor base
- zhp:w=>(.6+.25*(w-1))*1.07**(w-1),      // vida de zombi: 6, 21 en la 5, 52 en la 10, 194 en la 20 (en pantalla)
+ zhp:w=>(.6+.25*(w-1))*1.07**(w-1)*lateK(w,'hp'), // vida de zombi: 6, 21 en la 5, 52 en la 10, ~330 en la 20 (en pantalla, con KG.late)
+ late:{from:10,hp:.07,dmg:.06,spd:.02,spdCap:1.3,champ:.012}, // dificultad extra desde la oleada 10 (Daniel, 8 dic 2026: «muy raro morirse»): por oleada, vida +7 %, daño +6 %, velocidad +2 % y más campeones
  edmg:.05,                               // daño que te hacen: +4 % por oleada
  waveHeal:15,                            // vida al superar una oleada
  ykHp:.12,bossHp:.1,ykExp:1.04,                     // crecimiento por oleada de yokai y jefes
- champ:w=>Math.min(.12,.02+.0055*(w-1)), // probabilidad de campeón (tatari)
+ champ:w=>Math.min(.12,.02+.0055*(w-1))+Math.min(.13,.012*Math.max(0,w-10)), // probabilidad de campeón (tatari); desde la 10 sube hasta +13 %
  arm:{yoroi:2,oni:4,kuro:8,mini:1,boss:15},// armadura (×10 en pantalla); escala como la vida de yokai
  shop:{omiki:40,omikiUp:20,heal:30,kamon:60,kamonUp:30,hokora:25},reroll:n=>15+10*n, // Omiki y kamon suben de precio con cada compra; 1 onigiri por visita
  pact:{p:.15,from:3,hp:15,waves:3},
@@ -4233,14 +4236,14 @@ function kgChampDeath(e){const t=e.champ,has=x=>t===x||e.niji&&e.niji.includes(x
  kgTama(KG.tama.champ)}
 function kgOmikiSmall(){const L=kgBlessList();if(!L.length)return;const b=pick(L);b.c.bon=(b.c.bon||0)+.25;refreshSM();banner('🍶 +25 % · '+b.n)}
 // al crear un zombi (modo normal): vida, variantes y campeones
-function kgSpawnZ(e){if(!KS.on)return;const w=Math.max(1,wave);e.hp=e.maxHp=KG.zhp(w)*presHp()*(e.mini?.5:1)*(SIEGE.on?KG.siegeHp:1);if(e.mini||horde300)return;
+function kgSpawnZ(e){if(!KS.on)return;const w=Math.max(1,wave);if(!horde300&&e.speed)e.speed*=lateK(w,'spd');e.hp=e.maxHp=KG.zhp(w)*presHp()*(e.mini?.5:1)*(SIEGE.on?KG.siegeHp:1);if(e.mini||horde300)return;
  const G=RUN.kg,curse=G.pact&&G.pact.left>0?G.pact.c:null;
  if(w>=3&&G.tanW!==w&&Math.random()<.025){G.tanW=w;e.zt='tanuki';e.col=new THREE.Color('#8a6a48');e.speed=4.6;e.life=14;e.s*=.8;e.h*=.8;e.r*=.85;e.hp=e.maxHp*=.8;return}
  for(const t in ZTYPE){const Z=ZTYPE[t];if(fw()>=Z.w&&Math.random()<Z.p*(forOn()?1.6:1)){if(t==='sohei'&&zs.filter(z=>z.alive&&z.zt==='sohei').length>=2)continue;e.zt=t;e.col=new THREE.Color(Z.c);
   if(t==='yoroi'){e.yr=e.yrMax=KG.arm.yoroi*(1+KG.ykHp*(w-1));e.speed*=.85}if(t==='yumi'){e.arT=rand(1,2.5)}if(t==='kagami'){e.glow=false;e.glT=rand(1,2)}break}}
  if(Math.random()<champP(w)*(curse==='champ'?2:1)){const pool=Object.keys(TATARI).filter(k=>fw()>=TATARI[k].w&&(k!=='o'||Math.random()<.3)&&(k!=='niji'||Math.random()<.2));kgChamp(e,pick(pool))}
  if(curse==='fast')e.speed*=1.3}
-function kgSpawnY(S){if(!KS.on)return;const w=Math.max(1,wave),k=(1+KG.ykHp*(w-1))*KG.ykExp**(w-1)*presHp();S.hp=S.maxHp=S.maxHp*presHp();
+function kgSpawnY(S){if(!KS.on)return;const w=Math.max(1,wave),k=(1+KG.ykHp*(w-1))*KG.ykExp**(w-1)*presHp()*lateK(w,'hp');S.hp=S.maxHp=S.maxHp*presHp();
  if(S.kind==='oni')S.yr=S.yrMax=(S.var==='kuro'?KG.arm.kuro:KG.arm.oni)*k;
  else if(S.kind==='ooni'||S.kind==='karura'){S.yr=S.yrMax=KG.arm.boss*(1+KG.bossHp*(w-1));S.phase=0}
  else if(S.var&&S.var!=='mini'&&YV[S.kind]&&S.var!==YV[S.kind].def)S.yr=S.yrMax=S.maxHp*KG.arm.mini;
@@ -4261,7 +4264,7 @@ function kgZAI(e){
 function kgAlly(e){const t=nearestAlive(e.x,e.z,8,new Set([e]));e.allyCd=(e.allyCd||0)-DT;
  if(t){const dx=t.x-e.x,dz=t.z-e.z,d=Math.hypot(dx,dz)||1;if(d>.9){e.vx=dx/d*e.speed*1.3;e.vz=dz/d*e.speed*1.3}else{e.vx*=.5;e.vz*=.5;if(e.allyCd<=0){e.allyCd=.6;e.atkAnim=.3;kgDeal(t,.8*SM.dmg,{col:KAMI.benzai.c});if(KS.duo.mirai)kgShock(t)}}e.yaw=Math.atan2(dx,dz)}else{e.vx*=.8;e.vz*=.8}
  e.vy-=G*DT;moveBody(e);e.walkT+=DT*4;return true}
-function kgHurtMod(dmg,from){if(!KS.on)return dmg;if(from&&from.ks&&from.ks.al>0)return 0;if(from&&from.ks&&from.ks.ch>0)dmg*=KS.pas.kokoro?.48:.6;dmg*=(SM.def||1)*(1+KG.edmg*Math.max(0,wave-1))*(forOn()?FORH.dmg:1);P.streak=0;RUN.kg.hurtBoss=true;return Math.max(1,Math.round(dmg))}
+function kgHurtMod(dmg,from){if(!KS.on)return dmg;if(from&&from.ks&&from.ks.al>0)return 0;if(from&&from.ks&&from.ks.ch>0)dmg*=KS.pas.kokoro?.48:.6;dmg*=(SM.def||1)*(1+KG.edmg*Math.max(0,wave-1))*lateK(Math.max(1,wave),'dmg')*(forOn()?FORH.dmg:1);P.streak=0;RUN.kg.hurtBoss=true;return Math.max(1,Math.round(dmg))}
 // ---------- oleadas: hokora, maldiciones ----------
 function kgWaveStart(){if(!KS.on||horde300)return;const G=RUN.kg;
  if(G.pact&&G.pact.left>0&&G.pact.c==='horde')waveQueue=Math.round(waveQueue*1.5);
