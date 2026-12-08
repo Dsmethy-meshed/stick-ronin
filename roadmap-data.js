@@ -22,7 +22,7 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-08 23:15",
+    updatedAt: "2026-12-08 23:45",
     updatedBy: "Claude Code (árbol del rōnin v2: 60 nodos, 5 recursos, 58 logros, bestiario, salidas y retos 難)",
     activePhaseId: "f1-combate",
     summary:
@@ -171,6 +171,15 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-08 23:45",
+      agent: "Claude Code",
+      phase: "F2 progresión",
+      done:
+        "Repaso de UI móvil del árbol v2 con la skill Impeccable: detalle y botón siempre visibles (árbol desplazable), pestañas de 44 px, kanji en vez de emoji, selector de salida 1/5/10/15/20 y retos con nombre en la armería, botones 爆/狂 en el dojo, aviso ● en los botones Árbol y textos viejos corregidos. Comprobado en 360×640, 412×915, 640×360 y 915×412.",
+      notDone: "Prueba en Android y ajuste de costes.",
+      files: ["index.html", "02-DOCS/wiki/ftd/arbol-ronin-v2.md", "02-DOCS/wiki/gdd/handoff.md", "roadmap-data.js", "CLAUDE.md"]
+    },
     {
       date: "2026-12-08 23:15",
       agent: "Claude Code",

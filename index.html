@@ -344,9 +344,24 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 .mtdet{display:flex;align-items:center;gap:10px;min-height:66px;box-sizing:border-box;margin:12px 0;padding:10px 14px;border-radius:10px;background:var(--sumi-2);border:1.5px solid var(--kc,var(--sumi-line-hi))}
 .mtdet>i{font:normal 28px var(--f-ui)}.mtdet>div{flex:1}.mtdet b{display:block;font:800 16px var(--f-disp)}.mtdet small{color:var(--washi-dim)}.mtdet span{font:500 13px var(--f-ui);color:var(--washi-dim)}.mtdet .kb.ok{background:var(--red);border-color:var(--red-hi)}
 .mtem{justify-content:center;color:var(--washi-dim);font:600 13px var(--f-ui)}.mtrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
-@media(max-height:520px){.mtbody{display:flex;gap:10px;align-items:center}.mtbody>.mtg,.mtbody>.lgl{flex:1.25;min-width:0}.mtbody>.mtdet{flex:1;min-width:0}.mtg{--rh:50px}.mtg .mtn{width:42px;height:42px;margin:-21px 0 0 -21px}.mtn i{font-size:18px}.mtn u{font-size:9px;right:-10px}.lgl{max-height:58vh}.mttab{flex-direction:row;gap:4px;padding:2px 6px}.mttab em.lg{position:static;transform:none;border:0;background:none;padding:0}.mttab b{font-size:15px}.mtdet{min-height:44px;padding:6px 10px;margin:4px 0;flex-wrap:wrap}.mtdet .kb{max-width:100%}.mtwrap{max-width:760px!important;padding:4px 12px!important}.mtwrap .ktitle{display:none}.mtlv{margin:0 0 2px}.mtbar{height:18px}.mtwrap .kgo{margin:4px auto!important;padding:6px 24px!important;font-size:15px!important}}
+@media(max-height:520px){.mtbody{display:flex;gap:10px;align-items:center}.mtbody>.mtsc{flex:1.25;min-width:0}.mtbody>.mtdet{flex:1;min-width:0}.mtg{--rh:50px}.mtg .mtn{width:42px;height:42px;margin:-21px 0 0 -21px}.mtn i{font-size:18px}.mtn u{font-size:9px;right:-10px}.lgl{max-height:58vh}.mttab{flex-direction:row;gap:4px;padding:2px 6px}.mttab em.lg{position:static;transform:none;border:0;background:none;padding:0}.mttab b{font-size:15px}.mtdet{min-height:44px;padding:6px 10px;margin:4px 0;flex-wrap:wrap}.mtdet .kb{max-width:100%}.mtwrap{max-width:760px!important;padding:4px 12px!important}.mtwrap .ktitle{display:none}.mtlv{margin:0 0 2px}.mtbar{height:18px}.mtwrap .kgo{margin:4px auto!important;padding:6px 24px!important;font-size:15px!important}}
 
-@media(max-height:400px){.mtg{--rh:40px}.mtg .mtn{width:34px;height:34px;margin:-17px 0 0 -17px}.mtg .mtn i{font-size:15px}.mtg .mtn u{font-size:8px;padding:0 3px}.mtwrap .mtlv{margin:0}.mtwrap .kgo{margin:2px auto!important;padding:6px 22px!important}}
+/* árbol: ocupa la pantalla justa; solo el árbol se desplaza, el detalle y el botón quedan siempre a la vista (móvil) */
+#kgo .kwrap.mtwrap{display:flex;flex-direction:column;height:100%;min-height:0;padding-bottom:calc(10px + var(--sab))}
+#kgo[data-mode="tree"]{overflow:hidden}
+.mtwrap .khead{flex:none}.mtwrap .mttabs{flex:none}.mtwrap>.kgo{flex:none;margin:8px auto 0!important}
+.mtbody{flex:1;min-height:0;display:flex;flex-direction:column}
+.mtsc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.mtsc{-webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent);padding-bottom:10px}.mtsc .lgl{max-height:none}.mtbody>.mtdet{flex:none;margin:6px 0 0}
+.mtn i.k2{font-size:14px;letter-spacing:-.08em}
+.mttab{min-height:44px;justify-content:center}
+.mtdet .kb{min-height:44px}
+@media(max-height:760px){.mtwrap .ktitle{font-size:18px;margin:0}.mtwrap .mtlv{margin:2px 0 6px}.mtbar{height:20px}}
+@media(max-width:400px){.mtres{gap:4px}.mtr{padding:2px 5px;font-size:12px}.mttab small{font-size:8px}}
+@media(max-height:520px){.mtbody{flex-direction:row;align-items:stretch}.mtbody>.mtdet{flex:1;min-width:0;align-self:center;margin:0}.mtbody>.mtdet{flex-wrap:wrap;max-height:100%;overflow-y:auto;gap:6px 10px;padding:8px 10px}.mtbody>.mtdet>div{flex:1 1 120px;min-width:0}.mtbody>.mtdet span{font-size:12px}.mtbody>.mtdet .kb{flex:1 1 100%;max-width:none;min-height:38px}.mtwrap .ktitle{display:none}.mttab{min-height:36px;flex-direction:row;gap:4px}.mttab b{font-size:16px}.mtwrap>.kgo{margin:4px auto 0!important;padding:7px 26px!important}}
+
+.mtsw{display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--sumi-2);border:1px solid var(--sumi-line-hi)}.mtswr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mtswr>b{min-width:96px;font:800 13px var(--f-disp);color:var(--washi)}
+.mtseg{display:flex;gap:6px;flex-wrap:wrap;flex:1}.mtseg button{min-width:44px;min-height:40px;padding:0 12px;border-radius:8px;background:var(--sumi);border:1.5px solid var(--sumi-line-hi);color:var(--washi-dim);font:700 14px var(--f-ui);font-variant-numeric:tabular-nums;cursor:pointer}.mtseg button.on{background:color-mix(in srgb,#7ad0ff 22%,var(--sumi));border-color:#7ad0ff;color:var(--washi)}.mtseg button.nan.on{background:color-mix(in srgb,var(--red) 30%,var(--sumi));border-color:var(--red-hi)}
 /* Cartas de Bendición Kago (estampas ofuda con entrada caligráfica y sello bermellón al elegir) */
 #kgo .krow{display:flex;gap:12px;justify-content:center;align-items:stretch;flex-wrap:wrap}
 .kcard{position:relative;flex:1 1 240px;max-width:304px;min-height:146px;cursor:pointer;animation:ofudaIn .36s var(--d,0s) cubic-bezier(.16,1,.3,1) both}
@@ -4912,53 +4927,53 @@ const MTB=[{id:'f',k:'力',n:'Fuerza',c:'#ff5a4a'},{id:'v',k:'命',n:'Vida',c:'#
 const MTGROW=1.55;
 const N_=(b,r,c,id,ico,n,d,mx,v,cost,req,lg)=>({b,r,c,id,ico,n,d,mx,v,cost,req:req||[],lg:lg||null});
 const MTN=[
- N_('f',0,1,'dmg','⚔','Filo','+3 % de daño',10,.03,{g:30}),
- N_('f',1,0,'spd','⚡','Presteza','+2 % de velocidad de ataque',5,.02,{g:50},['dmg']),
- N_('f',1,2,'crit','🎯','Ojo','+2 % de crítico',5,.02,{g:60},['dmg']),
+ N_('f',0,1,'dmg','斬','Filo','+3 % de daño',10,.03,{g:30}),
+ N_('f',1,0,'spd','速','Presteza','+2 % de velocidad de ataque',5,.02,{g:50},['dmg']),
+ N_('f',1,2,'crit','的','Ojo','+2 % de crítico',5,.02,{g:60},['dmg']),
  N_('f',2,0,'cd','技','Maestría','+4 % de recarga y carga',4,.04,{g:120},['spd']),
  N_('f',2,1,'boss','鬼','Matajefes','+6 % de daño a onis y jefes',5,.06,{g:80,t:3},['dmg'],['kooni',1]),
  N_('f',2,2,'critd','会','Golpe certero','+10 % de daño de los críticos',5,.1,{g:90,t:2},['crit']),
- N_('f',3,0,'rar','★','Herencia','Empiezas con las 2 armas Raras',1,1,{g:400},['cd']),
+ N_('f',3,0,'rar','継','Herencia','Empiezas con las 2 armas Raras',1,1,{g:400},['cd']),
  N_('f',3,1,'exec','忍','Verdugo','La ejecución 忍殺 quita un 3 % más de vida',3,.03,{t:12,h:3},['boss'],['exec',1]),
- N_('f',3,2,'fury','狂','Furia','+8 % de daño con menos de media vida',3,.08,{t:6,r:6},['critd'],['kills',1000]),
- N_('f',4,0,'rar2','✦','Herencia II','Empiezas con las 2 armas Épicas',1,1,{g:1500,s:20,h:10},['rar'],['wmax',25]),
- N_('v',0,1,'hp','❤','Vigor','+6 de vida máxima',10,6,{g:30}),
- N_('v',1,0,'mov','💨','Pies ligeros','+2 % de movimiento',5,.02,{g:50},['hp']),
- N_('v',1,2,'heal','🍙','Calma','+3 de cura al superar oleada',5,3,{g:60},['hp']),
+ N_('f',3,2,'fury','怒','Furia','+8 % de daño con menos de media vida',3,.08,{t:6,r:6},['critd'],['kills',1000]),
+ N_('f',4,0,'rar2','伝','Herencia II','Empiezas con las 2 armas Épicas',1,1,{g:1500,s:20,h:10},['rar'],['wmax',25]),
+ N_('v',0,1,'hp','体','Vigor','+6 de vida máxima',10,6,{g:30}),
+ N_('v',1,0,'mov','足','Pies ligeros','+2 % de movimiento',5,.02,{g:50},['hp']),
+ N_('v',1,2,'heal','癒','Calma','+3 de cura al superar oleada',5,3,{g:60},['hp']),
  N_('v',2,0,'pd','避','Reflejos','+8 % de ventana de esquiva perfecta',3,.08,{g:100,h:2},['mov'],['pd',25]),
- N_('v',2,1,'def','🛡','Coraza','−3 % de daño recibido',5,.03,{g:120},['hp']),
+ N_('v',2,1,'def','鎧','Coraza','−3 % de daño recibido',5,.03,{g:120},['hp']),
  N_('v',2,2,'reg','息','Respiro','Recuperas 0,1 de vida por segundo',3,.1,{r:12},['heal']),
  N_('v',3,0,'dashc','走','Viento','El dash recarga un 6 % antes',4,.06,{t:6,r:6},['pd']),
  N_('v',3,1,'life','魂','Segunda vida','Revives una vez por partida',1,1,{g:400},['def']),
  N_('v',3,2,'shield','盾','Escudo','Al empezar cada oleada, el primer golpe no te hace daño',1,1,{r:25,t:10},['reg'],['nohit',3]),
  N_('v',4,1,'life2','蘇','Tercera vida','Revives dos veces por partida',1,1,{s:25,h:12},['life'],['wmax',30]),
- N_('l',0,1,'gold','🪙','Codicia','+8 % de oro',10,.08,{g:30}),
- N_('l',1,0,'rr','🎲','Dados','+1 cambio de cartas gratis',3,1,{g:50},['gold']),
- N_('l',1,2,'ban','🚫','Sellos','+1 destierro',3,1,{g:80},['gold']),
+ N_('l',0,1,'gold','銭','Codicia','+8 % de oro',10,.08,{g:30}),
+ N_('l',1,0,'rr','賽','Dados','+1 cambio de cartas gratis',3,1,{g:50},['gold']),
+ N_('l',1,2,'ban','封','Sellos','+1 destierro',3,1,{g:80},['gold']),
  N_('l',2,0,'st','研','Piedras','Empiezas con 1 toishi más',3,1,{g:120},['rr']),
- N_('l',2,1,'tama0','魂','Ofrenda','Empiezas con 15 魂 más',5,15,{g:70},['gold']),
+ N_('l',2,1,'tama0','供','Ofrenda','Empiezas con 15 魂 más',5,15,{g:70},['gold']),
  N_('l',2,2,'shop','狸','Regateo','La tienda del tanuki un 6 % más barata',3,.06,{r:10},['ban']),
- N_('l',3,1,'c4','🎴','Cuarta carta','Siempre eliges entre 4',1,1,{g:400},['tama0']),
+ N_('l',3,1,'c4','札','Cuarta carta','Siempre eliges entre 4',1,1,{g:400},['tama0']),
  N_('l',3,2,'harv','穫','Cosecha','+10 % de 角 霊 桜',5,.1,{g:100,h:2},['shop'],['kills',1000]),
  N_('t',0,1,'chs','箱','Olfato','Cofres un 6 % antes',5,.06,{g:40}),
  N_('t',1,0,'dg0','道','Equipaje','Empiezas con 1 objeto al azar',2,1,{g:90},['chs']),
  N_('t',1,2,'gch','金','Cofre dorado','+8 % de que un cofre sea dorado (3 objetos)',3,.08,{g:120},['chs']),
- N_('t',2,0,'slot','⊕','Alforja','+1 hueco de objeto',1,1,{g:250},['dg0']),
+ N_('t',2,0,'slot','袋','Alforja','+1 hueco de objeto',1,1,{g:250},['dg0']),
  N_('t',2,2,'dup','双','Doble','+10 % de que un cofre dé 2 objetos',3,.1,{r:10},['gch'],['chests',10]),
  N_('t',3,0,'dglv','昇','Pulido','El Equipaje empieza a nivel 2',1,1,{r:20,t:10},['slot']),
  N_('t',3,1,'rec','変','Atajo','Las transformaciones piden nivel 2',1,1,{g:400},['slot'],['henge',1]),
  N_('t',3,2,'bossch','宝','Botín del jefe','El cofre dorado de un jefe da 1 objeto más',2,1,{t:10,h:3},['dup'],['kooni',5]),
- N_('k',0,1,'steel','⛓','Acero de reserva','Empiezas con 2 aceros',3,2,{g:60}),
+ N_('k',0,1,'steel','鋼','Acero de reserva','Empiezas con 2 aceros',3,2,{g:60}),
  N_('k',1,0,'fuse','融','Fundidor','+15 % de progreso al fusionar armas',3,.15,{g:90},['steel']),
  N_('k',1,2,'sell','売','Mercader','+20 % de 魂 al vender armas',3,.2,{g:80},['steel']),
  N_('k',2,0,'afi','刃','Afilado','Tus armas empiezan Buenas',1,1,{g:300,t:8},['fuse']),
- N_('k',2,1,'mena','⛏','Minero','+1 mena en cada oleada',2,1,{g:150,t:4},['steel']),
+ N_('k',2,1,'mena','鉱','Minero','+1 mena en cada oleada',2,1,{g:150,t:4},['steel']),
  N_('k',2,2,'drop','福','Buena estrella','+8 % de botín de armas y piedras',3,.08,{r:8,t:4},['sell']),
  N_('k',3,1,'kst','神','Piedra de los kami','Empiezas con 1 piedra de los kami',2,1,{r:15,h:3},['mena'],['wmax',15]),
  N_('b',0,0,'bnure','濡','Nure-onna','Desbloquea a la mujer serpiente (oleada 4+): escupe veneno · +3 % de oro',1,1,{g:80}),
  N_('b',0,2,'bkura','海','Kurage-hi','Desbloquea las medusas de fuego (oleada 5+): gotas tóxicas · +3 % de oro',1,1,{g:80}),
  N_('b',1,0,'braid','襲','Incursiones','Desbloquea las incursiones de onis de colores (oleada 4+) · +5 % de oro',1,1,{g:200},['bnure'],['koni',5]),
- N_('b',1,2,'bvar','変','Variantes','Desbloquea las variantes de minijefes (oleada 3+): más duros, +1 霊 · +4 % de oro',1,1,{g:150,r:3},['bkura']),
+ N_('b',1,2,'bvar','異','Variantes','Desbloquea las variantes de minijefes (oleada 3+): más duros, +1 霊 · +4 % de oro',1,1,{g:150,r:3},['bkura']),
  N_('b',2,0,'bchamp','王','Campeones','Desbloquea los campeones tatari 祟 · +6 % de oro',1,1,{g:300,t:5},['braid']),
  N_('b',2,2,'bamj','天','Amanojaku','Desbloquea al arquero de las azoteas (oleada 3+) · +4 % de oro',1,1,{g:250,r:5},['bvar'],['wmax',5]),
  N_('b',3,0,'bbaku','爆','Bakudan-zombi','NUEVO: zombi naranja que estalla al morir (oleada 5+) · +5 % de oro',1,1,{t:8,r:8},['bchamp'],['kills',1000]),
@@ -4969,9 +4984,9 @@ const MTN=[
  N_('c',1,1,'sw10','十','Salida: oleada 10','Puedes empezar en la oleada 10',1,1,{g:800,t:10,h:6},['sw5'],['wmax',15]),
  N_('c',1,2,'skip','急','Ventaja','Al empezar más tarde, +1 bendición',2,1,{g:200,h:4},['sw5']),
  N_('c',2,0,'nan2','鉄','Reto del hierro','Reto 難: enemigos +50 % de vida · botín ×1,4',1,1,{t:10,h:5},['nan1'],['wmax',15]),
- N_('c',2,1,'sw15','⑮','Salida: oleada 15','Puedes empezar en la oleada 15',1,1,{s:15,h:10},['sw10'],['wmax',20]),
+ N_('c',2,1,'sw15','十五','Salida: oleada 15','Puedes empezar en la oleada 15',1,1,{s:15,h:10},['sw10'],['wmax',20]),
  N_('c',3,0,'nan3','血','Reto de sangre','Reto 難: no te curas al superar oleada · botín ×1,5',1,1,{s:10,h:8},['nan2'],['wmax',20]),
- N_('c',3,1,'sw20','⑳','Salida: oleada 20','Puedes empezar en la oleada 20',1,1,{s:40,h:15},['sw15'],['wmax',25])];
+ N_('c',3,1,'sw20','二十','Salida: oleada 20','Puedes empezar en la oleada 20',1,1,{s:40,h:15},['sw15'],['wmax',25])];
 const MTREQ=[0,0,1,2,3];/* nivel de prestigio 威 que pide cada fila */
 const MTBG={bnure:.03,bkura:.03,braid:.05,bvar:.04,bchamp:.06,bamj:.04,bbaku:.05,bkyo:.05};/* oro extra por enemigo desbloqueado */
 const MT_OLDB=['bnure','bkura','braid','bvar','bchamp','bamj'];/* partidas guardadas de antes del árbol v2: ya los tenían */
@@ -5052,14 +5067,14 @@ function mtRender(anim){const l=mtLv(),a=l?MT.lvNeed(l):0,b=MT.lvNeed(l+1),f=cla
  if(MTTAB===7){body=lgList();det='<div class="mtdet mtem">Cada logro da 印 hanko: la moneda de los nodos más fuertes</div>'}
  else{const B=MTB[MTTAB],L=MTN.filter(N=>N.b===B.id),rows=1+Math.max(...L.map(N=>N.r)),xy=N=>[(N.c+.5)*100,N.r*100+50];
   const lines=L.flatMap(N=>N.req.map(id=>{const Q=mtNode(id),[x1,y1]=xy(Q),[x2,y2]=xy(N);return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" vector-effect="non-scaling-stroke" class="${META.t[id]|0?'on':''}"/>`})).join('');
-  const nodes=L.map(N=>{const n=META.t[N.id]|0,lk=mtLock(N),mx=n>=N.mx,ok=!lk&&!mx&&mtCan(N);return`<button data-k="mtSel" data-id="${N.id}" style="--r:${N.r};--c:${N.c}" class="mtn${n?' on':''}${mx?' mx':''}${lk?' lk':''}${ok?' ok':''}${MTSEL===N.id?' sel':''}${N.mx===1?' cap':''}${META.off[N.id]?' off':''}"><i>${N.ico}</i><u>${mx?'✔':lk&&!n?'🔒':n+'/'+N.mx}</u>${N.lg&&!n&&lgVal(N.lg[0])<N.lg[1]?'<s>印</s>':''}</button>`}).join('');
+  const nodes=L.map(N=>{const n=META.t[N.id]|0,lk=mtLock(N),mx=n>=N.mx,ok=!lk&&!mx&&mtCan(N);return`<button data-k="mtSel" data-id="${N.id}" style="--r:${N.r};--c:${N.c}" class="mtn${n?' on':''}${mx?' mx':''}${lk?' lk':''}${ok?' ok':''}${MTSEL===N.id?' sel':''}${N.mx===1?' cap':''}${META.off[N.id]?' off':''}"><i${N.ico.length>1?' class="k2"':''}>${N.ico}</i><u>${mx?'✔':lk&&!n?'🔒':n+'/'+N.mx}</u>${N.lg&&!n&&lgVal(N.lg[0])<N.lg[1]?'<s>印</s>':''}</button>`}).join('');
   body=`<div class="mtg" style="--rows:${rows};--kc:${B.c}"><svg class="mtsvg" viewBox="0 0 300 ${rows*100}" preserveAspectRatio="none">${lines}</svg>${nodes}</div>`;
   const N=MTSEL&&mtNode(MTSEL);if(N&&N.b===B.id){const n=META.t[N.id]|0,lk=mtLock(N),mx=n>=N.mx,ok=!lk&&!mx&&mtCan(N),q=N.lg?LGS[N.lg[0]]:null,qv=N.lg?lgVal(N.lg[0]):0;
    det=`<div class="mtdet" style="--kc:${B.c}"><i>${N.ico}</i><div><b>${N.n} <small>${n}/${N.mx}</small></b><span>${N.d}${N.mx>1?' (por nivel)':''}</span>${q?`<em class="mtq${qv>=N.lg[1]?' ok':''}">${qv>=N.lg[1]?'✔':'🔒'} ${q[0]} ${q[1]}: ${mtFmt(Math.min(qv,N.lg[1]))}/${mtFmt(N.lg[1])}</em>`:''}</div>${MTBG[N.id]&&n?`<button data-k="mtOff" class="kb${META.off[N.id]?'':' ok'}">${META.off[N.id]?'○ Apagado':'● Sale en partida'}</button>`:''}<button data-k="mtBuy" class="kb${ok?' ok':''}" ${ok?'':'disabled'}>${mx?'✔ Máx.':lk&&lk!=='Logro'?'🔒 '+lk:mtCostH(N)}</button></div>`}}
  KGO.innerHTML=`<div class="krays" style="--kc:#ffd23a"></div><div class="kwrap mtwrap${anim?' anim':''}"><div class="khead"><div class="kbar"><span class="mtres">${res}</span>${MTFROM!=='end'?'<button data-k="mtGo" class="kb" type="button">← Volver</button>':''}</div>
  <div class="ktitle">ÁRBOL DEL RŌNIN</div><div class="mtlv${up?' up':''}"><b>威 ${l}</b><div class="mtbar"><i style="width:${(f*100).toFixed(1)}%"></i><em>${up?'¡Sube de prestigio! · ':''}${MTFROM==='end'?`Partida: +${Math.floor(mtRun.gold||0)} 🪙 · oleada ${wave} · `:''}${Math.floor(META.total-a)} / ${b-a} 🪙 · +${Math.min(l,MT.lvCap)} % daño y vida</em></div></div></div>
- <div class="mttabs">${tabs}</div><div class="mtbody">${body}${det}</div><button data-k="mtGo" class="kgo">${MTFROM==='arm'?'← Armería':MTFROM==='title'?'← Menú':MTFROM==='dead'?'← Volver':'Seguir ▶'}</button></div>`}
-KGH.mtTab=b=>{if(KGO.classList.contains('lock'))return;MTTAB=+b.dataset.i;MTSEL=null;sfx('swish');mtRender()};
+ <div class="mttabs">${tabs}</div><div class="mtbody"><div class="mtsc">${body}</div>${det}</div><button data-k="mtGo" class="kgo">${MTFROM==='arm'?'← Armería':MTFROM==='title'?'← Menú':MTFROM==='dead'?'← Volver':'Seguir ▶'}</button></div>`}
+KGH.mtTab=b=>{if(KGO.classList.contains('lock'))return;MTTAB=+b.dataset.i;MTSEL=null;if(MTTAB<7){const id=MTB[MTTAB].id,B=MTN.find(N=>N.b===id&&mtBuyable(N));MTSEL=B?B.id:null}sfx('swish');mtRender()};
 KGH.mtSel=b=>{if(KGO.classList.contains('lock'))return;MTSEL=b.dataset.id;sfx('swish');mtRender()};
 KGH.mtBuy=b=>{const N=MTSEL&&mtNode(MTSEL);if(!N||!mtBuyable(N))return;const c=mtCost(N);for(const k in c){if(k==='g')META.gold-=c[k];else META.r[k]-=c[k]}META.t[N.id]=(META.t[N.id]|0)+1;mtSave();mtCalc();sfx('parry');kgVib(30,true);
  const el=KGO.querySelector('.mtn.sel');if(el)kgBurst(el,MTB.find(B=>B.id===N.b).c);mtRender()};
@@ -5095,7 +5110,7 @@ function kgRenderArm(){const A=KARM,skc={'Fácil':'#7dc48d','Media':'#e2c275','D
  KGO.innerHTML=`<div class="krays" style="--kc:#c8102e"></div><div class="kwrap anim"><div class="khead"><div class="kbar"><button data-k="armBack" class="kb" type="button">← Menú</button><span class="kwave" style="text-align:center">Toca una ranura y elige arma</span><button data-k="armSet" class="kb" type="button">Ajustes</button></div><div class="ktitle">ARMERÍA</div></div>
  ${styRow(0)}${styRow(1)}${Object.keys(TYPE_N).every(wpOK)?'':`<div class="wphow${A.tip?' on':''}"><span>🔒</span><span>▶</span><span><small>${A.tip?'Coge '+TYPE_N[A.tip]+' del suelo':'Cógela del suelo'}</small></span><span>▶</span><span><small>${A.tip?'×'+wpNeed(A.tip)+' bajas':'Consigue bajas'}</small></span><span>▶</span><span>🔓</span></div>`}<div class="kgrid">${Object.keys(TYPE_N).map(tile).join('')}</div>
  <div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de sakura · supera la oleada '+BOSS2+' en Azoteas':KARM.map?'Mapa: Bosque de sakura 難':'Mapa: Azoteas'}${mapOK()?' · cambiar':''}</button></div>
- ${mtSwRow()}<div class="mtrow"><button data-k="mtOpen" data-v="arm" class="kb">Árbol · ${Math.floor(META.gold)} 🪙${MTN.some(mtBuyable)?' ●':''}</button><button data-k="mtPres" class="kb${KARM.pres&&presOK()?' act':''}" ${presOK()?'':'disabled'}>${presOK()?'威 Prestigio: '+(KARM.pres?'SÍ':'NO'):'Prestigio · supera la oleada '+BOSS2+' en Azoteas'}</button></div>
+ ${mtSwRow()}<div class="mtrow"><button data-k="mtOpen" data-v="arm" class="kb">Árbol · ${Math.floor(META.gold)} 🪙${MTN.some(mtBuyable)?' <b style="color:var(--red-hi)">●</b>':''}</button><button data-k="mtPres" class="kb${KARM.pres&&presOK()?' act':''}" ${presOK()?'':'disabled'}>${presOK()?'威 Prestigio: '+(KARM.pres?'SÍ':'NO'):'Prestigio · supera la oleada '+BOSS2+' en Azoteas'}</button></div>
  <button data-k="ago" class="kgo">ENTRAR EN COMBATE</button></div>`}
 KGH.armBack=()=>goMenu();
 KGH.armSet=()=>openSettings('gfx','arm');
@@ -5109,9 +5124,9 @@ KGH.ago=()=>{const A=KARM;try{localStorage.setItem('stickronin_arm',JSON.stringi
 const mapOK=()=>!!META.p20;/* el bosque (y el prestigio) se abren al superar la oleada 20 en las azoteas, también en pruebas (dev); para mirarlo sin ganarlo queda el dojo */
 function mtSwOpts(){return[1,5,10,15,20].filter(w=>w===1||(META.t['sw'+w]|0))}
 function mtNanMask(){let m=0;[1,2,3].forEach(i=>{if(META.t['nan'+i]|0)m|=1<<(i-1)});return m}
-function mtSwRow(){const o=mtSwOpts(),mk=mtNanMask(),A=KARM;if(!o.includes(A.sw))A.sw=1;A.nan=(A.nan|0)&mk;if(o.length<2&&!mk)return'';
- return`<div class="mtrow">${o.length>1?`<button data-k="swT" class="kb${A.sw>1?' act':''}">道 Salida: oleada ${A.sw} · cambiar</button>`:''}${[1,2,3].filter(i=>mk&(1<<(i-1))).map(i=>{const N=mtNode('nan'+i),on=A.nan&(1<<(i-1));return`<button data-k="nanT" data-i="${i}" class="kb${on?' act':''}">難 ${N.ico} ${on?'✔':'·'}</button>`}).join('')}${A.nan?`<span class="mtnan">Botín ×${nanMulOf(A.nan).toFixed(1).replace('.',',')}</span>`:''}</div>`}
-KGH.swT=()=>{const o=mtSwOpts();KARM.sw=o[(o.indexOf(KARM.sw)+1)%o.length];sfx('swish');kgRenderArm()};
+function mtSwRow(){const o=mtSwOpts(),mk=mtNanMask(),A=KARM;if(!o.includes(A.sw))A.sw=1;A.nan=(A.nan|0)&mk;if(o.length<2&&!mk)return'';const NN=['Viento','Hierro','Sangre'];
+ return`<div class="mtsw">${o.length>1?`<div class="mtswr"><b>道 Empezar en</b><div class="mtseg">${o.map(w=>`<button data-k="swT" data-v="${w}" class="${A.sw===w?'on':''}" aria-pressed="${A.sw===w}">${w===1?'1':w}</button>`).join('')}</div></div>`:''}${mk?`<div class="mtswr"><b>難 Retos</b><div class="mtseg">${[1,2,3].filter(i=>mk&(1<<(i-1))).map(i=>{const N=mtNode('nan'+i),on=!!(A.nan&(1<<(i-1)));return`<button data-k="nanT" data-i="${i}" class="nan${on?' on':''}" aria-pressed="${on}">${N.ico} ${NN[i-1]}</button>`}).join('')}</div>${A.nan?`<span class="mtnan">Botín ×${nanMulOf(A.nan).toFixed(1).replace('.',',')}</span>`:''}</div>`:''}</div>`}
+KGH.swT=b=>{const o=mtSwOpts(),v=+b.dataset.v;if(!o.includes(v))return;KARM.sw=v;sfx('swish');kgRenderArm()};
 KGH.nanT=b=>{const i=+b.dataset.i;KARM.nan=(KARM.nan|0)^(1<<(i-1));sfx(KARM.nan&(1<<(i-1))?'boom':'swish');kgRenderArm()};
 KGH.mapT=()=>{if(!mapOK())return;KARM.map=KARM.map?0:1;sfx('swish');kgRenderArm()};
 // ---------- marcador en pantalla ----------
@@ -5613,7 +5628,7 @@ var TRAIN=null;
 function startDojo(){startGame();zs.length=0;miniQueue.length=0;TRAIN={god:true,freeze:false,slot:0};wave=1;waveQueue=0;waveBreak=0;banner('DOJO');hudShow(true);openDojo()}
 function dojoSpawn(kind,n){
  for(let i=0;i<n;i++){const a=Math.random()*6.283,d=rand(5,8),x=clamp(P.x+Math.sin(a)*d,-WB(19),WB(19)),z=clamp(P.z+Math.cos(a)*d,-WB(19),WB(19));
-  if(kind==='zombie'||kind==='mini'){addZombie(x,groundAt(x,30,z),z,kind==='mini');const e=zs[zs.length-1];if(TRAIN.freeze){e.spd0=e.speed;e.speed=0}}
+  if(kind==='zombie'||kind==='mini'||kind.startsWith('zt:')){addZombie(x,groundAt(x,30,z),z,kind==='mini');const e=zs[zs.length-1];if(kind.startsWith('zt:')){const t=kind.slice(3);e.zt=t;e.col=new THREE.Color(ZTYPE[t].c)}if(TRAIN.freeze){e.spd0=e.speed;e.speed=0}}
   else if(kind==='amanojaku'){spawnAmanojaku()}
  else if(kind==='spider'){spawnSpider();const S=zs[zs.length-1];S.x=x;S.z=z;S.y=groundAt(x,30,z)}
   else{const S=spawnYokai(kind,a);S.x=x;S.z=z;S.y=groundAt(x,30,z)+(kind==='tengu'||kind==='karasu'||kind==='ittan'?4:kind==='kurage'?3:0)}}
@@ -5624,7 +5639,7 @@ function renderDojo(){const T=TRAIN,W=RUN.wpn[T.slot];
  h+=`<div class="sec">Arma en ranura ${T.slot+1}: ${W.name}</div><div class="row"><button data-d="slot" data-v="0" class="${T.slot===0?'on':''}">Ranura ① ${TYPE_N[RUN.wpn[0].type]}</button><button data-d="slot" data-v="1" class="${T.slot===1?'on':''}">Ranura ② ${TYPE_N[RUN.wpn[1].type]}</button></div>`;
  h+=`<div class="sec">Elegir arma</div><div class="gr">${TYPES.map(t=>`<button class="wb${W.type===t?' on':''}" data-d="wpn" data-v="${t}"><span>${TYPE_I[t]}</span>${TYPE_N[t]}</button>`).join('')}</div><div class="sec" style="text-transform:none;opacity:.85">${WDESC[W.type]}</div>`;
  {const R=RYU[W.type],c=RUN.sty&&RUN.sty[W.type],lv=T.styLv||1;h+=`<div class="sec">Estilo (aquí puedes probarlo aunque no lo tengas)</div><div class="row"><button data-d="sty" data-v="" class="${c?'':'on'}">基本 Kihon</button><button data-d="sty" data-v="${R[0]}" class="${c?'on':''}">流 ${R[1]}</button>${c?`<button data-d="slv">Nivel ${lv} ▸</button>`:''}</div>${c?`<div class="sec" style="text-transform:none;opacity:.85">${R[2]}${RYU_UP[c]?' · '+RYU_UP[c].slice(0,lv-1).map((x,i)=>'Nv '+(i+2)+': '+x).join(' · '):''}</div>`:''}`}
- h+=`<div class="sec">Hacer aparecer</div><div class="gr">${[['zombie',1,'Zombie'],['zombie',10,'10 zombies'],['zombie',50,'50 zombies'],['mini',5,'5 minis'],['spider',1,'Araña'],['oni',1,'鬼 Oni'],['kappa',1,'河童 Kappa'],['kasa',1,'唐傘 Kasa'],['rokuro',1,'ろくろ首'],['tengu',1,'天狗 Tengu'],['amanojaku',1,'天邪鬼 Amanojaku'],['nureonna',1,'濡れ女 Nure-onna'],['kurage',3,'海月火 Medusas'],['karasu',4,'烏 Cuervos'],['ittan',1,'一反木綿 Ittan-momen']].map(([k,n,l])=>`<button data-d="sp" data-v="${k}" data-n="${n}">${l}</button>`).join('')}</div>`;
+ h+=`<div class="sec">Hacer aparecer</div><div class="gr">${[['zombie',1,'Zombie'],['zombie',10,'10 zombies'],['zombie',50,'50 zombies'],['mini',5,'5 minis'],['spider',1,'Araña'],['oni',1,'鬼 Oni'],['kappa',1,'河童 Kappa'],['kasa',1,'唐傘 Kasa'],['rokuro',1,'ろくろ首'],['tengu',1,'天狗 Tengu'],['amanojaku',1,'天邪鬼 Amanojaku'],['nureonna',1,'濡れ女 Nure-onna'],['kurage',3,'海月火 Medusas'],['karasu',4,'烏 Cuervos'],['ittan',1,'一反木綿 Ittan-momen'],['zt:bakudan',3,'爆 Bakudan'],['zt:kyo',3,'狂 Kyō']].map(([k,n,l])=>`<button data-d="sp" data-v="${k}" data-n="${n}">${l}</button>`).join('')}</div>`;
  h+=`<div class="sec">Dar kamon (3 del mismo juego = Henge)</div><div class="gr">${KAMON_IDS.map(id=>`<button data-d="km" data-v="${id}"><span>${KAMON[id].ico}</span>${KAMON[id].n}${RUN.kg.kam[id]?' ×'+RUN.kg.kam[id]:''}</button>`).join('')}</div>`;
  h+=`<div class="sec">Opciones</div><div class="row"><button data-d="god" class="${T.god?'on':''}">Invencible</button><button data-d="freeze" class="${T.freeze?'on':''}">Enemigos quietos</button></div><div class="row" style="margin-top:6px"><button data-d="clear">Borrar enemigos</button><button data-d="forge">⛩ Probar bendiciones</button>${T.mp?'':`<button data-d="map">${MAP?'🏯 Ir a las azoteas':'🌸 Ir al bosque (prueba)'}</button>`}<button data-d="exit">Salir al menú</button></div>`;
  $('dojo').innerHTML=`<div class="fin">${h}</div>`}
@@ -5820,7 +5835,7 @@ function showTitle(){
   ${sr?`<button class="sr-cta" id="bCont" type="button">${UI_ICO.play} CONTINUAR · OLEADA ${sr.wave}</button><div class="go sr-subgo">Empezar nueva partida</div>`:`<button class="sr-cta go" type="button">${UI_ICO.play} EMPEZAR</button>`}
   <div class="sr-card"><div class="sr-card-h"><span>CLASIFICACIÓN · TOP 10</span><span>位</span></div><div id="rkList" style="max-height:28vh;overflow-y:auto">Cargando…</div></div>
   <div class="sr-grid">
-   <button class="edl" id="bTree" type="button">${UI_ICO.tree} Árbol · 威${mtLv()}</button>
+   <button class="edl" id="bTree" type="button">${UI_ICO.tree} Árbol · 威${mtLv()}${MTN.some(mtBuyable)?' <b style="color:var(--red-hi)">●</b>':''}</button>
    <button class="edl" id="bTrain" type="button">${UI_ICO.dojo} Dojo</button>
    <button class="edl" data-mp="open" type="button">${UI_ICO.mp} Sala</button>
    <button class="edl" id="bName" type="button">${UI_ICO.user} ${esc(playerName)}</button>
@@ -5851,7 +5866,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Bendiciones 加護:</b> cada oleada aparece un santuario (dos cada 3 oleadas) que ofrece 1 de 3 cartas por botón, incluyendo esquiva perfecta 避 (cámara lenta, siguiente golpe ×2 y una carga de dash de vuelta). 2 kami abren dúos 結; 3 del mismo, su legendaria ★. Los <b>Kamon 鬼</b> (3 del mismo juego) activan transformación Henge, y la <b>tama 魂</b> se gasta en la tienda del tanuki, en cambios de cartas o curación.</p>
    <h3>Enemigos, jefes y progresión</h3>
    <p><b>Yokai y campeones:</b> aparecen arañas, onis de colores, variantes yokai desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. El Amanojaku huye con gancho (tráelo con el tuyo), la Nure-onna escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte).</p>
-   <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni y Karura) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes tu oro en el <b>Árbol</b> (fuerza, vida y fortuna permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de sakura</b> y el mapa de prestigio.</p>
+   <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni y Karura) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de sakura</b> y el mapa de prestigio.</p>
    <h3>Multijugador y versión</h3>
    <p><b>Salas (hasta 4):</b> crea una sala o entra con código de 4 letras. En <b>Cacería</b> (todos contra todos, 10 bajas o 5 min) el parry frontal bloquea y lanza al rival; los disparos se desvían atacando salvo los cargados. En <b>Asedio</b> cooperáis contra oleadas y jefes. El juego pasa a modo ligero desde la oleada 5 o con hordas grandes para mantener fluidez en móvil.</p>
    <p><b>Controles de teclado:</b> ${['u','l','d','r'].map(k).join('')} mover · ${k('jump')} saltar · ${k('atk')} atacar · ${k('dash')} especial / dash · ${k('hook')} gancho · ${k('swap')} arma · ${k('menu')} pausa · compatible con mando.${best?` · <b>Tu récord: ${best} bajas</b>`:''}</p>
@@ -6540,7 +6555,7 @@ async function fillRank(list){if(!list)return;const rows=await loadRank();if(!do
 setInterval(()=>{if(state==='title'&&document.hidden!==true){const l=document.getElementById('rkList');if(l&&document.getElementById('bName')&&!document.querySelector('#keys[style*="block"]'))fillRank(l)}},30000);
 async function showRanking(){const o=$('ov');o.style.display='flex';
  o.innerHTML=`<div class="sr-shell"><div class="sr-brand"><h1 style="font-size:clamp(28px,8vw,40px)">TOP 10</h1><span class="sr-hanko" aria-hidden="true">順位</span></div><div class="sr-card"><div id="rkList">Cargando…</div></div><button class="edl primary" id="bBack" type="button" style="min-width:160px">← Volver</button></div>`;fillRank($('rkList'))}
-function showDead(){inkSlash('#c8102e');const o=$('ov');o.style.display='flex';o.innerHTML=`<div class="sr-shell dead" style="width:min(380px,92vw)"><div class="sr-brand"><svg class="sr-enso" viewBox="0 0 120 120" aria-hidden="true"><path d="M98,42 A44,44 0 1,0 102,74"/></svg><h1 style="color:var(--red-hi)">HAS CAÍDO</h1><span class="sr-hanko" aria-hidden="true">無念</span></div><h2>Oleada ${wave} · ${kills} bajas · récord ${best}</h2><p id="rankMsg">${esc(rankMsg)}</p><button class="sr-cta go" type="button">${UI_ICO.play} REINTENTAR</button><div class="sr-actions"><button class="edl" id="bTreeD" type="button">${UI_ICO.tree} Árbol · ${Math.floor(META.gold)}</button><button class="edl" id="bRankD" type="button">${UI_ICO.rank} Ranking</button><button class="edl" id="bMenuD" type="button">Menú</button></div></div>`}
+function showDead(){inkSlash('#c8102e');const o=$('ov');o.style.display='flex';o.innerHTML=`<div class="sr-shell dead" style="width:min(380px,92vw)"><div class="sr-brand"><svg class="sr-enso" viewBox="0 0 120 120" aria-hidden="true"><path d="M98,42 A44,44 0 1,0 102,74"/></svg><h1 style="color:var(--red-hi)">HAS CAÍDO</h1><span class="sr-hanko" aria-hidden="true">無念</span></div><h2>Oleada ${wave} · ${kills} bajas · récord ${best}</h2><p id="rankMsg">${esc(rankMsg)}</p><button class="sr-cta go" type="button">${UI_ICO.play} REINTENTAR</button><div class="sr-actions"><button class="edl" id="bTreeD" type="button">${UI_ICO.tree} Árbol · ${Math.floor(META.gold)} 🪙${MTN.some(mtBuyable)?' <b style="color:var(--red-hi)">●</b>':''}</button><button class="edl" id="bRankD" type="button">${UI_ICO.rank} Ranking</button><button class="edl" id="bMenuD" type="button">Menú</button></div></div>`}
 $('dojo').addEventListener('click',dojoAct);$('bDojo').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();openDojo()});
 $('ov').addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;{const mb=e.target.closest('[data-mp]');if(mb){e.preventDefault();mpAct(mb.dataset.mp);return}if(e.target.id==='mpIn')return;}const btn=e.target.closest('button'),tid=btn?btn.id:e.target.id;if(tid==='bTree'||tid==='bTreeD'){e.preventDefault();e.stopPropagation();mtOpen(state==='dead'?'dead':'title');return}if(tid==='bKeys'||tid==='bKeys2'){e.preventDefault();openSettings('gfx');return}if(tid==='bRankD'){e.preventDefault();showRanking();return}if(tid==='bName'){e.preventDefault();showName();return}if(tid==='bInfo'){e.preventDefault();showInfo();return}if(tid==='bNmOk'){e.preventDefault();saveName();return}if(tid==='bBack'){e.preventDefault();if(state==='dead'){showDead()}else showTitle();return}if(e.target.id==='nmIn'||document.getElementById('nmIn')||(document.getElementById('rkList')&&state!=='title')||document.getElementById('bInfo')&&e.target.closest('#rkList'))return;if(state==='title'&&!$('bName')&&!e.target.closest('.go,#bCont,#bTrain'))return;if(tid==='bResume'){e.preventDefault();resumeGame();return}if(tid==='bToMenu'||tid==='bMenuD'){e.preventDefault();goMenu();return}if(state==='pause')return;if(tid==='bCont'){e.preventDefault();initAudio();continueRun();return}if(tid==='bTrain'){e.preventDefault();initAudio();startDojo();return}e.preventDefault();initAudio();if(state==='title'||(state==='dead'&&deadT>1.2))startGame()});
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}

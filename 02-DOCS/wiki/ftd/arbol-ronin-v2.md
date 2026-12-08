@@ -111,6 +111,42 @@ Pruebas en el navegador con Playwright (`__tree.mjs` y `__tree2.mjs`, sin subir)
 - No hay errores.
 - `npm test` 33/33; e2e sin errores.
 
+## Repaso de UI móvil (8 dic 2026, con la skill Impeccable: auditoría y craft-floor)
+
+### Qué se encontró
+| Fallo | Dónde |
+|---|---|
+| Al tocar una habilidad, el detalle y el botón de comprar quedaban fuera de la pantalla | 360×640 |
+| El botón de volver quedaba cortado | en horizontal |
+| Pestañas de 27 px de alto | en horizontal |
+| El detalle se montaba encima del árbol | 640×360 |
+| Nodos con emoji (⚔ ❤ 🎲…) mezclados con kanji | todo el árbol |
+| La salida se elegía pulsando varias veces el mismo botón | armería |
+| Los retos solo decían «難 風 ✔» | armería |
+| Los zombis nuevos 爆 y 狂 no tenían botón | dojo |
+| Los botones «Árbol» no avisaban de que había algo que comprar | portada y pantalla de muerte |
+| El menú Info y CLAUDE.md seguían hablando del árbol antiguo | textos |
+
+### Qué se cambió
+- El árbol ocupa la pantalla justa:
+  - solo el árbol se desplaza (`.mtsc`, con un degradado abajo que indica que hay más);
+  - el detalle y el botón de volver quedan siempre a la vista;
+  - en horizontal, el detalle va a la derecha con el botón de comprar debajo del texto.
+- Pestañas de 44 px de alto (36 px en horizontal).
+- Al abrir una pestaña se selecciona sola la primera habilidad que puedes comprar.
+- Todos los nodos llevan kanji. Los de salida usan dos (十五, 二十).
+- Armería: un bloque con «道 Empezar en» (1 · 5 · 10 · 15 · 20, se toca directamente), «難 Retos» con nombre (風 Viento, 鉄 Hierro, 血 Sangre) y el botín total.
+- Dojo: botones 爆 Bakudan y 狂 Kyō.
+- Aviso ● rojo en los botones «Árbol» de la portada, de la muerte y de la armería.
+
+### Comprobado (Playwright)
+- Tamaños: 360×640, 412×915, 640×360 y 915×412, con pantalla táctil.
+- Ningún botón queda fuera de la pantalla y no hay desplazamiento horizontal.
+- La salida en la 10 y los retos llegan a la partida.
+- El dojo saca 爆 y 狂.
+- Sin errores, 33/33 tests y e2e en verde.
+- El detector de Impeccable solo marca el brillo dorado de rareza y cofres. Es intencionado: el estilo del juego pide brillos en vez de texto.
+
 ## Pendiente
 - Probarlo en Android y ajustar los costes.
 - Qué hacer con los recursos que sobran cuando el árbol está completo.
