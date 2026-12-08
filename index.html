@@ -558,8 +558,8 @@ for(const b of BOXES){
  mesh.receiveShadow=true;mesh.castShadow=b!==GROUND;scene.add(mesh);MAP0.push(mesh);
 }
 /* ===== MAPAS (30 nov 2026): 0 azoteas · 1 bosque de sakura 桜の森 (prueba). setMap cambia cajas, límites, puntos de gancho y decorado ===== */
-let MAP=0,FOREST=null;const FADE=[];/* piezas del bosque (árbol, islote, puente…): cada una se transparenta entera si tapa al jugador */
-const MAP_BOX=[BOXES.slice()],BOXES_ALL=()=>MAP_BOX[0].concat(MAP_BOX[1]||[]);
+let MAP=0,FOREST=null,ALLEY=null;const FADE=[];/* piezas del bosque (árbol, islote, puente…): cada una se transparenta entera si tapa al jugador */
+const MAP_BOX=[BOXES.slice()],BOXES_ALL=()=>MAP_BOX[0].concat(MAP_BOX[1]||[],MAP_BOX[2]||[]);
 const FOR={bound:28,bark:0x2a2226,barkTop:0x6b5d5c,plank:0x3a2c28,plankTop:0x8d7a6c,rock:0x55504f,rockTop:0x8f8984,torii:0xc8102e,pink:[0xf2a9c4,0xe888ae,0xf6c3d6,0xdb6f9c],petals:900,
  tops:[],ways:[],cols:[],/* copas pisables y caminos (los llena forestBuild; las pruebas los recorren) */
  small:[],/* sakuras pequeños, los llena forestBuild */
@@ -716,8 +716,28 @@ function forestBuild(){
  G0.visible=false;scene.add(G0);Object.assign(G0.userData,{uP,uE});FOREST=G0;MAP_BOX[1]=[GROUND].concat(L)}
 /* luces, niebla y cielo propios del bosque; al volver, los del estilo que tengas */
 function mapLook(){const hemi=scene.children.find(o=>o.isHemisphereLight);if(MAP===1){const ik=!!KGFX.ink;scene.fog.color.setHex(ik?0xe4d8dc:0xe6cfe4);scene.fog.near=24;scene.fog.far=78;scene.background.setHex(ik?0xe4d8dc:0xe6cfe4);hemi.color.setHex(0xffeef6);hemi.groundColor.setHex(0x8a6f9a);hemi.intensity=1;sun.color.setHex(0xffdcc0);sun.intensity=.82;sunDisc.visible=false}else sunDisc.visible=true}
-function setMap(id){id=id?1:0;if(id===1&&!FOREST){forestBuild();if(typeof inkScan==='function')inkScan()}if(id===MAP)return;MAP=id;BOXES.length=0;BOXES.push(...MAP_BOX[id]);BGN=-1;PHYS.invalidate();BOUND=id?FOR.bound:19.5;const e=BOUND+1.5;GROUND.x0=GROUND.z0=-e;GROUND.x1=GROUND.z1=e;
- for(const o of MAP0)o.visible=!id;if(FOREST)FOREST.visible=!!id;inkApply();hookPoints();decN=decI=0;decGeo.setDrawRange(0,0);hookTarget=null}
+/* ===== MAPA 2 · 決闘の路地 Callejón de Duelo (Modo Historia, Hito A, 8 dic 2026) =====
+ Solo cajas, como las azoteas: un callejón de 4 m de ancho (z −15 → 14) entre dos filas de casas con dos alturas de tejado (4 m y 7 m),
+ una tabla que cruza por arriba entre los tejados altos, cajas para saltar y una plaza al fondo con un torii rojo (z 15 → 22).
+ Medidas de src/story/metrics.js: salto ~2,3 m (los tejados de 4 m piden pared o gancho), escalón 0,62, gancho 2-14 m.
+ Los puntos de gancho salen solos de los bordes (hookPoints). Pasarlo a Blender/MAPJ cuando el formato admita mapas que no sean el bosque. */
+const ALLEY_B=[
+ /* izquierda */[-5,-11,6,6,0,4],[-5.5,-3,7,6,0,7],[-5,5,6,6,0,4],[-5.5,11,7,4,0,6],
+ /* derecha */[5,-12,6,4,0,6],[5,-5,6,6,0,4],[5.5,3,7,6,0,7],[5,10.5,6,5,0,4],
+ /* tabla entre los tejados altos */[0,-1,4.2,1,6.6,.4],
+ /* cajas */[1.2,-7,1,1,0,1],[-1.2,1,1.2,1.2,0,.9],[1,7.5,1,1,0,1.1],[-6,18,1.2,1.2,0,1],[6.5,20,1.4,1.4,0,1.3],
+ /* cierres */[0,-17.5,26,2,0,9],[0,24,26,2,0,9],[-11,3.25,2,40.5,0,9],[11,3.25,2,40.5,0,9],
+ /* tejadillos de la plaza */[-8.5,20,3,6,0,3],[8.5,16,3,4,0,3.5]];
+const ALLEY_TORII=[[-3,17.5,.5,.5,0,4.6,1],[3,17.5,.5,.5,0,4.6,1],[0,17.5,8,.6,4.6,.5,2],[0,17.5,7,.35,3.7,.3,2]];
+function alleyBuild(){const G0=new THREE.Group(),L=[],red=new THREE.MeshLambertMaterial({color:0xc8102e});
+ for(const o of MAP0)if(o.isLineSegments||o===MAP0[0])o.userData.base=1;/* el suelo y sus baldosas se comparten con las azoteas */
+ const mk=(q,fix)=>{const[cx,cz,w,d,y0,h,k]=q,b={x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2,y0,y1:y0+h};if(k===1)b.nh=1;
+  const g=new THREE.BoxGeometry(w,h,d);let m;if(fix){m=red;b.fix=1}else{const ms=matSide.clone(),mt=matTop.clone();m=[ms,ms,mt,ms,ms,ms];b.mats=[ms,mt];b.op=1}
+  const M=new THREE.Mesh(g,m);M.position.set(cx,y0+h/2,cz);M.castShadow=M.receiveShadow=true;G0.add(M);L.push(b)};
+ for(const q of ALLEY_B)mk(q,false);for(const q of ALLEY_TORII)mk(q,true);
+ G0.visible=false;scene.add(G0);ALLEY=G0;MAP_BOX[2]=[GROUND].concat(L)}
+function setMap(id){id=id===2?2:id?1:0;if(id===1&&!FOREST){forestBuild();if(typeof inkScan==='function')inkScan()}if(id===2&&!ALLEY){alleyBuild();if(typeof inkScan==='function')inkScan()}if(id===MAP)return;MAP=id;BOXES.length=0;BOXES.push(...MAP_BOX[id]);BGN=-1;PHYS.invalidate();BOUND=id===1?FOR.bound:19.5;const e=BOUND+1.5;GROUND.x0=GROUND.z0=-e;GROUND.x1=GROUND.z1=e;
+ for(const o of MAP0)o.visible=id===0||id===2&&!!o.userData.base;if(FOREST)FOREST.visible=id===1;if(ALLEY)ALLEY.visible=id===2;inkApply();hookPoints();decN=decI=0;decGeo.setDrawRange(0,0);hookTarget=null}
 function mapStep(){if(MAP!==1||!FOREST)return;sumiHull();FOREST.userData.pet.uniforms.uT.value=performance.now()/1000;/* los pétalos siguen cayendo en los menús */FOREST.userData.sky.position.copy(camera.position);FOREST.userData.pet.uniforms.uC.value.set(camTX,camTY,camTZ);FOREST.userData.uE.value.copy(camera.position);if(P)FOREST.userData.uP.value.set(P.x,P.y+1,P.z)}
 function segHitsBox(a,b,bx){let t0=0,t1=1;for(const[ai,bi,lo,hi]of[[a[0],b[0],bx.x0,bx.x1],[a[1],b[1],bx.y0,bx.y1],[a[2],b[2],bx.z0,bx.z1]]){const d=bi-ai;if(Math.abs(d)<1e-9){if(ai<lo||ai>hi)return false;continue}let u0=(lo-ai)/d,u1=(hi-ai)/d;if(u0>u1){const t=u0;u0=u1;u1=t}t0=Math.max(t0,u0);t1=Math.min(t1,u1);if(t0>t1)return false}return true}
 function fadeOccluders(){
@@ -5309,16 +5329,17 @@ var TRAIN=null;
  parkour, gancho, SUMIE y SRSFX. Sin oleadas, sin Kago, sin guardado ni ranking (TRAIN.story).
  Encima va la lógica pura de engine/story-core.js (window.SRStory): guardia 守 con parry en los primeros 240 ms, postura que se llena
  al bloquear y se rompe, Mikiri al esquivar. Escenario provisional: las azoteas con 3 zombis de práctica que vuelven al morir.
- Hito A (8 dic 2026): postura de los enemigos y ejecución 忍殺, duelista con 危 (estocada/barrido) y lock-on ◎. Falta el Callejón y la animación de guardia. */
+ Hito A (8 dic 2026): postura de los enemigos y ejecución 忍殺, duelista con 危 (estocada/barrido) y lock-on ◎. Escenario: el Callejón de Duelo (setMap(2), alleyBuild). Falta la animación de guardia. */
 var STORY={on:false,pc:null,t:0,deaths:0,parries:0,blocks:0,kills:0,lock:null,respT:0,dsh:0,gq:0,spawn:[0,0,-2],foeHp:3};
-function storyLabel(){return '物語 · 弾 '+STORY.parries+' · 忍殺 '+STORY.kills+' · 敵 '+zs.filter(z=>z.alive).length}
+function storyLabel(){return (MAP===2?'決闘の路地 · ':'物語 · ')+'弾 '+STORY.parries+' · 忍殺 '+STORY.kills+' · 敵 '+zs.filter(z=>z.alive).length}
 /* enemigos de práctica: 2 zombis (3 golpes) y 1 samurái zombi duelista (8 golpes, se cubre de frente y hace 危).
  Cada uno lleva su combatiente SRStory (e.sr): tus golpes y tus parrys le llenan la postura; rota, el siguiente golpe es 忍殺. */
 function storyFoe(x,z,duel){addZombie(x,0,z);const e=zs[zs.length-1];e.story=1;e.id=e.zid;e.perCd=duel?2.5:99;e.perT=0;
  if(duel){e.duel=1;e.s=1.18;e.r=.25*e.s;e.h=1.8*e.s;e.speed=2.3;e.col=new THREE.Color(0x5a1a1a);e.shp=8;e.sr=SRStory.createCombatant({id:'duel'+e.zid,maxHp:8,maxPosture:90})}
  else{e.shp=STORY.foeHp;e.sr=SRStory.createCombatant({id:'z'+e.zid,maxHp:3,maxPosture:45})}
  return e}
-function storyFoes(){for(let i=0;i<3;i++){const a=Math.PI*(.75+.25*i)+P.yaw,r=i===1?8:6.5;storyFoe(P.x+Math.sin(a)*r,P.z+Math.cos(a)*r,i===1)}}
+/* callejón: un zombi a media calle, otro tras la tabla y el duelista esperando bajo el torii */
+function storyFoes(){if(MAP===2){storyFoe(.6,-4,false);storyFoe(-.5,5,false);storyFoe(0,19,true).home=[0,19]}else for(let i=0;i<3;i++){const a=Math.PI*(.75+.25*i)+P.yaw,r=i===1?8:6.5;storyFoe(P.x+Math.sin(a)*r,P.z+Math.cos(a)*r,i===1)}}
 function storyBreak(e){e.stun=Math.max(e.stun||0,SRStory.METRICS.combat.deathblowWindow);e.atkWind=0;e.perT=0;e.vx*=.2;e.vz*=.2;
  kgNum([e.x,e.y+e.h+.3,e.z],'崩',2,'#ff4a2a');sfx('parry');shake=Math.max(shake,.16);hitstop=Math.max(hitstop,.05)}
 function storyDeathblow(e,R){const c=[e.x,e.y+e.h*.6,e.z];hitstop=Math.max(hitstop,.12);slowT=Math.max(slowT,.35);shake=Math.max(shake,.3);
@@ -5344,6 +5365,7 @@ function storyPeril(e){const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz)||1,ux=dx/
  e.atkCd=Math.max(e.atkCd,1)}
 function storyFoeStep(now){for(const e of zs){if(!e.alive||!e.sr)continue;SRStory.stepCombatant(e.sr,DT,now);if(!e.duel)continue;
  const d=Math.hypot(P.x-e.x,P.z-e.z);
+ if(e.home){if(d>11&&!(e.stun>0)){e.x=e.home[0];e.z=e.home[1];e.vx=e.vz=0;e.atkWind=0;e.yaw=Math.atan2(P.x-e.x,P.z-e.z);continue}e.home=null}/* el duelista espera bajo el torii hasta que llegas */
  if(e.stun>0||P.dead){e.perT=0;continue}
  if(e.perT>0){e.perT-=DT;e.atkWind=0;e.atkCd=Math.max(e.atkCd,.4);e.vx*=.7;e.vz*=.7;e.yaw=Math.atan2(P.x-e.x,P.z-e.z);if(e.perT<=0)storyPeril(e)}
  else{e.perCd-=DT;if(e.perCd<=0&&d<3.4&&e.atkWind<=0){e.perCd=rand(3.2,5.5);e.perT=SRStory.METRICS.combat.perilousTelegraph;e.perK=Math.random()<.55?'thrust':'sweep';e.atkWind=0;sfx('charge');shake=Math.max(shake,.04)}}}}
@@ -5362,12 +5384,12 @@ function storyLabels(put){for(const e of zs){if(!e.alive||!e.sr||Math.hypot(e.x-
 function startStory(){
  if(!window.SRStory){banner('Falta engine/story-core.js');return}
  if(SIEGE.on)siegeStop();
- startGame();zs.length=0;miniQueue.length=0;delayedMinis.length=0;CORPSES.length=0;
+ startGame();setMap(2);zs.length=0;miniQueue.length=0;delayedMinis.length=0;CORPSES.length=0;
  TRAIN={god:false,freeze:false,slot:0,story:true};wave=1;waveQueue=0;waveBreak=0;kills=0;
  RUN.wpn=[genWeapon('katana'),genWeapon('katana')];wIdx=0;refreshSM();updWUI();
  STORY.on=true;STORY.t=0;STORY.deaths=0;STORY.parries=0;STORY.blocks=0;STORY.kills=0;STORY.lock=null;STORY.respT=0;STORY.gq=0;STORY.dsh=0;
  STORY.pc=SRStory.createCombatant({id:'ronin',maxHp:P.hpMax||100,deathblows:9});
- STORY.spawn=[P.x,P.y,P.z];P.yaw=P.ryaw=0;
+ P.x=0;P.y=0;P.z=-13;P.vx=P.vy=P.vz=0;P.yaw=P.heading=0;camYaw=0;camTX=P.x;camTZ=P.z;STORY.spawn=[P.x,P.y,P.z];
  storyFoes();banner('物語 · HISTORIA');hudShow(true);sfx('unsheathe')}
 function storyStep(){const pc=STORY.pc;if(!pc||!window.SRStory)return;const now=time;STORY.t+=DT;
  /* guardia: pulsar abre la ventana de parry; durante el principio de un ataque se cancela (attackCancelWindow) y si no, queda en cola */
