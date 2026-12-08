@@ -23,10 +23,10 @@ timestamp: 2026-12-08T21:00:00+01:00
 
 ---
 
-## 1. Foto actual (8 dic 2026 · 22:00)
+## 1. Foto actual (8 dic 2026 · 23:15)
 
 - **Publicado en `main`:** v1.7.
-- **En `dev`:** dash con cargas y Modo Historia retirado (4245302), avisos 危 (241be52), dificultad desde la oleada 10 (8c17c29), cofres 箱 y objetos 道具 (3451ed9), postura 体幹 y ejecución 忍殺 en jefes (617d47d).
+- **En `dev`:** dash con cargas y Modo Historia retirado (4245302), avisos 危 (241be52), dificultad desde la oleada 10 (8c17c29), cofres 箱 y objetos 道具 (3451ed9), postura 体幹 y ejecución 忍殺 en jefes (617d47d), árbol del rōnin v2 (ver registro de relevos).
 - **Fase activa:** F1 · Combate más claro. Ver [roadmap.md](roadmap.md).
 
 ---
@@ -67,7 +67,11 @@ timestamp: 2026-12-08T21:00:00+01:00
   - Playwright: avisos en oni rojo, verde, Ō-oni y Karura; cofre por bajas, apertura, objeto, cofre dorado con transformación Oni, regeneración, cola tras continuar y árbol de 4 ramas en vertical y horizontal; postura rota en 25 golpes, ejecución del 18 %, esquiva perfecta suma postura.
   - `npm test` 33/33 y `npm run test:e2e` en verde.
 
+- **Árbol del rōnin v2** (diseño y pruebas en `02-DOCS/wiki/ftd/arbol-ronin-v2.md`): 7 ramas y 60 nodos. Recursos 🪙 角 霊 桜 印 y 58 logros. Bestiario con enemigos que se desbloquean y se pueden apagar, más los zombis nuevos 爆 y 狂. Salida en las oleadas 5, 10, 15 y 20, y retos 難.
+  - Playwright: cuenta nueva sin bestiario; compras, encender y apagar, salida en la 5 con bendiciones extra, aviso de logro, ingreso de recursos y pantallas en 412×860, 915×412 y 740×360 sin errores. `npm test` 33/33 y e2e en verde.
+
 ### ⬜ NO construido todavía
+- Ajustar los costes del árbol v2 tras probarlo, qué hacer con los recursos sobrantes, y el ranking no distingue las salidas en oleada alta.
 - Prueba en el Android de Daniel de todo lo de dev.
 - Hoja de equilibrio: faltan las cargas del dash, `KG.late`, los cofres y la postura.
 - F1-3 (HUD con menos botones) y F1-6 (game feel por niveles completo).
@@ -86,10 +90,20 @@ timestamp: 2026-12-08T21:00:00+01:00
 2. Ajustar `CH.need`, `BPO`, `KG.late` y `DASHC` con sus notas.
 3. **F1-3:** revisar el HUD táctil. **F1-6:** terminar el game feel por niveles.
 4. Actualizar la hoja de equilibrio.
+5. Árbol v2: ¿se entiende? ¿los costes van a buen ritmo? ¿la salida en la oleada 10 compensa?
 
 ---
 
 ## 4. Registro de relevos (más reciente arriba)
+
+### 2026-12-08 23:15 · Claude Code
+- **Hecho:** árbol del rōnin v2 a petición de Daniel («árbol MUCHO más extenso… varios tipos de logros… distintos recursos… desbloquear enemigos… empezar en la ronda 10»):
+  - 60 nodos en 7 ramas, 5 recursos y 58 logros;
+  - bestiario con interruptor y zombis 爆 y 狂;
+  - salidas en oleada alta y retos 難.
+- **Skill:** se instaló `roguelike-game-designer` (MIT) en `.claude/skills/` y se apuntó en `skills-terceros.md`. Su guía de metaprogresión llevó a que los enemigos del bestiario se puedan apagar.
+- **No tocado:** editor (no hay animaciones nuevas), HUD de combate, hoja de equilibrio, `main`.
+- **Siguiente:** prueba en Android y ajuste de los costes (`MTN`, `MTGROW`, `LGS`).
 
 ### 2026-12-08 22:00 · Claude Code
 - **Hecho:** avisos 危 (F1-4), dificultad desde la oleada 10, cofres 箱 con objetos 道具 y transformaciones por parejas, rama 宝 Tesoro en el árbol y postura 体幹 + ejecución 忍殺 en jefes (F1-5). Petición de Daniel: «cofres de Vampire Survivors… juntar items para transformaciones» y «demasiado fácil a partir de la ronda 10».

@@ -24,3 +24,4 @@ Copiadas el 26 nov 2026 desde GitHub. Revisadas antes de instalar: sin red, sin 
 | `threejs-aaa-graphics-builder` | [majidmanzarpour/threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) | `8286774` | MIT |
 | `threejs-debug-profiler` | [majidmanzarpour/threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) | `8286774` | MIT |
 | `balance-check` | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | `abc0de7` | MIT |
+| `roguelike-game-designer` | [Hanjo92/roguelike-game-designer-skill](https://github.com/Hanjo92/roguelike-game-designer-skill) | `3605336` | MIT |

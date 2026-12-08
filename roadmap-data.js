@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-08 22:00",
-    updatedBy: "Claude Code (avisos 危, postura 忍殺 en jefes, cofres 箱 con objetos 道具, rama 宝 del árbol, dificultad desde la oleada 10)",
+    updatedAt: "2026-12-08 23:15",
+    updatedBy: "Claude Code (árbol del rōnin v2: 60 nodos, 5 recursos, 58 logros, bestiario, salidas y retos 難)",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -35,6 +35,7 @@ window.ROADMAP_DATA = {
     nextExactStep:
       "1) Daniel prueba en Android (https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html): dash con cargas, avisos 危, postura de jefes, cofres y dificultad pasada la oleada 10. 2) Ajustar números según su prueba (CH.need, BPO, KG.late). 3) f1-3: revisar el HUD táctil. 4) f1-6: terminar el game feel por niveles. 5) Actualizar la hoja de equilibrio (cargas del dash, KG.late, cofres).",
     builtNow: [
+      "Árbol del rōnin v2: 7 ramas y 60 nodos, 5 recursos (🪙 角 霊 桜 印), 58 logros que dan 印, bestiario (enemigos que se desbloquean y se pueden apagar; zombis nuevos 爆 Bakudan y 狂 Kyō), salida en las oleadas 5/10/15/20 y retos 難 en la armería",
       "Dash con 2 cargas tras el especial en LANZAR y 3 puntos encima (rojo especial, blancos dash)",
       "Esquiva perfecta 避: devuelve una carga y destello",
       "Avisos 危 con zona roja (círculo, cono o línea) en los ataques fuertes de onis, Ō-oni y Karura (PERIL)",
@@ -44,6 +45,7 @@ window.ROADMAP_DATA = {
       "Dificultad desde la oleada 10 (KG.late): por oleada +7 % vida, +6 % daño, +2 % velocidad (tope ×1,3) y más campeones"
     ],
     notBuiltYet: [
+      "Ajustar los costes del árbol v2 tras la prueba en Android; sumidero para recursos sobrantes; el ranking no distingue las salidas en oleada alta",
       "Prueba en el Android de Daniel de todo lo anterior",
       "f1-3 HUD táctil y f1-6 game feel por niveles completo",
       "Hoja de equilibrio sin actualizar (cargas del dash, KG.late, cofres y postura)",
@@ -143,7 +145,7 @@ window.ROADMAP_DATA = {
         { id: "f2-1", title: "Revisión arma por arma (tras la kusarigama)", tag: "Armas", status: "pending", owner: "Por asignar", notes: "Animaciones editables en el editor, especial y estilo Ryū de cada una." },
         { id: "f2-2", title: "Tercer mapa (Blender/MAPJ)", tag: "Mapas", status: "pending", owner: "Por asignar", notes: "Con el addon de Blender; ampliar MAPJ más allá del bosque." },
         { id: "f2-3", title: "Jefe nuevo", tag: "Enemigos", status: "pending", owner: "Por asignar", notes: "Con avisos 危 y postura de la fase 1." },
-        { id: "f2-4", title: "Metas largas: árbol del rōnin, prestigio y desafíos", tag: "Progresión", status: "in_progress", owner: "Claude Code", notes: "Hecha la 4.ª rama 宝 Tesoro. Faltan objetivos semanales o retos por arma." },
+        { id: "f2-4", title: "Metas largas: árbol del rōnin, prestigio y desafíos", tag: "Progresión", status: "in_progress", owner: "Claude Code", notes: "Árbol v2 (8 dic 2026): 7 ramas, 60 nodos, 5 recursos, 58 logros, bestiario, salidas y retos 難. Diseño en 02-DOCS/wiki/ftd/arbol-ronin-v2.md. Faltan objetivos semanales y ajustar costes." },
         { id: "f2-5", title: "Cofres 箱 con objetos pasivos 道具 y transformaciones", tag: "Progresión", status: "done", owner: "Claude Code", notes: "Petición de Daniel (estilo Vampire Survivors). CH, DOGU, DGREC. Commit 3451ed9. Falta ajustar con su prueba." },
         { id: "f2-6", title: "Más dificultad desde la oleada 10", tag: "Equilibrio", status: "done", owner: "Claude Code", notes: "Daniel: «muy raro morirse» desde la 10. KG.late/lateK. Commit 8c17c29. Ajustar tras su prueba." }
       ]
@@ -169,6 +171,16 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-08 23:15",
+      agent: "Claude Code",
+      phase: "F2 progresión",
+      done:
+        "Árbol del rōnin v2 a petición de Daniel: 7 ramas (力 命 運 宝 鍛 鬼 道) y 60 nodos con costes en 5 recursos (oro, 角 tsuno de onis y jefes, 霊 rei de yokai, 桜 sakura del bosque o prestigio, 印 hanko de logros); 58 logros de 18 estadísticas; bestiario que desbloquea enemigos (se pueden apagar) con dos zombis nuevos (爆 estalla al morir, 狂 se enfurece); salida en las oleadas 5/10/15/20 con bendiciones extra; retos 難 (viento, hierro, sangre) que multiplican el botín. Revisado con la skill roguelike-game-designer (instalada).",
+      notDone:
+        "Prueba en Android, ajuste de costes, hoja de equilibrio, sumidero de recursos sobrantes.",
+      files: ["index.html", ".claude/skills/roguelike-game-designer/", ".claude/skills-terceros.md", "02-DOCS/wiki/ftd/arbol-ronin-v2.md", "roadmap-data.js", "02-DOCS/wiki/gdd/handoff.md", "CLAUDE.md"]
+    },
     {
       date: "2026-12-08 22:00",
       agent: "Claude Code",
