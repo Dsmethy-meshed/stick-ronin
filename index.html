@@ -2025,6 +2025,12 @@ function targetPose(){
  const ld=P.land*(W.blunt?.34:.28);pel[1]-=ld;neck[1]-=ld*.85;head[1]-=ld*.85;neck[2]+=P.land*.1;
  neck[2]+=P.leanF;head[2]+=P.leanF*1.2;
  neck[0]+=P.bank*.35;head[0]+=P.bank*.45;pel[0]+=P.bank*.08;
+ /* guardia 守 del Modo Historia (ha-2): clip editable «katana:guard» del editor; sin él, pose de serie (hoja cruzada delante, rodillas flexionadas) */
+ if(STORY.on&&STORY.pc&&STORY.pc.guarding&&!a&&!P.grap&&!P.wall&&!(P.dashT>0)){const gt=Math.max(0,time-(STORY.pc.guardPressedAt||0)),C=KF[W.id+':guard']||KF['katana:guard'];
+  if(C){const S=kfSample(C,Math.min(gt,C.dur));if(S&&S.p){const q=S.p;pel=q.pel;neck=q.neck;head=q.head;hL=q.hL;hR=q.hR;if(P.onGround){fL=q.fL;fR=q.fR}if(S.blade)blade=S.blade}}
+  else{const k=Math.min(1,gt/.12),L=(x,y)=>x.map((v,i)=>v+(y[i]-v)*k);pel=L(pel,[0,.84,0]);neck=L(neck,[0,1.38,.08]);head=L(head,[0,1.53,.11]);hR=L(hR,[.16,1.28,.34]);hL=L(hL,[-.08,1.3,.36]);
+   if(P.onGround&&Math.hypot(P.vx,P.vz)<1){fL=L(fL,[-.22,0,.2]);fR=L(fR,[.2,0,-.18])}blade=nrm3(L(blade,[-.85,.45,.25]))}
+  snapHands=true}
  if(P.charge&&P.charge.kind==='spin'&&P.charge.t>.25){hL=[-.12,1.22,.42];hR=[.14,1.2,.46];blade=nrm3([1,.05,.15]);snapHands=true;pel[1]-=.08;neck[1]-=.08;head[1]-=.08}
  if(P.charge&&P.charge.kind==='cleave'&&P.charge.t>.1){const k=clamp(P.charge.t,0,1.2)/1.2,tr=Math.sin(time*45)*.015*k;blade=nrm3([tr,.35,-1]);snapHands=true;hR=[.06,1.62+.1*k,-.1];hL=[-.04,1.55+.1*k,-.05];const cr=.06+.12*k;pel[1]-=cr;neck[1]-=cr*.6;head[1]-=cr*.6;neck[2]-=.08;head[2]-=.06;fL=[-.26,0,.34];fR=[.26,0,-.3]}
  if(P.charge&&P.charge.kind==='drag'&&P.charge.t>.1){const k=clamp(P.charge.t,0,1);blade=nrm3([0,.08,1]);snapHands=true;hR=[.14,1.05,-.35-.15*k];hL=[-.02,1.1,.1];pel[1]-=.1;neck[1]-=.08;head[1]-=.08;neck[2]-=.05;fL=[-.2,0,.38];fR=[.22,0,-.34]}
