@@ -91,6 +91,11 @@ canvas{display:block;touch-action:none}
 #bGuard.gb{border-color:#ff4a2a;opacity:.55}
 #bLock{display:none;width:50px;height:50px;right:calc(206px + var(--sar));bottom:calc(126px + var(--sab));font-size:22px}
 #bLock.lk{border-color:#ff4a2a;color:#ff4a2a}
+#negFx{position:fixed;inset:0;background:#fff;mix-blend-mode:difference;pointer-events:none;opacity:0;z-index:30}
+#hankoFx{position:fixed;left:50%;top:38%;width:112px;height:112px;margin:-56px 0 0 -56px;display:flex;align-items:center;justify-content:center;font:900 46px/1 var(--f-disp);color:#f6efe2;background:#c8102e;border:4px solid #f6efe2;border-radius:10px;box-shadow:0 0 0 3px #c8102e,0 10px 30px rgba(0,0,0,.45);pointer-events:none;opacity:0;z-index:31;transform:scale(2.2) rotate(-14deg)}
+#hankoFx.on{animation:hankoIn .9s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes hankoIn{0%{opacity:0;transform:scale(2.2) rotate(-14deg)}18%{opacity:1;transform:scale(.92) rotate(-6deg)}30%{transform:scale(1) rotate(-6deg)}75%{opacity:1}100%{opacity:0;transform:scale(1) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){#hankoFx.on{animation:none;opacity:1;transform:none}}
 #bHook{width:60px;height:60px;right:calc(120px + var(--sar));bottom:calc(104px + var(--sab));font-size:11px}
 .b.off{opacity:.58;border-color:rgba(239,233,223,.3)}
 #joy{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:1.5px solid rgba(239,233,223,.55);background:rgba(18,16,14,.42);display:none;pointer-events:none}
@@ -496,6 +501,7 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 <div class="b" id="bAtk">⚔</div>
 <div class="b" id="bGuard" aria-label="Guardia / parry">守</div>
 <div class="b" id="bLock" aria-label="Fijar objetivo">◎</div>
+<div id="negFx" aria-hidden="true"></div><div id="hankoFx" aria-hidden="true">忍殺</div>
 <div id="ov"></div><div id="dojo"></div><div id="keys"></div><div id="inkSlash" aria-hidden="true"></div>
 <script>
 /* Sentry: avisa de los errores que les pasan a los jugadores (no en pruebas locales). Solo errores, sin grabar pantallas ni datos personales. */
@@ -5330,7 +5336,7 @@ var TRAIN=null;
  Encima va la lógica pura de engine/story-core.js (window.SRStory): guardia 守 con parry en los primeros 240 ms, postura que se llena
  al bloquear y se rompe, Mikiri al esquivar. Escenario provisional: las azoteas con 3 zombis de práctica que vuelven al morir.
  Hito A (8 dic 2026): postura de los enemigos y ejecución 忍殺, duelista con 危 (estocada/barrido) y lock-on ◎. Escenario: el Callejón de Duelo (setMap(2), alleyBuild). Falta la animación de guardia. */
-var STORY={on:false,pc:null,t:0,deaths:0,parries:0,blocks:0,kills:0,lock:null,respT:0,dsh:0,gq:0,spawn:[0,0,-2],foeHp:3};
+var STORY={duckT:0,on:false,pc:null,t:0,deaths:0,parries:0,blocks:0,kills:0,lock:null,respT:0,dsh:0,gq:0,spawn:[0,0,-2],foeHp:3};
 function storyLabel(){return (MAP===2?'決闘の路地 · ':'物語 · ')+'弾 '+STORY.parries+' · 忍殺 '+STORY.kills+' · 敵 '+zs.filter(z=>z.alive).length}
 /* enemigos de práctica: 2 zombis (3 golpes) y 1 samurái zombi duelista (8 golpes, se cubre de frente y hace 危).
  Cada uno lleva su combatiente SRStory (e.sr): tus golpes y tus parrys le llenan la postura; rota, el siguiente golpe es 忍殺. */
@@ -5340,10 +5346,18 @@ function storyFoe(x,z,duel){addZombie(x,0,z);const e=zs[zs.length-1];e.story=1;e
  return e}
 /* callejón: un zombi a media calle, otro tras la tabla y el duelista esperando bajo el torii */
 function storyFoes(){if(MAP===2){storyFoe(.6,-4,false);storyFoe(-.5,5,false);storyFoe(0,19,true).home=[0,19]}else for(let i=0;i<3;i++){const a=Math.PI*(.75+.25*i)+P.yaw,r=i===1?8:6.5;storyFoe(P.x+Math.sin(a)*r,P.z+Math.cos(a)*r,i===1)}}
+/* game feel por niveles (SRStory.METRICS.feel: block < hit < parry < deathblow): hit-stop, temblor (trauma), destello negativo y
+ bajada breve del sonido. Respeta los interruptores Temblor y Destellos de Ajustes (KGFX.shake / KGFX.flash). */
+function storyFeel(tier){const f=SRStory.METRICS.feel[tier];if(!f)return;hitstop=Math.max(hitstop,f.hitStop);shake=Math.max(shake,f.trauma*.34);
+ if(f.negativeFlash&&KGFX.flash){const n=$('negFx');n.style.opacity=1;clearTimeout(n._t);n._t=setTimeout(()=>{n.style.opacity=0},Math.max(30,f.negativeFlash*1000))}
+ if(f.audioDuck&&window.SRSFX&&SRSFX.setVolume&&typeof KAUD==='object'){const v=KAUD.volume??.92;clearTimeout(STORY.duckT);
+  STORY.duckT=setTimeout(()=>{SRSFX.setVolume(v*(1-f.audioDuck));STORY.duckT=setTimeout(()=>SRSFX.setVolume(KAUD.volume??v),320)},90)}
+ if(tier!=='block')kgVib(tier==='deathblow'?[40,30,90]:[25],true)}
+function storyHanko(){const h=$('hankoFx');h.classList.remove('on');void h.offsetWidth;h.classList.add('on')}
 function storyBreak(e){e.stun=Math.max(e.stun||0,SRStory.METRICS.combat.deathblowWindow);e.atkWind=0;e.perT=0;e.vx*=.2;e.vz*=.2;
- kgNum([e.x,e.y+e.h+.3,e.z],'崩',2,'#ff4a2a');sfx('parry');shake=Math.max(shake,.16);hitstop=Math.max(hitstop,.05)}
-function storyDeathblow(e,R){const c=[e.x,e.y+e.h*.6,e.z];hitstop=Math.max(hitstop,.12);slowT=Math.max(slowT,.35);shake=Math.max(shake,.3);
- inkSlash('#c8102e');sfx('iai');sparks(c,[0,1,0],24,[1,.15,.12]);spray(c,[Math.sin(P.yaw),.6,Math.cos(P.yaw)],20,6,.9);kgNum([c[0],c[1]+1.2,c[2]],'忍殺',2.6,'#ff2a2a');STORY.kills++;
+ kgNum([e.x,e.y+e.h+.3,e.z],'崩',2,'#ff4a2a');sfx('parry');storyFeel('parry')}
+function storyDeathblow(e,R){const c=[e.x,e.y+e.h*.6,e.z];slowT=Math.max(slowT,.35);
+ inkSlash('#c8102e');sfx('iai');storyFeel('deathblow');storyHanko();sparks(c,[0,1,0],24,[1,.15,.12]);spray(c,[Math.sin(P.yaw),.6,Math.cos(P.yaw)],20,6,.9);kgNum([c[0],c[1]+1.2,c[2]],'忍殺',2.6,'#ff2a2a');STORY.kills++;
  if(!R.killed){e.shp=e.duel?8:3;e.stun=0;e.sr.posture=0;banner('二 · SEGUNDO SELLO')}}
 function storyZHit(e,hit){const S=e.sr,now=time;
  if(SRStory.isDeathblowReady(S,now)){const R=SRStory.executeDeathblow(S);storyDeathblow(e,R);if(R.killed){e.shp=0;if(STORY.lock===e)STORY.lock=null;return false}return true}
@@ -5351,10 +5365,11 @@ function storyZHit(e,hit){const S=e.sr,now=time;
  const c=[e.x,e.y+e.h*.6,e.z],v=hit.vel||[0,1,0];
  /* el duelista desvía de frente si no está atacando ni aturdido: no pierde vida, pero se le llena la postura */
  if(e.duel&&!(e.stun>0)&&!(e.perT>0)&&!(e.atkWind>0)&&Math.abs(angDiff(e.yaw,Math.atan2(P.x-e.x,P.z-e.z)))<1.1&&Math.random()<.6){
-  const br=SRStory.addPosture(S,22,now,true);sparks(c,[-v[0],.6,-v[2]],10,[1,.85,.5]);sfx('block');hitstop=Math.max(hitstop,.035);P.vx-=Math.sin(P.yaw)*2.5;P.vz-=Math.cos(P.yaw)*2.5;
+  const br=SRStory.addPosture(S,22,now,true);sparks(c,[-v[0],.6,-v[2]],10,[1,.85,.5]);sfx('block');storyFeel('block');P.vx-=Math.sin(P.yaw)*2.5;P.vz-=Math.cos(P.yaw)*2.5;
   if(br)storyBreak(e);else kgNum([c[0],c[1]+.9,c[2]],'防',1.2,'#e8c060');return true}
  const br=SRStory.addPosture(S,e.duel?14:20,now,true);
- if(e.shp>1){e.shp--;e.vx+=v[0]*.25;e.vz+=v[2]*.25;e.atkWind=0;e.perT=0;spray(c,v,8,4,.6);sparks(c,v,5,[1,.9,.7]);if(!hit.quiet)sfx(hit.blunt?'blunt':'slice');hitstop=Math.max(hitstop,.03);if(br)storyBreak(e);return true}
+ if(!P.onGround&&!P.grap)P.vy=Math.max(P.vy,SRStory.METRICS.combat.airComboHangVy);/* golpe en el aire: te quedas un instante arriba para encadenar */
+ if(e.shp>1){e.shp--;e.vx+=v[0]*.25;e.vz+=v[2]*.25;e.atkWind=0;e.perT=0;spray(c,v,8,4,.6);sparks(c,v,5,[1,.9,.7]);if(!hit.quiet)sfx(hit.blunt?'blunt':'slice');storyFeel('hit');if(br)storyBreak(e);return true}
  if(STORY.lock===e)STORY.lock=null;return false}
 /* ataques 危 del duelista: 0,55 s de aviso con el kanji rojo; estocada → Mikiri (dash hacia él) o parry justo; barrido → salta */
 function storyPeril(e){const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
@@ -5408,10 +5423,10 @@ function storyHurt(dmg,from){const pc=STORY.pc;if(!pc||!window.SRStory)return dm
  pc.alive=true;pc.hp=P.hp;/* la vida la sigue llevando el juego (hurtPlayer) */
  const fx=from||{x:P.x+Math.sin(P.yaw),z:P.z+Math.cos(P.yaw)},dx=P.x-fx.x,dz=P.z-fx.z,d=Math.hypot(dx,dz)||1,mid=[(P.x+fx.x)/2,P.y+1.25,(P.z+fx.z)/2];
  if(R.outcome==='perfect_parry'||R.outcome==='mikiri_counter'){STORY.parries++;
-  sparks(mid,[-dx/d,.6,-dz/d],22,[1,1,1]);sfx('parry');hitstop=Math.max(hitstop,.06);slowT=Math.max(slowT,.22);shake=Math.max(shake,.12);P.inv=Math.max(P.inv,.3);
+  sparks(mid,[-dx/d,.6,-dz/d],22,[1,1,1]);sfx('parry');storyFeel('parry');slowT=Math.max(slowT,.22);P.inv=Math.max(P.inv,.3);
   if(from&&from.alive){from.stun=Math.max(from.stun||0,1.1);from.atkCd=Math.max(from.atkCd||0,1.2);from.atkWind=0;from.perT=0;from.vx=-dx/d*3;from.vz=-dz/d*3;if(R.attackerBroken)storyBreak(from)}
   kgNum([mid[0],mid[1]+.6,mid[2]],R.outcome==='mikiri_counter'?'見切':'弾',1.8,'#ffffff');return 0}
- if(R.outcome==='block'){STORY.blocks++;sparks(mid,[-dx/d,.5,-dz/d],8,[1,.8,.4]);sfx('block');P.inv=Math.max(P.inv,.25);P.vx=dx/d*2.5;P.vz=dz/d*2.5;shake=Math.max(shake,.06);return 0}
+ if(R.outcome==='block'){STORY.blocks++;sparks(mid,[-dx/d,.5,-dz/d],8,[1,.8,.4]);sfx('block');storyFeel('block');P.inv=Math.max(P.inv,.25);P.vx=dx/d*2.5;P.vz=dz/d*2.5;return 0}
  if(R.outcome==='guard_break'){P.guardBreak=.9;P.vx=dx/d*5;P.vz=dz/d*5;P.inv=Math.max(P.inv,.4);banner('¡GUARDIA ROTA!');sfx('hurt');shake=.25;kgNum([mid[0],mid[1]+.6,mid[2]],'崩',1.8,'#ff4a2a');return 0}
  if(R.outcome==='evaded'||R.outcome==='sweep_evaded'){kgNum([P.x,P.y+2.2,P.z],R.outcome==='sweep_evaded'?'跳':'避',1.5,'#ffffff');return 0}
  return dmg}
