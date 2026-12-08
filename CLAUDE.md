@@ -44,6 +44,11 @@ Versión publicada: **v1.7 (7 dic 2026)**, en GitHub Pages: repositorio `Dsmethy
 3. **Nada de grabar ni enviar vídeos de gameplay**, salvo que lo pida expresamente.
 4. **Cuando cambies algo del juego, aplícalo a todo lo relacionado:** guías, textos de ayuda, menú ℹ Info, descripciones de armas, textos de las bendiciones, notas de versión y hoja de cálculo de equilibrio. No te saltes pasos.
 5. **Todas las animaciones de ataque deben poder editarse en el editor.** Sé consecuente: si añades o cambias un ataque, que el editor lo tenga.
+   - **Codos y rodillas con sentido (8 dic 2026, Daniel):** toda animación, sea procedural, de clip o de ragdoll, controla hacia dónde apunta cada codo y cada rodilla (vector polo). No se aceptan articulaciones dobladas al revés ni movimientos imposibles.
+     - Humano: rodillas hacia delante, codos hacia atrás, abajo y algo afuera.
+     - Cuadrúpedo: delanteras con el codo atrás; traseras con la rodilla delante y el corvejón atrás.
+     - Huesos de largo fijo (el IK nunca estira un miembro), ángulos con tope, pies clavados sin patinar e inercia con muelle y amortiguación.
+     - Los cambios de pose se comprueban con una prueba automática.
 6. **Cada vez que publiques en `main`** (en `dev` no hace falta):
    - sube `GAME_VER`, `GAME_DATE` y `GAME_NOTES` en `index.html`;
    - actualiza `version.json` igual. La barra de aviso de actualización solo comprueba en `github.io`.
