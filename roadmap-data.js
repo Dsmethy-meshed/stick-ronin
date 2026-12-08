@@ -23,34 +23,36 @@ window.ROADMAP_DATA = {
     direction: "Dirección v2.0 · Brawler acrobático vertical estilo Sekiro",
     baseline: "v1.7 congelada como Modo Arena / Arcade",
     engine: "Three.js 0.172.0 Web (motor real de index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-08 00:46",
-    updatedBy: "Antigravity (limpieza de prototipo aparte + corrección de rumbo)",
-    activePhaseId: "fase-0",
+    updatedAt: "2026-12-08 18:30",
+    updatedBy: "Claude Code (modo STORY dentro de index.html)",
+    activePhaseId: "hito-a",
     summary:
-      "Se eliminó el prototipo aparte (historia.html) por no reutilizar el juego real. Fase 0 sigue en curso: falta conectar un modo STORY dentro de index.html reutilizando parkour, gancho, animaciones BUILTIN de katana, modelos 3D ZMP/ZM y SUMIE reales."
+      "Fase 0 cerrada: el Modo Historia ya arranca DENTRO de index.html (botón 物 Historia en la portada, solo fuera de github.io) con el protagonista ZMP, la katana con las animaciones de Daniel, parkour, gancho, SUMIE y SRSFX reales, sin oleadas, Kago, guardado ni ranking. engine/story-core.js está conectado: guardia 守 con parry de 240 ms, bloqueo que llena la postura, guardia rota y Mikiri al esquivar. Siguiente: Hito A (Callejón de Duelo)."
   },
 
   handoff: {
     whereWeLeftOff:
-      "Se descartó y borró historia.html (prototipo aparte rechazado por Daniel por no reutilizar el motor real del juego). Quedan listos: repo sincronizado a v1.7, GDD/Roadmap/web de seguimiento, métricas bloqueadas y los módulos de lógica pura engine/story-core.js (pendientes de enchufar dentro de index.html).",
+      "Modo STORY operativo dentro de index.html (startStory, como el dojo/asedio, TRAIN.story). Reutiliza ZMP, katana BUILTIN, parkour, gancho, SUMIE y SRSFX reales. SRStory (engine/story-core.js) conectado en hurtPlayer/step: guardia 守 (botón táctil, tecla L, LB del mando), parry en los primeros 240 ms (弾, chispas blancas, aturde al atacante), bloqueo que llena la barra de postura, guardia rota (崩) y Mikiri al esquivar. Escenario provisional: azoteas con 3 zombis de práctica (3 golpes) que vuelven en rondas; al morir vuelves al inicio. Probado con Playwright (parry, bloqueo, rotura, golpe, muerte, rondas, Arena y dojo intactos) + 33/33 Vitest + e2e verde.",
     nextExactStep:
-      "Integrar un modo `STORY` (similar a `TRAIN` / `SIEGE` / `NET`) DENTRO del propio `index.html` que cargue `engine/story-core.js` y reutilice al 100 % el protagonista real (`ZMP`), las animaciones reales de katana de Daniel (`BUILTIN`/`editor.html`), el parkour (`wallRun`, `stabWall`, `vault`), el gancho real (`findHook`, `updateHook`, `hookVault`), el postprocesado `SUMIE` y los mapas `MAPJ` — sin rehacer nada desde cero.",
+      "Hito A: (1) ha-5 escenario «Callejón de Duelo» como mapa MAPJ (Blender, tools/blender/stickronin_mapas.py) cargado en startStory en vez de las azoteas; (2) ha-2 enemigo duelista con su combatiente SRStory (postura enemiga que sube al golpearle y al hacerle parry, ejecución 忍殺 al romperla) y ataques 危 (estocada → Mikiri, barrido → salto) con aviso de 0,55 s; (3) ha-1 lock-on (SRStory.selectLockTarget) y animación de guardia editable en editor.html.",
     builtNow: [
-      "GDD v2.0, Roadmap y protocolo multi-agente (02-DOCS/wiki/gdd/*, roadmap.html, roadmap-data.js, CLAUDE.md, GEMINI.md, AGENTS.md)",
-      "Copia local sincronizada con v1.7 (origin/dev e5bd3f3 + npm ci + 33/33 tests Vitest verdes)",
-      "Métricas físicas bloqueadas en src/story/metrics.js, 02-DOCS/wiki/stack/level-design.md y tools/blender/stickronin_mapas.py",
-      "Librería pura de lógica Sekiro/sectores (src/story/{metrics,posture,hook,camera,sectors,controls,index}.js → engine/story-core.js, 9.8 KB) aún NO conectada a index.html"
+      "Fase 0 completa: GDD/Roadmap/handoff, sincronía v1.7, métricas bloqueadas y núcleo engine/story-core.js",
+      "Modo STORY dentro de index.html: botón 物 Historia (portada, solo fuera de github.io), startStory/storyStep/storyHurt/storyDie, sin oleadas ni Kago (kgOn false con TRAIN.story)",
+      "Guardia 守 + parry 240 ms + bloqueo con barra de postura + guardia rota + Mikiri al esquivar, usando SRStory.resolveIncomingAttack sobre el hurtPlayer real",
+      "Acción «guard» en controles: botón táctil #bGuard, tecla L, botón LB (4) del mando y en Ajustes"
     ],
     notBuiltYet: [
-      "f0-2: Modo `STORY` seleccionable dentro del propio `index.html` (reutilizando todo el motor real v1.7)",
-      "f0-3: Conectar `engine/story-core.js` dentro de `index.html` encima del parkour, gancho y combate existentes",
-      "Hito A («Callejón de Duelo»): 0 % construido dentro del motor real de `index.html`",
-      "Hito B («Distrito Piloto: Azoteas → Bosque»): sin iniciar",
-      "Hito C («Puente de Cuenta y Expansión Multi-Distrito»): sin iniciar"
+      "Postura y ejecución de los ENEMIGOS (ahora solo el jugador tiene postura; los zombis de práctica mueren en 3 golpes)",
+      "Ataques 危 (estocada/barrido) y enemigo duelista",
+      "Lock-on, gancho híbrido ofensivo, cámara/trauma de SRStory y sectores",
+      "Animación propia de guardia (ahora el personaje no cambia de pose al cubrirse; debe hacerse editable en editor.html)",
+      "Escenario «Callejón de Duelo» en MAPJ (se usan las azoteas de Arena)",
+      "Prueba en el Android de Daniel"
     ],
     warnings: [
       "PROHIBIDO crear páginas/juegos aparte con muñecos de cajas (como el descartado historia.html). El Modo Historia DEBE construirse DENTRO de `index.html` reutilizando el parkour real, el gancho real, las animaciones de katana de Daniel (BUILTIN), los modelos 3D (ZMP/ZM/ZMO), `SUMIE`, `SRSFX`, `SRGore` y `MAPJ`.",
-      "No tocar ni romper las mecánicas del Modo Arena v1.7: el nuevo modo `STORY` se aísla por bandera de modo dentro de `index.html` (como `TRAIN` o `SIEGE`).",
+      "El modo vive en el bloque «MODO HISTORIA» de index.html (junto a startDojo). Se aísla con STORY.on y TRAIN.story; startGame y goMenu lo apagan. No meter lógica de Historia en el Survivor fuera de esos enganches (hurtPlayer, bucle de step, hudShow, kgOn).",
+      "La vida la sigue llevando hurtPlayer; SRStory solo decide parry/bloqueo/rotura y lleva la postura (P.post se copia de STORY.pc.posture cada paso).",
       "No empezar Hito B (Distrito Piloto) antes de que Daniel valide el Hito A en su Android real.",
       "Solo subir a `dev` (`git push origin dev`); NUNCA hacer push a `main` sin permiso explícito de Daniel."
     ]
@@ -133,7 +135,7 @@ window.ROADMAP_DATA = {
       code: "F0",
       title: "Fase 0 · Base Modular y Modo STORY dentro de index.html",
       subtitle: "Proteger la v1.7 como Modo Arena y enchufar los módulos v2.0 sobre el motor real de index.html.",
-      status: "in_progress",
+      status: "done",
       gate: "Modo STORY operativo dentro de index.html con parkour, gancho, ZMP, animaciones BUILTIN y SUMIE reales + 0 regresiones en Arena v1.7.",
       metrics: [
         "0 regresiones en Modo Arena v1.7 (guardado, ranking, Kago, Cacería/Asedio)",
@@ -152,17 +154,17 @@ window.ROADMAP_DATA = {
           id: "f0-2",
           title: "Añadir modo STORY seleccionable DENTRO de index.html (sin juego aparte)",
           tag: "Producto",
-          status: "pending",
-          owner: "Siguiente agente",
-          notes: "Igual que TRAIN/SIEGE: arranca en index.html con ZMP, animaciones BUILTIN de katana, parkour, gancho y SUMIE reales, sin oleadas ni Kago."
+          status: "done",
+          owner: "Claude Code",
+          notes: "startStory() en index.html (TRAIN.story, STORY.on): botón 物 Historia en la portada (solo fuera de github.io), ZMP + katana BUILTIN + parkour + gancho + SUMIE + SRSFX reales; sin oleadas, Kago, guardado ni ranking. Arena y dojo comprobados sin cambios."
         },
         {
           id: "f0-3",
           title: "Conectar módulos puros engine/story-core.js sobre el motor real de index.html",
           tag: "Arquitectura",
-          status: "in_progress",
-          owner: "Siguiente agente",
-          notes: "Lógica pura creada y testeada en src/story/* (33/33 Vitest). Falta enchufarla al bucle step()/draw()/HUD de index.html cuando STORY.on esté activo."
+          status: "done",
+          owner: "Claude Code",
+          notes: "engine/story-core.js cargado en index.html. SRStory.posture conectado a hurtPlayer (storyHurt) y al bucle (storyStep): guardia, parry 240 ms, bloqueo, postura, rotura y Mikiri. Lock-on, gancho híbrido, cámara y sectores se enchufan en sus tareas del Hito A (ha-1, ha-4, ha-3, hb-2)."
         },
         {
           id: "f0-4",
@@ -179,7 +181,7 @@ window.ROADMAP_DATA = {
       code: "A",
       title: "Hito A · «Callejón de Duelo» (sobre el motor real de index.html)",
       subtitle: "Probar en Android los 30 segundos clave de combate Sekiro, peso y gancho usando ZMP, parkour y animaciones reales.",
-      status: "pending",
+      status: "in_progress",
       gate: "GO / NO-GO: Daniel juega en su Android a 45–60 fps dentro de index.html y confirma que los golpes duelen, el parry responde justo y el gancho/parkour fluyen.",
       metrics: [
         "≥45–60 fps constantes en Android gama media (4–5 enemigos activos)",
@@ -199,9 +201,9 @@ window.ROADMAP_DATA = {
           id: "ha-2",
           title: "Sistema de Postura, Parry generoso (~220–250 ms), cancelación y señales blanco/危 en index.html",
           tag: "Combate",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Conectar SRStory.posture sobre las animaciones reales de katana BUILTIN y añadir lectura 危 (Mikiri / salto)."
+          status: "in_progress",
+          owner: "Claude Code",
+          notes: "Hecho del lado del jugador: guardia 守, parry 240 ms con chispas blancas y aturdimiento, bloqueo con barra de postura, guardia rota 崩, Mikiri al esquivar, cancelación al principio del ataque. Falta: postura y ejecución de enemigos, ataques 危 y animación de guardia en editor.html."
         },
         {
           id: "ha-3",
@@ -357,6 +359,21 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-08 18:30",
+      agent: "Claude Code",
+      phase: "F0 → Hito A",
+      done:
+        "Creó el modo STORY DENTRO de index.html (bloque «MODO HISTORIA»: startStory, storyStep, storyHurt, storyDie), cargó engine/story-core.js y conectó SRStory: guardia 守 (botón táctil, tecla L, LB del mando), parry 240 ms, bloqueo con postura, guardia rota y Mikiri. Kago apagado con TRAIN.story. Probado con Playwright en 915×412 (parry, bloqueo, rotura, golpe, muerte, rondas, salida al menú, Arena y dojo), npm test 33/33 y test:e2e verde.",
+      notDone:
+        "Postura/ejecución de enemigos, ataques 危, duelista, lock-on, animación de guardia editable, Callejón en MAPJ y prueba en Android.",
+      files: [
+        "index.html",
+        "roadmap-data.js",
+        "02-DOCS/wiki/gdd/handoff.md",
+        "CLAUDE.md"
+      ]
+    },
     {
       date: "2026-12-08 00:46",
       agent: "Antigravity (Gemini)",
