@@ -262,6 +262,7 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 .mpi div{display:flex;flex-direction:column;background:var(--sumi-2);border:1px solid var(--sumi-line);border-radius:8px;padding:8px 12px}.mpi b{font:800 14px var(--f-ui);color:var(--washi)}.mpi span{font:13px/1.4 var(--f-ui);color:var(--washi-dim)}
 #bHunt{position:fixed;top:calc(88px + var(--sat));left:50%;transform:translateX(-50%);z-index:12;display:none;background:var(--red);color:var(--washi);border:1.5px solid rgba(239,233,223,.35);border-radius:8px;padding:10px 16px;font:800 14px var(--f-ui);box-shadow:0 6px 16px rgba(0,0,0,.45)}
 #bossBar{display:none;position:fixed;top:calc(58px + var(--sat));left:50%;transform:translateX(-50%);width:min(70vw,420px);z-index:12;pointer-events:none;text-align:center;font:800 14px var(--f-disp);color:var(--washi);letter-spacing:.08em;background:rgba(18,16,14,.78);padding:5px 10px 7px;border-radius:6px;border:1px solid rgba(201,162,74,.45)}
+#bossBar em{display:block;height:5px;margin:3px auto 0;width:70%;background:rgba(0,0,0,.6);border-radius:2px;overflow:hidden}#bossBar em s{display:block;height:100%;width:0;background:#ffd23a;transition:width .12s}#bossBar.po em s{width:100%!important;background:#fff;animation:poBlink .25s steps(2) infinite}@keyframes poBlink{50%{opacity:.3}}
 #bossBar i{display:block;height:10px;margin-top:4px;background:rgba(0,0,0,.6);border:1px solid var(--gold);border-radius:2px;overflow:hidden}#bossBar s{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red-deep),var(--red));transition:width .15s}
 #siegeMash{display:none;position:fixed;left:50%;bottom:28%;transform:translateX(-50%);width:min(68vw,340px);z-index:14;pointer-events:none;text-align:center;font:800 20px var(--f-disp);color:var(--washi);background:rgba(18,16,14,.84);padding:8px 14px;border-radius:8px;border:1.5px solid var(--red);animation:mashP .28s ease-in-out infinite alternate}
 #siegeMash i{display:block;height:14px;margin-top:6px;background:rgba(0,0,0,.6);border:1.5px solid var(--washi);border-radius:3px;overflow:hidden}#siegeMash s{display:block;height:100%;width:0;background:var(--jade)}#siegeMash u{display:block;height:4px;margin:5px auto 0;background:var(--red);border-radius:2px}@keyframes mashP{to{transform:translateX(-50%) scale(1.04)}}
@@ -2232,7 +2233,7 @@ function perilDraw(){if(!PERIL.length)return;const C=PERILC.a||(PERILC.a=kcol('#
   else if(q.k==='cone'){const yw=q.S.yaw,h=q.half,ed=a=>[cx+Math.sin(a)*q.r,y,cz+Math.cos(a)*q.r];arc(q.r+pulse,yw-h,yw+h,20,.045,C);gl([cx,y,cz],ed(yw-h),.045,C);gl([cx,y,cz],ed(yw+h),.045,C);if(k>.02)arc(q.r*k,yw-h,yw+h,16,.07,C2)}
   else if(q.k==='line'){const yw=q.yaw??q.S.yaw,fx=Math.sin(yw),fz=Math.cos(yw),rx=fz*q.w,rz=-fx*q.w,P0=(d,s)=>[cx+fx*d+rx*s,y,cz+fz*d+rz*s];
    gl(P0(0,-1),P0(q.len,-1),.045,C);gl(P0(0,1),P0(q.len,1),.045,C);gl(P0(q.len,-1),P0(q.len,1),.045,C);gl(P0(0,-1),P0(0,1),.045,C);if(k>.02)gl(P0(q.len*k,-1),P0(q.len*k,1),.08,C2)}}}
-function perilLabels(put){for(const q of PERIL){const S=q.S,k=Math.min(1,q.t/q.dur);put(S.x,(S.y||0)+Math.min(2.3*(S.s||1)+.35,3.3),S.z,'危','kc','#ff2a2a',1.15+.35*k+(k>=1?.15*Math.sin(time*30):0))}}
+function perilLabels(put){for(const S of zs)if(S.alive&&S.poT>time)put(S.x,(S.y||0)+Math.min(2.3*(S.s||1)+.5,3.4),S.z,'忍殺','kc','#ff2a2a',1.3+.18*Math.sin(time*14));for(const q of PERIL){const S=q.S,k=Math.min(1,q.t/q.dur);put(S.x,(S.y||0)+Math.min(2.3*(S.s||1)+.35,3.3),S.z,'危','kc','#ff2a2a',1.15+.35*k+(k>=1?.15*Math.sin(time*30):0))}}
 function tell(e,h){addP({k:'s',x:e.x,y:e.y+(h||e.h)*1.02,z:e.z,vx:0,vy:0,vz:0,life:.22,max:.22,size:.32,c:[1,.25,.2]})}
 // 危: ataques imparables
 const bowSp=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.strokeStyle='#ff3b2a';g.lineWidth=9;g.beginPath();g.arc(64,64,40,0,7);g.stroke();g.lineWidth=7;for(const[a,b,x,y]of[[64,4,64,30],[64,98,64,124],[4,64,30,64],[98,64,124,64]]){g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke()}g.fillStyle='#ff3b2a';g.beginPath();g.arc(64,64,9,0,7);g.fill();
@@ -3185,7 +3186,7 @@ function yokaiHit(S,hit,dmg){
  if(!S.alive||S.hurtT>0)return;let bk=1;
  if(S.kind==='karura'&&mpCurProj){// a distancia: solo desde abajo o por la espalda; los disparos cargados siempre, pero flojos
   const pj=mpCurProj,ax=P.x-S.x,az=P.z-S.z,al=Math.hypot(ax,az)||1,back=(ax*Math.sin(S.yaw)+az*Math.cos(S.yaw))/al<-.35,below=S.y>P.y+1.6;
-  if(pj.big||pj.k==='kunai')bk=.35;else if(!(back||below)){sparks([pj.x,pj.y,pj.z],[0,1,0],5,[.8,.8,.8]);if(time-(S.dfT||-9)>.3){S.dfT=time;sfx('parry')}pj.life=0;return}}if(S.kind==='ooni'){const A=SIEGE.atkFrom||P,ax=A.x-S.x,az=A.z-S.z,al=Math.hypot(ax,az)||1;if((ax*Math.sin(S.yaw)+az*Math.cos(S.yaw))/al<-.35){bk=2.5;sparks([S.x,S.y+S.h*.6,S.z],[0,1,0],12,[1,.85,.3]);if(time-(S.bkT||-9)>2){S.bkT=time;banner('¡POR LA ESPALDA! ×2,5')}}}S.hp-=kgOn()?kgYDmg(S,hit,dmg,bk):(dmg||1)*bk*(hit&&hit.proc?1:(SM.dmg||1));if(kgOn())kgBossPhase(S);S.hurtT=S.kind==='karura'?.1:.28;
+  if(pj.big||pj.k==='kunai')bk=.35;else if(!(back||below)){sparks([pj.x,pj.y,pj.z],[0,1,0],5,[.8,.8,.8]);if(time-(S.dfT||-9)>.3){S.dfT=time;sfx('parry')}pj.life=0;return}}if(S.kind==='ooni'){const A=SIEGE.atkFrom||P,ax=A.x-S.x,az=A.z-S.z,al=Math.hypot(ax,az)||1;if((ax*Math.sin(S.yaw)+az*Math.cos(S.yaw))/al<-.35){bk=2.5;sparks([S.x,S.y+S.h*.6,S.z],[0,1,0],12,[1,.85,.3]);if(time-(S.bkT||-9)>2){S.bkT=time;banner('¡POR LA ESPALDA! ×2,5')}}}S.hp-=kgOn()?kgYDmg(S,hit,dmg,bk):(dmg||1)*bk*(hit&&hit.proc?1:(SM.dmg||1));if(bpoOn(S)){if(S.poT>time&&!(hit&&hit.proc))bpoExec(S);else bpoAdd(S,(mpCurProj?BPO.proj:BPO.hit)*(bk>1?BPO.back/BPO.hit:1)*(hit&&hit.proc?.4:1))}if(kgOn())kgBossPhase(S);S.hurtT=S.kind==='karura'?.1:.28;
  const v=(hit&&hit.vel)||[0,2,0],c=[S.x,S.y+S.h*.55,S.z],heavy=S.kind==='karura'?.02:S.kind==='ooni'?.04:S.kind==='oni'?.25:.6;if(S.kind==='ooni'&&S.st==='hold'&&SIEGE.held)SIEGE.mash+=1.5;
  if(S.hp>0){S.vx+=v[0]*heavy;S.vz+=v[2]*heavy;if(S.kind!=='tengu')S.vy=Math.max(S.vy,2*heavy);spray(c,v,10,4,.7);sparks(c,v,6,[1,.85,.5]);sfx(hit&&hit.blunt?'blunt':'slice');hitstop=Math.max(hitstop,.05);shake=Math.max(shake,.1);
   if(S.kind==='oni'&&(S.st==='wind'||S.st==='throw')&&dmg>=1){if(S.st==='throw'&&S.grab){const z=addZombie(S.x+1,S.y,S.z,S.grab.mini);S.grab=null}S.st='rec';S.stT=.5}return}
@@ -3517,12 +3518,31 @@ YK.ittan={update(S){flyAI(S,FLYC.ittan)},pose(S){S.J=ykHum(S,[0,.6,.2],[0,.5,.1]
   for(let i=0;i<T.length;i++){const w=.24*(1-i/18),sw=Math.sin(S.t*7-i*.7)*.1,q=[T[i][0]+R[0]*sw,T[i][1]+Math.sin(S.t*5-i*.6)*.07,T[i][2]+R[2]*sw];for(const o of[-.6,0,.6])bSeg(SEGL,[p[0]+R[0]*w*o,p[1],p[2]+R[2]*w*o],[q[0]+R[0]*w*o,q[1],q[2]+R[2]*w*o],w*.42,i%4===3?ITC:col);p=q}
   for(const sd of[-1,1]){gp([h[0]+F[0]*.18+R[0]*sd*.1,h[1]+.08,h[2]+F[2]*.18+R[2]*sd*.1],.045,KFX.bn);const b=[h[0]+R[0]*sd*.2,h[1],h[2]+R[2]*sd*.2];limb(b,[b[0]+R[0]*sd*.22+F[0]*.2,b[1]-.12,b[2]+R[2]*sd*.22+F[2]*.2],.05,col)}}};
 function flyDraw(){const F=P&&P.fly;if(!F||!F.S||!P.Jdraw)return;limb(toW(P,P.ryaw,P.Jdraw[5]),[F.S.x,F.S.y+.15,F.S.z],.018,PCOL.dark)}
+/* ===== POSTURA 体幹 Y EJECUCIÓN 忍殺 EN JEFES (F1-5, 8 dic 2026; idea reciclada del Modo Historia) =====
+ Ō-oni y Karura acumulan postura (barra amarilla bajo su vida) con cada golpe: BPO.hit, más por la espalda (BPO.back), poco a distancia (BPO.proj)
+ y mucho con la esquiva perfecta (BPO.pd). Baja sola si pasan BPO.rest s sin golpes. Llena → se rompe: el jefe queda aturdido BPO.stun s (Karura cae
+ al suelo) con 忍殺 encima, y tu siguiente golpe es la ejecución: quita BPO.exec de su vida máxima con tinta roja y cámara lenta. Después, BPO.cd s
+ sin acumular. No se rompe mientras te tiene agarrado o te lleva volando (se rompe en el siguiente golpe). */
+const BPO={hit:.04,back:.075,proj:.015,pd:.25,rest:2.5,decay:.12,stun:3.2,exec:.18,cd:6};
+function bpoOn(S){return!!S&&(S.kind==='ooni'||S.kind==='karura')}
+function bpoAdd(S,v){if(!bpoOn(S)||!S.alive||S.poT>time||time<(S.poCd||0))return;S.po=Math.min(1,(S.po||0)+v);S.poH=time;
+ if(S.po>=1&&!(S.st==='hold'||S.st==='carry'||S.st==='grab'||P.ride===S||SIEGE.held&&SIEGE.held.boss===S))bpoBreak(S)}
+function bpoBreak(S){S.poT=time+BPO.stun;S.po=1;S.st='walk';S.stT=0;S.vx*=.2;S.vz*=.2;
+ ring([S.x,S.y||0,S.z],2.6*(S.s||1),.45);sparks([S.x,(S.y||0)+S.h*.6,S.z],[0,1,0],22,[1,.9,.4]);sfx('parry');sfx('blunt');hitstop=Math.max(hitstop,.1);shake=Math.max(shake,.35);slowT=Math.max(slowT,.3);
+ negFlash(.06);kgVib([30,40,80],true);banner('体幹 ¡ROTO!')}
+function bpoStun(S){S.vx*=.85;S.vz*=.85;S.x+=S.vx*DT;S.z+=S.vz*DT;const gy=groundAt(S.x,(S.y||0)+2,S.z);S.vy=(S.vy||0)-22*DT;S.y=Math.max(gy,(S.y||0)+S.vy*DT);if(S.y<=gy)S.vy=0;
+ if(S.poT-time<DT*1.5){S.po=0;S.poCd=time+BPO.cd}}
+function bpoRest(S){if(time-(S.poH||0)>BPO.rest)S.po=Math.max(0,S.po-BPO.decay*DT)}
+function bpoExec(S){const c=[S.x,(S.y||0)+S.h*.6,S.z];S.hp-=S.maxHp*BPO.exec;S.poT=0;S.po=0;S.poCd=time+BPO.cd;S.hurtT=.5;
+ inkSlash('#c8102e');sfx('iai');slowT=Math.max(slowT,.45);hitstop=Math.max(hitstop,.14);shake=Math.max(shake,.45);negFlash(.09);kgVib([40,30,90],true);
+ spray(c,[0,4,0],40,8,1);sparks(c,[0,1,0],20,[1,.5,.4]);ring([S.x,S.y||0,S.z],3.2,.5);kgNum([S.x,(S.y||0)+S.h+.4,S.z],'忍殺',2.6,'#ff2a2a');banner('忍殺 ¡EJECUCIÓN!')}
+
 function updateYokai(){
  for(const S of zs){if(!S.kind||!S.alive)continue;
   S.t+=DT;S.hurtT-=DT;S.atkCd-=DT;
   if(S.iaiT>0){S.iaiT-=DT;if(S.iaiT<=0){S.iaiT=0;S.hurtT=0;yokaiHit(S,{vel:[0,3,0]},2)}if(!S.alive)continue}
   if(S.stun>0){S.stun=0;S.hurtT=0;yokaiHit(S,{vel:[S.vx,Math.max(S.vy,3),S.vz],blunt:1},S.kind==='oni'?2:1);if(!S.alive)continue}
-  const dh=Math.hypot(P.x-S.x,P.z-S.z);if(S.snag&&P.fly&&P.fly.S===S)flyCarry(S);else{S.snag=0;YK[S.kind].update(S,dh);if(!FLYK[S.kind]||S.kind==='tengu')ykClimb(S)}
+  const dh=Math.hypot(P.x-S.x,P.z-S.z);if(S.poT>time)bpoStun(S);else if(S.snag&&P.fly&&P.fly.S===S)flyCarry(S);else{if(S.po)bpoRest(S);S.snag=0;YK[S.kind].update(S,dh);if(!FLYK[S.kind]||S.kind==='tengu')ykClimb(S)}
   S.x=clamp(S.x,-WB(20),WB(20));S.z=clamp(S.z,-WB(20),WB(20));if(S.y<-6){S.x=0;S.z=0;S.y=groundAt(0,30,0)}
   YK[S.kind].pose(S);
   if(S.climbT>0&&S.J){const k=Math.sin(S.t*14),F=[Math.sin(S.yaw),0,Math.cos(S.yaw)];for(const[i,s2]of[[5,1],[7,-1]]){const j=S.J[i];if(j){j[1]=S.y+S.h*(1.05+.12*k*s2);j[0]=S.x+F[0]*.35;j[2]=S.z+F[2]*.35}}}
@@ -4148,7 +4168,7 @@ function kgDash(dx,dz){P.dashT0=time;if(!KS.on)return;P.kgDash=new Set();P.kgDas
 // esquiva perfecta: te iban a golpear justo durante (o recién acabado) el dash
 function kgPerfect(f){if(time<(P.pdCd||0))return false;P.pdCd=time+Math.max(.6,KG.pdCd-(RUN.kg.pdB||0));slowT=Math.max(slowT,.45);hitstop=Math.max(hitstop,.06);P.pdBuff=time+2.5;P.inv=Math.max(P.inv,.45);P.dch=Math.min(DASHC.n,P.dch+1);P.dchT=0;negFlash(.07);pipPulse();
  kgWave([P.x,P.y,P.z],2.6,'#bfefff',.45);kgNum([P.x,P.y+2.3,P.z],'避',1.9,'#bfefff');sfx('parry');kgVib([20,30,60],true);shake=Math.max(shake,.15);
- if(f&&f.alive){if(!f.kind&&!f.spider)f.stun=Math.max(f.stun||0,.8);else f.atkCd=Math.max(f.atkCd||0,1.2)}if(EF.rayo)chainLightning();kgParry(f);return true}
+ if(f&&f.alive){if(!f.kind&&!f.spider)f.stun=Math.max(f.stun||0,.8);else f.atkCd=Math.max(f.atkCd||0,1.2);bpoAdd(f,BPO.pd)}if(EF.rayo)chainLightning();kgParry(f);return true}
 // tras la esquiva perfecta (antes, tras el parry): efecto de la ranura 返
 function kgParry(f){P.parryT0=time;if(!KS.on)return;fusCast('kaeshi');const c=[P.x,P.y,P.z];hamDodge();
  for(const s of kgS('kaeshi'))switch(s.ka){
@@ -5667,6 +5687,8 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Ataques:</b> toca ⚔ para encadenar combos, mantén ⚔ para el ataque cargado y usa <b>ESPECIAL</b> para la técnica propia de cada arma.</p>
    <p><b>Especial y dash (un solo botón):</b> si el especial está listo, sale el especial; si está recargando, el botón hace <b>DASH</b>. Los 3 puntos de encima son el especial (rojo) y 2 cargas de dash (blancas), que vuelven de una en una (~1,25 s). Una esquiva perfecta 避 te devuelve una carga.</p>
    <p><b>Avisos 危:</b> antes de un ataque fuerte, los onis y los jefes muestran 危 encima y marcan en rojo la zona del golpe en el suelo. Cuando la zona se llena, llega el golpe: sal con un dash (si lo haces justo, esquiva perfecta).</p>
+   <p><b>Postura 体幹 y 忍殺:</b> Ō-oni y Karura tienen una barra amarilla bajo la vida. Se llena con tus golpes (más por la espalda y mucho con la esquiva perfecta). Llena, el jefe queda aturdido con 忍殺 encima: tu siguiente golpe le quita casi una quinta parte de la vida.</p>
+   <p><b>Cofres 箱:</b> al matar se llena la barra 箱 del marcador; entonces aparece un cofre (marca 箱). Pisarlo te da un objeto 道具 o sube uno tuyo (hasta nivel 5, 6 distintos). Dos objetos de la misma pareja a nivel 3 te transforman (Henge). Los jefes dejan un cofre dorado con 3.</p>
    <p><b>En el aire:</b> ⚔ ejecuta el golpe en caída (con ofuda te teletransportas al suelo con onda). Salta sobre las cabezas y vuelve a saltar para pisotearlos. Los trozos cortados se levantan como mini zombis: acaba con todos.</p>
    <p><b>Voladores (tengu, cuervos e ittan-momen):</b> engánchalos con el gancho para colgarte en vuelo; ataca para rematarlos, pulsa <b>SALTO</b> para soltarte o <b>GANCHO</b> para saltar al siguiente. Encadenar bajas aéreas cura y reduce recarga.</p>
    <h3>Armería, bendiciones y forja</h3>
@@ -6257,9 +6279,9 @@ function siegeTags(){let box=document.getElementById('mpTags');if(!box){box=docu
   b.tag.style.left=((vTag.x+1)/2*innerWidth)+'px';b.tag.style.top=((1-vTag.y)/2*innerHeight)+'px'}}
 // barra del jefe y medidor de machacar
 function siegeUI(on){let bb=document.getElementById('bossBar'),mm=document.getElementById('siegeMash');
- if(!bb){bb=document.createElement('div');bb.id='bossBar';bb.innerHTML='<b>大鬼 Ō-ONI</b><i><s></s></i>';document.body.appendChild(bb)}
+ if(!bb){bb=document.createElement('div');bb.id='bossBar';bb.innerHTML='<b>大鬼 Ō-ONI</b><i><s></s></i><em><s></s></em>';document.body.appendChild(bb)}
  if(!mm){mm=document.createElement('div');mm.id='siegeMash';mm.innerHTML='<b>✊ ¡PULSA ATACAR!</b><i><s></s></i><u></u>';document.body.appendChild(mm)}
- const B=on&&siegeAnyBoss();bb.style.display=B?'block':'none';if(B){bb.querySelector('b').textContent=B.kind==='karura'?'迦楼羅 KARURA':'大鬼 Ō-ONI'}if(B)bb.querySelector('s').style.width=Math.max(0,B.hp/B.maxHp*100)+'%';
+ const B=on&&siegeAnyBoss();bb.style.display=B?'block':'none';if(B){bb.querySelector('b').textContent=B.kind==='karura'?'迦楼羅 KARURA':'大鬼 Ō-ONI'}if(B){bb.querySelector('s').style.width=Math.max(0,B.hp/B.maxHp*100)+'%';const ps=bb.querySelector('em s');if(ps)ps.style.width=((B.po||0)*100).toFixed(0)+'%';bb.classList.toggle('po',B.poT>time)}
  const H=on&&SIEGE.held&&SIEGE.held.who==='P';mm.style.display=H?'block':'none';
  if(H){mm.querySelector('s').style.width=Math.min(100,SIEGE.mash/SIEGE.mashNeed*100)+'%';mm.querySelector('u').style.width=Math.max(0,SIEGE.holdT/2.8*100)+'%'}}
 function siegeLabel(){if(!SIEGE.on)return null;const e=siegeEnemies().length+SIEGE.queue.length,a=SIEGE.bots.filter(b=>!b.down).length+(P.dead?0:1);
