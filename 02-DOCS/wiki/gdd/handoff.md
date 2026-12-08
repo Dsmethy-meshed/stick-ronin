@@ -96,6 +96,18 @@ timestamp: 2026-12-08T21:00:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-08 23:45 · Claude Code
+- **Hecho:** repaso de la UI móvil del árbol v2 con la skill Impeccable (ya estaba instalada en `.claude/skills/impeccable`):
+  - el detalle y el botón de volver, siempre a la vista;
+  - árbol desplazable;
+  - nodos con kanji en vez de emoji;
+  - selector de salida y retos con nombre en la armería;
+  - botones 爆 y 狂 en el dojo;
+  - aviso ● en los botones «Árbol»;
+  - textos viejos del árbol en el menú Info y en CLAUDE.md.
+- Detalle en `02-DOCS/wiki/ftd/arbol-ronin-v2.md`.
+- **No tocado:** costes, HUD de combate, `main`.
+
 ### 2026-12-08 23:15 · Claude Code
 - **Hecho:** árbol del rōnin v2 a petición de Daniel («árbol MUCHO más extenso… varios tipos de logros… distintos recursos… desbloquear enemigos… empezar en la ronda 10»):
   - 60 nodos en 7 ramas, 5 recursos y 58 logros;
