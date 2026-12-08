@@ -23,10 +23,10 @@ timestamp: 2026-12-08T21:00:00+01:00
 
 ---
 
-## 1. Foto actual (8 dic 2026 · 21:00)
+## 1. Foto actual (8 dic 2026 · 22:00)
 
 - **Publicado en `main`:** v1.7.
-- **En `dev`:** dash con cargas y Modo Historia retirado (commit 4245302).
+- **En `dev`:** dash con cargas y Modo Historia retirado (4245302), avisos 危 (241be52), dificultad desde la oleada 10 (8c17c29), cofres 箱 y objetos 道具 (3451ed9), postura 体幹 y ejecución 忍殺 en jefes (617d47d).
 - **Fase activa:** F1 · Combate más claro. Ver [roadmap.md](roadmap.md).
 
 ---
@@ -47,15 +47,31 @@ timestamp: 2026-12-08T21:00:00+01:00
 - **Modo Historia retirado:** fuera `STORY`, el Callejón (mapa 2), los botones 守/◎, las teclas L/F y el botón 物 Historia.
   - En el editor, fuera el clip `katana:guard` (`GEN_V` g14 lo limpia de la biblioteca del móvil).
   - `engine/story-core.js`, `src/story/` y sus tests siguen en el repo, sin cargarse en el juego, para reciclar la postura.
-- **Textos:** menú ℹ (sección «Especial y dash»), cartel de bendiciones y controles de teclado.
+- **Avisos 危** (`PERIL`, `peril`, `perilStep`, `perilDraw`, `perilLabels`): antes de los ataques fuertes de onis (aka, ki, midori), Ō-oni y Karura sale 危 encima y una zona roja en el suelo (círculo, cono o línea) que se llena hasta el golpe. Si el ataque se cancela (aturdido), el aviso desaparece.
+- **Postura 体幹 y ejecución 忍殺 en jefes** (`BPO`, `bpoAdd`, `bpoBreak`, `bpoStun`, `bpoExec`): Ō-oni y Karura tienen una barra amarilla bajo la vida (`#bossBar em`).
+  - Se llena con cada golpe (`BPO.hit` 0,04; por la espalda 0,075; proyectiles 0,015) y con la esquiva perfecta (0,25). Baja sola tras 2,5 s sin golpes.
+  - Llena: aturdido 3,2 s (Karura cae al suelo), 忍殺 parpadeando encima. El siguiente golpe quita el 18 % de su vida máxima (tinta roja, cámara lenta). Luego 6 s sin acumular.
+  - No se rompe mientras te tiene agarrado o te lleva volando. No usa `engine/story-core.js`.
+- **Cofres 箱 y objetos 道具** (bloque «COFRES» de `index.html`: `CH`, `DOGU`, `DGREC`, `chestKill`, `chestSpawn`, `chestStep`, `chestOpen`, `chRoll`, `chRender`, `KGH.chGo`):
+  - Las bajas llenan la barra 箱 del marcador (zombi 1, mini 0,5, yokai 3). Cada `CH.need(n)` = 30·1,25ⁿ aparece un cofre en el suelo a 6-13 m, como mucho 3 a la vez, con columna de luz y marca 箱 que se pega al borde. Los jefes sueltan un cofre dorado con 3.
+  - Pisarlo pausa el juego y lo abre (animación de caja, tapa y cartas). Da un objeto nuevo o sube uno tuyo (60 %, con preferencia por los que ya tienen pareja). Nivel 1-5, 6 huecos.
+  - 10 objetos: Tsuba ⚔ daño, Dō 🛡 defensa, Waraji 👣 movimiento, Uchiwa 🪭 empuje y especial, Magatama 🟢 crítico, Maneki-neko 🐱 oro y cofres, Hyōtan 🍶 regeneración, Kōro 🪔 recarga, Taiko 🥁 velocidad de ataque, Juzu 📿 alcance. Se aplican en `kgCalc`.
+  - **Transformaciones:** cada pareja (`DGREC`) a nivel 3 da su Henge (Oni, Tengu, Kitsune, Ryū, Shinobi) sin necesidad de kamon (`RUN.kg.hgI`). Todo al máximo: +5 魂, +25 de vida y oro.
+  - Se guarda en la partida (`dogu`, `chN`, `chK`, `chQ`, `hgI`). Los cofres del suelo vuelven a salir al continuar (otra posición). Solo en partida normal.
+  - HUD: iconos de los objetos con su nivel y «箱 x %». Códice con todos los objetos y sus parejas.
+- **Árbol del rōnin, 4.ª rama 宝 Tesoro:** Olfato (cofres un 6 % antes, ×4), Equipaje (empiezas con un objeto, ×2), Cofre dorado (+8 %, ×3), Alforja (+1 hueco), Atajo (transformaciones a nivel 2).
+- **Dificultad desde la oleada 10** (`KG.late`, `lateK`): por cada oleada pasada la 10, +7 % de vida (zombis y yokai), +6 % de daño recibido, +2 % de velocidad de zombi (tope ×1,3) y +1,2 puntos de campeón (tope 25 %). Oleada 20: vida ×1,7, daño ×1,6.
+- **Textos:** menú ℹ (secciones «Especial y dash», «Avisos 危», «Postura 体幹 y 忍殺» y «Cofres 箱»), cartel de bendiciones y controles de teclado.
 - **Pruebas:**
   - Playwright 915×412: 2 dashes y el tercero vacío, recarga a 1,4 s y 2,7 s, el especial va primero sin gastar carga, la esquiva perfecta devuelve carga, y la portada ya no tiene Historia.
+  - Playwright: avisos en oni rojo, verde, Ō-oni y Karura; cofre por bajas, apertura, objeto, cofre dorado con transformación Oni, regeneración, cola tras continuar y árbol de 4 ramas en vertical y horizontal; postura rota en 25 golpes, ejecución del 18 %, esquiva perfecta suma postura.
   - `npm test` 33/33 y `npm run test:e2e` en verde.
 
 ### ⬜ NO construido todavía
-- Prueba del dash con cargas en el Android de Daniel.
-- Hoja de equilibrio: falta añadir las cargas del dash.
-- F1-3 a F1-6: HUD con menos botones, avisos 危, postura y ejecución en jefes, game feel por niveles.
+- Prueba en el Android de Daniel de todo lo de dev.
+- Hoja de equilibrio: faltan las cargas del dash, `KG.late`, los cofres y la postura.
+- F1-3 (HUD con menos botones) y F1-6 (game feel por niveles completo).
+- Postura en onis normales (solo jefes por ahora).
 - Fases F2 (contenido y progresión) y F3 (rendimiento móvil).
 
 ---
@@ -63,16 +79,22 @@ timestamp: 2026-12-08T21:00:00+01:00
 ## 3. Siguiente paso exacto al retomar
 
 1. Daniel prueba en Android: https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html
-   - ¿Van bien 2 cargas y 1,25 s de recarga?
-   - ¿Se ven los 3 puntos?
-   - ¿La esquiva perfecta se siente mejor?
-2. Ajustar `DASHC` y `KG.pdWin`/`pdCd` con sus notas.
-3. **F1-4:** avisos 危 en los ataques fuertes de onis y jefes (aviso rojo de ~0,55 s; se esquivan con dash).
-4. **F1-5:** postura y ejecución 忍殺 en jefes, reutilizando `engine/story-core.js` (volver a cargarlo con `<script>`).
+   - Dash con cargas y esquiva perfecta.
+   - Avisos 危 y postura 忍殺 en jefes (oleadas 5 y 10).
+   - Cofres: ¿salen a buen ritmo? ¿se entienden las parejas?
+   - ¿Pasada la oleada 10 ya cuesta sobrevivir?
+2. Ajustar `CH.need`, `BPO`, `KG.late` y `DASHC` con sus notas.
+3. **F1-3:** revisar el HUD táctil. **F1-6:** terminar el game feel por niveles.
+4. Actualizar la hoja de equilibrio.
 
 ---
 
 ## 4. Registro de relevos (más reciente arriba)
+
+### 2026-12-08 22:00 · Claude Code
+- **Hecho:** avisos 危 (F1-4), dificultad desde la oleada 10, cofres 箱 con objetos 道具 y transformaciones por parejas, rama 宝 Tesoro en el árbol y postura 体幹 + ejecución 忍殺 en jefes (F1-5). Petición de Daniel: «cofres de Vampire Survivors… juntar items para transformaciones» y «demasiado fácil a partir de la ronda 10».
+- **No tocado:** editor (no hay animaciones nuevas), HUD táctil, hoja de equilibrio, `main`.
+- **Siguiente:** prueba de Daniel en Android y ajuste de números.
 
 ### 2026-12-08 21:00 · Claude Code
 - **Fase:** giro a survivor (F0) → F1

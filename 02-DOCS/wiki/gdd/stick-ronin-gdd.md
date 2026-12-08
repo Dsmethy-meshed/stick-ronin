@@ -22,11 +22,11 @@ Survivor 3D de stickmans con armas japonesas, en tinta sumi-e (blanco, negro y r
 |---|---|---|
 | 斬 | Hack-and-slash con peso | Combos, cargados y especiales que se notan; cada golpe se lee. |
 | 群 | Hordas y supervivencia | Oleadas crecientes, yokai, onis y jefes: aguantar, moverse, limpiar. |
-| 鍛 | Progresión que engancha | Kago, forja, armas desbloqueables, estilos Ryū, árbol y prestigio. |
+| 鍛 | Progresión que engancha | Kago, forja, cofres 箱 con objetos 道具, armas desbloqueables, estilos Ryū, árbol y prestigio. |
 | 墨 | Tinta clara en 2 pulgares | Visual antes que texto, pocos botones y 60 fps en Android. |
 
 ## 3. Bucle de juego
-1. **Partida:** eliges 2 armas en la armería y juegas oleadas. Entre oleadas hay cartas Kago, forja y tienda. Cada 5 oleadas sale un jefe.
+1. **Partida:** eliges 2 armas en la armería y juegas oleadas. Entre oleadas hay cartas Kago, forja y tienda. Cada 5 oleadas sale un jefe. Las bajas llenan la barra 箱: cada vez que se llena aparece un cofre con un objeto pasivo 道具; dos objetos de la misma pareja a nivel 3 te transforman (Henge). Desde la oleada 10 la dificultad sube más rápido (`KG.late`).
 2. **Meta:** al morir, el oro va al árbol del rōnin. Superar la oleada 20 abre el bosque de sakura y el prestigio.
 
 ## 4. Combate (decisiones vigentes)
@@ -39,8 +39,8 @@ Survivor 3D de stickmans con armas japonesas, en tinta sumi-e (blanco, negro y r
 - **Menos botones:** no se añaden botones nuevos al HUD táctil sin hablarlo con Daniel.
 
 ## 5. Ideas recicladas del Modo Historia (para la Arena)
-- **Avisos 危:** un aviso rojo de ~0,55 s antes de los ataques fuertes de onis y jefes, que se esquivan con dash.
-- **Postura y ejecución 忍殺:** en jefes y onis grandes. Los golpes y las esquivas perfectas llenan su postura; cuando se rompe, puedes ejecutarlos (sello hanko). La lógica está en `engine/story-core.js`.
+- **Avisos 危 (hecho):** 危 encima y zona roja en el suelo que se llena hasta el golpe, en onis y jefes. Se esquivan con dash.
+- **Postura y ejecución 忍殺 (hecho en jefes):** barra amarilla bajo la vida de Ō-oni y Karura. Los golpes (más por la espalda) y las esquivas perfectas la llenan; rota, el jefe queda aturdido y el siguiente golpe le quita el 18 % de la vida. Código propio (`BPO`); no usa `engine/story-core.js`.
 - **Game feel por niveles:** hit-stop, temblor, destello y bajada breve del sonido, escalados según el tipo de golpe.
 
 ## 6. Fuera de alcance (Not Now)
