@@ -4,13 +4,12 @@ description: Reglas del proyecto Stick Rōnin 3D, arquitectura del motor, flujo 
 
 # Stick Rōnin 3D — Reglas de trabajo para Antigravity
 
-> **DIRECCIÓN ACTUAL (v2.0) Y RELEVO MULTI-AGENTE — LEER PRIMERO AL ENTRAR:**
+> **DIRECCIÓN ACTUAL (survivor hack-and-slash) Y RELEVO MULTI-AGENTE — LEER PRIMERO AL ENTRAR:**
 > 1. `02-DOCS/wiki/gdd/handoff.md` (estado vivo real: qué SÍ está construido, qué NO, avisos críticos y siguiente paso exacto).
 > 2. `roadmap-data.js` (fuente única del roadmap y bitácora de agentes que alimenta `roadmap.html`).
-> 3. `02-DOCS/wiki/gdd/stick-ronin-gdd.md` y `02-DOCS/wiki/gdd/roadmap.md` (GDD v2.0, metas medibles, puertas Go/No-Go y `Not Now`).
+> 3. `02-DOCS/wiki/gdd/stick-ronin-gdd.md` y `02-DOCS/wiki/gdd/roadmap.md` (GDD v3, fases, puertas Go/No-Go y `Not Now`).
 >
-> **Eje v2.0:** Modo Historia (brawler acrobático vertical estilo Sekiro en mapa semiabierto por distritos, 100 % un jugador, Three.js 0.172.0 Web). **v1.7 congelada como Modo Arena / Arcade.**
-> **REGLA INQUEBRANTABLE:** El Modo Historia se construye **SIEMPRE DENTRO de `index.html`** reutilizando al 100 % el protagonista `ZMP`, las animaciones de Daniel (`BUILTIN`/`editor.html`), el parkour (`wallRun`/`stabWall`/`vault`), el gancho real, `ZM`/`ZMO`, `SUMIE`, `SRSFX` y mapas `MAPJ`. **PROHIBIDO** crear juegos/HTML aparte con muñecos de cajas.
+> **Dirección (8 dic 2026, Daniel):** survivor hack-and-slash de oleadas. El Modo Historia se **descartó** y se quitó de `index.html`: no lo vuelvas a crear. Solo se reciclan sus ideas (avisos 危, postura y ejecución 忍殺 en jefes, game feel por niveles). Menos botones: nada de botones táctiles nuevos sin hablarlo con Daniel. Todo dentro de `index.html`, sin juegos aparte.
 > **Obligatorio antes de cerrar cada bloque:** actualizar `roadmap-data.js` (`meta`, `handoff`, estados de tareas y nueva entrada arriba de `agentLog`) y `02-DOCS/wiki/gdd/handoff.md`.
 
 Survivor/action 3D de stickmans con armas japonesas, pensado sobre todo para **móvil (Android)** y PC.

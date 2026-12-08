@@ -30,3 +30,7 @@
 - Con un enemigo fijado (◎), GANCHO tira hacia él (gancho ofensivo); sin fijar, el gancho de siempre a los tejados.
 - La guardia tiene su clip editable en el editor (ranura `katana:guard`); si no está activo, el juego usa una pose de serie igual.
 - El Hito B no empieza hasta que Daniel valide el Hito A en su Android.
+- (21:00) **Se descarta el Modo Historia** (Daniel: «no me acaba de gustar nada»). Se quita del juego. El roadmap pasa a ser de survivor hack-and-slash: combate más claro → contenido y progresión → rendimiento móvil.
+- Sin parry ni guardia: hay demasiados botones. La defensa es el dash con su esquiva perfecta.
+- El botón LANZAR sigue siendo uno solo. Primero lanza el especial; si está recargando, gasta una de 2 cargas de dash que vuelven de una en una (1,25 s). Afecta también a la Arena (Daniel).
+- De Historia se reciclan solo ideas para la Arena: avisos 危, postura y ejecución en jefes, y game feel por niveles.

@@ -24,3 +24,12 @@ Todo dentro de `index.html`, bloque «MODO HISTORIA», y subido a `dev`:
 - Prueba de Daniel en Android (`ha-6`).
 - Callejón en Blender/MAPJ.
 - Modelo propio de duelista.
+
+## 21:00 · Giro a survivor
+- Daniel descarta el Modo Historia y pide quitar el parry (demasiados botones), dar 2 cargas al dash y rehacer el roadmap como survivor hack-and-slash.
+- Commit 4245302:
+  - dash con 2 cargas tras el especial (`DASHC`, 3 puntos `#dpips`);
+  - la esquiva perfecta devuelve una carga;
+  - Historia y el clip de guardia fuera (`GEN_V` g14).
+- Roadmap, GDD, handoff, CLAUDE.md, AGENTS.md y GEMINI.md rehechos.
+- Pruebas: Playwright, `npm test` 33/33 y test:e2e en verde.

@@ -5,16 +5,16 @@ Este proyecto lo desarrolla **Daniel** en español (prioridad: **Android táctil
 ## Orden obligatorio de lectura al entrar
 1. `02-DOCS/wiki/gdd/handoff.md` — Estado real vivo (qué SÍ está construido, qué NO, avisos críticos y siguiente paso exacto).
 2. `roadmap-data.js` — Estado estructurado del roadmap y bitácora de agentes (fuente de `roadmap.html`).
-3. `02-DOCS/wiki/gdd/stick-ronin-gdd.md` y `02-DOCS/wiki/gdd/roadmap.md` — GDD v2.0 y metas medibles / puertas Go-No-Go.
+3. `02-DOCS/wiki/gdd/stick-ronin-gdd.md` y `02-DOCS/wiki/gdd/roadmap.md` — GDD v3 (survivor hack-and-slash) y fases con puertas Go-No-Go.
 4. `CLAUDE.md` — Reglas de ramas (`dev`/`main`), ranking, Sentry, editor de animaciones y arquitectura heredada.
 
 ## Qué no debes romper ni asumir
-- **REGLA INQUEBRANTABLE — SIEMPRE SOBRE EL MOTOR REAL DE `index.html`:** PROHIBIDO crear una página o juego aparte (como un `historia.html` paralelo con muñecos de cajas). El Modo Historia se construye **DENTRO de `index.html`** (como un modo más tipo `TRAIN`/`SIEGE`) reutilizando al 100 % el protagonista `ZMP`, las animaciones de katana de Daniel (`BUILTIN`/`editor.html`), el parkour (`wallRun`/`stabWall`/`vault`), el gancho real (`findHook`/`updateHook`/`hookVault`), `ZM`/`ZMO`, `SUMIE`, `SRSFX`, `SRGore` y mapas `MAPJ`.
+- **DIRECCIÓN (8 dic 2026, Daniel):** Stick Rōnin es un **survivor hack-and-slash de oleadas**. El Modo Historia se descartó y se quitó de `index.html`: no lo vuelvas a crear. Solo se reciclan sus ideas (avisos 危, postura y ejecución 忍殺 en jefes, game feel por niveles). Todo se construye dentro de `index.html`, sin páginas ni juegos aparte.
+- **Menos botones:** no añadas botones táctiles nuevos sin hablarlo con Daniel. No hay parry ni guardia: la defensa es dash con cargas y esquiva perfecta.
 - **No asumas que algo del GDD ya existe en código:** comprueba siempre `handoff.md` y el código real en disco.
-- **v1.7 congelada como Modo Arena:** no modifiques ni amplíes mecánicas del Survivor/Kago/Cacería/Asedio salvo lo estrictamente necesario en Fase 0 para aislarlo como modo seleccionable.
-- **Puertas Go/No-Go:** no empieces el Hito B (Distrito Piloto) antes de que Daniel valide el Hito A («Callejón de Duelo») en su Android a 45–60 fps.
+- **Fases:** F1 combate más claro → F2 contenido y progresión → F3 rendimiento móvil. Cada fase se cierra cuando Daniel la valida en su Android.
 - **Ramas Git:** `dev` para pruebas; **nunca** `main` ni push forzado sin permiso explícito de Daniel. No borrar datos del ranking de Google Sheets ni grabar vídeos salvo petición expresa.
-- **Fuera de alcance (`Not Now`):** sin multijugador en Modo Historia, sin Kago/Forja RNG en Historia, sin diálogos largos, sin migración a Godot, sin las 12 armas como principales de duelo desde el inicio.
+- **Fuera de alcance (`Not Now`):** Modo Historia, botones táctiles nuevos, publicar en tienda, migrar de motor y Asedio online.
 
 ## Checklist obligatorio antes de terminar cualquier sesión o bloque
 1. Actualiza **`roadmap-data.js`**:

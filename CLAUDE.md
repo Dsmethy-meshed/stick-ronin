@@ -3,9 +3,14 @@
 Survivor/action 3D de stickmans con armas japonesas, pensado sobre todo para **móvil (Android)** y PC.
 El desarrollador es Daniel. Escribe en español y juega en Android (a veces en PC). **Responde siempre en español.**
 
-## Dirección actual (v2.0) y protocolo multi-agente (LEER SIEMPRE PRIMERO)
+## Dirección actual (survivor hack-and-slash) y protocolo multi-agente (LEER SIEMPRE PRIMERO)
 
-Desde el **7 dic 2026**, el proyecto evoluciona hacia un **Modo Historia** (brawler acrobático vertical estilo Sekiro en mapa único semiabierto por distritos conectados, 100 % un jugador, en **Three.js 0.172.0 Web**), mientras la **v1.7** (Survivor, Kago, 12 armas, Forja sencilla, Árbol del Rōnin, Cacería y Asedio) queda **congelada como Modo Arena / Arcade**. **REGLA INQUEBRANTABLE:** el Modo Historia se construye **siempre DENTRO de `index.html`** reutilizando al 100 % el protagonista `ZMP`, el parkour real, el gancho real, las animaciones `BUILTIN`/editor de Daniel, `ZM`/`ZMO`, `SUMIE`, `SRSFX` y `MAPJ` (prohibido crear HTML/juegos aparte).
+**8 dic 2026, Daniel:** Stick Rōnin es un **survivor hack-and-slash de oleadas**.
+- El Modo Historia (brawler estilo Sekiro, v2.0) se **descartó** y se quitó de `index.html`. No volver a crearlo.
+- De Historia solo se reciclan ideas para la Arena: avisos 危, postura y ejecución 忍殺 en jefes, y game feel por niveles. La lógica de postura está en `engine/story-core.js`, que sigue en el repo pero no se carga.
+- **Menos botones:** no añadir botones táctiles sin hablarlo con Daniel. La defensa es dash y esquiva perfecta; no hay parry ni guardia.
+- Fases: F1 combate más claro → F2 contenido y progresión → F3 rendimiento móvil.
+- Todo se construye dentro de `index.html`; prohibido crear HTML o juegos aparte.
 
 Daniel trabaja con **varios agentes** (Claude Code, Gemini/Antigravity, Codex, etc.) y sesiones renovadas. Para que nadie se pierda ni duplique trabajo:
 1. **Antes de tocar nada, lee en orden:**
@@ -178,7 +183,10 @@ Servicios externos que usa el juego:
 ### Oleadas
 - `updateWaves()` y `waveCount(n) = min(220, round(6·1,5^(n−1)))`. En las oleadas de jefe, la mitad.
 - `TRAIN` (dojo, sala MP, asedio) desactiva las oleadas, el guardado y el ranking.
-- **Modo Historia (8 dic 2026, bloque «MODO HISTORIA», `STORY`):** `startStory()` = `startGame()` + `TRAIN.story` (sin oleadas, Kago, guardado ni ranking; `kgOn()` false). Botón 物 Historia en la portada fuera de `github.io`. Carga `engine/story-core.js` (`SRStory`): `storyHurt` (desde `hurtPlayer`) resuelve parry 240 ms / bloqueo / guardia rota / Mikiri y `storyStep` lleva la guardia (acción `guard`: botón `#bGuard` 守, tecla L, LB) y copia la postura a `P.post`. Escenario: Callejón de Duelo (`setMap(2)`, `alleyBuild`, `ALLEY_B`). Postura enemiga `e.sr` + ejecución 忍殺 (`storyZHit`), duelista con 危 (`storyPeril`), lock-on ◎ (`#bLock`, F, R3), gancho al enemigo fijado (`storyZipStep`), game feel por niveles (`storyFeel`) y pose de guardia (clip editable `katana:guard` del editor, `GEN_V` g13). Estado y siguiente paso en `02-DOCS/wiki/gdd/handoff.md`.
+- **Especial y dash con cargas (8 dic 2026, `DASHC`, `dashRecharge`, `pipsHUD`, `#dpips`):**
+  - LANZAR hace el especial si está listo; si no, gasta una de las **2 cargas de dash**, que vuelven de una en una (1,25 s ÷ `SM.cd`, menos con `KS.dcd`).
+  - Encima del botón hay 3 puntos: rojo = especial, blancos = cargas. Sin cargas, el botón se sacude (`dashEmpty`).
+  - La esquiva perfecta (`kgPerfect`) devuelve una carga y da un destello (`negFlash`). Con Inari en 走, el segundo dash no gasta carga.
 
 ### Kago 加護: bendiciones de los kami (modo normal, dojo y asedio, desde el 27 nov 2026)
 Sustituyó a la forja vieja (bolsa, huecos, metal). Desde el 28 nov 2026 hay una forja nueva y más sencilla (rareza y afilado): ver «Forja sencilla». Inspirado en Hades e Isaac; diseño en `reports/Mejoras por sinergias estilo Hades.md` (carpeta principal). Todo el código está en el bloque «KAGO» de `index.html`; los números, en `KG` y en las tablas `KAMI`, `DUO`, `SHINPO`, `TSUCHI`, `RYU`, `KAMON`, `HENGE`, `TATARI`, `ZTYPE`, `WBASE` y `KAI`.

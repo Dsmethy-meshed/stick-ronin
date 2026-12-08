@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-08T20:15:00+01:00
+timestamp: 2026-12-08T21:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,93 +13,77 @@ timestamp: 2026-12-08T20:15:00+01:00
 
 ---
 
-## ⚠️ REGLA INQUEBRANTABLE (LEER ANTES DE TOCAR NADA)
+## ⚠️ DIRECCIÓN ACTUAL (8 dic 2026)
 
-**PROHIBIDO crear una página o motor paralelo aparte (como un `historia.html` con muñecos de cajas o física rehecha).**
-Daniel rechazó rotundamente ese enfoque el 8 dic 2026: **el Modo Historia DEBE construirse DENTRO del motor real de `index.html`** (como un modo más, igual que `TRAIN` / `SIEGE` / `NET`), reutilizando al **100 %** todo lo que ya funciona en el juego:
-- Protagonista 3D real (`ZMP`, `models/player.glb`, Dual Quaternion Skinning `ZM_DQS`, 12 articulaciones `J`).
-- **Animaciones reales de Daniel** (`BUILTIN` y clips de `editor.html` de la katana y demás armas).
-- **Parkour real** (`wallRun`, `attachWall`, `stabWall`, `vault`, `mantle`, saltos sobre cabezas, `dash`, `airDash`).
-- **Gancho real** (`hookPoints`, `findHook`, `startHook`, `updateHook`, `hookVault`, cuerda física `sag`/`sagV`, gancho a voladores).
-- **Modelos 3D enemigos** (`ZM`, `ZMO`, `models/zombie.glb`, `models/oni.glb`, `models/inkstyle.js`), **estela Sumi-e (`trMat`)**, **postprocesado `SUMIE`**, **gore `SRGore`**, **audio `SRSFX`** y **mapas `MAPJ` de Blender**.
-
-Los módulos en `src/story/` (`engine/story-core.js`) son **solo lógica pura enchufable** (postura, parry, Mikiri, sectores, cámara/trauma) para integrarla **dentro de `index.html`**, nunca para sustituir el motor real.
+**Stick Rōnin es un survivor hack-and-slash de oleadas.**
+- Daniel descartó el Modo Historia (brawler estilo Sekiro): no le gustó, y se quitó de `index.html`. **No vuelvas a crearlo.**
+- De Historia solo se reciclan ideas para la Arena: avisos 危, postura y ejecución 忍殺 en jefes, y game feel por niveles.
+- **Menos botones:** no añadas botones táctiles nuevos sin hablarlo con Daniel.
+- Todo se construye dentro de `index.html`, reutilizando lo que ya existe.
 
 ---
 
-## 1. Foto actual (8 dic 2026 · 20:15)
+## 1. Foto actual (8 dic 2026 · 21:00)
 
-- **Dirección aprobada:** **v2.0 — Modo Historia** (brawler acrobático vertical estilo Sekiro en mapa semiabierto por distritos, 100 % un jugador, dentro del motor real Three.js 0.172.0 de `index.html`).
-- **Modo Arena / Arcade:** **v1.7** congelada e intacta en `index.html` (comprobado: Kago, Arena, dojo, azoteas y bosque igual que antes).
-- **Fase 0:** **cerrada**.
-- **Hito A («Callejón de Duelo»):** **código completo** (`ha-1` a `ha-4` hechas). Quedan dos cosas:
-  - `ha-5` a medias: el Callejón está hecho en código y falta pasarlo a Blender/MAPJ;
-  - `ha-6`: la prueba de Daniel en su Android, que es la puerta Go/No-Go.
+- **Publicado en `main`:** v1.7.
+- **En `dev`:** dash con cargas y Modo Historia retirado (commit 4245302).
+- **Fase activa:** F1 · Combate más claro. Ver [roadmap.md](roadmap.md).
 
 ---
 
 ## 2. Qué SÍ está construido y verificado vs Qué NO
 
-### ✅ Construido y verificado (todo dentro de `index.html`, bloque «MODO HISTORIA»)
-- **Modo `STORY`:**
-  - Botón **物 Historia** en la portada (solo fuera de `github.io`).
-  - Funciona con `TRAIN.story`: sin oleadas, Kago, guardado ni ranking.
-  - Usa los mismos `ZMP`, katana `BUILTIN`, parkour, gancho, `SUMIE` y `SRSFX`.
-- **Jugador:**
-  - Guardia 守: botón `#bGuard`, tecla L, LB del mando.
-  - Parry de 240 ms, bloqueo con postura, guardia rota 崩, Mikiri al esquivar y cancelación al principio del ataque.
-  - **Pose de guardia** (8 dic 2026): si existe un clip en la ranura `katana:guard`, se usa ese; si no, una pose de serie (hoja cruzada delante, rodillas flexionadas, 0,12 s de transición).
-- **Editor:**
-  - Clip «Katana · guardia 守 (Historia)» con `slot:'katana:guard'`; `GEN_V` subido a `g13` para que `mergeGen` lo añada a la biblioteca del móvil.
-  - Sale apagado. Al editarlo, el editor lo activa solo y el juego pasa a usarlo.
-- **Enemigos:** cada uno tiene su combatiente `SRStory` (`e.sr`) y una barra de postura ▰▱ encima.
-  - Golpearles y hacerles parry les sube la postura. Al romperla (崩), el siguiente golpe es una **ejecución 忍殺** con sello hanko.
-  - El duelista desvía de frente el 60 % de los golpes.
-  - Ataques 危 del duelista, con 0,55 s de aviso:
-    - **estocada**: solo se libra con Mikiri, porque la guardia no la para;
-    - **barrido**: hay que saltar.
-- **Lock-on ◎** (`#bLock`, tecla F, R3 del mando): la cámara y la puntería siguen al objetivo. Pulsar otra vez cambia de objetivo.
-- **Gancho ofensivo:** con ◎ fijado, GANCHO lanza al jugador contra el enemigo (`storyZipStep`, de 2,2 a 14 m). Al llegar, patada 蹴 que quita postura y aturde 0,45 s.
-- **Game feel por niveles** (`storyFeel`), de block a hit, parry y deathblow:
-  - hit-stop, temblor, destello negativo `#negFx`, bajada breve del sonido y sello `#hankoFx`;
-  - respeta Temblor y Destellos de Ajustes y `prefers-reduced-motion`;
-  - en el aire, cada golpe da una micro-suspensión para encadenar.
-- **Escenario Callejón de Duelo 決闘の路地** (`setMap(2)`, `alleyBuild`, `ALLEY_B`):
-  - calle de 4 m entre casas de 4 y 7 m, una tabla que cruza por arriba, cajas y una plaza con torii rojo;
-  - 2 zombis y el duelista, que espera bajo el torii hasta que llegas;
-  - los puntos de gancho salen solos de los bordes.
-- **Pruebas (8 dic 2026):**
-  - Playwright 915×412:
-    - parry, bloqueo, rotura, ejecución, desvío y los dos 危;
-    - lock-on, gancho a 4, 7 y 12 m, niveles de game feel y pose de guardia (de serie y con clip);
-    - el editor crea el clip con `g13`.
+### ✅ Construido y verificado (dev)
+- **Especial + dash en el mismo botón (LANZAR):**
+  - si el especial está listo, sale el especial;
+  - si no, el botón gasta una de las **2 cargas de dash**, que vuelven de una en una (`DASHC`: 1,25 s; más rápido con la velocidad de recarga y la bendición de dash).
+  - Antes el dash era ilimitado, con 0,45 s de espera entre uno y otro.
+  - Código: `DASHC`, `dashRC`, `dashRecharge`, `dashEmpty`, `pipsHUD`, `#dpips`.
+- **Estado del botón:** 3 puntos encima de LANZAR (`#dpips`): el rojo es el especial y se llena mientras recarga; los blancos son las cargas. Sin cargas, el botón se sacude (`.dce`) y se atenúa.
+- **Esquiva perfecta 避** (`kgPerfect`): ahora también devuelve una carga y da un destello negativo breve (`negFlash`, `#negFx`, con el interruptor Destellos).
+- **Bendiciones de dash:**
+  - Inari (doble paso): el segundo dash no gasta carga.
+  - `KS.dcd` reduce la recarga de las cargas.
+- **Modo Historia retirado:** fuera `STORY`, el Callejón (mapa 2), los botones 守/◎, las teclas L/F y el botón 物 Historia.
+  - En el editor, fuera el clip `katana:guard` (`GEN_V` g14 lo limpia de la biblioteca del móvil).
+  - `engine/story-core.js`, `src/story/` y sus tests siguen en el repo, sin cargarse en el juego, para reciclar la postura.
+- **Textos:** menú ℹ (sección «Especial y dash»), cartel de bendiciones y controles de teclado.
+- **Pruebas:**
+  - Playwright 915×412: 2 dashes y el tercero vacío, recarga a 1,4 s y 2,7 s, el especial va primero sin gastar carga, la esquiva perfecta devuelve carga, y la portada ya no tiene Historia.
   - `npm test` 33/33 y `npm run test:e2e` en verde.
 
 ### ⬜ NO construido todavía
-- **Prueba en el Android de Daniel (`ha-6`).**
-- **Callejón en Blender/MAPJ:** hoy `MAPJ` solo admite el bosque. El Callejón vive en código (`ALLEY_B`). Para pasarlo, hay que ampliar el formato y el addon a mapas que no sean el bosque.
-- **Modelos propios de duelista:** ahora es un zombi `ZM` más grande y granate.
-- **Sectores, cámara de `SRStory` (`createCameraJuice`) e Hitos B y C.**
+- Prueba del dash con cargas en el Android de Daniel.
+- Hoja de equilibrio: falta añadir las cargas del dash.
+- F1-3 a F1-6: HUD con menos botones, avisos 危, postura y ejecución en jefes, game feel por niveles.
+- Fases F2 (contenido y progresión) y F3 (rendimiento móvil).
 
 ---
 
 ## 3. Siguiente paso exacto al retomar
 
-1. **`ha-6`:** Daniel abre https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html en su Android y pulsa «物 Historia». Tiene que contestar:
-   - ¿El parry entra justo?
-   - ¿Se leen los 危 sin texto?
-   - ¿Va a 45-60 fps?
-   - ¿El gancho al enemigo se siente bien?
-2. Ajustar con sus notas:
-   - tiempos y daño en `SRStory.METRICS` (`src/story/metrics.js`, luego `npm run build:engine`);
-   - `storyPeril` (危);
-   - `storyZipStep` (gancho);
-   - `storyFeel` (niveles).
-3. Con su visto bueno: pasar el Callejón a Blender/MAPJ y cerrar el Hito A. **No empezar el Hito B sin su validación.**
+1. Daniel prueba en Android: https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html
+   - ¿Van bien 2 cargas y 1,25 s de recarga?
+   - ¿Se ven los 3 puntos?
+   - ¿La esquiva perfecta se siente mejor?
+2. Ajustar `DASHC` y `KG.pdWin`/`pdCd` con sus notas.
+3. **F1-4:** avisos 危 en los ataques fuertes de onis y jefes (aviso rojo de ~0,55 s; se esquivan con dash).
+4. **F1-5:** postura y ejecución 忍殺 en jefes, reutilizando `engine/story-core.js` (volver a cargarlo con `<script>`).
 
 ---
 
 ## 4. Registro de relevos (más reciente arriba)
+
+### 2026-12-08 21:00 · Claude Code
+- **Fase:** giro a survivor (F0) → F1
+- **Construido:**
+  - dash con 2 cargas tras el especial y 3 puntos de estado;
+  - la esquiva perfecta devuelve una carga;
+  - Modo Historia quitado del juego y del editor;
+  - roadmap, GDD y handoff rehechos como survivor hack-and-slash.
+- **Probado:** Playwright, `npm test` 33/33 y `npm run test:e2e` en verde.
+- **No tocado:** Kago, forja, enemigos, mapas 0 y 1, multijugador.
+- **Archivos:** `index.html`, `editor.html`, `roadmap-data.js`, docs del GDD, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`.
 
 ### 2026-12-08 20:15 · Claude Code
 - **Fase:** Hito A
