@@ -22,7 +22,7 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-08 23:45",
+    updatedAt: "2026-12-09 00:30",
     updatedBy: "Claude Code (árbol del rōnin v2: 60 nodos, 5 recursos, 58 logros, bestiario, salidas y retos 難)",
     activePhaseId: "f1-combate",
     summary:
@@ -171,6 +171,15 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-09 00:30",
+      agent: "Claude Code",
+      phase: "F2 contenido",
+      done:
+        "Prueba del primer animal: lobo 狼 (okami) modelado con sculta (modelador por código, GPL-3, sin cuenta ni IA; se revisó el paquete npm sculta-3d 0.4.6 antes de usarlo) a partir del dibujo de Daniel: facetado de papel, melena en puntas, cuerda shimenawa roja con shide y ojos rojos. Generador models/src/okami/okami_gen.py (crea okami.sculta y models/rigs/okami.json), esqueleto de cuadrúpedo de 24 puntos y 17 tramos con prep_rig.py → models/okami.glb (2200 triángulos, paleta por piezas) y okami_rig.json. Pose procedural models/okami-pose.js (OKAMI.state/step): trote en diagonal, IK de 2 huesos con polo (codo atrás, rodilla delante, corvejón atrás), largos fijos, topes 35-172°, pies clavados, paso limitado a 0,4 m y cuerpo agachado al correr, cabeza y cola con muelle. Prueba tests/unit/okami-pose.test.js (8 casos). Visto con zmodel (mkZM) en Chrome sin errores.",
+      notDone: "No está en index.html: falta el enemigo (IA de persecución, ataque, mkZM en zmBoot, dojo, códice, textos) y el galope a más de ~4 m/s. Sin LOD. Prueba en Android pendiente.",
+      files: ["models/src/okami/okami_gen.py", "models/src/okami/okami.sculta", "models/src/okami/okami_src.glb", "models/rigs/okami.json", "models/okami.glb", "models/okami_rig.json", "models/okami-pose.js", "tests/unit/okami-pose.test.js", "02-DOCS/wiki/gdd/handoff.md", "roadmap-data.js", "CLAUDE.md"]
+    },
     {
       date: "2026-12-08 23:45",
       agent: "Claude Code",

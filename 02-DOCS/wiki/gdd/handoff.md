@@ -96,6 +96,15 @@ timestamp: 2026-12-08T21:00:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-09 00:30 · Claude Code
+- **Hecho:** prueba del lobo 狼 (okami), primer animal, con **sculta** (modelador 3D por código, `npx sculta-3d`, GPL-3; no va dentro del juego). Diseño según el dibujo de Daniel: lobo facetado de papel, melena en puntas, cuerda shimenawa roja con shide y ojos rojos.
+  - `models/src/okami/okami_gen.py` genera `okami.sculta` y `models/rigs/okami.json`; `sculta eval --scene --out okami_src.glb okami.sculta`; luego `prep_rig.py … models/okami.glb models/okami_rig.json 2200`.
+  - Ojo con sculta: `rot` gira cada pieza sobre su propio centro (para colocar algo girado, usar `align(eje,center,valor)`), y `cone` va de la base (z=0) a la punta.
+  - `models/okami-pose.js` (`OKAMI.state()`, `OKAMI.step(st,dt,vel)`): trote en diagonal con IK y polos (codo atrás, rodilla delante, corvejón atrás), largos fijos, topes, pies clavados, cabeza y cola con muelle. `tests/unit/okami-pose.test.js` lo comprueba (8 casos, verde).
+  - Visto con `mkZM({cap:2})` + `load('models/okami.glb')` en Chrome: se deforma bien, sin errores.
+- **No hecho:** el lobo NO está en `index.html` (falta enemigo, IA, ataque, dojo, códice, textos), ni galope, ni LOD.
+- **Siguiente:** decidir con Daniel su comportamiento (manada que rodea y muerde, salto) y meterlo como yokai con `spawnYokai`.
+
 ### 2026-12-08 23:45 · Claude Code
 - **Hecho:** repaso de la UI móvil del árbol v2 con la skill Impeccable (ya estaba instalada en `.claude/skills/impeccable`):
   - el detalle y el botón de volver, siempre a la vista;
