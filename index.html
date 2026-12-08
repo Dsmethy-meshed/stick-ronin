@@ -2190,6 +2190,23 @@ function updateTrap(){
  else return;
  P.trap={t:0,dmgT:.25,x:P.x,y:P.y,z:P.z,told:false};P.atk=null;P.charge=null;sfx('hurt');shake=Math.max(shake,.2);banner('¡ATRAPADO!');
 }
+/* ===== AVISOS 危 (F1-4, 8 dic 2026, Daniel) =====
+ Antes de cada ataque fuerte de onis y jefes: 危 rojo encima y la zona del golpe marcada en el suelo. La zona se va llenando y,
+ cuando está llena, llega el golpe: es el momento del dash (o de la esquiva perfecta 避). El aviso se borra solo si el enemigo
+ cambia de estado (aturdido, muerto…). Formas: circle (r, f = adelante según su giro, at = punto fijo o función), cone (r, half),
+ line (len, w, yaw fijo). sts = estados del enemigo durante los que sigue el aviso. */
+const PERIL=[],PERILC={};
+function peril(S,dur,sh){if(!S)return;for(let i=PERIL.length-1;i>=0;i--)if(PERIL[i].S===S)PERIL.splice(i,1);PERIL.push(Object.assign({S,t:0,dur},sh));if(PERIL.length>12)PERIL.shift()}
+function perilStep(){for(let i=PERIL.length-1;i>=0;i--){const q=PERIL[i];q.t+=DT;if(!q.S.alive||q.t>q.dur+.25||q.sts&&!q.sts.includes(q.S.st))PERIL.splice(i,1)}}
+function perilAt(q){const S=q.S;if(q.at)return typeof q.at==='function'?q.at():q.at;const f=q.f||0;return[S.x+Math.sin(S.yaw)*f,S.z+Math.cos(S.yaw)*f]}
+function perilDraw(){if(!PERIL.length)return;const C=PERILC.a||(PERILC.a=kcol('#e0283c')),C2=PERILC.b||(PERILC.b=kcol('#ff6a5a'));
+ for(const q of PERIL){const k=Math.min(1,q.t/q.dur),[cx,cz]=perilAt(q),y=groundAt(cx,(q.S.y||0)+1.5,cz)+.07,pulse=k>=1?.03*Math.sin(time*40):0;
+  const arc=(r,a0,a1,n,w,c)=>{let o=null;for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,pt=[cx+Math.sin(a)*r,y,cz+Math.cos(a)*r];if(o)gl(o,pt,w,c);o=pt}};
+  if(q.k==='circle'){arc(q.r+pulse,0,6.2832,28,.045,C);if(k>.02)arc(q.r*k,0,6.2832,22,.07,C2)}
+  else if(q.k==='cone'){const yw=q.S.yaw,h=q.half,ed=a=>[cx+Math.sin(a)*q.r,y,cz+Math.cos(a)*q.r];arc(q.r+pulse,yw-h,yw+h,20,.045,C);gl([cx,y,cz],ed(yw-h),.045,C);gl([cx,y,cz],ed(yw+h),.045,C);if(k>.02)arc(q.r*k,yw-h,yw+h,16,.07,C2)}
+  else if(q.k==='line'){const yw=q.yaw??q.S.yaw,fx=Math.sin(yw),fz=Math.cos(yw),rx=fz*q.w,rz=-fx*q.w,P0=(d,s)=>[cx+fx*d+rx*s,y,cz+fz*d+rz*s];
+   gl(P0(0,-1),P0(q.len,-1),.045,C);gl(P0(0,1),P0(q.len,1),.045,C);gl(P0(q.len,-1),P0(q.len,1),.045,C);gl(P0(0,-1),P0(0,1),.045,C);if(k>.02)gl(P0(q.len*k,-1),P0(q.len*k,1),.08,C2)}}}
+function perilLabels(put){for(const q of PERIL){const S=q.S,k=Math.min(1,q.t/q.dur);put(S.x,(S.y||0)+Math.min(2.3*(S.s||1)+.35,3.3),S.z,'危','kc','#ff2a2a',1.15+.35*k+(k>=1?.15*Math.sin(time*30):0))}}
 function tell(e,h){addP({k:'s',x:e.x,y:e.y+(h||e.h)*1.02,z:e.z,vx:0,vy:0,vz:0,life:.22,max:.22,size:.32,c:[1,.25,.2]})}
 // 危: ataques imparables
 const bowSp=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.strokeStyle='#ff3b2a';g.lineWidth=9;g.beginPath();g.arc(64,64,40,0,7);g.stroke();g.lineWidth=7;for(const[a,b,x,y]of[[64,4,64,30],[64,98,64,124],[4,64,30,64],[98,64,124,64]]){g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke()}g.fillStyle='#ff3b2a';g.beginPath();g.arc(64,64,9,0,7);g.fill();
@@ -3211,9 +3228,9 @@ const YK={
  oni:{update(S,dh){
    const V=S.var||'aka';
    if(S.st==='walk'){ykSteer(S,ONI_V[V].spd||3,4);
-    if(V==='midori'&&S.atkCd<=0&&dh<8&&dh>2&&!P.dead){S.st='cwind';S.stT=.6;S.cdir=Math.atan2(P.x-S.x,P.z-S.z);sfx('charge');tell(S,2.4)}
-    else if(V==='ki'&&S.atkCd<=0&&dh<4.5&&!P.dead){S.st='hop';S.stT=.45;sfx('charge');tell(S,2.4)}
-    else if(V!=='midori'&&V!=='ki'&&S.atkCd<=0&&ykNear(S,V==='kuro'?3.4:2.9)){S.st='wind';S.stT=.85;sfx('charge')}
+    if(V==='midori'&&S.atkCd<=0&&dh<8&&dh>2&&!P.dead){S.st='cwind';S.stT=.6;S.cdir=Math.atan2(P.x-S.x,P.z-S.z);sfx('charge');tell(S,2.4);peril(S,.6,{k:'line',len:8.4,w:1,yaw:S.cdir,sts:['cwind']})}
+    else if(V==='ki'&&S.atkCd<=0&&dh<4.5&&!P.dead){S.st='hop';S.stT=.45;sfx('charge');tell(S,2.4);peril(S,.45+16/G,{k:'circle',r:4.2,at:[S.x,S.z],sts:['hop','hopAir']})}
+    else if(V!=='midori'&&V!=='ki'&&S.atkCd<=0&&ykNear(S,V==='kuro'?3.4:2.9)){S.st='wind';S.stT=.85;sfx('charge');tell(S,2.4);peril(S,.85,{k:'circle',r:V==='kuro'?3.2:2.5,f:V==='kuro'?2.1:1.7,sts:['wind']})}
     else if((S.rockCd=(S.rockCd||rand(1,2.5))-DT)<=0&&dh>4.5&&dh<17&&!P.dead){let g=-1,gd=4.5;zs.forEach((z,k)=>{if(z.alive&&!z.kind&&!z.spider&&!z.inRag&&!z.iaiT){const d=Math.hypot(z.x-S.x,z.z-S.z);if(d<gd){gd=d;g=k}}});if(g>=0){S.grab={mini:!!zs[g].mini};zs.splice(g,1);S.grab2=null;if(V==='ao'){let g2=-1,gd2=5;zs.forEach((z,k)=>{if(z.alive&&!z.kind&&!z.spider&&!z.inRag&&!z.iaiT){const d=Math.hypot(z.x-S.x,z.z-S.z);if(d<gd2){gd2=d;g2=k}}});if(g2>=0){S.grab2={mini:!!zs[g2].mini};zs.splice(g2,1)}}S.st='throw';S.stT=V==='ao'?.55:.75;S.rockCd=V==='ao'?rand(1.6,2.6):rand(2.2,3.6);sfx('charge');tell(S,2.3)}else S.rockCd=rand(.8,1.5)}} // solo lanza zombis que coge (antes los creaba de la nada y la oleada no acababa)
    else if(S.st==='throw'){S.vx*=.8;S.vz*=.8;S.yaw=Math.atan2(P.x-S.x,P.z-S.z);S.stT-=DT;if(S.stT<=0){oniThrow(S);if(S.grab2){S.grab=S.grab2;S.grab2=null;DELAY.push({t:.18,fn:()=>{if(S.alive){const px=P.x,pz=P.z;oniThrow(S)}}})}S.st='rec';S.stT=.45}}
    else if(S.st==='hop'){S.vx*=.7;S.vz*=.7;S.stT-=DT;if(S.stT<=0){S.st='hopAir';S.vy=8;S.airT=0;sfx('jump')}}
@@ -3251,9 +3268,9 @@ const YK={
    S.grabCd=(S.grabCd??3)-DT;S.jumpCd=(S.jumpCd??5)-DT;S.thrCd=(S.thrCd??4)-DT;const face=()=>{S.yaw=Math.atan2(P.x-S.x,P.z-S.z)};
    if(S.st==='walk'){ykSteer(S,2.3,3);
     if(!P.dead&&!P.held){
-     if(S.grabCd<=0&&dh<3&&Math.abs(P.y-S.y)<2.2){S.st='reach';S.stT=.5;sfx('charge');tell(S,1.05)}
-     else if(S.atkCd<=0&&dh<4.8){S.st='sweepW';S.stT=.85;sfx('charge');tell(S,1.05)}
-     else if(S.jumpCd<=0&&dh>6&&dh<17){S.st='crouch';S.stT=.65;sfx('charge');tell(S,1.05)}
+     if(S.grabCd<=0&&dh<3&&Math.abs(P.y-S.y)<2.2){S.st='reach';S.stT=.5;sfx('charge');tell(S,1.05);peril(S,.5,{k:'circle',r:1.7,f:2.3,sts:['reach']})}
+     else if(S.atkCd<=0&&dh<4.8){S.st='sweepW';S.stT=.85;sfx('charge');tell(S,1.05);peril(S,.85,{k:'cone',r:5.3,half:1.9,sts:['sweepW']})}
+     else if(S.jumpCd<=0&&dh>6&&dh<17){S.st='crouch';S.stT=.65;sfx('charge');tell(S,1.05);peril(S,1.7,{k:'circle',r:4.4,at:()=>[P.x,P.z],sts:['crouch']})}
      else if(S.thrCd<=0&&dh>5){S.st='throw';S.stT=.9;sfx('charge');tell(S,1.05)}}}
    else if(S.st==='reach'){S.vx*=.7;S.vz*=.7;if(S.stT>.2)face();S.stT-=DT;if(S.stT<=0){const F=[Math.sin(S.yaw),Math.cos(S.yaw)],hx=S.x+F[0]*2.3,hz=S.z+F[1]*2.3;
      if(!P.dead&&!P.held&&P.dashT<=0&&!(P.mpSwap?false:siegeAir(P))&&Math.hypot(P.x-hx,P.z-hz)<1.7&&Math.abs(P.y-S.y)<2.5){SIEGE.grabReq={S,who:P.mpSwap||'P'};S.st='hold';S.stT=9}else{S.st='rec';S.stT=.8}S.grabCd=rand(5,8)}}
@@ -3262,7 +3279,7 @@ const YK={
      SIEGE.hits.push({x:S.x,y:S.y,z:S.z,r:5.3,dmg:30,yaw:S.yaw,half:1.9,knock:13,launch:6,S});sfx('whoosh');shake=Math.max(shake,.3);hitstop=Math.max(hitstop,.05);
      for(const z of zs)if(z.alive&&!z.spider&&Math.hypot(z.x-S.x,z.z-S.z)<5.3)launchZombie(z,[(z.x-S.x)*2.5,6,(z.z-S.z)*2.5])}}
    else if(S.st==='sweep'){S.stT-=DT;if(S.stT<=0){S.st='rec';S.stT=.7;S.atkCd=rand(2.2,3.2)}}
-   else if(S.st==='crouch'){S.vx*=.7;S.vz*=.7;face();S.stT-=DT;if(S.stT<=0){const T=1.05;S.jtx=P.x;S.jtz=P.z;S.vx=(P.x-S.x)/T;S.vz=(P.z-S.z)/T;S.vy=G*T/2;S.st='air';S.airT=0;sfx('jump');dust([S.x,S.y,S.z],14,3,true)}}
+   else if(S.st==='crouch'){S.vx*=.7;S.vz*=.7;face();S.stT-=DT;if(S.stT<=0){const T=1.05;S.jtx=P.x;S.jtz=P.z;S.vx=(P.x-S.x)/T;S.vz=(P.z-S.z)/T;S.vy=G*T/2;S.st='air';S.airT=0;sfx('jump');{const o=PERIL.find(q=>q.S===S);peril(S,1.7,{k:'circle',r:4.4,at:[S.jtx,S.jtz],sts:['air']});if(o)PERIL[PERIL.length-1].t=o.t}dust([S.x,S.y,S.z],14,3,true)}}
    else if(S.st==='air'){S.airT+=DT;if(tick%4===0)ring([S.jtx,groundAt(S.jtx,S.y+1,S.jtz)+.05,S.jtz],4.4*Math.min(1,S.airT/1.05),.12);
     if(S.airT>.3&&S.onGround){const p=[S.x,S.y,S.z];SIEGE.hits.push({x:S.x,y:S.y,z:S.z,r:4.4,dmg:35,launch:10,knock:9,S,jump:1});ring(p,4.4,.55);ring(p,2.2,.35);dust(p,34,5,true);debris(p,20);sfx('blunt');shake=Math.max(shake,.7);hitstop=Math.max(hitstop,.1);fovKick=14;
      for(const z of zs)if(z.alive&&!z.spider&&Math.hypot(z.x-S.x,z.z-S.z)<4.4)launchZombie(z,[(z.x-S.x)*3,9,(z.z-S.z)*3]);
@@ -4339,6 +4356,7 @@ function kgLabels(){if(!KLAB){KLAB=document.createElement('div');KLAB.id='klab';
   let c=0;for(const e of zs){if(c>=8)break;if(e.alive&&e.champ&&Math.hypot(e.x-P.x,e.z-P.z)<16){c++;const T=TATARI[e.champ];put(e.x,e.y+(e.h||1.8)+.55,e.z,T.k,'kc',T.c,1+.12*Math.sin(time*6))}}
   for(const M of MENAS){if(n>=els.length)break;KV3.set(M.x,M.y+2.3,M.z).project(camera);const back=KV3.z>1;let u=back?-KV3.x:KV3.x,v=back?-1:KV3.y;const off=back||Math.abs(u)>.86||v>.5||v<-.4;u=clamp(u,-.86,.86);v=clamp(v,-.4,.5);const el=els[n++];el.className='km'+(off?' off':'');el.textContent='⛏';el.style.color=FJ.st[M.st].c;el.style.transform=`translate(${((u+1)/2*W).toFixed(0)}px,${((1-v)/2*H).toFixed(0)}px) translate(-50%,-50%)`;el.style.display='block'}
   const G=RUN.kg;if(G&&G.hok)G.hok.forEach((h,i)=>put(h.x,h.y+2.5,h.z,KAMI[h.ka].ico,'kh'+(i===G.hokSel?' on':''),'#fff',1))}
+ if(state==='play')perilLabels(put);
  for(let i=n;i<els.length;i++)if(els[i].style.display!=='none')els[i].style.display='none'}
 
 // ---------- estilos Ryū: desbloqueo y maestría (se guardan entre partidas) ----------
@@ -5361,7 +5379,7 @@ function step(){
  input.jumpP=input.atkP=input.dashP=input.hookP=false;
  if(state!=='title'){
   if(SIEGE.on){siegeAI();siegeStep()}else{updateZombies();updateSpiders();updateYokai();bossFx()}updateFalls();mpProxyPush('proj');updateSlashes();updateProj();mpProxyPop();kgStep();if(state==='play')updateLoot();for(const r of rags)updateRag(r);rags=rags.filter(r=>!r.dead&&(r.keep||r.convert||r.life<8));
-  if(state==='play')updateWaves();
+  if(state==='play'){updateWaves();perilStep()}
   comboT-=DT;if(comboT<=0)combo=0;if(state==='dead')deadT+=DT;
  }
  bannerT=Math.max(0,bannerT-DT);
@@ -5455,7 +5473,7 @@ function draw(){
     const ox=B.o[0]*e.s,oz=B.o[2]*e.s;bEll(FIL,[j[0]+ox*cy+oz*sy,j[1]+B.o[1]*e.s,j[2]-ox*sy+oz*cy],r*B.sx,r*B.sy,r*B.sz,e.yaw+B.yw,B.c)}}
 
  }
- drawSpiders();drawYokai();drawRocks();drawFly();flyDraw();drawDism(zmOn);drawArsenal();kgDrawFx();if(zmOn)ZM.end();if(zmOn&&CROWD)CROWD.end();else if(CROWD&&CROWD.ready){CROWD.begin(time,false);CROWD.end()}if(ZMO_ON)ZMO.end();bossMdlEnd();
+ drawSpiders();drawYokai();drawRocks();drawFly();flyDraw();drawDism(zmOn);drawArsenal();kgDrawFx();perilDraw();if(zmOn)ZM.end();if(zmOn&&CROWD)CROWD.end();else if(CROWD&&CROWD.ready){CROWD.begin(time,false);CROWD.end()}if(ZMO_ON)ZMO.end();bossMdlEnd();
  for(const g of ghostsArr)for(const[a,b]of BONES)ghost(g.J[a],g.J[b],.05*g.life/.25+.01);
  const W=weapon();marker.visible=false;pin.visible=false;ribM.visible=false;craneDraw();spGuide.visible=!!(P&&P.spAim&&!P.dead);if(spGuide.visible){spGuide.position.set(P.x,groundAt(P.x,P.y+.1,P.z)+.04,P.z);spGuide.rotation.y=P.spAim.d;spGuide.children[1].material.opacity=.65+.25*Math.sin(time*12)}for(const t in WT){WT[t].g.visible=false;if(WT[t].g2)WT[t].g2.visible=false}
  if(!P.dead){
@@ -5547,6 +5565,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Paredes y gancho:</b> corre contra una pared para subir o correr por ella; al frenarte clavas el arma. Pulsa <b>GANCHO</b> para impulsarte hacia la marca blanca.</p>
    <p><b>Ataques:</b> toca ⚔ para encadenar combos, mantén ⚔ para el ataque cargado y usa <b>ESPECIAL</b> para la técnica propia de cada arma.</p>
    <p><b>Especial y dash (un solo botón):</b> si el especial está listo, sale el especial; si está recargando, el botón hace <b>DASH</b>. Los 3 puntos de encima son el especial (rojo) y 2 cargas de dash (blancas), que vuelven de una en una (~1,25 s). Una esquiva perfecta 避 te devuelve una carga.</p>
+   <p><b>Avisos 危:</b> antes de un ataque fuerte, los onis y los jefes muestran 危 encima y marcan en rojo la zona del golpe en el suelo. Cuando la zona se llena, llega el golpe: sal con un dash (si lo haces justo, esquiva perfecta).</p>
    <p><b>En el aire:</b> ⚔ ejecuta el golpe en caída (con ofuda te teletransportas al suelo con onda). Salta sobre las cabezas y vuelve a saltar para pisotearlos. Los trozos cortados se levantan como mini zombis: acaba con todos.</p>
    <p><b>Voladores (tengu, cuervos e ittan-momen):</b> engánchalos con el gancho para colgarte en vuelo; ataca para rematarlos, pulsa <b>SALTO</b> para soltarte o <b>GANCHO</b> para saltar al siguiente. Encadenar bajas aéreas cura y reduce recarga.</p>
    <h3>Armería, bendiciones y forja</h3>
@@ -5896,8 +5915,8 @@ YK.karura={update(S,dh){
   switch(S.st){
    case'walk':{if(tRide||P.dead){S.vx*=.9;S.vz*=.9;S.yaw+=DT*.8;ground();break}
     if(dh>2.6)ykSteer(S,5.6,3);else{S.vx*=.85;S.vz*=.85;face()}ground();S.ph+=Math.hypot(S.vx,S.vz)*DT*1.4;
-    if(S.gustCd<=0&&dh<6.5){S.st='rear';S.stT=.9;sfx('charge');tell(S,3.4)}
-    else if(S.diveCd<=0&&dh>6&&dh<22){S.st='rise';S.stT=1;S.vict=me;S.tx=P.x;S.tz=P.z;sfx('charge')}
+    if(S.gustCd<=0&&dh<6.5){S.st='rear';S.stT=.9;sfx('charge');tell(S,3.4);peril(S,.9,{k:'circle',r:5.5,at:()=>[S.x,S.z],sts:['rear']})}
+    else if(S.diveCd<=0&&dh>6&&dh<22){S.st='rise';S.stT=1;S.vict=me;S.tx=P.x;S.tz=P.z;sfx('charge');peril(S,1.3,{k:'circle',r:3.5,at:()=>[S.tx,S.tz],sts:['rise','dive']})}
     else if(S.plCd<=0&&dh<14){S.st='plumeUp';S.stT=.9;sfx('charge');banner('🪶 ¡LLUVIA DE PLUMAS!')}
     else if(S.snCd<=0&&!P.held){S.st='chase';S.stT=3.5;S.vict=me;sfx('charge');banner('🦅 ¡KARURA va a por '+(me==='P'?'TI':me.name)+'!')}
     break}
@@ -5913,7 +5932,7 @@ YK.karura={update(S,dh){
      S.vx=S.vz=S.vy=0;S.st='rec';S.stT=1.2;S.diveCd=rand(8,11)}break}
    case'chase':{const V=S.vict;if(V!=='P'&&(!V||V.down||V.ride||V.carried)||V==='P'&&(P.dead||P.ride)){S.st='walk';S.snCd=3;break}
     if(me!==V){/* su presa no es el objetivo de este grupo: sigue igual hacia ella */const tx=V==='P'?P.x:V.x,tz=V==='P'?P.z:V.z,dx=tx-S.x,dz=tz-S.z,d=Math.hypot(dx,dz)||1;S.yaw=Math.atan2(dx,dz);S.vx+=(dx/d*8-S.vx)*Math.min(1,DT*4);S.vz+=(dz/d*8-S.vz)*Math.min(1,DT*4);ground();S.stT-=DT;if(d<2.1){S.st='grab';S.stT=.55;tell(S,3)}if(S.stT<=0){S.st='walk';S.snCd=5}break}
-    ykSteer(S,8,4);ground();S.ph+=Math.hypot(S.vx,S.vz)*DT*1.4;S.stT-=DT;if(dh<2.1){S.st='grab';S.stT=.55;tell(S,3);sfx('charge')}if(S.stT<=0){S.st='walk';S.snCd=5}break}
+    ykSteer(S,8,4);ground();S.ph+=Math.hypot(S.vx,S.vz)*DT*1.4;S.stT-=DT;if(dh<2.1){S.st='grab';S.stT=.55;tell(S,3);sfx('charge');peril(S,.55,{k:'circle',r:3,at:()=>[S.x,S.z],sts:['grab']})}if(S.stT<=0){S.st='walk';S.snCd=5}break}
    case'grab':{S.vx*=.7;S.vz*=.7;ground();S.stT-=DT;if(S.stT<=0){const V=S.vict,o=V==='P'?P:V,ok=o&&!(V==='P'?P.dead||P.ride:V.down||V.ride)&&Math.hypot(o.x-S.x,o.z-S.z)<3&&!(V==='P'?P.dashT>0:false);
      if(ok){S.carry={who:V};if(V==='P'){P.carried=S;P.atk=null;P.charge=null;P.grap=null;banner('🦅 ¡KARURA TE LLEVA! Que te ayuden desde lo alto')}else{V.carried=S;banner('🦅 ¡Se lleva a '+V.name+'! Engánchale desde lo alto')}
       S.st='carry';S.stT=5.5;S.carryHp=S.hp;S.orb=Math.atan2(S.x,S.z);sfx('whoosh')}else{S.st='rec';S.stT=.6;S.snCd=6}}break}
