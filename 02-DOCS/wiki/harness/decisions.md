@@ -23,3 +23,10 @@
 - La forja se explica una sola vez con un cartel animado casi sin texto (Daniel).
 - El bosque de sakura solo se gana superando la oleada 20 en las azoteas, también en las versiones de pruebas (Daniel). Sustituye al atajo de dev.
 - Los mapas se editan en Blender con un addon propio, por fases; no se rehace el juego en un motor (Daniel).
+
+## 8 dic 2026
+- El Modo Historia vive dentro de `index.html` como un modo más (`TRAIN.story`, igual que dojo y asedio); prohibido un HTML aparte (Daniel).
+- El Callejón de Duelo se hizo en código como mapa 2 (`ALLEY_B`), porque `MAPJ` solo admite el bosque; se pasará a Blender cuando el formato lo permita.
+- Con un enemigo fijado (◎), GANCHO tira hacia él (gancho ofensivo); sin fijar, el gancho de siempre a los tejados.
+- La guardia tiene su clip editable en el editor (ranura `katana:guard`); si no está activo, el juego usa una pose de serie igual.
+- El Hito B no empieza hasta que Daniel valide el Hito A en su Android.

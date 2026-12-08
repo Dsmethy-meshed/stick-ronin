@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-08T18:30:00+01:00
+timestamp: 2026-12-08T20:15:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -27,66 +27,95 @@ Los módulos en `src/story/` (`engine/story-core.js`) son **solo lógica pura en
 
 ---
 
-## 1. Foto actual (8 dic 2026 · 18:30)
+## 1. Foto actual (8 dic 2026 · 20:15)
 
 - **Dirección aprobada:** **v2.0 — Modo Historia** (brawler acrobático vertical estilo Sekiro en mapa semiabierto por distritos, 100 % un jugador, dentro del motor real Three.js 0.172.0 de `index.html`).
-- **Modo Arena / Arcade:** **v1.7** congelada e intacta en `index.html` (comprobado: Kago, Arena y dojo igual que antes).
-- **Fase 0:** **cerrada** (`f0-1` a `f0-4` hechas).
-- **Hito A («Callejón de Duelo»):** **en curso**. Hecha la parte del jugador de `ha-2` (guardia, parry, postura).
+- **Modo Arena / Arcade:** **v1.7** congelada e intacta en `index.html` (comprobado: Kago, Arena, dojo, azoteas y bosque igual que antes).
+- **Fase 0:** **cerrada**.
+- **Hito A («Callejón de Duelo»):** **código completo** (`ha-1` a `ha-4` hechas). Quedan dos cosas:
+  - `ha-5` a medias: el Callejón está hecho en código y falta pasarlo a Blender/MAPJ;
+  - `ha-6`: la prueba de Daniel en su Android, que es la puerta Go/No-Go.
 
 ---
 
 ## 2. Qué SÍ está construido y verificado vs Qué NO
 
-### ✅ Construido y verificado
-- **GDD, Roadmap y continuidad multi-agente:** [stick-ronin-gdd.md](stick-ronin-gdd.md), [roadmap.md](roadmap.md), `roadmap.html`, `roadmap-data.js`, `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`.
-- **Sincronización v1.7 (`f0-1`)** y **métricas bloqueadas (`f0-4`)**.
-- **Modo `STORY` dentro de `index.html` (`f0-2`, 8 dic 2026):**
-  - Bloque «MODO HISTORIA» junto a `startDojo` (`STORY`, `startStory`, `storyStep`, `storyHurt`, `storyDie`, `storyFoes`, `storyLabel`).
-  - Botón **物 Historia** en la portada (solo fuera de `github.io` mientras esté en pruebas).
-  - Arranca como el dojo o el asedio: `startGame()` y luego `TRAIN={story:true}`. Así no hay oleadas, guardado ni ranking. `kgOn()` devuelve `false` con `TRAIN.story`, así que no hay Kago.
-  - Mismo protagonista `ZMP`, katana con las animaciones `BUILTIN` de Daniel, parkour, gancho, `SUMIE` y `SRSFX` reales. Escenario provisional: las azoteas.
-  - Hay 3 zombis de práctica (`z.story`, 3 golpes cada uno). Cuando caen todos, a los 2,5 s sale otra ronda. Si mueres (`storyDie`), vuelves al inicio con la vida llena.
-  - `startGame` y `goMenu` apagan `STORY.on`.
-- **`engine/story-core.js` conectado (`f0-3`):**
-  - Se carga con `<script>` en `index.html`.
-  - `hurtPlayer` llama a `storyHurt`, que usa `SRStory.resolveIncomingAttack`. Resultados posibles:
-    - **parry** en los primeros 240 ms: 弾, chispas blancas, cámara lenta breve y aturde al atacante;
-    - **bloqueo**: llena la postura;
-    - **guardia rota** 崩: `P.guardBreak` 0,9 s;
-    - **Mikiri** al esquivar con dash.
-  - La vida la sigue llevando `hurtPlayer`.
-  - `storyStep` gestiona la guardia: pulsar abre el parry. Si estás al principio de un ataque, lo cancela (`canCancelAttack`); si no, la guardia queda en cola hasta que acaba el ataque. Atacar suelta la guardia. También copia la postura a `P.post`, la barra que ya existía bajo la vida.
-- **Control nuevo «guard»:** botón táctil `#bGuard` 守 (solo en Historia, a la izquierda de SALTO), tecla **L**, **LB** del mando (4) y fila en Ajustes.
+### ✅ Construido y verificado (todo dentro de `index.html`, bloque «MODO HISTORIA»)
+- **Modo `STORY`:**
+  - Botón **物 Historia** en la portada (solo fuera de `github.io`).
+  - Funciona con `TRAIN.story`: sin oleadas, Kago, guardado ni ranking.
+  - Usa los mismos `ZMP`, katana `BUILTIN`, parkour, gancho, `SUMIE` y `SRSFX`.
+- **Jugador:**
+  - Guardia 守: botón `#bGuard`, tecla L, LB del mando.
+  - Parry de 240 ms, bloqueo con postura, guardia rota 崩, Mikiri al esquivar y cancelación al principio del ataque.
+  - **Pose de guardia** (8 dic 2026): si existe un clip en la ranura `katana:guard`, se usa ese; si no, una pose de serie (hoja cruzada delante, rodillas flexionadas, 0,12 s de transición).
+- **Editor:**
+  - Clip «Katana · guardia 守 (Historia)» con `slot:'katana:guard'`; `GEN_V` subido a `g13` para que `mergeGen` lo añada a la biblioteca del móvil.
+  - Sale apagado. Al editarlo, el editor lo activa solo y el juego pasa a usarlo.
+- **Enemigos:** cada uno tiene su combatiente `SRStory` (`e.sr`) y una barra de postura ▰▱ encima.
+  - Golpearles y hacerles parry les sube la postura. Al romperla (崩), el siguiente golpe es una **ejecución 忍殺** con sello hanko.
+  - El duelista desvía de frente el 60 % de los golpes.
+  - Ataques 危 del duelista, con 0,55 s de aviso:
+    - **estocada**: solo se libra con Mikiri, porque la guardia no la para;
+    - **barrido**: hay que saltar.
+- **Lock-on ◎** (`#bLock`, tecla F, R3 del mando): la cámara y la puntería siguen al objetivo. Pulsar otra vez cambia de objetivo.
+- **Gancho ofensivo:** con ◎ fijado, GANCHO lanza al jugador contra el enemigo (`storyZipStep`, de 2,2 a 14 m). Al llegar, patada 蹴 que quita postura y aturde 0,45 s.
+- **Game feel por niveles** (`storyFeel`), de block a hit, parry y deathblow:
+  - hit-stop, temblor, destello negativo `#negFx`, bajada breve del sonido y sello `#hankoFx`;
+  - respeta Temblor y Destellos de Ajustes y `prefers-reduced-motion`;
+  - en el aire, cada golpe da una micro-suspensión para encadenar.
+- **Escenario Callejón de Duelo 決闘の路地** (`setMap(2)`, `alleyBuild`, `ALLEY_B`):
+  - calle de 4 m entre casas de 4 y 7 m, una tabla que cruza por arriba, cajas y una plaza con torii rojo;
+  - 2 zombis y el duelista, que espera bajo el torii hasta que llegas;
+  - los puntos de gancho salen solos de los bordes.
 - **Pruebas (8 dic 2026):**
-  - Playwright en 915×412: parry sin daño, bloqueo con postura, rotura tras 3 bloqueos, golpe sin guardia, muerte y vuelta, zombis reales atacando con y sin guardia, nueva ronda, y salida al menú.
-  - Arena con Kago encendido y dojo sin cambios.
+  - Playwright 915×412:
+    - parry, bloqueo, rotura, ejecución, desvío y los dos 危;
+    - lock-on, gancho a 4, 7 y 12 m, niveles de game feel y pose de guardia (de serie y con clip);
+    - el editor crea el clip con `g13`.
   - `npm test` 33/33 y `npm run test:e2e` en verde.
 
 ### ⬜ NO construido todavía
-- **Postura y ejecución de los enemigos:** ahora solo el jugador tiene combatiente `SRStory`.
-- **Ataques 危** (estocada → Mikiri, barrido → salto) y **enemigo duelista**.
-- **Lock-on**, gancho híbrido ofensivo, `createCameraJuice` y sectores.
-- **Animación de guardia:** al cubrirse el personaje no cambia de pose. Debe ser un clip editable en `editor.html` (regla 5 de CLAUDE.md).
-- **Escenario «Callejón de Duelo» en `MAPJ`:** por ahora se usan las azoteas de Arena.
-- **Prueba en el Android de Daniel.**
-- **Hitos B y C.**
+- **Prueba en el Android de Daniel (`ha-6`).**
+- **Callejón en Blender/MAPJ:** hoy `MAPJ` solo admite el bosque. El Callejón vive en código (`ALLEY_B`). Para pasarlo, hay que ampliar el formato y el addon a mapas que no sean el bosque.
+- **Modelos propios de duelista:** ahora es un zombi `ZM` más grande y granate.
+- **Sectores, cámara de `SRStory` (`createCameraJuice`) e Hitos B y C.**
 
 ---
 
 ## 3. Siguiente paso exacto al retomar
 
-1. **`ha-5`:** hacer el «Callejón de Duelo» como mapa `MAPJ` con el addon de Blender (`tools/blender/stickronin_mapas.py`, métricas de `src/story/metrics.js`) y cargarlo en `startStory()` en vez de `setMap(0)`.
-2. **`ha-2` (parte enemiga):** dar a cada enemigo de Historia su combatiente con `SRStory.createCombatant`.
-   - Sus golpes recibidos y los parrys del jugador le suben la postura (`addPosture`).
-   - Al romperla, el siguiente ⚔ es una ejecución 忍殺 (`executeDeathblow`) con sello bermellón.
-   - Añadir un duelista con ataques 危 (`storyKind:'thrust'|'sweep'` en el `from` que llega a `hurtPlayer`) y su aviso de 0,55 s.
-3. **`ha-1`:** lock-on con `SRStory.selectLockTarget` y animación de guardia editable en `editor.html`.
-4. Verificar con `npm test`, `npm run test:e2e` y capturas de `index.html` en modo `STORY` (Playwright, 915×412), y pedir a Daniel que lo pruebe en `dev` en su Android.
+1. **`ha-6`:** Daniel abre https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html en su Android y pulsa «物 Historia». Tiene que contestar:
+   - ¿El parry entra justo?
+   - ¿Se leen los 危 sin texto?
+   - ¿Va a 45-60 fps?
+   - ¿El gancho al enemigo se siente bien?
+2. Ajustar con sus notas:
+   - tiempos y daño en `SRStory.METRICS` (`src/story/metrics.js`, luego `npm run build:engine`);
+   - `storyPeril` (危);
+   - `storyZipStep` (gancho);
+   - `storyFeel` (niveles).
+3. Con su visto bueno: pasar el Callejón a Blender/MAPJ y cerrar el Hito A. **No empezar el Hito B sin su validación.**
 
 ---
 
 ## 4. Registro de relevos (más reciente arriba)
+
+### 2026-12-08 20:15 · Claude Code
+- **Fase:** Hito A
+- **Construido:**
+  - postura y ejecución 忍殺 de los enemigos;
+  - duelista con 危 estocada y barrido;
+  - lock-on ◎;
+  - Callejón de Duelo (mapa 2 en código);
+  - game feel por niveles;
+  - gancho ofensivo con patada 蹴 y combo aéreo;
+  - pose de guardia con el clip editable `katana:guard` en `editor.html`.
+  - Commits en `dev`: 26ca363, 6cbdbbb, 1252813, 8b9751b y d6d8e5c.
+- **Probado:** los casos de Playwright de §2, `npm test` 33/33 y `npm run test:e2e` en verde.
+- **No construido / pendiente:** prueba en Android, Callejón en MAPJ y modelo de duelista.
+- **No tocado:** Modo Arena, Kago, forja, modelos y addon de Blender.
+- **Archivos tocados:** `index.html`, `editor.html`, `roadmap-data.js`, `02-DOCS/wiki/gdd/handoff.md`, `CLAUDE.md`, worklog y decisiones.
 
 ### 2026-12-08 18:30 · Claude Code
 - **Fase:** F0 → Hito A
