@@ -3,7 +3,7 @@ type: design
 title: Stick Rōnin 3D — Roadmap (survivor hack-and-slash)
 description: Plan por fases desde el giro del 8 dic 2026. Primero combate más claro, luego contenido y progresión, y rendimiento móvil.
 tags: [roadmap, survivor, hack-and-slash, mobile, game-feel]
-timestamp: 2026-12-08T21:00:00+01:00
+timestamp: 2026-12-08T22:00:00+01:00
 status: agreed-v3
 ---
 
@@ -22,8 +22,8 @@ status: agreed-v3
 1. Dash con cargas ajustado en Android.
 2. Esquiva perfecta 避 pulida: ventana, recarga y señal de golpe entrante.
 3. HUD táctil con menos botones y más claros.
-4. Avisos 危 en ataques fuertes de onis y jefes.
-5. Postura y ejecución 忍殺 en jefes y onis grandes.
+4. Avisos 危 en ataques fuertes de onis y jefes. ✅
+5. Postura y ejecución 忍殺 en jefes. ✅ (onis grandes, pendiente)
 6. Game feel por niveles.
 7. Validación en Android.
 
@@ -32,7 +32,9 @@ status: agreed-v3
 1. Revisión arma por arma.
 2. Tercer mapa con Blender/MAPJ.
 3. Jefe nuevo.
-4. Metas largas: árbol, prestigio y desafíos.
+4. Metas largas: árbol (rama 宝 Tesoro ✅), prestigio y desafíos.
+5. Cofres 箱 con objetos pasivos 道具 y transformaciones por parejas ✅ (petición de Daniel, 8 dic 2026).
+6. Más dificultad desde la oleada 10 ✅ (`KG.late`).
 
 ## F3 · Rendimiento móvil
 **Puerta:** 45–60 fps en el Android de Daniel en la oleada 15 del bosque.

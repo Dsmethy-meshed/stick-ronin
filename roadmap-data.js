@@ -20,32 +20,34 @@ window.ROADMAP_DATA = {
   meta: {
     project: "Stick Rōnin 3D",
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
-    baseline: "v1.7 publicada + dash con cargas en dev",
+    baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-08 21:00",
-    updatedBy: "Claude Code (giro a survivor, dash con cargas, Historia retirada)",
+    updatedAt: "2026-12-08 22:00",
+    updatedBy: "Claude Code (avisos 危, postura 忍殺 en jefes, cofres 箱 con objetos 道具, rama 宝 del árbol, dificultad desde la oleada 10)",
     activePhaseId: "f1-combate",
     summary:
-      "Daniel descartó el Modo Historia: el juego se centra en el survivor hack-and-slash de oleadas. Ya está en dev el primer cambio de combate: LANZAR hace el especial si está listo y, si no, gasta una de 2 cargas de dash que se recargan (3 puntos sobre el botón). La esquiva perfecta 避 devuelve una carga. El Modo Historia (guardia, lock-on, Callejón) se quitó de index.html. Siguen: más combate claro, contenido y progresión, y rendimiento móvil."
+      "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
   },
 
   handoff: {
     whereWeLeftOff:
-      "Commit 4245302 en dev: dash con 2 cargas (DASHC, dashRecharge, pipsHUD, #dpips) tras el especial en el mismo botón; la esquiva perfecta kgPerfect devuelve una carga y da un destello (negFlash, respeta Destellos). Se quitó el Modo Historia entero de index.html (STORY, Callejón/mapa 2, botones 守 y ◎, teclas L/F) y el clip de guardia del editor (GEN_V g14). engine/story-core.js y sus tests siguen en el repo, sin cargarse, para reciclar postura/ejecución.",
+      "Commits 241be52 (avisos 危), 8c17c29 (dificultad desde la oleada 10: KG.late/lateK), 3451ed9 (cofres 箱, objetos 道具, transformaciones por parejas DGREC y rama 宝 Tesoro del árbol) y 617d47d (postura 体幹 y ejecución 忍殺 en Ō-oni y Karura, BPO) en dev. Probado con Playwright; sin probar en Android.",
     nextExactStep:
-      "1) Daniel prueba el dash con cargas en Android (https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html): ¿1,25 s de recarga va bien? ¿se ven los 3 puntos sobre LANZAR? 2) Con su visto bueno, f1-4: avisos 危 legibles en los ataques fuertes de onis y jefes. 3) f1-5: postura y ejecución 忍殺 en jefes y onis grandes, reutilizando engine/story-core.js.",
+      "1) Daniel prueba en Android (https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html): dash con cargas, avisos 危, postura de jefes, cofres y dificultad pasada la oleada 10. 2) Ajustar números según su prueba (CH.need, BPO, KG.late). 3) f1-3: revisar el HUD táctil. 4) f1-6: terminar el game feel por niveles. 5) Actualizar la hoja de equilibrio (cargas del dash, KG.late, cofres).",
     builtNow: [
-      "Dash con 2 cargas tras el especial en el botón LANZAR (DASHC: 2 cargas, 1,25 s cada una, más rápido con recarga/bendición de dash)",
-      "HUD: 3 puntos sobre LANZAR (rojo = especial, blancos = dash) y sacudida del botón si no quedan cargas",
-      "Esquiva perfecta 避: devuelve una carga de dash y destello negativo breve (interruptor Destellos)",
-      "Modo Historia retirado de index.html y su clip de guardia del editor",
-      "Roadmap nuevo orientado a survivor hack-and-slash"
+      "Dash con 2 cargas tras el especial en LANZAR y 3 puntos encima (rojo especial, blancos dash)",
+      "Esquiva perfecta 避: devuelve una carga y destello",
+      "Avisos 危 con zona roja (círculo, cono o línea) en los ataques fuertes de onis, Ō-oni y Karura (PERIL)",
+      "Postura 体幹 en Ō-oni y Karura (barra amarilla bajo su vida): rota, aturdido 3,2 s y el siguiente golpe es la ejecución 忍殺 (18 % de su vida)",
+      "Cofres 箱 cada CH.need(n) bajas (barra 箱 en el marcador; dorado con 3 al matar un jefe): 10 objetos 道具 nivel 1-5, 6 huecos; parejas a nivel 3 = Henge",
+      "Árbol del rōnin: 4.ª rama 宝 Tesoro (Olfato, Equipaje, Cofre dorado, Alforja, Atajo)",
+      "Dificultad desde la oleada 10 (KG.late): por oleada +7 % vida, +6 % daño, +2 % velocidad (tope ×1,3) y más campeones"
     ],
     notBuiltYet: [
-      "Prueba del dash con cargas en el Android de Daniel",
-      "Avisos 危, postura/ejecución en jefes y game feel por niveles (reciclados de Historia)",
-      "Fases de contenido/progresión y de rendimiento móvil",
-      "Actualizar la hoja de equilibrio con las cargas del dash"
+      "Prueba en el Android de Daniel de todo lo anterior",
+      "f1-3 HUD táctil y f1-6 game feel por niveles completo",
+      "Hoja de equilibrio sin actualizar (cargas del dash, KG.late, cofres y postura)",
+      "Los cofres que hay en el suelo al guardar vuelven a aparecer en otro sitio al continuar (se guarda la cola RUN.kg.chQ, no la posición)"
     ],
     warnings: [
       "El Modo Historia está DESCARTADO (Daniel, 8 dic 2026). No volver a crearlo; sus piezas se reciclan en la Arena.",
@@ -120,9 +122,9 @@ window.ROADMAP_DATA = {
         { id: "f1-1", title: "Dash con cargas visible y ajustado en Android", tag: "Combate", status: "in_progress", owner: "Claude Code + Daniel", notes: "Hecho en dev. Falta la prueba de Daniel: tiempo de recarga, número de cargas y posición de los puntos." },
         { id: "f1-2", title: "Pulir la esquiva perfecta 避", tag: "Combate", status: "in_progress", owner: "Claude Code", notes: "Hecho: devuelve una carga y destello. Pendiente según la prueba: ventana (KG.pdWin 0,35 s), recarga (1,5 s) y señal más clara de que llega un golpe." },
         { id: "f1-3", title: "Revisar el HUD táctil: menos botones y más claros", tag: "Móvil", status: "pending", owner: "Por asignar", notes: "Estudiar gancho contextual, cambio de arma y tamaño/posición de botones." },
-        { id: "f1-4", title: "Avisos 危 en ataques fuertes de onis y jefes", tag: "Combate", status: "pending", owner: "Por asignar", notes: "Reciclado de Historia: aviso rojo de ~0,55 s antes del golpe; se esquiva con dash." },
-        { id: "f1-5", title: "Postura y ejecución 忍殺 en jefes y onis grandes", tag: "Combate", status: "pending", owner: "Por asignar", notes: "Reciclado de Historia con engine/story-core.js: golpes y esquivas perfectas llenan su postura; rota, ejecución con sello hanko." },
-        { id: "f1-6", title: "Game feel por niveles (golpe, esquiva perfecta, ejecución)", tag: "Game Feel", status: "pending", owner: "Por asignar", notes: "Reciclado de storyFeel: hit-stop, temblor, destello y bajada de sonido escalados, con los interruptores de Ajustes." },
+        { id: "f1-4", title: "Avisos 危 en ataques fuertes de onis y jefes", tag: "Combate", status: "done", owner: "Claude Code", notes: "PERIL: 危 encima y zona roja que se llena (círculo, cono, línea) en onis aka/ki/midori, Ō-oni y Karura. Commit 241be52." },
+        { id: "f1-5", title: "Postura y ejecución 忍殺 en jefes", tag: "Combate", status: "done", owner: "Claude Code", notes: "BPO en index.html (sin story-core): golpes, espalda y esquiva perfecta llenan la postura; rota, 3,2 s aturdido y 忍殺 quita 18 %. Onis normales aún no. Commit 617d47d." },
+        { id: "f1-6", title: "Game feel por niveles (golpe, esquiva perfecta, ejecución)", tag: "Game Feel", status: "in_progress", owner: "Claude Code", notes: "Reciclado de storyFeel: hit-stop, temblor, destello y bajada de sonido escalados, con los interruptores de Ajustes." },
         { id: "f1-7", title: "Validación en Android", tag: "Móvil", status: "pending", owner: "Daniel + Agente", notes: "Puerta Go/No-Go de la fase." }
       ]
     },
@@ -141,7 +143,9 @@ window.ROADMAP_DATA = {
         { id: "f2-1", title: "Revisión arma por arma (tras la kusarigama)", tag: "Armas", status: "pending", owner: "Por asignar", notes: "Animaciones editables en el editor, especial y estilo Ryū de cada una." },
         { id: "f2-2", title: "Tercer mapa (Blender/MAPJ)", tag: "Mapas", status: "pending", owner: "Por asignar", notes: "Con el addon de Blender; ampliar MAPJ más allá del bosque." },
         { id: "f2-3", title: "Jefe nuevo", tag: "Enemigos", status: "pending", owner: "Por asignar", notes: "Con avisos 危 y postura de la fase 1." },
-        { id: "f2-4", title: "Metas largas: árbol del rōnin, prestigio y desafíos", tag: "Progresión", status: "pending", owner: "Por asignar", notes: "Ampliar MTREE/META con objetivos semanales o retos por arma." }
+        { id: "f2-4", title: "Metas largas: árbol del rōnin, prestigio y desafíos", tag: "Progresión", status: "in_progress", owner: "Claude Code", notes: "Hecha la 4.ª rama 宝 Tesoro. Faltan objetivos semanales o retos por arma." },
+        { id: "f2-5", title: "Cofres 箱 con objetos pasivos 道具 y transformaciones", tag: "Progresión", status: "done", owner: "Claude Code", notes: "Petición de Daniel (estilo Vampire Survivors). CH, DOGU, DGREC. Commit 3451ed9. Falta ajustar con su prueba." },
+        { id: "f2-6", title: "Más dificultad desde la oleada 10", tag: "Equilibrio", status: "done", owner: "Claude Code", notes: "Daniel: «muy raro morirse» desde la 10. KG.late/lateK. Commit 8c17c29. Ajustar tras su prueba." }
       ]
     },
     {
@@ -165,6 +169,16 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-08 22:00",
+      agent: "Claude Code",
+      phase: "F1 combate + F2 progresión",
+      done:
+        "Avisos 危 (F1-4), postura 体幹 y ejecución 忍殺 en jefes (F1-5), cofres 箱 con objetos 道具 y transformaciones por parejas, rama 宝 Tesoro en el árbol y dificultad extra desde la oleada 10. Probado con Playwright; npm test y test:e2e en verde.",
+      notDone:
+        "Prueba en Android, hoja de equilibrio, HUD táctil (f1-3) y game feel por niveles completo (f1-6).",
+      files: ["index.html", "roadmap-data.js", "02-DOCS/wiki/gdd/handoff.md", "02-DOCS/wiki/gdd/roadmap.md", "02-DOCS/wiki/gdd/stick-ronin-gdd.md", "CLAUDE.md"]
+    },
     {
       date: "2026-12-08 21:00",
       agent: "Claude Code",

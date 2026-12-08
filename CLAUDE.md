@@ -187,6 +187,10 @@ Servicios externos que usa el juego:
   - LANZAR hace el especial si está listo; si no, gasta una de las **2 cargas de dash**, que vuelven de una en una (1,25 s ÷ `SM.cd`, menos con `KS.dcd`).
   - Encima del botón hay 3 puntos: rojo = especial, blancos = cargas. Sin cargas, el botón se sacude (`dashEmpty`).
   - La esquiva perfecta (`kgPerfect`) devuelve una carga y da un destello (`negFlash`). Con Inari en 走, el segundo dash no gasta carga.
+- **Avisos 危 (8 dic 2026, `PERIL`, `peril(S,dur,forma)`):** 危 encima y zona roja (círculo, cono o línea) que se llena hasta el golpe; enganchados en oni (wind, cwind, hop), Ō-oni y Karura. Desaparece si el estado del enemigo cambia.
+- **Postura de jefes 体幹 / 忍殺 (8 dic 2026, `BPO`, `bpoAdd/bpoBreak/bpoStun/bpoExec`):** solo Ō-oni y Karura; barra en `#bossBar em`; rota = aturdido 3,2 s (no se llama a su `update`) y el siguiente golpe quita `BPO.exec` 18 % de la vida.
+- **Dificultad tardía (8 dic 2026, `KG.late`, `lateK(w,k)`):** desde la oleada 10, por oleada +7 % vida, +6 % daño recibido, +2 % velocidad de zombi (tope ×1,3) y más campeones.
+- **Cofres 箱 y objetos 道具 (8 dic 2026, bloque «COFRES»: `CH`, `DOGU`, `DGREC`, `chestKill`, `chestStep`, `chestOpen`, `chRoll`):** cada `CH.need(n)` bajas un cofre en el suelo (como mucho 3; dorado con 3 al matar un jefe); al pisarlo pausa y da un objeto pasivo (nivel 1-5, 6 huecos, estadísticas en `kgCalc`); parejas `DGREC` a nivel 3 = Henge (`RUN.kg.hgI`). Solo partida normal. Árbol: 4.ª rama 宝 Tesoro (`chs`, `dg0`, `gch`, `slot`, `rec`).
 
 ### Kago 加護: bendiciones de los kami (modo normal, dojo y asedio, desde el 27 nov 2026)
 Sustituyó a la forja vieja (bolsa, huecos, metal). Desde el 28 nov 2026 hay una forja nueva y más sencilla (rareza y afilado): ver «Forja sencilla». Inspirado en Hades e Isaac; diseño en `reports/Mejoras por sinergias estilo Hades.md` (carpeta principal). Todo el código está en el bloque «KAGO» de `index.html`; los números, en `KG` y en las tablas `KAMI`, `DUO`, `SHINPO`, `TSUCHI`, `RYU`, `KAMON`, `HENGE`, `TATARI`, `ZTYPE`, `WBASE` y `KAI`.
