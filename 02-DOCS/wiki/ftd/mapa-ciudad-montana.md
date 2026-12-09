@@ -98,7 +98,7 @@ Daniel: «no las hagas cubos simples… añade más props simples que llenen la 
 ## Menas en las paredes (9 dic 2026)
 Daniel: «que las menas solo salgan en paredes de terreno elevado… ya no te aparece una baliza encima… no desaparecen al terminar una ronda… no siempre te dan piedra».
 - `menaSpot`: en la ciudad, incrustadas en paredes de terrazas de 1,5 m o más (a 0,55-1,3 m de altura, con suelo libre delante, lejos de escaleras y a 3 m de otra). En el bosque, que no tiene terrazas, siguen en el suelo.
-- Sin baliza 3D ni marca ⛏ en pantalla, sin aviso «¡Menas!». Roca gris con vetas claras iguales para todas.
+- Sin baliza 3D ni marca ⛏ en pantalla, sin aviso «¡Menas!». Roca gris con vetas de un color al azar (`MENA_VC`: hueso, celeste, rojo, oro, violeta, verde, naranja) que es solo decoración y no dice qué hay dentro.
 - No se borran al acabar la oleada: cada oleada añade 2-3 (+ nodo Minero), tope `MENA_MAX` 10. Se vacían al empezar partida (`fjReset`).
 - `menaLoot`: piedra 45 % (cae delante de la pared), tama 2-4 20 %, acero 15 %, oro 10 %, vacía 10 %.
 - Ayuda de la forja y mensaje «Sin piedras» actualizados.

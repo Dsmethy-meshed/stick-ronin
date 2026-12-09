@@ -5519,6 +5519,7 @@ const MENA_G=new THREE.DodecahedronGeometry(.5,0),MENA_M={};
   sin baliza ni marca en pantalla: hay que encontrarlas. No se borran al acabar la oleada: cada oleada añaden 2-3 más (tope MENA_MAX)
   y al romperlas no siempre dan piedra (menaLoot). */
 const MENA_MAX=10;
+const MENA_VC=[0xd9d2c3,0x7fc8d8,0xc8102e,0xe0b84a,0x9a7fd0,0x6fbf8a,0xe08a4a];/* colores de veta, solo decoración */
 function menaSpot(){
  if(MAP===0&&TOWN.T){const W=[];for(const b of TOWN.T)if(!b.cave&&b.y1-b.y0>=1.5)for(const[ax,az,bx,bz,nx,nz]of[[b.x0,b.z1,b.x1,b.z1,0,1],[b.x1,b.z0,b.x0,b.z0,0,-1],[b.x0,b.z0,b.x0,b.z1,-1,0],[b.x1,b.z1,b.x1,b.z0,1,0]])W.push({b,ax,az,bx,bz,nx,nz,L:Math.hypot(bx-ax,bz-az)});
   for(let k=0;k<80;k++){const w=W[(Math.random()*W.length)|0];if(!w||w.L<2)continue;const t=rand(.8,w.L-.8)/w.L,x0=lerp(w.ax,w.bx,t),z0=lerp(w.az,w.bz,t),fx=x0+w.nx*1.4,fz=z0+w.nz*1.4,gy=tH(fx,fz);
@@ -5532,8 +5533,9 @@ function menaSpawn(){if(!kgOn()||TRAIN&&TRAIN.siege)return;
  const mn=(FJ&&FJ.mena)||{n:[2,3],hits:3},n=Math.min(MENA_MAX-MENAS.length,mn.n[0]+(Math.random()<.5?1:0)+(mtOn()&&!TRAIN?MTS.mena|0:0));
  for(let i=0;i<n;i++){const S=menaSpot();if(!S)continue;const{x,y,z}=S;
   const st=fjRollStone(),g=new THREE.Group(),rock=new THREE.Mesh(MENA_G,MENA_M.r||(MENA_M.r=new THREE.MeshLambertMaterial({color:0x6f6a64,flatShading:true})));rock.scale.set(1.2,1,S.wall?.75:1.2);rock.rotation.set(rand(0,3),rand(0,3),0);rock.castShadow=true;g.add(rock);
-  /* vetas: brillan poco y no dicen qué hay dentro */
-  for(let j=0;j<4;j++){const v=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),MENA_M.v||(MENA_M.v=new THREE.MeshLambertMaterial({color:0xd9d2c3,emissive:0x2a2620,flatShading:true})));const a=j/4*6.283+rand(-.3,.3);v.position.set(Math.cos(a)*.45,rand(-.2,.35),Math.sin(a)*.45);v.rotation.set(rand(0,3),rand(0,3),0);g.add(v)}
+  /* vetas: color al azar solo de adorno, NO dice qué hay dentro (el botín se decide al romperla, menaLoot) */
+  const vc=MENA_VC[(Math.random()*MENA_VC.length)|0],vm=MENA_M['v'+vc]||(MENA_M['v'+vc]=new THREE.MeshLambertMaterial({color:vc,emissive:new THREE.Color(vc).multiplyScalar(.25),flatShading:true}));
+  for(let j=0;j<4;j++){const v=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),vm);const a=j/4*6.283+rand(-.3,.3);v.position.set(Math.cos(a)*.45,rand(-.2,.35),Math.sin(a)*.45);v.rotation.set(rand(0,3),rand(0,3),0);g.add(v)}
   if(S.wall)g.rotation.y=Math.atan2(S.wall[0],S.wall[1]);g.position.set(x,y+S.h,z);scene.add(g);MENAS.push({x,y,z,st,hp:mn.hits,g,hitId:-1,pulse:0,wall:S.wall})}}
 /* botín al romper una mena: piedra 45 %, tama 20 %, acero 15 %, oro 10 %, vacía 10 % */
 function menaLoot(M){const r=Math.random();if(r<.45){fjDropStone(M.x+(M.wall?M.wall[0]*.9:0),M.y,M.z+(M.wall?M.wall[1]*.9:0),M.st);return}
