@@ -31,7 +31,7 @@ status: agreed-v3
 **Puerta:** Daniel quiere seguir jugando después de la oleada 20.
 1. Revisión arma por arma.
 2. Tercer mapa con Blender/MAPJ.
-3. Jefe nuevo: **Ōmukade 大百足** ✅ (ciempiés/gusano yokai procedural con cadena Verlet, 36 patas IK, avisos 危, postura 忍殺 con corte de cola; oleada 15 y Dojo).
+3. Jefe nuevo: **Ōmukade 大百足** ✅ (ciempiés/gusano yokai procedural con cadena Verlet, 36 patas IK, avisos 危, postura 忍殺 con corte de cola; oleada 15 y Dojo). v2 (9 dic): silueta de ciempiés yokai y trepa las terrazas de la ciudad.
 4. Metas largas: árbol (rama 宝 Tesoro ✅), prestigio y desafíos.
 5. Cofres 箱 con objetos pasivos 道具 y transformaciones por parejas ✅ (petición de Daniel, 8 dic 2026).
 6. Más dificultad desde la oleada 10 ✅ (`KG.late`).
