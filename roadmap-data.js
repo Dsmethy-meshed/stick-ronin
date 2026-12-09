@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-09 13:00",
-    updatedBy: "Claude Code (ciudad de la montaña 山の町: mapa 0 ×4 con piezas de sculta y 4 secretos 秘)",
+    updatedAt: "2026-12-09 17:05",
+    updatedBy: "Antigravity (Gemini) — Locomoción procedural (f2-7: Foot-IK + 6 marchas SRCrowd) y jefe Ōmukade 大百足 (f2-3) subidos a dev sobre Ciudad de la montaña",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -31,7 +31,7 @@ window.ROADMAP_DATA = {
 
   handoff: {
     whereWeLeftOff:
-      "Commits 241be52 (avisos 危), 8c17c29 (dificultad desde la oleada 10: KG.late/lateK), 3451ed9 (cofres 箱, objetos 道具, transformaciones por parejas DGREC y rama 宝 Tesoro del árbol) y 617d47d (postura 体幹 y ejecución 忍殺 en Ō-oni y Karura, BPO) en dev. Probado con Playwright; sin probar en Android.",
+      "Implementados y verificados en local (41/41 tests Vitest + Chrome Playwright E2E + capturas visuales): (1) f2-7 Locomoción procedural de enemigos (engine/procedural-locomotion.js con Foot-IK analítico de 2 huesos, Foot Locking sin patinaje, muelles de lean/bank/bob/hit-react y brazos reactivos + SRCrowd ampliado de 2 a 6 marchas procedurales en GPU); (2) f2-3 Jefe nuevo Ōmukade 大百足 (engine/worm-boss.js: cadena Verlet de 18 segmentos con restricciones de distancia y ángulo máximo, deslizamiento suave por obstáculos con SRPhysics, 36 patas IK en onda metacrónica, renderizado InstancedMesh Sumi-e, avisos 危, postura BPO y ejecución 忍殺 con corte de segmentos de cola). Disponible en oleada 15 y en el Dojo.",
     nextExactStep:
       "1) Daniel prueba en Android (https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html): dash con cargas, avisos 危, postura de jefes, cofres y dificultad pasada la oleada 10. 2) Ajustar números según su prueba (CH.need, BPO, KG.late). 3) f1-3: revisar el HUD táctil. 4) f1-6: terminar el game feel por niveles. 5) Actualizar la hoja de equilibrio (cargas del dash, KG.late, cofres).",
     builtNow: [
@@ -44,7 +44,9 @@ window.ROADMAP_DATA = {
       "Postura 体幹 en Ō-oni y Karura (barra amarilla bajo su vida): rota, aturdido 3,2 s y el siguiente golpe es la ejecución 忍殺 (18 % de su vida)",
       "Cofres 箱 cada CH.need(n) bajas (barra 箱 en el marcador; dorado con 3 al matar un jefe): 10 objetos 道具 nivel 1-5, 6 huecos; parejas a nivel 3 = Henge",
       "Árbol del rōnin: 4.ª rama 宝 Tesoro (Olfato, Equipaje, Cofre dorado, Alforja, Atajo)",
-      "Dificultad desde la oleada 10 (KG.late): por oleada +7 % vida, +6 % daño, +2 % velocidad (tope ×1,3) y más campeones"
+      "Dificultad desde la oleada 10 (KG.late): por oleada +7 % vida, +6 % daño, +2 % velocidad (tope ×1,3) y más campeones",
+      "Locomoción procedural de enemigos (f2-7): SRCrowd ampliado a 6 marchas procedurales GPU (0 CPU extra) + engine/procedural-locomotion.js (SRLoco: 2-bone IK + Foot Locking + muelles lean/bank/bob/hit-react + brazos reactivos en cercanos)",
+      "Jefe nuevo Ōmukade 大百足 (f2-3): engine/worm-boss.js (SRWorm: 18 segmentos Verlet + colisión SRPhysics + 36 patas IK en onda + InstancedMesh Sumi-e + avisos 危 + postura BPO y ejecución 忍殺 que corta segmentos de la cola; sale en oleada 15 y en Dojo)"
     ],
     notBuiltYet: [
       "Ajustar los costes del árbol v2 tras la prueba en Android; sumidero para recursos sobrantes; el ranking no distingue las salidas en oleada alta",
@@ -146,10 +148,11 @@ window.ROADMAP_DATA = {
       tasks: [
         { id: "f2-1", title: "Revisión arma por arma (tras la kusarigama)", tag: "Armas", status: "pending", owner: "Por asignar", notes: "Animaciones editables en el editor, especial y estilo Ryū de cada una." },
         { id: "f2-2", title: "Tercer mapa (Blender/MAPJ)", tag: "Mapas", status: "pending", owner: "Por asignar", notes: "Con el addon de Blender; ampliar MAPJ más allá del bosque." },
-        { id: "f2-3", title: "Jefe nuevo", tag: "Enemigos", status: "pending", owner: "Por asignar", notes: "Con avisos 危 y postura de la fase 1." },
+        { id: "f2-3", title: "Jefe nuevo: Ōmukade 大百足 (ciempiés/gusano procedural)", tag: "Enemigos", status: "done", owner: "Antigravity (Gemini)", notes: "Implementado en engine/worm-boss.js (SRWorm) e integrado en index.html (oleada 15 + botón en Dojo). 18 segmentos Verlet con límite angular, colisión SRPhysics, 36 patas IK en onda, renderizado InstancedMesh sumi-e, avisos 危 (embestida lineal y látigo circular), postura BPO y ejecución 忍殺 con corte de cola. Verificado con Vitest + Playwright + captura visual." },
         { id: "f2-4", title: "Metas largas: árbol del rōnin, prestigio y desafíos", tag: "Progresión", status: "in_progress", owner: "Claude Code", notes: "Árbol v2 (8 dic 2026): 7 ramas, 60 nodos, 5 recursos, 58 logros, bestiario, salidas y retos 難. Diseño en 02-DOCS/wiki/ftd/arbol-ronin-v2.md. Faltan objetivos semanales y ajustar costes." },
         { id: "f2-5", title: "Cofres 箱 con objetos pasivos 道具 y transformaciones", tag: "Progresión", status: "done", owner: "Claude Code", notes: "Petición de Daniel (estilo Vampire Survivors). CH, DOGU, DGREC. Commit 3451ed9. Falta ajustar con su prueba." },
-        { id: "f2-6", title: "Más dificultad desde la oleada 10", tag: "Equilibrio", status: "done", owner: "Claude Code", notes: "Daniel: «muy raro morirse» desde la 10. KG.late/lateK. Commit 8c17c29. Ajustar tras su prueba." }
+        { id: "f2-6", title: "Más dificultad desde la oleada 10", tag: "Equilibrio", status: "done", owner: "Claude Code", notes: "Daniel: «muy raro morirse» desde la 10. KG.late/lateK. Commit 8c17c29. Ajustar tras su prueba." },
+        { id: "f2-7", title: "Locomoción procedural de enemigos (Foot-IK + SRCrowd)", tag: "Animación", status: "done", owner: "Antigravity (Gemini)", notes: "Implementado en src/engine/gpu-crowd.js (6 marchas procedurales GPU, ~135 KB VRAM, 0 CPU extra) y engine/procedural-locomotion.js (SRLoco: IK analítico 2 huesos + Foot Locking sin patinaje + muelles lean/bank/bob/hit-react + brazos reactivos). 41/41 tests Vitest y verificado en Chrome Playwright." }
       ]
     },
     {
@@ -173,6 +176,31 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-09 17:05",
+      agent: "Antigravity (Gemini)",
+      phase: "F2 implementación (f2-7 locomoción procedural + f2-3 jefe Ōmukade 大百足)",
+      done:
+        "Construidos y compilados engine/gpu-crowd.js (ampliado a 6 marchas procedurales GPU), engine/procedural-locomotion.js (SRLoco: IK analítico 2 huesos, Foot Locking sin patinaje, muelles de torso lean/bank/bob/hit-react y brazos reactivos) y engine/worm-boss.js (SRWorm: jefe Ōmukade 大百足 de 18 segmentos Verlet + colisión SRPhysics + 36 patas IK + InstancedMesh Sumi-e + avisos 危 + postura BPO + ejecución 忍殺 con corte de cola). Integrado en index.html (oleada 15 + botón en Dojo) sobre la Ciudad de la montaña de Claude Code y subido a dev.",
+      notDone:
+        "No se tocaron mapas ni modelos Blender. Pendiente prueba de Daniel en Android.",
+      files: [
+        "src/engine/gpu-crowd.js",
+        "src/engine/procedural-locomotion.js",
+        "src/engine/worm-boss.js",
+        "engine/gpu-crowd.js",
+        "engine/procedural-locomotion.js",
+        "engine/worm-boss.js",
+        "scripts/build-engine.mjs",
+        "index.html",
+        "tests/unit/procedural-locomotion.test.js",
+        "tests/unit/worm-boss.test.js",
+        "tests/e2e/verify-procedural.mjs",
+        "roadmap-data.js",
+        "02-DOCS/wiki/gdd/roadmap.md",
+        "02-DOCS/wiki/gdd/handoff.md"
+      ]
+    },
     {
       date: "2026-12-09 09:30",
       agent: "Claude Code",

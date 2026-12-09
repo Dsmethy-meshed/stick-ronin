@@ -543,10 +543,120 @@ vec3 objectTangent = vec3(tangent.xyz);
   };
 }
 
+export const DEFAULT_GAIT_COUNT = 6;
+
+/**
+ * 6 distinct procedural zombie/horde walk & chase gaits (local 7-target pose -> 12 joints).
+ * Returns raw 7 targets { head, neck, pel, hL, hR, fL, fR } for a given cycle phase (0..2π)
+ * and gait variant (0..5):
+ *   0: Shambler clásico (encorvado, brazos adelantados, balanceo lateral)
+ *   1: Runner agresivo (sprint inclinado hacia delante, zancada larga)
+ *   2: Cojera izquierda (asimetría, cadera cae en apoyo izq., brazo dcho. caído)
+ *   3: Cojera derecha (asimetría inversa, cabeza ladeada)
+ *   4: Pesado / Oni-like (paso ancho, rebote marcado, brazos en garra)
+ *   5: Frenético / Berserk (pasos rápidos, cabeza adelantada, brazos buscando agarrar)
+ */
+export function sampleProceduralGaitTargets(ph, variant = 0) {
+  const v = ((variant | 0) % DEFAULT_GAIT_COUNT + DEFAULT_GAIT_COUNT) % DEFAULT_GAIT_COUNT;
+  const s = Math.sin(ph);
+  const c = Math.cos(ph);
+  const s2 = Math.sin(ph + Math.PI);
+  const c2 = Math.cos(ph + Math.PI);
+  const liftL = Math.max(0, c);
+  const liftR = Math.max(0, c2);
+
+  if (v === 1) {
+    // Runner agresivo: inclinado hacia delante, zancada amplia, brazos bombeando
+    const bob = Math.abs(s) * 0.065;
+    const sw = Math.sin(ph * 0.5) * 0.04;
+    return {
+      pel: [sw * 0.3, 0.84 - bob, 0.06],
+      neck: [sw, 1.31 - bob, 0.36],
+      head: [sw * 1.1, 1.42 - bob, 0.49],
+      fL: [-0.14, liftL * 0.19, s * 0.42 + 0.04],
+      fR: [0.14, liftR * 0.19, s2 * 0.42 + 0.04],
+      hL: [-0.24, 1.02 + Math.max(0, s2) * 0.14, s2 * 0.34 + 0.12],
+      hR: [0.24, 1.02 + Math.max(0, s) * 0.14, s * 0.34 + 0.12],
+    };
+  }
+  if (v === 2) {
+    // Cojera izquierda: arrastra pierna izquierda, cadera cae en cada paso
+    const limp = Math.max(0, s);
+    const bob = limp * 0.1;
+    const tilt = 0.08 + limp * 0.08;
+    return {
+      pel: [tilt * 0.4, 0.86 - bob, 0],
+      neck: [tilt * 1.2, 1.36 - bob, 0.24],
+      head: [tilt * 1.6, 1.47 - bob, 0.34],
+      fL: [-0.18, liftL * 0.05, s * 0.16 - 0.08],
+      fR: [0.15, liftR * 0.18, s2 * 0.36 + 0.06],
+      hL: [-0.22, 1.32 + s * 0.06, 0.58],
+      hR: [0.28, 0.78 - limp * 0.06, 0.14 + s * 0.12],
+    };
+  }
+  if (v === 3) {
+    // Cojera derecha: asimetría inversa con cabeza ladeada
+    const limp = Math.max(0, s2);
+    const bob = limp * 0.095;
+    const tilt = -(0.08 + limp * 0.08);
+    return {
+      pel: [tilt * 0.4, 0.86 - bob, 0],
+      neck: [tilt * 1.2, 1.36 - bob, 0.22],
+      head: [tilt * 1.7, 1.46 - bob, 0.33],
+      fL: [-0.15, liftL * 0.18, s * 0.36 + 0.06],
+      fR: [0.18, liftR * 0.05, s2 * 0.16 - 0.08],
+      hL: [-0.28, 0.8 - limp * 0.05, 0.14 + s2 * 0.12],
+      hR: [0.22, 1.34 + s2 * 0.06, 0.58],
+    };
+  }
+  if (v === 4) {
+    // Pesado / Oni-like: paso ancho y contundente, brazos abiertos en garra
+    const bob = Math.abs(s) * 0.075;
+    const sw = s * 0.09;
+    return {
+      pel: [sw * 0.45, 0.87 - bob, -0.02],
+      neck: [sw * 0.9, 1.38 - bob, 0.2],
+      head: [sw, 1.5 - bob, 0.28],
+      fL: [-0.21, liftL * 0.15, s * 0.28],
+      fR: [0.21, liftR * 0.15, s2 * 0.28],
+      hL: [-0.34, 1.18 + s2 * 0.1, 0.44 + s2 * 0.12],
+      hR: [0.34, 1.18 + s * 0.1, 0.44 + s * 0.12],
+    };
+  }
+  if (v === 5) {
+    // Frenético / Berserk: cabeza adelantada, brazos altos buscando agarrar
+    const bob = Math.abs(s) * 0.05;
+    const j = Math.sin(ph * 2) * 0.03;
+    return {
+      pel: [j, 0.85 - bob, 0.04],
+      neck: [j * 1.5, 1.34 - bob, 0.32],
+      head: [j * 2, 1.45 - bob, 0.44],
+      fL: [-0.15, liftL * 0.17, s * 0.34],
+      fR: [0.15, liftR * 0.17, s2 * 0.34],
+      hL: [-0.22, 1.52 + s * 0.16, 0.56 + c * 0.08],
+      hR: [0.22, 1.52 + s2 * 0.16, 0.56 + c2 * 0.08],
+    };
+  }
+  // 0: Shambler clásico
+  const bob = Math.abs(s) * 0.05;
+  const sw = Math.sin(ph * 0.5) * 0.055;
+  return {
+    pel: [sw * 0.3, 0.9 - bob, 0],
+    neck: [sw, 1.36 - bob, 0.32],
+    head: [sw * 1.2, 1.45 - bob, 0.45],
+    fL: [-0.15, liftL * 0.13, s * 0.32],
+    fR: [0.15, liftR * 0.13, s2 * 0.32],
+    hL: [-0.17, 1.34 + s * 0.05, 0.6],
+    hR: [0.17, 1.3 - s * 0.05, 0.62],
+  };
+}
+
 if (typeof globalThis !== 'undefined') {
   globalThis.SRCrowd = {
     SEGS,
     TEX_WIDTH,
+    DEFAULT_GAIT_COUNT,
+    sampleProceduralGaitTargets,
     bakeFrameMatrices,
     buildCrowdAtlas,
     createCrowd,
