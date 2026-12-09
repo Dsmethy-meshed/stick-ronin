@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-08T21:00:00+01:00
+timestamp: 2026-12-09T11:10:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -62,10 +62,15 @@ timestamp: 2026-12-08T21:00:00+01:00
 - **Árbol del rōnin, 4.ª rama 宝 Tesoro:** Olfato (cofres un 6 % antes, ×4), Equipaje (empiezas con un objeto, ×2), Cofre dorado (+8 %, ×3), Alforja (+1 hueco), Atajo (transformaciones a nivel 2).
 - **Dificultad desde la oleada 10** (`KG.late`, `lateK`): por cada oleada pasada la 10, +7 % de vida (zombis y yokai), +6 % de daño recibido, +2 % de velocidad de zombi (tope ×1,3) y +1,2 puntos de campeón (tope 25 %). Oleada 20: vida ×1,7, daño ×1,6.
 - **Textos:** menú ℹ (secciones «Especial y dash», «Avisos 危», «Postura 体幹 y 忍殺» y «Cofres 箱»), cartel de bendiciones y controles de teclado.
+- **Locomoción procedural de enemigos (`f2-7`):**
+  - `engine/gpu-crowd.js` (`SRCrowd`): ampliado de 2 a **6 marchas procedurales variadas** (shambler, runner agresivo, cojera izq., cojera dcha., pesado, frenético) horneadas en GPU (~135 KB VRAM, 0 CPU extra).
+  - `engine/procedural-locomotion.js` (`SRLoco`): IK analítico de 2 huesos en piernas + **Foot Locking** en espacio mundo (cero patinaje) + muelles en pelvis/torso (*lean*, *bank*, *bob*, *hit-react* aditivo) + brazos reactivos para los enemigos cercanos.
+- **Jefe nuevo Ōmukade 大百足 (`f2-3`):**
+  - `engine/worm-boss.js` (`SRWorm`): cadena Verlet de 18 segmentos con restricciones de distancia y ángulo máximo, deslizamiento por obstáculos con `SRPhysics`, **36 patas IK** en onda metacrónica, renderizado `InstancedMesh` Sumi-e (carcasa negra + espinas y mandíbulas bermellón).
+  - Integrado en `index.html`: sale en la oleada 15 (rotando con Ō-oni y Karura) y también se puede invocar al instante en el **Dojo** (`大百足 Ōmukade`). Usa avisos `危` (`PERIL`: embestida lineal y látigo circular), postura `体幹` (`BPO`) y ejecución `忍殺` (que además **corta segmentos de la cola** con tinta y chispas).
 - **Pruebas:**
-  - Playwright 915×412: 2 dashes y el tercero vacío, recarga a 1,4 s y 2,7 s, el especial va primero sin gastar carga, la esquiva perfecta devuelve carga, y la portada ya no tiene Historia.
-  - Playwright: avisos en oni rojo, verde, Ō-oni y Karura; cofre por bajas, apertura, objeto, cofre dorado con transformación Oni, regeneración, cola tras continuar y árbol de 4 ramas en vertical y horizontal; postura rota en 25 golpes, ejecución del 18 %, esquiva perfecta suma postura.
-  - `npm test` 33/33 y `npm run test:e2e` en verde.
+  - `npm test` **41/41** en verde (incluye 5 tests de `SRLoco`/`SRCrowd` y 3 de `SRWorm`).
+  - Playwright Chrome real: `verify-all.mjs` + `verify-procedural.mjs` (0 errores JS, capturas visuales `procedural-loco.png` y `omukade-boss.png` inspeccionadas).
 
 - **Árbol del rōnin v2** (diseño y pruebas en `02-DOCS/wiki/ftd/arbol-ronin-v2.md`): 7 ramas y 60 nodos. Recursos 🪙 角 霊 桜 印 y 58 logros. Bestiario con enemigos que se desbloquean y se pueden apagar, más los zombis nuevos 爆 y 狂. Salida en las oleadas 5, 10, 15 y 20, y retos 難.
   - Playwright: cuenta nueva sin bestiario; compras, encender y apagar, salida en la 5 con bendiciones extra, aviso de logro, ingreso de recursos y pantallas en 412×860, 915×412 y 740×360 sin errores. `npm test` 33/33 y e2e en verde.
@@ -76,7 +81,7 @@ timestamp: 2026-12-08T21:00:00+01:00
 - Hoja de equilibrio: faltan las cargas del dash, `KG.late`, los cofres y la postura.
 - F1-3 (HUD con menos botones) y F1-6 (game feel por niveles completo).
 - Postura en onis normales (solo jefes por ahora).
-- Fases F2 (contenido y progresión) y F3 (rendimiento móvil).
+- Fases F2 (contenido y progresión: incluido plan nuevo `f2-7` locomoción procedural Foot-IK/SRCrowd y `f2-3` jefe Ōmukade 大百足) y F3 (rendimiento móvil).
 
 ---
 
@@ -95,6 +100,13 @@ timestamp: 2026-12-08T21:00:00+01:00
 ---
 
 ## 4. Registro de relevos (más reciente arriba)
+
+### 2026-12-09 17:05 · Antigravity (Gemini)
+- **Fase:** F2 implementación (`f2-7` locomoción procedural + `f2-3` jefe Ōmukade 大百足)
+- **Hecho:** Implementados y compilados `engine/gpu-crowd.js` (6 marchas GPU), `engine/procedural-locomotion.js` (Foot-IK + muelles + hit-react) y `engine/worm-boss.js` (jefe Ōmukade 大百足 con 18 segmentos Verlet, 36 patas IK, InstancedMesh Sumi-e, `PERIL` y `BPO` con corte de cola en `忍殺`). Integrados en `index.html` (oleada 15 y Dojo) sobre la Ciudad de la montaña de Claude Code y subido a `dev`.
+- **No tocado:** Mapas ni modelos Blender, `main`.
+- **Archivos:** `src/engine/gpu-crowd.js`, `src/engine/procedural-locomotion.js`, `src/engine/worm-boss.js`, `engine/*.js`, `scripts/build-engine.mjs`, `index.html`, `tests/unit/procedural-locomotion.test.js`, `tests/unit/worm-boss.test.js`, `tests/e2e/verify-procedural.mjs`, `roadmap-data.js`, `02-DOCS/wiki/gdd/roadmap.md`, `02-DOCS/wiki/gdd/handoff.md`.
+- **Siguiente:** Prueba de Daniel en Android.
 
 - **9 dic 2026 (Claude, menas):** menas incrustadas en las paredes de las terrazas, sin baliza ni marca, se acumulan entre oleadas (tope 10) y dan botín variado (piedra 45 %, tama, acero, oro o nada). Siguiente: Daniel lo prueba en Android.
 - **9 dic 2026 (Claude, ciudad):** terrazas deformadas (roca con bultos y ceja irregular, ishigaki con talud y sillares), suelo con textura y losas, y 13 objetos pequeños de Blender repartidos (~400). Probado en móvil simulado: 55 fps. No tocado: lobo, combate. Siguiente: que Daniel lo mire en Android.
