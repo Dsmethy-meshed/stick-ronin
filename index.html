@@ -573,7 +573,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 {
 'use strict';
 const $=id=>document.getElementById(id);
-const DT=1/60,G=24,D2R=Math.PI/180;let BOUND=19.5;/* medio lado del mapa; cambia con setMap */const WB=v=>v+BOUND-19.5;
+const DT=1/60,G=24,D2R=Math.PI/180;let BOUND=39;/* medio lado del mapa (39 la ciudad, 28 el bosque); cambia con setMap */const WB=v=>v+BOUND-19.5;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,pick=a=>a[(Math.random()*a.length)|0];
 const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,eOut4=t=>1-Math.pow(1-t,4),eOut2=t=>1-(1-t)*(1-t);
 const add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul3=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],lerp3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
@@ -601,13 +601,115 @@ const sunDisc=new THREE.Mesh(new THREE.CircleGeometry(9,40),new THREE.MeshBasicM
 /* ================= NIVEL ================= */
 const BOXES=[];
 function B(cx,cz,w,d,y0,h,deco){const b={x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2,y0,y1:y0+h,deco};BOXES.push(b);return b}
-const GROUND=B(0,0,42,42,-1,1);
-B(-6,-5,3,3,0,6);B(-2.5,-6.5,4,2,3.5,0.5);B(4,-4,2.5,2.5,0,9);B(1.5,-1.2,2.5,2.5,6.5,0.5);
-B(-4,3.5,1.6,1.6,0,10);B(-7,1,3,3,8,0.5);B(6.5,4,3,3,0,2);B(2.5,6,2,2,0,1.2);B(-1,5.5,1.2,1.2,0,0.8);
-B(0,-12,6,6,0,12);B(9,-9,2,2,0,4);B(-9.5,8,2.5,2.5,0,3);B(10,8,4,1.2,0,1);B(-11,-4,1.5,6,0,2.2);B(12,0,2,2,0,6.5);
+const GROUND=B(0,0,81,81,-1,1);
+/* ===== CIUDAD DE LA MONTAÑA 山の町 (mapa 0 ampliado ×4, 9 dic 2026, a petición de Daniel; diseño en 02-DOCS/wiki/ftd/mapa-ciudad-montana.md) =====
+ Abajo el pueblo (calles, plaza y casas con azoteas), terraza media a 4 m (torre yagura), terraza alta a 8 m (castillo), colina este a 8 m (pagoda)
+ separada por un barranco con puentes cubiertos y un pilar de roca, y colina oeste a 4 m (santuario de los torii). 4 secretos 秘.
+ Las piezas son GLB hechos con sculta (models/ciudad/*.glb, generador models/src/ciudad/kit_gen.py) y se dibujan con instancias (una llamada por pieza).
+ Aquí van las colisiones (síncronas); el dibujo lo monta townVisual() más abajo, cuando ya existen sumi() y la tinta. */
+const TOWN={bound:39,v:'20261209b',T:[],P:[],cols:[],sec:[],ropes:[],rsv:[],inst:[],fade:[],ready:false,found:0,
+ /* colisiones de cada pieza en su espacio (x0,x1,z0,z1,y0,y1,banderas 1=se sube andando 2=sin gancho), col = los zombis trepan por ella, fade = se transparenta si te tapa */
+ KIT:{machiya:{c:[[-2.5,2.5,-2.3,2.3,0,5],[-1.9,1.9,-1.7,1.3,5,5.8]],col:1,fade:1},machiya_b:{c:[[-2.9,2.9,-2.4,2.4,0,3.4],[-2.9,2.9,2.4,2.95,0,.67,1],[-2,2,-1.6,1.6,3.4,4.3]],col:1,fade:1},
+  kura:{c:[[-2,2,-1.7,1.7,0,4.6],[-1.3,1.3,-1,1,4.6,5.3]],col:1,fade:1},
+  yagura:{c:[[-3.2,3.2,-3.2,3.2,0,4.6],[-2.8,2.8,-2.8,2.8,4.6,4.8],[-2.25,2.25,-2.25,2.25,4.8,7.9],[-1.65,1.65,-1.65,1.65,7.9,11.1],[-1.1,1.1,-1.1,1.1,11.1,12.1]],col:1,fade:1},
+  castillo:{c:[[-6.3,6.3,-6.3,6.3,0,6],[-4.6,4.6,-4.6,4.6,6,9.9],[-3.6,3.6,-3.6,3.6,9.9,14],[-2.6,2.6,-2.6,2.6,14,17.6],[-1.7,1.7,-1.7,1.7,17.6,19]],col:1,fade:1},
+  pagoda:{c:[[-2.6,2.6,-2.6,2.6,0,.9]],col:1,fade:1},dobei:{c:[[-2,2,-.45,.45,0,2.4]]},
+  roca:{c:[[-1.4,1.4,-1.4,1.4,0,2]]},roca_b:{c:[[-1.5,1.5,-1,1,0,3]]},pino:{c:[[-.25,.25,-.25,.25,0,3.4,2]]},cipres:{c:[[-.3,.3,-.3,.3,0,5.5,2]],fade:1},
+  toro:{c:[[-.42,.42,-.42,.42,0,2.3,2]]},farol:{c:[]},farol_b:{c:[]},torii:{c:[[-1.85,-1.35,-.25,.25,0,4.2,2],[1.35,1.85,-.25,.25,0,4.2,2],[-2.9,2.9,-.3,.3,4,4.5]]},
+  puente:{c:[[-1.3,1.3,-4,4,0,.3,1],[-1.3,-1.12,-4,4,.3,1.15,2],[1.12,1.3,-4,4,.3,1.15,2],[-1.75,1.75,-4.25,4.25,2.75,3.4]]},
+  valla:{c:[[-1.5,1.5,-.1,.15,0,1.1,2]]},pozo:{c:[[-.75,.75,-.75,.75,0,.82]]},barriles:{c:[[-.75,1.3,-.8,.5,0,.8]]},campana:{c:[[-1.25,-.95,-.15,.15,0,3.2,2],[.95,1.25,-.15,.15,0,3.2,2],[-1.6,1.6,-1.1,1.1,3.2,4]]},}};
+{/* pagoda: cuerpo y alero de cada piso, con las mismas cuentas que kit_gen.py */let y=.9,w=3.4;for(let i=0;i<5;i++){const h=i?1.25:1.9;TOWN.KIT.pagoda.c.push([-w/2,w/2,-w/2,w/2,y,y+h]);const rw=(w+2.6-i*.25)/2*.72;TOWN.KIT.pagoda.c.push([-rw,rw,-rw,rw,y+h,y+h+.45]);y+=h+.95;w-=.38}TOWN.pagTop=y}
+/* caja de colisión */
+function tBox(x0,x1,z0,z1,y0,y1,fl){const b={x0,x1,z0,z1,y0,y1,fix:1,town:1};if(fl&1)b.st=1;if(fl&2)b.nh=1;BOXES.push(b);return b}
+/* gira (cuartos de vuelta, como rotation.y) y escala un punto local */
+function tRot(x,z,r,sx,sz){x*=sx;z*=sz;return r===1?[z,-x]:r===2?[-x,-z]:r===3?[-z,x]:[x,z]}
+/* pone una pieza: nombre, posición de la base, giro (0-3), escala (número o [x,y,z]) */
+function tP(n,x,y,z,r,s){r=(r||0)&3;const S=Array.isArray(s)?s:[s||1,s||1,s||1],K=TOWN.KIT[n],own=[];
+ for(const q of K.c){const a=tRot(q[0],q[2],r,S[0],S[2]),b=tRot(q[1],q[3],r,S[0],S[2]);own.push(tBox(x+Math.min(a[0],b[0]),x+Math.max(a[0],b[0]),z+Math.min(a[1],b[1]),z+Math.max(a[1],b[1]),y+q[4]*S[1],y+q[5]*S[1],q[6]||0))}
+ const p={n,x,y,z,r,s:S,own};TOWN.P.push(p);
+ /* los zombis trepan por las esquinas de las casas y torres hasta su azotea */
+ if(K.col&&own[0]){const b=own[0];for(const[cx,cz]of[[b.x0,b.z0],[b.x1,b.z1]])TOWN.cols.push({x:cx+(cx<x?.35:-.35),z:cz+(cz<z?.35:-.35),r:.35,top:b.y1,T:b,y0:y})}
+ return p}
+/* terraza maciza: caja de 0 a y (o de y0 a y), estilo 'roca' (facetada) o 'piedra' (ishigaki), lados que se ven */
+function tT(x0,x1,z0,z1,y,st,y0){const b=tBox(x0,x1,z0,z1,y0||0,y);b.ter=st||'roca';TOWN.T.push(b);return b}
+/* escalinata: sube de y0 a y1 hacia -z (r=0) desde el borde (x, zTop); cajas de escalón que se suben andando */
+function tStairs(x,zTop,y0,y1,r){r=r||0;const n=Math.round((y1-y0)/.25),run=.4;for(let i=0;i<n;i++){const dz=(n-1-i)*run+run/2,c=tRot(0,dz,r,1,1),hw=1.2,hd=run/2,a=tRot(-hw,-hd,r,1,1),b=tRot(hw,hd,r,1,1);
+  tBox(x+c[0]+Math.min(a[0],b[0]),x+c[0]+Math.max(a[0],b[0]),zTop+c[1]+Math.min(a[1],b[1]),zTop+c[1]+Math.max(a[1],b[1]),y0-1,y0+(i+1)*.25,3).step=1}
+ const L=n*run,a=tRot(-1.4,0,r,1,1),b=tRot(1.4,L,r,1,1);TOWN.rsv.push([x+Math.min(a[0],b[0]),x+Math.max(a[0],b[0]),zTop+Math.min(a[1],b[1])-1,zTop+Math.max(a[1],b[1])+1.5])}
+/* sitio reservado (no se ponen casas encima) */
+const tFree=(x0,x1,z0,z1)=>TOWN.rsv.every(q=>x1<=q[0]||x0>=q[1]||z1<=q[2]||z0>=q[3]);
+function townLayout(){const R=(i=>()=>{i=i*16807%2147483647;return i/2147483647})(9091),rr=(a,b)=>a+R()*(b-a),pk=a=>a[(R()*a.length)|0];
+ const rsv=(x0,x1,z0,z1)=>TOWN.rsv.push([x0,x1,z0,z1]);
+ /* --- terrazas --- */
+ tT(-30,12,-20,-6,4,'piedra');                         // T1 terraza media
+ tT(-39,-25.5,-39,-20,8,'piedra');tT(-22.5,8,-39,-20,8,'piedra');   // T2 terraza alta (partida por la cueva)
+ tT(-25.5,-22.5,-39,-26,8,'roca');tT(-25.5,-22.5,-26,-20,4,'roca');tT(-25.5,-22.5,-26,-20,8,'roca',7).cave=1;   // túnel de la cueva 秘 (de 4 a 7 m)
+ tT(-39,-30,-20,12,4,'roca');                          // colina oeste (santuario)
+ tT(20,39,-39,-16,8,'roca');tT(26,39,-16,-6,8,'roca');tT(20,39,-6,8,8,'roca');   // colina este (pagoda)
+ tT(20,26,-16,-6,4,'roca');                            // rellano de la colina este a 4 m
+ tT(12,16,-31,-27,8,'roca');                           // pilar de roca en el barranco
+ /* rocas que cierran el barranco por abajo (se entra trepando o cayendo desde un puente) */
+ for(const[x,z,s]of[[13.2,-6.8,1.1],[15.6,-7.4,1.3],[18.3,-6.9,1.15]])tP('roca_b',x,0,z,(R()*4)|0,s);
+ /* --- escalinatas --- */
+ tStairs(-7,-6,0,4);tStairs(7,-6,0,4);tStairs(-6,-20,4,8);tStairs(-34.5,12,0,4);tStairs(23,-16,4,8);tStairs(24,-6,0,4);tStairs(30,8,0,8);tStairs(3,-20,4,8);
+ rsv(-6,6,-6,8);/* plaza */rsv(-3,3,8,39);/* calle mayor */rsv(-39,39,8.5,12.5);rsv(-39,39,24.5,28);rsv(-19.5,-15.5,-6,39);rsv(15.5,19.5,-6,39);
+ /* --- pueblo de abajo: manzanas con casas espalda con espalda --- */
+ const houses=['machiya','machiya','machiya_b','kura','machiya'];
+ const row=(x0,x1,z,r)=>{let x=x0;while(x<x1){const n=pk(houses),w=n==='machiya_b'?6.6:n==='kura'?4.4:5.4;if(x+w>x1)break;const cx=x+w/2,hd=n==='machiya_b'?3:2.5;
+   if(tFree(cx-w/2,cx+w/2,z-hd,z+hd)&&!(cx>19.5&&z<8.5)&&!(cx<-30&&z<12.5))tP(n,cx,0,z,r);x+=w+rr(.6,2.2)}};
+ for(const[x0,x1]of[[-39,-19.5],[-15.5,-3],[3,15.5],[19.5,39]]){row(x0,x1,15.4,2);row(x0,x1,21.2,0);row(x0,x1,31,2);row(x0,x1,36.6,0)}
+ row(-30,-19.5,4.5,0);row(-15.5,-6.5,4.5,0);row(6.5,15.5,4.5,0);row(-30,-20,-2.4,2);row(-15.5,-9,-2.6,2);row(9,15.5,-2.6,2);
+ /* --- terraza media (4 m): yagura y casas --- */
+ tP('yagura',-18,4,-13);rsv(-21.5,-14.5,-16.5,-9.5);
+ for(const[x,r]of[[-27,0],[-10.5,0],[-1.5,0],[9,0]])if(tFree(x-2.7,x+2.7,-11.3,-6.7))tP(pk(['machiya','kura']),x,4,-9.4,r);
+ for(const x of[-27.5,-10,1.5])if(tFree(x-2.7,x+2.7,-19.8,-14.2))tP(pk(['machiya','machiya_b']),x,4,-16.6,2);
+ /* --- terraza alta (8 m): castillo, tapias y casas --- */
+ tP('castillo',-14,8,-32);
+ for(let x=-6;x<=-1;x+=4)tP('dobei',x,8,-24.4,0);for(let x=-31;x<=-27;x+=4)tP('dobei',x,8,-24.4,0);
+ for(const x of[-34.5,-0.5,5])if(tFree(x-3,x+3,-38,-26))tP(pk(['machiya','kura','machiya_b']),x,8,-33,pk([0,2]));
+ /* --- colina este: pagoda, toro y cipreses --- */
+ tP('pagoda',31,8,-26);TOWN.sec.push({id:1,n:'Cima de la pagoda',x:31,y:8+TOWN.pagTop+.3,z:-26});
+ for(const[x,z]of[[27,-22],[35,-22],[27,-30],[35,-30]])tP('toro',x,8,z);
+ for(const[x,z]of[[22.5,-36],[37,-37],[37.5,-12],[22,-20],[36.5,4],[23,4]])tP('cipres',x,8,z,0,rr(.9,1.25));
+ tP('kura',33,8,-10,3);tP('machiya_b',28,8,1.5,0);
+ /* puentes: rellano este ↔ terraza media (4 m) y terraza alta ↔ pilar ↔ colina (8 m) */
+ tP('puente',16,4,-11,1);tP('puente',10,8,-29,1,[1,1,.5]);tP('puente',18,8,-29,1,[1,1,.5]);
+ /* --- barranco: jardín de la campana 秘 al fondo --- */
+ tP('campana',16,0,-36.5);tP('toro',13.5,0,-34);tP('toro',18.5,0,-34);tP('pino',14,0,-30.5,1,.9);
+ TOWN.sec.push({id:2,n:'Jardín de la campana',x:16,y:1.2,z:-35});
+ for(const[x,z,s]of[[14.5,-20,1.2],[17.5,-24,1],[13.5,-15,1.1]])tP('roca',x,0,z,(R()*4)|0,s);
+ /* --- colina oeste: camino de torii y santuario --- */
+ for(let z=8;z>=-12;z-=3.4)tP('torii',-34.5,4,z,0,.92);
+ tP('machiya_b',-34.5,4,-16.6,0);for(const x of[-37.5,-31.5])tP('toro',x,4,-12.5);
+ /* --- cueva 秘: escondida tras un pino y una roca en la terraza media --- */
+ tP('pino',-25.6,4,-18.4,2,1.1);tP('roca',-22.2,4,-18.8,1,.8);TOWN.sec.push({id:0,n:'Cueva del ermitaño',x:-24,y:4.8,z:-24.6});
+ tP('toro',-24,4,-25.3,0,.7);
+ /* --- yagura 秘: en lo más alto --- */
+ TOWN.sec.push({id:3,n:'Nido de la yagura',x:-18,y:4+12.1+.3,z:-13});
+ /* --- detalles: pinos en los bordes, rocas, faroles de piedra, pozo, barriles y vallas --- */
+ for(const[x,y,z,r]of[[-29,8,-21.2,0],[7,8,-21,1],[-37,8,-21.5,2],[11,4,-7,3],[-29,4,-7,1],[21,8,7,0],[38,8,-5,2],[-38,4,10.5,1],[-31,4,10.8,3],[0.5,8,-21.4,0],[-12,4,-7.2,2],[24.5,4,-7.2,0]])tP('pino',x,y,z,r,rr(.9,1.2));
+ for(const[x,z]of[[-4.5,6],[4.5,6],[-4.5,-4.5],[4.5,-4.5]])tP('toro',x,0,z);tP('pozo',3.5,0,-4);
+ for(let i=0;i<14;i++){const x=rr(-38,38),z=rr(-5,38);if(tFree(x-1.4,x+1.4,z-1,z+1)&&!(x>19.5&&z<8.5)&&!(x<-30&&z<12.5)&&!BOXES.some(b=>x+1>b.x0&&x-1<b.x1&&z+1>b.z0&&z-1<b.z1&&b.y1>.5))tP(pk(['barriles','barriles','roca']),x,0,z,(R()*4)|0,pk([.6,.7,1]))}
+ for(const[x,z]of[[-38,-6],[38,12],[-38,26],[38,30],[10,38],[-12,38]])tP('roca_b',x,0,z,(R()*4)|0,rr(.9,1.4));
+ for(let x=-28;x<=8;x+=6)if(tFree(x-1.5,x+1.5,-6.4,-5.9)&&!(Math.abs(x+7)<2||Math.abs(x-7)<2))tP('valla',x,4,-6.3,0);
+ /* farolillos colgados entre las casas (cuerdas): calle mayor y calles transversales */
+ for(let z=12;z<=37;z+=4.5)TOWN.ropes.push([[-3.2,5.1,z],[3.2,5.1,z+.6]]);for(const z of[10.5,26.2])for(let x=-36;x<=36;x+=7)if(Math.abs(x)>4)TOWN.ropes.push([[x,4.6,z-2.1],[x+.6,4.6,z+2.1]]);
+ TOWN.ropes.push([[-12,7.8,-9.2],[-21,8.4,-9.6]],[[3.5,10.8,-21],[-3.5,11.5,-23]],[[13,7.6,-11],[19,7.6,-11]]);
+ /* farolillos colgados de cada cuerda */
+ for(const[a,c]of TOWN.ropes){const n=Math.max(2,Math.floor(Math.hypot(c[0]-a[0],c[2]-a[2])/1.2));for(let i=1;i<n;i++){const t=i/n;TOWN.P.push({n:i%3?'farol':'farol_b',x:lerp(a[0],c[0],t),y:lerp(a[1],c[1],t)-Math.sin(Math.PI*t)*.55-.32,z:lerp(a[2],c[2],t),r:0,s:[1,1,1],own:[]})}}
+ /* columnas para trepar por las caras de las terrazas (cada ~5 m) */
+ for(const b of TOWN.T){if(b.y0>0)continue;for(const[x0,z0,x1,z1,nx,nz]of[[b.x0,b.z1,b.x1,b.z1,0,1],[b.x0,b.z0,b.x1,b.z0,0,-1],[b.x0,b.z0,b.x0,b.z1,-1,0],[b.x1,b.z0,b.x1,b.z1,1,0]]){const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.floor(L/5));
+  for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x0,x1,t)-nx*.4,z=lerp(z0,z1,t)-nz*.4,ox=x+nx*1.2,oz=z+nz*1.2;if(Math.abs(ox)>TOWN.bound-1||Math.abs(oz)>TOWN.bound-1)continue;
+   const g=TOWN.T.find(q=>q!==b&&q.y0===0&&ox>q.x0&&ox<q.x1&&oz>q.z0&&oz<q.z1);if(g&&g.y1>=b.y1)continue;TOWN.cols.push({x,z,r:.4,top:b.y1,T:b})}}}
+}
+townLayout();
+/* la cámara empieza mirando a +z: se gira todo 180° para que el castillo quede al fondo y el pueblo delante */
+for(const b of BOXES)if(b.town){const x0=-b.x1,x1=-b.x0,z0=-b.z1,z1=-b.z0;Object.assign(b,{x0,x1,z0,z1})}
+for(const p of TOWN.P){p.x=-p.x;p.z=-p.z;p.r=(p.r+2)&3}for(const c of TOWN.cols){c.x=-c.x;c.z=-c.z}for(const s of TOWN.sec){s.x=-s.x;s.z=-s.z}
+for(const r of TOWN.ropes)for(const q of r){q[0]=-q[0];q[2]=-q[2]}
 const MAP0=[];/* lo que solo se ve en las azoteas */
 const matSide=new THREE.MeshLambertMaterial({color:0x3d3743}),matTop=new THREE.MeshLambertMaterial({color:0x62565c}),matGround=new THREE.MeshLambertMaterial({color:0xb48f78});
-for(const b of BOXES){
+for(const b of BOXES){if(b.town)continue;
  const g=new THREE.BoxGeometry(b.x1-b.x0,b.y1-b.y0,b.z1-b.z0);
  let m=matGround;if(b!==GROUND){const ms=matSide.clone(),mt=matTop.clone();m=[ms,ms,mt,ms,ms,ms];b.mats=[ms,mt];b.op=1}
  const mesh=new THREE.Mesh(g,m);mesh.position.set((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2);
@@ -637,6 +739,62 @@ function sumi(m,o){o=Object.assign({rim:SUMI.rim,dry:SUMI.dry,wash:SUMI.wash,sta
 /* contorno grueso de verdad (casco invertido): solo en calidad alta, porque duplica triángulos */
 const SUMI_HULL=[],SUMI_HM=(()=>{const m=new THREE.MeshBasicMaterial({color:SUMI.ink,side:THREE.BackSide});m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*'+SUMI.hull.toFixed(3)+';')};return m})();
 function sumiHull(){SUMI_U.q.value=quality>0?1:0;const on=MAP===1&&INKS.u.on.value>.5&&quality>=2;for(const h of SUMI_HULL)h.m.visible=on&&(!h.F||h.F.op>.9)}
+/* ===== CIUDAD DE LA MONTAÑA: dibujo. Terrazas, escalinatas y cuerdas en una malla unida (al momento); piezas de sculta con instancias cuando cargan los GLB.
+ Mientras no cargan (o si fallan, p. ej. abriendo como archivo) se ven las cajas de colisión de cada pieza. */
+function townVisual(){const G0=new THREE.Group();scene.add(G0);MAP0.push(G0);TOWN.g=G0;
+ const R=(i=>()=>{i=i*16807%2147483647;return i/2147483647})(4242),col=(h,k)=>{const c=new THREE.Color(h);return[c.r*k,c.g*k,c.b*k]};
+ const pos=[],cl=[],quad=(a,b,c,d,C)=>{pos.push(...a,...b,...c,...a,...c,...d);for(let i=0;i<6;i++)cl.push(...C)};
+ const boxG=(x0,x1,y0,y1,z0,z1,cs,ct)=>{const s=[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],f=i=>s[i];
+  quad(f(0),f(1),f(2),f(3),cs);quad(f(5),f(4),f(7),f(6),cs);quad(f(4),f(0),f(3),f(7),cs);quad(f(1),f(5),f(6),f(2),cs);quad(f(3),f(2),f(6),f(7),ct)};
+ /* cara de terraza facetada: rejilla con vértices movidos hacia fuera/dentro (roca) o sillares en hileras (piedra, con talud) */
+ const face=(b,side,st)=>{const rock=st==='roca',H=b.y1-b.y0,ny=Math.max(2,Math.round(H/(rock?1.4:.8)));
+  const [ax,az,bx,bz,nx,nz]=side===0?[b.x0,b.z1,b.x1,b.z1,0,1]:side===1?[b.x1,b.z0,b.x0,b.z0,0,-1]:side===2?[b.x0,b.z0,b.x0,b.z1,-1,0]:[b.x1,b.z1,b.x1,b.z0,1,0];
+  const L=Math.hypot(bx-ax,bz-az),nu=Math.max(1,Math.round(L/(rock?1.5:1.1))),V=[];
+  for(let j=0;j<=ny;j++){V.push([]);for(let i=0;i<=nu;i++){const t=i/nu,v=j/ny,edge=i===0||i===nu,top=j===ny,bot=j===0;
+   let o=rock?(edge?0:(R()-.35)*.5)*(top?.4:1):(1-v)*.35,tg=rock&&!edge?(R()-.5)*.5:0,dy=rock&&!top&&!bot?(R()-.5)*.4*H/ny:0;
+   V[j].push([lerp(ax,bx,t)+nx*o+(bx-ax)/L*tg,b.y0+v*H+dy,lerp(az,bz,t)+nz*o+(bz-az)/L*tg])}}
+  for(let j=0;j<ny;j++)for(let i=0;i<nu;i++){const k=rock?.72+R()*.3:(.8+R()*.22)*((i+j)%2?1:.93),c=col(rock?(R()<.5?'#8b8680':'#7a756f'):'#9c958b',k);
+   if(rock&&R()<.5){quad(V[j][i],V[j][i+1],V[j+1][i+1],V[j+1][i],c)}else{const c2=col(rock?'#6e6a65':'#8a847a',k);pos.push(...V[j][i],...V[j][i+1],...V[j+1][i+1],...V[j][i],...V[j+1][i+1],...V[j+1][i]);for(let q=0;q<3;q++)cl.push(...c);for(let q=0;q<3;q++)cl.push(...c2)}}};
+ for(const b of TOWN.T){if(b.cave)continue;for(let s=0;s<4;s++)face(b,s,b.ter);const tc=col(b.ter==='piedra'?'#b9ad99':'#a99d8a',1);quad([b.x0,b.y1,b.z1],[b.x1,b.y1,b.z1],[b.x1,b.y1,b.z0],[b.x0,b.y1,b.z0],tc)}
+ for(const b of BOXES)if(b.step){const k=.85+R()*.15;boxG(b.x0,b.x1,b.y0,b.y1,b.z0,b.z1,col('#8f887e',k),col('#b3aa9c',k))}
+ /* cuerdas de los farolillos */
+ for(const[a,c]of TOWN.ropes){const n=10;let p0=a;for(let i=1;i<=n;i++){const t=i/n,p1=[lerp(a[0],c[0],t),lerp(a[1],c[1],t)-Math.sin(Math.PI*t)*.55,lerp(a[2],c[2],t)],d=.025;
+  boxG(Math.min(p0[0],p1[0])-d,Math.max(p0[0],p1[0])+d,Math.min(p0[1],p1[1])-d,Math.max(p0[1],p1[1])+d,Math.min(p0[2],p1[2])-d,Math.max(p0[2],p1[2])+d,col('#1a1216',1),col('#1a1216',1));p0=p1}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.computeVertexNormals();
+ const T=new THREE.Mesh(g,sumi(new THREE.MeshLambertMaterial({vertexColors:true}),{stain:.5}));T.castShadow=T.receiveShadow=true;G0.add(T);
+ /* techo de la cueva 秘: aparte, para poder transparentarlo cuando estás dentro */
+ for(const b of TOWN.T)if(b.cave){const m=new THREE.MeshLambertMaterial({color:0x7a756f}),M=new THREE.Mesh(new THREE.BoxGeometry(b.x1-b.x0,b.y1-b.y0,b.z1-b.z0),m);M.position.set((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2);M.castShadow=M.receiveShadow=true;G0.add(M);b.mats=[m];b.op=1}
+ /* cajas provisionales mientras llegan los modelos */
+ const fb=[];for(const p of TOWN.P)for(const b of p.own)fb.push(b);const pb=[],cb=[];pos.length=cl.length=0;for(const b of fb)boxG(b.x0,b.x1,b.y0,b.y1,b.z0,b.z1,col('#5a5258',1),col('#7a6e72',1));
+ const gF=new THREE.BufferGeometry();gF.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gF.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));gF.computeVertexNormals();
+ const FB=new THREE.Mesh(gF,new THREE.MeshLambertMaterial({vertexColors:true}));FB.castShadow=FB.receiveShadow=true;G0.add(FB);TOWN.fb=FB;
+ /* marcas de los secretos: rombo rojo que gira */
+ const sm=new THREE.MeshBasicMaterial({color:0xc8102e});for(const s of TOWN.sec){const M=new THREE.Mesh(new THREE.OctahedronGeometry(.22),sm);M.position.set(s.x,s.y+.9,s.z);G0.add(M);s.m=M}
+ townLoad()}
+/* une las partes de un GLB de sculta en una geometría con el color de cada parte en los vértices */
+function townGeo(gl){gl.scene.updateMatrixWorld(true);const L=[];gl.scene.traverse(o=>{if(!o.isMesh)return;let q=o.geometry.clone();q.applyMatrix4(o.matrixWorld);if(q.index)q=q.toNonIndexed();if(!q.getAttribute('normal'))q.computeVertexNormals();
+  const c=o.material.color,n=q.getAttribute('position').count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}q.setAttribute('color',new THREE.BufferAttribute(a,3));L.push(q)});
+ let N=0;for(const q of L)N+=q.getAttribute('position').count;const out=new THREE.BufferGeometry();
+ for(const k of['position','normal','color']){const A=new Float32Array(N*3);let o=0;for(const q of L){A.set(q.getAttribute(k).array,o);o+=q.getAttribute(k).array.length}out.setAttribute(k,new THREE.BufferAttribute(A,3))}return out}
+/* material de las piezas: tinta + transparencia por puntos (iF) cuando una pieza te tapa */
+function townMat(){const m=new THREE.MeshLambertMaterial({vertexColors:true});m.onBeforeCompile=sh=>{sh.vertexShader='attribute float iF;varying float vF;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvF=iF;');
+  sh.fragmentShader='varying float vF;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vF<.99){float dd=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(dd>vF)discard;}')};
+ m.customProgramCacheKey=()=>'town';return sumi(m,{rim:.3})}
+function townLoad(){if(!THREE.GLTFLoader)return;const by={};for(const p of TOWN.P)(by[p.n]=by[p.n]||[]).push(p);const names=Object.keys(by);let left=names.length,bad=0;const mat=townMat(),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
+ for(const n of names)new THREE.GLTFLoader().load('models/ciudad/'+n+'.glb?v='+TOWN.v,gl=>{safeRun(()=>{const L=by[n],geo=townGeo(gl),fa=new Float32Array(L.length).fill(1);geo.setAttribute('iF',new THREE.InstancedBufferAttribute(fa,1));
+   const I=new THREE.InstancedMesh(geo,mat,L.length);L.forEach((p,i)=>{Q.setFromAxisAngle(Y,p.r*Math.PI/2);M4.compose(new THREE.Vector3(p.x,p.y,p.z),Q,new THREE.Vector3(...p.s));I.setMatrixAt(i,M4);p.I=I;p.i=i;p.op=1});
+   I.castShadow=!/farol/.test(n);I.receiveShadow=true;I.computeBoundingSphere();TOWN.g.add(I);TOWN.inst.push(I)},'town');if(--left===0)townDone(bad)},undefined,()=>{bad++;if(--left===0)townDone(bad)})}
+function townDone(bad){if(bad){/* falta alguna pieza: se quedan las cajas */for(const I of TOWN.inst)TOWN.g.remove(I);TOWN.inst.length=0;return}TOWN.fb.visible=false;TOWN.ready=true;if(typeof inkScan==='function')inkScan()}
+/* transparenta las casas y torres que se interponen entre la cámara y tú */
+function townFade(c,pts){if(!TOWN.ready)return;for(const p of TOWN.P){if(!p.I||!TOWN.KIT[p.n].fade)continue;const dx=p.x-c[0],dz=p.z-c[2];let t=1;
+  if(dx*dx+dz*dz<900&&p.own.some(b=>pts.some(q=>segHitsBox(c,q,b))))t=.25;if(p.op===t)continue;p.op+=(t-p.op)*.2;if(Math.abs(p.op-t)<.02)p.op=t;const A=p.I.geometry.getAttribute('iF');A.array[p.i]=p.op;A.needsUpdate=true}}
+/* secretos 秘: la primera vez en cada partida, premio (cofre dorado, oro y hanko) y logro */
+function townStep(){if(MAP!==0||!TOWN.g)return;const t=performance.now()/1000,f=(RUN&&RUN.sec)||0;
+ for(const s of TOWN.sec){if(s.m){s.m.visible=!(f&1<<s.id);s.m.rotation.y=t*2;s.m.position.y=s.y+.9+Math.sin(t*2+s.id)*.12}
+  if(!RUN||P.dead||f&1<<s.id||Math.abs(P.x-s.x)>1.8||Math.abs(P.z-s.z)>1.8||Math.abs(P.y-s.y)>2.2)continue;
+  RUN.sec=f|1<<s.id;banner('秘 '+s.n);kgNum([P.x,P.y+2.6,P.z],'秘',1.6,'#c8102e');sfx('ready');if(typeof kgVib==='function')kgVib([30,40,60]);
+  if(!TRAIN){mtGold(40+wave*8);mtRes('h',1);mtSt('secr');if(typeof lgCheck==='function')lgCheck();if(chOn())chestSpawn(P.x,P.z,true,false,P.y)}}}
+townVisual();
 /* ===== MAPA DESDE ARCHIVO (mapas/*.json, addon tools/blender/stickronin_mapas.py; formato en 02-DOCS/wiki/sdd/specs/mapas-blender.md) =====
  Con MAPJ, forestBuild monta las piezas del archivo en vez de las del código; el suelo, el cielo, las nubes y los pétalos siguen siendo del código. MAPREC: si es una lista, forestBuild apunta ahí sus piezas (mapDump) */
 let MAPJ=null,MAPREC=null;
@@ -772,13 +930,14 @@ function forestBuild(){
  G0.visible=false;scene.add(G0);Object.assign(G0.userData,{uP,uE});FOREST=G0;MAP_BOX[1]=[GROUND].concat(L)}
 /* luces, niebla y cielo propios del bosque; al volver, los del estilo que tengas */
 function mapLook(){const hemi=scene.children.find(o=>o.isHemisphereLight);if(MAP===1){const ik=!!KGFX.ink;scene.fog.color.setHex(ik?0xe4d8dc:0xe6cfe4);scene.fog.near=24;scene.fog.far=78;scene.background.setHex(ik?0xe4d8dc:0xe6cfe4);hemi.color.setHex(0xffeef6);hemi.groundColor.setHex(0x8a6f9a);hemi.intensity=1;sun.color.setHex(0xffdcc0);sun.intensity=.82;sunDisc.visible=false}else sunDisc.visible=true}
-function setMap(id){id=id?1:0;if(id===1&&!FOREST){forestBuild();if(typeof inkScan==='function')inkScan()}if(id===MAP)return;MAP=id;BOXES.length=0;BOXES.push(...MAP_BOX[id]);BGN=-1;PHYS.invalidate();BOUND=id?FOR.bound:19.5;const e=BOUND+1.5;GROUND.x0=GROUND.z0=-e;GROUND.x1=GROUND.z1=e;
+function setMap(id){id=id?1:0;if(id===1&&!FOREST){forestBuild();if(typeof inkScan==='function')inkScan()}if(id===MAP)return;MAP=id;BOXES.length=0;BOXES.push(...MAP_BOX[id]);BGN=-1;PHYS.invalidate();BOUND=id?FOR.bound:TOWN.bound;const e=BOUND+1.5;GROUND.x0=GROUND.z0=-e;GROUND.x1=GROUND.z1=e;
  for(const o of MAP0)o.visible=!id;if(FOREST)FOREST.visible=!!id;inkApply();hookPoints();decN=decI=0;decGeo.setDrawRange(0,0);hookTarget=null}
-function mapStep(){if(MAP!==1||!FOREST)return;sumiHull();FOREST.userData.pet.uniforms.uT.value=performance.now()/1000;/* los pétalos siguen cayendo en los menús */FOREST.userData.sky.position.copy(camera.position);FOREST.userData.pet.uniforms.uC.value.set(camTX,camTY,camTZ);FOREST.userData.uE.value.copy(camera.position);if(P)FOREST.userData.uP.value.set(P.x,P.y+1,P.z)}
+function mapStep(){townStep();if(MAP!==1||!FOREST)return;sumiHull();FOREST.userData.pet.uniforms.uT.value=performance.now()/1000;/* los pétalos siguen cayendo en los menús */FOREST.userData.sky.position.copy(camera.position);FOREST.userData.pet.uniforms.uC.value.set(camTX,camTY,camTZ);FOREST.userData.uE.value.copy(camera.position);if(P)FOREST.userData.uP.value.set(P.x,P.y+1,P.z)}
 function segHitsBox(a,b,bx){let t0=0,t1=1;for(const[ai,bi,lo,hi]of[[a[0],b[0],bx.x0,bx.x1],[a[1],b[1],bx.y0,bx.y1],[a[2],b[2],bx.z0,bx.z1]]){const d=bi-ai;if(Math.abs(d)<1e-9){if(ai<lo||ai>hi)return false;continue}let u0=(lo-ai)/d,u1=(hi-ai)/d;if(u0>u1){const t=u0;u0=u1;u1=t}t0=Math.max(t0,u0);t1=Math.min(t1,u1);if(t0>t1)return false}return true}
 function fadeOccluders(){
  const c=[camera.position.x,camera.position.y,camera.position.z],tg=P.dead&&rags.find(q=>q.keep&&!q.bot)?[rags.find(q=>q.keep&&!q.bot).pts[3].x,rags.find(q=>q.keep&&!q.bot).pts[3].y,rags.find(q=>q.keep&&!q.bot).pts[3].z]:[P.x,P.y,P.z];
  const pts=[[tg[0],tg[1]+.3,tg[2]],[tg[0],tg[1]+1,tg[2]],[tg[0],tg[1]+1.7,tg[2]]];
+ if(MAP===0)townFade(c,pts);
  if(MAP===1)for(const F of FADE){const occ=segHitsBox(c,pts[1],F)&&F.B.some(b=>pts.some(p=>segHitsBox(c,p,b)))||c[0]>F.x0-1.4&&c[0]<F.x1+1.4&&c[1]>F.y0-1.4&&c[1]<F.y1+1.4&&c[2]>F.z0-1.4&&c[2]<F.z1+1.4&&F.B.some(b=>c[0]>b.x0-1.4&&c[0]<b.x1+1.4&&c[1]>b.y0-1.4&&c[1]<b.y1+1.4&&c[2]>b.z0-1.4&&c[2]<b.z1+1.4),target=occ?.16:1;if(F.op===target)continue;F.op+=(target-F.op)*.18;if(Math.abs(F.op-target)<.01)F.op=target;F.m.opacity=F.op;const tr=F.op<.99;if(F.m.transparent!==tr){F.m.transparent=tr;F.m.depthWrite=!tr;F.m.needsUpdate=true}}
  for(const b of BOXES){
   if(!b.mats)continue;const occ=pts.some(p=>segHitsBox(c,p,b)),target=occ?.18:1;
@@ -787,9 +946,12 @@ function fadeOccluders(){
  }
 }
 // tiles in ground
-{const lm=new THREE.LineBasicMaterial({color:0x9c7965,transparent:true,opacity:.5});const pts=[];for(let i=-20;i<=20;i+=2){pts.push(new THREE.Vector3(i,0.005,-20),new THREE.Vector3(i,0.005,20),new THREE.Vector3(-20,0.005,i),new THREE.Vector3(20,0.005,i))}{const L=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),lm);scene.add(L);MAP0.push(L)}}
-// pagodas lejanas
-{const pm=new THREE.MeshBasicMaterial({color:0xa27e6c});for(let i=0;i<14;i++){const a=i/14*Math.PI*2+rand(-.1,.1),r=rand(40,55),x=Math.sin(a)*r,z=Math.cos(a)*r,h=rand(8,20),w=rand(2.5,4.5);const grp=new THREE.Group();const core=new THREE.Mesh(new THREE.BoxGeometry(w*0.55,h,w*0.55),pm);core.position.y=h/2;grp.add(core);const tiers=2+(Math.random()*3|0);for(let k=0;k<tiers;k++){const roof=new THREE.Mesh(new THREE.ConeGeometry(w*0.95,1.2,4),pm);roof.position.y=h*(0.45+0.55*k/tiers)+0.6;roof.rotation.y=Math.PI/4;grp.add(roof)}grp.position.set(x,0,z);scene.add(grp);MAP0.push(grp)}}
+{const lm=new THREE.LineBasicMaterial({color:0x9c7965,transparent:true,opacity:.5});const pts=[];for(let i=-40;i<=40;i+=2){pts.push(new THREE.Vector3(i,0.005,-40),new THREE.Vector3(i,0.005,40),new THREE.Vector3(-40,0.005,i),new THREE.Vector3(40,0.005,i))}{const L=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),lm);scene.add(L);MAP0.push(L)}}
+// montes y pagodas lejanas (ciudad de la montaña): siluetas de aguada sin niebla, en dos capas
+{const pm=new THREE.MeshBasicMaterial({color:0xa27e6c,fog:false}),pf=new THREE.MeshBasicMaterial({color:0xa27e6c,fog:false,transparent:true,opacity:.42,depthWrite:false}),grp=new THREE.Group();
+ for(let k=0;k<2;k++)for(let i=0;i<26;i++){const a=i/26*Math.PI*2+rand(-.08,.08)+k*.12,r=k?rand(130,150):rand(88,100),h=k?rand(22,42):rand(12,26),w=rand(16,30),c=new THREE.Mesh(new THREE.ConeGeometry(w,h,5+(i%3),1),k?pf:pm);c.position.set(Math.sin(a)*r,h/2-3,Math.cos(a)*r);c.rotation.y=rand(0,6);c.renderOrder=-2;grp.add(c)}
+ for(let i=0;i<9;i++){const a=i/9*Math.PI*2+rand(-.15,.15),r=rand(58,70),x=Math.sin(a)*r,z=Math.cos(a)*r,h=rand(9,18),w=rand(2.5,4),g=new THREE.Group();const core=new THREE.Mesh(new THREE.BoxGeometry(w*.5,h,w*.5),pm);core.position.y=h/2;g.add(core);const t=3+(i%3);for(let q=0;q<t;q++){const roof=new THREE.Mesh(new THREE.ConeGeometry(w*(1-q*.12),1.1,4),pm);roof.position.y=h*(.35+.65*q/t)+.6;roof.rotation.y=Math.PI/4;g.add(roof)}g.position.set(x,rand(4,10),z);grp.add(g)}
+ scene.add(grp);MAP0.push(grp)}
 /* motor de físicas 3D reescrito (engine/physics.js): rejilla versionada sin basura, CCD adaptativo anti-túnel, resolución sin atascos en esquinas y raycast exacto */
 let BGN=-1;
 const PHYS=SRPhysics.createWorld(()=>BOXES,()=>GROUND,()=>BOUND);
@@ -1762,7 +1924,7 @@ function resetGame(){if(typeof ROCKS!=='undefined')ROCKS.length=0;if(typeof BPOO
  decN=0;decI=0;decDirty=true;hookTarget=null;
  kills=0;combo=0;comboT=0;dmgFlash=0;slowT=0;hitstop=0;
  wave=1;waveQueue=0;waveBreak=0;waveSpawnT=1;oniW=0;oniLeft=0;flyW=0;flyLeft=0;bossDone=true;banner('OLEADA 1');
- for(const[x,z]of[[-9,8],[9,7],[-12,-8],[13,-6]])addZombie(x,0,z,false);
+ for(let i=0;i<4;i++)spawnZombie();
  camYaw=0;camTX=P.x;camTY=1.5;camTZ=P.z;
 }
 let horde300=false;
@@ -2582,7 +2744,7 @@ function spawnZombie(){
  for(let k=0;k<24;k++){
   let x,z,y=0;
   if(P.y>2.5&&Math.random()<.6){const c=BOXES.filter(b=>b!==GROUND&&Math.abs(b.y1-P.y)<2.6&&b.x1-b.x0>1);if(c.length){const b=pick(c);x=rand(b.x0+.3,b.x1-.3);z=rand(b.z0+.3,b.z1-.3);y=b.y1}}
-  if(x===undefined){const a=rand(0,6.28),d=rand(8,13);x=clamp(P.x+Math.sin(a)*d,-WB(18.5),WB(18.5));z=clamp(P.z+Math.cos(a)*d,-WB(18.5),WB(18.5))}
+  if(x===undefined){const a=rand(0,6.28),d=rand(8,13);x=clamp(P.x+Math.sin(a)*d,-WB(18.5),WB(18.5));z=clamp(P.z+Math.cos(a)*d,-WB(18.5),WB(18.5));y=Math.max(0,groundAt(x,P.y+2.5,z))}
   if(Math.hypot(x-P.x,z-P.z)<4.5)continue;if(boxAt(x-.26,y+.05,z-.26,x+.26,y+1.8,z+.26))continue;
   addZombie(x,y,z,false);return;
  }
@@ -2718,7 +2880,7 @@ function resolvePair(a,b){
 /* ===== ZOMBIS DEL BOSQUE (30 nov 2026): más rápidos y te siguen a cualquier altura. Van al árbol, islote o pilar que les acerca a ti, trepan por él (e.wc) y, al llegar a tu altura, se lanzan. Arriba no se caen solos de los puentes. */
 const FORZ={spd:1.85,mini:1.35,climb:[4.4,7.5],need:1.5,leap:6,pick:18};
 /* columna por la que le conviene subir */
-function forPick(e){let b=null,bs=1e9;for(const c of FOR.cols){if(c.top<P.y-1.2)continue;const dp=Math.hypot(P.x-c.x,P.z-c.z)-c.r,de=Math.hypot(e.x-c.x,e.z-c.z)-c.r,k=Math.max(0,dp-2)*2.2+de+(c.H||dp<2?0:8)+Math.sin(e.seed+c.x)*1.5;if(k<bs){bs=k;b=c}}return b}
+function forPick(e){let b=null,bs=1e9;for(const c of(MAP===1?FOR.cols:TOWN.cols)){if(c.top<P.y-1.2||(c.y0||0)>e.y+1)continue;const dp=Math.hypot(P.x-c.x,P.z-c.z)-c.r,de=Math.hypot(e.x-c.x,e.z-c.z)-c.r,k=Math.max(0,dp-2)*2.2+de+(c.H||dp<2?0:8)+Math.sin(e.seed+c.x)*1.5;if(k<bs){bs=k;b=c}}return b}
 function forLeap(e,tx,ty,tz){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz)||1,T=clamp(d/7,.32,1.05);e.wc=null;e.vx=dx/T;e.vz=dz/T;e.vy=Math.max(2,(ty+.5-e.y)/T+.5*G*T);e.leapT=T+.35;e.onGround=e.grounded=false;e.y+=.02}
 /* true = este paso ya está movido (trepando) */
 function forZ(e){
@@ -2763,7 +2925,7 @@ function updateZombies(){
    if(e.onGround){if(!wasG&&e.tumble){dust([e.x,e.y,e.z],5,1.5);sfx('land');e.stun=Math.max(e.stun,.6)}e.vx*=.85;e.vz*=.85;e.tumble=0}else e.tumble+=e.tumbleV*DT;
    continue;
   }
-  if(KS.on&&kgZAI(e))continue;if(MAP===1&&forZ(e))continue;
+  if(KS.on&&kgZAI(e))continue;if(forZ(e))continue;
   const dx=P.x-e.x,dz=P.z-e.z,dxz=Math.hypot(dx,dz),dy=P.y-e.y;
   if(e.dirX===undefined||(tick+e.zid)%3===0){
   // a dónde quiere ir: un punto propio alrededor del jugador que se cierra al acercarse (rodean en vez de hacer fila)
@@ -2781,7 +2943,7 @@ function updateZombies(){
   const wl=Math.hypot(wx,wz)||1;e.dirX=wx/wl;e.dirZ=wz/wl;
   const crowd=nn>3?.8:1,surge=dxz>12?1.35:1;e.spdNow=e.speed*crowd*surge*(e.slowK??1)*(e.dcy>time?.25:1)*(e.starT>time?.45:1);
   }
-  if(MAP===1)forEdge(e);
+  forEdge(e);
   const sp0=Math.hypot(e.vx,e.vz);
   e.mass=lerp(e.mass||0,clamp(((e.dense||0)-3.5)/3+(e.standingOn&&(e.dense||0)>=3?.3:0),0,1),.08);
   {const tgt=(e.standingOn||((e.mass||0)>.35&&dxz<5))?1:0;e.scr=lerp(e.scr||0,tgt,.06);const pt=e.standingOn?.55+.2*Math.sin(time*1.7+e.seed):(e.scr||0)*.3;e.pitch=lerp(e.pitch||0,pt,.05)}
@@ -4874,7 +5036,7 @@ function chMesh(gold){if(!CHGEO){const L=c=>new THREE.MeshLambertMaterial({color
  const C=CHGEO,g=new THREE.Group(),body=new THREE.Mesh(C.b,gold?C.g:C.k),lid=new THREE.Mesh(C.l,gold?C.k:C.r),bd=new THREE.Mesh(C.band,gold?C.k:C.g);
  body.position.y=.23;lid.position.y=.54;bd.position.y=.25;for(const m of[body,lid,bd]){m.castShadow=true;g.add(m)}return g}
 /* x/z dados (jefe) o un sitio libre en el suelo a 6-13 m; q = se vuelve a poner uno que ya estaba en la cola */
-function chestSpawn(x,z,gold,q){const G=RUN.kg,Q=G.chQ||(G.chQ=[]);if(!q)Q.push(gold?1:0);let y=0,ok=x!=null;if(ok)y=Math.max(0,groundAt(x,30,z));
+function chestSpawn(x,z,gold,q,yy){const G=RUN.kg,Q=G.chQ||(G.chQ=[]);if(!q)Q.push(gold?1:0);let y=0,ok=x!=null;if(ok)y=yy??Math.max(0,groundAt(x,30,z));
  for(let k=0;k<60&&!ok;k++){const a=Math.random()*6.283,r=rand(6,13);x=clamp(P.x+Math.cos(a)*r,-WB(15),WB(15));z=clamp(P.z+Math.sin(a)*r,-WB(15),WB(15));y=groundAt(x,30,z);
   ok=y<.5&&!pointBox(x,y+.5,z)&&!pointBox(x+.7,y+.5,z)&&!pointBox(x-.7,y+.5,z)&&!pointBox(x,y+.5,z+.7)&&!pointBox(x,y+.5,z-.7)&&Math.hypot(x-P.x,z-P.z)>3&&CHESTS.every(c=>Math.hypot(x-c.x,z-c.z)>2)}
  if(!ok)return;/* sin sitio: sigue en la cola y se prueba otra vez */
@@ -4995,7 +5157,7 @@ const LGS={kills:['⚔','Bajas',[250,1000,5000,20000,75000],[1,2,3,5,8]],ky:['�
  kooni:['大','Ō-oni vencidos',[1,5,20],[2,4,8]],kkar:['迦','Karura vencidos',[1,5,20],[2,4,8]],kchamp:['王','Campeones abatidos',[10,100,400],[1,3,5]],
  wmax:['波','Oleada más alta',[5,10,15,20,25,30,40],[1,2,3,5,6,8,12]],wmaxF:['桜','Oleada en el bosque',[5,10,20],[3,5,10]],waves:['巡','Oleadas superadas',[25,100,400],[1,3,6]],
  nohit:['無','Oleadas sin recibir daño',[3,20,60],[2,4,8]],pd:['避','Esquivas perfectas',[25,200,1000],[1,3,6]],exec:['忍','Ejecuciones 忍殺',[1,10,50],[2,4,8]],
- chests:['箱','Cofres abiertos',[10,75,300],[1,3,6]],henge:['変','Transformaciones',[1,10],[2,5]],fus:['合','Fusiones de kami',[1,10],[2,5]],
+ chests:['箱','Cofres abiertos',[10,75,300],[1,3,6]],secr:['秘','Secretos de la ciudad',[1,4,12],[2,4,6]],henge:['変','Transformaciones',[1,10],[2,5]],fus:['合','Fusiones de kami',[1,10],[2,5]],
  runs:['旅','Partidas',[3,15,50],[1,2,4]],wpu:['🔓','Armas desbloqueadas',[6,9,12],[2,4,8]],gold:['🪙','Oro ganado en total',[2000,20000,100000],[1,3,6]]};
 const LG=[];for(const s in LGS){const[ico,n,G,H]=LGS[s];G.forEach((g,i)=>LG.push({id:s+i,s,ico,n,g,h:H[i]}))}
 const MT0={};for(const N of MTN)MT0[N.id]=0;
@@ -5109,7 +5271,7 @@ function kgRenderArm(){const A=KARM,skc={'Fácil':'#7dc48d','Media':'#e2c275','D
   <div class="kad">${un?R[2]+(RYU_UP[R[0]]&&cur===R[0]?'<span class="kup">'+RYU_UP[R[0]].map((x,i)=>`<i class="${ryuLevel(R[0])>=i+2?'on':''}">Nv ${i+2} · ${x}</i>`).join('')+'</span>':''):'Reto: vence a un jefe con la '+TYPE_N[t]+' en la mano'}</div></div>`};
  KGO.innerHTML=`<div class="krays" style="--kc:#c8102e"></div><div class="kwrap anim"><div class="khead"><div class="kbar"><button data-k="armBack" class="kb" type="button">← Menú</button><span class="kwave" style="text-align:center">Toca una ranura y elige arma</span><button data-k="armSet" class="kb" type="button">Ajustes</button></div><div class="ktitle">ARMERÍA</div></div>
  ${styRow(0)}${styRow(1)}${Object.keys(TYPE_N).every(wpOK)?'':`<div class="wphow${A.tip?' on':''}"><span>🔒</span><span>▶</span><span><small>${A.tip?'Coge '+TYPE_N[A.tip]+' del suelo':'Cógela del suelo'}</small></span><span>▶</span><span><small>${A.tip?'×'+wpNeed(A.tip)+' bajas':'Consigue bajas'}</small></span><span>▶</span><span>🔓</span></div>`}<div class="kgrid">${Object.keys(TYPE_N).map(tile).join('')}</div>
- <div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de sakura · supera la oleada '+BOSS2+' en Azoteas':KARM.map?'Mapa: Bosque de sakura 難':'Mapa: Azoteas'}${mapOK()?' · cambiar':''}</button></div>
+ <div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de sakura · supera la oleada '+BOSS2+' en la ciudad':KARM.map?'Mapa: Bosque de sakura 難':'Mapa: Ciudad de la montaña'}${mapOK()?' · cambiar':''}</button></div>
  ${mtSwRow()}<div class="mtrow"><button data-k="mtOpen" data-v="arm" class="kb">Árbol · ${Math.floor(META.gold)} 🪙${MTN.some(mtBuyable)?' <b style="color:var(--red-hi)">●</b>':''}</button><button data-k="mtPres" class="kb${KARM.pres&&presOK()?' act':''}" ${presOK()?'':'disabled'}>${presOK()?'威 Prestigio: '+(KARM.pres?'SÍ':'NO'):'Prestigio · supera la oleada '+BOSS2+' en Azoteas'}</button></div>
  <button data-k="ago" class="kgo">ENTRAR EN COMBATE</button></div>`}
 KGH.armBack=()=>goMenu();
@@ -5641,7 +5803,7 @@ function renderDojo(){const T=TRAIN,W=RUN.wpn[T.slot];
  {const R=RYU[W.type],c=RUN.sty&&RUN.sty[W.type],lv=T.styLv||1;h+=`<div class="sec">Estilo (aquí puedes probarlo aunque no lo tengas)</div><div class="row"><button data-d="sty" data-v="" class="${c?'':'on'}">基本 Kihon</button><button data-d="sty" data-v="${R[0]}" class="${c?'on':''}">流 ${R[1]}</button>${c?`<button data-d="slv">Nivel ${lv} ▸</button>`:''}</div>${c?`<div class="sec" style="text-transform:none;opacity:.85">${R[2]}${RYU_UP[c]?' · '+RYU_UP[c].slice(0,lv-1).map((x,i)=>'Nv '+(i+2)+': '+x).join(' · '):''}</div>`:''}`}
  h+=`<div class="sec">Hacer aparecer</div><div class="gr">${[['zombie',1,'Zombie'],['zombie',10,'10 zombies'],['zombie',50,'50 zombies'],['mini',5,'5 minis'],['spider',1,'Araña'],['oni',1,'鬼 Oni'],['kappa',1,'河童 Kappa'],['kasa',1,'唐傘 Kasa'],['rokuro',1,'ろくろ首'],['tengu',1,'天狗 Tengu'],['amanojaku',1,'天邪鬼 Amanojaku'],['nureonna',1,'濡れ女 Nure-onna'],['kurage',3,'海月火 Medusas'],['karasu',4,'烏 Cuervos'],['ittan',1,'一反木綿 Ittan-momen'],['zt:bakudan',3,'爆 Bakudan'],['zt:kyo',3,'狂 Kyō']].map(([k,n,l])=>`<button data-d="sp" data-v="${k}" data-n="${n}">${l}</button>`).join('')}</div>`;
  h+=`<div class="sec">Dar kamon (3 del mismo juego = Henge)</div><div class="gr">${KAMON_IDS.map(id=>`<button data-d="km" data-v="${id}"><span>${KAMON[id].ico}</span>${KAMON[id].n}${RUN.kg.kam[id]?' ×'+RUN.kg.kam[id]:''}</button>`).join('')}</div>`;
- h+=`<div class="sec">Opciones</div><div class="row"><button data-d="god" class="${T.god?'on':''}">Invencible</button><button data-d="freeze" class="${T.freeze?'on':''}">Enemigos quietos</button></div><div class="row" style="margin-top:6px"><button data-d="clear">Borrar enemigos</button><button data-d="forge">⛩ Probar bendiciones</button>${T.mp?'':`<button data-d="map">${MAP?'🏯 Ir a las azoteas':'🌸 Ir al bosque (prueba)'}</button>`}<button data-d="exit">Salir al menú</button></div>`;
+ h+=`<div class="sec">Opciones</div><div class="row"><button data-d="god" class="${T.god?'on':''}">Invencible</button><button data-d="freeze" class="${T.freeze?'on':''}">Enemigos quietos</button></div><div class="row" style="margin-top:6px"><button data-d="clear">Borrar enemigos</button><button data-d="forge">⛩ Probar bendiciones</button>${T.mp?'':`<button data-d="map">${MAP?'🏯 Ir a la ciudad':'🌸 Ir al bosque (prueba)'}</button>`}<button data-d="exit">Salir al menú</button></div>`;
  $('dojo').innerHTML=`<div class="fin">${h}</div>`}
 function openDojo(){state='dojo';hudShow(false);renderDojo();$('dojo').style.display='block'}
 function closeDojo(){$('dojo').style.display='none';state='play';hudShow(true);refreshSM();updWUI()}
@@ -5864,6 +6026,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <h3>Armería, bendiciones y forja</h3>
    <p><b>Armería (2 armas):</b> empiezas con Katana, Nitō, Yumi y Tanegashima; las otras 8 se desbloquean recogiéndolas del suelo y sumando bajas (Kanabō 200, Naginata 300, Kama 400, Shuriken 500, Tekkō 600, Ofuda 700, Ōdachi 800, Kusarigama 1000). Vence a un jefe con un arma para abrir su estilo 流. Si el móvil va justo, baja la calidad o apaga <b>Modelos 3D</b> en <b>Ajustes → Gráficos</b> (donde también tienes los shaders Sumi-e, sonido y controles).</p>
    <p><b>Bendiciones 加護:</b> cada oleada aparece un santuario (dos cada 3 oleadas) que ofrece 1 de 3 cartas por botón, incluyendo esquiva perfecta 避 (cámara lenta, siguiente golpe ×2 y una carga de dash de vuelta). 2 kami abren dúos 結; 3 del mismo, su legendaria ★. Los <b>Kamon 鬼</b> (3 del mismo juego) activan transformación Henge, y la <b>tama 魂</b> se gasta en la tienda del tanuki, en cambios de cartas o curación.</p>
+   <p><b>Ciudad de la montaña 山の町:</b> pueblo abajo, terraza de la torre a 4 m, castillo a 8 m, colina de la pagoda al otro lado del barranco (puentes cubiertos) y santuario de los torii. Sube por las escalinatas o con el gancho; los zombis trepan por las rocas y las esquinas de las casas. Hay 4 secretos 秘 (rombo rojo): el primero de cada sitio en cada partida da un cofre dorado, oro y un sello 印.</p>
    <h3>Enemigos, jefes y progresión</h3>
    <p><b>Yokai y campeones:</b> aparecen arañas, onis de colores, variantes yokai desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. El Amanojaku huye con gancho (tráelo con el tuyo), la Nure-onna escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte).</p>
    <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni y Karura) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de sakura</b> y el mapa de prestigio.</p>

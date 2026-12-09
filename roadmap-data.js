@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-09 00:30",
-    updatedBy: "Claude Code (árbol del rōnin v2: 60 nodos, 5 recursos, 58 logros, bestiario, salidas y retos 難)",
+    updatedAt: "2026-12-09 01:30",
+    updatedBy: "Claude Code (ciudad de la montaña 山の町: mapa 0 ×4 con piezas de sculta y 4 secretos 秘)",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -171,6 +171,15 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-09 01:30",
+      agent: "Claude Code",
+      phase: "F2 contenido",
+      done:
+        "Mapa 0 rehecho como Ciudad de la montaña 山の町 (78×78 m, 4 veces el área): pueblo, terraza de la yagura (4 m), castillo sobre ishigaki (8 m), colina de la pagoda, barranco con puentes cubiertos, santuario de torii y 8 escalinatas. 20 piezas modeladas con sculta (models/src/ciudad/kit_gen.py) dibujadas con InstancedMesh, tinta y transparencia por puntos; colisiones por pieza (TOWN.KIT); zombis trepadores también en la ciudad (TOWN.cols); 4 secretos 秘 con cofre dorado, oro, 印 y logro nuevo. Probado con Playwright (escaleras, secretos, trepadores, cambio de mapa, consola limpia) y rendimiento igual al mapa viejo (58,5 frente a 58 fps con CPU ×4).",
+      notDone: "Prueba en Android; trocear instancias por zonas si hace falta; más detalle (interiores, ropa tendida, carteles); el lobo como enemigo.",
+      files: ["index.html", "models/src/ciudad/kit_gen.py", "models/src/ciudad/*.sculta", "models/ciudad/*.glb", "02-DOCS/wiki/ftd/mapa-ciudad-montana.md", "02-DOCS/wiki/gdd/handoff.md", "roadmap-data.js", "CLAUDE.md"]
+    },
     {
       date: "2026-12-09 00:30",
       agent: "Claude Code",

@@ -1,0 +1,7 @@
+p1 = cyl(0.320,0.750,segs=10) | align(x,center,-0.400) | align(y,center,0.000) | align(z,min,0.000) | color(0.360,0.270,0.220)
+p2 = cyl(0.330,0.060,segs=10) | align(x,center,-0.400) | align(y,center,0.000) | align(z,min,0.550) | color(0.100,0.090,0.100)
+p3 = cyl(0.320,0.750,segs=10) | align(x,center,0.350) | align(y,center,-0.150) | align(z,min,0.000) | color(0.360,0.270,0.220)
+p4 = cyl(0.330,0.060,segs=10) | align(x,center,0.350) | align(y,center,-0.150) | align(z,min,0.550) | color(0.100,0.090,0.100)
+p5 = cyl(0.320,0.750,segs=10) | align(x,center,0.000) | align(y,center,0.500) | align(z,min,0.000) | color(0.360,0.270,0.220)
+p6 = cyl(0.330,0.060,segs=10) | align(x,center,0.000) | align(y,center,0.500) | align(z,min,0.550) | color(0.100,0.090,0.100)
+p7 = box(0.800,0.600,0.600, at=(0.900,0.200,0.300)) | color(0.240,0.180,0.150)

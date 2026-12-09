@@ -96,6 +96,42 @@ timestamp: 2026-12-08T21:00:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-09 01:30 · Claude Code
+- **Hecho:** el mapa 0 pasa a ser la **Ciudad de la montaña 山の町**, de 78×78 m (antes 39×39), en una ladera como la referencia de Daniel.
+  - **Zonas:**
+    - pueblo abajo;
+    - terraza de la torre yagura a 4 m;
+    - castillo sobre ishigaki a 8 m;
+    - colina de la pagoda;
+    - barranco con puentes cubiertos;
+    - santuario de torii;
+    - 8 escalinatas.
+  - **Piezas:** 20, modeladas con sculta (`models/src/ciudad/kit_gen.py` → `models/ciudad/*.glb`) y dibujadas con instancias, con tinta y transparencia por puntos.
+  - **Colisiones:** van por pieza en `TOWN.KIT`.
+  - **Zombis trepadores:** ahora también en la ciudad, por las rocas y las esquinas de las casas (`TOWN.cols`).
+  - **Secretos 秘:** 4 (cueva, cima de la pagoda, jardín de la campana y nido de la yagura). La primera vez en cada partida dan un cofre dorado, oro y 印. Logro nuevo `secr`.
+  - **Textos actualizados:** ayuda ℹ, armería y dojo.
+  - **Documento:** `02-DOCS/wiki/ftd/mapa-ciudad-montana.md`.
+- **Probado:**
+  - `node --check` y `npx vitest run` (41 pruebas, en verde).
+  - Con Playwright:
+    - escaleras;
+    - secretos y su cofre;
+    - zombis que trepan;
+    - cambio al bosque y de vuelta;
+    - techo de la cueva;
+    - sin errores en la consola.
+  - Rendimiento en móvil simulado (CPU ×4, oleada 6): 58,5 fps, frente a 58,0 del mapa viejo.
+- **No tocado:**
+  - el bosque, `mapas/bosque.json` y el addon de Blender;
+  - el lobo como enemigo;
+  - la hoja de equilibrio (no hay números de combate nuevos).
+- **Siguiente:**
+  1. Daniel prueba la ciudad en Android.
+  2. Trocear las instancias por zonas si en el móvil va justo.
+  3. Más detalle: interiores, ropa tendida, carteles y estandartes.
+  4. Meter el lobo 狼 como enemigo de la ciudad.
+
 ### 2026-12-09 00:30 · Claude Code
 - **Hecho:** prueba del lobo 狼 (okami), primer animal, con **sculta** (modelador 3D por código, `npx sculta-3d`, GPL-3; no va dentro del juego). Diseño según el dibujo de Daniel: lobo facetado de papel, melena en puntas, cuerda shimenawa roja con shide y ojos rojos.
   - `models/src/okami/okami_gen.py` genera `okami.sculta` y `models/rigs/okami.json`; `sculta eval --scene --out okami_src.glb okami.sculta`; luego `prep_rig.py … models/okami.glb models/okami_rig.json 2200`.

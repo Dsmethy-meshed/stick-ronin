@@ -1,0 +1,70 @@
+---
+type: ftd
+title: Ciudad de la montaña 山の町 (mapa 0 ampliado)
+timestamp: 2026-12-09T01:30:00+01:00
+---
+
+# Ciudad de la montaña 山の町
+
+## Intención
+Daniel pidió el mapa original unas 4 veces más grande, con secretos y con todo tipo de detalle, y pasó como referencia una ciudad japonesa en tinta y low poly en una ladera.
+
+## Qué se ha hecho
+- **Tamaño:** de 39×39 m a 78×78 m (`TOWN.bound` 39, antes `BOUND` 19,5). Usa `WB()` como siempre.
+- **Niveles** (bloque «CIUDAD DE LA MONTAÑA» de `index.html`; la cámara mira a +z, así que el castillo queda al fondo):
+  - pueblo abajo, con plaza, calle mayor y calles transversales llenas de casas;
+  - terraza media a 4 m, con la torre yagura;
+  - terraza alta a 8 m, con el castillo sobre muralla ishigaki;
+  - colina de la pagoda a 8 m, con un rellano a 4 m;
+  - barranco entre las dos colinas, con puentes cubiertos y un pilar de roca;
+  - colina oeste a 4 m, con el camino de torii y el santuario;
+  - 8 escalinatas.
+- **Piezas hechas con sculta:**
+  - El generador es `models/src/ciudad/kit_gen.py`, que escribe un `.sculta` por pieza y exporta `models/ciudad/*.glb`.
+  - Hay 20 piezas: machiya, machiya_b, kura, yagura, castillo, pagoda, dobei, roca, roca_b, pino, cipres, toro, farol, farol_b, torii, puente, valla, pozo, barriles y campana.
+  - Para regenerar: `python models/src/ciudad/kit_gen.py [pieza…]`. Luego sube `TOWN.v` en `index.html`.
+- **Dibujo:**
+  - Cada pieza se une en una geometría con el color de cada parte en los vértices (`townGeo`) y se dibuja con una `InstancedMesh` (19 llamadas en total).
+  - Lleva tinta `sumi()` y transparencia por puntos (`iF`, `townFade`) cuando una casa o una torre te tapa.
+  - Terrazas, escalones y cuerdas de farolillos van en una sola malla facetada (`townVisual`). Las caras son de roca o de sillares con talud.
+  - Mientras cargan los GLB (o si fallan) se ven las cajas de colisión.
+  - Unos 105 000 triángulos de piezas y 11 000 de terreno.
+- **Colisiones:**
+  - Cada pieza tiene sus cajas en `TOWN.KIT` (se giran en cuartos de vuelta con `tRot`).
+  - Los escalones son cajas `st` (se suben andando).
+  - Las colisiones no dependen de que cargue un GLB.
+- **Zombis trepadores:** `forZ`, `forPick` y `forEdge` valen ahora en los dos mapas.
+  - En la ciudad trepan por `TOWN.cols`, que son las caras de las terrazas cada ~5 m y las esquinas de las casas y torres.
+  - Cada columna lleva `y0`, su base, para no elegir una que empieza más arriba que el zombi.
+  - La velocidad extra sigue siendo solo del bosque.
+- **Aparición:** `spawnZombie` pone a los zombis a la altura del suelo que hay bajo ti (terrazas), con `groundAt(x,P.y+2.5,z)`. Los 4 primeros usan `spawnZombie`.
+- **Fondo:** dos capas de montes y 9 pagodas lejanas en aguada, sin niebla.
+- **Secretos 秘** (`TOWN.sec`, `townStep`), marcados con un rombo rojo que gira:
+  1. **Cueva del ermitaño:** un túnel en la terraza alta, tapado por un pino y una roca. Su techo se transparenta cuando estás dentro.
+  2. **Cima de la pagoda:** se llega con el gancho, piso a piso.
+  3. **Jardín de la campana:** al fondo del barranco. Se entra trepando las rocas o cayendo desde un puente.
+  4. **Nido de la yagura:** el tejado más alto.
+  - **Premio:** la primera vez que llegas a cada secreto en una partida (`RUN.sec`, bits) recibes 40 + 8·oleada de oro, 1 印 hanko y, en partida normal, un cofre dorado (`chestSpawn`, que ahora acepta una altura).
+  - Hay un logro nuevo, `secr` 秘 «Secretos de la ciudad» (1/4/12). En total hay 61.
+- **Textos:**
+  - ayuda ℹ (párrafo «Ciudad de la montaña»);
+  - armería («Mapa: Ciudad de la montaña»);
+  - dojo («Ir a la ciudad»).
+
+## Pruebas
+- Comprobé la sintaxis con `node --check` y pasé `npx vitest run` (41 pruebas en verde).
+- Pruebas con Playwright (arnés local `__town.mjs`, sin subir):
+  - se sube la escalinata andando;
+  - los secretos dan el cofre;
+  - 7 de cada 10 zombis llegan a la terraza en unos 12 s;
+  - el cambio al bosque y de vuelta funciona (`BOUND` 28 y 39);
+  - la cueva transparenta su techo;
+  - no hay errores en la consola.
+- **Rendimiento** en móvil simulado (412×915, CPU ×4, GPU real, oleada 6 con ~47 zombis): 58,5 fps, frente a 58,0 del mapa viejo.
+
+## Pendiente
+- Que Daniel lo pruebe en Android.
+- Valorar trocear las instancias por zonas para descartar lo que queda fuera de la vista. Hoy cada tipo de pieza se dibuja entero.
+- Más secretos y detalles: interiores, ropa tendida, carteles y estandartes.
+- El lobo 狼 como enemigo de la ciudad.
+- `mapas/bosque.json` y el addon de Blender no cambian: solo afectan al bosque.
