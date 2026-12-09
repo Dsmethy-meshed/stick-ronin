@@ -96,6 +96,7 @@ timestamp: 2026-12-08T21:00:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+- **9 dic 2026 (Claude, menas):** menas incrustadas en las paredes de las terrazas, sin baliza ni marca, se acumulan entre oleadas (tope 10) y dan botín variado (piedra 45 %, tama, acero, oro o nada). Siguiente: Daniel lo prueba en Android.
 - **9 dic 2026 (Claude, ciudad):** terrazas deformadas (roca con bultos y ceja irregular, ishigaki con talud y sillares), suelo con textura y losas, y 13 objetos pequeños de Blender repartidos (~400). Probado en móvil simulado: 55 fps. No tocado: lobo, combate. Siguiente: que Daniel lo mire en Android.
 
 ### 2026-12-09 09:30 · Claude Code

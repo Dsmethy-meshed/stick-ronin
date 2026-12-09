@@ -94,3 +94,12 @@ Daniel: «no las hagas cubos simples… añade más props simples que llenen la 
   - Suelo de abajo: celdas de 1 m con tierra, musgo, grava y manchas; calles y plaza con losas irregulares y alguna arrancada. Se quitó la rejilla de líneas de 2 m.
 - 13 objetos nuevos en `blender_kit.py` (`oke`, `kame`, `lena`, `tawara`, `kasa_rota`, `kanban`, `jizo`, `tablas`, `tendedero`, `hierba`, `gorinto`, `piedras`, `farol_suelo`; 18-864 triángulos), sin colisión y con giro libre `p.ry`. Reparto: ~80 contra paredes de casas, ~60 por calles y terrazas, derrumbes y hierba al pie y en la ceja de los muros, hierba bajo los árboles, fila de jizō junto al camino de los torii y cementerio de gorintō junto a la pagoda (~400 piezas en total).
 - `TOWN.v` = `20261209e`. Prueba: CPU ×4, 412×915, oleada 6: 55 fps con 49 zombis, 0 fuera, 0 errores; vitest 41.
+
+## Menas en las paredes (9 dic 2026)
+Daniel: «que las menas solo salgan en paredes de terreno elevado… ya no te aparece una baliza encima… no desaparecen al terminar una ronda… no siempre te dan piedra».
+- `menaSpot`: en la ciudad, incrustadas en paredes de terrazas de 1,5 m o más (a 0,55-1,3 m de altura, con suelo libre delante, lejos de escaleras y a 3 m de otra). En el bosque, que no tiene terrazas, siguen en el suelo.
+- Sin baliza 3D ni marca ⛏ en pantalla, sin aviso «¡Menas!». Roca gris con vetas claras iguales para todas.
+- No se borran al acabar la oleada: cada oleada añade 2-3 (+ nodo Minero), tope `MENA_MAX` 10. Se vacían al empezar partida (`fjReset`).
+- `menaLoot`: piedra 45 % (cae delante de la pared), tama 2-4 20 %, acero 15 %, oro 10 %, vacía 10 %.
+- Ayuda de la forja y mensaje «Sin piedras» actualizados.
+- Prueba: 5 llamadas a `menaSpawn` → 10 menas, todas en pared; 0 marcas en pantalla; romper una da botín; 0 errores.
