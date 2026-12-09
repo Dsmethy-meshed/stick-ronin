@@ -96,6 +96,24 @@ timestamp: 2026-12-08T21:00:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-09 09:30 · Claude Code
+- **Hecho (Ciudad de la montaña):**
+  - Guirnaldas solo entre casas reales que se miran (antes algunas colgaban en el aire).
+  - Borde natural del mapa con valla japonesa (tablas en el pueblo, bambú en las colinas) y sin casas en la periferia.
+  - Bosque y suelo oscuro fuera de la valla.
+  - Cajas y carros abandonados.
+  - Árboles nuevos hechos en Blender con geometry nodes.
+  - Todo sale de `models/src/ciudad/blender_kit.py`. Detalle en `02-DOCS/wiki/ftd/mapa-ciudad-montana.md`.
+- **Probado:**
+  - Playwright con GPU: vista desde arriba, calle y borde.
+  - Oleada 6 en móvil simulado (CPU ×4): 58,5 fps y 0 zombis fuera de la valla.
+  - `npx vitest run`: 41 pruebas en verde.
+- **No tocado:**
+  - el bosque de sakura;
+  - las terrazas de fuera de la valla siguen cuadradas;
+  - el lobo.
+- **Siguiente:** prueba de Daniel en Android.
+
 ### 2026-12-09 07:20 · Claude Code
 - **Hecho (fallos que vio Daniel en Android):**
   - Guirnaldas de farolillos entre casas rehechas como pieza procedural de Blender (`models/src/ciudad/guirnalda.py` → `models/ciudad/guirnalda_45/65/90.glb`); antes eran cajas negras con cubos rojos.

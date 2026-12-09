@@ -252,5 +252,6 @@ def build(name):
     print(name,'OK' if r.returncode==0 else 'FALLO',len(k.L),'partes',*bad[:2])
     return r.returncode==0
 if __name__=='__main__':
-    names=sys.argv[1:] or list(P)
+    # pino y cipres ya salen de Blender con geometry nodes (blender_kit.py): solo se rehacen aquí si se piden por nombre
+    names=sys.argv[1:] or [n for n in P if n not in('pino','cipres')]
     for n in names:build(n)

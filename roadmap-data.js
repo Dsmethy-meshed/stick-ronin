@@ -22,7 +22,7 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-09 07:20",
+    updatedAt: "2026-12-09 09:30",
     updatedBy: "Claude Code (ciudad de la montaña 山の町: mapa 0 ×4 con piezas de sculta y 4 secretos 秘)",
     activePhaseId: "f1-combate",
     summary:
@@ -171,6 +171,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-09 09:30",
+      agent: "Claude Code",
+      phase: "F2 contenido",
+      done: "Ciudad: guirnaldas solo entre casas reales; borde natural (superelipse con entrantes) con valla japonesa de tablas y bambú, sin casas en la periferia, bosque y suelo oscuro fuera; cajas y carros abandonados; árboles hechos en Blender con geometry nodes (matsu y sugi). Zombis y menas nunca fuera de la valla. 58,5 fps en móvil simulado.",
+      notDone: "Prueba en Android; terrazas de fuera de la valla siguen cuadradas.",
+      files: ["index.html", "models/src/ciudad/blender_kit.py", "models/ciudad/*.glb", "models/src/ciudad/kit_gen.py", "02-DOCS/wiki/ftd/mapa-ciudad-montana.md", "02-DOCS/wiki/gdd/handoff.md", "roadmap-data.js", "CLAUDE.md"]
+    },
     {
       date: "2026-12-09 07:20",
       agent: "Claude Code",
