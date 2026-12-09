@@ -84,3 +84,13 @@ Daniel pidió el mapa original unas 4 veces más grande, con secretos y con todo
 - **Arreglo de paso:** la fila de casas de z=15,4 casi nunca salía porque la machiya_b pisaba la calle 0,1 m; ahora va en 15,5.
 - **Rendimiento:** instancias por pieza y por celda de 27 m. Móvil simulado (CPU ×4, 412×915, oleada 6): 58,5 fps, igual que antes.
 - **Pendiente:** las terrazas que quedan fuera de la valla siguen siendo cuadradas por debajo del bosque; prueba en Android.
+
+## Terrazas sin cubos, suelo con textura y objetos pequeños (9 dic 2026)
+Daniel: «no las hagas cubos simples… añade más props simples que llenen la escena de vida aunque esté todo muerto» y «algo de deformación al terreno y textura al suelo».
+- `townVisual`: las colisiones siguen siendo cajas; solo cambia el dibujo. Ruido continuo en coordenadas del mundo (`vn`, `fbm`) para que caras vecinas casen.
+  - Roca (`rockFace`): bultos hacia fuera, esquinas rotas en diagonal, pie ensanchado, ceja irregular que baja hasta 0,35 m, vetas y grietas, y un reborde de musgo que une la cima con la ceja.
+  - Ishigaki (`stoneFace`): talud curvo de 0,8 m, hileras de sillares con almohadilla, juntas oscuras, esquinas sangi-zumi y piedras de remate.
+  - Cimas (`topFace`): celdas de 1,6 m con musgo, tierra y grava (losas claras en las de piedra).
+  - Suelo de abajo: celdas de 1 m con tierra, musgo, grava y manchas; calles y plaza con losas irregulares y alguna arrancada. Se quitó la rejilla de líneas de 2 m.
+- 13 objetos nuevos en `blender_kit.py` (`oke`, `kame`, `lena`, `tawara`, `kasa_rota`, `kanban`, `jizo`, `tablas`, `tendedero`, `hierba`, `gorinto`, `piedras`, `farol_suelo`; 18-864 triángulos), sin colisión y con giro libre `p.ry`. Reparto: ~80 contra paredes de casas, ~60 por calles y terrazas, derrumbes y hierba al pie y en la ceja de los muros, hierba bajo los árboles, fila de jizō junto al camino de los torii y cementerio de gorintō junto a la pagoda (~400 piezas en total).
+- `TOWN.v` = `20261209e`. Prueba: CPU ×4, 412×915, oleada 6: 55 fps con 49 zombis, 0 fuera, 0 errores; vitest 41.

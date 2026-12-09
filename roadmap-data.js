@@ -22,7 +22,7 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-09 09:30",
+    updatedAt: "2026-12-09 12:00",
     updatedBy: "Claude Code (ciudad de la montaña 山の町: mapa 0 ×4 con piezas de sculta y 4 secretos 秘)",
     activePhaseId: "f1-combate",
     summary:
@@ -35,6 +35,7 @@ window.ROADMAP_DATA = {
     nextExactStep:
       "1) Daniel prueba en Android (https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html): dash con cargas, avisos 危, postura de jefes, cofres y dificultad pasada la oleada 10. 2) Ajustar números según su prueba (CH.need, BPO, KG.late). 3) f1-3: revisar el HUD táctil. 4) f1-6: terminar el game feel por niveles. 5) Actualizar la hoja de equilibrio (cargas del dash, KG.late, cofres).",
     builtNow: [
+    { date: "2026-12-09", agent: "Claude Code", summary: "Ciudad: terrazas deformadas (roca e ishigaki), suelo con textura y losas, 13 objetos pequeños de Blender repartidos por el pueblo." },
       "Árbol del rōnin v2: 7 ramas y 60 nodos, 5 recursos (🪙 角 霊 桜 印), 58 logros que dan 印, bestiario (enemigos que se desbloquean y se pueden apagar; zombis nuevos 爆 Bakudan y 狂 Kyō), salida en las oleadas 5/10/15/20 y retos 難 en la armería",
       "Dash con 2 cargas tras el especial en LANZAR y 3 puntos encima (rojo especial, blancos dash)",
       "Esquiva perfecta 避: devuelve una carga y destello",

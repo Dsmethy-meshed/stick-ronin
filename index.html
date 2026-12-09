@@ -610,7 +610,7 @@ const GROUND=B(0,0,81,81,-1,1);
  separada por un barranco con puentes cubiertos y un pilar de roca, y colina oeste a 4 m (santuario de los torii). 4 secretos 秘.
  Las piezas son GLB hechos con sculta (models/ciudad/*.glb, generador models/src/ciudad/kit_gen.py) y se dibujan con instancias (una llamada por pieza).
  Aquí van las colisiones (síncronas); el dibujo lo monta townVisual() más abajo, cuando ya existen sumi() y la tinta. */
-const TOWN={bound:39,v:'20261209d',T:[],P:[],cols:[],sec:[],ropes:[],rsv:[],inst:[],fade:[],ready:false,found:0,
+const TOWN={bound:39,v:'20261209e',T:[],P:[],cols:[],sec:[],ropes:[],rsv:[],inst:[],fade:[],ready:false,found:0,
  /* colisiones de cada pieza en su espacio (x0,x1,z0,z1,y0,y1,banderas 1=se sube andando 2=sin gancho), col = los zombis trepan por ella, fade = se transparenta si te tapa */
  KIT:{machiya:{c:[[-2.5,2.5,-2.3,2.3,0,5],[-1.9,1.9,-1.7,1.3,5,5.8]],col:1,fade:1},machiya_b:{c:[[-2.9,2.9,-2.4,2.4,0,3.4],[-2.9,2.9,2.4,2.95,0,.67,1],[-2,2,-1.6,1.6,3.4,4.3]],col:1,fade:1},
   kura:{c:[[-2,2,-1.7,1.7,0,4.6],[-1.3,1.3,-1,1,4.6,5.3]],col:1,fade:1},
@@ -618,7 +618,7 @@ const TOWN={bound:39,v:'20261209d',T:[],P:[],cols:[],sec:[],ropes:[],rsv:[],inst
   castillo:{c:[[-6.3,6.3,-6.3,6.3,0,6],[-4.6,4.6,-4.6,4.6,6,9.9],[-3.6,3.6,-3.6,3.6,9.9,14],[-2.6,2.6,-2.6,2.6,14,17.6],[-1.7,1.7,-1.7,1.7,17.6,19]],col:1,fade:1},
   pagoda:{c:[[-2.6,2.6,-2.6,2.6,0,.9]],col:1,fade:1},dobei:{c:[[-2,2,-.45,.45,0,2.4]]},
   roca:{c:[[-1.4,1.4,-1.4,1.4,0,2]]},roca_b:{c:[[-1.5,1.5,-1,1,0,3]]},pino:{c:[[-.25,.25,-.25,.25,0,3.4,2]]},cipres:{c:[[-.3,.3,-.3,.3,0,5.5,2]],fade:1},
-  toro:{c:[[-.42,.42,-.42,.42,0,2.3,2]]},farol:{c:[]},farol_b:{c:[]},guirnalda_45:{c:[]},pino_b:{c:[[-.28,.28,-.28,.28,0,3.8,2]]},sugi_b:{c:[[-.32,.32,-.32,.32,0,8,2]]},kaki_ita:{c:[]},kaki_take:{c:[]},
+  toro:{c:[[-.42,.42,-.42,.42,0,2.3,2]]},farol:{c:[]},farol_b:{c:[]},guirnalda_45:{c:[]},pino_b:{c:[[-.28,.28,-.28,.28,0,3.8,2]]},sugi_b:{c:[[-.32,.32,-.32,.32,0,8,2]]},kaki_ita:{c:[]},kaki_take:{c:[]},oke:{c:[]},kame:{c:[]},lena:{c:[]},tawara:{c:[]},kasa_rota:{c:[]},kanban:{c:[]},jizo:{c:[]},tablas:{c:[]},tendedero:{c:[]},hierba:{c:[]},gorinto:{c:[]},piedras:{c:[]},farol_suelo:{c:[]},
   caja:{c:[[-.45,1.15,-.55,.5,0,.72],[-.05,.65,-.35,.4,.72,1.34]]},carro:{c:[[-1.1,1.3,-.8,.8,0,1.1]]},carro_b:{c:[[-1.2,1.4,-.75,.75,0,1.45]]},guirnalda_65:{c:[]},guirnalda_90:{c:[]},torii:{c:[[-1.85,-1.35,-.25,.25,0,4.2,2],[1.35,1.85,-.25,.25,0,4.2,2],[-2.9,2.9,-.3,.3,4,4.5]]},
   puente:{c:[[-1.3,1.3,-4,4,0,.3,1],[-1.3,-1.12,-4,4,.3,1.15,2],[1.12,1.3,-4,4,.3,1.15,2],[-1.75,1.75,-4.25,4.25,2.75,3.4]]},
   valla:{c:[[-1.5,1.5,-.1,.15,0,1.1,2]]},pozo:{c:[[-.75,.75,-.75,.75,0,.82]]},barriles:{c:[[-.75,1.3,-.8,.5,0,.8]]},campana:{c:[[-1.25,-.95,-.15,.15,0,3.2,2],[.95,1.25,-.15,.15,0,3.2,2],[-1.6,1.6,-1.1,1.1,3.2,4]]},}};
@@ -746,6 +746,30 @@ function townLayout(){const R=(i=>()=>{i=i*16807%2147483647;return i/2147483647}
    if(oz>1.5&&gx>2.4&&gx<9){const z=(Math.max(a.z0,b.z0)+Math.min(a.z1,b.z1))/2+rr(-.4,.4)*Math.max(0,oz-1.5)/2;if(!BOXES.some(q=>q!==a&&q!==b&&q.y1>Math.min(ya,yb)-.4&&q.y0<Math.max(ya,yb)&&z>q.z0&&z<q.z1&&q.x0<b.x0&&q.x1>a.x1))cand.push([[a.x1+.02,ya,z],[b.x0-.02,yb,z]])}}
   for(let i=cand.length-1;i>0;i--){const j=(R()*(i+1))|0;[cand[i],cand[j]]=[cand[j],cand[i]]}
   for(const c of cand){const m=[(c[0][0]+c[1][0])/2,(c[0][2]+c[1][2])/2];if(TOWN.ropes.some(r=>Math.hypot((r[0][0]+r[1][0])/2-m[0],(r[0][2]+r[1][2])/2-m[1])<3.2))continue;TOWN.ropes.push(c);if(TOWN.ropes.length>=34)break}}
+ /* --- vida aunque todo esté muerto (9 dic 2026): objetos pequeños sin colisión (models/src/ciudad/blender_kit.py), con giro libre p.ry --- */
+ {const pr=[],stR=TOWN.rsv.slice(0,TOWN.nSt),free=(x,z,r)=>!pr.some(q=>Math.hypot(q[0]-x,q[1]-z)<r)&&!stR.some(q=>x>q[0]-1.2&&x<q[1]+1.2&&z>q[2]-1.2&&z<q[3]+1.2);
+  const hitB=(x,z,y,r,skip)=>BOXES.some(q=>!q.edge&&!(skip&&skip.includes(q))&&q.y1>y+.15&&q.y0<y+1.6&&x+r>q.x0&&x-r<q.x1&&z+r>q.z0&&z-r<q.z1);
+  const put=(n,x,y,z,ry,sc)=>{TOWN.P.push({n,x,y,z,r:0,ry,s:[sc,sc,sc],own:[]});pr.push([x,z])};
+  /* contra las paredes de las casas: leña, balas de arroz, cubos, tinajas, carteles, tendederos... (la espalda, −z local, hacia la pared) */
+  const H=TOWN.P.filter(p=>T_HOUSE[p.n]&&p.own[0]);
+  for(let k=0,n=0;k<1200&&n<80;k++){const h=pk(H),b=h.own[0],sd=(R()*4)|0,nm=pk(['lena','tawara','oke','kame','oke','tablas','kanban','tendedero','farol_suelo','kame','lena']),off={lena:.4,tawara:.45,tendedero:.75,kanban:.6}[nm]||.55;
+   const x=sd===0?b.x0-off:sd===1?b.x1+off:rr(b.x0+.6,b.x1-.6),z=sd===2?b.z0-off:sd===3?b.z1+off:rr(b.z0+.6,b.z1-.6),y=b.y0;
+   if(Math.abs(x)<1.4&&z>6||Math.abs(x)<5.5&&z>-6&&z<8)continue;if(!tIn(x,z,1)||!free(x,z,1.4)||Math.abs(tH(x,z)-y)>.1||hitB(x,z,y,nm==='tendedero'?1.3:.6,h.own))continue;
+   const d=sd===0?[1,0]:sd===1?[-1,0]:sd===2?[0,1]:[0,-1];put(nm,x,y,z,Math.atan2(-d[0],-d[1])+(nm==='kanban'?Math.PI:0)+rr(-.15,.15),rr(.9,1.1));n++}
+  /* por calles, plazas y terrazas: paraguas rotos, farolillos caídos, tablas, cubos y piedras */
+  for(let k=0,n=0;k<1500&&n<60;k++){const x=rr(-37,37),z=rr(-37,37);if(!tIn(x,z,1.5))continue;const y=tH(x,z),nm=pk(['kasa_rota','farol_suelo','tablas','oke','piedras','tablas','kame','kasa_rota']);
+   if(Math.abs(x)<1.2&&z>6||!free(x,z,2.4)||hitB(x,z,y,.8))continue;put(nm,x,y,z,R()*6.283,rr(.85,1.15));n++}
+  /* muros de las terrazas: derrumbes y hierba al pie, hierba en la ceja */
+  for(const b of TOWN.T){if(b.cave)continue;for(const[ax,az,bx,bz,nx,nz]of[[b.x0,b.z1,b.x1,b.z1,0,1],[b.x1,b.z0,b.x0,b.z0,0,-1],[b.x0,b.z0,b.x0,b.z1,-1,0],[b.x1,b.z1,b.x1,b.z0,1,0]]){const L=Math.hypot(bx-ax,bz-az);
+   for(let u=rr(.5,2);u<L-.5;u+=rr(1.6,3.2)){const t=u/L,x0=lerp(ax,bx,t),z0=lerp(az,bz,t),o=rr(.9,1.7),x=x0+nx*o,z=z0+nz*o,yb=tH(x,z);
+    if(b.y1-yb>1.4&&tIn(x,z,1)&&free(x,z,1)&&!hitB(x,z,yb,.5)){if(b.ter==='roca'&&R()<.4)put('piedras',x,yb,z,R()*6.283,rr(.8,1.4));else put('hierba',x,yb,z,R()*6.283,rr(.9,1.6))}
+    const xi=x0-nx*rr(.35,.9),zi=z0-nz*rr(.35,.9);if(R()<.25&&b.ter==='roca'&&tIn(xi,zi,1)&&Math.abs(tH(xi,zi)-b.y1)<.05&&free(xi,zi,.9)&&!hitB(xi,zi,b.y1,.5))put('piedras',xi,b.y1,zi,R()*6.283,rr(.6,1));else if(R()<.55&&tIn(xi,zi,1)&&Math.abs(tH(xi,zi)-b.y1)<.05&&free(xi,zi,.8)&&!hitB(xi,zi,b.y1,.4))put('hierba',xi,b.y1,zi,R()*6.283,rr(.8,1.5))}}}
+  /* hierba al pie de los árboles y de las vallas de dentro */
+  for(const p of TOWN.P.slice())if(/^(pino|cipres)/.test(p.n)&&p.own.length)for(let q=0;q<3;q++){const a=R()*6.283,d=rr(.5,1.4),x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(free(x,z,.5)&&!hitB(x,z,p.y,.3))put('hierba',x,p.y,z,R()*6.283,rr(.9,1.5))}
+  /* 地蔵 fila de jizō junto al camino de los torii, mirando al camino */
+  for(let z=-8;z<=6;z+=2.3)if(free(-32.1,z,.6)&&!hitB(-32.1,z,4,.3))put('jizo',-32.1,4,z,-Math.PI/2,rr(.95,1.1));
+  /* 五輪塔 cementerio pequeño junto a la pagoda */
+  for(let k=0,n=0;k<200&&n<9;k++){const x=rr(23,36),z=rr(-38,-32);if(!tIn(x,z,1.2)||!free(x,z,1.1)||hitB(x,z,tH(x,z),.4))continue;put('gorinto',x,tH(x,z),z,rr(-.3,.3),rr(.85,1.15));n++}}
  /* las guirnaldas de farolillos se colocan tras el giro (models/ciudad/guirnalda_*.glb, hechas en Blender) */
  /* columnas para trepar por las caras de las terrazas (cada ~5 m) */
  for(const b of TOWN.T){if(b.y0>0)continue;for(const[x0,z0,x1,z1,nx,nz]of[[b.x0,b.z1,b.x1,b.z1,0,1],[b.x0,b.z0,b.x1,b.z0,0,-1],[b.x0,b.z0,b.x0,b.z1,-1,0],[b.x1,b.z0,b.x1,b.z1,1,0]]){const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.floor(L/5));
@@ -755,7 +779,7 @@ function townLayout(){const R=(i=>()=>{i=i*16807%2147483647;return i/2147483647}
 townLayout();
 /* la cámara empieza mirando a +z: se gira todo 180° para que el castillo quede al fondo y el pueblo delante */
 for(const b of BOXES)if(b.town){const x0=-b.x1,x1=-b.x0,z0=-b.z1,z1=-b.z0;Object.assign(b,{x0,x1,z0,z1})}
-for(const p of TOWN.P){p.x=-p.x;p.z=-p.z;p.r=(p.r+2)&3;if(p.m)for(const q of[p.m[0],p.m[1]]){q[0]=-q[0];q[2]=-q[2]}}
+for(const p of TOWN.P){p.x=-p.x;p.z=-p.z;p.r=(p.r+2)&3;if(p.ry!=null)p.ry+=Math.PI;if(p.m)for(const q of[p.m[0],p.m[1]]){q[0]=-q[0];q[2]=-q[2]}}
 TOWN.R=TOWN.Rp.map((_,k)=>TOWN.Rp[(k+T_N/2)%T_N]);TOWN.cols=TOWN.cols.filter(c=>tIn(c.x,c.z,1));for(const c of TOWN.cols){c.x=-c.x;c.z=-c.z}for(const s of TOWN.sec){s.x=-s.x;s.z=-s.z}
 for(const r of TOWN.ropes)for(const q of r){q[0]=-q[0];q[2]=-q[2]}
 /* guirnalda de farolillos por cuerda: la pieza de Blender más parecida en largo, estirada de un anclaje al otro (p.m = anclajes) */
@@ -799,16 +823,54 @@ function townVisual(){const G0=new THREE.Group();scene.add(G0);MAP0.push(G0);TOW
  const pos=[],cl=[],quad=(a,b,c,d,C)=>{pos.push(...a,...b,...c,...a,...c,...d);for(let i=0;i<6;i++)cl.push(...C)};
  const boxG=(x0,x1,y0,y1,z0,z1,cs,ct)=>{const s=[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],f=i=>s[i];
   quad(f(0),f(1),f(2),f(3),cs);quad(f(5),f(4),f(7),f(6),cs);quad(f(4),f(0),f(3),f(7),cs);quad(f(1),f(5),f(6),f(2),cs);quad(f(3),f(2),f(6),f(7),ct)};
- /* cara de terraza facetada: rejilla con vértices movidos hacia fuera/dentro (roca) o sillares en hileras (piedra, con talud) */
- const face=(b,side,st)=>{const rock=st==='roca',H=b.y1-b.y0,ny=Math.max(2,Math.round(H/(rock?1.4:.8)));
-  const [ax,az,bx,bz,nx,nz]=side===0?[b.x0,b.z1,b.x1,b.z1,0,1]:side===1?[b.x1,b.z0,b.x0,b.z0,0,-1]:side===2?[b.x0,b.z0,b.x0,b.z1,-1,0]:[b.x1,b.z1,b.x1,b.z0,1,0];
-  const L=Math.hypot(bx-ax,bz-az),nu=Math.max(1,Math.round(L/(rock?1.5:1.1))),V=[];
-  for(let j=0;j<=ny;j++){V.push([]);for(let i=0;i<=nu;i++){const t=i/nu,v=j/ny,edge=i===0||i===nu,top=j===ny,bot=j===0;
-   let o=rock?(edge?0:(R()-.35)*.5)*(top?.4:1):(1-v)*.35,tg=rock&&!edge?(R()-.5)*.5:0,dy=rock&&!top&&!bot?(R()-.5)*.4*H/ny:0;
-   V[j].push([lerp(ax,bx,t)+nx*o+(bx-ax)/L*tg,b.y0+v*H+dy,lerp(az,bz,t)+nz*o+(bz-az)/L*tg])}}
-  for(let j=0;j<ny;j++)for(let i=0;i<nu;i++){const k=rock?.72+R()*.3:(.8+R()*.22)*((i+j)%2?1:.93),c=col(rock?(R()<.5?'#8b8680':'#7a756f'):'#9c958b',k);
-   if(rock&&R()<.5){quad(V[j][i],V[j][i+1],V[j+1][i+1],V[j+1][i],c)}else{const c2=col(rock?'#6e6a65':'#8a847a',k);pos.push(...V[j][i],...V[j][i+1],...V[j+1][i+1],...V[j][i],...V[j+1][i+1],...V[j+1][i]);for(let q=0;q<3;q++)cl.push(...c);for(let q=0;q<3;q++)cl.push(...c2)}}};
- for(const b of TOWN.T){if(b.cave)continue;for(let s=0;s<4;s++)face(b,s,b.ter);const tc=col(b.ter==='piedra'?'#b9ad99':'#a99d8a',1);quad([b.x0,b.y1,b.z1],[b.x1,b.y1,b.z1],[b.x1,b.y1,b.z0],[b.x0,b.y1,b.z0],tc)}
+ /* --- terrazas (9 dic 2026, rehecho a petición de Daniel: «no las hagas cubos simples»). Solo cambia el dibujo; las colisiones siguen siendo cajas.
+  Ruido continuo (vn/fbm) en coordenadas del mundo: así dos caras que comparten esquina calculan el mismo punto y no quedan rendijas. --- */
+ const hs=(x,y,z)=>{const q=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return q-Math.floor(q)},sst=t=>t*t*(3-2*t);
+ const vn=(x,y,z)=>{const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),fx=sst(x-xi),fy=sst(y-yi),fz=sst(z-zi);let r=0;
+  for(let a=0;a<2;a++)for(let b2=0;b2<2;b2++)for(let c=0;c<2;c++)r+=hs(xi+a,yi+b2,zi+c)*(a?fx:1-fx)*(b2?fy:1-fy)*(c?fz:1-fz);return r};
+ const fbm=(x,y,z)=>vn(x,y,z)*.55+vn(x*2.1+7,y*2.1,z*2.1)*.3+vn(x*4.7,y*4.7+3,z*4.7)*.15;
+ const tri=(a,b,c,C)=>{pos.push(...a,...b,...c);for(let i=0;i<3;i++)cl.push(...C)};
+ const sides=b=>[[b.x0,b.z1,b.x1,b.z1,0,1],[b.x1,b.z0,b.x0,b.z0,0,-1],[b.x0,b.z0,b.x0,b.z1,-1,0],[b.x1,b.z1,b.x1,b.z0,1,0]];
+ /* roca natural: bultos grandes y pequeños hacia fuera, esquinas rotas en diagonal, ceja arriba, pie ensanchado, vetas de estratos y grietas */
+ const rockFace=(b,sd)=>{const[ax,az,bx,bz,nx,nz]=sd,H=b.y1-b.y0,L=Math.hypot(bx-ax,bz-az),tx=(bx-ax)/L,tz=(bz-az)/L,nu=Math.max(2,Math.round(L/.85)),ny=Math.max(3,Math.round(H/.75)),cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2,V=[],B=[];
+  for(let j=0;j<=ny;j++){V.push([]);for(let i=0;i<=nu;i++){const t=i/nu,v=j/ny,x=ax+tx*L*t,z=az+tz*L*t,y=b.y0+v*H,edge=i===0||i===nu;
+    let dx=nx,dz=nz,o=.12+fbm(x*.42,y*.42,z*.42)*.85;if(edge){const sx=Math.sign(x-cx),sz=Math.sign(z-cz);dx=sx*.7071;dz=sz*.7071;o=.2+fbm(x*.42,y*.42,z*.42)*.55}
+    if(j===ny)o=.1+vn(x*.7+5,y,z*.7)*1.3;if(j===0)o+=.35;if(j===ny-1)o+=.12;const dy=(j>0&&j<ny)?(vn(x*.9,y*.9+11,z*.9)-.5)*.35*H/ny:j===ny?-vn(x*1.3,y+4,z*1.3)*.35:0;
+    V[j].push([x+dx*o,y+dy,z+dz*o]);if(j===ny)B.push([x,y,z])}}
+  for(let j=0;j<ny;j++)for(let i=0;i<nu;i++){const p=V[j][i],q=V[j+1][i+1],my=(p[1]+q[1])/2,f=fbm(p[0]*.6+3,my*.6,p[2]*.6),band=.9+.1*Math.sin(my*4.2+f*4),crk=f>.72?.68:1;
+   const c1=col(f<.4?'#8b8680':'#7d7871',(.74+f*.32)*band*crk),c2=col(f<.5?'#706b65':'#78736c',(.72+f*.3)*band*crk);
+   if((i+j)%2){tri(V[j][i],V[j][i+1],V[j+1][i+1],c1);tri(V[j][i],V[j+1][i+1],V[j+1][i],c2)}else{tri(V[j][i],V[j][i+1],V[j+1][i],c1);tri(V[j][i+1],V[j+1][i+1],V[j+1][i],c2)}}
+  /* reborde de musgo: une la cima plana con la ceja de la pared (sin huecos vistos desde arriba) */
+  for(let i=0;i<nu;i++){const a=B[i],c=B[i+1],m=fbm(a[0]*.8,a[1],a[2]*.8),C=col(m>.5?'#8f927f':'#9c9887',.88+m*.2);quad(a,V[ny][i],V[ny][i+1],c,C)}};
+ /* ishigaki 石垣: talud curvo (abanico), hileras de sillares con almohadilla, juntas oscuras y esquinas de piedras largas y cortas alternas (sangi-zumi) */
+ const stoneFace=(b,sd)=>{const[ax,az,bx,bz,nx,nz]=sd,H=b.y1-b.y0,L=Math.hypot(bx-ax,bz-az),tx=(bx-ax)/L,tz=(bz-az)/L,ob=y=>.8*Math.pow(1-(y-b.y0)/H,1.7);
+  const P=(u,y,e)=>{const o=ob(y);u=u<=0?-o:u>=L?L+o:u;return[ax+tx*u+nx*(o+e),y,az+tz*u+nz*(o+e)]};
+  let y=b.y0,row=0;while(y<b.y1-.05){const h=Math.min(b.y1-y,.42+hs(ax+row,y,az)*.3),y1=y+h;
+   quad(P(0,y,-.03),P(L,y,-.03),P(L,y1,-.03),P(0,y1,-.03),col('#57524d',1));/* juntas */
+   let u=0,k=0;while(u<L-.01){const corner=k===0,w=corner?(row%2?1.35:.6):.65+hs(u*3.1,y,az*1.7)*.75,u1=Math.min(L,u+w),g=.035,f=hs(u*7.3+1,y*3.1,ax),C=col(corner?'#b3ab9f':(f<.33?'#9c958b':f<.66?'#8e877e':'#a59e93'),.85+f*.2);
+    const a=P(u+(u>0?g:0),y+g,0),bb=P(u1-(u1<L?g:0),y+g,0),c=P(u1-(u1<L?g:0),y1-g,0),d=P(u+(u>0?g:0),y1-g,0),m=P((u+u1)/2,(y+y1)/2,.07+f*.05);
+    tri(a,bb,m,C);tri(bb,c,m,col(corner?'#bdb5a9':'#a39c91',.85+f*.2));tri(c,d,m,C);tri(d,a,m,col('#8a837a',.85+f*.2));u=u1;k++}
+   y=y1;row++}
+  /* piedras de remate un poco salientes */
+  for(let u=0;u<L-.01;){const w=Math.min(L-u,.9+hs(u,b.y1,ax)*.5),a=P(u,b.y1,.05),c=P(u+w,b.y1,.05);quad([a[0],b.y1+.06,a[2]],[c[0],b.y1+.06,c[2]],[c[0]-nx*.55,b.y1+.06,c[2]-nz*.55],[a[0]-nx*.55,b.y1+.06,a[2]-nz*.55],col('#c2baae',.9+hs(u,1,ax)*.15));
+   quad(a,c,[c[0],b.y1+.06,c[2]],[a[0],b.y1+.06,a[2]],col('#8f887e',1));u+=w+.02}};
+ /* cima: rejilla de 1,6 m con manchas de musgo, tierra y grava (losas claras en las terrazas de piedra) */
+ const topFace=b=>{const nu=Math.max(1,Math.round((b.x1-b.x0)/1.6)),nv=Math.max(1,Math.round((b.z1-b.z0)/1.6)),y=b.y1+.005;
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const x0=lerp(b.x0,b.x1,i/nu),x1=lerp(b.x0,b.x1,(i+1)/nu),z0=lerp(b.z0,b.z1,j/nv),z1=lerp(b.z0,b.z1,(j+1)/nv),f=fbm(x0*.18,y,z0*.18),g=hs(x0,y,z0);
+   const C=b.ter==='piedra'?col(f>.62?'#a8a693':g<.5?'#c2b8a6':'#b5ab99',.92+g*.1):col(f>.58?'#8f937f':f<.35?'#b3a690':'#a3978a',.9+g*.12);
+   if(g<.5){tri([x0,y,z1],[x1,y,z1],[x1,y,z0],C);tri([x0,y,z1],[x1,y,z0],[x0,y,z0],col(b.ter==='piedra'?'#b9af9d':'#9e9385',.92+f*.1))}else quad([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],C)}};
+ for(const b of TOWN.T){if(b.cave)continue;for(const sd of sides(b))(b.ter==='piedra'?stoneFace:rockFace)(b,sd);topFace(b)}
+ /* suelo de abajo (antes una caja lisa con rejilla de 2 m): celdas de 1 m con tierra, musgo, grava y manchas de tinta,
+  y calles y plaza empedradas con losas irregulares, alguna arrancada (pueblo abandonado). Solo donde no hay terraza encima. */
+ {const ST=[[-3,3,8,39],[-39,39,8.5,12.5],[-39,39,24.5,28],[-19.5,-15.5,-6,39],[15.5,19.5,-6,39],[-6,6,-6,8]].map(q=>[-q[1],-q[0],-q[3],-q[2]]),inS=(x,z)=>ST.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]);
+  const hT=(x,z)=>TOWN.T.some(b=>!b.cave&&x>b.x0+.05&&x<b.x1-.05&&z>b.z0+.05&&z<b.z1-.05),inF=(x,z)=>Math.hypot(x,z)<tRad(TOWN.R,Math.atan2(z,x))+.6;
+  for(let x=-39;x<39;x++)for(let z=-39;z<39;z++){const cx=x+.5,cz=z+.5;if(!inF(cx,cz)||hT(cx,cz))continue;const f=fbm(cx*.11,0,cz*.11),g=fbm(cx*.5+9,1,cz*.5),k=hs(x,2,z),y=.012;
+   let C=f>.62?col('#a3a28f',.9+g*.15):f<.32?col('#b19f88',.9+g*.15):col('#bcb19f',.88+g*.16);if(fbm(cx*.23+4,3,cz*.23)>.74)C=col('#8d8478',.92+k*.1);
+   if(k<.5){tri([x,y,z+1],[x+1,y,z+1],[x+1,y,z],C);tri([x,y,z+1],[x+1,y,z],[x,y,z],col(f>.62?'#9a9986':'#b3a895',.9+g*.15))}else quad([x,y,z+1],[x+1,y,z+1],[x+1,y,z],[x,y,z],C)}
+  for(const q of ST){const along=q[1]-q[0]<q[3]-q[2];/* hileras a lo ancho de la calle y losas a lo largo */const W=along?q[1]-q[0]:q[3]-q[2],Lg=along?q[3]-q[2]:q[1]-q[0];
+   for(let a=0;a<Lg;){const h=.55+hs(a,q[0],q[2])*.45;for(let b2=0;b2<W;){const w=.6+hs(a*3,b2,q[1])*.7,u0=b2+.04,u1=Math.min(W,b2+w)-.04,v0=a+.04,v1=Math.min(Lg,a+h)-.04,k=hs(a,b2,q[3]+1);b2+=w;
+     if(k<.12)continue;/* losa arrancada: se ve la tierra */const P=(u,v)=>along?[q[0]+u,.03,q[2]+v]:[q[0]+v,.03,q[2]+u],x=along?q[0]+u0:q[0]+v0,z=along?q[2]+v0:q[2]+u0;
+     if(!inF(x,z)||hT(x,z))continue;const c=col(k<.4?'#c9c0b0':k<.7?'#bdb3a2':'#d2c9b9',.9+k*.12);if(along)quad(P(u0,v1),P(u1,v1),P(u1,v0),P(u0,v0),c);else quad(P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1),c)}a+=h}}}
  for(const b of BOXES)if(b.step){const k=.85+R()*.15;boxG(b.x0,b.x1,b.y0,b.y1,b.z0,b.z1,col('#8f887e',k),col('#b3aa9c',k))}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.computeVertexNormals();
  const T=new THREE.Mesh(g,sumi(new THREE.MeshLambertMaterial({vertexColors:true}),{stain:.5}));T.castShadow=T.receiveShadow=true;G0.add(T);
@@ -841,8 +903,8 @@ function townLoad(){if(!THREE.GLTFLoader)return;const by={};for(const p of TOWN.
  const cell=p=>Math.min(2,Math.max(0,Math.floor((p.x+40.5)/27)))+3*Math.min(2,Math.max(0,Math.floor((p.z+40.5)/27)));
  for(const n of names)new THREE.GLTFLoader().load('models/ciudad/'+n+'.glb?v='+TOWN.v,gl=>{safeRun(()=>{const base=townGeo(gl),cs={};for(const p of by[n])(cs[cell(p)]=cs[cell(p)]||[]).push(p);
   for(const L of Object.values(cs)){const geo=base.clone(),fa=new Float32Array(L.length).fill(1);geo.setAttribute('iF',new THREE.InstancedBufferAttribute(fa,1));
-   const I=new THREE.InstancedMesh(geo,mat,L.length);L.forEach((p,i)=>{if(p.m){/* guirnalda: eje X de la pieza = de un anclaje al otro, Y vertical */const[a,c,Lv]=p.m,X=new THREE.Vector3(c[0]-a[0],c[1]-a[1],c[2]-a[2]),Zh=new THREE.Vector3(X.x,0,X.z).normalize().cross(Y);X.multiplyScalar(1/Lv);M4.makeBasis(X,Y,Zh).setPosition(a[0],a[1],a[2])}else{Q.setFromAxisAngle(Y,p.r*Math.PI/2);M4.compose(new THREE.Vector3(p.x,p.y,p.z),Q,new THREE.Vector3(...p.s))}I.setMatrixAt(i,M4);p.I=I;p.i=i;p.op=1});
-   I.castShadow=!/farol|guirnalda|kaki/.test(n);I.receiveShadow=true;I.computeBoundingSphere();TOWN.g.add(I);TOWN.inst.push(I)}},'town');if(--left===0)townDone(bad)},undefined,()=>{bad++;if(--left===0)townDone(bad)})}
+   const I=new THREE.InstancedMesh(geo,mat,L.length);L.forEach((p,i)=>{if(p.m){/* guirnalda: eje X de la pieza = de un anclaje al otro, Y vertical */const[a,c,Lv]=p.m,X=new THREE.Vector3(c[0]-a[0],c[1]-a[1],c[2]-a[2]),Zh=new THREE.Vector3(X.x,0,X.z).normalize().cross(Y);X.multiplyScalar(1/Lv);M4.makeBasis(X,Y,Zh).setPosition(a[0],a[1],a[2])}else{Q.setFromAxisAngle(Y,p.ry!=null?p.ry:p.r*Math.PI/2);M4.compose(new THREE.Vector3(p.x,p.y,p.z),Q,new THREE.Vector3(...p.s))}I.setMatrixAt(i,M4);p.I=I;p.i=i;p.op=1});
+   I.castShadow=!/farol|guirnalda|kaki|hierba|kasa|tablas|piedras/.test(n);I.receiveShadow=true;I.computeBoundingSphere();TOWN.g.add(I);TOWN.inst.push(I)}},'town');if(--left===0)townDone(bad)},undefined,()=>{bad++;if(--left===0)townDone(bad)})}
 function townDone(bad){if(bad){/* falta alguna pieza: se quedan las cajas */for(const I of TOWN.inst)TOWN.g.remove(I);TOWN.inst.length=0;return}TOWN.fb.visible=false;TOWN.ready=true;if(typeof inkScan==='function')inkScan()}
 /* transparenta las casas y torres que se interponen entre la cámara y tú */
 function townFade(c,pts){if(!TOWN.ready)return;for(const p of TOWN.P){if(!p.I||!TOWN.KIT[p.n].fade)continue;const dx=p.x-c[0],dz=p.z-c[2];let t=1;
@@ -1005,7 +1067,7 @@ function fadeOccluders(){
  }
 }
 // tiles in ground
-{const lm=new THREE.LineBasicMaterial({color:0x9c7965,transparent:true,opacity:.5});const pts=[];for(let i=-40;i<=40;i+=2){pts.push(new THREE.Vector3(i,0.005,-40),new THREE.Vector3(i,0.005,40),new THREE.Vector3(-40,0.005,i),new THREE.Vector3(40,0.005,i))}{const L=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),lm);scene.add(L);MAP0.push(L)}}
+/* (9 dic 2026) la rejilla de 2 m del suelo se quitó: la ciudad dibuja su propio suelo con tierra y losas (townVisual) */
 // montes y pagodas lejanas (ciudad de la montaña): siluetas de aguada sin niebla, en dos capas
 {const pm=new THREE.MeshBasicMaterial({color:0xa27e6c,fog:false}),pf=new THREE.MeshBasicMaterial({color:0xa27e6c,fog:false,transparent:true,opacity:.42,depthWrite:false}),grp=new THREE.Group();
  for(let k=0;k<2;k++)for(let i=0;i<26;i++){const a=i/26*Math.PI*2+rand(-.08,.08)+k*.12,r=k?rand(130,150):rand(88,100),h=k?rand(22,42):rand(12,26),w=rand(16,30),c=new THREE.Mesh(new THREE.ConeGeometry(w,h,5+(i%3),1),k?pf:pm);c.position.set(Math.sin(a)*r,h/2-3,Math.cos(a)*r);c.rotation.y=rand(0,6);c.renderOrder=-2;grp.add(c)}

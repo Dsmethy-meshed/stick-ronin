@@ -14,6 +14,8 @@ Sale models/ciudad/<nombre>.glb. Piezas:
       kaki_take  四つ目垣 bambú en cuadrícula con ataduras negras
   - Objetos abandonados: caja (cajas apiladas), carro (daihachi-guruma apoyado en las varas),
       carro_b (carro volcado con una rueda suelta y tablas)
+  - Objetos pequeños (llenan la escena): oke 桶, kame 甕, lena 薪, tawara 俵, kasa_rota 和傘, kanban 看板,
+      jizo 地蔵, tablas, tendedero, hierba, gorinto 五輪塔, piedras (derrumbe), farol_suelo
 
 Ejes: Blender Z arriba; el GLB sale con Y arriba (X igual, Z del juego = −Y de Blender).
 Un material por color (lo lee townGeo en el juego) y caras planas (estilo facetado).
@@ -26,7 +28,9 @@ OUT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '
 COL = dict(madera=(.24, .18, .15), madera2=(.36, .27, .22), madera3=(.45, .36, .28), teja=(.31, .31, .34),
            piedra=(.55, .53, .5), negro=(.1, .09, .1), tronco=(.29, .23, .2), pino=(.22, .27, .22),
            pino2=(.3, .35, .29), sugi=(.19, .23, .2), bambu=(.62, .6, .48), bambu2=(.5, .49, .38),
-           saco=(.72, .66, .55), hierro=(.2, .2, .22))
+           saco=(.72, .66, .55), hierro=(.2, .2, .22), barro=(.42, .33, .27), barro2=(.32, .25, .21),
+           paja=(.66, .6, .42), paja2=(.52, .47, .32), rojo=(.7, .07, .16), papel=(.9, .86, .78), tela=(.58, .56, .52),
+           tela2=(.34, .33, .36), hierba=(.27, .31, .25), hierba2=(.36, .38, .3), piedra2=(.43, .42, .4))
 
 
 def material(n):
@@ -76,6 +80,26 @@ class M:
         T = Matrix.Translation(Vector(at)) @ Matrix.Diagonal((esc[0], esc[1], esc[2], 1))
         bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r, matrix=T)
 
+    def torno(s, c, perfil, at=(0, 0, 0), lados=8, rot=(0, 0, 0), arco=1.0):
+        """Sólido de revolución sobre Z: perfil [(radio, z)...] de abajo arriba; arco<1 = trozo (vasija rota)."""
+        bm = s._b(c)
+        T = Matrix.Translation(Vector(at)) @ Euler(rot).to_matrix().to_4x4()
+        n = lados if arco >= 1 else lados + 1
+        A = []
+        for r, z in perfil:
+            A.append([bm.verts.new(T @ Vector((r * math.cos(2 * math.pi * arco * k / lados), r * math.sin(2 * math.pi * arco * k / lados), z))) for k in range(n)])
+        for i in range(len(A) - 1):
+            for k in range(lados):
+                k2 = (k + 1) % n if arco >= 1 else k + 1
+                bm.faces.new((A[i][k], A[i][k2], A[i + 1][k2], A[i + 1][k]))
+        if arco >= 1:
+            bm.faces.new(A[0][::-1])
+
+    def tri(s, c, a, b, d):
+        bm = s._b(c)
+        v = [bm.verts.new(p) for p in (a, b, d)]
+        bm.faces.new(v)
+
     def prisma(s, c, L, w, h, at):
         """Tejadillo a dos aguas a lo largo de X (largo L, ancho w, alto h, base en at)."""
         bm = s._b(c)
@@ -93,7 +117,11 @@ class M:
     def crear(s, nombre):
         objs = []
         for c, bm in s.bm.items():
-            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+            if not getattr(s, 'doble', False):
+                bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+            else:  # piezas finas (papel, tela, paredes de cubo): se duplica todo con las caras al revés
+                d = bmesh.ops.duplicate(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:])
+                bmesh.ops.reverse_faces(bm, faces=[f for f in d['geom'] if isinstance(f, bmesh.types.BMFace)])
             me = bpy.data.meshes.new(nombre + '_' + c)
             bm.to_mesh(me)
             bm.free()
@@ -246,6 +274,184 @@ def carro_b():
     for i in range(4):
         tablon(m, 'madera3', R.uniform(.7, 1.2), (R.uniform(-1.4, 1.6), R.uniform(-1.3, -.4), .03 + .04 * i), (0, 0, R.uniform(0, 3)))
     m.esfera('saco', .3, (-.6, -.7, .2), (1.2, 1, .65))
+    return m
+
+
+# ---------------------------------------------------------------- objetos pequeños de pueblo abandonado (9 dic 2026)
+def oke():
+    """桶 dos cubos de madera con aros, uno volcado."""
+    m = M(); m.doble = True
+    pf = [(.2, 0), (.23, .38)]
+    m.torno('madera2', pf, (0, 0, 0), 8)
+    m.torno('madera', [(.2, 0), (.2, .02)], (0, 0, 0), 8)
+    for z in (.08, .3):
+        m.torno('hierro', [(.205 + z * .08, z), (.21 + z * .08, z + .035)], (0, 0, 0), 8)
+    m.torno('madera3', pf, (.55, .1, .21), 8, rot=(math.pi / 2, 0, .7))
+    m.torno('hierro', [(.215, .1), (.22, .14)], (.55, .1, .21), 8, rot=(math.pi / 2, 0, .7))
+    return m
+
+
+def kame():
+    """甕 tinaja de barro grande y otra rota a su lado."""
+    m = M(); m.doble = True
+    pf = [(.18, 0), (.3, .15), (.36, .38), (.3, .62), (.2, .72), (.22, .78)]
+    m.torno('barro', pf, (0, 0, 0), 9)
+    m.torno('barro2', pf[:4], (.62, .15, 0), 9, arco=.62)
+    for k in range(4):
+        a = k * 1.7
+        m.caja('barro2', .18, .12, .03, (.55 + math.cos(a) * .4, .5 + math.sin(a) * .25, .015), (0, 0, a))
+    return m
+
+
+def lena():
+    """薪 leña apilada contra una pared, con dos palos de soporte."""
+    m = M()
+    R = random.Random(31)
+    for fila in range(4):
+        n = 7 - (fila % 2)
+        for i in range(n):
+            x = -.8 + (i + (fila % 2) * .5) * .23
+            m.cil('madera3' if (i + fila) % 3 else 'madera2', .1 + R.uniform(-.01, .02), .55, (x, 0, .1 + fila * .19), rot=(math.pi / 2, 0, R.uniform(-.08, .08)), lados=6)
+    for x in (-.95, .7):
+        m.caja('madera', .06, .06, .95, (x, .3, .47))
+    return m
+
+
+def tawara():
+    """俵 balas de arroz de paja apiladas (3 + 2 + 1), atadas."""
+    m = M()
+    pts = [(-.45, 0), (0, 0), (.45, 0), (-.225, 1), (.225, 1), (0, 2)]
+    for i, (x, f) in enumerate(pts):
+        z = .2 + f * .36
+        m.cil('paja' if i % 2 else 'paja2', .2, .62, (x, 0, z), rot=(math.pi / 2, 0, 0), lados=7)
+        for y in (-.18, .18):
+            m.cil('negro', .205, .03, (x, y, z), rot=(math.pi / 2, 0, 0), lados=6)
+        for y in (-.31, .31):
+            m.cil('paja2', .12, .04, (x, y * 1.06, z), rot=(math.pi / 2, 0, 0), lados=7)
+    return m
+
+
+def kasa_rota():
+    """和傘 paraguas de papel roto en el suelo: cono plano rasgado, varillas y mango."""
+    m = M(); m.doble = True
+    R = random.Random(8)
+    n = 12
+    rr = .55
+    c = Vector((0, 0, .12))
+    for k in range(n):
+        if k in (3, 4, 8):
+            continue
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        r1 = rr * (R.uniform(.55, 1) if k % 4 == 1 else 1)
+        p0 = Vector((math.cos(a0) * r1, math.sin(a0) * r1, .02))
+        p1 = Vector((math.cos(a1) * rr, math.sin(a1) * rr, .02))
+        m.tri('rojo' if k % 2 else 'papel', c, p0, p1)
+    for k in range(0, n, 2):
+        a = 2 * math.pi * k / n
+        m.caja('madera', rr, .015, .015, (math.cos(a) * rr / 2, math.sin(a) * rr / 2, .07), (0, .2, a))
+    m.cil('madera2', .018, .7, (.25, -.3, .03), rot=(math.pi / 2, 0, 1.1), lados=4)
+    return m
+
+
+def kanban():
+    """看板 cartel de madera en dos patas, algo torcido, con una tabla caída."""
+    m = M()
+    inc = .12
+    for x in (-.45, .45):
+        m.caja('madera', .07, .07, 1.5, (x, 0, .75), (inc, 0, 0))
+    m.caja('madera3', 1.05, .05, .7, (0, .12, 1.05), (inc, 0, 0))
+    m.caja('madera', 1.15, .07, .06, (0, .1, 1.43), (inc, 0, 0))
+    for z in (.85, 1.05, 1.25):  # trazos de tinta (kanji borrosos)
+        m.caja('negro', .08, .02, .12, (-.05 + (z - 1.05) * .3, .155, z), (inc, 0, z))
+    m.caja('madera3', .9, .2, .04, (.4, -.45, .02), (0, 0, .5))
+    return m
+
+
+def jizo():
+    """地蔵 estatua de piedra pequeña con babero rojo y gorro, sobre una base."""
+    m = M()
+    m.caja('piedra2', .5, .45, .18, (0, 0, .09))
+    m.torno('piedra', [(.17, .18), (.2, .4), (.17, .62), (0, .66)], (0, 0, 0), 8)
+    m.esfera('piedra', .13, (0, 0, .76), sub=1)
+    m.torno('rojo', [(.21, .5), (.24, .42), (.17, .62)], (0, 0, 0), 8)
+    m.torno('rojo', [(.135, .8), (.1, .9), (0, .93)], (0, 0, 0), 8)
+    return m
+
+
+def tablas():
+    """Montón de tablas y vigas rotas tiradas."""
+    m = M()
+    R = random.Random(44)
+    for i in range(7):
+        L = R.uniform(.7, 1.6)
+        m.caja('madera3' if i % 2 else 'madera2', L, R.uniform(.14, .22), .04, (R.uniform(-.4, .4), R.uniform(-.4, .4), .03 + i * .035), (R.uniform(-.1, .1), R.uniform(-.06, .06), R.uniform(0, 3.1)))
+    m.caja('madera', 1.4, .12, .12, (.1, .5, .1), (0, .15, .3))
+    return m
+
+
+def tendedero():
+    """Tendedero de bambú en dos aspas con trapos raídos colgando (2,4 m)."""
+    m = M(); m.doble = True
+    R = random.Random(13)
+    for x in (-1.2, 1.2):
+        for s in (-1, 1):
+            m.cil('bambu2', .025, 1.9, (x, s * .25, .9), rot=(s * .28, 0, 0), lados=5)
+    m.cil('bambu', .03, 2.7, (0, 0, 1.75), rot=(0, math.pi / 2, 0), lados=5)
+    x = -1.0
+    while x < .9:
+        w = R.uniform(.3, .55)
+        h = R.uniform(.45, .9)
+        c = R.choice(['tela', 'tela2', 'papel'])
+        bm = m._b(c)
+        a = [bm.verts.new(v) for v in ((x, 0, 1.73), (x + w, 0, 1.73), (x + w, R.uniform(-.05, .05), 1.73 - h * R.uniform(.6, 1)), (x + w * .5, 0, 1.73 - h * .7), (x, R.uniform(-.05, .05), 1.73 - h))]
+        bm.faces.new(a)
+        x += w + R.uniform(.05, .2)
+    return m
+
+
+def hierba():
+    """Mata de hierba seca: hojas finas en abanico (muy barata, se pone a montones)."""
+    m = M(); m.doble = True
+    R = random.Random(2)
+    for i in range(9):
+        a = R.uniform(0, 2 * math.pi)
+        h = R.uniform(.25, .5)
+        b = Vector((math.cos(a) * .06, math.sin(a) * .06, 0))
+        t = Vector((math.cos(a) * R.uniform(.12, .28), math.sin(a) * R.uniform(.12, .28), h))
+        n = Vector((-math.sin(a), math.cos(a), 0)) * .035
+        m.tri('hierba' if i % 2 else 'hierba2', b - n, b + n, t)
+    return m
+
+
+def gorinto():
+    """五輪塔 torre funeraria de piedra de cinco piezas, algo ladeada."""
+    m = M()
+    m.caja('piedra2', .42, .42, .3, (0, 0, .15), (0, 0, .1))
+    m.esfera('piedra', .22, (0, 0, .46), (1, 1, .85), sub=1)
+    m.prisma('piedra2', .5, .5, .2, (0, 0, .62))
+    m.torno('piedra', [(.12, .8), (.13, .9), (0, .98)], (0, 0, 0), 6)
+    m.esfera('piedra', .08, (0, 0, 1.04), sub=1)
+    return m
+
+
+def piedras():
+    """Derrumbe: piedras sueltas de distintos tamaños (pie de los muros)."""
+    m = M()
+    R = random.Random(77)
+    for i in range(6):
+        r = R.uniform(.15, .42)
+        m.esfera('piedra' if i % 2 else 'piedra2', r, (R.uniform(-.7, .7), R.uniform(-.5, .5), r * .45), (R.uniform(.9, 1.4), 1, R.uniform(.6, .9)), sub=1)
+    return m
+
+
+def farol_suelo():
+    """Farolillos caídos y aplastados en el suelo, con su cordel."""
+    m = M(); m.doble = True
+    for i, (x, y, rojo) in enumerate(((0, 0, True), (.45, .25, False))):
+        pf = [(.0, -.02), (.12, 0), (.17, .12), (.16, .26), (.1, .34), (0, .35)]
+        m.torno('rojo' if rojo else 'papel', pf, (x, y, .14), 7, rot=(math.pi / 2 - .2, 0, .8 + i))
+        m.torno('negro', [(.09, 0), (.09, .04)], (x, y, .14), 7, rot=(math.pi / 2 - .2, 0, .8 + i))
+    m.cil('negro', .008, 1.1, (.2, .1, .02), rot=(math.pi / 2, 0, 1.3), lados=3)
     return m
 
 
@@ -517,6 +723,8 @@ PIEZAS = {
     'carro': lambda: carro().crear('carro'),
     'carro_b': lambda: carro_b().crear('carro_b'),
 }
+for _n in ('oke', 'kame', 'lena', 'tawara', 'kasa_rota', 'kanban', 'jizo', 'tablas', 'tendedero', 'hierba', 'gorinto', 'piedras', 'farol_suelo'):
+    PIEZAS[_n] = (lambda f, n: (lambda: f().crear(n)))(globals()[_n], _n)
 
 
 def exportar(objs, ruta):
