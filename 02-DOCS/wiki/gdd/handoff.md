@@ -67,6 +67,7 @@ timestamp: 2026-12-09T11:10:00+01:00
   - `engine/procedural-locomotion.js` (`SRLoco`): IK analítico de 2 huesos en piernas + **Foot Locking** en espacio mundo (cero patinaje) + muelles en pelvis/torso (*lean*, *bank*, *bob*, *hit-react* aditivo) + brazos reactivos para los enemigos cercanos.
 - **Jefe nuevo Ōmukade 大百足 (`f2-3`):**
   - `engine/worm-boss.js` (`SRWorm`): cadena Verlet de 18 segmentos con restricciones de distancia y ángulo máximo, deslizamiento por obstáculos con `SRPhysics`, **36 patas IK** en onda metacrónica, renderizado `InstancedMesh` Sumi-e (carcasa negra + espinas y mandíbulas bermellón).
+  - **v2 (9 dic 2026, Claude):** silueta de ciempiés yokai (placas acorazadas facetadas que se solapan con quilla roja lacada y pinchos laterales, cabeza roja plana con ocelos, antenas de 6 artejos que ondean, forcípulas que se abren, patas rojas de fémur + tibia + uña negra y patas largas en la cola; 8 llamadas de dibujo). Cadena 3D que **trepa las terrazas** pegada a la roca: la cabeza (`crawlHead`) trepa si el jugador está más alto o si lleva 0,25 s atascada (obstáculos ≤ 2,6 m), rodea las paredes y nunca las vallas del borde; el cuerpo sigue el **rastro** de la cabeza (sube por donde subió) y no atraviesa cajas. Si se estrella contra una pared en la embestida, queda aturdido 1,1 s. Pruebas: 8 en `tests/unit/worm-boss.test.js` (trepar, no atravesar, rodillas hacia su polo, huesos de largo fijo, pies sin patinar). Móvil simulado (CPU ×4) con 47 zombis: 53,8 fps.
   - Integrado en `index.html`: sale en la oleada 15 (rotando con Ō-oni y Karura) y también se puede invocar al instante en el **Dojo** (`大百足 Ōmukade`). Usa avisos `危` (`PERIL`: embestida lineal y látigo circular), postura `体幹` (`BPO`) y ejecución `忍殺` (que además **corta segmentos de la cola** con tinta y chispas).
 - **Pruebas:**
   - `npm test` **41/41** en verde (incluye 5 tests de `SRLoco`/`SRCrowd` y 3 de `SRWorm`).
@@ -100,6 +101,13 @@ timestamp: 2026-12-09T11:10:00+01:00
 ---
 
 ## 4. Registro de relevos (más reciente arriba)
+
+### 2026-12-09 21:30 · Claude Code
+- **Fase:** F2 · `f2-3` Ōmukade 大百足 v2 (aspecto y terreno).
+- **Hecho:** `src/engine/worm-boss.js` reescrito: cadena Verlet 3D con rastro de la cabeza, agarre a paredes, colisión 3D sin inercia, tope de doblez lateral, `crawlHead` (trepa, rodea, no trepa vallas `edge`), patas con marco de cuerpo (suelo o pared) y patas que patalean en el aire, y renderizador nuevo (placas, quilla, pinchos, cabeza, antenas, forcípulas, patas de la cola). En `index.html`, `YK.omukade` usa `crawlHead` y se estrella contra paredes al embestir.
+- **Probado:** `npm test` 54/54, `verify-procedural.mjs` en verde, Playwright en la ciudad (sube una terraza de 4 m y un bloque de 1,5 m, 0 segmentos dentro de la roca, 0 errores) y 53,8 fps en móvil simulado.
+- **No tocado:** daño, vida ni ataques del jefe (solo el choque contra la pared); hoja de equilibrio sin cambios; `main`.
+- **Siguiente:** que Daniel lo pruebe en Android (dojo → 大百足 Ōmukade, mejor junto a una terraza).
 
 ### 2026-12-09 17:05 · Antigravity (Gemini)
 - **Fase:** F2 implementación (`f2-7` locomoción procedural + `f2-3` jefe Ōmukade 大百足)

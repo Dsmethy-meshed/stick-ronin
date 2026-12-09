@@ -566,7 +566,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/sfx.js?v=20261207a"></script>
 <script src="engine/gpu-crowd.js?v=20261209a"></script>
 <script src="engine/procedural-locomotion.js?v=20261209a"></script>
-<script src="engine/worm-boss.js?v=20261209a"></script>
+<script src="engine/worm-boss.js?v=20261209b"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261207a"></script>
 <script src="models/zmodel.js?v=20261206c"></script>
@@ -3841,7 +3841,7 @@ YK.ittan={update(S){flyAI(S,FLYC.ittan)},pose(S){S.J=ykHum(S,[0,.6,.2],[0,.5,.1]
   for(const sd of[-1,1]){gp([h[0]+F[0]*.18+R[0]*sd*.1,h[1]+.08,h[2]+F[2]*.18+R[2]*sd*.1],.045,KFX.bn);const b=[h[0]+R[0]*sd*.2,h[1],h[2]+R[2]*sd*.2];limb(b,[b[0]+R[0]*sd*.22+F[0]*.2,b[1]-.12,b[2]+R[2]*sd*.22+F[2]*.2],.05,col)}}};
 function flyDraw(){const F=P&&P.fly;if(!F||!F.S||!P.Jdraw)return;limb(toW(P,P.ryaw,P.Jdraw[5]),[F.S.x,F.S.y+.15,F.S.z],.018,PCOL.dark)}
 /* ===== POSTURA 体幹 Y EJECUCIÓN 忍殺 EN JEFES (F1-5, 8 dic 2026; idea reciclada del Modo Historia) =====
- Ō-oni y Karura acumulan postura (barra amarilla bajo su vida) con cada golpe: BPO.hit, más por la espalda (BPO.back), poco a distancia (BPO.proj)
+ Ō-oni, Karura y Ōmukade acumulan postura (barra amarilla bajo su vida) con cada golpe: BPO.hit, más por la espalda (BPO.back), poco a distancia (BPO.proj)
  y mucho con la esquiva perfecta (BPO.pd). Baja sola si pasan BPO.rest s sin golpes. Llena → se rompe: el jefe queda aturdido BPO.stun s (Karura cae
  al suelo) con 忍殺 encima, y tu siguiente golpe es la ejecución: quita BPO.exec de su vida máxima con tinta roja y cámara lenta. Después, BPO.cd s
  sin acumular. No se rompe mientras te tiene agarrado o te lleva volando (se rompe en el siguiente golpe). */
@@ -3879,17 +3879,22 @@ YK.omukade={
   }else if(S.st==='rec'){
    S.vx*=.86;S.vz*=.86;rear=.1;jaw=0;S.stT-=DT;if(S.stT<=0)S.st='walk';
   }
-  S.vy-=G*DT;moveBody(S);
+  /* cabeza: anda, se desliza por las paredes y TREPA las terrazas que le cortan el paso (no el borde del mapa) */
+  /* trepa si el jugador está más alto (hasta 1,5 m por encima de él) o, si lleva 0,25 s atascada, cualquier obstáculo bajo (≤ 2,6 m) */
+  const stuck=(S.blockT||0)>.25,cr=SRWorm.crawlHead(S,DT,{nearBoxesFn:near,groundAtFn:groundAt,groundBox:GROUND,bound:BOUND,inBoundsFn:(x,z)=>mapIn(x,z,.8),wantClimb:(S.st==='walk'||S.st==='rec')&&(P.y-S.y>.8||stuck),radius:.7,climbSpeed:5.5,maxClimb:Math.max(stuck?2.6:0,P.y-S.y+1.5),gravity:G});
+  S.blockT=cr.climbing?S.blockT:cr.blocked?(S.blockT||0)+DT:0;
+  /* rodea: al chocar, sigue la pared hacia el lado que la acerca al jugador */
+  if(cr.blocked&&!cr.climbing&&S.st==='walk'){const tx=-cr.nz,tz=cr.nx,sg=(tx*dx+tz*dz)>=0?1:-1;S.yaw=turnTo(S.yaw,Math.atan2(tx*sg+cr.nx*.25,tz*sg+cr.nz*.25),9*DT)}
+  if(S.st==='lunge'&&cr.blocked&&S.stT<.6){S.st='rec';S.stT=1.1;S.lungeCd=rand(5.2,7.2);S.vx=S.vz=0;shake=Math.max(shake,.35);sfx('boom');dust([S.x,S.y+.4,S.z],14,3);bpoAdd(S,.12)} /* se estrella contra la pared */
   /* daño de contacto suave si la cabeza/cuerpo embiste al jugador */
   if(!P.dead&&S.st==='walk'&&S.atkCd<=0&&d<1.35&&Math.abs(P.y-S.y)<1.5){S.atkCd=1.1;hurtPlayer(10,S)}
-  SRWorm.stepWorm(W,[S.x,S.y,S.z],S.yaw,DT,time,{groundAtFn:groundAt,nearBoxesFn:near,groundBox:GROUND,bound:BOUND,rearTarget:rear,jawTarget:jaw,slitherAmp:slAmp});
-  S.x=W.segs[0].x;S.z=W.segs[0].z;
+  SRWorm.stepWorm(W,[S.x,S.y,S.z],S.yaw,DT,time,{groundAtFn:groundAt,nearBoxesFn:near,groundBox:GROUND,bound:BOUND,rearTarget:rear,jawTarget:jaw,slitherAmp:slAmp,climbN:S.clN});
  },
- pose(S){if(S.worm&&S.poT>time){SRWorm.stepWorm(S.worm,[S.x,S.y,S.z],S.yaw,DT,time,{groundAtFn:groundAt,nearBoxesFn:near,groundBox:GROUND,bound:BOUND,rearTarget:.15,jawTarget:.2,slitherAmp:.04})}},
+ pose(S){if(S.worm&&S.poT>time){SRWorm.stepWorm(S.worm,[S.x,S.y,S.z],S.yaw,DT,time,{groundAtFn:groundAt,nearBoxesFn:near,groundBox:GROUND,bound:BOUND,rearTarget:.15,jawTarget:.2,slitherAmp:.04,climbN:S.clN})}},
  draw(S){
   if(!S.worm||!window.SRWorm)return;
   if(!WORM_R)WORM_R=SRWorm.createRenderer({THREE,scene,maxSegments:22});
-  for(let i=0;i<S.worm.aliveCount;i+=2){const sg=S.worm.segs[i];blobShadow(sg.x,sg.y-sg.r*.6,sg.z,sg.r*1.1)}
+  for(let i=0;i<S.worm.aliveCount;i+=2){const sg=S.worm.segs[i];if(sg.grounded||i===0)blobShadow(sg.x,sg.y-sg.r*.6,sg.z,sg.r*1.1)}
   WORM_R.sync(S.worm,{hurt:S.hurtT>.15,stunned:S.poT>time,peril:S.st==='lunge_tel'||S.st==='whip_tel',ink:!!KGFX.ink&&quality>0,time});
  }
 };
@@ -6222,7 +6227,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Ataques:</b> toca ⚔ para encadenar combos, mantén ⚔ para el ataque cargado y usa <b>ESPECIAL</b> para la técnica propia de cada arma.</p>
    <p><b>Especial y dash (un solo botón):</b> si el especial está listo, sale el especial; si está recargando, el botón hace <b>DASH</b>. Los 3 puntos de encima son el especial (rojo) y 2 cargas de dash (blancas), que vuelven de una en una (~1,25 s). Una esquiva perfecta 避 te devuelve una carga.</p>
    <p><b>Avisos 危:</b> antes de un ataque fuerte, los onis y los jefes muestran 危 encima y marcan en rojo la zona del golpe en el suelo. Cuando la zona se llena, llega el golpe: sal con un dash (si lo haces justo, esquiva perfecta).</p>
-   <p><b>Postura 体幹 y 忍殺:</b> Ō-oni y Karura tienen una barra amarilla bajo la vida. Se llena con tus golpes (más por la espalda y mucho con la esquiva perfecta). Llena, el jefe queda aturdido con 忍殺 encima: tu siguiente golpe le quita casi una quinta parte de la vida.</p>
+   <p><b>Postura 体幹 y 忍殺:</b> Ō-oni, Karura y Ōmukade tienen una barra amarilla bajo la vida. Se llena con tus golpes (más por la espalda y mucho con la esquiva perfecta). Llena, el jefe queda aturdido con 忍殺 encima: tu siguiente golpe le quita casi una quinta parte de la vida.</p>
    <p><b>Cofres 箱:</b> al matar se llena la barra 箱 del marcador; entonces aparece un cofre (marca 箱). Pisarlo te da un objeto 道具 o sube uno tuyo (hasta nivel 5, 6 distintos). Dos objetos de la misma pareja a nivel 3 te transforman (Henge). Los jefes dejan un cofre dorado con 3.</p>
    <p><b>Árbol del rōnin:</b> 7 ramas con 60 habilidades que se quedan para siempre. Se pagan con 🪙 oro, 角 cuernos (onis y jefes), 霊 esencia (yokai), 桜 pétalos (bosque y prestigio) y 印 sellos, que dan los logros (pestaña 印). Algunas piden además un logro. En 鬼 Bestiario desbloqueas enemigos (más oro; puedes apagarlos); en 道 Camino, empezar en la oleada 5, 10, 15 o 20 y los retos 難 (más difícil, más botín). Ambos se eligen en la armería.</p>
    <p><b>En el aire:</b> ⚔ ejecuta el golpe en caída (con ofuda te teletransportas al suelo con onda). Salta sobre las cabezas y vuelve a saltar para pisotearlos. Los trozos cortados se levantan como mini zombis: acaba con todos.</p>
@@ -6233,7 +6238,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Ciudad de la montaña 山の町:</b> pueblo abajo, terraza de la torre a 4 m, castillo a 8 m, colina de la pagoda al otro lado del barranco (puentes cubiertos) y santuario de los torii, rodeado por una valla de tablas y bambú con el bosque detrás. Sube por las escalinatas o con el gancho; los zombis trepan por las rocas y las esquinas de las casas. Hay 4 secretos 秘 (rombo rojo): el primero de cada sitio en cada partida da un cofre dorado, oro y un sello 印.</p>
    <h3>Enemigos, jefes y progresión</h3>
    <p><b>Yokai y campeones:</b> aparecen arañas, onis de colores, variantes yokai desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. El Amanojaku huye con gancho (tráelo con el tuyo), la Nure-onna escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte).</p>
-   <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni y Karura) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de sakura</b> y el mapa de prestigio.</p>
+   <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni, Karura y el ciempiés <b>Ōmukade 大百足</b>, que trepa las terrazas para alcanzarte y se estrella contra la pared si esquivas su embestida) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de sakura</b> y el mapa de prestigio.</p>
    <h3>Multijugador y versión</h3>
    <p><b>Salas (hasta 4):</b> crea una sala o entra con código de 4 letras. En <b>Cacería</b> (todos contra todos, 10 bajas o 5 min) el parry frontal bloquea y lanza al rival; los disparos se desvían atacando salvo los cargados. En <b>Asedio</b> cooperáis contra oleadas y jefes. El juego pasa a modo ligero desde la oleada 5 o con hordas grandes para mantener fluidez en móvil.</p>
    <p><b>Controles de teclado:</b> ${['u','l','d','r'].map(k).join('')} mover · ${k('jump')} saltar · ${k('atk')} atacar · ${k('dash')} especial / dash · ${k('hook')} gancho · ${k('swap')} arma · ${k('menu')} pausa · compatible con mando.${best?` · <b>Tu récord: ${best} bajas</b>`:''}</p>

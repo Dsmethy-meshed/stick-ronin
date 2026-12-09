@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-09 17:05",
-    updatedBy: "Antigravity (Gemini) — Locomoción procedural (f2-7: Foot-IK + 6 marchas SRCrowd) y jefe Ōmukade 大百足 (f2-3) subidos a dev sobre Ciudad de la montaña",
+    updatedAt: "2026-12-09 21:30",
+    updatedBy: "Claude Code — Ōmukade 大百足 v2: silueta de ciempiés yokai y trepa las terrazas de la ciudad",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -176,6 +176,16 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-09 21:30",
+      agent: "Claude Code",
+      phase: "F2 · f2-3 Ōmukade 大百足 v2 (aspecto y terreno)",
+      done:
+        "worm-boss.js reescrito: cadena Verlet 3D que sigue el rastro de la cabeza y se agarra a las paredes, colisión 3D sin inercia, crawlHead (trepa terrazas si el jugador está más alto o si está atascada, rodea paredes, nunca las vallas del borde) y renderizador nuevo (placas acorazadas con quilla roja y pinchos, cabeza roja con ocelos, antenas, forcípulas, patas de 3 piezas y patas de la cola; 8 llamadas de dibujo). Se estrella contra la pared al embestir. 8 pruebas nuevas (trepar, no atravesar, rodillas hacia su polo, huesos de largo fijo, pies sin patinar); npm test 54/54; 53,8 fps en móvil simulado con 47 zombis.",
+      notDone:
+        "Sin cambios de daño ni vida; hoja de equilibrio sin tocar. Falta prueba de Daniel en Android.",
+      files: ["src/engine/worm-boss.js", "engine/worm-boss.js", "index.html", "tests/unit/worm-boss.test.js", "CLAUDE.md", "roadmap-data.js", "02-DOCS/wiki/gdd/handoff.md"]
+    },
     {
       date: "2026-12-09 17:05",
       agent: "Antigravity (Gemini)",
