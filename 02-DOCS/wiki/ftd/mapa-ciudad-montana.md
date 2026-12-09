@@ -72,3 +72,15 @@ Daniel pidió el mapa original unas 4 veces más grande, con secretos y con todo
 ## 9 dic 2026 · arreglos tras la prueba de Daniel en Android
 - **Guirnaldas:** las cuerdas eran cajas negras con cubos rojos. Ahora son una pieza procedural de Blender (`models/src/ciudad/guirnalda.py`, `blender -b --factory-startup --python …`): cuerda de dos cabos trenzados en catenaria, farolillos chōchin con costillas, tapas, banda y borla, y shide de papel en zigzag. Tres largos (4,5, 6,5 y 9 m; 1164-2124 triángulos). En `townLoad`, cada cuerda usa la de largo más parecido y la estira de un anclaje al otro (`p.m`). Se quitaron las cajas de cuerda y los `farol` sueltos.
 - **Punto rojo del especial:** `pipsHUD` no repintaba entre el 94 y el 100 % (la huella redondeaba igual que «listo»). Probado: al 94 % se ve parcial y al poder lanzar sale lleno.
+
+## 9 dic 2026 · borde natural, valla, objetos y árboles de Blender (petición de Daniel)
+- **Guirnaldas:** antes salían en posiciones fijas y algunas colgaban en el aire. Ahora solo van entre dos casas que se miran de frente a través de una calle (2,4-9 m, sin nada en medio), de alero a alero (62 % de la altura del cuerpo), con 3,2 m entre guirnaldas y 34 como mucho.
+- **Borde natural:** `townEdge` hace un cuadrado redondeado (superelipse n=4,2) con entrantes de 0-3,6 m, suavizado, que se aparta solo de lo importante (escalinatas, castillo, santuario, campana, pagoda, puentes, yagura y cueva). Nada fuera del borde y ninguna casa a menos de 3,5 m (`tP`).
+- **Valla japonesa:** tramos de ~3 m por todo el borde, 板塀 de tablas con tejadillo en el pueblo y 四つ目垣 de bambú en las colinas. Detrás, cajas invisibles de 9 m sin gancho (760) para no salir saltando.
+- **Fuera de la valla:** suelo oscuro de tierra y musgo, y 150 sugi, cipreses, pinos y rocas sin colisión.
+- **Seguridad:** `mapIn`/`mapPull`. Los zombis no aparecen fuera; menas dentro; cada 20 ticks, un enemigo o el jugador que quede fuera vuelve dentro. Medido en la oleada 6: 0 fuera.
+- **Objetos:** 18 cajas y carros (daihachi-guruma apoyado y volcado) arrimados a las paredes, sin tapar la calle mayor, la plaza ni las escalinatas; más cajas en la periferia.
+- **Árboles con geometry nodes** (`models/src/ciudad/blender_kit.py`): matsu (tronco torcido por ruido según la altura, ramas en espiral de 137,5° con almohadillas de follaje deformadas por ruido) en dos variantes, y sugi en pisos de conos (ciprés y grande).
+- **Arreglo de paso:** la fila de casas de z=15,4 casi nunca salía porque la machiya_b pisaba la calle 0,1 m; ahora va en 15,5.
+- **Rendimiento:** instancias por pieza y por celda de 27 m. Móvil simulado (CPU ×4, 412×915, oleada 6): 58,5 fps, igual que antes.
+- **Pendiente:** las terrazas que quedan fuera de la valla siguen siendo cuadradas por debajo del bosque; prueba en Android.
