@@ -96,6 +96,14 @@ timestamp: 2026-12-08T21:00:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-09 07:20 · Claude Code
+- **Hecho (fallos que vio Daniel en Android):**
+  - Guirnaldas de farolillos entre casas rehechas como pieza procedural de Blender (`models/src/ciudad/guirnalda.py` → `models/ciudad/guirnalda_45/65/90.glb`); antes eran cajas negras con cubos rojos.
+  - El punto rojo del especial (`pipsHUD`) se queda lleno en cuanto se puede lanzar; antes se quedaba al 94-99 %.
+- **Probado:** Playwright con GPU en 412×915: guirnaldas en la calle mayor, 29 colocadas, sin errores del juego; punto al 94 % y luego lleno con `specOK()` verdadero.
+- **No tocado:** el resto de la ciudad, el bosque y el lobo.
+- **Siguiente:** que Daniel lo mire en Android.
+
 ### 2026-12-09 01:30 · Claude Code
 - **Hecho:** el mapa 0 pasa a ser la **Ciudad de la montaña 山の町**, de 78×78 m (antes 39×39), en una ladera como la referencia de Daniel.
   - **Zonas:**

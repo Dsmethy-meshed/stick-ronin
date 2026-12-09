@@ -68,3 +68,7 @@ Daniel pidió el mapa original unas 4 veces más grande, con secretos y con todo
 - Más secretos y detalles: interiores, ropa tendida, carteles y estandartes.
 - El lobo 狼 como enemigo de la ciudad.
 - `mapas/bosque.json` y el addon de Blender no cambian: solo afectan al bosque.
+
+## 9 dic 2026 · arreglos tras la prueba de Daniel en Android
+- **Guirnaldas:** las cuerdas eran cajas negras con cubos rojos. Ahora son una pieza procedural de Blender (`models/src/ciudad/guirnalda.py`, `blender -b --factory-startup --python …`): cuerda de dos cabos trenzados en catenaria, farolillos chōchin con costillas, tapas, banda y borla, y shide de papel en zigzag. Tres largos (4,5, 6,5 y 9 m; 1164-2124 triángulos). En `townLoad`, cada cuerda usa la de largo más parecido y la estira de un anclaje al otro (`p.m`). Se quitaron las cajas de cuerda y los `farol` sueltos.
+- **Punto rojo del especial:** `pipsHUD` no repintaba entre el 94 y el 100 % (la huella redondeaba igual que «listo»). Probado: al 94 % se ve parcial y al poder lanzar sale lleno.

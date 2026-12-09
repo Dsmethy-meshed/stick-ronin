@@ -22,7 +22,7 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-09 01:30",
+    updatedAt: "2026-12-09 07:20",
     updatedBy: "Claude Code (ciudad de la montaña 山の町: mapa 0 ×4 con piezas de sculta y 4 secretos 秘)",
     activePhaseId: "f1-combate",
     summary:
@@ -171,6 +171,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-09 07:20",
+      agent: "Claude Code",
+      phase: "F2 contenido",
+      done: "Guirnaldas de farolillos de la ciudad rehechas en Blender por código (cuerda trenzada en catenaria, chōchin, shide; 3 largos estirados de casa a casa). Arreglado el punto rojo del especial, que no se llenaba entre el 94 y el 100 % aunque ya se podía lanzar.",
+      notDone: "Prueba en Android de Daniel.",
+      files: ["index.html", "models/src/ciudad/guirnalda.py", "models/ciudad/guirnalda_*.glb", "02-DOCS/wiki/ftd/mapa-ciudad-montana.md", "02-DOCS/wiki/gdd/handoff.md", "roadmap-data.js", "CLAUDE.md"]
+    },
     {
       date: "2026-12-09 01:30",
       agent: "Claude Code",

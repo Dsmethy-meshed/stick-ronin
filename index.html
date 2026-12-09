@@ -607,7 +607,7 @@ const GROUND=B(0,0,81,81,-1,1);
  separada por un barranco con puentes cubiertos y un pilar de roca, y colina oeste a 4 m (santuario de los torii). 4 secretos 秘.
  Las piezas son GLB hechos con sculta (models/ciudad/*.glb, generador models/src/ciudad/kit_gen.py) y se dibujan con instancias (una llamada por pieza).
  Aquí van las colisiones (síncronas); el dibujo lo monta townVisual() más abajo, cuando ya existen sumi() y la tinta. */
-const TOWN={bound:39,v:'20261209b',T:[],P:[],cols:[],sec:[],ropes:[],rsv:[],inst:[],fade:[],ready:false,found:0,
+const TOWN={bound:39,v:'20261209c',T:[],P:[],cols:[],sec:[],ropes:[],rsv:[],inst:[],fade:[],ready:false,found:0,
  /* colisiones de cada pieza en su espacio (x0,x1,z0,z1,y0,y1,banderas 1=se sube andando 2=sin gancho), col = los zombis trepan por ella, fade = se transparenta si te tapa */
  KIT:{machiya:{c:[[-2.5,2.5,-2.3,2.3,0,5],[-1.9,1.9,-1.7,1.3,5,5.8]],col:1,fade:1},machiya_b:{c:[[-2.9,2.9,-2.4,2.4,0,3.4],[-2.9,2.9,2.4,2.95,0,.67,1],[-2,2,-1.6,1.6,3.4,4.3]],col:1,fade:1},
   kura:{c:[[-2,2,-1.7,1.7,0,4.6],[-1.3,1.3,-1,1,4.6,5.3]],col:1,fade:1},
@@ -615,7 +615,7 @@ const TOWN={bound:39,v:'20261209b',T:[],P:[],cols:[],sec:[],ropes:[],rsv:[],inst
   castillo:{c:[[-6.3,6.3,-6.3,6.3,0,6],[-4.6,4.6,-4.6,4.6,6,9.9],[-3.6,3.6,-3.6,3.6,9.9,14],[-2.6,2.6,-2.6,2.6,14,17.6],[-1.7,1.7,-1.7,1.7,17.6,19]],col:1,fade:1},
   pagoda:{c:[[-2.6,2.6,-2.6,2.6,0,.9]],col:1,fade:1},dobei:{c:[[-2,2,-.45,.45,0,2.4]]},
   roca:{c:[[-1.4,1.4,-1.4,1.4,0,2]]},roca_b:{c:[[-1.5,1.5,-1,1,0,3]]},pino:{c:[[-.25,.25,-.25,.25,0,3.4,2]]},cipres:{c:[[-.3,.3,-.3,.3,0,5.5,2]],fade:1},
-  toro:{c:[[-.42,.42,-.42,.42,0,2.3,2]]},farol:{c:[]},farol_b:{c:[]},torii:{c:[[-1.85,-1.35,-.25,.25,0,4.2,2],[1.35,1.85,-.25,.25,0,4.2,2],[-2.9,2.9,-.3,.3,4,4.5]]},
+  toro:{c:[[-.42,.42,-.42,.42,0,2.3,2]]},farol:{c:[]},farol_b:{c:[]},guirnalda_45:{c:[]},guirnalda_65:{c:[]},guirnalda_90:{c:[]},torii:{c:[[-1.85,-1.35,-.25,.25,0,4.2,2],[1.35,1.85,-.25,.25,0,4.2,2],[-2.9,2.9,-.3,.3,4,4.5]]},
   puente:{c:[[-1.3,1.3,-4,4,0,.3,1],[-1.3,-1.12,-4,4,.3,1.15,2],[1.12,1.3,-4,4,.3,1.15,2],[-1.75,1.75,-4.25,4.25,2.75,3.4]]},
   valla:{c:[[-1.5,1.5,-.1,.15,0,1.1,2]]},pozo:{c:[[-.75,.75,-.75,.75,0,.82]]},barriles:{c:[[-.75,1.3,-.8,.5,0,.8]]},campana:{c:[[-1.25,-.95,-.15,.15,0,3.2,2],[.95,1.25,-.15,.15,0,3.2,2],[-1.6,1.6,-1.1,1.1,3.2,4]]},}};
 {/* pagoda: cuerpo y alero de cada piso, con las mismas cuentas que kit_gen.py */let y=.9,w=3.4;for(let i=0;i<5;i++){const h=i?1.25:1.9;TOWN.KIT.pagoda.c.push([-w/2,w/2,-w/2,w/2,y,y+h]);const rw=(w+2.6-i*.25)/2*.72;TOWN.KIT.pagoda.c.push([-rw,rw,-rw,rw,y+h,y+h+.45]);y+=h+.95;w-=.38}TOWN.pagTop=y}
@@ -695,8 +695,7 @@ function townLayout(){const R=(i=>()=>{i=i*16807%2147483647;return i/2147483647}
  /* farolillos colgados entre las casas (cuerdas): calle mayor y calles transversales */
  for(let z=12;z<=37;z+=4.5)TOWN.ropes.push([[-3.2,5.1,z],[3.2,5.1,z+.6]]);for(const z of[10.5,26.2])for(let x=-36;x<=36;x+=7)if(Math.abs(x)>4)TOWN.ropes.push([[x,4.6,z-2.1],[x+.6,4.6,z+2.1]]);
  TOWN.ropes.push([[-12,7.8,-9.2],[-21,8.4,-9.6]],[[3.5,10.8,-21],[-3.5,11.5,-23]],[[13,7.6,-11],[19,7.6,-11]]);
- /* farolillos colgados de cada cuerda */
- for(const[a,c]of TOWN.ropes){const n=Math.max(2,Math.floor(Math.hypot(c[0]-a[0],c[2]-a[2])/1.2));for(let i=1;i<n;i++){const t=i/n;TOWN.P.push({n:i%3?'farol':'farol_b',x:lerp(a[0],c[0],t),y:lerp(a[1],c[1],t)-Math.sin(Math.PI*t)*.55-.32,z:lerp(a[2],c[2],t),r:0,s:[1,1,1],own:[]})}}
+ /* las guirnaldas de farolillos se colocan tras el giro (models/ciudad/guirnalda_*.glb, hechas en Blender) */
  /* columnas para trepar por las caras de las terrazas (cada ~5 m) */
  for(const b of TOWN.T){if(b.y0>0)continue;for(const[x0,z0,x1,z1,nx,nz]of[[b.x0,b.z1,b.x1,b.z1,0,1],[b.x0,b.z0,b.x1,b.z0,0,-1],[b.x0,b.z0,b.x0,b.z1,-1,0],[b.x1,b.z0,b.x1,b.z1,1,0]]){const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.floor(L/5));
   for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x0,x1,t)-nx*.4,z=lerp(z0,z1,t)-nz*.4,ox=x+nx*1.2,oz=z+nz*1.2;if(Math.abs(ox)>TOWN.bound-1||Math.abs(oz)>TOWN.bound-1)continue;
@@ -707,6 +706,8 @@ townLayout();
 for(const b of BOXES)if(b.town){const x0=-b.x1,x1=-b.x0,z0=-b.z1,z1=-b.z0;Object.assign(b,{x0,x1,z0,z1})}
 for(const p of TOWN.P){p.x=-p.x;p.z=-p.z;p.r=(p.r+2)&3}for(const c of TOWN.cols){c.x=-c.x;c.z=-c.z}for(const s of TOWN.sec){s.x=-s.x;s.z=-s.z}
 for(const r of TOWN.ropes)for(const q of r){q[0]=-q[0];q[2]=-q[2]}
+/* guirnalda de farolillos por cuerda: la pieza de Blender más parecida en largo, estirada de un anclaje al otro (p.m = anclajes) */
+for(const[a,c]of TOWN.ropes){const L=Math.hypot(c[0]-a[0],c[2]-a[2]),v=L<5.5?45:L<7.8?65:90;TOWN.P.push({n:'guirnalda_'+v,x:(a[0]+c[0])/2,y:(a[1]+c[1])/2,z:(a[2]+c[2])/2,r:0,s:[1,1,1],own:[],m:[a,c,v/10]})}
 const MAP0=[];/* lo que solo se ve en las azoteas */
 const matSide=new THREE.MeshLambertMaterial({color:0x3d3743}),matTop=new THREE.MeshLambertMaterial({color:0x62565c}),matGround=new THREE.MeshLambertMaterial({color:0xb48f78});
 for(const b of BOXES){if(b.town)continue;
@@ -757,9 +758,6 @@ function townVisual(){const G0=new THREE.Group();scene.add(G0);MAP0.push(G0);TOW
    if(rock&&R()<.5){quad(V[j][i],V[j][i+1],V[j+1][i+1],V[j+1][i],c)}else{const c2=col(rock?'#6e6a65':'#8a847a',k);pos.push(...V[j][i],...V[j][i+1],...V[j+1][i+1],...V[j][i],...V[j+1][i+1],...V[j+1][i]);for(let q=0;q<3;q++)cl.push(...c);for(let q=0;q<3;q++)cl.push(...c2)}}};
  for(const b of TOWN.T){if(b.cave)continue;for(let s=0;s<4;s++)face(b,s,b.ter);const tc=col(b.ter==='piedra'?'#b9ad99':'#a99d8a',1);quad([b.x0,b.y1,b.z1],[b.x1,b.y1,b.z1],[b.x1,b.y1,b.z0],[b.x0,b.y1,b.z0],tc)}
  for(const b of BOXES)if(b.step){const k=.85+R()*.15;boxG(b.x0,b.x1,b.y0,b.y1,b.z0,b.z1,col('#8f887e',k),col('#b3aa9c',k))}
- /* cuerdas de los farolillos */
- for(const[a,c]of TOWN.ropes){const n=10;let p0=a;for(let i=1;i<=n;i++){const t=i/n,p1=[lerp(a[0],c[0],t),lerp(a[1],c[1],t)-Math.sin(Math.PI*t)*.55,lerp(a[2],c[2],t)],d=.025;
-  boxG(Math.min(p0[0],p1[0])-d,Math.max(p0[0],p1[0])+d,Math.min(p0[1],p1[1])-d,Math.max(p0[1],p1[1])+d,Math.min(p0[2],p1[2])-d,Math.max(p0[2],p1[2])+d,col('#1a1216',1),col('#1a1216',1));p0=p1}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.computeVertexNormals();
  const T=new THREE.Mesh(g,sumi(new THREE.MeshLambertMaterial({vertexColors:true}),{stain:.5}));T.castShadow=T.receiveShadow=true;G0.add(T);
  /* techo de la cueva 秘: aparte, para poder transparentarlo cuando estás dentro */
@@ -782,8 +780,8 @@ function townMat(){const m=new THREE.MeshLambertMaterial({vertexColors:true});m.
  m.customProgramCacheKey=()=>'town';return sumi(m,{rim:.3})}
 function townLoad(){if(!THREE.GLTFLoader)return;const by={};for(const p of TOWN.P)(by[p.n]=by[p.n]||[]).push(p);const names=Object.keys(by);let left=names.length,bad=0;const mat=townMat(),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
  for(const n of names)new THREE.GLTFLoader().load('models/ciudad/'+n+'.glb?v='+TOWN.v,gl=>{safeRun(()=>{const L=by[n],geo=townGeo(gl),fa=new Float32Array(L.length).fill(1);geo.setAttribute('iF',new THREE.InstancedBufferAttribute(fa,1));
-   const I=new THREE.InstancedMesh(geo,mat,L.length);L.forEach((p,i)=>{Q.setFromAxisAngle(Y,p.r*Math.PI/2);M4.compose(new THREE.Vector3(p.x,p.y,p.z),Q,new THREE.Vector3(...p.s));I.setMatrixAt(i,M4);p.I=I;p.i=i;p.op=1});
-   I.castShadow=!/farol/.test(n);I.receiveShadow=true;I.computeBoundingSphere();TOWN.g.add(I);TOWN.inst.push(I)},'town');if(--left===0)townDone(bad)},undefined,()=>{bad++;if(--left===0)townDone(bad)})}
+   const I=new THREE.InstancedMesh(geo,mat,L.length);L.forEach((p,i)=>{if(p.m){/* guirnalda: eje X de la pieza = de un anclaje al otro, Y vertical */const[a,c,Lv]=p.m,X=new THREE.Vector3(c[0]-a[0],c[1]-a[1],c[2]-a[2]),Zh=new THREE.Vector3(X.x,0,X.z).normalize().cross(Y);X.multiplyScalar(1/Lv);M4.makeBasis(X,Y,Zh).setPosition(a[0],a[1],a[2])}else{Q.setFromAxisAngle(Y,p.r*Math.PI/2);M4.compose(new THREE.Vector3(p.x,p.y,p.z),Q,new THREE.Vector3(...p.s))}I.setMatrixAt(i,M4);p.I=I;p.i=i;p.op=1});
+   I.castShadow=!/farol|guirnalda/.test(n);I.receiveShadow=true;I.computeBoundingSphere();TOWN.g.add(I);TOWN.inst.push(I)},'town');if(--left===0)townDone(bad)},undefined,()=>{bad++;if(--left===0)townDone(bad)})}
 function townDone(bad){if(bad){/* falta alguna pieza: se quedan las cajas */for(const I of TOWN.inst)TOWN.g.remove(I);TOWN.inst.length=0;return}TOWN.fb.visible=false;TOWN.ready=true;if(typeof inkScan==='function')inkScan()}
 /* transparenta las casas y torres que se interponen entre la cámara y tú */
 function townFade(c,pts){if(!TOWN.ready)return;for(const p of TOWN.P){if(!p.I||!TOWN.KIT[p.n].fade)continue;const dx=p.x-c[0],dz=p.z-c[2];let t=1;
@@ -3900,8 +3898,9 @@ function negFlash(t){if(!KGFX.flash)return;const n=$('negFx');if(!n)return;n.sty
 let lastPips='';
 /* 3 puntos bajo LANZAR: el rojo es el especial (se llena mientras recarga) y los blancos, las cargas de dash */
 function pipsHUD(){const e=$('dpips');if(!e||!P)return;const n=Math.max(0,Math.min(DASHC.n,P.dch|0)),f=n<DASHC.n?P.dchT/dashRC():0,it=RUN&&RUN.wpn[wIdx];
- let sf=1;if(!specFree()&&it&&(P.spCd||0)>0)sf=1-P.spCd/Math.max(.1,specCdOf(it));
- const k=n+':'+Math.round(f*8)+':'+Math.round(sf*8);if(k===lastPips)return;lastPips=k;
+ let sf=1;if(!specFree()&&it&&(P.spCd||0)>0)sf=Math.max(0,Math.min(.99,1-P.spCd/Math.max(.1,specCdOf(it))));
+ /* la huella distingue «listo» de «casi»: antes 0,94-0,99 redondeaba a 8 como listo y el punto rojo no se llenaba al cargarse */
+ const k=n+':'+Math.round(f*8)+':'+(sf>=1?'R':Math.round(sf*8));if(k===lastPips)return;lastPips=k;
  let h=sf>=1?'<i class="sp on"></i>':`<i class="sp" style="--f:${(sf*100).toFixed(0)}%"></i>`;for(let i=0;i<DASHC.n;i++)h+=i<n?'<i class="on"></i>':i===n?`<i style="--f:${(f*100).toFixed(0)}%"></i>`:'<i></i>';e.innerHTML=h}
 function specHUD(){pipsHUD();const b=$('bDash');if(!b||!P)return;const W=weapon(),it=RUN&&RUN.wpn[wIdx];let t=SPN[W.special]||'DASH',dim=false;
  if(!specFree()&&it&&(P.spCd||0)>0){t='DASH';dim=P.dch<1}
