@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-10T21:00:00+01:00
+timestamp: 2026-12-10T22:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -104,6 +104,15 @@ timestamp: 2026-12-10T21:00:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-10 22:00 · Claude Code
+- **Hecho:** especial de la kusarigama (CADENA), a petición de Daniel.
+  - La hoz va sola al enemigo más fuerte que ves y tienes a tiro (`kusaPick`: jefe > yokai/oni > zombi; entre iguales, el de más vida; a 22 m como mucho y con línea de visión).
+  - Te arrastra hasta él y, al llegar, sales despedido hacia arriba (`KUSA.upVy` 13) con una onda de 3,2 m sobre él (`kusaBurst`): 5 al objetivo y 3 a los de alrededor.
+  - Si no hay nadie a la vista, funciona como antes: mantener para apuntar y soltar.
+- **Probado:** en el dojo, engancha al oni, rompe su armadura (破), sube 3,9 m y mata a los zombis de alrededor; sin errores; Vitest 81/81.
+- **No tocado:** combo, torbellino, recarga (5 s) y hoja de equilibrio.
+- **Siguiente:** que Daniel lo pruebe en Android y diga si la altura o la onda se quedan cortas.
+
 ### 2026-12-10 21:00 · Claude Code
 - **Hecho:** repaso de Hero VFX 墨 tras la prueba de Daniel en Android.
   - El círculo `henge` ahora queda plano en el suelo.
@@ -113,6 +122,13 @@ timestamp: 2026-12-10T21:00:00+01:00
   - Lista y criterio en `02-DOCS/wiki/ftd/hero-vfx-effekseer.md`.
 - **Probado:** Vitest 81/81; Playwright a 412×915 sin efectos vivos a los 2,2 s y con el círculo plano.
 - **Siguiente:** que Daniel lo vuelva a probar en Android.
+
+### 2026-12-10 19:35 · Antigravity (Gemini)
+- **Fase:** F1/F2 Game Feel (apertura dopaminérgica de cofres 箱)
+- **Hecho:** Reconstruida la secuencia de apertura de cofres (`chRender`, `KGH.chGo`, CSS `#kgo .ch*`) aplicando técnicas de *Vampire Survivors* adaptadas a Sumi-e: squash-and-stretch + temblor acelerado, crescendo musical en escala pentatónica japonesa + taiko, micro-silencio de 75 ms, estallido con haz de luz y lluvia física en `<canvas>` de monedas *koban* y chispas de tinta, ruleta con desaceleración exponencial y clics por cada premio, acordes ascendentes (+ gong en jackpot Henge), sello hanko y salto rápido al tocar. Añadido `金箱 Probar cofre` en el Dojo y cofre dorado al derrotar al Ōmukade. Verificado con Vitest + `verify-chest.mjs` en móvil `412×915`.
+- **No tocado:** Mapas, modelos, HUD táctil de combate, `main`.
+- **Archivos:** `index.html`, `tests/e2e/verify-chest.mjs`, `roadmap-data.js`, `02-DOCS/wiki/gdd/handoff.md`.
+- **Siguiente:** Prueba de Daniel en Android.
 
 ### 2026-12-10 19:30 · Claude Code
 - **Hecho:** capa **Hero VFX 墨** con EffekseerForWebGL 1.80.8 (MIT, en local en `engine/effekseer/`).
