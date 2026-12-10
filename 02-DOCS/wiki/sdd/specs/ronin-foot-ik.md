@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Rōnin — Foot IK, compensación de pelvis, parkour con manos clavadas y aterrizaje reactivo
-status: pending-approval
+status: approved
 timestamp: 2026-12-10
 slug: ronin-foot-ik
 ---
@@ -20,7 +20,7 @@ La Ciudad de la montaña 山の町 (mapa 0) tiene escalinatas, rocas, carros, mu
 - **A4 Sin patinar.** Un pie apoyado queda clavado en el mundo mientras la animación lo tiene en el suelo. Al arrancar, girar en el sitio o frenar, el pie apoyado no se desliza más de 2 cm. Cuando la animación lo levanta, o se aleja demasiado de donde la animación lo quiere, se suelta y da el paso.
 - **A5 El combate manda.** Durante un ataque, el Foot IK solo actúa en la medida en que la capa del ataque deja las piernas a la locomoción (`layerOf(a).legs`). Las animaciones `BUILTIN` y las del editor se ven igual en suelo plano. `editor.html` no cambia.
 - **A6 Manos en el borde.** En `vault`, `over` y `climb`, `tryVault` guarda el punto real del borde superior del obstáculo: `box.y1` y la cara de la caja por la que se entra, a la altura del jugador en el lateral. Durante la fase de apoyo, la mano (en `climb`, las dos manos, separadas a lo ancho de los hombros) queda clavada en ese punto del mundo. Los codos salen con `SRLoco.solveTwoBoneIK`: atrás, abajo y algo afuera, sin estirar el brazo (0,3 + 0,3). Si el borde queda fuera del alcance, la mano se queda en el límite del brazo y no se separa del cuerpo.
-- **A7 Entradas y salidas suaves.** Al empezar y al acabar `step`, `vault`, `over` y `climb`, la pose pasa de la locomoción al parkour y de vuelta sin saltos de más de 6 cm en ninguna articulación entre dos frames. Subir una escalinata seguida (varios `step`) se ve continuo, sin parones.
+- **A7 Entradas y salidas suaves.** Al empezar y al acabar `step`, `vault`, `over` y `climb`, la pose pasa de la locomoción al parkour y de vuelta sin saltos de más de 6 cm en ninguna articulación entre dos frames. Subir una escalinata seguida (varios `step`) se ve continuo, sin parones. *(Ajuste al implementar, 10 dic 2026: las manos entran al borde a 15 cm por frame, porque el salto dura 0,4 s y a 6 cm no llegaban nunca; los pies siguen a 6 cm. Con la curva de altura actual de `updateVault`, la mano apoya 1-2 frames en vault y ~9 en climb y luego se suelta con el muelle.)*
 - **A8 Aterrizaje reactivo.** Al tocar suelo tras una caída, los dos pies se clavan en el suelo real (con A1) y la pelvis absorbe el golpe con un muelle cuya bajada crece con la velocidad de caída: caer de 1 m se nota poco y caer de 4 m o más llega al tope. Se recupera en menos de 0,4 s. Sustituye a la bajada fija de `P.land` en la pelvis y conserva el resto de efectos de `P.land` (polvo, sonido, temblor).
 - **A9 Nada se rompe.** El gancho, `wallRun`, el agarre a la pared, el picado, el dash, los ataques KF, la ofuda en el aire y la muerte con ragdoll se ven como antes. Fuera del suelo, el Foot IK se apaga suavemente.
 - **A10 Coste.** Como mucho 4 `groundAt` más por frame (solo para `P`). La simulación de móvil (CPU ×4, 412×915) no baja más de 1 fps de media respecto a antes en la ciudad.

@@ -6,7 +6,7 @@ tags: [sdd, plan, animacion, ik, parkour]
 timestamp: 2026-12-10T08:00:00+01:00
 topic: sdd
 slug: ronin-foot-ik
-status: draft
+status: approved
 ---
 
 # Plan — Rōnin con Foot IK, pelvis compensada, manos en el borde y aterrizaje reactivo
