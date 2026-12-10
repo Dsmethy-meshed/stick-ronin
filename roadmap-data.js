@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-09 21:30",
-    updatedBy: "Claude Code — Ōmukade 大百足 v2: silueta de ciempiés yokai y trepa las terrazas de la ciudad",
+    updatedAt: "2026-12-10 07:30",
+    updatedBy: "Claude Code — Asedio con la progresión del modo normal en la Ciudad de la montaña; Cacería también en la ciudad",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -176,6 +176,16 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-10 07:30",
+      agent: "Claude Code",
+      phase: "F2 · Asedio = progresión normal; ciudad en asedio y Cacería",
+      done:
+        "kgReal() (normal o asedio) en la progresión: armería al empezar el asedio, forja con piedras, armas de la forja normal, menas, cofres, orbe, martillos, trato del oni, tienda, oro y recursos para el árbol (se abre al acabar), bonos del árbol, desbloqueo de armas y logros. Jefes del asedio: Karura, Ō-oni y Ōmukade. Apariciones comprobadas en la ciudad; spawnYokai con mapPull; armas de Cacería dentro del borde y fuera de cajas. Textos del ℹ y CLAUDE.md al día.",
+      notDone:
+        "Cacería sin Kago (Daniel eligió solo el mapa ahí). Sin cambios de números; hoja de equilibrio sin tocar. Falta prueba de Daniel en Android.",
+      files: ["index.html", "CLAUDE.md", "roadmap-data.js", "02-DOCS/wiki/gdd/handoff.md"]
+    },
     {
       date: "2026-12-09 21:30",
       agent: "Claude Code",

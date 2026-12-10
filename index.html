@@ -3495,7 +3495,7 @@ const BOSS2=20;/* en la 20 (y cada 20) salen dos jefes a la vez; superarla desbl
 function spBoss(){bossDone=true;const one=kk=>{const S=spawnYokai(kk);if(kk==='karura')Object.assign(S,{gustCd:KAR.gustCd,diveCd:KAR.diveCd,snCd:KAR.snCd,pitch:0,ph:0,flees:0});return S},two=wave%BOSS2===0||forOn()&&wave>=FORH.two,kk=['ooni','karura','omukade'][((Math.round(wave/5)-1)%3+3)%3];
  if(two){const A=one('ooni'),B=one('karura');const a=Math.atan2(A.x-P.x,A.z-P.z)+Math.PI;B.x=clamp(P.x+Math.sin(a)*13,-WB(18),WB(18));B.z=clamp(P.z+Math.cos(a)*13,-WB(18),WB(18));B.y=groundAt(B.x,30,B.z);B.snCd+=4;B.diveCd+=3}else one(kk);banner(two?'👹🦅 ¡DOS JEFES!':kk==='ooni'?'👹 JEFE · 大鬼 Ō-ONI':kk==='karura'?'🦅 JEFE · 迦楼羅 KARURA':'🪱 JEFE · 大百足 ŌMUKADE');shake=Math.max(shake,.5)}
 function spawnYokai(kind,ang,opt){
- const a=ang??Math.random()*Math.PI*2,x=clamp(P.x+Math.sin(a)*13,-WB(18),WB(18)),z=clamp(P.z+Math.cos(a)*13,-WB(18),WB(18)),y=groundAt(x,30,z)+(kind==='tengu'||kind==='karasu'||kind==='ittan'?4:0);
+ const a=ang??Math.random()*Math.PI*2,[x,z]=mapPull(clamp(P.x+Math.sin(a)*13,-WB(18),WB(18)),clamp(P.z+Math.cos(a)*13,-WB(18),WB(18)),1.5),y=groundAt(x,30,z)+(kind==='tengu'||kind==='karasu'||kind==='ittan'?4:0);
  const D={nureonna:{s:1,r:.38,h:1.45,hp:3},kurage:{s:.85,r:.4,h:1.3,hp:1.2},karasu:{s:.7,r:.35,h:.7,hp:.9},ittan:{s:1,r:.42,h:1,hp:2.2},amanojaku:{s:.85,r:.3,h:1.5,hp:1.5},oni:{s:1.45,r:.55,h:2.5,hp:5},kappa:{s:.72,r:.3,h:1.1,hp:1},kasa:{s:1,r:.35,h:1.4,hp:1},rokuro:{s:1,r:.3,h:1.75,hp:2},tengu:{s:1,r:.32,h:1.7,hp:2},ooni:{s:2.3,r:1,h:4.3,hp:40},karura:{s:1.6,r:1.1,h:3,hp:KAR.hp},omukade:{s:1.15,r:.95,h:2.0,hp:55}}[kind];
  const S={spider:true,kind,alive:true,x,y,z,vx:0,vy:0,vz:0,...D,maxHp:D.hp,mini:false,iaiT:0,inRag:null,spawnT:0,stun:0,grounded:true,mass:0,
   yaw:Math.atan2(P.x-x,P.z-z),t:Math.random()*9,st:'walk',stT:0,atkCd:rand(1,2),hurtT:0,ph:0,orb:Math.random()*6.3,zig:1,J:null};
@@ -4315,6 +4315,8 @@ inkApply();
 if(window.SUMIE)safeRun(()=>{SUMIE.init({THREE,renderer,scene,camera,COL,matGround,rings,flashes,getQuality:()=>quality,getMap:()=>MAP});if(SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(!!KGFX.smBtn)},'sumie');
 let vibT=0;function kgVib(p,force){if(!KGFX.vib||!('vibrate' in navigator))return;const n=performance.now();if(!force&&n-vibT<100)return;vibT=n;try{navigator.vibrate(p)}catch(_){}}
 function kgOn(){return!!RUN&&!NET.on&&!(TRAIN&&TRAIN.mp)}
+/* ¿partida «de verdad» para la progresión? la normal y, desde el 10 dic 2026, también el Asedio (forja, cofres, tienda, martillos, menas, oro y árbol iguales) */
+function kgReal(){return!TRAIN||!!TRAIN.siege}
 function kgNew(){return{dogu:{},hgI:{},chN:0,chK:0,chQ:[],fus:{},slots:{},pas:{},duo:{},shinpo:{},ham:[],kam:{},rr:1,rrN:0,ban:3,banned:[],pact:null,boons:{},buy:{},oniTaken:false,done:{},hok:null,hokSel:0,hurtBoss:false,breath:0,omikiTok:0}}
 const kv=c=>KG.base*KG.lvmul[Math.min(3,(c.lv||1)-1)]*(1+(c.bon||0));
 const kgTxt=(s,m)=>s.replace(/\{(\d+)\}/g,(_,n)=>Math.round(+n*m));
@@ -4394,7 +4396,7 @@ function kgHitDmg(e,hit,base){
  if(P.iaiX&&src==='tame'){d*=3;crit=Math.max(crit,1)}
  if(KS.sty==='nodachi'&&P.odW>time&&src==='kiri'&&P.atk&&P.atk.type==='o3')d*=STY.nodachi.mul;
  if(e.ks&&e.ks.frz>0)d*=KS.pas.hyoketsu?2.5:2;
- if(mtOn()&&!TRAIN){const M=MTS;if(crit&&M.critd)crit=1+(crit-1)*(1+M.critd);if(M.boss&&(e.kind==='oni'||e.kind==='ooni'||e.kind==='karura'))d*=1+M.boss;if(M.fury&&P.hp<P.hpMax*.5)d*=1+M.fury}
+ if(mtOn()&&kgReal()){const M=MTS;if(crit&&M.critd)crit=1+(crit-1)*(1+M.critd);if(M.boss&&(e.kind==='oni'||e.kind==='ooni'||e.kind==='karura'))d*=1+M.boss;if(M.fury&&P.hp<P.hpMax*.5)d*=1+M.fury}
  if(crit)d*=crit;hit.crit=crit;return d}
 // armadura (Yoroi): hay que romperla antes; lo que sobra del golpe se pierde
 function kgArmor(e,d,hit){if(!(e.yr>0)||hit.wound)return d;const k=KS.ham.tetsubo&&weapon().id==='maza'?2:1;e.yr-=d*k;
@@ -4634,7 +4636,7 @@ function kgOnKill(e,hit){if(!KS.on)return;mtKill(e);if(e.zt==='bakudan')mtBaku(e
  if(e.champ)kgChampDeath(e);
  if(e.zt==='tanuki'){kgDropKamon(e);kgTama(10);banner('🦝 ¡Tanuki atrapado!')}
  if((e.kind==='oni'&&Math.random()<(e.drip?ONID.kamon:.5))||(e.kind&&e.kind!=='oni'&&e.kind!=='ooni'&&e.kind!=='karura'&&Math.random()<(e.flyer?.03:.22)))kgDropKamon(e);
- if(!SIEGE.on&&e.kind&&e.var&&!e.raid&&e.kind!=='ooni'&&e.kind!=='karura'&&RUN.kg.orbW!==wave&&Math.random()<KG.orb.p)kgDropOrb(e);
+ if(e.kind&&e.var&&!e.raid&&e.kind!=='ooni'&&e.kind!=='karura'&&RUN.kg.orbW!==wave&&Math.random()<KG.orb.p)kgDropOrb(e);
  fjOnKill(e);
  if((e.kind==='ooni'||e.kind==='karura')){kgDropKamon(e);ryuUnlock(weapon().id);kgVib([40,60,80],true)}
  const sty=RUN.sty&&RUN.sty[weapon().id];if(sty&&!TRAIN&&!(hit&&hit.proc))ryuKill(sty)}
@@ -4680,7 +4682,7 @@ function kgSpawnY(S){if(!KS.on)return;const w=Math.max(1,wave),k=(1+KG.ykHp*(w-1
  else if(S.kind==='ooni'||S.kind==='karura'){S.yr=S.yrMax=KG.arm.boss*(1+KG.bossHp*(w-1));S.phase=0}
  else if(S.var&&S.var!=='mini'&&YV[S.kind]&&S.var!==YV[S.kind].def)S.yr=S.yrMax=S.maxHp*KG.arm.mini;
  if(S.kind==='oni'&&mtU('bchamp')&&Math.random()<champP(w))kgChamp(S,pick(['aka','kin','baku']));
- if(S.kind==='ooni'||S.kind==='karura')RUN.kg.hurtBoss=false}
+ if(S.kind==='ooni'||S.kind==='karura'||S.kind==='omukade')RUN.kg.hurtBoss=false}
 // jefes: la armadura vuelve en cada fase (66 % y 33 % de vida)
 function kgBossPhase(S){if(!KS.on||!(S.kind==='ooni'||S.kind==='karura')||!S.yrMax)return;const ph=S.hp<S.maxHp*.33?2:S.hp<S.maxHp*.66?1:0;if(ph>(S.phase||0)){S.phase=ph;S.yr=S.yrMax;banner('🛡 ¡La armadura vuelve!');ring([S.x,S.y,S.z],3,.5);sfx('charge')}}
 // IA de las variantes nuevas. true = ya se ha movido este paso
@@ -4698,7 +4700,7 @@ function kgAlly(e){const t=nearestAlive(e.x,e.z,8,new Set([e]));e.allyCd=(e.ally
  e.vy-=G*DT;moveBody(e);e.walkT+=DT*4;return true}
 function kgHurtMod(dmg,from){if(!KS.on)return dmg;if(from&&from.ks&&from.ks.al>0)return 0;if(from&&from.ks&&from.ks.ch>0)dmg*=KS.pas.kokoro?.48:.6;dmg*=(SM.def||1)*(1+KG.edmg*Math.max(0,wave-1))*lateK(Math.max(1,wave),'dmg')*(forOn()?FORH.dmg:1);P.streak=0;RUN.kg.hurtBoss=true;return Math.max(1,Math.round(dmg))}
 // ---------- oleadas: hokora, maldiciones ----------
-function kgWaveStart(){if(!KS.on||horde300)return;const G=RUN.kg;P.mtSh=mtOn()&&!TRAIN&&MTS.shield?1:0;
+function kgWaveStart(){if(!KS.on||horde300)return;const G=RUN.kg;P.mtSh=mtOn()&&kgReal()&&MTS.shield?1:0;
  if(G.pact&&G.pact.left>0&&G.pact.c==='horde')waveQueue=Math.round(waveQueue*1.5);
  const two=wave%3===0,owned=KAMI_IDS.filter(kgHas),pk=()=>owned.length&&Math.random()<.25?pick(owned):pick(KAMI_IDS);
  let a=pk(),b=pk();while(b===a)b=pick(KAMI_IDS);
@@ -5186,9 +5188,9 @@ function kgEndQueue(){const G=RUN.kg,d=G.done,w=wave;
   if(w%5===0){G.rr++;if(G.boons.omiki){const L=kgBlessList().filter(b=>(b.c.lv||1)<4);if(L.length){const b=pick(L);b.c.lv++;banner('🍶 Omiki del pacto: '+b.n)}}}refreshSM()}
  saveRun();
  if(d.cards!==w)return kgOfferScreen('wave');
- if(d.afi!==w&&!SIEGE.on&&RUN.wpn.some(Boolean))return fjForge(); // menú de las armas: cada oleada
- if(!TRAIN&&d.ham!==w&&w%5===4&&G.ham.length<4&&G.ham.length<Math.floor((w+1)/5))return kgTsuchi(); // martillo: oleadas 4, 9, 14 y 19 (antes del jefe)
- if(w%5===0&&!TRAIN){if(d.oni!==w&&!G.hurtBoss)return kgOni();if(d.shop!==w)return kgShop()}
+ if(d.afi!==w&&RUN.wpn.some(Boolean))return fjForge(); // menú de las armas: cada oleada
+ if(kgReal()&&d.ham!==w&&w%5===4&&G.ham.length<4&&G.ham.length<Math.floor((w+1)/5))return kgTsuchi(); // martillo: oleadas 4, 9, 14 y 19 (antes del jefe)
+ if(w%5===0&&kgReal()){if(d.oni!==w&&!G.hurtBoss)return kgOni();if(d.shop!==w)return kgShop()}
  kgHide();refreshSM();closeForge();if(!TRAIN||SIEGE.on)kgWaveStart();kgResumeFX()}
 function kgCloseStart(){state='play';hudShow(true);refreshSM();updWUI();P.inv=Math.max(P.inv,1);kgWaveStart();kgResumeFX();if(RUN.sw>1&&!RUN.swDone&&!TRAIN)mtSkip()}
 function kgResumeFX(){ring([P.x,P.y,P.z],3.5,.45);P.inv=Math.max(P.inv,.75);kgHudUpd()}
@@ -5200,7 +5202,7 @@ const MT={key:'stickronin_meta',gold:{zombie:.2,mini:.05,yokai:3,oni:4,drip:2,ch
  Cada CH.need(n) bajas (la barra 箱 del marcador) aparece un cofre en el suelo, como mucho CH.max a la vez; al pisarlo se abre (juego en pausa)
  y da un objeto pasivo 道具 nuevo o sube uno que ya tienes (nivel 1-CH.lvMax, como mucho CH.slots distintos). Dos objetos de la misma pareja
  DGREC a nivel CH.recLv → transformación Henge (la misma que con 3 kamon; G.hgI). Jefes: cofre dorado con CH.bossN. Solo en la partida normal
- (no dojo, Asedio, Cacería ni horda). Estado en RUN.kg: dogu {id:nivel}, chN cofres dados, chK bajas acumuladas, chQ cofres por abrir
+ (no dojo, Cacería ni horda; el Asedio sí desde el 10 dic 2026). Estado en RUN.kg: dogu {id:nivel}, chN cofres dados, chK bajas acumuladas, chQ cofres por abrir
  (1 = dorado; viaja en la partida guardada y se vuelven a poner al continuar), hgI transformaciones por objetos. Árbol: rama 宝 Tesoro. */
 const DOGU={
  tsuba:{k:'鍔',n:'Tsuba',ico:'⚔',c:'#e0453a',d:'+8 % de daño',st:{dmg:.08}},
@@ -5217,7 +5219,7 @@ const DOGU_IDS=Object.keys(DOGU);
 const DGREC={oni:['tsuba','do'],tengu:['waraji','uchiwa'],kitsune:['magatama','maneki'],ryu:['hyotan','koro'],shinobi:['taiko','juzu']};
 const CH={need:n=>Math.round(30*1.25**n),slots:6,lvMax:5,recLv:3,max:3,reach:1.3,bossN:3};
 const CHESTS=[];let CHGEO=null,CHC=null,CHR=[];
-function chOn(){return!!(RUN&&RUN.kg&&kgOn()&&!TRAIN&&!SIEGE.on&&!horde300)}
+function chOn(){return!!(RUN&&RUN.kg&&kgOn()&&kgReal()&&!horde300)}
 function chSet(id){for(const s in DGREC)if(DGREC[s].includes(id))return s}
 function chRecLv(){return Math.max(1,CH.recLv-(MTS.rec||0))}
 function chReset(){for(const C of CHESTS)scene.remove(C.g);CHESTS.length=0}
@@ -5235,7 +5237,7 @@ function chestKill(e){if(!chOn())return;const G=RUN.kg;
  if(e.kind==='ooni'||e.kind==='karura'){chestSpawn(e.x,e.z,true);return}
  G.chK=(G.chK||0)+(e.mini?.5:e.kind?3:1)*(1+(KS.chest||0)+(MTS.chs||0));const need=CH.need(G.chN|0);
  if(G.chK>=need&&(G.chQ||[]).length<CH.max){G.chK-=need;G.chN=(G.chN|0)+1;chestSpawn(null,null,Math.random()<(MTS.gch||0))}}
-function chestStep(){if(!RUN||!RUN.kg)return;{const rg=KS.on?(KS.reg||0)+(mtOn()&&!TRAIN?MTS.reg:0):0;if(rg&&!P.dead&&P.hp<P.hpMax)P.hp=Math.min(P.hpMax,P.hp+rg*DT)}
+function chestStep(){if(!RUN||!RUN.kg)return;{const rg=KS.on?(KS.reg||0)+(mtOn()&&kgReal()?MTS.reg:0):0;if(rg&&!P.dead&&P.hp<P.hpMax)P.hp=Math.min(P.hpMax,P.hp+rg*DT)}
  if(!chOn())return;const Q=RUN.kg.chQ||[];if(CHESTS.length<Q.length&&Math.random()<.05){const ng=CHESTS.filter(c=>c.gold).length;chestSpawn(null,null,Q.filter(v=>v).length>ng,true)}
  for(const C of CHESTS){C.t+=DT;const h=C.t%2.2;C.g.position.y=C.y+(h<.5?.14*Math.sin(h/.5*Math.PI):0);C.g.rotation.z=h<.5?.06*Math.sin(h*40):0;
   if(!P.dead&&Math.hypot(P.x-C.x,P.z-C.z)<CH.reach&&Math.abs(P.y-C.y)<1.4){chestOpen(C);break}}}
@@ -5359,8 +5361,8 @@ function mtCalc(){const q={...MT0};for(const N of MTN)q[N.id]=N.v*Math.min(N.mx,
  for(const k in MTBG)if(q[k]&&!META.off[k])q.gold+=MTBG[k];MTS=q}
 mtCalc();
 function mtSave(){try{localStorage.setItem(MT.key,JSON.stringify(META))}catch(_){}}
-function mtOn(){return kgOn()&&!SIEGE.on&&!horde300}
-function mtRec(){return!!(RUN&&!TRAIN&&mtOn())}
+function mtOn(){return kgOn()&&!horde300}
+function mtRec(){return!!(RUN&&kgReal()&&mtOn())}
 /* ¿sale este enemigo? fuera de la partida normal (dojo, Asedio, horda…) siempre; en la normal, si su nodo del Bestiario está comprado */
 function mtU(id){return!(RUN&&kgOn()&&!TRAIN&&!SIEGE.on&&!horde300)||(META.t[id]|0)>0&&!META.off[id]}
 const NAN={1:.3,2:.4,4:.5};function nanMulOf(n){let m=1;for(const b in NAN)if(n&b)m+=NAN[b];return m}
@@ -5379,18 +5381,18 @@ const FORH={hp:2.6,dmg:1.6,cd:.7,ahead:8,champ:2.2,champCap:.5,gold:2.5,tama:1.5
 const forOn=()=>MAP===1&&!TRAIN&&!SIEGE.on&&!horde300&&kgOn(),fw=()=>wave+(forOn()?FORH.ahead:0);
 const presOK=()=>!!META.p20,presOn=()=>!!(RUN&&RUN.pres&&!TRAIN&&!SIEGE.on&&!horde300),presHp=()=>(presOn()?MT.pres.hp:1)*(forOn()?FORH.hp:1)*(RUN&&!TRAIN&&RUN.nan&2?1.5:1);
 const champP=w=>{const c=KG.champ(w+(forOn()?FORH.ahead:0)),k=(presOn()?MT.pres.champ:1)*(forOn()?FORH.champ:1);return k>1?Math.min(forOn()?FORH.champCap:MT.pres.cap,c*k):c};
-function mtGold(n){if(!RUN||TRAIN||SIEGE.on||horde300||!n)return;RUN.gold=(RUN.gold||0)+n*(1+MTS.gold+(KS.gold||0))*(presOn()?MT.pres.gold:1)*(forOn()?FORH.gold:1)*nanMul()}
+function mtGold(n){if(!RUN||!kgReal()||horde300||!n)return;RUN.gold=(RUN.gold||0)+n*(1+MTS.gold+(KS.gold||0))*(presOn()?MT.pres.gold:1)*(forOn()?FORH.gold:1)*nanMul()}
 function mtResMul(){return(1+MTS.harv+MTS.bmaster)*nanMul()*(presOn()?1.5:1)*(forOn()?1.5:1)}
-function mtRes(k,n){if(!RUN||TRAIN||SIEGE.on||horde300||!n)return;const R=RUN.res||(RUN.res={t:0,r:0,s:0});R[k]=(R[k]||0)+n*mtResMul()}
+function mtRes(k,n){if(!RUN||!kgReal()||horde300||!n)return;const R=RUN.res||(RUN.res={t:0,r:0,s:0});R[k]=(R[k]||0)+n*mtResMul()}
 function mtKill(e){const g=MT.gold,boss=e.kind==='ooni'||e.kind==='karura'||e.kind==='omukade';mtGold(boss?g.boss:e.kind==='oni'?(e.drip?g.drip:g.oni):e.flyer?FLY_.gold:e.kind?g.yokai:e.mini?g.mini:g.zombie);if(e.champ)mtGold(g.champ);
  if(boss){mtRes('t',8);if(forOn())mtRes('s',3)}else if(e.kind==='oni')mtRes('t',e.drip?.5:1);else if(e.kind)mtRes('r',e.flyer?.3:e.kind==='kurage'?.5:1+(e.var&&e.var!=='mini'&&YV[e.kind]&&e.var!==YV[e.kind].def?1:0));
  if(e.champ)mtRes('t',.5);if(e.zt==='bakudan'||e.zt==='kyo')mtRes('r',.25);
  if(!mtRec())return;mtSt('kills');if(boss)mtSt(e.kind==='ooni'?'kooni':e.kind==='omukade'?'komu':'kkar');else if(e.kind==='oni')mtSt('koni');else if(e.kind)mtSt('ky');if(e.champ)mtSt('kchamp');lgCheck()}
 function mtWave(){if(!kgOn())return;mtGold(MT.gold.wave(wave));if(forOn()||presOn())mtRes('s',1+Math.floor(wave/5));if(mtRec()){mtSt('waves');mtMax(MAP===1?'wmaxF':'wmax',wave);if(RUN.hitW!==wave)mtSt('nohit');lgCheck()}if(wave>=BOSS2&&MAP===0&&!TRAIN&&!SIEGE.on&&!horde300&&!META.p20){META.p20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'威',kan:'威',name:'¡MAPAS DESBLOQUEADOS!',desc:'🌸 Bosque de sakura y 威 mapa de prestigio, en la armería'}),900)}}
 /* pasa a la cuenta el oro de la partida que aún no se había contado; RUN.goldBk viaja en la partida guardada, así que continuar no lo duplica */
-function mtBank(){if(WPU.dirty)wpSave();if(!RUN||TRAIN||SIEGE.on||horde300)return;const d=(RUN.gold||0)-(RUN.goldBk||0);let ch=0;if(d>0){RUN.goldBk=RUN.gold;META.gold+=d;META.total+=d;ch=1}
+function mtBank(){if(WPU.dirty)wpSave();if(!RUN||!kgReal()||horde300)return;const d=(RUN.gold||0)-(RUN.goldBk||0);let ch=0;if(d>0){RUN.goldBk=RUN.gold;META.gold+=d;META.total+=d;ch=1}
  const R=RUN.res,B=RUN.resBk||(RUN.resBk={t:0,r:0,s:0});if(R)for(const k in R){const x=R[k]-(B[k]||0);if(x>0){B[k]=R[k];META.r[k]=(META.r[k]||0)+x;ch=1}}if(ch){mtSave();mtCalc();lgCheck()}}
-function mtStart(){mtRun={bank:0};RUN.lv0=mtLv();RUN.res={t:0,r:0,s:0};RUN.resBk={t:0,r:0,s:0};if(TRAIN)return;const G=RUN.kg,M=MTS;mtSt('runs');lgCheck();G.rr+=M.rr;G.ban+=M.ban;
+function mtStart(){mtRun={bank:0};RUN.lv0=mtLv();RUN.res={t:0,r:0,s:0};RUN.resBk={t:0,r:0,s:0};if(!kgReal())return;const G=RUN.kg,M=MTS;mtSt('runs');lgCheck();G.rr+=M.rr;G.ban+=M.ban;
  const S=G.stones||(G.stones={});if(M.st)S.toishi=(S.toishi||0)+M.st;if(M.kst)S.kami=(S.kami||0)+M.kst;if(M.steel)G.steel=(G.steel||0)+M.steel;if(M.tama0)RUN.tama+=M.tama0;
  for(const w of RUN.wpn)if(w){if(M.rar)w.rar=Math.max(1,w.rar||0);if(M.rar2)w.rar=Math.max(2,w.rar||0);if(M.afi)w.afi=Math.max(2,w.afi??1)}
  if(M.dg0){const D=G.dogu||(G.dogu={});for(let i=0;i<M.dg0;i++){const f=DOGU_IDS.filter(k=>!D[k]);if(f.length)D[f[Math.random()*f.length|0]]=1+(M.dglv|0)}}if(M.life)G.boons.life=1;if(M.life2)G.life2=1;if(M.c4)G.boons.card4=1}
@@ -5398,7 +5400,7 @@ function mtStart(){mtRun={bank:0};RUN.lv0=mtLv();RUN.res={t:0,r:0,s:0};RUN.resBk
 function mtSkip(){const S=RUN.sw,G=RUN.kg;RUN.swDone=1;for(const z of zs)z.alive=false;zs.length=0;wave=S-1;waveQueue=0;waveBreak=0;
  G.skipC=Math.round((S-1)*.6)+(MTS.skip|0);RUN.tama+=12*(S-1);for(const w of RUN.wpn)if(w)w.rar=Math.max(w.rar||0,S>=20?2:S>=10?1:0);const St=G.stones||(G.stones={});St.toishi=(St.toishi||0)+Math.floor(S/5);
  banner('道 SALIDA · OLEADA '+S);inkSlash('#7ad0ff');state='forge';hudShow(false);refreshSM();kgEndQueue()}
-function mtEnd(){if(TRAIN||SIEGE.on||horde300||!kgOn()){mtRun={bank:0};return}const l0=RUN.lv0??mtLv();mtBank();mtRun={show:1,gold:RUN.gold||0,res:{...(RUN.res||{})},lv0:l0}}
+function mtEnd(){if(!kgReal()||horde300||!kgOn()){mtRun={bank:0};return}const l0=RUN.lv0??mtLv();mtBank();mtRun={show:1,gold:RUN.gold||0,res:{...(RUN.res||{})},lv0:l0}}
 function mtCost(N){const n=META.t[N.id]|0,o={};for(const k in N.cost)o[k]=Math.round(N.cost[k]*MTGROW**n);return o}
 function mtHave(k){return k==='g'?META.gold:(META.r[k]||0)}
 function mtCan(N){const c=mtCost(N);for(const k in c)if(mtHave(k)<c[k])return false;return true}
@@ -5434,13 +5436,13 @@ KGH.mtOpen=b=>mtOpen(b.dataset.v||'title');
 KGH.mtGo=()=>{if(KGO.classList.contains('lock'))return;mtRun.show=0;if(MTFROM==='arm'){kgOverlay('arm').dataset.mode='arm';kgRenderArm();return}kgHide();KGO.dataset.mode='';if(state==='dead')showDead();else if(state==='title')showTitle()};
 KGH.mtPres=()=>{if(!presOK())return;KARM.pres=!KARM.pres;sfx(KARM.pres?'boom':'swish');kgRenderArm()};
 // ---------- armería: elegir armas y estilos antes de la partida ----------
-/* armas bloqueadas en el modo historia (partida normal): empiezas con 4; cada otra se desbloquea con sus bajas (WPU.need) llevándola en la mano (se cogen del suelo). Las bajas se suman entre partidas. No afecta a dojo, Asedio, Cacería ni horda */
+/* armas bloqueadas en el modo historia (partida normal): empiezas con 4; cada otra se desbloquea con sus bajas (WPU.need) llevándola en la mano (se cogen del suelo). Las bajas se suman entre partidas. No afecta a dojo, Cacería ni horda (el Asedio sí cuenta desde el 10 dic 2026) */
 const WPU={free:['katana','nito','yumi','tanegashima'],need:{maza:200,naginata:300,kama:400,shuriken:500,tekko:600,ofuda:700,odachi:800,kusarigama:1000},dirty:0};
 const wpNeed=t=>WPU.need[t]||0;
 const WPS=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('stickronin_armas')||'{}')||{}}catch(_){}return o})();
 function wpSave(){WPU.dirty=0;try{localStorage.setItem('stickronin_armas',JSON.stringify(WPS))}catch(_){}}
 const wpKills=t=>Math.min(wpNeed(t),WPS[t]|0),wpOK=t=>WPU.free.includes(t)||wpKills(t)>=wpNeed(t);
-const wpStory=()=>kgOn()&&!TRAIN&&!SIEGE.on&&!horde300&&!NET.on;
+const wpStory=()=>kgOn()&&kgReal()&&!horde300&&!NET.on;
 function wpKill(){if(!wpStory())return;const t=weapon().id;if(!TYPE_N[t]||wpOK(t))return;WPS[t]=wpKills(t)+1;
  if(wpOK(t)){wpSave();setTimeout(()=>{kgSynFX({col:'#ffd23a',ico:'🔓',kan:'解',name:'¡ARMA DESBLOQUEADA!',desc:TYPE_N[t]+' · ya puedes elegirla en la armería'});sfx('ready')},60)}else if(++WPU.dirty>=5)wpSave()}
 addEventListener('pagehide',()=>{if(WPU.dirty)wpSave()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&WPU.dirty)wpSave()});
@@ -5460,9 +5462,9 @@ function kgRenderArm(){const A=KARM,skc={'Fácil':'#7dc48d','Media':'#e2c275','D
   <div class="kad">${un?R[2]+(RYU_UP[R[0]]&&cur===R[0]?'<span class="kup">'+RYU_UP[R[0]].map((x,i)=>`<i class="${ryuLevel(R[0])>=i+2?'on':''}">Nv ${i+2} · ${x}</i>`).join('')+'</span>':''):'Reto: vence a un jefe con la '+TYPE_N[t]+' en la mano'}</div></div>`};
  KGO.innerHTML=`<div class="krays" style="--kc:#c8102e"></div><div class="kwrap anim"><div class="khead"><div class="kbar"><button data-k="armBack" class="kb" type="button">← Menú</button><span class="kwave" style="text-align:center">Toca una ranura y elige arma</span><button data-k="armSet" class="kb" type="button">Ajustes</button></div><div class="ktitle">ARMERÍA</div></div>
  ${styRow(0)}${styRow(1)}${Object.keys(TYPE_N).every(wpOK)?'':`<div class="wphow${A.tip?' on':''}"><span>🔒</span><span>▶</span><span><small>${A.tip?'Coge '+TYPE_N[A.tip]+' del suelo':'Cógela del suelo'}</small></span><span>▶</span><span><small>${A.tip?'×'+wpNeed(A.tip)+' bajas':'Consigue bajas'}</small></span><span>▶</span><span>🔓</span></div>`}<div class="kgrid">${Object.keys(TYPE_N).map(tile).join('')}</div>
- <div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de sakura · supera la oleada '+BOSS2+' en la ciudad':KARM.map?'Mapa: Bosque de sakura 難':'Mapa: Ciudad de la montaña'}${mapOK()?' · cambiar':''}</button></div>
- ${mtSwRow()}<div class="mtrow"><button data-k="mtOpen" data-v="arm" class="kb">Árbol · ${Math.floor(META.gold)} 🪙${MTN.some(mtBuyable)?' <b style="color:var(--red-hi)">●</b>':''}</button><button data-k="mtPres" class="kb${KARM.pres&&presOK()?' act':''}" ${presOK()?'':'disabled'}>${presOK()?'威 Prestigio: '+(KARM.pres?'SÍ':'NO'):'Prestigio · supera la oleada '+BOSS2+' en Azoteas'}</button></div>
- <button data-k="ago" class="kgo">ENTRAR EN COMBATE</button></div>`}
+ ${SIEGE.on?'':`<div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de sakura · supera la oleada '+BOSS2+' en la ciudad':KARM.map?'Mapa: Bosque de sakura 難':'Mapa: Ciudad de la montaña'}${mapOK()?' · cambiar':''}</button></div>`}
+ ${SIEGE.on?'':mtSwRow()}<div class="mtrow"><button data-k="mtOpen" data-v="arm" class="kb">Árbol · ${Math.floor(META.gold)} 🪙${MTN.some(mtBuyable)?' <b style="color:var(--red-hi)">●</b>':''}</button>${SIEGE.on?'':`<button data-k="mtPres" class="kb${KARM.pres&&presOK()?' act':''}" ${presOK()?'':'disabled'}>${presOK()?'威 Prestigio: '+(KARM.pres?'SÍ':'NO'):'Prestigio · supera la oleada '+BOSS2+' en la ciudad'}</button>`}</div>
+ <button data-k="ago" class="kgo">${SIEGE.on?'🏯 EMPEZAR EL ASEDIO':'ENTRAR EN COMBATE'}</button></div>`}
 KGH.armBack=()=>goMenu();
 KGH.armSet=()=>openSettings('gfx','arm');
 KGH.startBack=()=>{KOFF=null;resetGame();kgArmeria()};
@@ -5470,8 +5472,8 @@ KGH.alk=b=>{KARM.tip=b.dataset.t;sfx('block');kgVib(20);kgRenderArm()};
 KGH.aw=b=>{KARM.tip=null;const t=b.dataset.t,A=KARM,o=A.w.indexOf(t);if(o>=0&&o!==A.sel){A.w[o]=A.w[A.sel]}A.w[A.sel]=t;A.sel=1-A.sel;sfx('swish');kgRenderArm()};
 KGH.asel=b=>{KARM.sel=+b.dataset.j;kgRenderArm()};
 KGH.asty=b=>{const t=KARM.w[+b.dataset.j];KARM.sty[t]=b.dataset.v||null;sfx('swish');kgRenderArm()};
-KGH.ago=()=>{const A=KARM;try{localStorage.setItem('stickronin_arm',JSON.stringify({w:A.w,sty:A.sty,pres:A.pres,map:A.map,sw:A.sw,nan:A.nan}))}catch(_){}RUN.sw=mtSwOpts().includes(A.sw)?A.sw:1;RUN.nan=(A.nan|0)&mtNanMask();
- RUN.wpn=A.w.map(t=>genWeapon(t));RUN.sty={};for(const t of A.w)if(A.sty[t]&&RYUM.u[t])RUN.sty[t]=A.sty[t];RUN.pres=A.pres&&presOK()?1:0;wIdx=0;RUN.map=A.map&&mapOK()?1:0;setMap(RUN.map);if(RUN.map){P.x=0;P.y=0;P.z=2}mtStart();refreshSM();updWUI();sfx('ready');inkSlash('#e2c275');kgOfferScreen('start')};
+KGH.ago=()=>{const A=KARM;try{localStorage.setItem('stickronin_arm',JSON.stringify({w:A.w,sty:A.sty,pres:A.pres,map:A.map,sw:A.sw,nan:A.nan}))}catch(_){}const sg=SIEGE.on;RUN.sw=!sg&&mtSwOpts().includes(A.sw)?A.sw:1;RUN.nan=sg?0:(A.nan|0)&mtNanMask();
+ RUN.wpn=A.w.map(t=>genWeapon(t));RUN.sty={};for(const t of A.w)if(A.sty[t]&&RYUM.u[t])RUN.sty[t]=A.sty[t];RUN.pres=!sg&&A.pres&&presOK()?1:0;wIdx=0;RUN.map=!sg&&A.map&&mapOK()?1:0;setMap(RUN.map);if(RUN.map){P.x=0;P.y=0;P.z=2}mtStart();refreshSM();updWUI();sfx('ready');inkSlash('#e2c275');if(sg)banner('🏯 ASEDIO · '+TYPE_N[RUN.wpn[0].type].toUpperCase());kgOfferScreen('start')};
 const mapOK=()=>!!META.p20;/* el bosque (y el prestigio) se abren al superar la oleada 20 en las azoteas, también en pruebas (dev); para mirarlo sin ganarlo queda el dojo */
 function mtSwOpts(){return[1,5,10,15,20].filter(w=>w===1||(META.t['sw'+w]|0))}
 function mtNanMask(){let m=0;[1,2,3].forEach(i=>{if(META.t['nan'+i]|0)m|=1<<(i-1)});return m}
@@ -5545,8 +5547,8 @@ function fjDropWeapon(e,rmin,force){const own=[...new Set(RUN.wpn.filter(Boolean
  else if(LOOT.length>=14||LOOT.filter(L=>L.item.kind==='arma').length>=FJ.drop.maxOnFloor)return;
  const type=own.length&&Math.random()<FJ.drop.own?pick(own):pick(TYPES);
  LOOT.push({x:e.x+rand(-.6,.6),y:groundAt(e.x,e.y+1,e.z),z:e.z+rand(-.6,.6),item:{uid:UID++,kind:'arma',type,rar:Math.max(rmin||0,FJ.rarRoll(wave))},t:0})}
-function mtLk(){return 1/(1+(mtOn()&&!TRAIN?MTS.drop:0))}
-function fjOnKill(e){if(!kgOn()||TRAIN&&TRAIN.siege)return;const D=FJ.drop,gy=groundAt(e.x,e.y+1,e.z);
+function mtLk(){return 1/(1+(mtOn()&&kgReal()?MTS.drop:0))}
+function fjOnKill(e){if(!kgOn()||!kgReal())return;const D=FJ.drop,gy=groundAt(e.x,e.y+1,e.z);
  if(e.kind==='ooni'||e.kind==='karura'||e.kind==='omukade'){fjDropWeapon(e,1);fjDropStone(e.x+.8,gy,e.z,'toishi');return}
  if(e.kind&&e.var&&!e.raid){if(Math.random()*mtLk()<D.stoneMini)fjDropStone(e.x,gy,e.z);if(Math.random()*mtLk()<D.wMini)fjDropWeapon(e)}
  else if(e.kind==='oni'){if(Math.random()*mtLk()<(e.drip?ONID.wpn:D.wOni))fjDropWeapon(e)}
@@ -5558,7 +5560,7 @@ function fjOnKill(e){if(!kgOn()||TRAIN&&TRAIN.siege)return;const D=FJ.drop,gy=gr
 const FJM={man:['✋','Manual','eliges tú con cada arma'],sell:['魂','Auto-venta','se vende todo lo que pisas'],forge:['⛓','Auto-forja','las iguales se fusionan y el resto se hace acero']},FJMK=Object.keys(FJM);
 let FJMODE='man';try{const m=localStorage.getItem('stickronin_auto');if(FJM[m])FJMODE=m}catch(_){}
 let fjMKey='';
-function fjModeUI(){const b=$('bAuto');if(!b)return;const on=kgOn()&&!SIEGE.on&&!horde300&&state!=='title',k=on+FJMODE;if(k===fjMKey)return;fjMKey=k;b.style.display=on?'block':'none';b.className=FJMODE;b.innerHTML=`<i>${FJM[FJMODE][0]}</i>${FJM[FJMODE][1]}`}
+function fjModeUI(){const b=$('bAuto');if(!b)return;const on=kgOn()&&!horde300&&state!=='title',k=on+FJMODE;if(k===fjMKey)return;fjMKey=k;b.style.display=on?'block':'none';b.className=FJMODE;b.innerHTML=`<i>${FJM[FJMODE][0]}</i>${FJM[FJMODE][1]}`}
 let FJMT=-9;/* tras pulsar el botón espera 0,8 s: para llegar a un modo no se aplica el de en medio al arma que pisas */
 function fjModeNext(){FJMT=time;FJMODE=FJMK[(FJMK.indexOf(FJMODE)+1)%3];try{localStorage.setItem('stickronin_auto',FJMODE)}catch(_){}fjModeUI();const b=$('bAuto');b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),300);banner(FJM[FJMODE][0]+' '+FJM[FJMODE][1]+': '+FJM[FJMODE][2]);sfx('swish');kgVib(20);}
 const fjDup=it=>RUN.wpn.some(w=>w&&w.type===it.type);/* igual a una tuya */
@@ -5594,8 +5596,8 @@ function menaSpot(){
  for(let k=0;k<60;k++){const a=Math.random()*6.283,r=k<30?rand(3,7):rand(3,12);let x=clamp(P.x+Math.cos(a)*r,-WB(15),WB(15)),z=clamp(P.z+Math.sin(a)*r,-WB(15),WB(15));[x,z]=mapPull(x,z,1.5);const y=groundAt(x,30,z);
   if(y<.5&&!pointBox(x,y+.5,z)&&!pointBox(x+.6,y+.5,z)&&!pointBox(x-.6,y+.5,z)&&!pointBox(x,y+.5,z+.6)&&!pointBox(x,y+.5,z-.6)&&Math.hypot(x-P.x,z-P.z)>2.2&&MENAS.every(q=>Math.hypot(x-q.x,z-q.z)>1.6))return{x,z,y,h:.32}}
  return null}
-function menaSpawn(){if(!kgOn()||TRAIN&&TRAIN.siege)return;
- const mn=(FJ&&FJ.mena)||{n:[2,3],hits:3},n=Math.min(MENA_MAX-MENAS.length,mn.n[0]+(Math.random()<.5?1:0)+(mtOn()&&!TRAIN?MTS.mena|0:0));
+function menaSpawn(){if(!kgOn()||!kgReal())return;
+ const mn=(FJ&&FJ.mena)||{n:[2,3],hits:3},n=Math.min(MENA_MAX-MENAS.length,mn.n[0]+(Math.random()<.5?1:0)+(mtOn()&&kgReal()?MTS.mena|0:0));
  for(let i=0;i<n;i++){const S=menaSpot();if(!S)continue;const{x,y,z}=S;
   const st=fjRollStone(),g=new THREE.Group(),rock=new THREE.Mesh(MENA_G,MENA_M.r||(MENA_M.r=new THREE.MeshLambertMaterial({color:0x6f6a64,flatShading:true})));rock.scale.set(1.2,1,S.wall?.75:1.2);rock.rotation.set(rand(0,3),rand(0,3),0);rock.castShadow=true;g.add(rock);
   /* vetas: color al azar solo de adorno, NO dice qué hay dentro (el botín se decide al romperla, menaLoot) */
@@ -6240,7 +6242,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Yokai y campeones:</b> aparecen arañas, onis de colores, variantes yokai desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. El Amanojaku huye con gancho (tráelo con el tuyo), la Nure-onna escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte).</p>
    <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni, Karura y el ciempiés <b>Ōmukade 大百足</b>, que trepa las terrazas para alcanzarte y se estrella contra la pared si esquivas su embestida) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de sakura</b> y el mapa de prestigio.</p>
    <h3>Multijugador y versión</h3>
-   <p><b>Salas (hasta 4):</b> crea una sala o entra con código de 4 letras. En <b>Cacería</b> (todos contra todos, 10 bajas o 5 min) el parry frontal bloquea y lanza al rival; los disparos se desvían atacando salvo los cargados. En <b>Asedio</b> cooperáis contra oleadas y jefes. El juego pasa a modo ligero desde la oleada 5 o con hordas grandes para mantener fluidez en móvil.</p>
+   <p><b>Salas (hasta 4):</b> crea una sala o entra con código de 4 letras. En <b>Cacería</b> (todos contra todos, 10 bajas o 5 min) el parry frontal bloquea y lanza al rival; los disparos se desvían atacando salvo los cargados. En <b>Asedio</b> cooperáis contra oleadas y jefes en la Ciudad de la montaña, con la misma progresión que el modo normal (forja, cofres, tienda y oro para el árbol). El juego pasa a modo ligero desde la oleada 5 o con hordas grandes para mantener fluidez en móvil.</p>
    <p><b>Controles de teclado:</b> ${['u','l','d','r'].map(k).join('')} mover · ${k('jump')} saltar · ${k('atk')} atacar · ${k('dash')} especial / dash · ${k('hook')} gancho · ${k('swap')} arma · ${k('menu')} pausa · compatible con mando.${best?` · <b>Tu récord: ${best} bajas</b>`:''}</p>
    <div style="margin-top:10px"><button class="edl" style="width:100%" type="button" onpointerdown="event.stopPropagation()" onclick="kgShowCodex()">Abrir Códice (kami, dúos, Henge, campeones y armas)</button></div>
   </div>
@@ -6353,7 +6355,7 @@ function mpInfo(){const o=$('ov');o.style.display='flex';
  <div><b>Armas</b><span>Empezáis con katana. Salen armas por el mapa: al empezar y cada vez que reapareces puedes coger una: pasa por encima y pulsa el botón que aparece sobre el especial (✖ la quita). Mientras sigas vivo te quedas con ella. Cada una trae bendiciones de los kami: cuanto más avanza la partida, más bendiciones y de más nivel.</span></div>
  <div><b>Parry</b><span>Ataca justo cuando te golpean, de frente: bloqueas y lanzas volando al otro. Luego 1 s de recarga. No machaques: si pulsas seguido casi no sirve y, si fallas, esperas medio segundo.</span></div>
  <div><b>Disparos</b><span>Apuntan con un poco de retraso: muévete para esquivarlos o atácalos para desviarlos. Los cargados no se desvían.</span></div>
- <div><b>Asedio (3 bots)</b><span>Tú y 3 compañeros IA contra oleadas de zombis duros (4 golpes, pegan fuerte), yokai y arañas. Empiezas con un arma al azar y una bendición. Llevas 2 armas en mano (cámbialas con ⇄); las del suelo se equipan con ✔ o se dejan con ✖. Al acabar cada oleada eliges una bendición de los kami, como en el modo normal: los santuarios ⛩ deciden de qué kami es. Tus bendiciones no afectan a los compañeros IA. Cada 3 oleadas sale un jefe, alternando (迦楼羅 Karura y 大鬼 Ō-oni). Para levantar a un caído, quédate encima de su cuerpo 1,5 s. Si caéis todos, se acaba.</span></div>
+ <div><b>Asedio (3 bots)</b><span>Tú y 3 compañeros IA contra oleadas de zombis duros (4 golpes, pegan fuerte), yokai y arañas. En la Ciudad de la montaña, con la misma progresión que el modo normal: eliges tus 2 armas y estilo en la armería, y hay bendiciones, forja con piedras, menas, cofres 箱, martillos, trato del oni, tienda y oro 🪙 para el árbol (también cuentan las bajas para desbloquear armas y los logros). Tus bendiciones no afectan a los compañeros IA. Cada 3 oleadas sale un jefe, por turnos (迦楼羅 Karura, 大鬼 Ō-oni y 大百足 Ōmukade). Para levantar a un caído, quédate encima de su cuerpo 1,5 s. Si caéis todos, se acaba.</span></div>
  </div>
  <button class="edl primary" data-mp="open" type="button" style="min-width:160px">← Volver</button></div>`}
 function mpAct(a){if(a==='siege'){siegeStart();return}if(a==='siegeExit'){goMenu();return}if(a==='open'){mpScreen();return}if(a==='info'){mpInfo();return}if(a==='hunt'){mpStartHunt();return}if(a==='endhunt'){mpEnd();return}if(a==='free'){const m={t:'free'};mpSend('all',m);mpDeliver(m);return}if(a==='leave'){goMenu();return}if(a==='back'){mpLeave(true);showTitle();return}
@@ -6490,7 +6492,7 @@ function hbDraw(){if(!mpHunt())return;
  kgVfxArcs()}
 function mpPickSpawn(){if(!NET.host)return;if(Object.keys(NET.picks).length>=PICK.max)return;
  const types=Object.keys(TYPE_N).filter(t=>t!=='katana'&&WT[t]);let x=0,z=0;
- for(let i=0;i<12;i++){x=rand(-15,15);z=rand(-15,15);let ok=true;for(const k in NET.picks){const q=NET.picks[k];if(Math.hypot(q.x-x,q.z-z)<4)ok=false}if(ok)break}
+ for(let i=0;i<12;i++){x=rand(-15,15);z=rand(-15,15);let ok=mapIn(x,z,1.5)&&!pointBox(x,groundAt(x,30,z)+.8,z);for(const k in NET.picks){const q=NET.picks[k];if(Math.hypot(q.x-x,q.z-z)<4)ok=false}if(ok)break}
  const y=groundAt(x,30,z),item=Object.assign(genWeapon(pick(types)),{bl:huntBless()}),m={t:'wspawn',id:'w'+(UID++)+'_'+((Math.random()*1e4)|0),x:r2(x),y:r2(y),z:r2(z),item};
  mpSend('all',m);mpDeliver(m)}
 function mpPickAdd(m){if(NET.picks[m.id])return;const it=m.item,col=new THREE.Color(it.bl&&it.bl[0]?KAMI[it.bl[0].ka].c:'#ffd04a');
@@ -6530,15 +6532,15 @@ function siegeStart(){mpLeave&&NET.on&&mpLeave(true);initAudio();startGame();zs.
  for(const b of SIEGE.bots)siegeBotGone(b);
  SIEGE.bots=[0,1,2].map(i=>({id:i,name:BOT_N[i],col:mpColor(i+1),slot:i+1,x:-3+i*3,z:-4,y:0,vx:0,vz:0,yaw:0,hp:100,down:false,revT:0,atkCd:rand(.3,.8),atkT:0,hitDone:false,walk:0,inv:1,hurtT:0,g:null,tag:null,rag:null,target:null,held:null,mashR:0}));
  for(const b of SIEGE.bots){b.y=groundAt(b.x,30,b.z);b.g=mpWeaponMesh(b,'katana')}
- P.x=0;P.z=-6;P.kv=[0,0];P.knockT=0;P.held=null;P.siegeDown=false;camTX=P.x;camTZ=P.z;siegeWeaponsInit();banner('🏯 ASEDIO · '+TYPE_N[RUN.wpn[0].type].toUpperCase());RUN.kg=kgNew();refreshSM();state='forge';hudShow(false);kgOfferScreen('start')}
-// ---- armas del asedio: empiezas con una al azar y recoges otras del suelo (2 en mano); entre oleadas, bendiciones ----
+ P.x=0;P.z=-6;P.kv=[0,0];P.knockT=0;P.held=null;P.siegeDown=false;camTX=P.x;camTZ=P.z;siegeWeaponsInit();RUN.kg=kgNew();refreshSM();kgArmeria()}
+// ---- armas del asedio (10 dic 2026): las 2 de la armería y las del suelo de la forja normal; siegeWeaponsInit solo limpia el suelo ----
 const SPICK={first:5,every:11,max:3};
 const siegeTypes=()=>Object.keys(TYPE_N).filter(t=>WT[t]);
 function siegeWeaponsInit(){RUN.wpn=[genWeapon(pick(siegeTypes())),null];wIdx=0;SIEGE.pickT=SPICK.first;for(const id in NET.picks)mpPickRemove(id);refreshSM();updWUI()}
 function siegePickSpawn(){if(Object.keys(NET.picks).length>=SPICK.max)return;let x=0,z=0;
  for(let i=0;i<14;i++){const a=Math.random()*6.28,r=rand(4,11);x=clamp(P.x+Math.sin(a)*r,-WB(16),WB(16));z=clamp(P.z+Math.cos(a)*r,-WB(16),WB(16));let ok=!pointBox(x,groundAt(x,30,z)+.8,z);for(const k in NET.picks){const q=NET.picks[k];if(Math.hypot(q.x-x,q.z-z)<4)ok=false}if(ok)break}
  mpPickAdd({id:'s'+(UID++),x,y:groundAt(x,30,z),z,item:genWeapon(pick(siegeTypes()))})}
-function siegePickTick(){if(SIEGE.breakT<=0&&!SIEGE.over){SIEGE.pickT-=DT;if(SIEGE.pickT<=0){SIEGE.pickT=SPICK.every;siegePickSpawn()}}
+function siegePickTick(){/* 10 dic 2026: las armas salen como en la partida normal (fjOnKill, una por oleada); siegePickSpawn ya no se llama */
  let near=null,bd=1.4;if(!P.dead&&!P.held&&state==='play')for(const id in NET.picks){const q=NET.picks[id],d=Math.hypot(q.x-P.x,q.z-P.z);if(d<bd&&Math.abs(q.y-P.y)<1.6){bd=d;near=id}}
  if(near!==NET.pickNear)mpPickUI(near)}
 // ✔ = equipar (si tienes una mano libre va ahí; si no, sustituye a la que llevas) · ✖ = dejarla
@@ -6690,7 +6692,7 @@ function karuraRideInput(){const S=P.ride;if(!S)return;P.rideCd=(P.rideCd||0)-DT
   const p=[P.x,P.y+.3,P.z];sparks(p,[0,1,0],8,[1,.9,.6]);shake=Math.max(shake,.08)}}
 
 function siegeBotGone(b){if(b.meshes)for(const k in b.meshes)scene.remove(b.meshes[k]);if(b.tag)b.tag.remove();if(b.rag)b.rag.dead=true}
-function siegeStop(){SIEGE.on=false;for(const id in NET.picks)mpPickRemove(id);mpPickUI(null);for(const b of SIEGE.bots)siegeBotGone(b);SIEGE.bots=[];if(P){P.siegeDown=false;P.held=null}siegeUI(false)}
+function siegeStop(){if(SIEGE.on)mtBank();SIEGE.on=false;for(const id in NET.picks)mpPickRemove(id);mpPickUI(null);for(const b of SIEGE.bots)siegeBotGone(b);SIEGE.bots=[];if(P){P.siegeDown=false;P.held=null}siegeUI(false)}
 const siegeEnemies=()=>zs.filter(z=>z.alive&&!z.rp);
 const siegeAnyBoss=()=>zs.find(z=>z.alive&&(z.kind==='ooni'||z.kind==='karura'||z.kind==='omukade'));
 function siegeWaveList(n){const L=[];const nz=3+n*2,ny=2+Math.round(n*1.2);
@@ -6698,7 +6700,7 @@ function siegeWaveList(n){const L=[];const nz=3+n*2,ny=2+Math.round(n*1.2);
  for(let i=0;i<nz;i++)L.push('zombie');for(let i=0;i<ny;i++)L.push(pick(pool));
  for(let i=L.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[L[i],L[j]]=[L[j],L[i]]}
  if(n%BOSS_EVERY===0)L.splice(2,0,'boss');return L}
-function siegeSpawn(k){const a=Math.random()*Math.PI*2;if(k==='zombie')spawnZombie();else if(k==='spider')spawnSpider();else if(k==='boss'){SIEGE.bossN=(SIEGE.bossN||0)+1;const kk=SIEGE.bossN%2?'karura':'ooni',S=spawnYokai(kk,a);/* la vida ya escala con la oleada en spawnYokai */if(kk==='karura')Object.assign(S,{gustCd:KAR.gustCd,diveCd:KAR.diveCd,snCd:KAR.snCd,pitch:0,ph:0,flees:0});shake=Math.max(shake,.5);sfx('charge')}else spawnYokai(k,a)}
+function siegeSpawn(k){const a=Math.random()*Math.PI*2;if(k==='zombie')spawnZombie();else if(k==='spider')spawnSpider();else if(k==='boss'){SIEGE.bossN=(SIEGE.bossN||0)+1;const kk=['karura','ooni','omukade'][(SIEGE.bossN-1)%3],S=spawnYokai(kk,a);/* 10 dic 2026: también el Ōmukade, como en la partida normal *//* la vida ya escala con la oleada en spawnYokai */if(kk==='karura')Object.assign(S,{gustCd:KAR.gustCd,diveCd:KAR.diveCd,snCd:KAR.snCd,pitch:0,ph:0,flees:0});shake=Math.max(shake,.5);sfx('charge')}else spawnYokai(k,a)}
 // ---- qué objetivo ataca cada enemigo: el jugador o el bot vivo más cercano ----
 function siegeTargets(){const T=[];for(const b of SIEGE.bots)if(!b.down&&!b.ride&&!b.carried&&!b.zip)T.push(b);if(!P.dead&&!P.ride&&!P.carried)T.push(null);return T} // el jugador el último: su cuadrícula de zombis es la que queda
 function siegeAI(){const all=zs,T=siegeTargets();
@@ -6797,8 +6799,8 @@ function siegeStep(){if(!SIEGE.on)return;
  if(SIEGE.forgeT>0){SIEGE.forgeT-=DT;if(SIEGE.forgeT<=0&&state==='play')openForge();else if(SIEGE.forgeT<=0)SIEGE.forgeT=.2;return}
  if(SIEGE.breakT>0){SIEGE.breakT-=DT;if(SIEGE.breakT<=0){SIEGE.wave++;wave=SIEGE.wave;SIEGE.queue=siegeWaveList(SIEGE.wave);SIEGE.spawnT=.5;banner(SIEGE.wave%BOSS_EVERY===0?'👹 OLEADA '+SIEGE.wave+' · ¡JEFE!':'🏯 OLEADA '+SIEGE.wave)}return}
  if(SIEGE.queue.length){SIEGE.spawnT-=DT;if(SIEGE.spawnT<=0&&siegeEnemies().length<8+SIEGE.wave*2){siegeSpawn(SIEGE.queue.shift());SIEGE.spawnT=Math.max(.4,1-SIEGE.wave*.07)}}
- else if(!siegeEnemies().length&&!miniQueue.length&&!delayedMinis.length&&!rags.some(r=>r.convert&&!r.dead)&&!CORPSES.some(C=>C.convert)){SIEGE.breakT=99;SIEGE.forgeT=1.6;banner('¡OLEADA '+SIEGE.wave+' SUPERADA!');if(!P.dead)P.hp=Math.min(100,P.hp+30);for(const b of SIEGE.bots){if(b.down)siegeBotRevive(b);b.hp=Math.min(100,b.hp+30)}if(P.dead&&P.siegeDown)siegePlayerRevive()}}
-function siegeEnd(){if(!SIEGE.on)return;const w=Math.max(0,SIEGE.wave-1);const o=$('ov');state='pause';hudShow(false);siegeUI(false);o.style.display='flex';
+ else if(!siegeEnemies().length&&!miniQueue.length&&!delayedMinis.length&&!rags.some(r=>r.convert&&!r.dead)&&!CORPSES.some(C=>C.convert)){SIEGE.breakT=99;SIEGE.forgeT=1.6;banner('¡OLEADA '+SIEGE.wave+' SUPERADA!');if(!P.dead){const a=Math.random()*6.283;fjDropWeapon({x:P.x+Math.sin(a)*1.4,y:P.y,z:P.z+Math.cos(a)*1.4},0,true)}clearWaveLeftovers();mtWave();if(!P.dead)P.hp=Math.min(100,P.hp+30);for(const b of SIEGE.bots){if(b.down)siegeBotRevive(b);b.hp=Math.min(100,b.hp+30)}if(P.dead&&P.siegeDown)siegePlayerRevive()}}
+function siegeEnd(){if(!SIEGE.on)return;const w=Math.max(0,SIEGE.wave-1);mtEnd();setTimeout(()=>{if(mtRun.show&&state==='pause')mtOpen('end')},900);const o=$('ov');state='pause';hudShow(false);siegeUI(false);o.style.display='flex';
  o.innerHTML=`<h1 style="font-size:38px">🏯 Fin del asedio</h1><h2>Habéis aguantado ${w} oleada${w===1?'':'s'}</h2><p style="opacity:.75">${kills} enemigos derrotados entre todos</p>
  <button class="edl" data-mp="siege" type="button" style="background:#d1242c;border-color:#d1242c;font-size:17px;padding:12px 20px">↻ Otra vez</button><button class="edl" data-mp="siegeExit" type="button">Salir</button>`}
 // ---- dibujo de los bots ----
