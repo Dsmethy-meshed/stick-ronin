@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-10 19:30",
-    updatedBy: "Claude Code — Hero VFX 墨 con EffekseerForWebGL (SRVFX) dentro de SUMIE",
+    updatedAt: "2026-12-10 19:35",
+    updatedBy: "Antigravity (Gemini) — Apertura dopaminérgica de cofres 箱 (ruleta slot, crescendo pentatónico + taiko, lluvia koban/tinta, salto al tocar y botón en Dojo)",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -47,7 +47,8 @@ window.ROADMAP_DATA = {
       "Árbol del rōnin: 4.ª rama 宝 Tesoro (Olfato, Equipaje, Cofre dorado, Alforja, Atajo)",
       "Dificultad desde la oleada 10 (KG.late): por oleada +7 % vida, +6 % daño, +2 % velocidad (tope ×1,3) y más campeones",
       "Locomoción procedural de enemigos (f2-7): SRCrowd ampliado a 6 marchas procedurales GPU (0 CPU extra) + engine/procedural-locomotion.js (SRLoco: 2-bone IK + Foot Locking + muelles lean/bank/bob/hit-react + brazos reactivos en cercanos)",
-      "Jefe nuevo Ōmukade 大百足 (f2-3): engine/worm-boss.js (SRWorm: 18 segmentos Verlet + colisión SRPhysics + 36 patas IK en onda + InstancedMesh Sumi-e + avisos 危 + postura BPO y ejecución 忍殺 que corta segmentos de la cola; sale en oleada 15 y en Dojo)"
+      "Jefe nuevo Ōmukade 大百足 (f2-3): engine/worm-boss.js (SRWorm: 18 segmentos Verlet + colisión SRPhysics + 36 patas IK en onda + InstancedMesh Sumi-e + avisos 危 + postura BPO y ejecución 忍殺 que corta segmentos de la cola; sale en oleada 15 y en Dojo)",
+      "Apertura dopaminérgica de cofres 箱: anticipación squash-and-stretch + crescendo pentatónico Yo + redoble taiko + micro-silencio antes del estallido, haz de luz + fuente física de monedas koban y tinta en canvas, ruleta con desaceleración exponencial y clic por cada premio, sello hanko + puntos de nivel animados, toque para saltar y botón 金箱 Probar cofre en Dojo"
     ],
     notBuiltYet: [
       "Ajustar los costes del árbol v2 tras la prueba en Android; sumidero para recursos sobrantes; el ranking no distingue las salidas en oleada alta",
@@ -177,6 +178,16 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-10 19:35",
+      agent: "Antigravity (Gemini)",
+      phase: "F1/F2 Game Feel (apertura dopaminérgica de cofres 箱)",
+      done:
+        "Reconstruida la apertura de cofres (chRender / KGH.chGo + CSS) con psicología de survivor: anticipación squash-and-stretch con vibración creciente, crescendo musical pentatónico japonés (Yo) + taiko vía Web Audio respetando Ajustes, micro-silencio de 75 ms antes de volar la tapa, haz de luz + flash (respeta Destellos y reduced-motion) + fuente física en canvas de monedas koban y chispas de tinta, ruleta con desaceleración exponencial por premio, acordes ascendentes (y gong en jackpot Henge), sello hanko en NUEVO/Nv, resalte de pareja Henge, salto rápido al tocar y botón 金箱 Probar cofre en el Dojo. También conectado Ōmukade para soltar cofre dorado al morir. Verificado con Vitest y capturas Playwright 412×915.",
+      notDone:
+        "Prueba de sensaciones en Android real de Daniel. Sin tocar mapas ni main.",
+      files: ["index.html", "tests/e2e/verify-chest.mjs", "roadmap-data.js", "02-DOCS/wiki/gdd/handoff.md"]
+    },
     {
       date: "2026-12-10 19:30",
       agent: "Claude Code",
