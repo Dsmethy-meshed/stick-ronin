@@ -114,6 +114,13 @@ timestamp: 2026-12-10T21:00:00+01:00
 - **Probado:** Vitest 81/81; Playwright a 412×915 sin efectos vivos a los 2,2 s y con el círculo plano.
 - **Siguiente:** que Daniel lo vuelva a probar en Android.
 
+### 2026-12-10 19:35 · Antigravity (Gemini)
+- **Fase:** F1/F2 Game Feel (apertura dopaminérgica de cofres 箱)
+- **Hecho:** Reconstruida la secuencia de apertura de cofres (`chRender`, `KGH.chGo`, CSS `#kgo .ch*`) aplicando técnicas de *Vampire Survivors* adaptadas a Sumi-e: squash-and-stretch + temblor acelerado, crescendo musical en escala pentatónica japonesa + taiko, micro-silencio de 75 ms, estallido con haz de luz y lluvia física en `<canvas>` de monedas *koban* y chispas de tinta, ruleta con desaceleración exponencial y clics por cada premio, acordes ascendentes (+ gong en jackpot Henge), sello hanko y salto rápido al tocar. Añadido `金箱 Probar cofre` en el Dojo y cofre dorado al derrotar al Ōmukade. Verificado con Vitest + `verify-chest.mjs` en móvil `412×915`.
+- **No tocado:** Mapas, modelos, HUD táctil de combate, `main`.
+- **Archivos:** `index.html`, `tests/e2e/verify-chest.mjs`, `roadmap-data.js`, `02-DOCS/wiki/gdd/handoff.md`.
+- **Siguiente:** Prueba de Daniel en Android.
+
 ### 2026-12-10 19:30 · Claude Code
 - **Hecho:** capa **Hero VFX 墨** con EffekseerForWebGL 1.80.8 (MIT, en local en `engine/effekseer/`).
   - Módulo `SRVFX` (`src/engine/vfx-effekseer.js` → `engine/vfx-effekseer.js`), con carga perezosa del WASM y caché de 10 efectos `.efkefc`.

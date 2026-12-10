@@ -47,7 +47,8 @@ window.ROADMAP_DATA = {
       "Árbol del rōnin: 4.ª rama 宝 Tesoro (Olfato, Equipaje, Cofre dorado, Alforja, Atajo)",
       "Dificultad desde la oleada 10 (KG.late): por oleada +7 % vida, +6 % daño, +2 % velocidad (tope ×1,3) y más campeones",
       "Locomoción procedural de enemigos (f2-7): SRCrowd ampliado a 6 marchas procedurales GPU (0 CPU extra) + engine/procedural-locomotion.js (SRLoco: 2-bone IK + Foot Locking + muelles lean/bank/bob/hit-react + brazos reactivos en cercanos)",
-      "Jefe nuevo Ōmukade 大百足 (f2-3): engine/worm-boss.js (SRWorm: 18 segmentos Verlet + colisión SRPhysics + 36 patas IK en onda + InstancedMesh Sumi-e + avisos 危 + postura BPO y ejecución 忍殺 que corta segmentos de la cola; sale en oleada 15 y en Dojo)"
+      "Jefe nuevo Ōmukade 大百足 (f2-3): engine/worm-boss.js (SRWorm: 18 segmentos Verlet + colisión SRPhysics + 36 patas IK en onda + InstancedMesh Sumi-e + avisos 危 + postura BPO y ejecución 忍殺 que corta segmentos de la cola; sale en oleada 15 y en Dojo)",
+      "Apertura dopaminérgica de cofres 箱: anticipación squash-and-stretch + crescendo pentatónico Yo + redoble taiko + micro-silencio antes del estallido, haz de luz + fuente física de monedas koban y tinta en canvas, ruleta con desaceleración exponencial y clic por cada premio, sello hanko + puntos de nivel animados, toque para saltar y botón 金箱 Probar cofre en Dojo"
     ],
     notBuiltYet: [
       "Ajustar los costes del árbol v2 tras la prueba en Android; sumidero para recursos sobrantes; el ranking no distingue las salidas en oleada alta",
@@ -184,6 +185,16 @@ window.ROADMAP_DATA = {
       done: "Tras la prueba de Daniel: círculo henge tumbado en el suelo (VFX_ROT), sin generación infinita en el conversor, vida máxima por efecto (VFX_LIFE, stopRoot + corte, ≤1,9 s), escala fija para la muerte de jefe y escala limitada en la postura; fuera los remates 危, el slam y kusaThrow; el tajo cargado solo con carga completa. 9 efectos en 11 ganchos. Vitest 81/81 y Playwright sin efectos vivos a los 2,2 s.",
       notDone: "Sin repetir la prueba en Android.",
       next: "Daniel lo prueba en dev y dice si algún efecto sobra o se queda corto.",
+    },
+    {
+      date: "2026-12-10 19:35",
+      agent: "Antigravity (Gemini)",
+      phase: "F1/F2 Game Feel (apertura dopaminérgica de cofres 箱)",
+      done:
+        "Reconstruida la apertura de cofres (chRender / KGH.chGo + CSS) con psicología de survivor: anticipación squash-and-stretch con vibración creciente, crescendo musical pentatónico japonés (Yo) + taiko vía Web Audio respetando Ajustes, micro-silencio de 75 ms antes de volar la tapa, haz de luz + flash (respeta Destellos y reduced-motion) + fuente física en canvas de monedas koban y chispas de tinta, ruleta con desaceleración exponencial por premio, acordes ascendentes (y gong en jackpot Henge), sello hanko en NUEVO/Nv, resalte de pareja Henge, salto rápido al tocar y botón 金箱 Probar cofre en el Dojo. También conectado Ōmukade para soltar cofre dorado al morir. Verificado con Vitest y capturas Playwright 412×915.",
+      notDone:
+        "Prueba de sensaciones en Android real de Daniel. Sin tocar mapas ni main.",
+      files: ["index.html", "tests/e2e/verify-chest.mjs", "roadmap-data.js", "02-DOCS/wiki/gdd/handoff.md"]
     },
     {
       date: "2026-12-10 19:30",
