@@ -126,6 +126,7 @@ Servicios externos que usa el juego:
 - `BONES=[[0,1],[1,2],[2,3],[1,4],[4,5],[1,6],[6,7],[3,8],[8,9],[3,10],[10,11]]`. J[0] es la cabeza, J[3] la pelvis, J[7] la mano derecha y J[9]/J[11] los pies.
 - `toW(o,yaw,l)` pasa de coordenadas locales a mundo; `dirW(yaw,l)` hace lo mismo con direcciones.
 - `drawChar`, `makeRag` (ragdoll verlet), `rags`.
+- **Foot IK del protagonista (10 dic 2026, `SRPIK` en `src/engine/player-ik.js` → `engine/player-ik.js`; spec `02-DOCS/wiki/sdd/specs/ronin-foot-ik.md`):** al final de `targetPose`, pies sobre el suelo real (`groundAt`), pelvis que baja con muelle hacia el pie más bajo (tope 0,32), rodillas con `solveTwoBoneIK` hacia delante, pies clavados en el mundo (`P.ik`, `tp.snapF`; el peso de piernas del ataque, `layerOf`, lo apaga), manos al borde en vault/over/climb (`P.vault.edge`, `tp.snapH`, tronco doblado desde la pelvis) y aterrizaje con muelle (`SRPIK.land`, impulso con `pikImp`). En `poseStep` lo clavado va sin muelle y su desfase de entrada se cierra a 6/15 cm por frame. `PIK_ON=false` vuelve a la pose de antes. Pruebas en `tests/unit/player-ik.test.js`.
 
 ### Ataques
 - **Procedurales:** tabla `ATK` con `dirAt(a,tilt)`.

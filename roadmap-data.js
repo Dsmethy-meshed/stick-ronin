@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-10 07:30",
-    updatedBy: "Claude Code — Asedio con la progresión del modo normal en la Ciudad de la montaña; Cacería también en la ciudad",
+    updatedAt: "2026-12-10 10:30",
+    updatedBy: "Claude Code — Foot IK, pelvis compensada, manos en el borde y aterrizaje con muelle del protagonista",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -176,6 +176,16 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-10 10:30",
+      agent: "Claude Code",
+      phase: "F1 · Game feel: Foot IK del protagonista",
+      done:
+        "SRPIK (src/engine/player-ik.js → engine/player-ik.js): pies sobre el escalón real (groundAt), pelvis que baja con muelle hacia el pie más bajo, rodillas hacia delante con solveTwoBoneIK, pies clavados sin patinar respetando el peso de piernas de los ataques, tronco sin saltos al subir escalones, manos clavadas al borde en vault/over/climb con el tronco doblado desde la pelvis, y aterrizaje con muelle proporcional a la caída (también picado, golpe al suelo y teletransporte de ofuda). 66/66 tests, Playwright en la escalinata: pies a ≤2,4 cm del suelo, 0 rodillas y codos al revés, ~9 µs por frame con CPU ×4.",
+      notDone:
+        "La curva de altura del vault no se tocó: la mano solo apoya al despegar (1-2 frames) y en climb ~9 frames. Falta prueba de Daniel en Android.",
+      files: ["src/engine/player-ik.js", "engine/player-ik.js", "scripts/build-engine.mjs", "index.html", "tests/unit/player-ik.test.js", "CLAUDE.md", "roadmap-data.js", "02-DOCS/wiki/gdd/handoff.md", "02-DOCS/wiki/sdd/specs/ronin-foot-ik.md", "02-DOCS/wiki/sdd/plans/ronin-foot-ik.md"]
+    },
     {
       date: "2026-12-10 07:30",
       agent: "Claude Code",
