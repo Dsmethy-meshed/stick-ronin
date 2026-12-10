@@ -23,7 +23,7 @@ timestamp: 2026-12-10T19:30:00+01:00
   - Deja las texturas en blanco, con el alfa sacado de la luminancia y un máximo de 256 px.
   - Pone un tope de 48 partículas por nodo.
   - Compila con `Effekseer.exe -cui -in X.efkproj -o X.efkefc`. El editor (96 MB) no entra en el repo.
-- **Ganchos en `index.html`** (`hvfx(id,x,y,z,o)`): `bpoExec`, `bpoBreak`, `kgPerfect`, el especial de Raijin (`case'raijin':kgBolt`), `launchSlash`, `teleportToSword`, `slam` (contundente con k > 0,6), `kusaThrow`, el `backcut`, `kgSynFX` (Henge y sinergias), `chestOpen` (dorado ×1,5), `perilStep` (al llegar al golpe de un 危 de Ō-oni, Karura u Ōmukade) y la muerte de esos tres jefes en `yokaiHit`.
+- **Ganchos en `index.html` (versión inicial, ver «Repaso del 10 dic» más abajo)** (`hvfx(id,x,y,z,o)`): `bpoExec`, `bpoBreak`, `kgPerfect`, el especial de Raijin (`case'raijin':kgBolt`), `launchSlash`, `teleportToSword`, `slam` (contundente con k > 0,6), `kusaThrow`, el `backcut`, `kgSynFX` (Henge y sinergias), `chestOpen` (dorado ×1,5), `perilStep` (al llegar al golpe de un 危 de Ō-oni, Karura u Ōmukade) y la muerte de esos tres jefes en `yokaiHit`.
 
 ## Evidencia (10 dic 2026)
 - Vitest `tests/unit/vfx-effekseer.test.js`: 13/13 (presupuesto, histéresis de saturación, tope 8/4, coste por unidades, calidad 0, Destellos apagado, fallo de WASM, fallo de un `.efkefc`, id desconocido).
@@ -37,3 +37,46 @@ timestamp: 2026-12-10T19:30:00+01:00
 - Prueba en el Android de Daniel: legibilidad, tamaño y si algún efecto molesta.
 - Afinar escala y tiempo por efecto (`VFX_SCALE`). Algunos tardan en aparecer: `chest` y `boss` llegan a su máximo hacia los 0,5-1 s.
 - Efectos de tinta hechos a medida en el editor de Effekseer si Daniel quiere más personalidad que la de los ejemplos recoloreados.
+
+## Repaso del 10 dic 2026 (tras la prueba de Daniel en Android)
+**Problemas que vio Daniel:**
+- El círculo mágico (`henge`) salía de pie.
+- La muerte de jefe no paraba en toda la oleada y tapaba la pantalla de manchas rojas.
+
+**Causa:** varios ejemplos de Effekseer están pensados en bucle (`MaxGeneration/Infinite=True`), y la escala del jefe se multiplicaba por su tamaño (`S.s`).
+
+**Arreglos:**
+- El conversor ya no deja ninguna generación infinita.
+- Cada efecto tiene una vida máxima, `VFX_LIFE`. Al cumplirla deja de emitir (`stopRoot`) y 0,5 s después se corta. Ninguno pasa de 1,9 s.
+- `henge` se tumba con `VFX_ROT` y se coloca a ras de suelo.
+- `boss` usa una escala fija de 0,8. La postura (体幹 y 忍殺) tiene la escala limitada a ×1,4.
+
+**Criterio, sacado de otros juegos:**
+- Los efectos héroe son para picos raros: 忍殺 en Sekiro, Henge, muerte de jefe y cofre dorado.
+- Deben ser breves, por debajo de 1,5 s (League of Legends recomienda menos ruido y destacar solo el punto de interés).
+- Nunca deben tapar un aviso de peligro.
+- En juegos de hordas (Vampire Survivors, Halls of Torment, Last Epoch) el exceso de efectos repetidos es una queja constante.
+
+**Qué se quitó:**
+- Los remates 危 de jefe: tapaban justo la zona roja que hay que leer.
+- El `slam` contundente: salía en cada golpe cargado y se veía como un cuadrado gris.
+- La `kusaThrow`: es un ataque normal que se repite mucho.
+- El tajo cargado (`launchSlash`) ahora solo lleva efecto con carga completa (k > 0,85).
+
+**Ganchos actuales (9 efectos):**
+
+| Efecto | Dónde | Por qué |
+|---|---|---|
+| `shinobi` (salpicadura bermellón) | `bpoExec` 忍殺 | El pico de la pelea contra el jefe, como el deathblow de Sekiro |
+| `taikan` (golpe de tinta) | `bpoBreak` 体幹 roto | Avisa de que se abre la ventana de ejecución |
+| `hi` (líneas de tinta y oro) | `kgPerfect` 避 | Premia la esquiva perfecta; es breve (0,45 s) y tiene recarga |
+| `rai` (columna de tinta) | especial de Raijin | Especial con recarga; da peso al rayo |
+| `zan` (tajo bermellón) | `launchSlash` con carga completa y especial `backcut` | Solo los cortes «grandes»; los normales ya tienen su estela |
+| `tp` (rayos bermellón) | `teleportToSword` | Marca dónde reapareces |
+| `henge` (círculo en el suelo) | `kgSynFX`: Henge y sinergias | Transformación rara; queda plano, como un sello |
+| `chest` (remolino de oro) | `chestOpen` (dorado ×1,5) | Premio de botín |
+| `boss` (salpicadura de tinta roja) | muerte de Ō-oni, Karura y Ōmukade | Cierre del jefe; dura menos de 1,6 s |
+
+**Pruebas:**
+- Vitest 15/15 en el módulo (dos nuevas: vida máxima y círculo tumbado); 81/81 en total.
+- Playwright a 412×915: a los 2,2 s no queda ningún efecto vivo, `gl.getError()` da 0 y el círculo sale plano.

@@ -9,13 +9,12 @@ Se pasaron a la paleta Sumi-e con `tools/vfx/efk_sumie.py`, que cambia colores, 
 
 | id | ejemplo original (CC0) | uso en el juego |
 |---|---|---|
-| zan | 01_NextSoft01/Sword1 | `launchSlash`, `kusaThrow`, `backcut` |
+| zan | 01_NextSoft01/Sword1 | `launchSlash` con carga completa, `backcut` |
 | shinobi | 01_AndrewFM01/hit_eff | `bpoExec` 忍殺 |
 | taikan | 01_AndrewFM01/actionLines_shockwave | `bpoBreak` 体幹 |
 | hi | 01_AndrewFM01/actionLines_radial | `kgPerfect` 避 |
 | rai | 01_NextSoft01/MagicThunder | especial de Raijin |
 | tp | 01_AndrewFM01/actionLines_halo | `teleportToSword` |
-| slam | 01_Pierre01/SonicBoom | slam contundente fuerte, remates 危 de jefe |
 | henge | 01_AndrewFM01/magic_circle | `kgSynFX` (Henge y sinergias) |
 | chest | 01_NextSoft01/MagicHeal1 | `chestOpen` (dorado ×1,5) |
 | boss | 01_AndrewFM01/boss_death | muerte de Ō-oni, Karura y Ōmukade |

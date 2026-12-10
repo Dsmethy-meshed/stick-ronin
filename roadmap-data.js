@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-10 19:30",
-    updatedBy: "Claude Code — Hero VFX 墨 con EffekseerForWebGL (SRVFX) dentro de SUMIE",
+    updatedAt: "2026-12-10 21:00",
+    updatedBy: "Claude Code — Repaso de Hero VFX 墨: círculo plano, efectos con vida máxima y menos ganchos",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -177,6 +177,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-10 21:00",
+      agent: "Claude Code",
+      phase: "F1 · Repaso de Hero VFX 墨",
+      done: "Tras la prueba de Daniel: círculo henge tumbado en el suelo (VFX_ROT), sin generación infinita en el conversor, vida máxima por efecto (VFX_LIFE, stopRoot + corte, ≤1,9 s), escala fija para la muerte de jefe y escala limitada en la postura; fuera los remates 危, el slam y kusaThrow; el tajo cargado solo con carga completa. 9 efectos en 11 ganchos. Vitest 81/81 y Playwright sin efectos vivos a los 2,2 s.",
+      notDone: "Sin repetir la prueba en Android.",
+      next: "Daniel lo prueba en dev y dice si algún efecto sobra o se queda corto.",
+    },
     {
       date: "2026-12-10 19:30",
       agent: "Claude Code",

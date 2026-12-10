@@ -12,13 +12,23 @@
  * No sustituye a las partículas del juego (sangre, ceniza, brasas, pétalos): es una capa encima.
  */
 
-export const VFX_IDS = ['zan', 'shinobi', 'taikan', 'hi', 'rai', 'tp', 'slam', 'henge', 'chest', 'boss'];
+export const VFX_IDS = ['zan', 'shinobi', 'taikan', 'hi', 'rai', 'tp', 'henge', 'chest', 'boss'];
 
 /* escala base de cada efecto (los ejemplos vienen a tamaños distintos) */
 export const VFX_SCALE = {
   zan: 1.6, shinobi: 1.2, taikan: 0.6, hi: 0.6, rai: 0.45,
-  tp: 0.7, slam: 0.12, henge: 1.0, chest: 1.2, boss: 1.0,
+  tp: 0.7, henge: 0.8, chest: 1.2, boss: 0.8,
 };
+
+/* vida máxima en segundos: al cumplirla deja de emitir (stopRoot) y VFX_FADE s después se corta.
+   Hero VFX = un instante (Sekiro, Hades, LoL): nunca deben quedarse tapando la pelea */
+export const VFX_LIFE = {
+  zan: 0.5, shinobi: 0.7, taikan: 0.6, hi: 0.45, rai: 0.8,
+  tp: 0.5, henge: 1.2, chest: 1.4, boss: 1.1,
+};
+export const VFX_FADE = 0.5;
+/* giro base (x,y,z): el círculo mágico de los ejemplos está de pie; aquí se tumba en el suelo */
+export const VFX_ROT = { henge: [-Math.PI / 2, 0, 0] };
 
 export const VFX_CAP = { mobile: 4, pc: 8 };
 /* peso de cada efecto en el tope (los pesados cuentan por más de uno) */
@@ -203,10 +213,13 @@ export function createVFX(env = {}) {
       const sc = (VFX_SCALE[id] || 1) * (o.scale || 1);
       try {
         h.setScale(sc, sc, sc);
-        if (o.yaw) h.setRotation(0, o.yaw, 0);
+        const r0 = VFX_ROT[id] || [0, 0, 0];
+        if (o.yaw || VFX_ROT[id]) h.setRotation(r0[0], r0[1] + (o.yaw || 0), r0[2]);
         if (o.speed) h.setSpeed(o.speed);
       } catch (_) {}
       h._c = c;
+      h._t = 0;
+      h._life = (VFX_LIFE[id] || 0.8) * (o.life || 1);
       S.live.push(h);
       S.plays++;
       return h;
@@ -230,6 +243,17 @@ export function createVFX(env = {}) {
         S.ctx.update(Math.max(0, dt) * 60);
       } catch (err) {
         fail(err);
+      }
+      /* vida máxima: deja de emitir y, un poco después, se corta */
+      for (const h of S.live) {
+        h._t = (h._t || 0) + Math.max(0, dt);
+        try {
+          if (h._t >= h._life + VFX_FADE) h.stop();
+          else if (h._t >= h._life && !h._root) {
+            h._root = 1;
+            h.stopRoot();
+          }
+        } catch (_) {}
       }
       S.live = S.live.filter((h) => h && h.exists !== false);
     },

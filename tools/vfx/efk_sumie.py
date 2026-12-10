@@ -5,7 +5,7 @@ Uso:
 
 Que hace con cada efecto de la tabla FX:
   1. Lee el .efkproj (XML) de la carpeta Sample del editor oficial (licencia CC0).
-  1b. Tope de MAXGEN partículas por nodo (rendimiento en móvil).
+  1b. Sin generación infinita y tope de MAXGEN partículas por nodo (rendimiento en móvil).
   2. Mezcla: todo nodo aditivo/opaco/resta pasa a mezcla alfa (sobre papel claro lo
      aditivo no se ve).
   3. Color: cada hueco de color principal (ColorAll, Outer/Center/InnerColor, ColorLeft...)
@@ -41,7 +41,6 @@ FX = {
     'hi': ('01_AndrewFM01/actionLines_radial', 'ink', 'gold'),
     'rai': ('01_NextSoft01/MagicThunder', 'ink', 'gold'),
     'tp': ('01_AndrewFM01/actionLines_halo', 'red', 'ink'),
-    'slam': ('01_Pierre01/SonicBoom', 'ink', 'red'),
     'henge': ('01_AndrewFM01/magic_circle', 'red', 'gold'),
     'chest': ('01_NextSoft01/MagicHeal1', 'gold', 'red'),
     'boss': ('01_AndrewFM01/boss_death', 'ink', 'red'),
@@ -106,6 +105,12 @@ def convert(src, dst, base, acc):
     tree = ET.parse(src)
     root = tree.getroot()
     for n in root.iter('Node'):
+        # nada se genera sin fin: los ejemplos en bucle (boss_death, magic_circle) seguían toda la oleada
+        inf = n.find('CommonValues/MaxGeneration/Infinite')
+        if inf is not None and inf.text == 'True':
+            inf.text = 'False'
+            if n.find('CommonValues/MaxGeneration/Value') is None:
+                ET.SubElement(n.find('CommonValues/MaxGeneration'), 'Value').text = '8'
         mg = n.find('CommonValues/MaxGeneration/Value')
         if mg is not None and mg.text and int(float(mg.text)) > MAXGEN:
             mg.text = str(MAXGEN)

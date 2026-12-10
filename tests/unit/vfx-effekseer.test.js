@@ -51,6 +51,7 @@ function fakeEnv() {
         stop: vi.fn(function () {
           this.exists = false;
         }),
+        stopRoot: vi.fn(),
         setScale: vi.fn(),
         setRotation: vi.fn(),
         setSpeed: vi.fn(),
@@ -167,6 +168,25 @@ describe('SRVFX', () => {
     V.play('zan', 0, 0, 0);
     expect(V.S.live.length).toBe(2);
     expect(V.S.live.reduce((a, h) => a + h._c, 0)).toBeLessThanOrEqual(4);
+  });
+
+  it('ningún efecto dura para siempre: deja de emitir a su vida y se corta poco después', async () => {
+    const { V, F } = await ready();
+    const h = V.play('boss', 0, 0, 0);
+    V.tick(0.5);
+    expect(h.stopRoot).not.toHaveBeenCalled();
+    V.tick(0.7);
+    expect(h.stopRoot).toHaveBeenCalledTimes(1);
+    expect(h.exists).toBe(true);
+    V.tick(0.6);
+    expect(h.stop).toHaveBeenCalled();
+    expect(V.S.live.length).toBe(0);
+  });
+
+  it('el círculo de henge se tumba en el suelo y conserva el giro', async () => {
+    const { V } = await ready();
+    const h = V.play('henge', 0, 0, 0, { yaw: 1 });
+    expect(h.setRotation).toHaveBeenCalledWith(-Math.PI / 2, 1, 0);
   });
 
   it('un id desconocido no rompe nada', async () => {

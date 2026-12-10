@@ -572,7 +572,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="anim-sync.js?v=20261207a"></script>
 <script src="models/zmodel.js?v=20261210x"></script>
 <script src="engine/sumie-post.js?v=20261210a"></script>
-<script src="engine/vfx-effekseer.js?v=20261210a"></script>
+<script src="engine/vfx-effekseer.js?v=20261210b"></script>
 <script>
 {
 'use strict';
@@ -2257,7 +2257,7 @@ function hitRag(r,a,vel,p0,p,n){
 function launchZombie(z,v){if(z.rp){mpHitProxy(z,{vel:v,blunt:1},.8);return}if(z.spider){killSpider(z,{vel:v,blunt:1});return}z.vx=v[0];z.vy=v[1];z.vz=v[2];z.stun=1.7;z.tumble=0;z.tumbleV=rand(7,12)*(Math.random()<.5?-1:1);z.climbing=null;z.grounded=false;z.onGround=false;z.standingOn=null;z.atkWind=0}
 function slam(p,k,blunt){
  const R=blunt?2.4+2.8*k:1.7;
- ring(p,R,.45);if(blunt&&k>.6){ring(p,R*.55,.3);hvfx('slam',p[0],p[1],p[2],{scale:.7+.4*Math.min(k,1.5)})}if(blunt&&k>1.2){ring(p,R*1.2,.6);ring(p,R*.3,.25)}
+ ring(p,R,.45);if(blunt&&k>.6)ring(p,R*.55,.3);if(blunt&&k>1.2){ring(p,R*1.2,.6);ring(p,R*.3,.25)}
  dust(p,blunt?Math.round(18+30*Math.min(k,1.4)):14,blunt?4+4*k:3,blunt);if(blunt)debris(p,Math.round(10+22*Math.min(k,1.5)));
  hitstop=Math.max(hitstop,blunt?.1+.08*k:.06);shake=Math.max(shake,blunt?.24+.26*k:.14);fovKick=blunt?Math.min(22,6+8*k):3;P.land=1;pikImp(blunt?10+3*k:9);sfx(blunt?'boom':'land');
  for(const z of zs){
@@ -2602,8 +2602,6 @@ function updateTrap(){
 const PERIL=[],PERILC={};
 function peril(S,dur,sh){if(!S)return;for(let i=PERIL.length-1;i>=0;i--)if(PERIL[i].S===S)PERIL.splice(i,1);PERIL.push(Object.assign({S,t:0,dur},sh));if(PERIL.length>12)PERIL.shift()}
 function perilStep(){for(let i=PERIL.length-1;i>=0;i--){const q=PERIL[i];q.t+=DT;
-  /* remate 危 de jefe: tinta en el punto del golpe */
-  if(!q.vx&&q.t>=q.dur&&q.S.alive&&(q.S.kind==='ooni'||q.S.kind==='karura'||q.S.kind==='omukade')){q.vx=1;const pa=perilAt(q);hvfx('slam',pa[0],groundAt(pa[0],(q.S.y||0)+1.5,pa[1]),pa[1],{scale:1.2})}
 if(!q.S.alive||q.t>q.dur+.25||q.sts&&!q.sts.includes(q.S.st))PERIL.splice(i,1)}}
 function perilAt(q){const S=q.S;if(q.at)return typeof q.at==='function'?q.at():q.at;const f=q.f||0;return[S.x+Math.sin(S.yaw)*f,S.z+Math.cos(S.yaw)*f]}
 function perilDraw(){if(!PERIL.length)return;const C=PERILC.a||(PERILC.a=kcol('#e0283c')),C2=PERILC.b||(PERILC.b=kcol('#ff6a5a'));
@@ -3190,7 +3188,7 @@ const SLASH_G1=new THREE.RingGeometry(.72,1,32,1,Math.PI*.12,Math.PI*.76),SLASH_
 let slashes=[];const slashMatPool=[];
 function slashMats(){return slashMatPool.pop()||[new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}),new THREE.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false})]}
 function launchSlash(k){
- const F=fwdW(),w=1.3+1.8*k,max=5+13*k,spd=24+12*k,yaw=P.yaw;hvfx('zan',P.x,P.y+1,P.z,{yaw,scale:.8+.6*k});
+ const F=fwdW(),w=1.3+1.8*k,max=5+13*k,spd=24+12*k,yaw=P.yaw;if(k>.85)hvfx('zan',P.x,P.y+1,P.z,{yaw,scale:1.2});
  const grp=new THREE.Group();
  const[ma,mb]=slashMats();mb.color.set(k>.85?0xff2a3a:0x9fd8ff);if(window.SUMIE)SUMIE.tintSlash([ma,mb],k);
  const m1=new THREE.Mesh(SLASH_G1,ma),m2=new THREE.Mesh(SLASH_G2,mb);m1.scale.setScalar(w);m2.scale.setScalar(w);
@@ -3578,7 +3576,7 @@ function yokaiHit(S,hit,dmg){
  const v=(hit&&hit.vel)||[0,2,0],c=[S.x,S.y+S.h*.55,S.z],heavy=S.kind==='karura'?.02:S.kind==='ooni'?.04:S.kind==='oni'?.25:.6;if(S.kind==='ooni'&&S.st==='hold'&&SIEGE.held)SIEGE.mash+=1.5;
  if(S.hp>0){S.vx+=v[0]*heavy;S.vz+=v[2]*heavy;if(S.kind!=='tengu')S.vy=Math.max(S.vy,2*heavy);spray(c,v,10,4,.7);sparks(c,v,6,[1,.85,.5]);sfx(hit&&hit.blunt?'blunt':'slice');hitstop=Math.max(hitstop,.05);shake=Math.max(shake,.1);
   if(S.kind==='oni'&&(S.st==='wind'||S.st==='throw')&&dmg>=1){if(S.st==='throw'&&S.grab){const z=addZombie(S.x+1,S.y,S.z,S.grab.mini);S.grab=null}S.st='rec';S.stT=.5}return}
- S.alive=false;kills++;combo++;comboT=2.4;comboPop=1;onKill(S,hit);if(S.kind==='ooni'||S.kind==='karura'||S.kind==='omukade')hvfx('boss',S.x,S.y||0,S.z,{scale:S.s||1});
+ S.alive=false;kills++;combo++;comboT=2.4;comboPop=1;onKill(S,hit);if(S.kind==='ooni'||S.kind==='karura'||S.kind==='omukade')hvfx('boss',S.x,(S.y||0)+.2,S.z);
  spray(c,v,30,7,.9);sparks(c,v,10,[1,.6,.4]);debris(c,10);sfx(hit&&hit.blunt?'blunt':'slice');hitstop=Math.max(hitstop,.08);shake=Math.max(shake,.2);
  if(S.J&&rags.length<MAX_RAGS+4){const r=makeRag(S.J,[v[0]*.6,Math.max(3,v[1]),v[2]*.6],YK_BODY(S));r.hr=.15*S.s;if(S.kind==='oni'){r.oni=S.s;r.yaw=S.yaw}if(S.kind==='ooni'){r.ooni=S.s;r.yaw=S.yaw}if(S.kind==='kappa'||S.kind==='tengu'){r.ykm=S.kind;r.ykv=S.var;r.yks=S.s;r.yaw=S.yaw}rags.push(r)}
  else smoke(c,4);
@@ -3968,7 +3966,7 @@ const BPO={hit:.04,back:.075,proj:.015,pd:.25,rest:2.5,decay:.12,stun:3.2,exec:.
 function bpoOn(S){return!!S&&(S.kind==='ooni'||S.kind==='karura'||S.kind==='omukade')}
 function bpoAdd(S,v){if(!bpoOn(S)||!S.alive||S.poT>time||time<(S.poCd||0))return;S.po=Math.min(1,(S.po||0)+v);S.poH=time;
  if(S.po>=1&&!(S.st==='hold'||S.st==='carry'||S.st==='grab'||P.ride===S||SIEGE.held&&SIEGE.held.boss===S))bpoBreak(S)}
-function bpoBreak(S){S.poT=time+BPO.stun;S.po=1;S.st='walk';S.stT=0;S.vx*=.2;S.vz*=.2;hvfx('taikan',S.x,(S.y||0)+.1,S.z,{scale:S.s||1});
+function bpoBreak(S){S.poT=time+BPO.stun;S.po=1;S.st='walk';S.stT=0;S.vx*=.2;S.vz*=.2;hvfx('taikan',S.x,(S.y||0)+.1,S.z,{scale:Math.min(1.4,S.s||1)});
  ring([S.x,S.y||0,S.z],2.6*(S.s||1),.45);sparks([S.x,(S.y||0)+S.h*.6,S.z],[0,1,0],22,[1,.9,.4]);sfx('parry');sfx('blunt');hitstop=Math.max(hitstop,.1);shake=Math.max(shake,.35);slowT=Math.max(slowT,.3);
  negFlash(.06);kgVib([30,40,80],true);banner('体幹 ¡ROTO!')}
 function bpoStun(S){S.vx*=.85;S.vz*=.85;S.x+=S.vx*DT;S.z+=S.vz*DT;const gy=groundAt(S.x,(S.y||0)+2,S.z);S.vy=(S.vy||0)-22*DT;S.y=Math.max(gy,(S.y||0)+S.vy*DT);if(S.y<=gy)S.vy=0;
@@ -3976,7 +3974,7 @@ function bpoStun(S){S.vx*=.85;S.vz*=.85;S.x+=S.vx*DT;S.z+=S.vz*DT;const gy=groun
 function bpoRest(S){if(time-(S.poH||0)>BPO.rest)S.po=Math.max(0,S.po-BPO.decay*DT)}
 function bpoExec(S){const c=[S.x,(S.y||0)+S.h*.6,S.z];S.hp-=S.maxHp*(BPO.exec+(mtOn()?MTS.exec:0));mtSt('exec');lgCheck();S.poT=0;S.po=0;S.poCd=time+BPO.cd;S.hurtT=.5;
  if(S.kind==='omukade'&&S.worm&&window.SRWorm){for(const q of SRWorm.severTail(S.worm,2)){spray([q[0],q[1],q[2]],[0,5,0],26,7,.9);sparks([q[0],q[1],q[2]],[0,2,0],14,[1,.4,.3]);debris([q[0],q[1],q[2]],8)}}
- inkSlash('#c8102e');hvfx('shinobi',c[0],c[1],c[2],{scale:S.s||1});sfx('iai');slowT=Math.max(slowT,.45);hitstop=Math.max(hitstop,.14);shake=Math.max(shake,.45);negFlash(.09);kgVib([40,30,90],true);
+ inkSlash('#c8102e');hvfx('shinobi',c[0],c[1],c[2],{scale:Math.min(1.4,S.s||1)});sfx('iai');slowT=Math.max(slowT,.45);hitstop=Math.max(hitstop,.14);shake=Math.max(shake,.45);negFlash(.09);kgVib([40,30,90],true);
  spray(c,[0,4,0],40,8,1);sparks(c,[0,1,0],20,[1,.5,.4]);ring([S.x,S.y||0,S.z],3.2,.5);kgNum([S.x,(S.y||0)+S.h+.4,S.z],'忍殺',2.6,'#ff2a2a');banner('忍殺 ¡EJECUCIÓN!')}
 
 function updateYokai(){
@@ -4380,7 +4378,7 @@ INKS.onChange(()=>inkApply());
 inkApply();
 /* Hero VFX 墨 (SRVFX, Effekseer): carga perezosa; se dibuja dentro del destino de SUMIE (afterScene) o tras la escena sin él */
 function hvfx(id,x,y,z,o){if(window.SRVFX)safeRun(()=>SRVFX.play(id,x,y,z,o),'vfx')}
-if(window.SRVFX)safeRun(()=>SRVFX.init({renderer,camera,getQuality:()=>quality,isMobile:IS_MOBILE,getFlash:()=>!!KGFX.flash,ver:'20261210a'}),'vfx');
+if(window.SRVFX)safeRun(()=>SRVFX.init({renderer,camera,getQuality:()=>quality,isMobile:IS_MOBILE,getFlash:()=>!!KGFX.flash,ver:'20261210b'}),'vfx');
 if(window.SUMIE)safeRun(()=>{SUMIE.init({THREE,renderer,scene,camera,COL,matGround,rings,flashes,getQuality:()=>quality,getMap:()=>MAP,afterScene:()=>{if(window.SRVFX)SRVFX.draw()}});if(SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(!!KGFX.smBtn)},'sumie');
 let vibT=0;function kgVib(p,force){if(!KGFX.vib||!('vibrate' in navigator))return;const n=performance.now();if(!force&&n-vibT<100)return;vibT=n;try{navigator.vibrate(p)}catch(_){}}
 function kgOn(){return!!RUN&&!NET.on&&!(TRAIN&&TRAIN.mp)}
@@ -5048,7 +5046,7 @@ function kgPick(i,c){const o=KOFF.o[i];if(!o)return;KGO.dataset.done='1';const p
  setTimeout(()=>{KGO.dataset.done='0';KGO.classList.remove('picked');if(KOFFK==='start'){kgHide();kgCloseStart()}else if(KOFFK==='orb'){KOFF=null;KORB=null;kgHide();state='play';hudShow(true);refreshSM();kgResumeFX()}else{if(RUN.kg.skipC>0)RUN.kg.skipC--;else RUN.kg.done.cards=wave;KOFF=null;kgEndQueue()}},big?2000:950)}
 function kgBurst(el,col){try{const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=document.createElement('div');d.className='kburst';d.style.left=cx+'px';d.style.top=cy+'px';
  d.innerHTML=Array.from({length:22},()=>{const a=Math.random()*6.283,rr=80+Math.random()*140;return`<i style="--x:${(Math.cos(a)*rr).toFixed(0)}px;--y:${(Math.sin(a)*rr).toFixed(0)}px;background:${col}"></i>`}).join('')+`<u style="border-color:${col}"></u>`;document.body.appendChild(d);setTimeout(()=>d.remove(),900)}catch(_){}}
-function kgSynFX(I){hvfx('henge',P.x,P.y,P.z,{scale:I.ico==='変'?1.2:.8});const f=document.createElement('div');f.className='ksyn';f.style.setProperty('--kc',I.col);f.style.setProperty('--kc2',I.col2||I.col);
+function kgSynFX(I){hvfx('henge',P.x,groundAt(P.x,P.y+.5,P.z)+.06,P.z,{scale:I.ico==='変'?1.2:.8});const f=document.createElement('div');f.className='ksyn';f.style.setProperty('--kc',I.col);f.style.setProperty('--kc2',I.col2||I.col);
  f.innerHTML=`<div class="kring"></div><div class="kring r2"></div><div class="kst"><span>${I.ico}</span><b>${I.kan}</b><em>${I.name}</em><small>${I.desc}</small></div>`;document.body.appendChild(f);kgVib([20,30,20,30,60],true);setTimeout(()=>f.remove(),1900)}
 function kgHengeFX(set){const H=HENGE[set];mtSt('henge');lgCheck();kgSynFX({col:H.c,ico:'変',kan:H.k,name:'HENGE · '+H.n,desc:H.d});ring([P.x,P.y,P.z],4,.5);kgNear([P.x,P.y,P.z],4,e=>kgKnock(e,.5,2));shake=Math.max(shake,.4);sfx('boom')}
 /* ===== ESTILOS 流 (30 nov 2026, diseño en 02-DOCS/wiki/sdd/specs/estilos-ryu.md): cada estilo es otra versión del arma. Nv 2 y 4: +10 % de daño */
@@ -6941,7 +6939,7 @@ function updWhirl(md){const w=P.whirl,W=weapon();if(W.id!=='kusarigama'||P.dead)
  if(w.t>=KUSA.whirlT){P.whirl=null;P.atkBuf=0;sfx('sheath')}}
 // especial: lanzar la hoz y arrastrarse tras ella
 function kusaSpecial(md){const d=md.m>.2?Math.atan2(md.x,md.z):P.yaw;P.kHold={t:0,dir:d};P.atk=null;P.charge=null;P.whirl=null}
-function kusaThrow(){const H=P.kHold;P.kHold=null;const k=clamp(H.t/1,0,1),sp=SM.spc||1;hvfx('zan',P.x,P.y+1,P.z,{yaw:P.yaw,scale:.6+.5*k});
+function kusaThrow(){const H=P.kHold;P.kHold=null;const k=clamp(H.t/1,0,1),sp=SM.spc||1;
  const max=(KUSA.hookMin+(KUSA.hookMax-KUSA.hookMin)*k)*sp,v=KUSA.hookV+(KUSA.hookVmax-KUSA.hookV)*k,d=H.dir;
  P.yaw=P.heading=d;P.khook={ph:'out',p:[P.x+Math.sin(d)*.6,P.y+1.2,P.z+Math.cos(d)*.6],dir:d,v,max,trav:0,hit:new Set(),k};
  sfx('hook');sfx('whoosh');P.dashCd=.9/(SM.cd||1)}
