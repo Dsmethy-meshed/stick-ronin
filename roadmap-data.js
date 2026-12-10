@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-10 22:00",
-    updatedBy: "Claude Code — Kusarigama: la cadena busca al más fuerte, te arrastra y te lanza al aire con una onda",
+    updatedAt: "2026-12-10 22:30",
+    updatedBy: "Claude Code — El lobo 狼 entra como enemigo: manadas desde la oleada 6",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -35,6 +35,7 @@ window.ROADMAP_DATA = {
     nextExactStep:
       "1) Daniel prueba en Android (https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html): dash con cargas, avisos 危, postura de jefes, cofres y dificultad pasada la oleada 10. 2) Ajustar números según su prueba (CH.need, BPO, KG.late). 3) f1-3: revisar el HUD táctil. 4) f1-6: terminar el game feel por niveles. 5) Actualizar la hoja de equilibrio (cargas del dash, KG.late, cofres).",
     builtNow: [
+    { date: "2026-12-10", agent: "Claude Code", summary: "Lobo 狼 (okami) como enemigo: manadas de 2-3 desde la oleada 6 que te rodean y saltan a morder de uno en uno con aviso 危; modelo ZMW, pose procedural con agazapado, salto y mordisco (IK con polos), muerte de lado con ceniza y botón en el dojo." },
     { date: "2026-12-10", agent: "Claude Code", summary: "Hero VFX 墨: SRVFX sobre EffekseerForWebGL 1.80.8 (local, MIT), 10 efectos Sumi-e (ejemplos CC0 recoloreados) en 忍殺, 体幹, 避, Raijin, especiales, Henge, cofres, remates 危 y muertes de jefe; dentro del destino de SUMIE." },
     { date: "2026-12-09", agent: "Claude Code", summary: "Menas en las paredes de las terrazas, sin baliza, acumulables entre oleadas (tope 10) y con botín variado." },
     { date: "2026-12-09", agent: "Claude Code", summary: "Ciudad: terrazas deformadas (roca e ishigaki), suelo con textura y losas, 13 objetos pequeños de Blender repartidos por el pueblo." },
@@ -178,6 +179,15 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-10 22:30",
+      agent: "Claude Code",
+      phase: "F2 · Contenido: el lobo 狼 como enemigo",
+      done: "YK.okami en index.html: manada (2 desde la oleada 6, 3 desde la 10) que corre, rodea en círculo y ataca de uno en uno (se agazapa 0,55 s con 危 en línea, salta y muerde 7). Modelo ZMW (okami.glb) en zmodel.js; OKAMI.step con posturas crouch/leap/bite (IK largo fijo, polos, topes); muerte de lado con ceniza (okDie/OKD). Botón en el dojo, ayuda ℹ y STY_SM. Vitest 87/87 y Playwright en el dojo sin errores.",
+      notDone: "LOD, galope, nodo del bestiario, lobos en el Asedio y hoja de equilibrio. Sin prueba en Android.",
+      next: "Daniel lo prueba en dev y ajustamos velocidad, daño y frecuencia (OKM).",
+      files: ["index.html", "models/zmodel.js", "models/okami-pose.js", "tests/unit/okami-pose.test.js", "editor.html", "shaders.html", "modelo.html", "02-DOCS/wiki/ftd/lobo-okami.md", "02-DOCS/wiki/gdd/handoff.md", "roadmap-data.js", "CLAUDE.md"]
+    },
     {
       date: "2026-12-10 22:00",
       agent: "Claude Code",

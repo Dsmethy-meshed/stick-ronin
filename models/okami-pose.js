@@ -5,7 +5,7 @@
    - ángulos con tope (ni rectos del todo ni cerrados del todo);
    - pies clavados en el suelo mientras apoyan (trote en diagonal, sin patinar);
    - cuello, cabeza y cola con muelle y amortiguación.
-   Uso: const st=OKAMI.state(); cada paso OKAMI.step(st,dt,velocidad); st.J = 24 puntos LOCALES (x der, y arriba, z adelante, metros).
+   Uso: const st=OKAMI.state(); cada paso OKAMI.step(st,dt,velocidad,{crouch,leap,bite}); st.J = 24 puntos LOCALES (x der, y arriba, z adelante, metros).
    Para el mundo: girar por el yaw y sumar la posición (como toW). Los puntos de reposo son los de models/okami_rig.json. */
 (function(root){
 'use strict';
@@ -40,15 +40,19 @@ const DUTY=.62,LIFT=.09,HZ_K=1.15,STRIDE=.4,CROUCH=.05; // apoyo 62 % del ciclo;
 function state(){const J=RJ.map(p=>p.slice());
   return {J,t:0,ph:0,v:0,head:{y:0,vy:0},tail:[RJ[I.cola1].slice(),RJ[I.cola2].slice()],tailV:[[0,0,0],[0,0,0]],
    feet:LEGS.map(L=>({z:L.home[2],y:L.home[1],plant:true}))}}
-function step(st,dt,speed){
-  dt=Math.min(dt,1/20);st.t+=dt;st.v+=(Math.max(0,speed)-st.v)*Math.min(1,dt*6);const v=st.v;
+/* posturas de ataque (0..1, con muelle): crouch = agazapado antes del salto (el cuerpo baja y las patas se doblan con sus polos),
+   leap = en el aire (delanteras estiradas hacia delante, traseras hacia atrás), bite = cuello y hocico hacia delante */
+const C01=x=>x>0?(x<1?x:1):0,NO={};
+function step(st,dt,speed,o){
+  o=o||NO;dt=Math.min(dt,1/20);const pz=st.pz||(st.pz={c:0,l:0,b:0}),kk=Math.min(1,dt*14);
+  pz.c+=(C01(o.crouch)-pz.c)*kk;pz.l+=(C01(o.leap)-pz.l)*kk;pz.b+=(C01(o.bite)-pz.b)*Math.min(1,dt*20);const c=pz.c,l=pz.l,b=pz.b;st.t+=dt;st.v+=(Math.max(0,speed)-st.v)*Math.min(1,dt*6);const v=st.v;
   // ritmo: crece con la velocidad, y si el paso no cabe en lo que alcanza la pata (STRIDE), se acelera el ritmo en vez de alargar el paso
   const hz=v>.05?Math.max(HZ_K*Math.sqrt(v)+.6,v*DUTY/STRIDE):0;st.ph=(st.ph+hz*dt)%1;
   const stride=hz>0?v*DUTY/hz:0;  // lo que recorre el cuerpo mientras un pie apoya → el pie, quieto en el mundo
   const crouch=-CROUCH*Math.min(1,v/1.5);  // corriendo baja el cuerpo: las patas se doblan y llegan más lejos
   const J=st.J,bob=crouch+(v>.05?.018*Math.min(1,v/2)*Math.cos(st.ph*4*Math.PI):0),pitch=v>.05?.012*Math.sin(st.ph*2*Math.PI):0;
   // tronco: pecho y cadera con el bote del trote; hombros, ancas y cola0 pegados a ellos
-  const ch=add(RJ[I.pecho],[0,bob+pitch,0]),hp=add(RJ[I.cadera],[0,bob-pitch,0]);J[I.pecho]=ch;J[I.cadera]=hp;
+  const ch=add(RJ[I.pecho],[0,bob+pitch-.13*c+.03*l,0]),hp=add(RJ[I.cadera],[0,bob-pitch-.17*c-.03*l,0]);J[I.pecho]=ch;J[I.cadera]=hp;
   for(const n of['hombro_i','hombro_d'])J[I[n]]=add(RJ[I[n]],sub(ch,RJ[I.pecho]));
   for(const n of['anca_i','anca_d','cola0'])J[I[n]]=add(RJ[I[n]],sub(hp,RJ[I.cadera]));
   // patas: el pie apoya (va hacia atrás a la velocidad del cuerpo: quieto en el mundo) o vuela (arco hacia delante)
@@ -56,6 +60,7 @@ function step(st,dt,speed){
     if(v<=.05){F.z+=(h[2]-F.z)*Math.min(1,dt*8);F.y=h[1];F.plant=true}
     else if(q<DUTY){F.z=h[2]+stride*(.5-q/DUTY);F.y=h[1];F.plant=true}
     else{const s=(q-DUTY)/(1-DUTY);F.z=h[2]+stride*(-.5+s);F.y=h[1]+LIFT*Math.min(1,v/1.5+.4)*Math.sin(Math.PI*s);F.plant=false}
+    if(l>0){const lf=k<2?[0,.3,.2]:[0,.24,-.24];F.z+=(h[2]+lf[2]-F.z)*l;F.y+=(h[1]+lf[1]-F.y)*l;if(l>.5)F.plant=false}
     const foot=[h[0],F.y,F.z];
     // el hueso bajo (metatarso/caña) mantiene su largo y su inclinación de reposo; en el aire se recoge un poco
     const tuck=F.plant?0:.35*Math.sin(Math.PI*((q-DUTY)/(1-DUTY)));
@@ -66,7 +71,8 @@ function step(st,dt,speed){
     if(J[L.i[3]][1]<.0)J[L.i[3]][1]=0});
   // cuello y cabeza: muelle amortiguado que sigue al bote con retraso (la cabeza "flota")
   const H=st.head,ky=90,cy=14;H.vy+=(-(H.y-bob*.7)*ky-H.vy*cy)*dt;H.y+=H.vy*dt;
-  J[I.cuello]=add(RJ[I.cuello],[0,bob*.8+H.y*.5,0]);J[I.cabeza]=add(RJ[I.cabeza],[0,H.y,0]);J[I.hocico]=add(RJ[I.hocico],[0,H.y,0]);
+  const hy=-.1*c-.04*b,hzz=.05*c+.13*b;
+  J[I.cuello]=add(RJ[I.cuello],[0,bob*.8+H.y*.5-.11*c-.02*b,.03*c+.06*b]);J[I.cabeza]=add(RJ[I.cabeza],[0,H.y+hy,hzz]);J[I.hocico]=add(RJ[I.hocico],[0,H.y+hy-.03*b,hzz]);
   // cola: 2 eslabones con muelle hacia su reposo (más un vaivén al trotar) y largo fijo
   const sway=v>.05?.06*Math.sin(st.ph*2*Math.PI):0;let prev=J[I.cola0];
   for(let i=0;i<2;i++){const ti=I['cola'+(i+1)],rest=add(J[I['cola'+i]],sub(RJ[ti],RJ[I['cola'+i]]));rest[0]+=sway*(i+1);
