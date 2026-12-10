@@ -102,6 +102,13 @@ timestamp: 2026-12-09T11:10:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-10 07:30 · Claude Code
+- **Fase:** F2 · asedio con la progresión del modo normal y Ciudad de la montaña en asedio y Cacería (pedido de Daniel: «este mapa y la progresión igual en el modo asedio y multiplayer en pvp»; eligió «Asedio = normal», la Cacería solo el mapa).
+- **Hecho:** `kgReal()` en `index.html` (normal o asedio) sustituye a `!TRAIN`/`!SIEGE.on` en la progresión. El asedio abre la armería (2 armas y estilo; sin mapa, prestigio, salida ni retos) y tiene forja con piedras, armas del suelo de la forja normal (una al superar cada oleada), menas, cofres 箱, orbe, martillos, trato del oni, tienda, oro 🪙 y recursos para el árbol (se abre al acabar), bonos del árbol, bajas de armas bloqueadas y logros. Jefes del asedio: Karura, Ō-oni y Ōmukade por turnos. `spawnYokai` pasa por `mapPull`; las armas de la Cacería solo caen dentro del borde y fuera de cajas. El trato del oni también tras el Ōmukade (`hurtBoss`). Textos del ℹ (Asedio y salas) y `CLAUDE.md` al día.
+- **Probado:** `npx vitest run` 54/54, sintaxis, Playwright: armería del asedio, cartas, oleada con oro por bajas, menas, arma al acabar la oleada, forja, martillo, trato del oni y tienda, oro ingresado y árbol al acabar, volver de la carta inicial a la armería; apariciones (jugador, bots, sala, 8 de Cacería) fuera de cajas y dentro del mapa; 25 armas de Cacería, 0 mal colocadas.
+- **No tocado:** Cacería sigue sin Kago (solo el mapa); números de equilibrio (la hoja no cambia); prestigio y bosque fuera del asedio; `main`.
+- **Siguiente:** que Daniel pruebe en Android un asedio (menú → Salas → Asedio) y una Cacería con `?bc=1` o con alguien.
+
 ### 2026-12-09 21:30 · Claude Code
 - **Fase:** F2 · `f2-3` Ōmukade 大百足 v2 (aspecto y terreno).
 - **Hecho:** `src/engine/worm-boss.js` reescrito: cadena Verlet 3D con rastro de la cabeza, agarre a paredes, colisión 3D sin inercia, tope de doblez lateral, `crawlHead` (trepa, rodea, no trepa vallas `edge`), patas con marco de cuerpo (suelo o pared) y patas que patalean en el aire, y renderizador nuevo (placas, quilla, pinchos, cabeza, antenas, forcípulas, patas de la cola). En `index.html`, `YK.omukade` usa `crawlHead` y se estrella contra paredes al embestir.
