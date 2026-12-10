@@ -102,6 +102,12 @@ timestamp: 2026-12-09T11:10:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-10 17:40 · Claude Code
+- **Fase:** F1 · cámara. Daniel: cuando algo tapa al personaje, que se le siga viendo «como en Baldur's Gate»; el efecto de antes (casa entera punteada al 25 %) era pobre.
+- **Hecho:** ventana 窓: `cutStep` (en `fadeOccluders`) mira con `losClear` si algo tapa pies, pecho o cabeza y abre/cierra con muelle `CUT.k`; `CUT_U` lleva el centro del rōnin en coordenadas de cámara, radio (`CUT.R` 1,75 m) y fuerza. `sumi(m,{cut:1})` añade al shader el hueco: solo fragmentos delante del rōnin (≥0,55 m) y por encima de sus pies, borde ondulado con ruido, punteado y aro de tinta. Lo llevan terrazas/suelo de la ciudad, `townMat` (casas y piezas) y piezas del bosque. Silueta: `zmodel.js` `cfg.xray` (solo `ZMP`) dibuja la malla otra vez con `depthFunc` Greater en rojo tinta con borde (`ZMP.xrayU`). `AV` y `?v=` de zmodel subidos a `20261210x`. Fuera: `townFade` ya no se llama y el bosque solo se transparenta con la cámara dentro de una pieza.
+- **Probado:** sintaxis, vitest 66/66, Playwright detrás de una terraza de 4 m: sin efecto el rōnin no se ve; con la ventana se ve entero en el hueco; con solo la silueta se ve el contorno rojo. Sin errores de shader.
+- **No tocado / pendiente:** fps en Android sin medir; sin silueta con el protagonista en palos ni para zombis.
+
 ### 2026-12-10 16:50 · Claude Code
 - **Fase:** F1 · arreglo. Daniel: «el personaje se queda hundido en la pared y no se le ve» (colgado/trepando en los muros de la ciudad).
 - **Causa:** `rockFace`/`stoneFace` dibujan bultos, ceja y talud que salen de la caja de colisión (ishigaki hasta 0,8 m abajo; ceja de roca hasta ~1,4 m) y el rōnin se pega a la caja.
