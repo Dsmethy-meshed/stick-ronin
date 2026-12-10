@@ -4098,7 +4098,7 @@ const TYPE_I={katana:'刀',maza:'棒',nito:'双',odachi:'太',naginata:'薙',tek
 const WDESC={katana:'Equilibrada. Combo rápido de 3 tajos; el último gira y barre. Mantener: desenvaine. Especial: lanzar y teletransporte.',maza:'Pesada y lenta. Mantener: golpe al suelo. Especial: embestida que lanza.',
  nito:'Dos katanas, muy ágil. Mantener: modo demonio (corres más rápido cortando todo lo que tocas). Especial: doble paso en zigzag.',odachi:'Enorme, barridos larguísimos. Combo: tajo der→izq, izq→der y diagonal final. Mantener: tajo vertical imparable (te golpean menos mientras cargas). Especial: lanza la espada hacia arriba y te teletransportas a ella para reposicionarte. En el aire a más de 3 m, atacar = picado con onda enorme (puedes usar el gancho durante la caída).',
  naginata:'Barridos amplios a media distancia. Mantener: giro sobre el asta. Especial: salto con pértiga que acaba en barrido.',tekko:'Puños de hierro, cuerpo a cuerpo puro. Combo: directo, cruzado, gancho y uppercut que lanza al enemigo por los aires (y en el aire recibe crítico). Mantener: puñetazo al suelo. Especial: AGARRE, coges un zombi y lo lanzas contra los demás.',
- kusarigama:'Arcos rápidos y largos con la cadena. Mantener: torbellino de 3 s a tu alrededor (arco corto, largo, corto, largo…), luego vuelve a empezar. Especial: lanza la hoz hacia donde apuntas y te arrastras tras ella; mantenlo para lanzarla más lejos (la que más llega de todas).',ofuda:'Talismanes de onmyōji: lanzas ofuda que buscan al enemigo y estallan (llevan tu bendición de ataque). En el aire, a pie: lanzas un talismán al suelo, te teletransportas a él y sueltas una onda (más grande cuanto más alto estabas); disparar en el aire, solo subido en la grulla. Persiguen al enemigo también hacia arriba y hacia abajo. Toque en combo: 1, 1 y 3 en abanico; la rareza y el afilado suben cuántos lanzas, su alcance, su explosión y la cadencia. Mantener: cargas y al soltar estallas a tu alrededor y sales despedido hacia arriba. Especial: GRULLA, montas un pájaro de papel que vuela libre y rápido (2 s; 3 Rara, 4,5 Épica y sin límite Legendaria); montado, solo tu primer combo aplica los efectos de las bendiciones; pulsa el especial otra vez para saltar y la grulla se lanza al enemigo más cercano y explota.',
+ kusarigama:'Arcos rápidos y largos con la cadena. Mantener: torbellino de 3 s a tu alrededor (arco corto, largo, corto, largo…), luego vuelve a empezar. Especial: la hoz va sola al enemigo más fuerte que ves, te arrastra hasta él y al llegar sales despedido hacia arriba con una onda que lo golpea; sin nadie a la vista, hacia donde apuntas (mantenlo para lanzarla más lejos, la que más llega de todas).',ofuda:'Talismanes de onmyōji: lanzas ofuda que buscan al enemigo y estallan (llevan tu bendición de ataque). En el aire, a pie: lanzas un talismán al suelo, te teletransportas a él y sueltas una onda (más grande cuanto más alto estabas); disparar en el aire, solo subido en la grulla. Persiguen al enemigo también hacia arriba y hacia abajo. Toque en combo: 1, 1 y 3 en abanico; la rareza y el afilado suben cuántos lanzas, su alcance, su explosión y la cadencia. Mantener: cargas y al soltar estallas a tu alrededor y sales despedido hacia arriba. Especial: GRULLA, montas un pájaro de papel que vuela libre y rápido (2 s; 3 Rara, 4,5 Épica y sin límite Legendaria); montado, solo tu primer combo aplica los efectos de las bendiciones; pulsa el especial otra vez para saltar y la grulla se lanza al enemigo más cercano y explota.',
  kama:'Dos hoces muy rápidas; el 4.º golpe es un torbellino. Mantener: lanzar las hoces. Especial: aparecer a su espalda.',tanegashima:'Mosquete pesado: apunta solo al más cercano (diana roja); la bala atraviesa y estalla. Saltar: disparas al suelo y sales despedido, hasta 3 veces en el aire, con daño en área abajo (lleva tu bendición de ataque). Mantener: apuntar. Especial: mantenlo para ver la guía (arrastra el dedo para apuntar) y suelta: descarga de perdigones que te lanza hacia atrás.',
  yumi:'Apunta solo al enemigo más cercano (marca roja) y puedes disparar corriendo hacia atrás. Toque: ráfaga de 3 flechas (recarga 0,4 s). Mantener: flecha gigante que atraviesa toda la línea (tarda en cargar). Especial: bomba de humo y saltas; flotando apuntas un círculo en el suelo (stick para moverlo, mantén para apuntar más), disparas una flecha explosiva ahí y sales despedido con una voltereta; luego flotas. En el aire: disparar te mantiene flotando; a la 3ª flecha caes clavando el gancho con onda de choque.',shuriken:'Shuriken que rebotan, muy ágil. Toque en combo: 1 shuriken, luego 2 seguidos y luego 5 de golpe en abanico (tras ese, espera un poco más). Mantener: METRALLETA, ráfaga continua de shurikens (unos 8 por segundo) sin dejar de correr; a los 3 s se recalienta un momento; al soltar tras 1 s, abanico de kunai. Es la única arma que dispara corriendo casi a toda velocidad. Especial: bomba de humo y desapareces.'};
 var RUN=null;let SM={},EF={},LOOT=[],PROJ=[],UID=1,DELAY=[];
@@ -7041,8 +7041,9 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closes
 setTimeout(()=>{verWelcome();verCheck()},1200);setInterval(()=>{if(state!=='play')verCheck()},60000);
 /* ================= KUSARIGAMA =================
    Toque: arcos rápidos con la cadena. Mantener: torbellino de 3 s (arco corto, largo, corto, largo…) que daña alrededor.
-   Especial: lanza la hoz en la dirección que apuntas y te arrastras tras ella; mantener = más lejos (la que más llega). */
-const KUSA={whirlT:3,wind:.15,rS:1.7,rL:3.5,hookMin:8,hookMax:24,hookV:42,hookVmax:30,pull:26};
+   Especial (10 dic 2026, Daniel): la hoz va sola al enemigo más fuerte que ves (jefe > yokai > más vida, `kusaPick`), te arrastra hasta él y al llegar sales despedido
+   hacia arriba con una onda sobre él (`kusaBurst`). Sin nadie a la vista: hacia donde apuntas, como antes. */
+const KUSA={whirlT:3,wind:.15,rS:1.7,rL:3.5,hookMin:8,hookMax:24,hookV:42,hookVmax:30,pull:26,seek:22,tgV:46,upVy:13,shR:3.2,shD:3,shTg:5};
 function chainDraw(a,b,sag){const N=10;let prev=a;for(let i=1;i<=N;i++){const t=i/N,s=(sag||0)*Math.sin(t*Math.PI);const p=[lerp(a[0],b[0],t),lerp(a[1],b[1],t)-s,lerp(a[2],b[2],t)];limb(prev,p,.017,PCOL.dark);prev=p}}
 function startWhirl(){if(KS.ham.kusariuzu)kgZone('whirl',P.x,P.z,4,3,.6);P.whirl={t:0,ang:P.yaw,hit:new Set(),half:0,id:'wh'+(UID++)};P.atk=null;sfx('whoosh')}
 function whirlR(W){const w=P.whirl,ph=Math.floor(w.prog/Math.PI),f=(w.prog%Math.PI)/Math.PI,a=ph%2?KUSA.rL:KUSA.rS,b=ph%2?KUSA.rS:KUSA.rL,e=Math.sin(f*Math.PI);
@@ -7061,10 +7062,25 @@ function updWhirl(md){const w=P.whirl,W=weapon();if(W.id!=='kusarigama'||P.dead)
   if(n){P.blade=1;hitstop=Math.max(hitstop,.02)}}
  if(w.t>=KUSA.whirlT){P.whirl=null;P.atkBuf=0;sfx('sheath')}}
 // especial: lanzar la hoz y arrastrarse tras ella
-function kusaSpecial(md){const d=md.m>.2?Math.atan2(md.x,md.z):P.yaw;P.kHold={t:0,dir:d};P.atk=null;P.charge=null;P.whirl=null}
-function kusaThrow(){const H=P.kHold;P.kHold=null;const k=clamp(H.t/1,0,1),sp=SM.spc||1;
- const max=(KUSA.hookMin+(KUSA.hookMax-KUSA.hookMin)*k)*sp,v=KUSA.hookV+(KUSA.hookVmax-KUSA.hookV)*k,d=H.dir;
- P.yaw=P.heading=d;P.khook={ph:'out',p:[P.x+Math.sin(d)*.6,P.y+1.2,P.z+Math.cos(d)*.6],dir:d,v,max,trav:0,hit:new Set(),k};
+function kusaSpecial(md){const d=md.m>.2?Math.atan2(md.x,md.z):P.yaw;P.kHold={t:0,dir:d};P.atk=null;P.charge=null;P.whirl=null;
+ const tg=kusaPick();if(tg){P.kHold.tg=tg;P.kHold.t=1;kusaThrow()}}
+/* el más fuerte a la vista y a tiro: jefe > yokai/oni > zombi, y entre iguales el de más vida */
+const KUSA_BOSS={ooni:1,karura:1,omukade:1};
+function kusaPick(){const R=KUSA.seek*(SM.spc||1),o=[P.x,P.y+1.2,P.z];let best=null,bs=-1;
+ for(const z of zs){if(!z.alive||z.iaiT>0||z.ally)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,dz);if(d>R||d<1.2)continue;
+  const sc=(KUSA_BOSS[z.kind]?1e6:z.kind?1e4:z.spider?0:1e3)+(z.hp||0)*10-d*.01;if(sc<=bs)continue;
+  if(!losClear(o,[z.x,(z.y||0)+(z.h||1.8)*.5,z.z]))continue;best=z;bs=sc}
+ return best}
+/* llegada: te lanza al aire y onda sobre el objetivo */
+function kusaBurst(K){const z=K.tg,c=z&&z.alive?[z.x,z.y||0,z.z]:[P.x,groundAt(P.x,P.y+.1,P.z),P.z];
+ P.vy=KUSA.upVy*(1+(KS.jmp||0));P.onGround=false;P.jumping=true;P.coyote=0;P.floatT=.35;P.vx*=.3;P.vz*=.3;P.dashT=0;P.inv=Math.max(P.inv,.35);
+ const R=KUSA.shR*(SM.rng||1);ring(c,R,.35);kgWave([c[0],c[1]+.1,c[2]],R,'#c8102e',.4);dust(c,10,2.6,true);sparks([c[0],c[1]+1,c[2]],[0,1,0],14,[1,.35,.3]);
+ sfx('blunt');sfx('whoosh');shake=Math.max(shake,.2);kgVib(25);
+ for(const e of zs){if(!e.alive||e.iaiT>0)continue;const dx=e.x-c[0],dz=e.z-c[2],d=Math.hypot(dx,dz);if(d>R+(e.r||.3)||Math.abs((e.y||0)-c[1])>2.2)continue;
+  const k=1/(d||1);procKill(e,[dx*k*6,7,dz*k*6],true,true,e===z?KUSA.shTg:KUSA.shD)}}
+function kusaThrow(){const H=P.kHold;P.kHold=null;const k=clamp(H.t/1,0,1),sp=SM.spc||1,tg=H.tg||null;
+ const max=tg?KUSA.seek*sp*1.3:(KUSA.hookMin+(KUSA.hookMax-KUSA.hookMin)*k)*sp,v=tg?KUSA.tgV:KUSA.hookV+(KUSA.hookVmax-KUSA.hookV)*k,d=tg?Math.atan2(tg.x-P.x,tg.z-P.z):H.dir;
+ P.yaw=P.heading=d;P.khook={ph:'out',p:[P.x+Math.sin(d)*.6,P.y+1.2,P.z+Math.cos(d)*.6],dir:d,v,max,trav:0,hit:new Set(),k,tg};
  sfx('hook');sfx('whoosh');P.dashCd=.9/(SM.cd||1)}
 function updKHook(md){
  if(P.kHold){const H=P.kHold;if(md.m>.2)H.dir=Math.atan2(md.x,md.z);P.yaw=P.heading=H.dir;
@@ -7072,14 +7088,18 @@ function updKHook(md){
    if(tick%3===0){const L=(KUSA.hookMin+(KUSA.hookMax-KUSA.hookMin)*clamp(H.t,0,1))*(SM.spc||1);for(let i=1;i<=4;i++){const r=i/4*L;addP({k:'s',x:P.x+Math.sin(H.dir)*r,y:P.y+1.2,z:P.z+Math.cos(H.dir)*r,vx:0,vy:0,vz:0,life:.1,max:.1,size:.06,c:H.rd?[1,.4,.3]:[1,1,1]})}}}
   else kusaThrow();return}
  const K=P.khook;if(!K)return;
- if(K.ph==='out'){const st=K.v*DT,ux=Math.sin(K.dir),uz=Math.cos(K.dir);
+ if(K.ph==='out'){if(K.tg&&!K.tg.alive)K.tg=null;
+  /* teledirigida: sigue al objetivo en 3D */
+  if(K.tg){const T=K.tg;K.dir=Math.atan2(T.x-K.p[0],T.z-K.p[2]);const ty=(T.y||0)+(T.h||1.8)*.5;K.p[1]+=clamp(ty-K.p[1],-K.v*DT,K.v*DT)}
+  const st=K.v*DT,ux=Math.sin(K.dir),uz=Math.cos(K.dir);
   for(let s=0;s<3;s++){K.p[0]+=ux*st/3;K.p[2]+=uz*st/3;K.trav+=st/3;
-   if(pointBox(K.p[0],K.p[1],K.p[2])){K.p[0]-=ux*.3;K.p[2]-=uz*.3;K.ph='pull';K.wall=1;sparks(K.p,[-ux,.5,-uz],8,[1,.8,.4]);sfx('blunt');break}
-   for(const z of zs){if(!z.alive||K.hit.has(z))continue;if(Math.hypot(z.x-K.p[0],z.z-K.p[2])<.6+(z.r||.3)&&K.p[1]>z.y-.2&&K.p[1]<z.y+(z.h||1.8)+.3){K.hit.add(z);procKill(z,[ux*5,4,uz*5],false,true,1.5);K.ph='pull';break}}
+   if(pointBox(K.p[0],K.p[1],K.p[2])){K.p[0]-=ux*.3;K.p[2]-=uz*.3;K.ph='pull';K.wall=1;K.tg=null;sparks(K.p,[-ux,.5,-uz],8,[1,.8,.4]);sfx('blunt');break}
+   for(const z of zs){if(!z.alive||K.hit.has(z)||K.tg&&z!==K.tg)continue;if(Math.hypot(z.x-K.p[0],z.z-K.p[2])<.6+(z.r||.3)&&K.p[1]>(z.y||0)-.2&&K.p[1]<(z.y||0)+(z.h||1.8)+.3){K.hit.add(z);procKill(z,K.tg?[0,0,0]:[ux*5,4,uz*5],false,true,1.5);if(K.tg)K.p=[z.x,K.p[1],z.z];K.ph='pull';break}}
    if(K.ph!=='out')break;if(K.trav>=K.max){K.ph='pull';break}}
   if(K.ph==='pull'){const dx=K.p[0]-P.x,dz=K.p[2]-P.z,dist=Math.hypot(dx,dz);const t=Math.max(.06,(dist-.9)/KUSA.pull);startDash(Math.atan2(dx,dz),KUSA.pull,t,'cut');
-   const gy=K.wall?Math.max(0,K.p[1]-P.y):0;if(gy>.5)P.vy=Math.min(12,4+gy*2);K.end=t;K.pt=0;sfx('hook');shake=Math.max(shake,.08)}}
- else{K.pt+=DT;if(K.pt>=K.end+.05||P.dead)P.khook=null}}
+   const gy=K.wall||K.tg?Math.max(0,K.p[1]-1.2-P.y):0;if(gy>.5)P.vy=Math.min(12,4+gy*2);K.end=t;K.pt=0;sfx('hook');shake=Math.max(shake,.08)}}
+ else{K.pt+=DT;if(K.tg&&!K.done&&(K.pt>=K.end||Math.hypot(K.tg.x-P.x,K.tg.z-P.z)<1.3+(K.tg.r||.3))){K.done=1;kusaBurst(K)}
+  if(K.pt>=K.end+.05||P.dead){if(K.tg&&!K.done&&!P.dead)kusaBurst(K);P.khook=null}}}
 /* ================= NOMBRE + RANKING ================= */
 const NAME_KEY='stickronin_name',LOC_RANK='stickronin_rank_local';
 let playerName='';try{playerName=localStorage.getItem(NAME_KEY)||''}catch(e){}

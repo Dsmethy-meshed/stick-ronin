@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-10T21:00:00+01:00
+timestamp: 2026-12-10T22:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -103,6 +103,15 @@ timestamp: 2026-12-10T21:00:00+01:00
 ---
 
 ## 4. Registro de relevos (más reciente arriba)
+
+### 2026-12-10 22:00 · Claude Code
+- **Hecho:** especial de la kusarigama (CADENA), a petición de Daniel.
+  - La hoz va sola al enemigo más fuerte que ves y tienes a tiro (`kusaPick`: jefe > yokai/oni > zombi; entre iguales, el de más vida; a 22 m como mucho y con línea de visión).
+  - Te arrastra hasta él y, al llegar, sales despedido hacia arriba (`KUSA.upVy` 13) con una onda de 3,2 m sobre él (`kusaBurst`): 5 al objetivo y 3 a los de alrededor.
+  - Si no hay nadie a la vista, funciona como antes: mantener para apuntar y soltar.
+- **Probado:** en el dojo, engancha al oni, rompe su armadura (破), sube 3,9 m y mata a los zombis de alrededor; sin errores; Vitest 81/81.
+- **No tocado:** combo, torbellino, recarga (5 s) y hoja de equilibrio.
+- **Siguiente:** que Daniel lo pruebe en Android y diga si la altura o la onda se quedan cortas.
 
 ### 2026-12-10 21:00 · Claude Code
 - **Hecho:** repaso de Hero VFX 墨 tras la prueba de Daniel en Android.

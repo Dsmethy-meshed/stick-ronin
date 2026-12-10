@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-10 21:00",
-    updatedBy: "Claude Code — Repaso de Hero VFX 墨: círculo plano, efectos con vida máxima y menos ganchos",
+    updatedAt: "2026-12-10 22:00",
+    updatedBy: "Claude Code — Kusarigama: la cadena busca al más fuerte, te arrastra y te lanza al aire con una onda",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -178,6 +178,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-10 22:00",
+      agent: "Claude Code",
+      phase: "F1 · Kusarigama: cadena al más fuerte",
+      done: "Especial CADENA: la hoz va sola al enemigo más fuerte a la vista (kusaPick: jefe > yokai > zombi, más vida), te arrastra y al llegar te lanza al aire con una onda de 3,2 m (kusaBurst). Sin nadie a la vista, como antes. Probado en el dojo con un oni.",
+      notDone: "Sin probar en Android.",
+      next: "Daniel lo prueba y ajustamos altura/daño de la onda.",
+    },
     {
       date: "2026-12-10 21:00",
       agent: "Claude Code",
