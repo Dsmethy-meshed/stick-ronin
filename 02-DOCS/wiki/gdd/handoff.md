@@ -102,6 +102,10 @@ timestamp: 2026-12-09T11:10:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-10 18:05 · Claude Code
+- **Hecho:** a petición de Daniel, la ventana 窓 y la silueta se encienden por separado y se ajustan en Ajustes → Gráficos → «Ver al rōnin cuando algo lo tapa»: `KGFX.win`/`KGFX.sil` (interruptores) y deslizadores `KGFX.winR` (tamaño 1-3 m) y `KGFX.silA` (intensidad 20-160 %), guardados en `stickronin_fx`.
+- **Probado:** Playwright a 412×915: la tarjeta aparece, los interruptores cambian y el deslizador guarda 2,40 m; prueba de la ventana sin errores. Falta Android.
+
 ### 2026-12-10 17:40 · Claude Code
 - **Fase:** F1 · cámara. Daniel: cuando algo tapa al personaje, que se le siga viendo «como en Baldur's Gate»; el efecto de antes (casa entera punteada al 25 %) era pobre.
 - **Hecho:** ventana 窓: `cutStep` (en `fadeOccluders`) mira con `losClear` si algo tapa pies, pecho o cabeza y abre/cierra con muelle `CUT.k`; `CUT_U` lleva el centro del rōnin en coordenadas de cámara, radio (`CUT.R` 1,75 m) y fuerza. `sumi(m,{cut:1})` añade al shader el hueco: solo fragmentos delante del rōnin (≥0,55 m) y por encima de sus pies, borde ondulado con ruido, punteado y aro de tinta. Lo llevan terrazas/suelo de la ciudad, `townMat` (casas y piezas) y piezas del bosque. Silueta: `zmodel.js` `cfg.xray` (solo `ZMP`) dibuja la malla otra vez con `depthFunc` Greater en rojo tinta con borde (`ZMP.xrayU`). `AV` y `?v=` de zmodel subidos a `20261210x`. Fuera: `townFade` ya no se llama y el bosque solo se transparenta con la cámara dentro de una pieza.
