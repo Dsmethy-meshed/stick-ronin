@@ -30,14 +30,14 @@ const IU=()=>window.INKS?INKS.u:(IU.d||(IU.d={on:{value:0},wModel:{value:.028},o
    primero las del dispositivo (localStorage 'stickronin_mfix_<nombre>'), si no, models/<nombre>_fix.json (si el _rig.json dice hasFix) */
 const FIXKEY=n=>'stickronin_mfix_'+n;
 // versión de los archivos de modelos: SÚBELA (aquí y en el ?v= de las etiquetas <script> de las páginas) cada vez que cambien los modelos o este archivo
-const AV='20261206c',vq=u=>u+'?v='+AV;
+const AV='20261210x',vq=u=>u+'?v='+AV;
 async function loadFix(name,url,rig){let f=null;try{f=JSON.parse(localStorage.getItem(FIXKEY(name))||'null')}catch(_){}
  if(!f&&rig.hasFix){try{const r=await fetch(vq(url.replace(/\.glb$/,'_fix.json')));if(r.ok)f=await r.json()}catch(_){}}return f}
 function mk(cfg){
 // esqueleto: por defecto el de palos (12 puntos, 11 tramos); un _rig.json con 'segs' trae uno propio (jefes): sus tramos [a,b], nº de puntos = RJ.length,
 // 'enc' = divisor con el que prep guardó el índice de tramo en el color, 'center' = punto que marca la distancia del LOD, 'K'/'smin'/'smax' = escala y estiramiento
 let SG=SEGS,NSm=NS,TWm=TW,NJ=12,ENC=10,CEN=3,PQm=PQ;
-const ZM={ready:false,failed:false,K:1.96,smin:cfg.smin==null?.65:cfg.smin,smax:cfg.smax==null?1.6:cfg.smax,cap:cfg.cap||120,glow:cfg.glow==null?.12:cfg.glow,wash:!!cfg.wash,dqs:!!cfg.dqs,base:null,n:0,ink:false,
+const ZM={xrayU:{value:1},ready:false,failed:false,K:1.96,smin:cfg.smin==null?.65:cfg.smin,smax:cfg.smax==null?1.6:cfg.smax,cap:cfg.cap||120,glow:cfg.glow==null?.12:cfg.glow,wash:!!cfg.wash,dqs:!!cfg.dqs,base:null,n:0,ink:false,
  parts:[],lodD:[5,9],lodS:1,lodOn:false,lx:0,lz:0,lodN:[0,0,0]};
 // lee un .glb preparado por prep_tripo.py: geometría en el mundo y, del color de cada vértice, sus 2 tramos y la proporción
 async function readGeo(url){
@@ -61,7 +61,8 @@ function mkPart(g,scene){
   const I=new THREE.Matrix4(),mesh=new THREE.InstancedMesh(g,ZM.mat,ZM.cap);mesh.frustumCulled=false;for(let i=0;i<ZM.cap;i++)mesh.setMatrixAt(i,I);
   mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(ZM.cap*3),3);mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);mesh.count=0;scene.add(mesh);
   const ol=new THREE.InstancedMesh(g,ZM.om,ZM.cap);ol.frustumCulled=false;for(let i=0;i<ZM.cap;i++)ol.setMatrixAt(i,I);ol.count=0;ol.visible=false;scene.add(ol);
-  const P={g,mesh,outline:ol,body,dis,n:0};ZM.parts.push(P);return P}
+  let xr=null;if(ZM.xm){xr=new THREE.InstancedMesh(g,ZM.xm,ZM.cap);xr.frustumCulled=false;for(let i=0;i<ZM.cap;i++)xr.setMatrixAt(i,I);xr.count=0;xr.visible=false;xr.renderOrder=20;scene.add(xr)}
+  const P={g,mesh,outline:ol,xray:xr,body,dis,n:0};ZM.parts.push(P);return P}
 ZM.load=async function(url,scene,lods){
  try{
   await needGLTF();
@@ -111,6 +112,13 @@ ZM.load=async function(url,scene,lods){
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 zmOC;').replace('#include <fog_fragment>','gl_FragColor.rgb=zmD>.001?gl_FragColor.rgb:zmOC;\n#include <fog_fragment>')};
   if(rig.tex||rig.pal){om.polygonOffset=true;om.polygonOffsetFactor=2;om.polygonOffsetUnits=40} // jefes: el contorno se dibuja un poco más atrás para que no asome por las plumas finas
   om.customProgramCacheKey=()=>key+'Out'+ZM.K;
+  /* silueta a través de los muros (10 dic 2026, cfg.xray): la misma malla, solo donde algo la tapa (depthFunc Greater), en rojo tinta con borde brillante.
+     La profundidad se adelanta 0,5 m para que el cuerpo no se vea «a través» de sí mismo (brazo detrás del torso) */
+  if(cfg.xray){const xm=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,depthWrite:false,depthFunc:THREE.GreaterDepth});if(Object.keys(odefs).length)xm.defines=Object.assign({},odefs);
+   xm.onBeforeCompile=sh=>{mat.onBeforeCompile(sh);sh.uniforms.zmXA=ZM.xrayU;
+    sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 zq=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+.5,1.);gl_Position.z=zq.z/zq.w*gl_Position.w;}');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float zmXA;').replace('#include <fog_fragment>','{float fr=1.-abs(dot(normalize(normal),normalize(vViewPosition)));fr*=fr;float zh=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float za=(.38+.6*fr)*zmXA;if(zmD>.001||zh>.72+.28*fr)za=0.;gl_FragColor=vec4(mix(vec3(.42,.02,.05),vec3(1.,.32,.3),fr),za);}\n#include <fog_fragment>')};
+   xm.customProgramCacheKey=()=>key+'X'+ZM.K;ZM.xm=xm}
   ZM.mat=mat;ZM.om=om;const P0=mkPart(g,scene);ZM.mesh=P0.mesh;ZM.outline=P0.outline;ZM.dis=P0.dis;
   ZM.map=map;ZM.setRig((fix&&fix.RJ)||rig.RJ,Object.assign({},rig.root,fix&&fix.root||{}));
   ZM.ready=true;
@@ -164,7 +172,7 @@ ZM.add=function(J,yaw,s,vis,col,dis,lod){if(!ZM.ready||ZM.n>=ZM.cap)return false
  P.body.array[i]=row;P.mesh.setColorAt(i,col||ZM.base);P.dis.array[i]=dis||0;return true};
 ZM.end=function(){if(!ZM.ready)return;
  const gl=ZM.ink?(ZM.wash?0:(window.INKS?INKS.v.eGlow:.015)):ZM.glow;ZM.mat.emissive.setScalar(gl);ZM.tex.needsUpdate=true;
- for(const P of ZM.parts){P.mesh.count=P.n;P.mesh.visible=P.n>0;P.outline.count=P.n;P.outline.visible=ZM.ink&&P.n>0;
+ for(const P of ZM.parts){P.mesh.count=P.n;P.mesh.visible=P.n>0;P.outline.count=P.n;P.outline.visible=ZM.ink&&P.n>0;if(P.xray){P.xray.count=P.n;P.xray.visible=ZM.xrayU.value>.01&&P.n>0}
   if(P.n){P.mesh.instanceColor.needsUpdate=true;P.dis.needsUpdate=true;P.body.needsUpdate=true}}};
 ZM.segKey=segKey;
 return ZM}
@@ -172,7 +180,7 @@ function segRot(out,ra,rb,ja,jb){_a.subVectors(rb,ra).applyQuaternion(_qy);const
  _b.set(jb[0]-ja[0],jb[1]-ja[1],jb[2]-ja[2]);const l1=_b.length();if(l1<1e-6){out.copy(_qy);return}_b.multiplyScalar(1/l1);
  out.setFromUnitVectors(_a,_b).multiply(_qy)}
 window.ZM=mk({cap:120,glow:.12});
-window.ZMP=mk({cap:8,glow:0,wash:true,dqs:true,smin:.86,smax:1.15});
+window.ZMP=mk({xray:true,cap:8,glow:0,wash:true,dqs:true,smin:.86,smax:1.15});
 window.ZMO=mk({cap:24,glow:.12});
 window.ZMK=mk({cap:2,glow:0}); // Karura (karura.glb, esqueleto propio de 21 tramos, con textura)
 window.ZMG=mk({cap:2,glow:0}); // Ō-oni (ooni.glb, esqueleto propio, con textura)

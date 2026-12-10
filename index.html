@@ -570,7 +570,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/worm-boss.js?v=20261209b"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261207a"></script>
-<script src="models/zmodel.js?v=20261206c"></script>
+<script src="models/zmodel.js?v=20261210x"></script>
 <script src="engine/sumie-post.js?v=20261207a"></script>
 <script>
 {
@@ -807,9 +807,15 @@ const FOR={bound:28,bark:0x2a2226,barkTop:0x6b5d5c,plank:0x3a2c28,plankTop:0x8d7
  rim: ancho del contorno · dry: pincelada seca en la sombra · wash: papel en la luz · stain: borde oscuro de las manchas (suelo) */
 const SUMI={ink:0x1a1216,paper:0xf1e7dc,rim:.27,dry:.62,wash:.3,sat:.86,hull:.035},SUMI_U={q:{value:1},ink:{value:new THREE.Color(SUMI.ink)},paper:{value:new THREE.Color(SUMI.paper)}};
 const SUMI_N='float sH(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float sN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(sH(i),sH(i+vec3(1,0,0)),f.x),mix(sH(i+vec3(0,1,0)),sH(i+vec3(1,1,0)),f.x),f.y),mix(mix(sH(i+vec3(0,0,1)),sH(i+vec3(1,0,1)),f.x),mix(sH(i+vec3(0,1,1)),sH(i+vec3(1,1,1)),f.x),f.y),f.z);}';
+/* ventana 窓 (10 dic 2026, a petición de Daniel, «como en Baldur's Gate»): si algo tapa al rōnin, se abre en ello un hueco redondo de borde de pincel
+   (solo lo que está DELANTE de él y por encima de sus pies; el suelo no). CUT_U lo rellena cutStep cada fotograma; s = centro en tangente de cámara,
+   radio y fuerza (0 = cerrado, sube y baja con muelle); d = profundidad del rōnin y altura de sus pies. Lo usan los materiales sumi con {cut:1} */
+const CUT_U={s:{value:new THREE.Vector4(0,0,.1,0)},d:{value:new THREE.Vector2(0,-99)},t:{value:0}},CUT={k:0,R:1.75};
+const CUT_GL='if(cutS.w>.01&&vSV.z<cutD.x-.55&&vSW.y>cutD.y+.25){vec2 cdv=-vSV.xy/vSV.z-cutS.xy;float can=atan(cdv.y,cdv.x),cwb=1.+.085*sin(can*5.+cutT*.5)+.05*sin(can*12.-cutT*.8)+.07*(sN(vSW*1.6)-.5);float ck=length(cdv)/max(cutS.z*cutS.w*cwb,1e-4);float chh=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(ck<.78||ck<1.&&chh>(ck-.78)/.22)discard;cutRim=(1.-smoothstep(.97,1.13,ck))*cutS.w;}';
 function sumi(m,o){o=Object.assign({rim:SUMI.rim,dry:SUMI.dry,wash:SUMI.wash,stain:0},o||{});const ob=m.onBeforeCompile,key=m.customProgramCacheKey(),F=v=>v.toFixed(3);
  m.onBeforeCompile=function(sh,q){ob.call(this,sh,q);Object.assign(sh.uniforms,{sQ:SUMI_U.q,sOn:INKS.u.on,sInk:SUMI_U.ink,sPap:SUMI_U.paper});
   sh.vertexShader='varying vec3 vSN,vSV,vSW;\n'+sh.vertexShader.replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\nvSN=transformedNormal;').replace('#include <project_vertex>','#include <project_vertex>\nvSV=-mvPosition.xyz;{vec4 sw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nsw=instanceMatrix*sw;\n#endif\nvSW=(modelMatrix*sw).xyz;}');
+  if(o.cut){Object.assign(sh.uniforms,{cutS:CUT_U.s,cutD:CUT_U.d,cutT:CUT_U.t});sh.fragmentShader='uniform vec4 cutS;uniform vec2 cutD;uniform float cutT;float cutRim=0.;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+CUT_GL).replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.07,.055,.05),cutRim*.88);\n#include <fog_fragment>')}
   sh.fragmentShader='varying vec3 vSN,vSV,vSW;uniform float sOn,sQ;uniform vec3 sInk,sPap;'+SUMI_N+'\n'+sh.fragmentShader.replace('#include <envmap_fragment>','if(sOn>.5){vec3 N=normalize(vSN);float nd=abs(dot(N,normalize(vSV))),up=dot(N,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),L=dot(outgoingLight,vec3(.3,.59,.11))/max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),.04);float n1=.5,n2=.5;if(sQ>.5){n1=sN(vSW*vec3(.55,.9,.55));n2=sN(vSW*6.5);}vec3 c=mix(vec3(dot(outgoingLight,vec3(.3,.59,.11))),outgoingLight,'+F(SUMI.sat)+');'+
    'c=mix(c,sPap,'+F(o.wash)+'*smoothstep(.45,.75,n1*.7+n2*.3)*smoothstep(.7,1.,L));'+
    'float st=sQ<.5?0.:smoothstep(.46,.6,sN(vec3(vSW.x*6.5+vSW.y*.5,vSW.y*.75,vSW.z*6.5)));c=mix(c,sInk,'+F(o.dry)+'*st*(1.-smoothstep(.5,.95,L)));'+
@@ -885,7 +891,7 @@ function townVisual(){const G0=new THREE.Group();scene.add(G0);MAP0.push(G0);TOW
      if(!inF(x,z)||hT(x,z))continue;const c=col(k<.4?'#c9c0b0':k<.7?'#bdb3a2':'#d2c9b9',.9+k*.12);if(along)quad(P(u0,v1),P(u1,v1),P(u1,v0),P(u0,v0),c);else quad(P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1),c)}a+=h}}}
  for(const b of BOXES)if(b.step){const k=.85+R()*.15;boxG(b.x0,b.x1,b.y0,b.y1,b.z0,b.z1,col('#8f887e',k),col('#b3aa9c',k))}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.computeVertexNormals();
- const T=new THREE.Mesh(g,sumi(new THREE.MeshLambertMaterial({vertexColors:true}),{stain:.5}));T.castShadow=T.receiveShadow=true;G0.add(T);
+ const T=new THREE.Mesh(g,sumi(new THREE.MeshLambertMaterial({vertexColors:true}),{stain:.5,cut:1}));T.castShadow=T.receiveShadow=true;G0.add(T);
  /* suelo de fuera de la valla: tierra y musgo más oscuros, del borde hasta lejos, para que la forma natural se lea desde la cámara */
  {const pos=[],cl=[],N=TOWN.R.length,R2=k=>{const a=2*Math.PI*k/N;return[Math.cos(a),Math.sin(a)]};for(let k=0;k<N;k++){const A=R2(k),B=R2((k+1)%N),ra=TOWN.R[k]+.35,rb=TOWN.R[(k+1)%N]+.35,oa=60/Math.max(Math.abs(A[0]),Math.abs(A[1])),ob=60/Math.max(Math.abs(B[0]),Math.abs(B[1])),y=.03;
    const p0=[A[0]*ra,y,A[1]*ra],p1=[B[0]*rb,y,B[1]*rb],p2=[B[0]*ob,y,B[1]*ob],p3=[A[0]*oa,y,A[1]*oa],c0=col('#7f796e',.92+R()*.12),c1=col('#6a665d',1);
@@ -909,7 +915,7 @@ function townGeo(gl){gl.scene.updateMatrixWorld(true);const L=[];gl.scene.traver
 /* material de las piezas: tinta + transparencia por puntos (iF) cuando una pieza te tapa */
 function townMat(){const m=new THREE.MeshLambertMaterial({vertexColors:true});m.onBeforeCompile=sh=>{sh.vertexShader='attribute float iF;varying float vF;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvF=iF;');
   sh.fragmentShader='varying float vF;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vF<.99){float dd=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(dd>vF)discard;}')};
- m.customProgramCacheKey=()=>'town';return sumi(m,{rim:.3})}
+ m.customProgramCacheKey=()=>'town';return sumi(m,{rim:.3,cut:1})}
 /* una malla con instancias por pieza Y por celda de ~27 m (3×3): la cámara solo ve 2-4 celdas y three descarta el resto (frustum) */
 function townLoad(){if(!THREE.GLTFLoader)return;const by={};for(const p of TOWN.P)(by[p.n]=by[p.n]||[]).push(p);const names=Object.keys(by);let left=names.length,bad=0;const mat=townMat(),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
  const cell=p=>Math.min(2,Math.max(0,Math.floor((p.x+40.5)/27)))+3*Math.min(2,Math.max(0,Math.floor((p.z+40.5)/27)));
@@ -958,7 +964,7 @@ function forestBuild(){
   if(F.tops.length>p0)p.tp=F.tops[F.tops.length-1].map(r4);if(own[0]&&own[0].fx){const q=own[0].fx;p.fx=[q.x0,q.x1,q.z0,q.z1,q.y0,q.y1].map(r4)}
   if(geo){const P=Float32Array.from(geo.attributes.position.array);for(let i=0;i<P.length;i+=3){P[i]-=o[0];P[i+1]-=o[1];P[i+2]-=o[2]}p.m={p:b64e(P),nr:b64e(Int8Array.from(geo.attributes.normal.array,x=>Math.round(clamp(x,-1,1)*127))),c:b64e(Uint8Array.from(geo.attributes.color.array,x=>Math.round(clamp(x,0,1)*255))),i:b64e(geo.index.array)}}
   MAPREC.push(p);Rm=[tuft.length,lanG.length,lanH.length,F.cols.length,F.tops.length]};
- const add=(list,owner)=>{const m=sumi(new THREE.MeshLambertMaterial({vertexColors:true})),M=new THREE.Mesh(list.isBufferGeometry?list:merge(list),m);if(MAPREC&&RN[0])recPiece(M.geometry,owner);M.castShadow=M.receiveShadow=true;G0.add(M);const HM=new THREE.Mesh(M.geometry,SUMI_HM);HM.visible=false;G0.add(HM);const HH={m:HM,F:null};SUMI_HULL.push(HH);if(owner.length){const B=owner.map(b=>b.fx||b),mm=(k,f)=>f(...B.map(b=>b[k]));FADE.push(HH.F={m,op:1,B,x0:mm('x0',Math.min),x1:mm('x1',Math.max),y0:mm('y0',Math.min),y1:mm('y1',Math.max),z0:mm('z0',Math.min),z1:mm('z1',Math.max)})};return M};
+ const add=(list,owner)=>{const m=sumi(new THREE.MeshLambertMaterial({vertexColors:true}),{cut:1}),M=new THREE.Mesh(list.isBufferGeometry?list:merge(list),m);if(MAPREC&&RN[0])recPiece(M.geometry,owner);M.castShadow=M.receiveShadow=true;G0.add(M);const HM=new THREE.Mesh(M.geometry,SUMI_HM);HM.visible=false;G0.add(HM);const HH={m:HM,F:null};SUMI_HULL.push(HH);if(owner.length){const B=owner.map(b=>b.fx||b),mm=(k,f)=>f(...B.map(b=>b[k]));FADE.push(HH.F={m,op:1,B,x0:mm('x0',Math.min),x1:mm('x1',Math.max),y0:mm('y0',Math.min),y1:mm('y1',Math.max),z0:mm('z0',Math.min),z1:mm('z1',Math.max)})};return M};
  if(!MAPJ){
  /* ===== árboles gigantes: tronco retorcido, raíces y ramas por las que se anda ===== */
  RN=['arbol','arbol'];
@@ -1067,11 +1073,17 @@ function setMap(id){id=id?1:0;if(id===1&&!FOREST){forestBuild();if(typeof inkSca
  for(const o of MAP0)o.visible=!id;if(FOREST)FOREST.visible=!!id;inkApply();hookPoints();decN=decI=0;decGeo.setDrawRange(0,0);hookTarget=null}
 function mapStep(){townStep();if(MAP!==1||!FOREST)return;sumiHull();FOREST.userData.pet.uniforms.uT.value=performance.now()/1000;/* los pétalos siguen cayendo en los menús */FOREST.userData.sky.position.copy(camera.position);FOREST.userData.pet.uniforms.uC.value.set(camTX,camTY,camTZ);FOREST.userData.uE.value.copy(camera.position);if(P)FOREST.userData.uP.value.set(P.x,P.y+1,P.z)}
 function segHitsBox(a,b,bx){let t0=0,t1=1;for(const[ai,bi,lo,hi]of[[a[0],b[0],bx.x0,bx.x1],[a[1],b[1],bx.y0,bx.y1],[a[2],b[2],bx.z0,bx.z1]]){const d=bi-ai;if(Math.abs(d)<1e-9){if(ai<lo||ai>hi)return false;continue}let u0=(lo-ai)/d,u1=(hi-ai)/d;if(u0>u1){const t=u0;u0=u1;u1=t}t0=Math.max(t0,u0);t1=Math.min(t1,u1);if(t0>t1)return false}return true}
+/* ventana 窓: abre el hueco si alguna caja corta la línea cámara→rōnin (cabeza, pecho o pies) y lo cierra con muelle cuando no */
+function cutStep(c,tg,pts){const sx=P.skx||0,sz=P.skz||0,occ=pts.some(q=>!losClear(c,[q[0]+sx,q[1],q[2]+sz]));
+ CUT.k+=((occ?1:0)-CUT.k)*(occ?.2:.12);if(CUT.k<.005)CUT.k=0;
+ camera.updateMatrixWorld();const v=_cutV.set(tg[0]+sx,tg[1]+1,tg[2]+sz).applyMatrix4(camera.matrixWorldInverse),dep=Math.max(.5,-v.z);
+ CUT_U.s.value.set(v.x/dep,v.y/dep,CUT.R/dep,CUT.k);CUT_U.d.value.set(dep,tg[1]);CUT_U.t.value=time}
+const _cutV=new THREE.Vector3();
 function fadeOccluders(){
  const c=[camera.position.x,camera.position.y,camera.position.z],tg=P.dead&&rags.find(q=>q.keep&&!q.bot)?[rags.find(q=>q.keep&&!q.bot).pts[3].x,rags.find(q=>q.keep&&!q.bot).pts[3].y,rags.find(q=>q.keep&&!q.bot).pts[3].z]:[P.x,P.y,P.z];
  const pts=[[tg[0],tg[1]+.3,tg[2]],[tg[0],tg[1]+1,tg[2]],[tg[0],tg[1]+1.7,tg[2]]];
- if(MAP===0)townFade(c,pts);
- if(MAP===1)for(const F of FADE){const occ=segHitsBox(c,pts[1],F)&&F.B.some(b=>pts.some(p=>segHitsBox(c,p,b)))||c[0]>F.x0-1.4&&c[0]<F.x1+1.4&&c[1]>F.y0-1.4&&c[1]<F.y1+1.4&&c[2]>F.z0-1.4&&c[2]<F.z1+1.4&&F.B.some(b=>c[0]>b.x0-1.4&&c[0]<b.x1+1.4&&c[1]>b.y0-1.4&&c[1]<b.y1+1.4&&c[2]>b.z0-1.4&&c[2]<b.z1+1.4),target=occ?.16:1;if(F.op===target)continue;F.op+=(target-F.op)*.18;if(Math.abs(F.op-target)<.01)F.op=target;F.m.opacity=F.op;const tr=F.op<.99;if(F.m.transparent!==tr){F.m.transparent=tr;F.m.depthWrite=!tr;F.m.needsUpdate=true}}
+ cutStep(c,tg,pts);
+ if(MAP===1)for(const F of FADE){const occ=c[0]>F.x0-1.4&&c[0]<F.x1+1.4&&c[1]>F.y0-1.4&&c[1]<F.y1+1.4&&c[2]>F.z0-1.4&&c[2]<F.z1+1.4&&F.B.some(b=>c[0]>b.x0-1.4&&c[0]<b.x1+1.4&&c[1]>b.y0-1.4&&c[1]<b.y1+1.4&&c[2]>b.z0-1.4&&c[2]<b.z1+1.4),target=occ?.16:1;if(F.op===target)continue;F.op+=(target-F.op)*.18;if(Math.abs(F.op-target)<.01)F.op=target;F.m.opacity=F.op;const tr=F.op<.99;if(F.m.transparent!==tr){F.m.transparent=tr;F.m.depthWrite=!tr;F.m.needsUpdate=true}}
  for(const b of BOXES){
   if(!b.mats)continue;const occ=pts.some(p=>segHitsBox(c,p,b)),target=occ?.18:1;
   b.op+=(target-b.op)*.18;if(Math.abs(b.op-target)<.01)b.op=target;

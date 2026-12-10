@@ -22,7 +22,7 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-10 16:50",
+    updatedAt: "2026-12-10 17:40",
     updatedBy: "Claude Code — Foot IK, pelvis compensada, manos en el borde y aterrizaje con muelle del protagonista",
     activePhaseId: "f1-combate",
     summary:
@@ -176,6 +176,16 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-10 17:40",
+      agent: "Claude Code",
+      phase: "F1 · Cámara: ventana 窓 y silueta cuando algo tapa al rōnin",
+      done:
+        "Pedido de Daniel («como en Baldur's Gate»). Si una caja corta la línea cámara→rōnin (losClear a pies, pecho y cabeza), se abre con muelle un hueco redondo de borde de pincel (ondulado + punteado + aro de tinta) en lo que está DELANTE del rōnin y por encima de sus pies: terrazas y suelo de la ciudad, casas y piezas (townMat) y piezas del bosque. Va en el shader de sumi() con {cut:1} y los uniformes CUT_U que rellena cutStep. Además el protagonista 3D (ZMP, zmodel.js cfg.xray) dibuja su silueta en rojo tinta con borde brillante donde algo lo sigue tapando (depthFunc Greater, profundidad adelantada 0,5 m para no verse a través de sí mismo). Se quitó el punteado al 25 % de casas enteras (townFade) y el del bosque, salvo con la cámara metida en una pieza.",
+      notDone:
+        "Sin prueba de rendimiento en Android (el coste es un puñado de operaciones por píxel solo en los materiales que tapan). Con el protagonista en palos (modelo 3D apagado) no hay silueta. Los zombis no tienen silueta.",
+      next: "Que Daniel lo pruebe en dev detrás de casas, terrazas y el ishigaki; ajustar radio (CUT.R 1,75 m) o intensidad de la silueta si hace falta.",
+    },
     {
       date: "2026-12-10 16:50",
       agent: "Claude Code",
