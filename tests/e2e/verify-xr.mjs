@@ -100,31 +100,128 @@ try {
     await frames(3);
   };
   await press('right', 'trigger');
-  st = await page.evaluate(() => ({ placing: XRS.placing, pos: XRS.board.pos, clip: XRS.dbg().clip, menu: !!(XRS.rig.children.find((c) => c.renderOrder === 41) || {}).visible }));
+  st = await page.evaluate(() => ({ placing: XRS.placing, pos: XRS.board.pos, clip: XRS.dbg().clip, menu: XRS.rig.getObjectByName('XR_MENU').visible }));
   !st.placing && st.clip === 5 ? ok('tablero colocado en ' + st.pos.map((v) => v.toFixed(2)).join(', ') + ' con 5 planos de recorte') : fail('no se colocó: ' + JSON.stringify(st));
-  st.menu ? ok('panel del menú principal visible en la mesa') : fail('no se ve el panel del menú en AR');
+  st.menu ? ok('menú 3D visible delante de ti, al alcance de la mano') : fail('no se ve el menú 3D en AR');
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(shotsDir, 'xr-02-tablero-menu.png') });
 
-  // empezar partida con el mando: A pulsa el botón enfocado (EMPEZAR / CONTINUAR)
-  /* armería y carta inicial con el mando: el stick baja el foco hasta «ENTRAR EN COMBATE» (o una carta) y A lo pulsa */
-  let seen = '';
-  for (let i = 0; i < 60; i++) {
-    const d = await page.evaluate(() => { const x = XRS.dbg(); return { state: x.state, nav: x.nav || '', kgo: x.kgo, items: x.menu ? x.menu.items.length : 0 }; });
+  /* apuntar el láser del mando derecho al centro de la tarjeta i (desde la mano, a ~0,4 m) */
+  const aim = (i, hand = 'right') =>
+    page.evaluate(
+      ([i, hand]) => {
+        const m = XRS.menuPoint(i);
+        if (!m) return false;
+        const c = window.__xrd.controllers[hand];
+        const o = [m.p[0] + m.n[0] * 0.38 + (hand === 'right' ? 0.12 : -0.12), m.p[1] - 0.12, m.p[2] + m.n[2] * 0.38];
+        let d = [m.p[0] - o[0], m.p[1] - o[1], m.p[2] - o[2]];
+        const l = Math.hypot(...d);
+        d = d.map((v) => v / l);
+        // cuaternión que lleva (0,0,−1) a d
+        const a = [0, 0, -1],
+          cx = [a[1] * d[2] - a[2] * d[1], a[2] * d[0] - a[0] * d[2], a[0] * d[1] - a[1] * d[0]],
+          w = 1 + (a[0] * d[0] + a[1] * d[1] + a[2] * d[2]),
+          n = Math.hypot(cx[0], cx[1], cx[2], w);
+        c.position.set(o[0], o[1], o[2]);
+        c.quaternion.set(cx[0] / n, cx[1] / n, cx[2] / n, w / n);
+        return true;
+      },
+      [i, hand]
+    );
+  /* tocar con la punta del mando: acercarla desde delante y cruzar el plano */
+  const poke = async (i) => {
+    if (process.env.XR_DEBUG) console.log('[lay]', JSON.stringify(await page.evaluate(() => { const L = XRS.menuLay(); return { H: L.H, top: L.top, viewH: L.viewH, sc: L.scroll, max: L.maxScroll, total: L.total, r: L.rects.slice(0, 6), kinds: XRS.dbg().menu.items.map((x) => x.kind + ':' + (x.label || x.name || '').slice(0, 14)) }; })));
+    for (const k of [0.06, 0.03, 0.012, -0.012]) {
+      await page.evaluate(
+        ([i, k]) => {
+          const m = XRS.menuPoint(i),
+            c = window.__xrd.controllers.right;
+          // el mando mira al panel; la punta (origen del rayo) a k metros delante
+          const d = m.n.map((v) => -v),
+            a = [0, 0, -1],
+            cx = [a[1] * d[2] - a[2] * d[1], a[2] * d[0] - a[0] * d[2], a[0] * d[1] - a[1] * d[0]],
+            w = 1 + (a[0] * d[0] + a[1] * d[1] + a[2] * d[2]),
+            n = Math.hypot(cx[0], cx[1], cx[2], w) || 1;
+          c.quaternion.set(cx[0] / n, cx[1] / n, cx[2] / n, w / n);
+          c.position.set(m.p[0] + m.n[0] * (k + 0.012), m.p[1] + m.n[1] * (k + 0.012), m.p[2] + m.n[2] * (k + 0.012));
+        },
+        [i, k]
+      );
+      await frames(3);
+      if (process.env.XR_DEBUG) console.log('[poke]', k, JSON.stringify(await page.evaluate(([i]) => ({ lp: XRS.lastPoke, mp: XRS.menuPoint(i) }), [i])));
+    }
+  };
+  const menu = () => page.evaluate(() => { const x = XRS.dbg(); return { state: x.state, nav: x.nav || '', kgo: x.kgo, items: x.menu ? x.menu.items : [], sel: x.menu ? x.menu.sel : -1, hov: XRS.menuHover() }; });
+
+  /* stick: abajo = el de justo debajo en el dibujo */
+  {
+    let m = await menu();
+    const lay0 = await page.evaluate(() => XRS.menuLay().rects.map((r) => r && [r.x + r.w / 2, r.y + r.h / 2]));
+    await page.evaluate(() => window.__xrd.controllers.left.updateAxes('thumbstick', 0, 1));
+    await frames(4);
+    await page.evaluate(() => window.__xrd.controllers.left.updateAxes('thumbstick', 0, 0));
+    await frames(4);
+    const m2 = await menu();
+    const a0 = lay0[m.sel], a1 = lay0[m2.sel];
+    m2.sel !== m.sel && a1 && a0 && a1[1] < a0[1] && Math.abs(a1[0] - a0[0]) < 0.06 ? ok('stick abajo: un hueco hacia abajo en el panel (' + m.sel + ' → ' + m2.sel + ')') : fail('stick abajo no baja un hueco: ' + JSON.stringify({ s0: m.sel, s1: m2.sel, a0, a1 }));
+  }
+
+  /* láser: apuntar y gatillo. Cartas: tocarlas con la mano. Hasta empezar a jugar */
+  let seen = '', usedLaser = 0, usedPoke = 0, hovOk = false;
+  const bad = /^(Ajustes|Árbol|Ranking|Tu nombre|Info|Cambiar|Salir|🥽|Dojo|Multi|Asedio|Mesa)/i;
+  for (let i = 0; i < 40; i++) {
+    const d = await menu();
     if (d.state === 'play') break;
     if (d.kgo && !seen.includes(d.kgo)) seen += d.kgo + ' ';
-    if (/^(← |Ajustes|Árbol|基本|①|②|Katana|Kanab|Nit|Ōdachi|Naginata|Tekk|Kusari|Ofuda|Kama|Tanegashima|Yumi|Shuriken)/.test(d.nav) && d.kgo === 'arm' || /^(🎲|🚫|←)/.test(d.nav) && d.kgo === 'cards') {
-      await page.evaluate(() => window.__xrd.controllers.left.updateAxes('thumbstick', 0, 1));
-      await frames(3);
-      await page.evaluate(() => window.__xrd.controllers.left.updateAxes('thumbstick', 0, 0));
-      await frames(3);
-    } else await press('right', 'a-button');
-    await frames(6);
+    let t = d.items.findIndex((x) => x.kind === 'card');
+    if (t >= 0) {
+      if (!usedPoke) {
+        // captura: las cartas con el láser encima de la del medio
+        const mid = d.items.findIndex((x, k) => x.kind === 'card' && k > t) >= 0 ? d.items.findIndex((x, k) => x.kind === 'card' && k > t) : t;
+        await page.evaluate(() => { const h = window.__xrd; h.quaternion.set(-0.13, 0, 0, 0.991); });
+        await aim(mid);
+        await frames(10);
+        await page.screenshot({ path: path.join(shotsDir, 'xr-02b-cartas.png') });
+        await page.evaluate(() => { const h = window.__xrd; h.quaternion.set(-0.2588, 0, 0, 0.9659); });
+      }
+      await poke(t);
+      usedPoke++;
+      await frames(8);
+      continue;
+    }
+    t = d.items.findIndex((x) => x.kind === 'btn' && /ENTRAR|COMBATE|EMPEZAR|CONTINUAR|JUGAR|Seguir|LUCHAR/i.test(x.label || ''));
+    if (t < 0) t = d.items.findIndex((x) => x.kind === 'btn' && x.primary && !bad.test(x.label || ''));
+    if (t < 0) { await press('right', 'a-button'); await frames(6); continue; }
+    await aim(t);
+    await frames(4);
+    if (!usedLaser) {
+      await page.evaluate(() => { const h = window.__xrd; h.quaternion.set(-0.13, 0, 0, 0.991); });
+      await frames(8);
+      await page.screenshot({ path: path.join(shotsDir, 'xr-02a-armeria.png') });
+      await page.evaluate(() => { const h = window.__xrd; h.quaternion.set(-0.2588, 0, 0, 0.9659); });
+      await aim(t);
+      await frames(4);
+    }
+    const h = await page.evaluate(() => XRS.menuHover());
+    if (h === t) hovOk = true;
+    await press('right', 'trigger', 3);
+    usedLaser++;
+    await frames(8);
   }
-  console.log('[XR] menús recorridos con el mando: ' + seen.trim());
+  hovOk ? ok('el láser resalta la tarjeta a la que apunta') : fail('el láser no resalta nada');
+  usedLaser ? ok('botones pulsados con láser + gatillo: ' + usedLaser) : fail('no se usó el láser');
+  usedPoke ? ok('cartas elegidas tocándolas con la punta del mando: ' + usedPoke) : console.log('[XR] (no salió ninguna carta para tocar)');
+  console.log('[XR] menús recorridos: ' + seen.trim());
   if (process.env.XR_DEBUG) console.log('[dbg]', JSON.stringify(await page.evaluate(() => { const d = XRS.dbg(); delete d.bg; return d; })).slice(0, 1500));
   st = await page.evaluate(() => ({ state: XRS.dbg().state, on: XRS.on, vpad: !!XRS.vpad }));
-  st.state === 'play' ? ok('partida empezada desde el panel de la mesa (armería y carta con el mando)') : fail('no se llegó a jugar con el mando XR: ' + JSON.stringify(st));
+  st.state === 'play' ? ok('partida empezada desde el menú 3D (láser y toque)') : fail('no se llegó a jugar con el mando XR: ' + JSON.stringify(st));
+
+  /* recorte de la cámara (popping): lo que está a 25 cm delante de los ojos se dibuja; lo de detrás, no */
+  {
+    await frames(4);
+    const v = await page.evaluate(() => ({ fix: XRS.unionFixed || 0, near: XRS.inView([0, 1.475, -0.2165]), mid: XRS.inView([0.15, 1.2, -0.6]), back: XRS.inView([0, 1.6, 0.6]) }));
+    v.fix > 0 && v.near && v.mid && !v.back ? ok('recorte de la cámara corregido: lo cercano (25 cm) se ve y lo de detrás no (' + v.fix + ' fotogramas)') : fail('recorte de la cámara: ' + JSON.stringify(v));
+  }
 
   // mover: el stick izquierdo hacia delante = hacia donde mira la cabeza
   const p0 = await page.evaluate(() => [...XRS.dbg().P, XRS.camYaw]);

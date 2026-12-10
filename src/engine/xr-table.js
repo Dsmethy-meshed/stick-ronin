@@ -266,6 +266,173 @@ export function snapTurn(rx, armed, step) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Menú 3D (metros reales). Plano local del panel: x derecha, y arriba, */
+/* z hacia ti. Origen en el centro del panel.                           */
+/* ------------------------------------------------------------------ */
+
+export const MENU_DEF = {
+  W: 0.5, // ancho del panel
+  maxH: 0.56, // alto máximo (lo que no cabe se desplaza)
+  pad: 0.018,
+  gap: 0.009,
+  head: 0.072, // título y subtítulo
+  foot: 0.03, // ayuda de controles
+  cardW: 0.15, // carta de bendición (alto ×1,4)
+  btnH: 0.048,
+  dist: 0.46, // distancia del panel a la cabeza (al alcance de la mano)
+  drop: 0.2, // por debajo de los ojos
+};
+
+/**
+ * Coloca las tarjetas y botones. items: [{kind:'card'|'btn'|'info'}]. Cartas en filas de hasta 4,
+ * botones en 1-3 columnas. Devuelve rects {x,y,w,h,cy,vis} (x,y = esquina inferior izquierda).
+ */
+export function menuLayout(items, scroll = 0, o = MENU_DEF) {
+  const cards = [],
+    btns = [];
+  (items || []).forEach((it, i) => (it && it.kind === 'card' ? cards : btns).push(i));
+  const inner = o.W - 2 * o.pad;
+  const rows = [];
+  if (cards.length) {
+    const per = Math.min(4, cards.length);
+    const w = Math.min(o.cardW, (inner - o.gap * (per - 1)) / per),
+      h = w * 1.4;
+    for (let r = 0; r * per < cards.length; r++) {
+      const row = cards.slice(r * per, r * per + per);
+      const tw = row.length * w + (row.length - 1) * o.gap;
+      rows.push({ h, cells: row.map((ix, k) => ({ ix, x: -tw / 2 + k * (w + o.gap), w })) });
+    }
+  }
+  if (btns.length) {
+    const cols = btns.length <= 6 ? 1 : btns.length <= 14 ? 2 : 3;
+    const w = (inner - o.gap * (cols - 1)) / cols;
+    for (let r = 0; r * cols < btns.length; r++) {
+      const row = btns.slice(r * cols, r * cols + cols);
+      rows.push({ h: o.btnH, cells: row.map((ix, k) => ({ ix, x: -inner / 2 + k * (w + o.gap), w })) });
+    }
+  }
+  let total = 0;
+  for (const r of rows) total += r.h + o.gap;
+  total = Math.max(0, total - o.gap);
+  const viewH = Math.min(total, o.maxH - o.head - o.foot - o.pad);
+  const maxScroll = Math.max(0, total - viewH);
+  scroll = clamp(scroll, 0, maxScroll);
+  const H = o.head + viewH + o.foot + o.pad;
+  const top = H / 2 - o.head;
+  const rects = new Array((items || []).length).fill(null);
+  let y = 0;
+  for (const r of rows) {
+    for (const c of r.cells) {
+      const vy = y - scroll;
+      rects[c.ix] = { x: c.x, y: top - vy - r.h, w: c.w, h: r.h, cy: y, vis: vy >= -1e-6 && vy + r.h <= viewH + 1e-6 };
+    }
+    y += r.h + o.gap;
+  }
+  return { W: o.W, H, rects, total, viewH, scroll, maxScroll, top };
+}
+
+/** Desplazamiento para que se vea entero el elemento i. */
+export function scrollToShow(lay, i) {
+  const r = lay.rects[i];
+  if (!r) return lay.scroll;
+  if (r.cy < lay.scroll) return r.cy;
+  if (r.cy + r.h > lay.scroll + lay.viewH) return r.cy + r.h - lay.viewH;
+  return lay.scroll;
+}
+
+/** Gira v por el cuaternión q [x,y,z,w] (como Vector3.applyQuaternion). */
+export function qrot(q, v) {
+  const [x, y, z, w] = q,
+    [vx, vy, vz] = v;
+  const ix = w * vx + y * vz - z * vy,
+    iy = w * vy + z * vx - x * vz,
+    iz = w * vz + x * vy - y * vx,
+    iw = -x * vx - y * vy - z * vz;
+  return [ix * w + iw * -x + iy * -z - iz * -y, iy * w + iw * -y + iz * -x - ix * -z, iz * w + iw * -z + ix * -y - iy * -x];
+}
+const qinv = (q) => [-q[0], -q[1], -q[2], q[3]];
+
+/** Punto real → plano local del panel (pp posición, pq cuaternión). */
+export function toPanel(p, pp, pq) {
+  return qrot(qinv(pq), sub(p, pp));
+}
+
+/** Rayo (origen o, dirección d, reales) contra el panel: {x,y,t} en local, o null si no lo toca por delante. */
+export function rayPanel(o, d, pp, pq) {
+  const lo = toPanel(o, pp, pq),
+    ld = qrot(qinv(pq), d);
+  if (lo[2] <= 0 || ld[2] >= -1e-6) return null;
+  const t = -lo[2] / ld[2];
+  return { x: lo[0] + ld[0] * t, y: lo[1] + ld[1] * t, t };
+}
+
+/** Índice del rect visible que contiene (x,y), o −1. */
+export function pickRect(rects, x, y, m = 0.002) {
+  for (let i = 0; i < rects.length; i++) {
+    const r = rects[i];
+    if (r && r.vis && x >= r.x - m && x <= r.x + r.w + m && y >= r.y - m && y <= r.y + r.h + m) return i;
+  }
+  return -1;
+}
+
+/** Stick en el panel: el vecino en esa dirección según el dibujo (abajo = el de justo debajo). */
+export function gridNav(rects, cur, dir, pickable = () => true) {
+  const ok = (i) => rects[i] && pickable(i);
+  if (cur < 0 || !ok(cur)) {
+    for (let i = 0; i < rects.length; i++) if (ok(i)) return i;
+    return -1;
+  }
+  const v = { u: [0, 1], d: [0, -1], l: [-1, 0], r: [1, 0] }[dir];
+  if (!v) return cur;
+  const c = rects[cur],
+    cx = c.x + c.w / 2,
+    cy = c.y + c.h / 2;
+  let best = cur,
+    bs = Infinity;
+  for (let i = 0; i < rects.length; i++) {
+    if (i === cur || !ok(i)) continue;
+    const r = rects[i],
+      dx = r.x + r.w / 2 - cx,
+      dy = r.y + r.h / 2 - cy;
+    const f = dx * v[0] + dy * v[1];
+    if (f <= 1e-4) continue;
+    const side = Math.abs(dx * v[1]) + Math.abs(dy * v[0]);
+    const sc = f + side * 2.5;
+    if (sc < bs) {
+      bs = sc;
+      best = i;
+    }
+  }
+  return best;
+}
+
+/**
+ * Toque con el dedo o la punta del mando: pulsa al cruzar el panel desde delante.
+ * st = {armed}; z = distancia local al plano (positivo = delante). Se rearma al apartarse 3 cm.
+ */
+export function pokeStep(st, z, inside) {
+  if (z > 0.03 || z < -0.08) st.armed = true;
+  if (st.armed && inside && z < 0.006 && z > -0.05) {
+    st.armed = false;
+    return true;
+  }
+  return false;
+}
+
+/** Pose del menú: delante de la cabeza, hacia el tablero, al alcance de la mano. */
+export function menuPose(head, board, o = MENU_DEF) {
+  let dx = board[0] - head[0],
+    dz = board[2] - head[2];
+  const l = Math.hypot(dx, dz) || 1;
+  dx /= l;
+  dz /= l;
+  const pos = [head[0] + dx * o.dist, head[1] - o.drop, head[2] + dz * o.dist];
+  const yaw = Math.atan2(-dx, -dz); // la cara (+z local) mira a la cabeza
+  const pitch = -Math.atan2(o.drop, o.dist) * 0.85;
+  return { pos, yaw, pitch };
+}
+
+/* ------------------------------------------------------------------ */
 /* Sesión WebXR                                                         */
 /* ------------------------------------------------------------------ */
 
@@ -321,6 +488,39 @@ export function createTable(opts) {
   );
   base.add(baseRim);
 
+  /* ---- materiales de la interfaz: ShaderMaterial, que NO se recorta con los planos del diorama
+     (renderer.clippingPlanes es global y se come cualquier MeshBasicMaterial que flote fuera del tablero) ---- */
+  const UIV = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+  function uiMat(map) {
+    return new THREE.ShaderMaterial({
+      uniforms: { map: { value: map }, opacity: { value: 1 } },
+      vertexShader: UIV,
+      fragmentShader: 'uniform sampler2D map;uniform float opacity;varying vec2 vUv;void main(){vec4 c=texture2D(map,vUv);gl_FragColor=vec4(c.rgb,c.a*opacity);
+#include <colorspace_fragment>
+}',
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+  }
+  function colMat(hex, op) {
+    const m = new THREE.ShaderMaterial({
+      uniforms: { color: { value: new THREE.Color(hex) }, opacity: { value: op == null ? 1 : op } },
+      vertexShader: UIV,
+      fragmentShader: 'uniform vec3 color;uniform float opacity;void main(){gl_FragColor=vec4(color,opacity);
+#include <colorspace_fragment>
+}',
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    });
+    m.color = m.uniforms.color.value; // como MeshBasicMaterial: m.color.setHex(…)
+    Object.defineProperty(m, 'opacity', { get: () => m.uniforms.opacity.value, set: (v) => (m.uniforms ? (m.uniforms.opacity.value = v) : 0) });
+    return m;
+  }
+  T.uiMat = uiMat;
+
   /* ---- paneles con CanvasTexture (HUD y menús) ---- */
   function panel(w, h, pw) {
     const cv = document.createElement('canvas');
@@ -328,18 +528,69 @@ export function createTable(opts) {
     cv.height = h;
     const tex = new THREE.CanvasTexture(cv);
     if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-    const mesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(pw, (pw * h) / w),
-      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide })
-    );
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(pw, (pw * h) / w), uiMat(tex));
     mesh.renderOrder = 40;
     mesh.visible = false;
     return { cv, x: cv.getContext('2d'), tex, mesh, sig: '' };
   }
   const HUD = panel(512, 200, 0.3);
-  const MENU = panel(640, 720, 0.42);
-  MENU.mesh.renderOrder = 41;
-  rig.add(HUD.mesh, MENU.mesh);
+  rig.add(HUD.mesh);
+
+  /* ---- menú 3D: papel washi con tarjetas que se tocan o se apuntan con el láser ---- */
+  const MN = {
+    g: new THREE.Group(), // en metros reales, cuelga del rig
+    bg: null,
+    items: [], // pool de tarjetas {mesh, cv, x, tex, sig, lift, flash}
+    m: null, // descriptor actual (title, sub, items, sel)
+    lay: null,
+    scroll: 0,
+    hover: -1,
+    hoverSrc: null,
+    pose: null, // {pos,yaw,pitch} objetivo
+    anchorHead: null,
+    poke: new Map(),
+    sel: [], // selectstart pendientes
+    open: false,
+  };
+  MN.g.name = 'XR_MENU';
+  MN.g.visible = false;
+  MN.g.rotation.order = 'YXZ';
+  rig.add(MN.g);
+  {
+    const cv = document.createElement('canvas');
+    cv.width = 1024;
+    cv.height = 1024;
+    const tex = new THREE.CanvasTexture(cv);
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), uiMat(tex));
+    mesh.renderOrder = 41;
+    MN.bg = { mesh, cv, x: cv.getContext('2d'), tex, sig: '' };
+    MN.g.add(mesh);
+  }
+  T.menuLay = () => MN.lay;
+  T.menuHover = () => MN.hover;
+
+  /* láser de cada mano: trazo de tinta fino con punta roja */
+  const LZ = {};
+  function laser(h) {
+    if (LZ[h]) return LZ[h];
+    const g = new THREE.Group();
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(1, 0.35, 1, 6, 1, true).rotateX(Math.PI / 2).translate(0, 0, -0.5),
+      colMat(0x1a1512, 0.55)
+    );
+    beam.scale.set(0.0016, 0.0016, 1);
+    const dot = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 12, 8),
+      colMat(0xc8102e, 1)
+    );
+    dot.scale.setScalar(0.005);
+    beam.renderOrder = dot.renderOrder = 45;
+    g.add(beam, dot);
+    g.visible = false;
+    rig.add(g);
+    return (LZ[h] = { g, beam, dot });
+  }
 
   /* ---- etiquetas 3D (sprites, metros de juego) ---- */
   const LAB = { pool: [], n: 0, cache: new Map() };
@@ -478,6 +729,16 @@ export function createTable(opts) {
       hitSrc = null;
       hitSrcFor = null;
     });
+    // gatillo o pellizco: pulsa en el menú lo que apunta ese láser
+    session.addEventListener('selectstart', (e) => {
+      if (MN.open) MN.sel.push(e.inputSource);
+    });
+    MN.sel = [];
+    MN.poke.clear();
+    MN.anchorHead = null;
+    // three calcula mal el frustum común de los dos ojos con la cámara escalada (ver fixUnion)
+    T.saveAuto = renderer.xr.cameraAutoUpdate;
+    renderer.xr.cameraAutoUpdate = false;
     hooks.onEnter && hooks.onEnter();
     renderer.setAnimationLoop(hooks.frame);
     return true;
@@ -519,7 +780,11 @@ export function createTable(opts) {
     renderer.setClearAlpha(T.save.clear);
     T.labels.begin();
     T.labels.end();
-    ret.visible = HUD.mesh.visible = MENU.mesh.visible = false;
+    ret.visible = HUD.mesh.visible = MN.g.visible = false;
+    MN.open = false;
+    MN.m = null;
+    for (const k in LZ) LZ[k].g.visible = false;
+    renderer.xr.cameraAutoUpdate = T.saveAuto !== false;
     T.vpad = null;
     T.camYaw = null;
     T.session = null;
@@ -646,37 +911,18 @@ export function createTable(opts) {
       }
     }
 
-    /* agarre (una o dos manos) */
-    const hands = [];
-    for (const s of srcs) {
-      if (!s.gamepad || !s.gripSpace) continue;
-      const g = s.handedness === 'left' ? bi.gripL : bi.gripR;
-      if (!g) continue;
-      const p = xf.getPose(s.gripSpace, ref);
-      if (p) hands.push({ h: s.handedness, p: pose3(p), yaw: quatYaw(quat4(p)) });
-    }
-    hands.sort((a, b) => (a.h < b.h ? -1 : 1));
-    if (!T.placing && hands.length) {
-      if (!grab || grab.n !== hands.length) {
-        grab = { n: hands.length, s0: { board: cloneB(T.board), hands } };
-        if (anchor)
-          try {
-            anchor.delete();
-          } catch (_) {}
-        anchor = null;
-      } else {
-        const nb = grabSolve(grab.s0, hands, cfg);
-        T.board.pos = nb.pos;
-        T.board.yaw = nb.yaw;
-        T.board.scale = nb.scale;
-      }
-    } else if (grab) {
-      grab = null;
-      makeAnchor(xf, ref, null);
+    /* sin agarre: con los gatillos laterales era incómodo (Daniel, 10 dic 2026).
+       El tablero se coloca otra vez con el clic del stick izquierdo o desde la pausa. */
+
+    /* menú abierto: láser, toque y stick derecho para desplazar */
+    if (MN.open && head) menuStep(xf, ref, srcs, head, bi, dt);
+    else {
+      for (const k in LZ) LZ[k].g.visible = false;
+      MN.sel.length = 0;
     }
 
-    /* stick derecho: girar por pasos y zoom; clics: recolocar y seguir */
-    if (!T.placing && !grab) {
+    /* stick derecho: girar por pasos y zoom; clics: recolocar y seguir (no con el menú abierto) */
+    if (!T.placing && !MN.open) {
       const sn = snapTurn(bi.rx, snapArm, cfg.snap);
       snapArm = sn.armed;
       if (sn.d) T.board.yaw += sn.d;
@@ -729,7 +975,13 @@ export function createTable(opts) {
 
     /* mando virtual para el juego */
     if (T.needRelease && !bi.trig) T.needRelease = false;
+    if (T.menuHold && !anyTrigger(srcs)) T.menuHold = false;
     T.vpad = T.placing || T.needRelease ? null : xrToPad(srcs);
+    if (T.vpad && (MN.open || T.menuHold)) {
+      // en los menús los gatillos son del láser: solo A acepta y B vuelve (con el stick)
+      T.vpad.buttons[2] = { pressed: false, value: 0 };
+      T.vpad.buttons[5] = { pressed: false, value: 0 };
+    }
 
     /* HUD y panel de menús, en el borde de la mesa que tienes más cerca */
     placePanels(head, dt);
@@ -773,34 +1025,235 @@ export function createTable(opts) {
     const b = T.board,
       halfR = cfg.size / 2;
     if (!head) return;
-    // dirección del centro del tablero hacia ti (en la mesa)
+    // HUD: en el borde de la mesa que tienes más cerca
     let dx = head[0] - b.pos[0],
       dz = head[2] - b.pos[2];
     const l = Math.hypot(dx, dz) || 1;
     dx /= l;
     dz /= l;
-    const tableY = b.pos[1];
     const k = 1 - Math.exp(-6 * dt);
-    const H = HUD.mesh,
-      M = MENU.mesh;
-    const tH = [b.pos[0] + dx * (halfR - 0.08), tableY + cfg.hudH, b.pos[2] + dz * (halfR - 0.08)];
-    const tM = [b.pos[0] + dx * 0.12, tableY + 0.34, b.pos[2] + dz * 0.12];
+    const H = HUD.mesh;
+    const tH = [b.pos[0] + dx * (halfR - 0.08), b.pos[1] + cfg.hudH, b.pos[2] + dz * (halfR - 0.08)];
     if (!H.userData.ok) {
       H.position.set(...tH);
-      M.position.set(...tM);
       H.userData.ok = 1;
     }
     H.position.lerp(hv.set(...tH), k);
-    M.position.lerp(hv.set(...tM), k);
-    // mirar a la cabeza en metros reales (lookAt usaría coordenadas de mundo = de juego, por el rig)
-    for (const P of [H, M]) {
-      const ex = head[0] - P.position.x,
-        ey = head[1] - P.position.y,
-        ez = head[2] - P.position.z;
-      P.rotation.order = 'YXZ';
-      P.rotation.set(-Math.atan2(ey, Math.hypot(ex, ez)) * 0.6, Math.atan2(ex, ez), 0);
+    {
+      const ex = head[0] - H.position.x,
+        ey = head[1] - H.position.y,
+        ez = head[2] - H.position.z;
+      H.rotation.order = 'YXZ';
+      H.rotation.set(-Math.atan2(ey, Math.hypot(ex, ez)) * 0.6, Math.atan2(ex, ez), 0);
+    }
+    // menú: fijo en el mundo, al alcance de la mano; se recoloca solo si te alejas o giras mucho
+    if (MN.open) {
+      const ah = MN.anchorHead;
+      const moved = !ah || Math.hypot(head[0] - ah[0], head[2] - ah[2]) > 0.45 || Math.abs(head[1] - ah[1]) > 0.35;
+      if (moved) {
+        MN.anchorHead = head.slice();
+        // al colocar: más alto y más lejos, para no tapar la mesa a la que apuntas
+        MN.pose = menuPose(head, b.pos, MN.m && MN.m.high ? { ...MENU_DEF, dist: 0.85, drop: -0.04 } : MENU_DEF);
+        if (!MN.g.userData.ok) {
+          MN.g.position.set(...MN.pose.pos);
+          MN.g.rotation.set(MN.pose.pitch, MN.pose.yaw, 0);
+          MN.g.userData.ok = 1;
+        }
+      }
+      const p = MN.pose,
+        km = 1 - Math.exp(-8 * dt);
+      MN.g.position.lerp(hv.set(...p.pos), km);
+      let dy = p.yaw - MN.g.rotation.y;
+      dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      MN.g.rotation.set(MN.g.rotation.x + (p.pitch - MN.g.rotation.x) * km, MN.g.rotation.y + dy * km, 0);
+      MN.g.updateMatrix();
     }
   }
+
+  /* gatillo de cualquier mando (para no atacar al cerrar un menú con el láser) */
+  function anyTrigger(srcs) {
+    for (const s of srcs) if (s.gamepad && btn(s.gamepad, 0)) return true;
+    return false;
+  }
+
+  /* ---- interacción con el menú: láser (gatillo o pellizco), toque con el dedo o la punta del mando ---- */
+  const pq = () => [MN.g.quaternion.x, MN.g.quaternion.y, MN.g.quaternion.z, MN.g.quaternion.w];
+  const pp = () => [MN.g.position.x, MN.g.position.y, MN.g.position.z];
+  const pickable = (i) => MN.m && MN.m.items[i] && MN.m.items[i].kind !== 'info';
+  function menuStep(xf, ref, srcs, head, bi, dt) {
+    if (!MN.lay) return;
+    const P = pp(),
+      Q = pq(),
+      lay = MN.lay;
+    let hov = -1,
+      hovSrc = null,
+      edge = 0;
+    const seen = {};
+    for (const s of srcs) {
+      const h = s.handedness === 'left' ? 'L' : 'R';
+      seen[h] = 1;
+      const Lz = laser(h);
+      const rp = s.targetRaySpace && xf.getPose(s.targetRaySpace, ref);
+      if (!rp) {
+        Lz.g.visible = false;
+        continue;
+      }
+      const o = pose3(rp),
+        q = quat4(rp),
+        d = quatForward(q);
+      // toque: yema del índice (manos) o punta del mando
+      let tip = null;
+      if (s.hand && xf.getJointPose) {
+        const j = s.hand.get && s.hand.get('index-finger-tip');
+        const jp = j && xf.getJointPose(j, ref);
+        if (jp) tip = pose3(jp);
+      } else tip = [o[0] + d[0] * 0.012, o[1] + d[1] * 0.012, o[2] + d[2] * 0.012];
+      if (tip) {
+        const lt = toPanel(tip, P, Q);
+        const inPanel = Math.abs(lt[0]) <= lay.W / 2 && Math.abs(lt[1]) <= lay.H / 2;
+        const i = inPanel ? pickRect(lay.rects, lt[0], lt[1]) : -1;
+        const ok = i >= 0 && pickable(i);
+        let st = MN.poke.get(s);
+        if (!st) MN.poke.set(s, (st = { armed: true }));
+        if (ok && lt[2] < 0.07 && lt[2] > -0.04) {
+          hov = i;
+          hovSrc = s;
+        }
+        T.lastPoke = { h, x: +lt[0].toFixed(3), y: +lt[1].toFixed(3), z: +lt[2].toFixed(3), i, ok, armed: st.armed };
+        if (pokeStep(st, lt[2], ok)) press(i, s, 'poke');
+      }
+      // láser
+      const hit = rayPanel(o, d, P, Q);
+      const onP = hit && Math.abs(hit.x) <= lay.W / 2 + 0.01 && Math.abs(hit.y) <= lay.H / 2 + 0.01 && hit.t < 4;
+      Lz.g.visible = true;
+      Lz.g.position.set(o[0], o[1], o[2]);
+      Lz.g.quaternion.set(q[0], q[1], q[2], q[3]);
+      const len = onP ? hit.t : 0.35;
+      Lz.beam.scale.z = len;
+      Lz.dot.position.set(0, 0, -len);
+      Lz.dot.visible = !!onP;
+      Lz.beam.material.opacity = onP ? 0.8 : 0.3;
+      if (onP) {
+        const i = pickRect(lay.rects, hit.x, hit.y);
+        if (i >= 0 && pickable(i) && hov < 0) {
+          hov = i;
+          hovSrc = s;
+        }
+        // apuntar al borde de arriba/abajo de la lista la desplaza
+        if (lay.maxScroll > 0 && Math.abs(hit.x) < lay.W / 2) {
+          const yTop = lay.top,
+            yBot = lay.top - lay.viewH;
+          if (hit.y > yTop - 0.02 && hit.y < yTop + 0.03) edge = -1;
+          else if (hit.y < yBot + 0.02 && hit.y > yBot - 0.035) edge = 1;
+        }
+        Lz.dot.material.color.setHex(i >= 0 && pickable(i) ? 0xc8102e : 0x1a1512);
+        s._lzHit = i;
+      } else s._lzHit = -1;
+    }
+    for (const k in LZ) if (!seen[k]) LZ[k].g.visible = false;
+    // gatillo o pellizco: pulsa lo que apunta ese láser
+    for (const s of MN.sel.splice(0)) {
+      const i = s._lzHit;
+      if (i != null && i >= 0 && pickable(i)) press(i, s, 'laser');
+    }
+    // desplazar: borde apuntado o stick derecho
+    let sv = edge * 0.28;
+    if (Math.abs(bi.ry) > 0.3) sv += bi.ry * 0.35;
+    if (sv) MN.scroll = clamp(MN.scroll + sv * dt, 0, lay.maxScroll);
+    if (hov !== MN.hover) {
+      MN.hover = hov;
+      if (hov >= 0) {
+        hooks.menuHover && hooks.menuHover(hov);
+        buzz(hovSrc, 0.18, 10);
+      }
+    }
+  }
+  function buzz(s, k, ms) {
+    const h = s && s.gamepad && s.gamepad.hapticActuators && s.gamepad.hapticActuators[0];
+    if (h && h.pulse)
+      try {
+        h.pulse(k, ms);
+      } catch (_) {}
+  }
+  function press(i, s, how) {
+    const it = MN.items[i];
+    if (it) it.flash = 1;
+    buzz(s, 0.7, 35);
+    T.menuHold = true; // el gatillo que pulsa no ataca al volver al juego
+    hooks.menuPress && hooks.menuPress(i, how);
+  }
+
+  /* para las pruebas: centro real de una tarjeta, su normal, y si un punto real entra en el recorte de la cámara */
+  T.menuPoint = function (i) {
+    const r = MN.lay && MN.lay.rects[i];
+    if (!r) return null;
+    const Q = pq(),
+      P = pp(),
+      c = qrot(Q, [r.x + r.w / 2, r.y + r.h / 2, 0]),
+      n = qrot(Q, [0, 0, 1]);
+    return { p: [P[0] + c[0], P[1] + c[1], P[2] + c[2]], n, vis: r.vis };
+  };
+  const _fr = new THREE.Frustum(),
+    _m4 = new THREE.Matrix4(),
+    _v = new THREE.Vector3();
+  T.inView = function (real) {
+    const X = renderer.xr.getCamera();
+    _m4.multiplyMatrices(X.projectionMatrix, X.matrixWorldInverse);
+    _fr.setFromProjectionMatrix(_m4);
+    _v.set(real[0], real[1], real[2]).applyMatrix4(rig.matrixWorld); // real → juego
+    return _fr.containsPoint(_v);
+  };
+
+  /** Stick en el menú: un hueco por toque, según el dibujo del panel. */
+  T.menuNav = function (cur, dir) {
+    if (!MN.lay) return cur;
+    const n = gridNav(MN.lay.rects, cur, dir, pickable);
+    if (n >= 0 && MN.lay.rects[n]) MN.scroll = scrollToShow(MN.lay, n);
+    return n;
+  };
+
+  /** three junta los dos ojos en un frustum para recortar, pero con la cámara escalada (rig ×1/escala)
+   *  mezcla metros reales y de juego y deja el plano cercano a ~1,3 m: lo cercano aparece y desaparece
+   *  al girar la cabeza. Se rehace aquí: vértice entre los ojos y el campo de visión de los dos, con margen. */
+  const _vL = new THREE.Vector3(),
+    _vR = new THREE.Vector3(),
+    _q = new THREE.Quaternion(),
+    _s = new THREE.Vector3(),
+    _p = new THREE.Vector3(),
+    _t = new THREE.Vector3();
+  T.preRender = function (cam) {
+    if (!T.on || !renderer.xr.isPresenting) return;
+    rig.updateMatrixWorld(true);
+    renderer.xr.updateCamera(cam);
+    const X = renderer.xr.getCamera(),
+      cs = X.cameras;
+    if (!cs || cs.length < 2) return;
+    const L = cs[0],
+      R = cs[1],
+      pl = L.projectionMatrix.elements,
+      pr = R.projectionMatrix.elements;
+    const near = pl[14] / (pl[10] - 1),
+      far = pl[14] / (pl[10] + 1);
+    if (!(near > 0) || !(far > near)) return;
+    const m = 1.08; // margen
+    const lf = Math.min((pl[8] - 1) / pl[0], (pr[8] - 1) / pr[0]) * m,
+      rf = Math.max((pl[8] + 1) / pl[0], (pr[8] + 1) / pr[0]) * m,
+      tf = Math.max((pl[9] + 1) / pl[5], (pr[9] + 1) / pr[5]) * m,
+      bf = Math.min((pl[9] - 1) / pl[5], (pr[9] - 1) / pr[5]) * m;
+    _vL.setFromMatrixPosition(L.matrixWorld);
+    _vR.setFromMatrixPosition(R.matrixWorld);
+    L.matrixWorld.decompose(_p, _q, _s);
+    // vértice entre los ojos, retrasado lo justo para que el cono contenga los dos (en metros reales ×escala)
+    const ipd = _vL.distanceTo(_vR) / (_s.x || 1),
+      zb = ipd / 2 / Math.max(0.2, Math.min(-lf, rf));
+    _p.copy(_vL).add(_vR).multiplyScalar(0.5).add(_t.set(0, 0, zb * _s.x).applyQuaternion(_q));
+    X.matrixWorld.compose(_p, _q, _s);
+    X.matrixWorldInverse.copy(X.matrixWorld).invert();
+    const n2 = near * 0.5 + zb;
+    X.projectionMatrix.makePerspective(lf * n2, rf * n2, tf * n2, bf * n2, n2, far);
+    X.projectionMatrixInverse.copy(X.projectionMatrix).invert();
+    T.unionFixed = (T.unionFixed || 0) + 1;
+  };
 
   /* ---- dibujar HUD ---- */
   T.drawHud = function (d) {
@@ -881,64 +1334,364 @@ export function createTable(opts) {
     P.tex.needsUpdate = true;
   };
 
-  /* ---- dibujar panel de menús: copia los botones del menú DOM que esté abierto ---- */
+  /* ---- menú 3D: estilo tinta (papel washi, pincel, sello rojo, cartas de los kami) ----
+   m = {title, sub, sel, items:[{kind:'card'|'btn'|'info', label, ico, tag, name, desc, hint, kbg, col, rc, primary}]} */
+  const SERIF = '"Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif',
+    SANS = 'system-ui,"Segoe UI",Roboto,sans-serif';
   T.drawMenu = function (m) {
-    const P = MENU;
-    P.mesh.visible = T.on && !!m;
+    MN.open = T.on && !!m;
+    MN.g.visible = MN.open;
     if (!m) {
-      P.sig = '';
+      MN.m = null;
+      MN.lay = null;
+      MN.hover = -1;
+      MN.anchorHead = null;
+      MN.g.userData.ok = 0;
+      for (const it of MN.items) it.mesh.visible = false;
       return;
     }
-    const sig = m.title + '|' + m.sub + '|' + m.sel + '|' + m.items.join('¦');
-    if (sig === P.sig) return;
-    P.sig = sig;
-    const x = P.x,
-      W = P.cv.width,
-      H = P.cv.height;
-    x.clearRect(0, 0, W, H);
-    x.fillStyle = 'rgba(236,228,214,.96)';
-    rr(x, 4, 4, W - 8, H - 8, 22);
-    x.fill();
-    x.strokeStyle = '#1a1512';
-    x.lineWidth = 5;
-    x.stroke();
-    x.textAlign = 'center';
-    x.textBaseline = 'top';
-    x.fillStyle = '#1a1512';
-    x.font = '900 40px "Noto Serif JP",serif';
-    x.fillText(fit(x, m.title || '', W - 60), W / 2, 22);
-    x.font = '600 22px system-ui,sans-serif';
-    x.fillStyle = '#5a4e46';
-    if (m.sub) x.fillText(fit(x, m.sub, W - 60), W / 2, 72);
-    const rows = 9,
-      rowH = 58,
-      y0 = 112;
-    const n = m.items.length,
-      sel = clamp(m.sel, -1, n - 1);
-    const first = clamp((sel < 0 ? 0 : sel) - 4, 0, Math.max(0, n - rows));
-    x.textAlign = 'left';
-    for (let i = first; i < Math.min(n, first + rows); i++) {
-      const y = y0 + (i - first) * rowH;
-      const on = i === sel;
-      x.fillStyle = on ? '#c8102e' : 'rgba(26,21,18,.08)';
-      rr(x, 28, y, W - 56, rowH - 8, 10);
-      x.fill();
-      x.fillStyle = on ? '#fff' : '#1a1512';
-      x.font = (on ? '800 ' : '600 ') + '24px system-ui,sans-serif';
-      x.fillText(fit(x, m.items[i], W - 100), 46, y + 13);
+    const keyNew = m.title + '|' + m.items.length + '|' + m.items.map((d) => d.kind + (d.name || d.label || '')).join('¦');
+    if (MN.m && !!MN.m.high !== !!m.high) MN.anchorHead = null;
+    if (MN.key !== keyNew) {
+      // menú nuevo: arriba del todo y el panel aparece con un pequeño rebote
+      if (!MN.m || MN.m.title !== m.title) MN.pop = 0;
+      MN.key = keyNew;
+      MN.scroll = 0;
     }
-    if (first > 0 || first + rows < n) {
-      x.textAlign = 'center';
-      x.fillStyle = '#5a4e46';
-      x.font = '600 18px system-ui';
-      x.fillText((first > 0 ? '▲ ' : '') + (sel + 1) + ' / ' + n + (first + rows < n ? ' ▼' : ''), W / 2, H - 44);
+    MN.m = m;
+    // el desplazamiento solo sigue al foco cuando lo mueve el stick (menuNav): el juego enfoca solo botones de abajo
+    const lay = (MN.lay = menuLayout(m.items, MN.scroll));
+    MN.scroll = lay.scroll;
+    drawBg(m, lay);
+    // tarjetas
+    while (MN.items.length < m.items.length) MN.items.push(newItem());
+    const t = performance.now() / 1000;
+    MN.pop = Math.min(1, (MN.pop || 0) + 0.08);
+    const popS = 0.9 + 0.1 * easeBack(MN.pop);
+    MN.g.scale.setScalar(popS);
+    for (let i = 0; i < MN.items.length; i++) {
+      const it = MN.items[i],
+        d = m.items[i],
+        r = lay.rects[i];
+      if (!d || !r || !r.vis) {
+        it.mesh.visible = false;
+        continue;
+      }
+      const hov = i === MN.hover,
+        foc = i === m.sel;
+      const st = (hov ? 'h' : '') + (foc ? 'f' : '') + (it.flash > 0.5 ? 'p' : '');
+      const sig = st + JSON.stringify(d) + r.w.toFixed(3) + r.h.toFixed(3);
+      if (sig !== it.sig) {
+        it.sig = sig;
+        drawItem(it, d, r.w, r.h, hov, foc, it.flash > 0.5);
+      }
+      const lift = d.kind === 'info' ? 0 : hov ? 1 : foc ? 0.55 : 0;
+      it.lift += (lift - it.lift) * 0.3;
+      it.flash = Math.max(0, it.flash - 0.06);
+      const k = 1 + 0.045 * it.lift - 0.05 * it.flash;
+      it.mesh.visible = true;
+      it.mesh.position.set(r.x + r.w / 2, r.y + r.h / 2, 0.003 + 0.016 * it.lift);
+      it.mesh.scale.set(r.w * k, r.h * k, 1);
+      // la carta apuntada se inclina un poco hacia ti
+      it.mesh.rotation.set(d.kind === 'card' ? -0.12 * it.lift : 0, d.kind === 'card' ? Math.sin(t * 2 + i) * 0.02 * it.lift : 0, 0);
     }
-    x.textAlign = 'center';
-    x.fillStyle = '#5a4e46';
-    x.font = '600 17px system-ui';
-    x.fillText('Stick: elegir · Gatillo/A: aceptar · B: atrás', W / 2, H - 24);
-    P.tex.needsUpdate = true;
   };
+  const easeBack = (x) => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
+
+  function newItem() {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 16;
+    const tex = new THREE.CanvasTexture(cv);
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), uiMat(tex));
+    mesh.renderOrder = 42;
+    mesh.visible = false;
+    MN.g.add(mesh);
+    return { mesh, cv, x: cv.getContext('2d'), tex, sig: '', lift: 0, flash: 0 };
+  }
+
+  /* fondo: papel con fibras, marco de pincel, sello rojo y título */
+  function drawBg(m, lay) {
+    const B = MN.bg;
+    B.mesh.scale.set(lay.W, lay.H, 1);
+    const sig = m.title + '|' + m.sub + '|' + lay.H.toFixed(3) + '|' + (lay.maxScroll > 0 ? (lay.scroll > 0.001 ? 'u' : '') + (lay.scroll < lay.maxScroll - 0.001 ? 'd' : '') : '') + '|' + (m.foot || '');
+    if (sig === B.sig) return;
+    B.sig = sig;
+    const PX = 2048,
+      W = 1024,
+      Hh = Math.round((W * lay.H) / lay.W);
+    if (B.cv.height !== Hh) B.cv.height = Hh;
+    const x = B.x;
+    x.clearRect(0, 0, W, Hh);
+    // papel
+    const g = x.createLinearGradient(0, 0, 0, Hh);
+    g.addColorStop(0, '#f1eadc');
+    g.addColorStop(1, '#e3d8c4');
+    x.fillStyle = g;
+    rr(x, 10, 10, W - 20, Hh - 20, 26);
+    x.fill();
+    // fibras del washi (siempre iguales)
+    let sd = 7;
+    const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    x.strokeStyle = 'rgba(120,96,70,.07)';
+    x.lineWidth = 1.2;
+    for (let i = 0; i < 260; i++) {
+      const px = 20 + rnd() * (W - 40),
+        py = 20 + rnd() * (Hh - 40),
+        a = rnd() * 6.28,
+        l = 6 + rnd() * 22;
+      x.beginPath();
+      x.moveTo(px, py);
+      x.quadraticCurveTo(px + Math.cos(a) * l * 0.5 + rnd() * 4, py + Math.sin(a) * l * 0.5, px + Math.cos(a) * l, py + Math.sin(a) * l);
+      x.stroke();
+    }
+    // marco de pincel: trazos que no cierran del todo y se secan
+    brush(x, 26, 26, W - 26, 26, 9, rnd);
+    brush(x, W - 26, 22, W - 28, Hh - 30, 7, rnd);
+    brush(x, W - 22, Hh - 26, 30, Hh - 28, 10, rnd);
+    brush(x, 26, Hh - 22, 28, 34, 6, rnd);
+    // sello rojo 印 con el primer kanji del título (o 卓)
+    const kj = (String(m.title).match(/[\u3040-\u30ff\u3400-\u9fff]/) || ['卓'])[0];
+    x.save();
+    x.translate(W - 92, 84);
+    x.rotate(-0.06);
+    x.fillStyle = '#c8102e';
+    rr(x, -44, -44, 88, 88, 10);
+    x.fill();
+    x.strokeStyle = '#f1eadc';
+    x.lineWidth = 4;
+    rr(x, -36, -36, 72, 72, 6);
+    x.stroke();
+    x.fillStyle = '#f7f0e2';
+    x.font = '900 52px ' + SERIF;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(kj, 0, 3);
+    x.restore();
+    // título y subtítulo
+    x.textAlign = 'left';
+    x.textBaseline = 'alphabetic';
+    x.fillStyle = '#16110e';
+    x.font = '900 60px ' + SERIF;
+    x.fillText(fit(x, m.title || '', W - 210), 52, 92);
+    if (m.sub) {
+      x.fillStyle = '#6a5a4c';
+      x.font = '600 30px ' + SANS;
+      x.fillText(fit(x, m.sub, W - 210), 54, 134);
+    }
+    // pincelada roja bajo el título
+    x.strokeStyle = 'rgba(200,16,46,.85)';
+    x.lineCap = 'round';
+    x.lineWidth = 6;
+    x.beginPath();
+    x.moveTo(50, (lay.H / 2 - lay.top) * (W / lay.W) - 6);
+    x.quadraticCurveTo(W * 0.4, (lay.H / 2 - lay.top) * (W / lay.W) - 12, W * 0.62, (lay.H / 2 - lay.top) * (W / lay.W) - 4);
+    x.stroke();
+    // flechas de desplazamiento
+    const py = (yy) => (lay.H / 2 - yy) * (W / lay.W);
+    x.fillStyle = 'rgba(26,21,18,.55)';
+    x.font = '800 30px ' + SANS;
+    x.textAlign = 'center';
+    if (sig.includes('|u')) x.fillText('▲', W / 2, py(lay.top) + 2);
+    if (/\|u?d\|/.test(sig)) x.fillText('▼', W / 2, py(lay.top - lay.viewH) + 28);
+    // ayuda
+    x.fillStyle = '#6a5a4c';
+    x.font = '600 25px ' + SANS;
+    x.fillText(fit(x, m.foot || '☝ Toca con la mano · 🎯 apunta y gatillo · stick + A', W - 80), W / 2, Hh - 34);
+    B.tex.needsUpdate = true;
+    void PX;
+  }
+  function brush(x, x0, y0, x1, y1, w, rnd) {
+    const n = 22;
+    x.lineCap = 'round';
+    for (let i = 0; i < n; i++) {
+      const a = i / n,
+        b = (i + 1) / n;
+      const dry = a > 0.75 ? 1 - (a - 0.75) * 3 : 1;
+      x.strokeStyle = `rgba(22,17,14,${0.85 * dry})`;
+      x.lineWidth = w * (0.6 + 0.6 * Math.sin(a * 3.1)) * (0.8 + rnd() * 0.4);
+      x.beginPath();
+      x.moveTo(x0 + (x1 - x0) * a + (rnd() - 0.5) * 2, y0 + (y1 - y0) * a + (rnd() - 0.5) * 2);
+      x.lineTo(x0 + (x1 - x0) * b, y0 + (y1 - y0) * b);
+      x.stroke();
+    }
+  }
+
+  /* una tarjeta o botón */
+  function drawItem(it, d, w, h, hov, foc, pressed) {
+    const ppm = 2000,
+      cw = Math.min(768, Math.round(w * ppm)),
+      ch = Math.max(16, Math.round((cw * h) / w));
+    if (it.cv.width !== cw || it.cv.height !== ch) {
+      it.cv.width = cw;
+      it.cv.height = ch;
+      it.tex.dispose();
+    }
+    const x = it.x,
+      W = cw,
+      H = ch,
+      u = W / (w * 1000); // px por mm
+    x.clearRect(0, 0, W, H);
+    const on = hov || foc;
+    if (d.kind === 'card') {
+      const kc = d.col || '#c8102e';
+      const g = x.createLinearGradient(0, 0, W * 0.4, H);
+      g.addColorStop(0, mix(kc, '#1d1916', 0.22));
+      g.addColorStop(0.72, '#141110');
+      x.fillStyle = g;
+      rr(x, 4, 4, W - 8, H - 8, 22);
+      x.fill();
+      if (on) {
+        x.shadowColor = 'rgba(200,16,46,.9)';
+        x.shadowBlur = 26;
+      }
+      x.strokeStyle = on ? '#e0283c' : d.rc || kc;
+      x.lineWidth = on ? 9 : 5;
+      rr(x, 6, 6, W - 12, H - 12, 20);
+      x.stroke();
+      x.shadowBlur = 0;
+      // kanji grande y tenue
+      if (d.kbg) {
+        x.fillStyle = kc;
+        x.globalAlpha = 0.13;
+        x.font = `900 ${Math.round(H * 0.42)}px ${SERIF}`;
+        x.textAlign = 'right';
+        x.textBaseline = 'alphabetic';
+        x.fillText(d.kbg, W - 8, H - 10);
+        x.globalAlpha = 1;
+      }
+      const P = Math.round(W * 0.08);
+      let y = P;
+      x.textBaseline = 'top';
+      x.textAlign = 'left';
+      x.font = `${Math.round(W * 0.15)}px ${SANS}`;
+      x.fillText(d.ico || '', P, y);
+      x.fillStyle = kc;
+      x.font = `800 ${Math.round(W * 0.062)}px ${SANS}`;
+      x.fillText(fit(x, (d.tag || '').toUpperCase(), W - P * 2 - W * 0.18), P + W * 0.2, y + W * 0.045);
+      y += W * 0.2;
+      x.fillStyle = '#f2ebdf';
+      x.font = `800 ${Math.round(W * 0.095)}px ${SERIF}`;
+      y = wrap(x, d.name || d.label || '', P, y, W - P * 2, W * 0.11, 2);
+      y += W * 0.03;
+      x.fillStyle = 'rgba(232,224,210,.82)';
+      x.font = `500 ${Math.round(W * 0.07)}px ${SANS}`;
+      y = wrap(x, d.desc || '', P, y, W - P * 2, W * 0.087, d.hint ? 5 : 6);
+      if (d.hint) {
+        x.fillStyle = '#ffd23a';
+        x.font = `800 ${Math.round(W * 0.064)}px ${SANS}`;
+        wrap(x, d.hint, P, Math.max(y + W * 0.02, H - P - W * 0.16), W - P * 2, W * 0.075, 2);
+      }
+      if (pressed) {
+        // sello 印 al elegir
+        x.save();
+        x.translate(W - P - W * 0.12, P + W * 0.12);
+        x.rotate(-0.12);
+        x.fillStyle = '#efe6d6';
+        rr(x, -W * 0.12, -W * 0.12, W * 0.24, W * 0.24, 8);
+        x.fill();
+        x.strokeStyle = '#c8102e';
+        x.lineWidth = 5;
+        x.stroke();
+        x.fillStyle = '#c8102e';
+        x.font = `900 ${Math.round(W * 0.15)}px ${SERIF}`;
+        x.textAlign = 'center';
+        x.textBaseline = 'middle';
+        x.fillText('印', 0, 2);
+        x.restore();
+      }
+    } else {
+      const info = d.kind === 'info';
+      const prim = !!d.primary;
+      let bg, fg, br;
+      if (info) {
+        bg = 'rgba(26,21,18,.06)';
+        fg = '#3a2f28';
+        br = null;
+      } else if (on) {
+        bg = prim ? '#e0283c' : '#16110e';
+        fg = '#f7f0e2';
+        br = '#c8102e';
+      } else if (prim) {
+        bg = '#c8102e';
+        fg = '#fff6ea';
+        br = '#7a0a1c';
+      } else {
+        bg = '#f7f1e6';
+        fg = '#16110e';
+        br = '#16110e';
+      }
+      x.fillStyle = bg;
+      rr(x, 4, 4, W - 8, H - 8, Math.min(18, H * 0.3));
+      x.fill();
+      if (br) {
+        x.strokeStyle = br;
+        x.lineWidth = on ? 7 : 4;
+        x.stroke();
+      }
+      if (on && !info) {
+        // pincelada roja a la izquierda
+        x.fillStyle = '#c8102e';
+        rr(x, 10, H * 0.18, 12, H * 0.64, 6);
+        x.fill();
+      }
+      x.fillStyle = fg;
+      x.textBaseline = 'middle';
+      x.textAlign = info ? 'left' : 'center';
+      const fs = Math.round(H * (info ? 0.36 : 0.42));
+      x.font = `${prim || on ? 800 : 650} ${fs}px ${SANS}`;
+      const txt = (d.ico ? d.ico + ' ' : '') + (d.label || d.name || '');
+      if (x.measureText(txt).width > W - 60 && !info) {
+        x.font = `${prim || on ? 800 : 650} ${Math.round(fs * 0.8)}px ${SANS}`;
+      }
+      x.fillText(fit(x, txt, W - 60), info ? 30 : W / 2, H / 2 + 1);
+      if (pressed) {
+        x.fillStyle = 'rgba(255,255,255,.35)';
+        rr(x, 4, 4, W - 8, H - 8, 16);
+        x.fill();
+      }
+    }
+    void u;
+    it.tex.needsUpdate = true;
+  }
+  function wrap(x, s, X, Y, w, lh, max) {
+    const words = String(s).replace(/\s+/g, ' ').trim().split(' ');
+    let line = '',
+      n = 0;
+    for (let i = 0; i < words.length; i++) {
+      const t = line ? line + ' ' + words[i] : words[i];
+      if (x.measureText(t).width > w && line) {
+        n++;
+        if (n >= max) {
+          x.fillText(fit(x, line + ' ' + words.slice(i).join(' '), w), X, Y);
+          return Y + lh;
+        }
+        x.fillText(line, X, Y);
+        Y += lh;
+        line = words[i];
+      } else line = t;
+    }
+    if (line) {
+      x.fillText(fit(x, line, w), X, Y);
+      Y += lh;
+    }
+    return Y;
+  }
+  function mix(a, b, k) {
+    const p = (c) => {
+      c = String(c).trim();
+      if (c.startsWith('#')) {
+        if (c.length === 4) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+        return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+      }
+      const m = c.match(/\d+(\.\d+)?/g);
+      return m ? m.slice(0, 3).map(Number) : [200, 16, 46];
+    };
+    const A = p(a),
+      B = p(b);
+    return `rgb(${A.map((v, i) => Math.round(v * k + B[i] * (1 - k))).join(',')})`;
+  }
 
   function rr(x, X, Y, w, h, r) {
     x.beginPath();
@@ -978,6 +1731,16 @@ export const SRXR = {
   clipPlanes,
   zoomScale,
   snapTurn,
+  MENU_DEF,
+  menuLayout,
+  scrollToShow,
+  qrot,
+  toPanel,
+  rayPanel,
+  pickRect,
+  gridNav,
+  pokeStep,
+  menuPose,
   createTable,
 };
 
