@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-10T19:30:00+01:00
+timestamp: 2026-12-10T21:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -76,7 +76,7 @@ timestamp: 2026-12-10T19:30:00+01:00
 - **Árbol del rōnin v2** (diseño y pruebas en `02-DOCS/wiki/ftd/arbol-ronin-v2.md`): 7 ramas y 60 nodos. Recursos 🪙 角 霊 桜 印 y 58 logros. Bestiario con enemigos que se desbloquean y se pueden apagar, más los zombis nuevos 爆 y 狂. Salida en las oleadas 5, 10, 15 y 20, y retos 難.
   - Playwright: cuenta nueva sin bestiario; compras, encender y apagar, salida en la 5 con bendiciones extra, aviso de logro, ingreso de recursos y pantallas en 412×860, 915×412 y 740×360 sin errores. `npm test` 33/33 y e2e en verde.
 
-- **Hero VFX 墨 (10 dic 2026):** `SRVFX` sobre EffekseerForWebGL, 10 efectos Sumi-e en 14 ganchos, dibujados dentro de `SUMIE`; ver `02-DOCS/wiki/ftd/hero-vfx-effekseer.md`.
+- **Hero VFX 墨 (10 dic 2026):** `SRVFX` sobre EffekseerForWebGL, 9 efectos Sumi-e en 11 ganchos, dibujados dentro de `SUMIE`; ver `02-DOCS/wiki/ftd/hero-vfx-effekseer.md`.
 
 ### ⬜ NO construido todavía
 - Ajustar los costes del árbol v2 tras probarlo, qué hacer con los recursos sobrantes, y el ranking no distingue las salidas en oleada alta.
@@ -103,6 +103,16 @@ timestamp: 2026-12-10T19:30:00+01:00
 ---
 
 ## 4. Registro de relevos (más reciente arriba)
+
+### 2026-12-10 21:00 · Claude Code
+- **Hecho:** repaso de Hero VFX 墨 tras la prueba de Daniel en Android.
+  - El círculo `henge` ahora queda plano en el suelo.
+  - La muerte de jefe ya no se repite toda la oleada: los ejemplos de Effekseer generaban sin fin, y ahora el conversor lo impide.
+  - Vida máxima por efecto (`VFX_LIFE`, ≤ 1,9 s), escala fija para el jefe y escala limitada en la postura.
+  - Fuera los remates 危 (tapaban la zona roja), el slam y la `kusaThrow` (se repetían). El tajo cargado solo lleva efecto con carga completa.
+  - Lista y criterio en `02-DOCS/wiki/ftd/hero-vfx-effekseer.md`.
+- **Probado:** Vitest 81/81; Playwright a 412×915 sin efectos vivos a los 2,2 s y con el círculo plano.
+- **Siguiente:** que Daniel lo vuelva a probar en Android.
 
 ### 2026-12-10 19:30 · Claude Code
 - **Hecho:** capa **Hero VFX 墨** con EffekseerForWebGL 1.80.8 (MIT, en local en `engine/effekseer/`).
