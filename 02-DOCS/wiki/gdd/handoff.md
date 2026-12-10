@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-09T11:10:00+01:00
+timestamp: 2026-12-10T19:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -76,6 +76,8 @@ timestamp: 2026-12-09T11:10:00+01:00
 - **Árbol del rōnin v2** (diseño y pruebas en `02-DOCS/wiki/ftd/arbol-ronin-v2.md`): 7 ramas y 60 nodos. Recursos 🪙 角 霊 桜 印 y 58 logros. Bestiario con enemigos que se desbloquean y se pueden apagar, más los zombis nuevos 爆 y 狂. Salida en las oleadas 5, 10, 15 y 20, y retos 難.
   - Playwright: cuenta nueva sin bestiario; compras, encender y apagar, salida en la 5 con bendiciones extra, aviso de logro, ingreso de recursos y pantallas en 412×860, 915×412 y 740×360 sin errores. `npm test` 33/33 y e2e en verde.
 
+- **Hero VFX 墨 (10 dic 2026):** `SRVFX` sobre EffekseerForWebGL, 10 efectos Sumi-e en 14 ganchos, dibujados dentro de `SUMIE`; ver `02-DOCS/wiki/ftd/hero-vfx-effekseer.md`.
+
 ### ⬜ NO construido todavía
 - Ajustar los costes del árbol v2 tras probarlo, qué hacer con los recursos sobrantes, y el ranking no distingue las salidas en oleada alta.
 - Prueba en el Android de Daniel de todo lo de dev.
@@ -101,6 +103,21 @@ timestamp: 2026-12-09T11:10:00+01:00
 ---
 
 ## 4. Registro de relevos (más reciente arriba)
+
+### 2026-12-10 19:30 · Claude Code
+- **Hecho:** capa **Hero VFX 墨** con EffekseerForWebGL 1.80.8 (MIT, en local en `engine/effekseer/`).
+  - Módulo `SRVFX` (`src/engine/vfx-effekseer.js` → `engine/vfx-effekseer.js`), con carga perezosa del WASM y caché de 10 efectos `.efkefc`.
+  - Los efectos salen de los ejemplos CC0 del editor de Effekseer, pasados a tinta, papel, bermellón y oro con `tools/vfx/efk_sumie.py`.
+  - Se dibuja dentro del destino de `SUMIE` (gancho `afterScene`), así que respeta la profundidad y pasa por el postprocesado.
+  - Tope de 4 unidades en móvil y 8 en PC. No dibuja nada con calidad 0, Destellos apagado, movimiento reducido, móvil saturado o si falla la carga.
+  - Enganchado en `bpoExec`, `bpoBreak`, `kgPerfect`, el rayo de Raijin, `launchSlash`, `teleportToSword`, `slam`, `kusaThrow`, `backcut`, `kgSynFX`/Henge, `chestOpen`, los remates 危 de Ō-oni, Karura y Ōmukade, y su muerte. Detalle en `02-DOCS/wiki/ftd/hero-vfx-effekseer.md`.
+- **Probado:**
+  - Vitest 13/13.
+  - Playwright a 412×915: los 10 efectos, sin errores de consola ni de WebGL, con y sin `SUMIE`.
+  - Coste con CPU ×4: 0,05 ms sin efectos, unos 5 ms en el peor caso (8 unidades) y sin bajada de fps medible con un efecto cada 1,5 s.
+  - **La escena base no llega a 50 fps con CPU ×4 en este PC** (33-54 según la carga): no es por esta capa.
+- **No tocado:** las partículas del juego (sangre, ceniza, brasas, pétalos), la ventana 窓 y la silueta.
+- **Siguiente:** que Daniel lo pruebe en Android y diga qué efectos quiere más grandes, más pequeños o fuera (`VFX_SCALE`, `VFX_COST`).
 
 ### 2026-12-10 18:30 · Claude Code
 - **Hecho:** Daniel veía la ventana 窓 sosa y estática. Ahora se abre con muelle y un pequeño rebote ardiendo como papel (borde de brasas naranja→bermellón y chispas, `CUT.e`, se apaga en ~1 s), el borde fluye como tinta húmeda (ruido que avanza con el tiempo), aguada de papel por fuera del labio de tinta y un ensō 円相 rojo de pincel seco que gira alrededor. Todo en `CUT_GL` (shader de `sumi(…,{cut:1})`) y `cutStep`.

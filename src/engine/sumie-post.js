@@ -528,6 +528,14 @@ function createRuntime() {
 
       r.setRenderTarget(rt);
       r.render(s, cam);
+      /* capa extra (Hero VFX de Effekseer) dentro del mismo destino, con su profundidad */
+      if (SR.afterScene) {
+        try {
+          SR.afterScene();
+        } catch (e) {
+          console.warn('[sumie] afterScene', e);
+        }
+      }
       r.setRenderTarget(null);
       r.render(postScene, postCam);
     } catch (e) {

@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-10 18:30",
-    updatedBy: "Claude Code — Foot IK, pelvis compensada, manos en el borde y aterrizaje con muelle del protagonista",
+    updatedAt: "2026-12-10 19:30",
+    updatedBy: "Claude Code — Hero VFX 墨 con EffekseerForWebGL (SRVFX) dentro de SUMIE",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -35,6 +35,7 @@ window.ROADMAP_DATA = {
     nextExactStep:
       "1) Daniel prueba en Android (https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html): dash con cargas, avisos 危, postura de jefes, cofres y dificultad pasada la oleada 10. 2) Ajustar números según su prueba (CH.need, BPO, KG.late). 3) f1-3: revisar el HUD táctil. 4) f1-6: terminar el game feel por niveles. 5) Actualizar la hoja de equilibrio (cargas del dash, KG.late, cofres).",
     builtNow: [
+    { date: "2026-12-10", agent: "Claude Code", summary: "Hero VFX 墨: SRVFX sobre EffekseerForWebGL 1.80.8 (local, MIT), 10 efectos Sumi-e (ejemplos CC0 recoloreados) en 忍殺, 体幹, 避, Raijin, especiales, Henge, cofres, remates 危 y muertes de jefe; dentro del destino de SUMIE." },
     { date: "2026-12-09", agent: "Claude Code", summary: "Menas en las paredes de las terrazas, sin baliza, acumulables entre oleadas (tope 10) y con botín variado." },
     { date: "2026-12-09", agent: "Claude Code", summary: "Ciudad: terrazas deformadas (roca e ishigaki), suelo con textura y losas, 13 objetos pequeños de Blender repartidos por el pueblo." },
       "Árbol del rōnin v2: 7 ramas y 60 nodos, 5 recursos (🪙 角 霊 桜 印), 58 logros que dan 印, bestiario (enemigos que se desbloquean y se pueden apagar; zombis nuevos 爆 Bakudan y 狂 Kyō), salida en las oleadas 5/10/15/20 y retos 難 en la armería",
@@ -176,6 +177,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-10 19:30",
+      agent: "Claude Code",
+      phase: "F1 · Hero VFX 墨 (Effekseer)",
+      done: "SRVFX (engine/vfx-effekseer.js) con EffekseerForWebGL 1.80.8 en local: carga perezosa, 10 efectos .efkefc Sumi-e (assets/vfx/efk, ejemplos CC0 pasados por tools/vfx/efk_sumie.py), dibujo dentro del WebGLRenderTarget de SUMIE con profundidad, tope 4/8 unidades, sin dibujar en calidad 0, Destellos apagado, movimiento reducido, móvil saturado o fallo de carga. 14 ganchos (bpoExec, bpoBreak, kgPerfect, Raijin, launchSlash, teleportToSword, slam, kusaThrow, backcut, kgSynFX/Henge, chestOpen, remates 危 de jefe y muerte de jefe). Vitest 13/13 y Playwright 412×915 sin errores.",
+      notDone: "Sin prueba en Android. La escena base no llega a 50 fps con CPU ×4 en este PC (no es por la capa: sin efectos cuesta 0,05 ms; peor caso ~5 ms).",
+      next: "Daniel prueba en dev y dice qué efectos agrandar, achicar o quitar (VFX_SCALE/VFX_COST).",
+    },
     {
       date: "2026-12-10 18:30",
       agent: "Claude Code",
