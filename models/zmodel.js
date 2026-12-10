@@ -30,14 +30,14 @@ const IU=()=>window.INKS?INKS.u:(IU.d||(IU.d={on:{value:0},wModel:{value:.028},o
    primero las del dispositivo (localStorage 'stickronin_mfix_<nombre>'), si no, models/<nombre>_fix.json (si el _rig.json dice hasFix) */
 const FIXKEY=n=>'stickronin_mfix_'+n;
 // versión de los archivos de modelos: SÚBELA (aquí y en el ?v= de las etiquetas <script> de las páginas) cada vez que cambien los modelos o este archivo
-const AV='20261210x',vq=u=>u+'?v='+AV;
+const AV='20261210y',vq=u=>u+'?v='+AV;
 async function loadFix(name,url,rig){let f=null;try{f=JSON.parse(localStorage.getItem(FIXKEY(name))||'null')}catch(_){}
  if(!f&&rig.hasFix){try{const r=await fetch(vq(url.replace(/\.glb$/,'_fix.json')));if(r.ok)f=await r.json()}catch(_){}}return f}
 function mk(cfg){
 // esqueleto: por defecto el de palos (12 puntos, 11 tramos); un _rig.json con 'segs' trae uno propio (jefes): sus tramos [a,b], nº de puntos = RJ.length,
 // 'enc' = divisor con el que prep guardó el índice de tramo en el color, 'center' = punto que marca la distancia del LOD, 'K'/'smin'/'smax' = escala y estiramiento
 let SG=SEGS,NSm=NS,TWm=TW,NJ=12,ENC=10,CEN=3,PQm=PQ;
-const ZM={xrayU:{value:1},ready:false,failed:false,K:1.96,smin:cfg.smin==null?.65:cfg.smin,smax:cfg.smax==null?1.6:cfg.smax,cap:cfg.cap||120,glow:cfg.glow==null?.12:cfg.glow,wash:!!cfg.wash,dqs:!!cfg.dqs,base:null,n:0,ink:false,
+const ZM={xrayU:{value:1},xrayZ:{value:.5},ready:false,failed:false,K:1.96,smin:cfg.smin==null?.65:cfg.smin,smax:cfg.smax==null?1.6:cfg.smax,cap:cfg.cap||120,glow:cfg.glow==null?.12:cfg.glow,wash:!!cfg.wash,dqs:!!cfg.dqs,base:null,n:0,ink:false,
  parts:[],lodD:[5,9],lodS:1,lodOn:false,lx:0,lz:0,lodN:[0,0,0]};
 // lee un .glb preparado por prep_tripo.py: geometría en el mundo y, del color de cada vértice, sus 2 tramos y la proporción
 async function readGeo(url){
@@ -115,8 +115,8 @@ ZM.load=async function(url,scene,lods){
   /* silueta a través de los muros (10 dic 2026, cfg.xray): la misma malla, solo donde algo la tapa (depthFunc Greater), en rojo tinta con borde brillante.
      La profundidad se adelanta 0,5 m para que el cuerpo no se vea «a través» de sí mismo (brazo detrás del torso) */
   if(cfg.xray){const xm=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,depthWrite:false,depthFunc:THREE.GreaterDepth});if(Object.keys(odefs).length)xm.defines=Object.assign({},odefs);
-   xm.onBeforeCompile=sh=>{mat.onBeforeCompile(sh);sh.uniforms.zmXA=ZM.xrayU;
-    sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 zq=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+.5,1.);gl_Position.z=zq.z/zq.w*gl_Position.w;}');
+   xm.onBeforeCompile=sh=>{mat.onBeforeCompile(sh);sh.uniforms.zmXA=ZM.xrayU;sh.uniforms.zmXZ=ZM.xrayZ;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float zmXZ;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 zq=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+zmXZ,1.);gl_Position.z=zq.z/zq.w*gl_Position.w;}');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float zmXA;').replace('#include <fog_fragment>','{float fr=1.-abs(dot(normalize(normal),normalize(vViewPosition)));fr*=fr;float zh=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float za=(.38+.6*fr)*zmXA;if(zmD>.001||zh>.72+.28*fr)za=0.;gl_FragColor=vec4(mix(vec3(.42,.02,.05),vec3(1.,.32,.3),fr),za);}\n#include <fog_fragment>')};
    xm.customProgramCacheKey=()=>key+'X'+ZM.K;ZM.xm=xm}
   ZM.mat=mat;ZM.om=om;const P0=mkPart(g,scene);ZM.mesh=P0.mesh;ZM.outline=P0.outline;ZM.dis=P0.dis;

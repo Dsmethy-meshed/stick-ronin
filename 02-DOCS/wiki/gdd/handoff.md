@@ -99,10 +99,26 @@ timestamp: 2026-12-10T21:00:00+01:00
 3. **F1-3:** revisar el HUD táctil. **F1-6:** terminar el game feel por niveles.
 4. Actualizar la hoja de equilibrio.
 5. Árbol v2: ¿se entiende? ¿los costes van a buen ritmo? ¿la salida en la oleada 10 compensa?
+6. **Mesa AR 卓:** Daniel abre el enlace de dev en el Quest Browser de sus Quest 3 → 🥽 Mesa AR. ¿Tamaño cómodo? ¿Se ve al rōnin? ¿Va fluido en la oleada 10?
 
 ---
 
 ## 4. Registro de relevos (más reciente arriba)
+
+### 2026-12-10 23:00 · Claude Code
+- **Hecho:** Mesa AR 卓 para Meta Quest 3 (realidad mixta con passthrough).
+  - `src/engine/xr-table.js` → `engine/xr-table.js` (`SRXR`) y bloque XR en `index.html` (`ARM`, `XRS`, `arEnter`/`arExit`, `arCamera`, `arPanels`).
+  - El mundo no se escala: la cámara cuelga de un rig con la inversa del tablero.
+  - Mandos del Quest → mando virtual `xr-quest` (mismo `pollPad`, sin tocar el perfil Bluetooth).
+  - HUD y menús en paneles sobre la mesa.
+  - De paso: las cartas `.kcard` ya se eligen con mando, y `FS.tap` no gasta el gesto del botón 🥽.
+  - Detalle en `02-DOCS/wiki/ftd/mesa-ar-quest.md`.
+- **Probado:**
+  - Vitest 101/101 (20 nuevos).
+  - `npm run test:xr` (Chrome + IWER + sala sintética): entrar, colocar, menú, armería, carta, andar, salir; 0 errores.
+  - `verify-all.mjs`: la versión normal sigue igual.
+- **No tocado / sin probar:** el Quest 3 de verdad (fps en la oleada 10), `depth-sensing`, manos sin mando.
+- **Siguiente:** que Daniel lo pruebe en el Quest Browser con el enlace de dev.
 
 ### 2026-12-10 21:00 · Claude Code
 - **Hecho:** repaso de Hero VFX 墨 tras la prueba de Daniel en Android.

@@ -1,0 +1,142 @@
+---
+type: ftd
+title: Mesa AR 卓 para Meta Quest 3 (realidad mixta con passthrough)
+timestamp: 2026-12-10T22:30:00+01:00
+---
+
+# Mesa AR 卓 (Meta Quest 3)
+
+**Intención (Daniel, 10 dic 2026):** jugar en las Quest 3 en realidad mixta, no en VR. Ves tu habitación, marcas una mesa y el mapa aparece encima en miniatura, como un diorama. La acción pasa delante de ti y mueves al rōnin con el mando. Todo dentro de `index.html`, sin botones táctiles nuevos y sin cambiar la versión de Android y PC.
+
+## Cómo está hecho
+
+- **Módulo:** `src/engine/xr-table.js` → `engine/xr-table.js` (`window.SRXR`, `npm run build:engine`). Tiene dos partes:
+  - **Lógica pura con tests:** matrices del tablero, mando XR → mando virtual, cabeza → `camYaw`, agarre con una y dos manos, seguimiento del rōnin y planos de recorte.
+  - **`createTable`:** sesión WebXR, hit-test, anclas, retícula, peana, recorte, HUD y panel de menús (`CanvasTexture`), etiquetas 3D y vibración.
+- **El mundo no se escala.** La física, la IA y las colisiones siguen en metros de juego. Lo que se escala es la cámara: cuelga de un grupo `XR_RIG` cuya matriz es la **inversa del tablero** (`rigMatrix`). Three.js multiplica la pose de los ojos por la matriz del padre de la cámara, así que el mundo se ve a `ARM.scale` sobre la mesa.
+  - Es equivalente al `AR_ROOT` que pedía la tarea, pero sin sacar de la escena los cientos de objetos que el juego añade con `scene.add`.
+  - Lo que cuelga del rig (retícula, HUD, panel) vive en metros reales.
+- **Constantes en `ARM`** (`index.html`, por defecto en `SRXR.ARM_DEFAULTS`):
+
+  | Constante | Valor | Qué hace |
+  |---|---|---|
+  | `scale` | 1/45 | Escala del mapa; el lado del tablero es `size` 1,2 m, o sea, 54 m de juego |
+  | `minScale` / `maxScale` | 1/110 / 1/12 | Límites del zoom |
+  | `baseDepth` | 3,2 | Grosor de la peana, en metros de juego |
+  | `follow` | `'auto'` | Seguir al rōnin cuando el mapa no cabe |
+  | `charK` | 1,5 | El rōnin se dibuja más grande |
+  | `labelK` | 1,7 | Tamaño de las etiquetas |
+  | `fb` | 0,9 | `framebufferScaleFactor` |
+  | `hudH` | 0,2 m | Altura del HUD sobre la mesa |
+  | `snap` | 30° | Giro del tablero por pasos |
+  | `shakeK` | 0,35 | Cuánto mueve el temblor el tablero |
+
+  Se pueden cambiar en la URL con `?arscale=60`, `?arfb=0.8` y `?ardepth=1`.
+- **Entrar:**
+  - Botón **🥽 Mesa AR 卓 · Meta Quest** en el menú principal, y tarjeta en Ajustes → Gráficos. No hay nada en el HUD de combate.
+  - Solo aparece si `navigator.xr.isSessionSupported('immersive-ar')` dice que sí, o con `?ar=1`.
+  - Se maneja en `click`, porque `requestSession` necesita un gesto del usuario. Por eso la pantalla completa automática del primer toque (`FS.tap`) no se lanza al pulsar 🥽: gastaría ese gesto. Fue el primer fallo que encontró la prueba.
+  - Sesión `immersive-ar`:
+    - obligatorias: `local-floor` y `hit-test`;
+    - opcionales: `plane-detection`, `anchors` y `hand-tracking`;
+    - `depth-sensing` solo con `?ardepth=1`, porque three.js dibujaría la oclusión de profundidad y la propia mesa taparía el borde de la peana.
+- **Bucle:**
+  - En AR, `renderer.setAnimationLoop(frame)` sustituye a `requestAnimationFrame`. `frame(now,xf)` no hace nada si lo llama la ventana durante la sesión.
+  - El paso fijo `step()` (DT 1/60) no cambia.
+  - El reloj de los fotogramas XR se cambia por `performance.now()`, y `rdt` nunca es negativo. El emulador da otro origen de tiempo; sin esto, el juego se paraba y arrastraba tiempo negativo al salir.
+- **Al entrar** (`arEnter`) se quita lo que estorba:
+  - `scene.background = null` (la habitación es el fondo) y niebla a 10 km, sin recompilar materiales;
+  - sin sol de disco ni sombras;
+  - se ocultan el cielo, el mar de nubes, las cascadas y los pétalos (sombreadores propios que no se recortan);
+  - se pone `quality = 0`, que ya da gore barato (`GORE_B`) y tope de 70 vivos (`ALIVE_CAP`);
+  - sin `SUMIE`, sin Effekseer (`SRVFX`) y sin ajuste automático de calidad;
+  - `renderer.xr.setFoveation(1)`.
+- **Al salir** (`arExit`), todo vuelve: fondo `BGC`, niebla, piezas ocultas, `quality` y `applyQuality()`, `mapLook()` y otra vez `requestAnimationFrame`.
+  - `scene.background.setHex` pasó a ser `BGC.setHex` para que `mapLook` e `inkApply` no fallen con el fondo a `null`.
+- **Colocar:**
+  - Retícula roja (dorada si `plane-detection` dice `table` o `desk`) con hit-test desde el mando derecho. Solo cuenta una superficie horizontal (normal Y > 0,9).
+  - **Gatillo** = fijar. Se crea un `XRAnchor` si se puede. El gatillo que coloca no ataca ni pulsa el menú (`needRelease`).
+  - Sin superficie todavía, el tablero va 0,8 m delante de ti y 0,55 m por debajo de la cabeza.
+- **Tablero:**
+  - **Agarre** = mover y girar con la mano. **Dos agarres** = también escalar.
+  - **Stick derecho** ↔ = girar por pasos; ↕ = zoom.
+  - **Clic del stick izquierdo** = recolocar. **Clic del derecho** = seguir al rōnin o tablero fijo (también en Ajustes).
+  - Recorte con 5 `clippingPlanes`: 4 paredes alrededor de la ventana y un suelo bajo la peana. La peana es oscura con borde rojo.
+  - El seguimiento mueve la ventana sin enseñar fuera del mapa.
+- **Controles del juego** (`xrToPad`): los mandos del Quest no salen en `navigator.getGamepads()`. Se convierten en un **mando «standard» virtual** (`xr-quest`) que entra por el mismo `pollPad` con el mapeo por defecto. No pisa el perfil guardado del mando Bluetooth, y manda el último mando que se toque.
+
+  | Mando | Botón | Acción |
+  |---|---|---|
+  | Derecho | Gatillo | Atacar |
+  | Derecho | A | Salto |
+  | Derecho | B | LANZAR (especial o dash) |
+  | Izquierdo | Gatillo | Gancho |
+  | Izquierdo | X | Cambiar arma |
+  | Izquierdo | Y | Pausa |
+  | Izquierdo | Stick | Mover |
+
+  «Adelante» es hacia donde miras sobre la mesa: `realDirToCamYaw` → `camYaw` en `readInput`.
+- **Menús en AR:** el DOM no se ve dentro de `immersive-ar`, así que no hace falta salir de AR para elegir.
+  - Lo que esté abierto (título, armería, cartas, forja, cofres, árbol, pausa, ajustes) se copia en un **panel en la mesa**. Se usa la misma navegación con mando que ya había (`menuRoot`, `navItems`, `menuPad`).
+  - Arreglado de paso, también para el mando Bluetooth: **las cartas `.kcard` no se podían elegir con mando**, y al pulsarlas con mando se abría el detalle por «pulsación larga» (`navPress` ahora suelta el dedo).
+- **HUD en la mesa** (`arPanels` → `XRS.drawHud`): vida, oleada, bajas, cargas de dash y especial (`#dpips`), combo, barra del jefe (`#bossBar`), avisos `banner` y destello rojo de daño. Va en el borde del tablero más cercano a ti y siempre mira a la cabeza.
+- **Etiquetas 3D:** 危, 忍殺, 箱, campeones, 祠 y números de daño. `kgLabels` dibuja sprites en vez de etiquetas DOM.
+- **Tamaño en el espacio de la cámara.** Three.js suma el tamaño de los sprites y de los puntos con atenuación en el espacio de la cámara, que en AR son metros reales. Sin corregirlo saldrían 45 veces más grandes. Por eso:
+  - se encogen al dibujar (`arSpr`);
+  - las partículas usan `arPointScale`;
+  - la silueta del rōnin adelanta su profundidad con un uniform (`ZM.xrayZ`, que antes era 0,5 m fijos, `zmodel.js` AV `20261210y`).
+- **Legibilidad:** el rōnin se dibuja ×1,5 (`arBigJ`), con contorno de tinta y silueta a través de los muros siempre activos y el pin rojo encima siempre visible.
+- **Comodidad:** la cabeza es la cámara. No hay seguimiento de cámara, ventana 窓 ni `fadeOccluders`, y no se aplica temblor ni `fovKick` a la cabeza. El temblor mueve un poco el tablero.
+- **Vibración:** `kgVib` hace vibrar los mandos (`hapticActuators`).
+
+## Pautas de diseño de entornos interactivos en realidad mixta
+
+El apartado 0 de la tarea llegó sin el PDF (con el marcador «PEGA AQUÍ…»). Se siguieron las pautas públicas de Meta para realidad mixta. Si Daniel pasa el PDF, hay que repasar esta tabla.
+
+| Pauta | ¿Seguida? | Cómo |
+|---|---|---|
+| Colocar el contenido sobre superficies reales detectadas (scene understanding) | Sí | Hit-test + `plane-detection` (retícula dorada sobre `table`/`desk`) + `XRAnchor` |
+| Escala y distancia cómodas: contenido a la distancia del brazo, ajustable | Sí | 1,2 m de mesa, zoom 1/110-1/12, agarre con dos manos |
+| No mover la cámara por el usuario (mareo) | Sí | Cabeza = cámara; temblor y `fovKick` fuera de la cabeza |
+| Interfaz diegética o anclada al mundo, no pegada a la cara | Sí | HUD en el borde de la mesa y menú sobre el tablero, mirando a la cabeza con suavizado |
+| Legibilidad: texto grande, alto contraste, pocos elementos | Sí | Paneles de 512-640 px con tinta sobre papel; el rōnin ×1,5 y etiquetas ×1,7 |
+| Respetar el espacio real: no tapar la habitación ni salirse de la mesa | Sí | Recorte del diorama, peana y nada de cielo ni niebla |
+| Oclusión con el mundo real (`depth-sensing`) | Opcional (`?ardepth=1`) | La mesa tapaba el borde de la peana; falta probarlo en las gafas |
+| Interacción directa con las manos (hand-tracking, pinch) | No | El juego es de mando, muy arcade: se pidió reutilizar los controles. Las manos sin mando se ignoran |
+| Rendimiento: 72 Hz estables, foveated rendering | En parte | Foveación 1, `framebufferScaleFactor` 0,9, calidad 0 y sin postprocesado. **Sin medir en el Quest** |
+| Anclas persistentes entre sesiones | No | Se recoloca en cada sesión. Dentro de una sesión el tablero se recuerda al salir y entrar (`placedOnce`) |
+
+## Checklist
+
+- [x] Botón 🥽 solo si se puede (o `?ar=1`), entrar en `immersive-ar` con passthrough — Playwright + IWER
+- [x] Retícula, hit-test, gatillo para colocar y ancla — Playwright + IWER (sala `living_room`)
+- [x] Tablero escalado, recortado, con peana; mover, girar, zoom y seguir al rōnin — Vitest (`grabSolve`, `followCenter`, `clipPlanes`, `zoomScale`, `snapTurn`)
+- [x] Mandos del Quest → mismas entradas que el mando; Bluetooth sigue igual — Vitest (`xrToPad`) + Playwright (menú → armería → carta → jugar)
+- [x] Adelante relativo a la cabeza — Vitest + Playwright (anda 1,9 m con 0° de desvío)
+- [x] HUD y menús en la mesa — Playwright (panel visible, capturas `xr-0*.png`)
+- [x] Sin temblor ni `fovKick` en la cabeza; sin `SUMIE` ni `SRVFX` en AR
+- [x] Al salir se restaura todo y el bucle normal sigue — Playwright
+- [x] La versión normal no cambia — `verify-all.mjs`: 4 apps, 0 errores
+- [ ] **72 fps en la oleada 10 de la ciudad en el Quest 3**: sin medir; hay que medirlo en las gafas
+- [ ] Probar en las gafas de verdad: tamaño cómodo del rōnin, HUD, `depth-sensing`
+
+## Evidencia (10 dic 2026)
+
+- Vitest `tests/unit/xr-table.test.js`: 20/20. La suite entera: 101/101.
+- `npm run test:xr` (`tests/e2e/verify-xr.mjs`; necesita `iwer` y `@iwer/sem`, en `node_modules` o en la carpeta `IWER_DIR`): Chrome + IWER 2.9 (runtime de la extensión Immersive Web Emulator) + `@iwer/sem` (sala sintética). Pasa todo:
+  - botón;
+  - sesión `immersive-ar` con fondo transparente;
+  - hit-test sobre la sala;
+  - tablero con 5 planos de recorte;
+  - panel del menú;
+  - armería y carta con el mando;
+  - el rōnin anda hacia donde miras;
+  - restauración al salir;
+  - 0 errores.
+
+  Fallos que encontró y que se arreglaron: el gesto gastado por la pantalla completa, el reloj XR con otro origen, las cartas no seleccionables con mando y los paneles orientados con `lookAt` en coordenadas de juego.
+- `tests/e2e/verify-all.mjs`: todo OK y 0 errores (versión normal sin regresiones).
+
+## Siguiente paso
+
+Daniel lo prueba en las Quest 3 con el enlace de `dev`: comodidad del tamaño, si el rōnin se ve bien, fps en la oleada 10 y si quiere `depth-sensing`.

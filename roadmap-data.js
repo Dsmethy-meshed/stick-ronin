@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-10 21:00",
-    updatedBy: "Claude Code — Repaso de Hero VFX 墨: círculo plano, efectos con vida máxima y menos ganchos",
+    updatedAt: "2026-12-10 23:00",
+    updatedBy: "Claude Code — Mesa AR 卓 para Meta Quest 3 (realidad mixta con passthrough)",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -35,6 +35,7 @@ window.ROADMAP_DATA = {
     nextExactStep:
       "1) Daniel prueba en Android (https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html): dash con cargas, avisos 危, postura de jefes, cofres y dificultad pasada la oleada 10. 2) Ajustar números según su prueba (CH.need, BPO, KG.late). 3) f1-3: revisar el HUD táctil. 4) f1-6: terminar el game feel por niveles. 5) Actualizar la hoja de equilibrio (cargas del dash, KG.late, cofres).",
     builtNow: [
+    { date: "2026-12-10", agent: "Claude Code", summary: "Mesa AR 卓 (Meta Quest 3): el mapa como diorama sobre tu mesa en realidad mixta (WebXR immersive-ar), jugado con los mandos del Quest; HUD y menús en la mesa; engine/xr-table.js (SRXR)." },
     { date: "2026-12-10", agent: "Claude Code", summary: "Hero VFX 墨: SRVFX sobre EffekseerForWebGL 1.80.8 (local, MIT), 10 efectos Sumi-e (ejemplos CC0 recoloreados) en 忍殺, 体幹, 避, Raijin, especiales, Henge, cofres, remates 危 y muertes de jefe; dentro del destino de SUMIE." },
     { date: "2026-12-09", agent: "Claude Code", summary: "Menas en las paredes de las terrazas, sin baliza, acumulables entre oleadas (tope 10) y con botín variado." },
     { date: "2026-12-09", agent: "Claude Code", summary: "Ciudad: terrazas deformadas (roca e ishigaki), suelo con textura y losas, 13 objetos pequeños de Blender repartidos por el pueblo." },
@@ -154,7 +155,8 @@ window.ROADMAP_DATA = {
         { id: "f2-4", title: "Metas largas: árbol del rōnin, prestigio y desafíos", tag: "Progresión", status: "in_progress", owner: "Claude Code", notes: "Árbol v2 (8 dic 2026): 7 ramas, 60 nodos, 5 recursos, 58 logros, bestiario, salidas y retos 難. Diseño en 02-DOCS/wiki/ftd/arbol-ronin-v2.md. Faltan objetivos semanales y ajustar costes." },
         { id: "f2-5", title: "Cofres 箱 con objetos pasivos 道具 y transformaciones", tag: "Progresión", status: "done", owner: "Claude Code", notes: "Petición de Daniel (estilo Vampire Survivors). CH, DOGU, DGREC. Commit 3451ed9. Falta ajustar con su prueba." },
         { id: "f2-6", title: "Más dificultad desde la oleada 10", tag: "Equilibrio", status: "done", owner: "Claude Code", notes: "Daniel: «muy raro morirse» desde la 10. KG.late/lateK. Commit 8c17c29. Ajustar tras su prueba." },
-        { id: "f2-7", title: "Locomoción procedural de enemigos (Foot-IK + SRCrowd)", tag: "Animación", status: "done", owner: "Antigravity (Gemini)", notes: "Implementado en src/engine/gpu-crowd.js (6 marchas procedurales GPU, ~135 KB VRAM, 0 CPU extra) y engine/procedural-locomotion.js (SRLoco: IK analítico 2 huesos + Foot Locking sin patinaje + muelles lean/bank/bob/hit-react + brazos reactivos). 41/41 tests Vitest y verificado en Chrome Playwright." }
+        { id: "f2-7", title: "Locomoción procedural de enemigos (Foot-IK + SRCrowd)", tag: "Animación", status: "done", owner: "Antigravity (Gemini)", notes: "Implementado en src/engine/gpu-crowd.js (6 marchas procedurales GPU, ~135 KB VRAM, 0 CPU extra) y engine/procedural-locomotion.js (SRLoco: IK analítico 2 huesos + Foot Locking sin patinaje + muelles lean/bank/bob/hit-react + brazos reactivos). 41/41 tests Vitest y verificado en Chrome Playwright." },
+        { id: "f2-8", title: "Mesa AR 卓 para Meta Quest 3 (passthrough)", tag: "Plataforma", status: "in_progress", owner: "Claude Code", notes: "engine/xr-table.js (SRXR) + bloque XR de index.html: immersive-ar, hit-test y ancla, tablero escalado y recortado sobre la mesa, mandos del Quest como mando virtual, adelante = donde miras, HUD y menús en la mesa. Vitest 20/20 + Playwright con IWER. Falta probarlo en las gafas (fps en la oleada 10). Detalle en 02-DOCS/wiki/ftd/mesa-ar-quest.md." }
       ]
     },
     {
@@ -178,6 +180,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-10 23:00",
+      agent: "Claude Code",
+      phase: "F2 · f2-8 Mesa AR 卓 (Meta Quest 3)",
+      done: "Modo de realidad mixta: botón 🥽 (solo si el navegador puede immersive-ar, o ?ar=1), retícula con hit-test y gatillo para fijar el tablero con XRAnchor, mapa a 1/45 recortado sobre la mesa con peana, agarre para mover/girar/escalar, stick derecho gira y hace zoom, seguir al rōnin. Mandos del Quest → mando virtual (mismos botones; el Bluetooth no cambia); adelante relativo a la cabeza. HUD y menús (armería, cartas, forja…) copiados en paneles sobre la mesa. Sin SUMIE, Effekseer ni sombras en AR; calidad 0, foveación. Arreglos de paso: las cartas .kcard se pueden elegir con mando y la pantalla completa ya no gasta el gesto. Vitest 101/101, verify-xr (IWER) y verify-all OK.",
+      notDone: "Sin probar en un Quest 3 real: fps en la oleada 10, comodidad del tamaño, depth-sensing (?ardepth=1). El PDF de pautas no llegó (se usaron las de Meta).",
+      next: "Daniel abre el enlace de dev en el Quest Browser, entra en 🥽 Mesa AR y cuenta qué tal se ve y se juega.",
+    },
     {
       date: "2026-12-10 21:00",
       agent: "Claude Code",
