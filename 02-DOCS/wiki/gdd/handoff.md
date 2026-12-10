@@ -102,6 +102,13 @@ timestamp: 2026-12-09T11:10:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-10 16:50 · Claude Code
+- **Fase:** F1 · arreglo. Daniel: «el personaje se queda hundido en la pared y no se le ve» (colgado/trepando en los muros de la ciudad).
+- **Causa:** `rockFace`/`stoneFace` dibujan bultos, ceja y talud que salen de la caja de colisión (ishigaki hasta 0,8 m abajo; ceja de roca hasta ~1,4 m) y el rōnin se pega a la caja.
+- **Hecho:** `townVisual` guarda en `TOWN.skin` cuánto sale la piedra por cara (rejilla de la roca y curva del ishigaki); `townSkin(x,z,ya,yb)` da el empuje y el rōnin se dibuja apartado (`P.skx/P.skz`, suavizado 0,3 por tick; desplazamiento con `try/finally` en `draw` y en el ancla de la bufanda). Física, trepa, vault, gancho y colisiones sin tocar (commit a914351).
+- **Probado:** vitest 66/66, sintaxis, Playwright colgado en una terraza de 4 m: sin el arreglo medio cuerpo dentro de la piedra, con él se ve entero (empuje 0,37 m), sin errores.
+- **No tocado / pendiente:** al pie del ishigaki el dibujo puede ir ~0,9 m por fuera de la posición física; zombis trepadores no se apartan. Falta prueba en Android.
+
 ### 2026-12-10 10:30 · Claude Code
 - **Fase:** F1 · game feel. Foot IK, pelvis compensada, manos en el borde al hacer parkour y aterrizaje con muelle para el protagonista (pedido de Daniel; spec y plan aprobados en `02-DOCS/wiki/sdd/specs/ronin-foot-ik.md` y `plans/ronin-foot-ik.md`).
 - **Hecho:** módulo nuevo `src/engine/player-ik.js` → `engine/player-ik.js` (`SRPIK`: `feet`, `land`, `edgeOf`, `hands`), en `scripts/build-engine.mjs`. En `index.html`, al final de `targetPose`: cada pie mide `groundAt` bajo su posición real y se apoya en el escalón, la pelvis baja hacia el pie más bajo con muelle (tope 32 cm, 3,5 cm por frame), rodillas con `solveTwoBoneIK` hacia delante (0,47+0,47), pies apoyados clavados en el mundo (se sueltan con un pasito si se separan 22 cm; por encima de 4 m/s solo se fija la altura). Los ataques mandan: el peso de las piernas del ataque (`layerOf`) apaga el clavado. Al subir un escalón el tronco conserva su altura en el mundo (sin el salto de 25 cm de antes). En `poseStep` los pies y manos clavados van sin muelle y su desfase de entrada se cierra a 6 cm (pies) o 15 cm (manos) por frame. Aterrizaje: muelle de pelvis (`SRPIK.land`) proporcional a la velocidad de caída, también tras el picado, el golpe al suelo y el teletransporte de ofuda (`pikImp`). Parkour: `tryVault` guarda el borde real (`P.vault.edge`); en vault/over la mano izquierda y en climb las dos se clavan al borde con codos atrás-abajo, y el tronco se dobla desde la pelvis (largo fijo) hasta que el brazo llega. Interruptor `PIK_ON` para comparar.
