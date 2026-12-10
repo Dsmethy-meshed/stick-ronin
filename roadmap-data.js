@@ -22,7 +22,7 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-10 17:40",
+    updatedAt: "2026-12-10 18:05",
     updatedBy: "Claude Code — Foot IK, pelvis compensada, manos en el borde y aterrizaje con muelle del protagonista",
     activePhaseId: "f1-combate",
     summary:
@@ -176,6 +176,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-10 18:05",
+      agent: "Claude Code",
+      phase: "F1 · Ajustes de la ventana 窓 y la silueta",
+      done: "Ajustes → Gráficos → «Ver al rōnin cuando algo lo tapa»: ventana y silueta con interruptor propio (KGFX.win, KGFX.sil), tamaño de la ventana (KGFX.winR, 1-3 m) e intensidad de la silueta (KGFX.silA, 20-160 %), guardados en stickronin_fx.",
+      notDone: "Sin prueba en Android.",
+      next: "Que Daniel ajuste tamaño e intensidad a su gusto; si quiere, esos valores pasan a ser los de serie.",
+    },
     {
       date: "2026-12-10 17:40",
       agent: "Claude Code",

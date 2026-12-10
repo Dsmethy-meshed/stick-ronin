@@ -1074,7 +1074,7 @@ function setMap(id){id=id?1:0;if(id===1&&!FOREST){forestBuild();if(typeof inkSca
 function mapStep(){townStep();if(MAP!==1||!FOREST)return;sumiHull();FOREST.userData.pet.uniforms.uT.value=performance.now()/1000;/* los pétalos siguen cayendo en los menús */FOREST.userData.sky.position.copy(camera.position);FOREST.userData.pet.uniforms.uC.value.set(camTX,camTY,camTZ);FOREST.userData.uE.value.copy(camera.position);if(P)FOREST.userData.uP.value.set(P.x,P.y+1,P.z)}
 function segHitsBox(a,b,bx){let t0=0,t1=1;for(const[ai,bi,lo,hi]of[[a[0],b[0],bx.x0,bx.x1],[a[1],b[1],bx.y0,bx.y1],[a[2],b[2],bx.z0,bx.z1]]){const d=bi-ai;if(Math.abs(d)<1e-9){if(ai<lo||ai>hi)return false;continue}let u0=(lo-ai)/d,u1=(hi-ai)/d;if(u0>u1){const t=u0;u0=u1;u1=t}t0=Math.max(t0,u0);t1=Math.min(t1,u1);if(t0>t1)return false}return true}
 /* ventana 窓: abre el hueco si alguna caja corta la línea cámara→rōnin (cabeza, pecho o pies) y lo cierra con muelle cuando no */
-function cutStep(c,tg,pts){const sx=P.skx||0,sz=P.skz||0,occ=pts.some(q=>!losClear(c,[q[0]+sx,q[1],q[2]+sz]));
+function cutStep(c,tg,pts){const sx=P.skx||0,sz=P.skz||0,occ=!!KGFX.win&&pts.some(q=>!losClear(c,[q[0]+sx,q[1],q[2]+sz]));CUT.R=+KGFX.winR||1.75;
  CUT.k+=((occ?1:0)-CUT.k)*(occ?.2:.12);if(CUT.k<.005)CUT.k=0;
  camera.updateMatrixWorld();const v=_cutV.set(tg[0]+sx,tg[1]+1,tg[2]+sz).applyMatrix4(camera.matrixWorldInverse),dep=Math.max(.5,-v.z);
  CUT_U.s.value.set(v.x/dep,v.y/dep,CUT.R/dep,CUT.k);CUT_U.d.value.set(dep,tg[1]);CUT_U.t.value=time}
@@ -1853,6 +1853,14 @@ function renderSettings(){
     ${tog('fx','num','Números de daño',!!KGFX.num)}
     ${tog('fx','full','Pantalla completa',!!KGFX.full)}
    </div></div>
+   <div class="st-card"><h4>Ver al rōnin cuando algo lo tapa</h4><p class="st-sub">Ventana 窓: hueco con borde de pincel en lo que tienes delante. Silueta: tu contorno rojo a través de lo que siga tapando (necesita «Prota 3D»).</p>
+   <div class="st-grid">
+    ${tog('fx','win','Ventana 窓',!!KGFX.win)}
+    ${tog('fx','sil','Silueta',!!KGFX.sil)}
+   </div>
+   <div class="st-sl"><div class="st-sl-h"><label for="fxn_winR">Tamaño de la ventana</label><span id="fxnv_winR">${(+KGFX.winR).toFixed(2)} m</span></div><input id="fxn_winR" type="range" data-fxn="winR" data-u=" m" min="1" max="3" step="0.05" value="${KGFX.winR}"></div>
+   <div class="st-sl"><div class="st-sl-h"><label for="fxn_silA">Intensidad de la silueta</label><span id="fxnv_silA">${Math.round(KGFX.silA*100)} %</span></div><input id="fxn_silA" type="range" data-fxn="silA" data-u=" %" min="0.2" max="1.6" step="0.05" value="${KGFX.silA}"></div>
+   </div>
    <div class="st-card"><h4>Efectos de combate</h4><p class="st-sub">Respuesta visual y táctil al golpear o recibir daño.</p>
    <div class="st-grid">
     ${tog('fx','shake','Temblor',!!KGFX.shake)}
@@ -1953,6 +1961,7 @@ $('keys').addEventListener('click',e=>{
 });
 $('keys').addEventListener('input',e=>{
  const i=e.target;if(!i)return;
+ if(i.dataset.fxn){const k=i.dataset.fxn,val=Number(i.value);KGFX[k]=val;kgFxSave();const vEl=$('fxnv_'+k);if(vEl)vEl.textContent=i.dataset.u===' %'?Math.round(val*100)+' %':val.toFixed(2)+' m';return}
  if(i.dataset.sm&&window.SUMIE){
   const ck=i.dataset.sm,val=i.type==='color'?i.value:Number(i.value);
   SUMIE.setParam(ck,val);
@@ -4259,7 +4268,7 @@ const ZTYPE={yoroi:{n:'Yoroi-zombi',w:4,p:.08,c:'#6d737c'},yumi:{n:'Yumi-zombi',
 let KS={slot:{},st:{},pas:{},duo:{},sp:{},ham:{},hg:{},kam:{},sty:null,styLv:1,pr:{},critCh:0,air:0,kb:1,tamaK:1,on:false};
 let ZN=[],EP=[],CLONES=[],TUR=[],KNUM=[],KST=new Set();
 // interruptores de efectos; los números de daño vienen encendidos en pruebas (dev) y apagados por defecto en la web oficial (github.io)
-const KGFX=(()=>{let o={full:true,shake:true,flash:true,vib:true,model:true,pmodel:!/github\.io$/.test(location.hostname),ink:!/github\.io$/.test(location.hostname),num:!/github\.io$/.test(location.hostname),qual:'auto',smBtn:false};try{const r=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r){o.shake=false;o.flash=false}Object.assign(o,JSON.parse(localStorage.getItem('stickronin_fx')||'{}'))}catch(_){}return o})();
+const KGFX=(()=>{let o={full:true,shake:true,flash:true,vib:true,model:true,pmodel:!/github\.io$/.test(location.hostname),ink:!/github\.io$/.test(location.hostname),num:!/github\.io$/.test(location.hostname),qual:'auto',smBtn:false,win:true,winR:1.75,sil:true,silA:1};try{const r=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r){o.shake=false;o.flash=false}Object.assign(o,JSON.parse(localStorage.getItem('stickronin_fx')||'{}'))}catch(_){}return o})();
 const KAUD_DEF={muted:false,volume:.92,combat:1,move:1,reverb:.5,pitchVar:true};
 const KAUD=(()=>{const o={...KAUD_DEF};try{Object.assign(o,JSON.parse(localStorage.getItem('stickronin_audio')||'{}'))}catch(_){}return o})();
 function kgAudSave(){try{localStorage.setItem('stickronin_audio',JSON.stringify(KAUD))}catch(_){}}
@@ -6125,7 +6134,7 @@ function crowdSamplePose(ph,variant){
  return finishPose(head,neck,pel,hL,hR,fL,fR).map(p=>[-p[0],p[1],p[2]]);
 }
 function draw(){
- poolBegin();const gb=GORE_B.current;const zmOn=KGFX.model&&window.ZM;const inkO=!!KGFX.ink&&quality>0;for(const m of INK_B)m.visible=inkO;if(zmOn){zmBoot();ZM.begin();ZM.ink=inkO;if(ZM.lodAt)ZM.lodAt(camTX,camTZ,gb.lodScale);if(!CROWD&&window.SRCrowd){CROWD=SRCrowd.createCrowd({THREE,scene,ZM,frames:32,variants:SRCrowd.DEFAULT_GAIT_COUNT||6,maxInstances:320});window.CROWD=CROWD}if(CROWD){CROWD.tryInit(crowdSamplePose);CROWD.begin(time,inkO)}}ZMO_ON=!!(zmOn&&window.ZMO&&ZMO.ready);if(ZMO_ON){ZMO.begin();ZMO.ink=inkO;ZMO.lodAt(camTX,camTZ,gb.lodScale)}else if(window.ZMO&&ZMO.ready){ZMO.begin();ZMO.end()}/* apagado: vaciar (si no, quedaban onis congelados) */bossMdl(!!zmOn,inkO);const zmpOn=KGFX.pmodel&&window.ZMP;if(zmpOn){zmpBoot();ZMP.begin();ZMP.ink=inkO}if(KGFX.ink&&tick%90===0)inkScan(); // contornos fuera en calidad 0
+ poolBegin();const gb=GORE_B.current;const zmOn=KGFX.model&&window.ZM;const inkO=!!KGFX.ink&&quality>0;for(const m of INK_B)m.visible=inkO;if(zmOn){zmBoot();ZM.begin();ZM.ink=inkO;if(ZM.lodAt)ZM.lodAt(camTX,camTZ,gb.lodScale);if(!CROWD&&window.SRCrowd){CROWD=SRCrowd.createCrowd({THREE,scene,ZM,frames:32,variants:SRCrowd.DEFAULT_GAIT_COUNT||6,maxInstances:320});window.CROWD=CROWD}if(CROWD){CROWD.tryInit(crowdSamplePose);CROWD.begin(time,inkO)}}ZMO_ON=!!(zmOn&&window.ZMO&&ZMO.ready);if(ZMO_ON){ZMO.begin();ZMO.ink=inkO;ZMO.lodAt(camTX,camTZ,gb.lodScale)}else if(window.ZMO&&ZMO.ready){ZMO.begin();ZMO.end()}/* apagado: vaciar (si no, quedaban onis congelados) */bossMdl(!!zmOn,inkO);const zmpOn=KGFX.pmodel&&window.ZMP;if(zmpOn){zmpBoot();ZMP.begin();ZMP.ink=inkO;if(ZMP.xrayU)ZMP.xrayU.value=KGFX.sil?+KGFX.silA||1:0}if(KGFX.ink&&tick%90===0)inkScan(); // contornos fuera en calidad 0
  for(const r of rags){
   const ak=r.ash?ashKRange(r.life,r.ashT0??ASH.t0,r.ashT1??ASH.t1):1,k=(r.keep||r.convert?1:clamp(1-(r.life-7)/1,0,1))*ak;if(k<=.02)continue;const rc=ashCol(r.col,ak);
   const rad=r.hr<.15?.035:.05;
