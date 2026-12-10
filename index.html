@@ -810,12 +810,23 @@ const SUMI_N='float sH(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fra
 /* ventana 窓 (10 dic 2026, a petición de Daniel, «como en Baldur's Gate»): si algo tapa al rōnin, se abre en ello un hueco redondo de borde de pincel
    (solo lo que está DELANTE de él y por encima de sus pies; el suelo no). CUT_U lo rellena cutStep cada fotograma; s = centro en tangente de cámara,
    radio y fuerza (0 = cerrado, sube y baja con muelle); d = profundidad del rōnin y altura de sus pies. Lo usan los materiales sumi con {cut:1} */
-const CUT_U={s:{value:new THREE.Vector4(0,0,.1,0)},d:{value:new THREE.Vector2(0,-99)},t:{value:0}},CUT={k:0,R:1.75};
-const CUT_GL='if(cutS.w>.01&&vSV.z<cutD.x-.55&&vSW.y>cutD.y+.25){vec2 cdv=-vSV.xy/vSV.z-cutS.xy;float can=atan(cdv.y,cdv.x),cwb=1.+.085*sin(can*5.+cutT*.5)+.05*sin(can*12.-cutT*.8)+.07*(sN(vSW*1.6)-.5);float ck=length(cdv)/max(cutS.z*cutS.w*cwb,1e-4);float chh=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(ck<.78||ck<1.&&chh>(ck-.78)/.22)discard;cutRim=(1.-smoothstep(.97,1.13,ck))*cutS.w;}';
+const CUT_U={s:{value:new THREE.Vector4(0,0,.1,0)},d:{value:new THREE.Vector2(0,-99)},t:{value:0},e:{value:0}},CUT={k:0,v:0,e:0,R:1.75,was:false};
+/* q = posición en radios de la ventana; fl = ruido que fluye con el tiempo (tinta húmeda); k = distancia al borde vivo (1 = borde).
+   Capas: hueco (k<.8) y punteado (.8-1); labio de tinta; brasas de papel quemado al abrirse (cutE); chispas; aguada de papel; ensō rojo que gira. */
+const CUT_GL='if(cutS.w>.01&&vSV.z<cutD.x-.55&&vSW.y>cutD.y+.25){vec2 cq=(-vSV.xy/vSV.z-cutS.xy)/cutS.z;float cr=length(cq),can=atan(cq.y,cq.x);'+
+ 'float cfl=sN(vec3(cq*3.2,cutT*.55))+.5*sN(vec3(cq*7.+3.,cutT*1.15));'+
+ 'float cwb=1.+.075*sin(can*5.+cutT*1.25)+.045*sin(can*12.-cutT*1.9)+.2*(cfl/1.5-.5);float ck=cr/max(cutS.w*cwb,1e-4);'+
+ 'float chh=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(ck<.8||ck<1.&&chh>(ck-.8)/.2)discard;'+
+ 'cutInk=(1.-smoothstep(.97,1.1+.06*cfl,ck))*.9*cutS.w;'+
+ 'float cem=(cutE*.85+.12)*(1.-smoothstep(1.,1.2+.22*cfl,ck));cutAdd=mix(vec3(1.25,.78,.32),vec3(.85,.08,.06),smoothstep(1.,1.16,ck))*cem*cutS.w;'+
+ 'float csp=step(.982,fract(sin(dot(floor(gl_FragCoord.xy/3.),vec2(12.9898,78.233))+floor(cutT*14.)*7.13)*43758.5453))*(1.-smoothstep(1.,1.45,ck))*(.25+cutE);cutAdd+=vec3(1.3,.62,.22)*csp*cutS.w;'+
+ 'cutPap=smoothstep(1.08,1.18,ck)*(1.-smoothstep(1.18,1.42,ck))*.32*cutS.w*step(.4,sN(vec3(can*6.,cr*14.,2.)));'+
+ 'float cea=mod(can-cutT*.75,6.2832)/6.2832,ctp=smoothstep(0.,.06,cea)*(1.-smoothstep(.7,.86,cea));float cew=(.018+.034*ctp*(.65+.35*sin(cea*40.+cfl*5.)))*cutS.w;'+
+ 'float ced=abs(cr-1.32*cutS.w*(1.+.035*sin(can*3.+cutT*.9)));cutEn=(1.-smoothstep(cew*.55,cew,ced))*ctp*smoothstep(.3,.9,cutS.w)*step(.3,sN(vec3(can*14.,cr*55.,5.)));}';
 function sumi(m,o){o=Object.assign({rim:SUMI.rim,dry:SUMI.dry,wash:SUMI.wash,stain:0},o||{});const ob=m.onBeforeCompile,key=m.customProgramCacheKey(),F=v=>v.toFixed(3);
  m.onBeforeCompile=function(sh,q){ob.call(this,sh,q);Object.assign(sh.uniforms,{sQ:SUMI_U.q,sOn:INKS.u.on,sInk:SUMI_U.ink,sPap:SUMI_U.paper});
   sh.vertexShader='varying vec3 vSN,vSV,vSW;\n'+sh.vertexShader.replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\nvSN=transformedNormal;').replace('#include <project_vertex>','#include <project_vertex>\nvSV=-mvPosition.xyz;{vec4 sw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nsw=instanceMatrix*sw;\n#endif\nvSW=(modelMatrix*sw).xyz;}');
-  if(o.cut){Object.assign(sh.uniforms,{cutS:CUT_U.s,cutD:CUT_U.d,cutT:CUT_U.t});sh.fragmentShader='uniform vec4 cutS;uniform vec2 cutD;uniform float cutT;float cutRim=0.;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+CUT_GL).replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.07,.055,.05),cutRim*.88);\n#include <fog_fragment>')}
+  if(o.cut){Object.assign(sh.uniforms,{cutS:CUT_U.s,cutD:CUT_U.d,cutT:CUT_U.t,cutE:CUT_U.e});sh.fragmentShader='uniform vec4 cutS;uniform vec2 cutD;uniform float cutT,cutE;float cutInk=0.,cutPap=0.,cutEn=0.;vec3 cutAdd=vec3(0.);\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+CUT_GL).replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.91,.88,.83),cutPap);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.07,.055,.05),cutInk);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.78,.06,.18),cutEn*.92);gl_FragColor.rgb+=cutAdd;\n#include <fog_fragment>')}
   sh.fragmentShader='varying vec3 vSN,vSV,vSW;uniform float sOn,sQ;uniform vec3 sInk,sPap;'+SUMI_N+'\n'+sh.fragmentShader.replace('#include <envmap_fragment>','if(sOn>.5){vec3 N=normalize(vSN);float nd=abs(dot(N,normalize(vSV))),up=dot(N,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),L=dot(outgoingLight,vec3(.3,.59,.11))/max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),.04);float n1=.5,n2=.5;if(sQ>.5){n1=sN(vSW*vec3(.55,.9,.55));n2=sN(vSW*6.5);}vec3 c=mix(vec3(dot(outgoingLight,vec3(.3,.59,.11))),outgoingLight,'+F(SUMI.sat)+');'+
    'c=mix(c,sPap,'+F(o.wash)+'*smoothstep(.45,.75,n1*.7+n2*.3)*smoothstep(.7,1.,L));'+
    'float st=sQ<.5?0.:smoothstep(.46,.6,sN(vec3(vSW.x*6.5+vSW.y*.5,vSW.y*.75,vSW.z*6.5)));c=mix(c,sInk,'+F(o.dry)+'*st*(1.-smoothstep(.5,.95,L)));'+
@@ -1075,9 +1086,11 @@ function mapStep(){townStep();if(MAP!==1||!FOREST)return;sumiHull();FOREST.userD
 function segHitsBox(a,b,bx){let t0=0,t1=1;for(const[ai,bi,lo,hi]of[[a[0],b[0],bx.x0,bx.x1],[a[1],b[1],bx.y0,bx.y1],[a[2],b[2],bx.z0,bx.z1]]){const d=bi-ai;if(Math.abs(d)<1e-9){if(ai<lo||ai>hi)return false;continue}let u0=(lo-ai)/d,u1=(hi-ai)/d;if(u0>u1){const t=u0;u0=u1;u1=t}t0=Math.max(t0,u0);t1=Math.min(t1,u1);if(t0>t1)return false}return true}
 /* ventana 窓: abre el hueco si alguna caja corta la línea cámara→rōnin (cabeza, pecho o pies) y lo cierra con muelle cuando no */
 function cutStep(c,tg,pts){const sx=P.skx||0,sz=P.skz||0,occ=!!KGFX.win&&pts.some(q=>!losClear(c,[q[0]+sx,q[1],q[2]+sz]));CUT.R=+KGFX.winR||1.75;
- CUT.k+=((occ?1:0)-CUT.k)*(occ?.2:.12);if(CUT.k<.005)CUT.k=0;
+ /* muelle con rebote al abrir (se pasa un poco y vuelve) y cierre suave; al abrirse, el borde arde como papel (CUT.e baja en ~1 s) */
+ if(occ&&!CUT.was&&CUT.k<.3)CUT.e=1;CUT.was=occ;CUT.e*=.955;
+ if(occ){CUT.v+=(1-CUT.k)*.075;CUT.v*=.77;CUT.k+=CUT.v}else{CUT.v=0;CUT.k+=(0-CUT.k)*.1}if(CUT.k<.005){CUT.k=0;CUT.v=0}
  camera.updateMatrixWorld();const v=_cutV.set(tg[0]+sx,tg[1]+1,tg[2]+sz).applyMatrix4(camera.matrixWorldInverse),dep=Math.max(.5,-v.z);
- CUT_U.s.value.set(v.x/dep,v.y/dep,CUT.R/dep,CUT.k);CUT_U.d.value.set(dep,tg[1]);CUT_U.t.value=time}
+ CUT_U.s.value.set(v.x/dep,v.y/dep,CUT.R/dep,CUT.k);CUT_U.d.value.set(dep,tg[1]);CUT_U.t.value=performance.now()/1000%1000;CUT_U.e.value=CUT.e}
 const _cutV=new THREE.Vector3();
 function fadeOccluders(){
  const c=[camera.position.x,camera.position.y,camera.position.z],tg=P.dead&&rags.find(q=>q.keep&&!q.bot)?[rags.find(q=>q.keep&&!q.bot).pts[3].x,rags.find(q=>q.keep&&!q.bot).pts[3].y,rags.find(q=>q.keep&&!q.bot).pts[3].z]:[P.x,P.y,P.z];

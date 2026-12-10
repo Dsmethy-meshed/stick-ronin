@@ -22,7 +22,7 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-10 18:05",
+    updatedAt: "2026-12-10 18:30",
     updatedBy: "Claude Code — Foot IK, pelvis compensada, manos en el borde y aterrizaje con muelle del protagonista",
     activePhaseId: "f1-combate",
     summary:
@@ -176,6 +176,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-10 18:30",
+      agent: "Claude Code",
+      phase: "F1 · Ventana 窓 animada",
+      done: "La ventana se abre con muelle y rebote ardiendo como papel (brasas y chispas que se apagan en ~1 s), su borde fluye como tinta húmeda y un ensō rojo de pincel seco gira alrededor (CUT_GL, cutStep).",
+      notDone: "Sin prueba en Android ni medida de fps.",
+      next: "Que Daniel lo pruebe en dev y diga si quiere más o menos fuego, rebote o ensō.",
+    },
     {
       date: "2026-12-10 18:05",
       agent: "Claude Code",

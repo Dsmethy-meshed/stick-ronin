@@ -102,6 +102,10 @@ timestamp: 2026-12-09T11:10:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-10 18:30 · Claude Code
+- **Hecho:** Daniel veía la ventana 窓 sosa y estática. Ahora se abre con muelle y un pequeño rebote ardiendo como papel (borde de brasas naranja→bermellón y chispas, `CUT.e`, se apaga en ~1 s), el borde fluye como tinta húmeda (ruido que avanza con el tiempo), aguada de papel por fuera del labio de tinta y un ensō 円相 rojo de pincel seco que gira alrededor. Todo en `CUT_GL` (shader de `sumi(…,{cut:1})`) y `cutStep`.
+- **Probado:** sintaxis, Playwright con 6 fotogramas de la apertura (k 0,2 → 1,24 → 0,97 → 1), sin errores. Falta Android y fps.
+
 ### 2026-12-10 18:05 · Claude Code
 - **Hecho:** a petición de Daniel, la ventana 窓 y la silueta se encienden por separado y se ajustan en Ajustes → Gráficos → «Ver al rōnin cuando algo lo tapa»: `KGFX.win`/`KGFX.sil` (interruptores) y deslizadores `KGFX.winR` (tamaño 1-3 m) y `KGFX.silA` (intensidad 20-160 %), guardados en `stickronin_fx`.
 - **Probado:** Playwright a 412×915: la tarjeta aparece, los interruptores cambian y el deslizador guarda 2,40 m; prueba de la ventana sin errores. Falta Android.
