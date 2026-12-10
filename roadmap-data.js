@@ -186,7 +186,7 @@ window.ROADMAP_DATA = {
       agent: "Claude Code",
       phase: "F2 · f2-8 Mesa AR 卓 (Meta Quest 3)",
       done: "Modo de realidad mixta: botón 🥽 (solo si el navegador puede immersive-ar, o ?ar=1), retícula con hit-test y gatillo para fijar el tablero con XRAnchor, mapa a 1/45 recortado sobre la mesa con peana, agarre para mover/girar/escalar, stick derecho gira y hace zoom, seguir al rōnin. Mandos del Quest → mando virtual (mismos botones; el Bluetooth no cambia); adelante relativo a la cabeza. HUD y menús (armería, cartas, forja…) copiados en paneles sobre la mesa. Sin SUMIE, Effekseer ni sombras en AR; calidad 0, foveación. Arreglos de paso: las cartas .kcard se pueden elegir con mando y la pantalla completa ya no gasta el gesto. Vitest 101/101, verify-xr (IWER) y verify-all OK.",
-      notDone: "Sin probar en un Quest 3 real: fps en la oleada 10, comodidad del tamaño, depth-sensing (?ardepth=1). El PDF de pautas no llegó (se usaron las de Meta).",
+      notDone: "Sin probar en un Quest 3 real: fps en la oleada 10, comodidad del tamaño, depth-sensing (?ardepth=1). El PDF resultó ser el dossier de UNIVERSAE (Unity); comparado en el FTD.",
       next: "Daniel abre el enlace de dev en el Quest Browser, entra en 🥽 Mesa AR y cuenta qué tal se ve y se juega.",
     },
     {

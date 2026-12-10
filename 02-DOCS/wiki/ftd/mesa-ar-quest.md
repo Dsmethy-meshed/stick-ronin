@@ -89,9 +89,29 @@ timestamp: 2026-12-10T22:30:00+01:00
 - **Comodidad:** la cabeza es la cámara. No hay seguimiento de cámara, ventana 窓 ni `fadeOccluders`, y no se aplica temblor ni `fovKick` a la cabeza. El temblor mueve un poco el tablero.
 - **Vibración:** `kgVib` hace vibrar los mandos (`hapticActuators`).
 
-## Pautas de diseño de entornos interactivos en realidad mixta
+## El dossier «Actividades de construcción de entornos interactivos»
 
-El apartado 0 de la tarea llegó sin el PDF (con el marcador «PEGA AQUÍ…»). Se siguieron las pautas públicas de Meta para realidad mixta. Si Daniel pasa el PDF, hay que repasar esta tabla.
+Daniel pasó el PDF el 10 dic 2026. Es el dossier del bloque 2 de UNIVERSAE «Desarrollo de entornos y juegos interactivos»: 11 actividades pensadas para **Unity**, con scripts en Visual Studio y entregas como «paquete del proyecto». No es una guía de diseño de realidad mixta. Abajo, cómo encaja cada actividad con Stick Rōnin (Three.js en la web) y con la Mesa AR.
+
+| Actividad | Qué pide | En Stick Rōnin / Mesa AR |
+|---|---|---|
+| 1. Interfaz y configuración | Proyecto en Unity, 2D/3D y dispositivo de destino | No encaja: el juego es web (Three.js 0.172). Destino: Android, PC y ahora Quest 3 |
+| 2. Lienzo (Canvas) | Logo fijo, marcador de vidas, mapa de situación y marcador de niveles | En parte. Vidas → barra de vida (también en el HUD de la mesa); niveles → oleada. **No hay logo fijo ni minimapa** en el HUD normal ni en el de la mesa. En la Mesa AR, el propio tablero hace de mapa de situación |
+| 3. Modelos, texturas, materiales | Personaje humanoide, escenario y props | Sí: protagonista, zombis, onis y jefes en GLB, Ciudad de la montaña y bosque, armas y props |
+| 4. Iluminación y postproducción | Luz principal, sombras, AO/Bloom, HDRI/skybox | Sí en la versión normal (sol, sombras, SUMIE). **En la Mesa AR se quitan a propósito** el cielo, las sombras y el postprocesado: el fondo es la habitación real y hay que ir a 72 fps |
+| 5. Animación | Clips por fotogramas y máquina de estados | Sí: `editor.html` (fotogramas clave) y poses procedurales con IK. No hay Animator de Unity |
+| 6. Física | Colisión, rigidbody, joint, ragdoll | Sí: `SRPhysics`, ragdolls verlet, desmembrado (`GORE_B`) |
+| 7. Partículas | Fuego y un sistema importado | Sí: brasas y ceniza, y Effekseer (`SRVFX`, efectos importados). En la Mesa AR, Effekseer va apagado |
+| 8. Script | Funciones del jugador y de objetos | Sí (JS en lugar de C#) |
+| **9. AR** | **Modelo visto con la cámara del móvil y una imagen de referencia como origen (marcador)** | **En parte.** La Mesa AR pone el mundo en la realidad, pero en el **Quest 3** y anclado con **hit-test sobre una superficie**, no con un marcador impreso ni en el móvil. El seguimiento de imágenes de WebXR (`image-tracking`) solo existe tras una bandera experimental de Chrome para Android |
+| 10. VR (Oculus Rift + Cardboard) | Dos proyectos VR | No: la Mesa AR es realidad mixta (passthrough), no VR completa |
+| 11. Optimización y exportación | WebGL, móvil y subida a la nube | Sí: web en GitHub Pages; calidad automática, LOD, `SRCrowd` y en AR foveación y calidad 0 |
+
+**Ojo:** si esto es para entregar en el curso, el formato exige un proyecto de Unity. Stick Rōnin vale como portfolio, no como «paquete del proyecto».
+
+## Pautas de realidad mixta de Meta
+
+Usadas mientras faltaba el PDF; siguen valiendo como guía de comodidad en el Quest.
 
 | Pauta | ¿Seguida? | Cómo |
 |---|---|---|
