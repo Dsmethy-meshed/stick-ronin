@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-10T21:00:00+01:00
+timestamp: 2026-12-10T22:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -119,6 +119,32 @@ timestamp: 2026-12-10T21:00:00+01:00
   - `verify-all.mjs`: la versión normal sigue igual.
 - **No tocado / sin probar:** el Quest 3 de verdad (fps en la oleada 10), `depth-sensing`, manos sin mando.
 - **Siguiente:** que Daniel lo pruebe en el Quest Browser con el enlace de dev.
+
+### 2026-12-10 22:30 · Claude Code
+- **Hecho:** el lobo 狼 (`okami`) ya es enemigo, a petición de Daniel.
+  - Caza en manada: 2 lobos desde la oleada 6, y 3 desde la 10 (`ykWaveSpawn`, `OKM`).
+  - Corre hacia ti, os rodea repartidos en círculo y ataca de uno en uno.
+  - Ataque: se agazapa 0,55 s con aviso 危 en línea, salta y muerde (7). La dirección se fija al agazaparse, así que te apartas de lado o haces dash.
+  - Modelo con instancia propia `ZMW` en `zmodel.js` (se descarga desde la oleada 5 o en el dojo); con los modelos apagados se dibuja con palos.
+  - Pose: `OKAMI.step` ganó las posturas `crouch`, `leap` y `bite`, con el mismo IK de largo fijo y polos (codo atrás, rodilla delante, corvejón atrás).
+  - Al morir cae de lado y arde en ceniza (`okDie`, `OKD`): no usa el ragdoll humano.
+  - Botón «狼 Lobos» en el dojo, texto en la ayuda ℹ y `STY_SM` (la kusarigama lo arrastra).
+  - FTD: `02-DOCS/wiki/ftd/lobo-okami.md`.
+- **Probado:**
+  - Vitest 87/87, incluida la prueba de la pose con las 3 posturas nuevas (14 casos).
+  - Playwright a 915×412 en el dojo: 3 lobos con modelo, se agazapan, saltan, 3 mordiscos, aviso 危 y muerte sin errores.
+  - Oleada 8: la manada sale con 2 lobos.
+- **No tocado:** LOD del lobo, galope, nodo del bestiario en el árbol, lobos en el Asedio y la hoja de equilibrio (los números nuevos están en `OKM`).
+- **Siguiente:** que Daniel lo pruebe en Android y diga si la velocidad (6,3 m/s), el daño y la frecuencia le parecen bien.
+
+### 2026-12-10 22:00 · Claude Code
+- **Hecho:** especial de la kusarigama (CADENA), a petición de Daniel.
+  - La hoz va sola al enemigo más fuerte que ves y tienes a tiro (`kusaPick`: jefe > yokai/oni > zombi; entre iguales, el de más vida; a 22 m como mucho y con línea de visión).
+  - Te arrastra hasta él y, al llegar, sales despedido hacia arriba (`KUSA.upVy` 13) con una onda de 3,2 m sobre él (`kusaBurst`): 5 al objetivo y 3 a los de alrededor.
+  - Si no hay nadie a la vista, funciona como antes: mantener para apuntar y soltar.
+- **Probado:** en el dojo, engancha al oni, rompe su armadura (破), sube 3,9 m y mata a los zombis de alrededor; sin errores; Vitest 81/81.
+- **No tocado:** combo, torbellino, recarga (5 s) y hoja de equilibrio.
+- **Siguiente:** que Daniel lo pruebe en Android y diga si la altura o la onda se quedan cortas.
 
 ### 2026-12-10 21:00 · Claude Code
 - **Hecho:** repaso de Hero VFX 墨 tras la prueba de Daniel en Android.

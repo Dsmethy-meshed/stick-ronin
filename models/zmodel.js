@@ -30,7 +30,7 @@ const IU=()=>window.INKS?INKS.u:(IU.d||(IU.d={on:{value:0},wModel:{value:.028},o
    primero las del dispositivo (localStorage 'stickronin_mfix_<nombre>'), si no, models/<nombre>_fix.json (si el _rig.json dice hasFix) */
 const FIXKEY=n=>'stickronin_mfix_'+n;
 // versión de los archivos de modelos: SÚBELA (aquí y en el ?v= de las etiquetas <script> de las páginas) cada vez que cambien los modelos o este archivo
-const AV='20261210y',vq=u=>u+'?v='+AV;
+const AV='20261210z',vq=u=>u+'?v='+AV;
 async function loadFix(name,url,rig){let f=null;try{f=JSON.parse(localStorage.getItem(FIXKEY(name))||'null')}catch(_){}
  if(!f&&rig.hasFix){try{const r=await fetch(vq(url.replace(/\.glb$/,'_fix.json')));if(r.ok)f=await r.json()}catch(_){}}return f}
 function mk(cfg){
@@ -186,6 +186,7 @@ window.ZMK=mk({cap:2,glow:0}); // Karura (karura.glb, esqueleto propio de 21 tra
 window.ZMG=mk({cap:2,glow:0}); // Ō-oni (ooni.glb, esqueleto propio, con textura)
 window.ZMC=mk({cap:16,glow:.1}); // kappa (kappa.glb) y tengu (tengu.glb, humano + 2 alas de 2 tramos): paleta por piezas
 window.ZMT=mk({cap:16,glow:.1});
+window.ZMW=mk({cap:12,glow:.1}); // lobo 狼 (okami.glb, cuadrúpedo de 24 puntos y 17 tramos, paleta: cuerda y ojos rojos, shide)
 window.ZMB=mk({cap:2,glow:.05}); // kanabō del Ō-oni (kanabo.glb, un tramo mano→punta, color hierro) // onis (oni.glb, LOD oni_lod1/oni_lod2): ZMO.load('models/oni.glb',scene,['models/oni_lod1.glb','models/oni_lod2.glb'])
 window.mkZM=mk;
 })();

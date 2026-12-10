@@ -36,6 +36,7 @@ window.ROADMAP_DATA = {
       "1) Daniel prueba en Android (https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html): dash con cargas, avisos 危, postura de jefes, cofres y dificultad pasada la oleada 10. 2) Ajustar números según su prueba (CH.need, BPO, KG.late). 3) f1-3: revisar el HUD táctil. 4) f1-6: terminar el game feel por niveles. 5) Actualizar la hoja de equilibrio (cargas del dash, KG.late, cofres).",
     builtNow: [
     { date: "2026-12-10", agent: "Claude Code", summary: "Mesa AR 卓 (Meta Quest 3): el mapa como diorama sobre tu mesa en realidad mixta (WebXR immersive-ar), jugado con los mandos del Quest; HUD y menús en la mesa; engine/xr-table.js (SRXR)." },
+    { date: "2026-12-10", agent: "Claude Code", summary: "Lobo 狼 (okami) como enemigo: manadas de 2-3 desde la oleada 6 que te rodean y saltan a morder de uno en uno con aviso 危; modelo ZMW, pose procedural con agazapado, salto y mordisco (IK con polos), muerte de lado con ceniza y botón en el dojo." },
     { date: "2026-12-10", agent: "Claude Code", summary: "Hero VFX 墨: SRVFX sobre EffekseerForWebGL 1.80.8 (local, MIT), 10 efectos Sumi-e (ejemplos CC0 recoloreados) en 忍殺, 体幹, 避, Raijin, especiales, Henge, cofres, remates 危 y muertes de jefe; dentro del destino de SUMIE." },
     { date: "2026-12-09", agent: "Claude Code", summary: "Menas en las paredes de las terrazas, sin baliza, acumulables entre oleadas (tope 10) y con botín variado." },
     { date: "2026-12-09", agent: "Claude Code", summary: "Ciudad: terrazas deformadas (roca e ishigaki), suelo con textura y losas, 13 objetos pequeños de Blender repartidos por el pueblo." },
@@ -187,6 +188,23 @@ window.ROADMAP_DATA = {
       done: "Modo de realidad mixta: botón 🥽 (solo si el navegador puede immersive-ar, o ?ar=1), retícula con hit-test y gatillo para fijar el tablero con XRAnchor, mapa a 1/45 recortado sobre la mesa con peana, agarre para mover/girar/escalar, stick derecho gira y hace zoom, seguir al rōnin. Mandos del Quest → mando virtual (mismos botones; el Bluetooth no cambia); adelante relativo a la cabeza. HUD y menús (armería, cartas, forja…) copiados en paneles sobre la mesa. Sin SUMIE, Effekseer ni sombras en AR; calidad 0, foveación. Arreglos de paso: las cartas .kcard se pueden elegir con mando y la pantalla completa ya no gasta el gesto. Vitest 101/101, verify-xr (IWER) y verify-all OK.",
       notDone: "Sin probar en un Quest 3 real: fps en la oleada 10, comodidad del tamaño, depth-sensing (?ardepth=1). El PDF de pautas no llegó (se usaron las de Meta).",
       next: "Daniel abre el enlace de dev en el Quest Browser, entra en 🥽 Mesa AR y cuenta qué tal se ve y se juega.",
+    },
+    {
+      date: "2026-12-10 22:30",
+      agent: "Claude Code",
+      phase: "F2 · Contenido: el lobo 狼 como enemigo",
+      done: "YK.okami en index.html: manada (2 desde la oleada 6, 3 desde la 10) que corre, rodea en círculo y ataca de uno en uno (se agazapa 0,55 s con 危 en línea, salta y muerde 7). Modelo ZMW (okami.glb) en zmodel.js; OKAMI.step con posturas crouch/leap/bite (IK largo fijo, polos, topes); muerte de lado con ceniza (okDie/OKD). Botón en el dojo, ayuda ℹ y STY_SM. Vitest 87/87 y Playwright en el dojo sin errores.",
+      notDone: "LOD, galope, nodo del bestiario, lobos en el Asedio y hoja de equilibrio. Sin prueba en Android.",
+      next: "Daniel lo prueba en dev y ajustamos velocidad, daño y frecuencia (OKM).",
+      files: ["index.html", "models/zmodel.js", "models/okami-pose.js", "tests/unit/okami-pose.test.js", "editor.html", "shaders.html", "modelo.html", "02-DOCS/wiki/ftd/lobo-okami.md", "02-DOCS/wiki/gdd/handoff.md", "roadmap-data.js", "CLAUDE.md"]
+    },
+    {
+      date: "2026-12-10 22:00",
+      agent: "Claude Code",
+      phase: "F1 · Kusarigama: cadena al más fuerte",
+      done: "Especial CADENA: la hoz va sola al enemigo más fuerte a la vista (kusaPick: jefe > yokai > zombi, más vida), te arrastra y al llegar te lanza al aire con una onda de 3,2 m (kusaBurst). Sin nadie a la vista, como antes. Probado en el dojo con un oni.",
+      notDone: "Sin probar en Android.",
+      next: "Daniel lo prueba y ajustamos altura/daño de la onda.",
     },
     {
       date: "2026-12-10 21:00",
