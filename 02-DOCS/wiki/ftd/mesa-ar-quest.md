@@ -58,7 +58,7 @@ timestamp: 2026-12-10T22:30:00+01:00
   - **Gatillo** = fijar. Se crea un `XRAnchor` si se puede. El gatillo que coloca no ataca ni pulsa el menú (`needRelease`).
   - Sin superficie todavía, el tablero va 0,8 m delante de ti y 0,55 m por debajo de la cabeza.
 - **Tablero:**
-  - **Agarre** = mover y girar con la mano. **Dos agarres** = también escalar.
+  - **Sin agarre lateral** (11 dic 2026, Daniel: «demasiado incómodo»). Recolocar y seguir al rōnin también están en la pausa (`#bArPlace`, `#bArFol`).
   - **Stick derecho** ↔ = girar por pasos; ↕ = zoom.
   - **Clic del stick izquierdo** = recolocar. **Clic del derecho** = seguir al rōnin o tablero fijo (también en Ajustes).
   - Recorte con 5 `clippingPlanes`: 4 paredes alrededor de la ventana y un suelo bajo la peana. La peana es oscura con borde rojo.
@@ -116,13 +116,14 @@ Usadas mientras faltaba el PDF; siguen valiendo como guía de comodidad en el Qu
 | Pauta | ¿Seguida? | Cómo |
 |---|---|---|
 | Colocar el contenido sobre superficies reales detectadas (scene understanding) | Sí | Hit-test + `plane-detection` (retícula dorada sobre `table`/`desk`) + `XRAnchor` |
-| Escala y distancia cómodas: contenido a la distancia del brazo, ajustable | Sí | 1,2 m de mesa, zoom 1/110-1/12, agarre con dos manos |
+| Escala y distancia cómodas: contenido a la distancia del brazo, ajustable | Sí | 1,2 m de mesa, zoom 1/110-1/12 con el stick; menú a 46 cm, al alcance de la mano |
 | No mover la cámara por el usuario (mareo) | Sí | Cabeza = cámara; temblor y `fovKick` fuera de la cabeza |
 | Interfaz diegética o anclada al mundo, no pegada a la cara | Sí | HUD en el borde de la mesa y menú sobre el tablero, mirando a la cabeza con suavizado |
 | Legibilidad: texto grande, alto contraste, pocos elementos | Sí | Paneles de 512-640 px con tinta sobre papel; el rōnin ×1,5 y etiquetas ×1,7 |
 | Respetar el espacio real: no tapar la habitación ni salirse de la mesa | Sí | Recorte del diorama, peana y nada de cielo ni niebla |
 | Oclusión con el mundo real (`depth-sensing`) | Opcional (`?ardepth=1`) | La mesa tapaba el borde de la peana; falta probarlo en las gafas |
-| Interacción directa con las manos (hand-tracking, pinch) | No | El juego es de mando, muy arcade: se pidió reutilizar los controles. Las manos sin mando se ignoran |
+| Interacción directa con las manos (hand-tracking, pinch) | Sí, en los menús | Tocar con la yema del índice (o la punta del mando) y pellizcar = gatillo. En combate, mando |
+| Láser para seleccionar en la distancia | Sí | Rayo `targetRaySpace` con punto rojo, resalta lo que apuntas, gatillo pulsa y vibra |
 | Rendimiento: 72 Hz estables, foveated rendering | En parte | Foveación 1, `framebufferScaleFactor` 0,9, calidad 0 y sin postprocesado. **Sin medir en el Quest** |
 | Anclas persistentes entre sesiones | No | Se recoloca en cada sesión. Dentro de una sesión el tablero se recuerda al salir y entrar (`placedOnce`) |
 
@@ -156,6 +157,29 @@ Usadas mientras faltaba el PDF; siguen valiendo como guía de comodidad en el Qu
 
   Fallos que encontró y que se arreglaron: el gesto gastado por la pantalla completa, el reloj XR con otro origen, las cartas no seleccionables con mando y los paneles orientados con `lookAt` en coordenadas de juego.
 - `tests/e2e/verify-all.mjs`: todo OK y 0 errores (versión normal sin regresiones).
+
+## Menú 3D y popping (11 dic 2026)
+
+Daniel lo probó en el Quest y pidió: menú con los mandos (apuntar con láser o tocar), estilo Stick Rōnin, sin agarre lateral, quitar el popping al girar la cabeza y que el stick baje un hueco.
+
+- **Menú 3D** (`T.drawMenu` en `src/engine/xr-table.js`; puro y con tests: `menuLayout`, `rayPanel`, `pickRect`, `gridNav`, `pokeStep`, `menuPose`):
+  - panel de papel washi con marco de pincel, sello rojo y título serif, a 46 cm delante y 20 cm por debajo de los ojos (85 cm en la colocación); se recoloca solo si te mueves más de 45 cm;
+  - las bendiciones son cartas con el color de su kami (`--kc`), icono, kanji grande de fondo y sello 印 al pulsar; los botones, papel o rojo (principal);
+  - **láser** desde cada mando o mano (`targetRaySpace`): resalta, vibra, y gatillo o pellizco (`selectstart`) pulsa;
+  - **toque**: la yema del índice (`index-finger-tip`) o la punta del mando cruza el plano (histéresis en `pokeStep`);
+  - **stick + A** como respaldo: `gridNav` sigue el dibujo del panel, un hueco por toque (antes seguía el DOM y parecía invertido);
+  - el gatillo que pulsa un menú no ataca al cerrarlo (`T.menuHold`).
+  - En AR se quitan del menú los enlaces que sacan de la página (editor, roadmap), «Mesa AR» y «XR» (`arKeep`).
+- **Interfaz sin recortar:** los paneles usan `ShaderMaterial` (`uiMat`, `colMat`), que no aplica los `clippingPlanes` globales del diorama. Con `MeshBasicMaterial` el recorte se comía el menú entero.
+- **Lienzo que cambia de alto:** la textura de la GPU tiene tamaño fijo; si cambia el lienzo se hace `dispose()` (si no, se veía el menú anterior).
+- **Popping:** three r172 calcula la cámara unión de los dos ojos con la escala del rig mezclada; el plano cercano quedaba a ~1,3 m y lo cercano desaparecía al girar la cabeza. Ahora `cameraAutoUpdate=false` y `T.preRender` rehace la unión antes de dibujar. Además `arWarm` precompila los sombreadores al colocar (`compileAsync`).
+
+Evidencia:
+
+- Vitest: `tests/unit/xr-menu.test.js` 11/11; la suite entera 118/118.
+- `verify-xr.mjs`: menú visible, stick abajo baja un hueco (0 → 2), el láser resalta y pulsa, cartas elegidas tocándolas, se llega a jugar, recorte de cámara correcto (lo de 25 cm se ve, lo de detrás no), 0 errores. Capturas `xr-02-tablero-menu.png`, `xr-02a-armeria.png` y `xr-02b-cartas.png`.
+- `verify-all.mjs`: 4 apps, 0 errores.
+- Sin probar en las gafas: manos reales (`hand-tracking`), vibración y comodidad de la distancia del panel.
 
 ## Siguiente paso
 

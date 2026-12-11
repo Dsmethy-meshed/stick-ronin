@@ -620,7 +620,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="models/okami-pose.js?v=20261210a"></script>
 <script src="engine/sumie-post.js?v=20261210a"></script>
 <script src="engine/vfx-effekseer.js?v=20261210b"></script>
-<script src="engine/xr-table.js?v=20261210a"></script>
+<script src="engine/xr-table.js?v=20261211a"></script>
 <script>
 {
 'use strict';
@@ -6472,7 +6472,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni, Karura y el ciempiés <b>Ōmukade 大百足</b>, que trepa las terrazas para alcanzarte y se estrella contra la pared si esquivas su embestida) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de sakura</b> y el mapa de prestigio.</p>
    <h3>Multijugador y versión</h3>
    <p><b>Salas (hasta 4):</b> crea una sala o entra con código de 4 letras. En <b>Cacería</b> (todos contra todos, 10 bajas o 5 min) el parry frontal bloquea y lanza al rival; los disparos se desvían atacando salvo los cargados. En <b>Asedio</b> cooperáis contra oleadas y jefes en la Ciudad de la montaña, con la misma progresión que el modo normal (forja, cofres, tienda y oro para el árbol). El juego pasa a modo ligero desde la oleada 5 o con hordas grandes para mantener fluidez en móvil.</p>
-   <p><b>🥽 Mesa AR 卓 (Meta Quest 3):</b> abre el juego en el Quest Browser y pulsa «🥽 Mesa AR». Apunta a una mesa y pulsa el gatillo para poner el mapa encima. Agarre: mover, girar y (con las dos manos) escalar el tablero · stick derecho: girar y zoom · clic del stick derecho: seguir al rōnin · clic del izquierdo: recolocar · stick izquierdo: mover (adelante = hacia donde miras) · gatillo derecho atacar · A saltar · B especial/dash · gatillo izquierdo gancho · X arma · Y pausa.</p>
+   <p><b>🥽 Mesa AR 卓 (Meta Quest 3):</b> abre el juego en el Quest Browser y pulsa «🥽 Mesa AR». Apunta a una mesa y pulsa el gatillo para poner el mapa encima. Menús: apunta con el láser y gatillo (o pellizca), o tócalos con el dedo o la punta del mando · stick derecho: girar y zoom · clic del stick derecho: seguir al rōnin · clic del izquierdo: recolocar · stick izquierdo: mover (adelante = hacia donde miras) · gatillo derecho atacar · A saltar · B especial/dash · gatillo izquierdo gancho · X arma · Y pausa (recolocar, seguir al rōnin, salir).</p>
    <p><b>Controles de teclado:</b> ${['u','l','d','r'].map(k).join('')} mover · ${k('jump')} saltar · ${k('atk')} atacar · ${k('dash')} especial / dash · ${k('hook')} gancho · ${k('swap')} arma · ${k('menu')} pausa · compatible con mando.${best?` · <b>Tu récord: ${best} bajas</b>`:''}</p>
    <div style="margin-top:10px"><button class="edl" style="width:100%" type="button" onpointerdown="event.stopPropagation()" onclick="kgShowCodex()">Abrir Códice (kami, dúos, Henge, campeones y armas)</button></div>
   </div>
@@ -7230,11 +7230,13 @@ function arPress(i,how){const e=ARS.it&&ARS.it[i];if(!e||!document.contains(e))r
 function arHover(i){const e=ARS.it&&ARS.it[i];if(e&&e!==gnav.el)navSet(e)}
 /* al colocar el tablero: compilar ya los sombreadores con el recorte puesto (si no, cada pieza que entra a la vista tarda un fotograma en aparecer) */
 function arWarm(){setTimeout(()=>{try{const p=renderer.compileAsync?renderer.compileAsync(scene,camera):(renderer.compile(scene,camera),null);if(p&&p.catch)p.catch(()=>{})}catch(_){}},60)}
+/* en la Mesa AR sobran los enlaces que sacan de la página (editor, roadmap), entrar otra vez en AR y el modo XR */
+function arKeep(e){return !(e.tagName==='A'&&e.getAttribute('href'))&&e.id!=='bAR'&&!/^\s*(🥽\s*)?XR\s*$/.test(e.textContent||'')}
 function arPanels(){
  if(XRS.placing){ARS.root=null;XRS.drawMenu({title:'卓 Mesa AR',sub:'Apunta a la mesa con el mando derecho',high:1,foot:'Gatillo: colocar el tablero aquí',items:[{kind:'info',ico:'🎯',label:'Gatillo: colocar el tablero aquí'},{kind:'info',ico:'🔄',label:'Stick derecho: girar ↔ · tamaño ↕'},{kind:'info',ico:'📍',label:'Clic stick izquierdo: volver a colocar'},{kind:'info',ico:'👁',label:'Clic stick derecho: seguir al rōnin'},{kind:'info',ico:'☰',label:'Y: pausa (recolocar, seguir, salir)'}],sel:-1});XRS.drawHud(null);return}
  const root=menuRoot();
- if(root){ARS.fc=(ARS.fc||0)+1;if(!ARS.m||ARS.root!==root||ARS.fc%10===0||!ARS.it.includes(gnav.el)){ARS.root=root;const it=navItems(root),h=root.querySelector('h1,.ktitle,.dh b,h2,h3'),sb=root.querySelector('h2,.ksub,.sec');
-   ARS.it=it;ARS.m={title:h?arTxt(h):'',sub:sb&&sb!==h?arTxt(sb):'',items:it.map(arDesc),sel:-1}}ARS.m.sel=ARS.it.indexOf(gnav.el);XRS.drawMenu(ARS.m)}else{ARS.m=null;ARS.root=null;XRS.drawMenu(null)}/* el foco se lee cada fotograma; la lista, cada 10 (en los menús el juego está congelado) */
+ if(root){ARS.fc=(ARS.fc||0)+1;if(!ARS.m||ARS.root!==root||ARS.fc%10===0||!ARS.it.includes(gnav.el)){ARS.root=root;const it=navItems(root).filter(arKeep),h=['.ktitle','.dh b','h1','h2','h3'].map(q=>[...root.querySelectorAll(q)].find(x=>x.offsetParent))[0]||null,sb=root.querySelector('h2,.ksub,.sec');
+   ARS.it=it;ARS.m={title:h?arTxt(h):'STICK RŌNIN 卓',sub:sb&&sb!==h?arTxt(sb):'',items:it.map(arDesc),sel:-1}}ARS.m.sel=ARS.it.indexOf(gnav.el);XRS.drawMenu(ARS.m)}else{ARS.m=null;ARS.root=null;XRS.drawMenu(null)}/* el foco se lee cada fotograma; la lista, cada 10 (en los menús el juego está congelado) */
  if(state==='title'||!P){XRS.drawHud(null);return}
  const bb=document.getElementById('bossBar');let boss=null;if(bb&&bb.style.display!=='none'&&getComputedStyle(bb).display!=='none'){const nb=bb.querySelector('b'),sb=bb.querySelector('i s');boss={n:nb?nb.textContent:'',f:sb?(parseFloat(sb.style.width)||0)/100:0}}
  const pips=Array.from($('dpips').children).map(i=>({on:i.classList.contains('on'),sp:i.classList.contains('sp')}));

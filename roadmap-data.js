@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-10 23:00",
-    updatedBy: "Claude Code — Mesa AR 卓 para Meta Quest 3 (realidad mixta con passthrough)",
+    updatedAt: "2026-12-11 12:00",
+    updatedBy: "Claude Code — Mesa AR 卓: menú 3D con láser y toque, sin agarre, popping arreglado",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -157,7 +157,7 @@ window.ROADMAP_DATA = {
         { id: "f2-5", title: "Cofres 箱 con objetos pasivos 道具 y transformaciones", tag: "Progresión", status: "done", owner: "Claude Code", notes: "Petición de Daniel (estilo Vampire Survivors). CH, DOGU, DGREC. Commit 3451ed9. Falta ajustar con su prueba." },
         { id: "f2-6", title: "Más dificultad desde la oleada 10", tag: "Equilibrio", status: "done", owner: "Claude Code", notes: "Daniel: «muy raro morirse» desde la 10. KG.late/lateK. Commit 8c17c29. Ajustar tras su prueba." },
         { id: "f2-7", title: "Locomoción procedural de enemigos (Foot-IK + SRCrowd)", tag: "Animación", status: "done", owner: "Antigravity (Gemini)", notes: "Implementado en src/engine/gpu-crowd.js (6 marchas procedurales GPU, ~135 KB VRAM, 0 CPU extra) y engine/procedural-locomotion.js (SRLoco: IK analítico 2 huesos + Foot Locking sin patinaje + muelles lean/bank/bob/hit-react + brazos reactivos). 41/41 tests Vitest y verificado en Chrome Playwright." },
-        { id: "f2-8", title: "Mesa AR 卓 para Meta Quest 3 (passthrough)", tag: "Plataforma", status: "in_progress", owner: "Claude Code", notes: "engine/xr-table.js (SRXR) + bloque XR de index.html: immersive-ar, hit-test y ancla, tablero escalado y recortado sobre la mesa, mandos del Quest como mando virtual, adelante = donde miras, HUD y menús en la mesa. Vitest 20/20 + Playwright con IWER. Falta probarlo en las gafas (fps en la oleada 10). Detalle en 02-DOCS/wiki/ftd/mesa-ar-quest.md." }
+        { id: "f2-8", title: "Mesa AR 卓 para Meta Quest 3 (passthrough)", tag: "Plataforma", status: "in_progress", owner: "Claude Code", notes: "engine/xr-table.js (SRXR) + bloque XR de index.html: immersive-ar, hit-test y ancla, tablero escalado y recortado sobre la mesa, mandos del Quest como mando virtual, adelante = donde miras, HUD en la mesa. 11 dic: menú 3D estilo tinta (láser + gatillo/pellizco, toque con dedo o mando, stick un hueco), sin agarre lateral, popping arreglado (cámara unión de los ojos). Vitest 118/118 + Playwright con IWER. Falta probarlo en las gafas (fps en la oleada 10). Detalle en 02-DOCS/wiki/ftd/mesa-ar-quest.md." }
       ]
     },
     {
@@ -181,6 +181,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-11 12:00",
+      agent: "Claude Code",
+      phase: "F2 · f2-8 Mesa AR 卓 (Meta Quest 3)",
+      done: "Tras probarlo Daniel en el Quest: menú 3D de papel washi al alcance de la mano (cartas de kami, botones en tinta), láser con gatillo o pellizco, toque con la yema o la punta del mando, stick un hueco por toque según el panel (gridNav); sin agarre lateral (recolocar y seguir en la pausa); popping al girar la cabeza arreglado (T.preRender rehace la cámara unión) y sombreadores precompilados al colocar; la interfaz usa ShaderMaterial para no recortarse; en AR se ocultan Editor, Roadmap, XR y Mesa AR del menú. Vitest 118/118, verify-xr y verify-all OK.",
+      notDone: "Sin probar en el Quest real: manos (hand-tracking), vibración, distancia cómoda del panel, fps en la oleada 10.",
+      next: "Daniel lo prueba en el Quest con el enlace de dev: elegir bendiciones con láser y tocándolas, y si sigue el popping.",
+    },
     {
       date: "2026-12-10 23:00",
       agent: "Claude Code",

@@ -495,9 +495,9 @@ export function createTable(opts) {
     return new THREE.ShaderMaterial({
       uniforms: { map: { value: map }, opacity: { value: 1 } },
       vertexShader: UIV,
-      fragmentShader: 'uniform sampler2D map;uniform float opacity;varying vec2 vUv;void main(){vec4 c=texture2D(map,vUv);gl_FragColor=vec4(c.rgb,c.a*opacity);
+      fragmentShader: `uniform sampler2D map;uniform float opacity;varying vec2 vUv;void main(){vec4 c=texture2D(map,vUv);gl_FragColor=vec4(c.rgb,c.a*opacity);
 #include <colorspace_fragment>
-}',
+}`,
       transparent: true,
       depthTest: false,
       depthWrite: false,
@@ -508,9 +508,9 @@ export function createTable(opts) {
     const m = new THREE.ShaderMaterial({
       uniforms: { color: { value: new THREE.Color(hex) }, opacity: { value: op == null ? 1 : op } },
       vertexShader: UIV,
-      fragmentShader: 'uniform vec3 color;uniform float opacity;void main(){gl_FragColor=vec4(color,opacity);
+      fragmentShader: `uniform vec3 color;uniform float opacity;void main(){gl_FragColor=vec4(color,opacity);
 #include <colorspace_fragment>
-}',
+}`,
       transparent: true,
       depthTest: false,
       depthWrite: false,
@@ -1204,6 +1204,17 @@ export function createTable(opts) {
     return _fr.containsPoint(_v);
   };
 
+  /* diagnóstico: dónde cae el centro del menú en la pantalla del ojo izquierdo */
+  T.dbgMenu = function () {
+    const X = renderer.xr.getCamera(),
+      L = X.cameras && X.cameras[0];
+    MN.g.updateMatrixWorld(true);
+    const w = new THREE.Vector3().setFromMatrixPosition(MN.g.matrixWorld);
+    const ndc = L ? w.clone().project(L) : null;
+    const items = MN.items.filter((i) => i.mesh.visible).length;
+    return { vis: MN.g.visible, open: MN.open, local: MN.g.position.toArray().map((v) => +v.toFixed(3)), world: w.toArray().map((v) => +v.toFixed(2)), ndc: ndc && ndc.toArray().map((v) => +v.toFixed(3)), items, bgVis: MN.bg.mesh.visible, bgScale: MN.bg.mesh.scale.toArray(), scale: MN.g.scale.x, near: L && L.near, calls: renderer.info.render.calls };
+  };
+
   /** Stick en el menú: un hueco por toque, según el dibujo del panel. */
   T.menuNav = function (cur, dir) {
     if (!MN.lay) return cur;
@@ -1421,7 +1432,10 @@ export function createTable(opts) {
     const PX = 2048,
       W = 1024,
       Hh = Math.round((W * lay.H) / lay.W);
-    if (B.cv.height !== Hh) B.cv.height = Hh;
+    if (B.cv.height !== Hh) {
+      B.cv.height = Hh;
+      B.tex.dispose(); // la textura de la GPU tiene tamaño fijo: si cambia el lienzo hay que rehacerla
+    }
     const x = B.x;
     x.clearRect(0, 0, W, Hh);
     // papel

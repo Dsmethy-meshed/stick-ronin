@@ -105,6 +105,16 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-11 12:00 · Claude Code
+- **Hecho:** Mesa AR 卓, tras la prueba de Daniel en el Quest 3.
+  - Menú 3D estilo tinta (`T.drawMenu` en `src/engine/xr-table.js`): láser + gatillo/pellizco, toque con la yema o la punta del mando, stick un hueco (`gridNav`).
+  - Sin agarre lateral: recolocar y seguir al rōnin en la pausa (`#bArPlace`, `#bArFol`) y en los clics de stick.
+  - Popping: `T.preRender` rehace la cámara unión de los ojos (`cameraAutoUpdate=false`); `arWarm` precompila sombreadores.
+  - Interfaz con `ShaderMaterial` (no la recortan los `clippingPlanes`); el fondo del panel rehace su textura al cambiar de alto.
+  - Pruebas: Vitest 118/118 (`tests/unit/xr-menu.test.js` nuevo), `verify-xr.mjs` con láser y toque, `verify-all.mjs` OK.
+- **No tocado:** combate en AR, rendimiento, `main`.
+- **Siguiente:** que Daniel lo pruebe en el Quest (manos, vibración, distancia del panel, popping). Detalle en `02-DOCS/wiki/ftd/mesa-ar-quest.md`.
+
 ### 2026-12-10 23:00 · Claude Code
 - **Hecho:** Mesa AR 卓 para Meta Quest 3 (realidad mixta con passthrough).
   - `src/engine/xr-table.js` → `engine/xr-table.js` (`SRXR`) y bloque XR en `index.html` (`ARM`, `XRS`, `arEnter`/`arExit`, `arCamera`, `arPanels`).

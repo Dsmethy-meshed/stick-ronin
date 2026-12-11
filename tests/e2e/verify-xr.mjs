@@ -103,6 +103,7 @@ try {
   st = await page.evaluate(() => ({ placing: XRS.placing, pos: XRS.board.pos, clip: XRS.dbg().clip, menu: XRS.rig.getObjectByName('XR_MENU').visible }));
   !st.placing && st.clip === 5 ? ok('tablero colocado en ' + st.pos.map((v) => v.toFixed(2)).join(', ') + ' con 5 planos de recorte') : fail('no se colocó: ' + JSON.stringify(st));
   st.menu ? ok('menú 3D visible delante de ti, al alcance de la mano') : fail('no se ve el menú 3D en AR');
+  if (process.env.XR_DEBUG) console.log('[menu]', JSON.stringify(await page.evaluate(() => XRS.dbgMenu())));
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(shotsDir, 'xr-02-tablero-menu.png') });
 
@@ -136,6 +137,7 @@ try {
         ([i, k]) => {
           const m = XRS.menuPoint(i),
             c = window.__xrd.controllers.right;
+          if (!m) return;
           // el mando mira al panel; la punta (origen del rayo) a k metros delante
           const d = m.n.map((v) => -v),
             a = [0, 0, -1],
@@ -172,6 +174,7 @@ try {
   for (let i = 0; i < 40; i++) {
     const d = await menu();
     if (d.state === 'play') break;
+    if (await page.evaluate((n) => (XRS.menuLay() ? XRS.menuLay().rects.length : -1) !== n, d.items.length)) { await frames(4); continue; }
     if (d.kgo && !seen.includes(d.kgo)) seen += d.kgo + ' ';
     let t = d.items.findIndex((x) => x.kind === 'card');
     if (t >= 0) {
