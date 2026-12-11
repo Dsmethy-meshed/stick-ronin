@@ -309,7 +309,7 @@ Sustituyó a la forja vieja (bolsa, huecos, metal). Desde el 28 nov 2026 hay una
   - escalado RPG: `rpg`, `roguelike`, `balance-check`, `procedural-gen`;
   - otras: `camera-systems`, `audio-design`.
   - Están escritas pensando en Three.js moderno; el juego usa **r128**, así que hay que comprobar que la API exista en r128 antes de usar lo que proponen.
-- **MCP `threejs-devtools`** (`.mcp.json`): inspecciona la escena en vivo. Necesita el servidor local en el puerto 8000.
+- **MCP `threejs-escena`** (`.mcp.json` → `tools/threejs-devtools.mjs`, envuelve `threejs-devtools-mcp`): inspecciona la escena en vivo. Necesita el servidor local en el puerto 8000. No abre nada al arrancar: abre una pestaña solo al usar una herramienta con el juego en marcha, como mucho una cada 10 min entre todas las sesiones. No volver a poner el `npx` directo: abría una pestaña por sesión (12 dic 2026).
 - **Servidor local:** configuración `juego-local` en `.claude/launch.json` (puerto 8000).
 
 ## Cómo probar

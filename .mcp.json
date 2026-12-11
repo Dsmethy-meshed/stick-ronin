@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "threejs-devtools": {
-      "command": "npx",
-      "args": ["-y", "threejs-devtools-mcp@0.5.0"],
+    "threejs-escena": {
+      "command": "node",
+      "args": ["tools/threejs-devtools.mjs"],
       "env": {
         "DEV_URL": "http://localhost:8000/index.html"
       }
