@@ -623,7 +623,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="models/okami-pose.js?v=20261210a"></script>
 <script src="engine/sumie-post.js?v=20261213a"></script>
 <script src="engine/vfx-effekseer.js?v=20261210b"></script>
-<script src="engine/xr-table.js?v=20261213s"></script>
+<script src="engine/xr-table.js?v=20261213t"></script>
 <script>
 {
 'use strict';
@@ -7077,7 +7077,7 @@ addEventListener('beforeunload',()=>{try{mpLeave(true)}catch(_){}});
 
 /* ================= VERSIÓN Y AVISO DE ACTUALIZACIÓN =================
    Sube GAME_VER (y version.json en GitHub) cada vez que se publica. El juego compara con version.json y avisa si hay una nueva. */
-const GAME_VER='1.7',GAME_DATE='7 dic 2026',GAME_NOTES='Motor 3D actualizado (Three.js 0.172), estética Sumi-e y nueva interfaz japonesa con animaciones de tinta y botones de volver atrás; 37 sonidos reales de acero e impacto; nuevas animaciones de katana, kanabō y kusarigama; hordas y desmembrado optimizados para móvil';
+const GAME_VER='1.8',GAME_DATE='13 dic 2026',GAME_NOTES='Ciudad de la montaña, un mapa nuevo cuatro veces más grande; árbol del rōnin con 60 habilidades y 58 logros; cofres con objetos que te transforman; el ciempiés Ōmukade y lobos en manada; avisos de peligro y golpe final a los jefes; dash con 2 cargas; interfaz con dibujos y todo en español; y Mesa AR para jugar sobre tu mesa con las Meta Quest 3';
 window.GAME_VER_TAG=GAME_VER;
 let verRemote=null;
 function verTag(){return`<div class="vtag">v${GAME_VER} · ${GAME_DATE}${verRemote&&verRemote.v!==GAME_VER?` · <b data-vup="1">🔄 hay v${esc(verRemote.v)}</b>`:''}</div>`}

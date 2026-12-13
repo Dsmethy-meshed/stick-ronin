@@ -18,6 +18,7 @@ import {
   zoomScale,
   smoothTurn,
   liftRange,
+  isPhone,
 } from '../../src/engine/xr-table.js';
 
 const close = (a, b, e = 1e-9) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 6));
@@ -173,6 +174,15 @@ describe('agarrar, girar, escalar y seguir', () => {
     expect(run(-1, 0, 72)).toBeGreaterThan(0);
     expect(run(0, 0, 72, 2)).toBe(0); // al soltar se para del todo
     expect(run(0.4, 0.9, 72)).toBe(0); // haciendo zoom, el mapa no se tuerce
+  });
+});
+
+describe('solo gafas', () => {
+  it('el botón no sale en móviles aunque su navegador ofrezca AR', () => {
+    expect(isPhone('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36')).toBe(true);
+    expect(isPhone('Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/40.0 Chrome/138.0 VR Safari/537.36')).toBe(false);
+    expect(isPhone('Mozilla/5.0 (Linux; Android 14; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/40.0 Chrome/138.0 Mobile VR Safari/537.36')).toBe(false);
+    expect(isPhone('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0')).toBe(false); // PC con gafas por cable
   });
 });
 

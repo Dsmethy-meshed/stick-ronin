@@ -20,10 +20,10 @@ window.ROADMAP_DATA = {
   meta: {
     project: "Stick Rōnin 3D",
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
-    baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
+    baseline: "v1.8 publicada en main (13 dic 2026): todo lo que había en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
     updatedAt: "2026-12-13 23:59",
-    updatedBy: "Claude Code — Mesa AR: altura, ver al rōnin y giro continuo",
+    updatedBy: "Claude Code — v1.8 publicada",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -181,6 +181,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-13 23:59",
+      agent: "Claude Code",
+      phase: "Publicación",
+      done: "v1.8 publicada en main con el visto bueno de Daniel: todo lo acumulado en dev desde la v1.7.",
+      notDone: "Mesa AR sin probar en el Quest real. En la web oficial siguen apagados por defecto el estilo tinta, el protagonista 3D y los números de daño.",
+      next: "Mirar Sentry y lo que cuente Daniel; corregir en dev y publicar 1.8.x si hace falta.",
+    },
     {
       date: "2026-12-13 23:59",
       agent: "Claude Code",

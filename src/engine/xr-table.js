@@ -631,6 +631,9 @@ export function smoothTurn(v, rx, ry, dt, cfg = ARM_DEFAULTS) {
   return to === 0 && Math.abs(n) < 0.06 ? 0 : n;
 }
 
+/** ¿Es un móvil o una tableta? Chrome en Android también ofrece AR, pero sin mandos no se puede jugar: ahí no sale el botón. */
+export const isPhone = (ua) => /Android|iPhone|iPad/.test(ua) && !/OculusBrowser|Quest|Pico|VR Safari/.test(ua);
+
 /** Cuánto se puede subir o bajar el mapa sobre una superficie que está a `y` m del suelo: de casi el suelo a 1,5 m. */
 export function liftRange(y) {
   return { min: Math.min(0, Math.max(-0.3, 0.02 - y)), max: Math.max(0, 1.5 - y) };
@@ -2136,7 +2139,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
   /* ---- soporte ---- */
   T.check = async function () {
     try {
-      T.supported = !!(navigator.xr && (await navigator.xr.isSessionSupported('immersive-ar')));
+      T.supported = !!(navigator.xr && !isPhone(navigator.userAgent) && (await navigator.xr.isSessionSupported('immersive-ar')));
     } catch (_) {
       T.supported = false;
     }
@@ -4199,6 +4202,7 @@ export const SRXR = {
   zoomScale,
   smoothTurn,
   liftRange,
+  isPhone,
   turnedHalf,
   MENU_DEF,
   menuLayout,

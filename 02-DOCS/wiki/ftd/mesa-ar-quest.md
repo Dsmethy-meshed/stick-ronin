@@ -262,6 +262,10 @@ Daniel: «ahora mismo no puedo jugar desde una silla enfrente de la cama», «un
 - **Límite conocido:** si el rōnin está más alto que tus ojos (castillo con mucho zoom), ves las terrazas desde abajo y les falta la tapa. Pasaba antes; se arregla bajando el mapa o alejando el zoom.
 - **Falta en el Quest:** velocidad del giro (`turn`), tamaño del hueco y fps.
 
+## Solo gafas (13 dic 2026)
+
+- [x] En móviles y tabletas no sale el botón (`isPhone`): Chrome en Android también ofrece AR, pero sin los mandos no se puede jugar. `?ar=1` lo fuerza para pruebas. Jugar en AR con el móvil sería otra función, con controles táctiles.
+
 ## Siguiente paso
 
 Daniel lo prueba en las Quest 3 con el enlace de `dev`: comodidad del tamaño, si el rōnin se ve bien, fps en la oleada 10 y si quiere `depth-sensing`.
