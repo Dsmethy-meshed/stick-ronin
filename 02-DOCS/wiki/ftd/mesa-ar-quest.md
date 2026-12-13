@@ -21,14 +21,14 @@ timestamp: 2026-12-10T22:30:00+01:00
   | Constante | Valor | Qué hace |
   |---|---|---|
   | `scale` | 1/45 | Escala del mapa; el lado del tablero es `size` 1,2 m, o sea, 54 m de juego |
-  | `minScale` / `maxScale` | 1/110 / 1/12 | Límites del zoom |
+  | `minScale` / `maxScale` | 1/70 / 1/12 | Topes del zoom; `zoomRange` los ajusta a la zona dibujada |
   | `baseDepth` | 3,2 | Grosor de la peana, en metros de juego |
   | `follow` | `'auto'` | Seguir al rōnin cuando el mapa no cabe |
   | `charK` | 1,5 | El rōnin se dibuja más grande |
   | `labelK` | 1,7 | Tamaño de las etiquetas |
   | `fb` | 0,9 | `framebufferScaleFactor` |
-  | `hudH` | 0,2 m | Altura del HUD sobre la mesa |
-  | `snap` | 30° | Giro del tablero por pasos |
+  | `hudH` | 0,02 m | Altura del marcador; va por fuera del borde, del lado en el que estás |
+  | `snap` | 90° | Giro del mapa por cuartos de vuelta (la zona no gira) |
   | `shakeK` | 0,35 | Cuánto mueve el temblor el tablero |
 
   Se pueden cambiar en la URL con `?arscale=60`, `?arfb=0.8` y `?ardepth=1`.
@@ -191,6 +191,34 @@ Daniel: las bendiciones como 3 paneles a tu alrededor que se eligen de un puñet
 - **Efecto** (`burst`): la carta sale despedida con el sello 印, mancha de tinta roja y jirones del color del kami; vibración según la fuerza; sonido `blunt`.
 - Evidencia: Vitest `tests/unit/xr-punch.test.js`; `verify-xr.mjs` (arco, láser, roce que no elige, puñetazo con el gatillo apretado que elige la golpeada). Capturas `xr-02b-cartas.png` y `xr-02c-golpe.png`.
 - Sin probar en las gafas: alcance (52 cm), fuerza mínima y manos sin mando.
+
+## Zona dibujada, sin popping y borde que se deshace (13 dic 2026)
+
+> Sustituye a lo anterior en: retícula y colocación, peana, límites del zoom y cámara unión (`arWarm` ya no existe).
+
+Daniel: escanear la habitación, dibujar un cuadrado sobre lo que sea, ver más o menos mapa según su tamaño, jugar desde cualquier lado, zoom jugable, sin popping y un borde que no sea un cuadrado recortado.
+
+- **Pasos (`T.stage`):** `room` → `aim` → `confirm` → `play`.
+  - `room`: espera ~3 s a que el Quest entregue la sala. Si no hay ninguna, llama una vez a `initiateRoomCapture()`. En la pausa hay «🏠 Volver a escanear la habitación».
+  - `aim`: gatillo apretado y arrastrar, de esquina a esquina. Un toque no vale. La zona es libre: no se encaja a la mesa detectada.
+  - `confirm`: «Jugar aquí», «Usar toda la mesa» (solo sobre una mesa detectada) o «Elegir otra vez». Muestra los cm y el % de mapa.
+- **Tamaño (`ZONE_DEF`):** 0,35-2 m por lado. La escala de salida es 1/45, así que una zona más grande enseña más mapa.
+- **Desde cualquier lado:** `headDir` da el «adelante» de la cabeza también asomado en vertical. El marcador se pone en tu borde.
+- **Zoom (`zoomRange`):** nunca más lejos de 1/70 ni fuera del mapa; de cerca, al menos 16 m de mapa.
+- **Popping:** lo que se dibuja depende de la ventana de la mesa, nunca de la cabeza. `T.preRender` da a la cámara común una caja ortográfica de ±50 m; `XRS.sees` y `arTown` eligen las piezas que tocan la ventana. Era el mismo fallo que borraba el escenario al alejarse.
+- **Borde (`installEdge`, `EDGE_GLSL`):** en `THREE.ShaderChunk`, solo con más de 4 planos de recorte; fuera de AR no cambia ningún sombreador.
+  - Escenario (`SR_SHARD`): los triángulos se encogen, giran y se separan. Suelo (`SR_TILE`): losetas que se encogen. Personajes: grano de tinta.
+  - Humo de tinta alrededor (`XR_SMOKE`, 4 capas). Al empezar, el mapa crece desde el centro en 1,6 s. Con «movimiento reducido», los pedazos solo se encogen y el mapa sale de golpe.
+- **Horizonte y halos:** en AR se ocultan las siluetas lejanas (`arHide`, unas 95 mallas) y se encogen los halos de las farolas, también si cambias de mapa dentro.
+- **Medir en las gafas:** `?ardebug=1` añade al marcador los fps, el peor fotograma, las llamadas y los triángulos.
+
+Evidencia (emulador IWER, no las gafas):
+
+- Vitest 139/139. `verify-all.mjs`: 4 apps, 0 errores.
+- `verify-xr.mjs` sin fallos: escaneo simulado, dibujar, toda la mesa, jugar desde 4 lados, barrido de cabeza en 7 posturas, 3 zooms y 2 mapas con las mismas mallas del escenario.
+- Llamadas de dibujo, dos ojos: 182 de lejos (antes ~658) y ~152 en zoom medio. Bosque: hasta 238 llamadas y 655k triángulos, lo más pesado.
+- Capturas en `tests/e2e/shots/`: `xr-01b-zona`, `xr-05-zoom-*`, `xr-06-borde`, `xr-07-bosque`.
+- **Sin probar en las gafas:** escaneo real, fps, popping con la cabeza de verdad y rendimiento del humo.
 
 ## Siguiente paso
 

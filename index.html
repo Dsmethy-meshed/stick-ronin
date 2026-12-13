@@ -620,7 +620,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="models/okami-pose.js?v=20261210a"></script>
 <script src="engine/sumie-post.js?v=20261210a"></script>
 <script src="engine/vfx-effekseer.js?v=20261210b"></script>
-<script src="engine/xr-table.js?v=20261213a"></script>
+<script src="engine/xr-table.js?v=20261213f"></script>
 <script>
 {
 'use strict';
@@ -895,7 +895,7 @@ function townSkin(x,z,ya,yb){const S=TOWN.skin;if(!S)return null;let best=0,bx=0
   for(let y=lo;y<=hi+1e-3;y+=.25){let o;if(f.ob)o=f.ob(y);else{const fi=clamp(u/f.L,0,1)*f.nu,fj=clamp((y-f.y0)/(f.y1-f.y0),0,1)*f.ny,i=Math.min(f.nu-1,fi|0),j=Math.min(f.ny-1,fj|0),a=fi-i,c=fj-j,O=f.O;o=lerp(lerp(O[j][i],O[j][i+1],a),lerp(O[j+1][i],O[j+1][i+1],a),c)}
    const need=o+.26-d;if(need>best){best=need;bx=f.nx;bz=f.nz}}}
  return best>0?[bx*best,bz*best]:null}
-function townVisual(){const G0=new THREE.Group();scene.add(G0);MAP0.push(G0);TOWN.g=G0;
+function townVisual(){const G0=new THREE.Group();scene.add(G0);MAP0.push(G0);TOWN.g=G0;G0.name='CIUDAD';
  const R=(i=>()=>{i=i*16807%2147483647;return i/2147483647})(4242),col=(h,k)=>{const c=new THREE.Color(h);return[c.r*k,c.g*k,c.b*k]};
  const pos=[],cl=[],quad=(a,b,c,d,C)=>{pos.push(...a,...b,...c,...a,...c,...d);for(let i=0;i<6;i++)cl.push(...C)};
  const boxG=(x0,x1,y0,y1,z0,z1,cs,ct)=>{const s=[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],f=i=>s[i];
@@ -1261,8 +1261,8 @@ pGeo.setAttribute('pcol',new THREE.BufferAttribute(pCol,3).setUsage(THREE.Dynami
 pGeo.setAttribute('palpha',new THREE.BufferAttribute(pA,1).setUsage(THREE.DynamicDrawUsage));
 pGeo.setAttribute('psize',new THREE.BufferAttribute(pS,1).setUsage(THREE.DynamicDrawUsage));
 pGeo.setAttribute('ptype',new THREE.BufferAttribute(pT,2).setUsage(THREE.DynamicDrawUsage));
-const pMat=new THREE.ShaderMaterial({uniforms:{uScale:{value:600}},transparent:true,depthWrite:false,
- vertexShader:'attribute vec3 pcol;attribute float palpha;attribute float psize;attribute vec2 ptype;uniform float uScale;varying vec3 vC;varying float vA;varying vec2 vT;void main(){vC=pcol;vA=palpha;vT=ptype;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=clamp(psize*uScale/max(0.1,-mv.z),1.5,110.0);gl_Position=projectionMatrix*mv;}',
+const pMat=new THREE.ShaderMaterial({uniforms:{uScale:{value:600},uWin:{value:new THREE.Vector4(0,0,1e6,1e6)}},transparent:true,depthWrite:false,
+ vertexShader:'attribute vec3 pcol;attribute float palpha;attribute float psize;attribute vec2 ptype;uniform float uScale;uniform vec4 uWin;varying vec3 vC;varying float vA;varying vec2 vT;void main(){vC=pcol;vA=palpha;vT=ptype;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=clamp(psize*uScale/max(0.1,-mv.z),1.5,110.0);gl_Position=projectionMatrix*mv;/* Mesa AR: solo dentro de la ventana */if(abs(position.x-uWin.x)>uWin.z||abs(position.z-uWin.y)>uWin.w)gl_Position=vec4(2.,2.,2.,1.);}',
  fragmentShader:'varying vec3 vC;varying float vA;varying vec2 vT;void main(){vec2 c=gl_PointCoord-0.5;float ca=cos(vT.y),sa=sin(vT.y);vec2 r=vec2(c.x*ca-c.y*sa,c.x*sa+c.y*ca);float k=vT.x;float a=0.0;vec3 col=vC;'+
   'if(k<0.5){vec2 q=vec2(r.x*1.42,r.y*0.86);float ang=atan(q.y,q.x);float d=length(q)+0.055*sin(ang*3.0+vT.y*4.0)+0.03*cos(ang*5.0);a=smoothstep(0.46,0.22,d);col=mix(vC*0.68,vC*1.18,smoothstep(0.06,0.34,d));}'+
   'else if(k<1.5){float ang=atan(r.y,r.x);float d=length(r)+0.06*sin(ang*3.0+vT.y*2.0)+0.035*cos(ang*5.0-vT.y);a=pow(clamp(1.0-smoothstep(0.04,0.48,d),0.0,1.0),1.45);col=mix(vC*1.08,vC*0.82,smoothstep(0.1,0.45,d));}'+
@@ -1275,7 +1275,7 @@ const EMM=640,emPos=new Float32Array(EMM*3),emCol=new Float32Array(EMM*3),emA=ne
 emGeo.setAttribute('position',new THREE.BufferAttribute(emPos,3).setUsage(THREE.DynamicDrawUsage));emGeo.setAttribute('pcol',new THREE.BufferAttribute(emCol,3).setUsage(THREE.DynamicDrawUsage));
 emGeo.setAttribute('palpha',new THREE.BufferAttribute(emA,1).setUsage(THREE.DynamicDrawUsage));emGeo.setAttribute('psize',new THREE.BufferAttribute(emS,1).setUsage(THREE.DynamicDrawUsage));
 emGeo.setAttribute('ptype',new THREE.BufferAttribute(emT,2).setUsage(THREE.DynamicDrawUsage));
-const emMat=new THREE.ShaderMaterial({uniforms:{uScale:pMat.uniforms.uScale},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:pMat.vertexShader,
+const emMat=new THREE.ShaderMaterial({uniforms:{uScale:pMat.uniforms.uScale,uWin:pMat.uniforms.uWin},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:pMat.vertexShader,
  fragmentShader:'varying vec3 vC;varying float vA;varying vec2 vT;void main(){vec2 c=gl_PointCoord-0.5;if(vT.x>0.5){float ca=cos(vT.y),sa=sin(vT.y);vec2 r=vec2(c.x*ca-c.y*sa,c.x*sa+c.y*ca);float d=length(vec2(r.x*3.6,r.y*0.88))*2.0;if(d>1.0)discard;float g=1.0-d;gl_FragColor=vec4(mix(vC,vec3(1.0,0.97,0.88),pow(g,2.2))*(g*0.95+pow(g,5.0)*2.4),vA*g);return;}float d=length(c)*2.0;if(d>1.0)discard;float g=1.0-d;gl_FragColor=vec4(vC*(g*g*0.85+pow(g,6.0)*2.4),vA);}'});
 const emPts=new THREE.Points(emGeo,emMat);emPts.frustumCulled=false;emPts.renderOrder=4;scene.add(emPts);
 let embers=[];function addE(o){if(embers.length<EMM){o.max=o.life;o.ph=0;o.sd=o.sd!=null?o.sd:Math.random()*6.3;embers.push(o)}}
@@ -1872,7 +1872,7 @@ function pollPad0(gp){
  pad.prev=bs}
 function updPadDiag(){const d=document.getElementById('padDiag');if(!d)return;d.textContent=pad.on?`${pad.id}\nmapeo: ${pad.map} · ${pad.nb} botones · ${pad.na} ejes\npulsados: ${pad.live&&pad.live.length?pad.live.join(', '):'—'}\nejes: ${(pad.axes||[]).join('  ')}`:(padErr?'Error del navegador: '+padErr:'No se detecta ningún mando. Pulsa un botón del mando con esta ventana activa.')}
 function pauseGame(){if(state!=='play')return;state='pause';for(const k in held)held[k]=false;for(const k in keys)keys[k]=false;hudShow(false);const o=$('ov');o.style.display='flex';
- o.innerHTML=`<div class="sr-shell" style="width:min(360px,92vw)"><div class="sr-brand"><h1 style="font-size:clamp(30px,8vw,44px)">PAUSA</h1><span class="sr-hanko" aria-hidden="true">休止</span></div><h2>${TRAIN&&TRAIN.mp?'Sala '+NET.code+(NET.host?' · Anfitrión':''):TRAIN?'Dojo de entrenamiento':'Oleada '+wave+' · '+kills+' bajas'}</h2><button class="sr-cta" id="bResume" type="button">${UI_ICO.play} CONTINUAR</button>${window.XRS&&XRS.on?'<button class="edl" id="bArPlace" type="button" style="width:100%">📍 Recolocar la mesa</button><button class="edl" id="bArFol" type="button" style="width:100%">👁 Seguir al rōnin: '+(XRS.followMode===false?'no':'sí')+'</button><button class="edl" id="bArExit" type="button" style="width:100%">🥽 Salir de la Mesa AR</button>':''}${TRAIN&&TRAIN.mp&&NET.host&&!(NET.match&&NET.match.on)?'<button class="edl primary" data-mp="hunt" type="button" style="width:100%">⚔ Empezar Cacería</button>':''}${TRAIN&&TRAIN.mp&&NET.host&&NET.match&&NET.match.on?'<button class="edl" data-mp="endhunt" type="button" style="width:100%">Terminar la Cacería</button>':''}<div class="sr-actions"><button class="edl" id="bKeys2" type="button">${UI_ICO.gear} Ajustes</button><button class="edl" id="bToMenu" type="button">${TRAIN&&TRAIN.mp?'Salir de la sala':'Menú principal'}</button></div>${verTag()}<p style="font-size:12px;color:var(--washi-muted);margin-top:6px">${TRAIN&&TRAIN.mp?(NET.host?'Si sales, la sala se cierra para todos.':''):TRAIN?'':'La partida se guarda al superar cada oleada.'}</p></div>`}
+ o.innerHTML=`<div class="sr-shell" style="width:min(360px,92vw)"><div class="sr-brand"><h1 style="font-size:clamp(30px,8vw,44px)">PAUSA</h1><span class="sr-hanko" aria-hidden="true">休止</span></div><h2>${TRAIN&&TRAIN.mp?'Sala '+NET.code+(NET.host?' · Anfitrión':''):TRAIN?'Dojo de entrenamiento':'Oleada '+wave+' · '+kills+' bajas'}</h2><button class="sr-cta" id="bResume" type="button">${UI_ICO.play} CONTINUAR</button>${window.XRS&&XRS.on?'<button class="edl" id="bArPlace" type="button" style="width:100%">📍 Dibujar otra zona de juego</button><button class="edl" id="bArScan" type="button" style="width:100%">🏠 Volver a escanear la habitación</button><button class="edl" id="bArFol" type="button" style="width:100%">👁 Seguir al rōnin: '+(XRS.followMode===false?'no':'sí')+'</button><button class="edl" id="bArExit" type="button" style="width:100%">🥽 Salir de la Mesa AR</button>':''}${TRAIN&&TRAIN.mp&&NET.host&&!(NET.match&&NET.match.on)?'<button class="edl primary" data-mp="hunt" type="button" style="width:100%">⚔ Empezar Cacería</button>':''}${TRAIN&&TRAIN.mp&&NET.host&&NET.match&&NET.match.on?'<button class="edl" data-mp="endhunt" type="button" style="width:100%">Terminar la Cacería</button>':''}<div class="sr-actions"><button class="edl" id="bKeys2" type="button">${UI_ICO.gear} Ajustes</button><button class="edl" id="bToMenu" type="button">${TRAIN&&TRAIN.mp?'Salir de la sala':'Menú principal'}</button></div>${verTag()}<p style="font-size:12px;color:var(--washi-muted);margin-top:6px">${TRAIN&&TRAIN.mp?(NET.host?'Si sales, la sala se cierra para todos.':''):TRAIN?'':'La partida se guarda al superar cada oleada.'}</p></div>`}
 function resumeGame(){if(state!=='pause')return;$('ov').style.display='none';state='play';hudShow(true)}
 function goMenu(){if(NET.on)mpLeave();if(SIEGE.on)siegeStop();SIEGE.held=null;SIEGE.feathers.length=0;SIEGE.hits.length=0;siegeUI(false);closeSettings();state='title';TRAIN=null;$('dojo').style.display='none';{const k=$('kgo');if(k)k.style.display='none'}resetGame();showTitle();hudShow(false)}
 let setTab='gfx',setFrom='',setAccOpen={sm:false,ink:false};
@@ -6340,7 +6340,7 @@ function draw(){
  let nNear=0;
  for(const e of zs){if(e.spider)continue;
   if(e.inRag)continue;
-  ZSPH.center.set(e.x,e.y+.9*e.s,e.z);ZSPH.radius=1.3*e.s;if(!FRUS.intersectsSphere(ZSPH))continue;
+  ZSPH.center.set(e.x,e.y+.9*e.s,e.z);ZSPH.radius=1.3*e.s;if(XRS.on?!XRS.sees(e.x,e.z,1.3*e.s):!FRUS.intersectsSphere(ZSPH))continue;
   const dd=Math.hypot(e.x-camTX,e.z-camTZ),near=dd<9&&nNear<40;
   const ms=e.mass||0,ec=inkTone(e.col);
   if(zmOn&&CROWD&&CROWD.ready&&!e.climbing&&!e.wc&&e.grounded&&!(e.atkAnim>0)&&!(e.atkWind>0)&&!(e.stun>0)&&!(e.spawnT>0)&&!(e.iaiT>0)&&!e.ks&&!e.parried&&(dd>=11||ZM.n>=88)){
@@ -6472,7 +6472,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni, Karura y el ciempiés <b>Ōmukade 大百足</b>, que trepa las terrazas para alcanzarte y se estrella contra la pared si esquivas su embestida) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de sakura</b> y el mapa de prestigio.</p>
    <h3>Multijugador y versión</h3>
    <p><b>Salas (hasta 4):</b> crea una sala o entra con código de 4 letras. En <b>Cacería</b> (todos contra todos, 10 bajas o 5 min) el parry frontal bloquea y lanza al rival; los disparos se desvían atacando salvo los cargados. En <b>Asedio</b> cooperáis contra oleadas y jefes en la Ciudad de la montaña, con la misma progresión que el modo normal (forja, cofres, tienda y oro para el árbol). El juego pasa a modo ligero desde la oleada 5 o con hordas grandes para mantener fluidez en móvil.</p>
-   <p><b>🥽 Mesa AR 卓 (Meta Quest 3):</b> abre el juego en el Quest Browser y pulsa «🥽 Mesa AR». Apunta a una mesa y pulsa el gatillo para poner el mapa encima. Menús: apunta con el láser y gatillo (o pellizca), o tócalos con el dedo o la punta del mando · cartas (bendiciones, martillos, pactos): flotan a tu alrededor, 👊 dales un puñetazo · stick derecho: girar y zoom · clic del stick derecho: seguir al rōnin · clic del izquierdo: recolocar · stick izquierdo: mover (adelante = hacia donde miras) · gatillo derecho atacar · A saltar · B especial/dash · gatillo izquierdo gancho · X arma · Y pausa (recolocar, seguir al rōnin, salir).</p>
+   <p><b>🥽 Mesa AR 卓 (Meta Quest 3):</b> abre el juego en el Quest Browser y pulsa «🥽 Mesa AR». La primera vez te pide escanear la habitación. Después dibuja tu zona con el gatillo apretado, sobre la mesa, la cama o el suelo: cuanto más grande, más mapa ves. Muévete alrededor: «adelante» es siempre hacia donde miras. Menús: apunta con el láser y gatillo (o pellizca), o tócalos con el dedo o la punta del mando · cartas (bendiciones, martillos, pactos): flotan a tu alrededor, 👊 dales un puñetazo · stick derecho: girar y zoom · clic del stick derecho: seguir al rōnin · clic del izquierdo: recolocar · stick izquierdo: mover (adelante = hacia donde miras) · gatillo derecho atacar · A saltar · B especial/dash · gatillo izquierdo gancho · X arma · Y pausa (recolocar, seguir al rōnin, salir).</p>
    <p><b>Controles de teclado:</b> ${['u','l','d','r'].map(k).join('')} mover · ${k('jump')} saltar · ${k('atk')} atacar · ${k('dash')} especial / dash · ${k('hook')} gancho · ${k('swap')} arma · ${k('menu')} pausa · compatible con mando.${best?` · <b>Tu récord: ${best} bajas</b>`:''}</p>
    <div style="margin-top:10px"><button class="edl" style="width:100%" type="button" onpointerdown="event.stopPropagation()" onclick="kgShowCodex()">Abrir Códice (kami, dúos, Henge, campeones y armas)</button></div>
   </div>
@@ -7188,19 +7188,50 @@ $('ov').addEventListener('pointerdown',e=>{if(e.target.closest('a,#bAR,#bArExit,
  y se manejan con la navegación por mando que ya había (menuPad). Los mandos del Quest se convierten en un mando «standard» virtual (pollPad) */
 const ARM=Object.assign({},window.SRXR?SRXR.ARM_DEFAULTS:{},(()=>{const q=new URLSearchParams(location.search),o={};if(q.get('arfb'))o.fb=clamp(+q.get('arfb')||.9,.5,1.5);if(q.get('ardepth')==='1')o.depth=true;if(q.get('arscale'))o.scale=clamp(1/(+q.get('arscale')||45),1/110,1/12);return o})());
 const XRS=window.SRXR?SRXR.createTable({THREE,renderer,scene,camera,cfg:ARM,hooks:{frame,bound:()=>BOUND,focus:()=>P?[P.x,P.y,P.z]:[0,0,0],shake:()=>KGFX.shake?shake:0,
- onEnter:arEnter,onExit:arExit,onPlaced:()=>{sfx('ready');banner('卓 ¡Tablero colocado!');ARS.tip=time+20;arWarm()},menuPress:arPress,menuHover:arHover,onToast:t=>banner(t),onError:e=>{banner('🥽 No se pudo entrar en AR');console.warn('[XR]',e)}}}):{on:false,supported:false,force:false,board:{scale:1},check:async()=>false,enter:async()=>false,exit(){},labels:{begin(){},put(){},end(){}},drawHud(){},drawMenu(){},pulse(){},preRender(){},menuNav:c=>c};
-window.XRS=XRS;XRS.dbg=()=>({fr:ARS.fr,menu:ARS.m,kgo:(()=>{const k=$('kgo');return k&&k.style.display!=='none'?k.dataset.mode||'?':''})(),pad:{src:pad.src,on:pad.on,id:pad.id},nav:gnav.el?arTxt(gnav.el):null,acc,state,bg:scene.background,fogFar:scene.fog.far,clip:renderer.clippingPlanes.length,camParent:camera.parent?camera.parent.name||camera.parent.type:null,errs:ERRS.n,last:ERRS.last,tick,quality,P:P?[P.x,P.z]:null,present:renderer.xr.isPresenting});/* para las pruebas (tests/e2e/verify-xr.mjs) */XRS.force=new URLSearchParams(location.search).get('ar')==='1'&&!!navigator.xr;
-const ARS={on:false,hid:[],pts:[],tip:0,mT:0,m:null};
+ onEnter:arEnter,onExit:arExit,onPlaced:()=>{sfx('ready');banner('卓 ¡A la mesa!');ARS.tip=time+20},menuPress:arPress,menuHover:arHover,onToast:t=>banner(t),onError:e=>{banner('🥽 No se pudo entrar en AR');console.warn('[XR]',e)}}}):{on:false,supported:false,force:false,board:{scale:1},check:async()=>false,enter:async()=>false,exit(){},labels:{begin(){},put(){},end(){}},drawHud(){},drawMenu(){},pulse(){},preRender(){},menuNav:c=>c};
+window.XRS=XRS;XRS.dbgMap=id=>setMap(id);XRS.dbgVis=()=>({sky:!!(FOREST&&FOREST.visible&&FOREST.userData.sky&&FOREST.userData.sky.visible),city:TOWN.g.visible,box:MAP0.some(o=>o.visible),halo:Math.max(0,...(FOREST?[].concat(...FOREST.children.map(o=>o.isPoints&&o.material.isPointsMaterial?[o.material.size]:[])):[]))});XRS.dbg=()=>({fr:ARS.fr,menu:ARS.m,kgo:(()=>{const k=$('kgo');return k&&k.style.display!=='none'?k.dataset.mode||'?':''})(),pad:{src:pad.src,on:pad.on,id:pad.id},nav:gnav.el?arTxt(gnav.el):null,acc,state,bg:scene.background,fogFar:scene.fog.far,clip:renderer.clippingPlanes.length,camParent:camera.parent?camera.parent.name||camera.parent.type:null,errs:ERRS.n,last:ERRS.last,tick,quality,P:P?[P.x,P.z]:null,present:renderer.xr.isPresenting});/* para las pruebas (tests/e2e/verify-xr.mjs) */XRS.force=new URLSearchParams(location.search).get('ar')==='1'&&!!navigator.xr;
+const ARS={on:false,hid:[],pts:[],tip:0,mT:0,m:null,dbgOn:/[?&]ardebug=1/.test(location.search)};
+/* ?ardebug=1: fps, peor fotograma, llamadas y triángulos en el HUD de la mesa (medir en el Quest) */
+function arStat(){const S=ARS,t=performance.now();S.sn=(S.sn||0)+1;if(S.sl)S.sw=Math.max(S.sw||0,t-S.sl);S.sl=t;if(!S.s0||t-S.s0>1000){const q=XRS.stats();S.st=Math.round(S.sn*1000/(t-(S.s0||t-1000)))+' fps · '+Math.round(S.sw||0)+' ms · '+q.calls+' ll · '+Math.round(q.tris/1000)+'k';S.s0=t;S.sn=0;S.sw=0}return S.st}
 function arStart(){if(XRS.on)return;initAudio();if($('keys').style.display==='block')closeSettings();XRS.enter()}
 function arEnter(){const S=ARS;S.on=true;S.bg=scene.background;S.fn=scene.fog.near;S.ff=scene.fog.far;S.cast=sun.castShadow;S.q=quality;S.hid=[];S.pts=[];
  scene.background=null;sunDisc.visible=false;sun.castShadow=false;quality=0;/* calidad 0: sin sombras, gore barato (GORE_B) y tope de 70 vivos (ALIVE_CAP) */
  if(window.SUMIE&&SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(false);
+ arHide();
+}
+/* lo que no pinta nada en la mesa; se repite si cambias de mapa dentro de AR */
+function arHide(){const S=ARS;S.hMap=MAP;
+ scene.traverse(o=>{if(o.isPoints&&o.material&&o.material.isPointsMaterial&&o.material.sizeAttenuation){if(!S.pts.includes(o)){o.userData.arSz=o.material.size;S.pts.push(o)}}if(o.isSprite)arSpr(o)});
  /* cielo, mar de nubes, cascadas y pétalos del bosque: son sombreadores propios que no se recortan y flotarían por la habitación */
  for(const g of[FOREST,TOWN.g])if(g)g.traverse(o=>{if(o.isMesh&&o.visible&&o.material&&o.material.isShaderMaterial&&(o.frustumCulled===false||o.position.y<-2)){o.visible=false;S.hid.push(o)}});
- scene.traverse(o=>{if(o.isPoints&&o.material&&o.material.isPointsMaterial&&o.material.sizeAttenuation){o.userData.arSz=o.material.size;S.pts.push(o)}if(o.isSprite)arSpr(o)});
- banner('卓 Apunta a la mesa y pulsa el gatillo')}
-function arExit(){const S=ARS;if(!S.on)return;S.on=false;scene.background=S.bg||BGC;scene.fog.near=S.fn;scene.fog.far=S.ff;
- for(const o of S.hid)o.visible=true;for(const o of S.pts)o.material.size=o.userData.arSz;S.hid=[];S.pts=[];
+ /* siluetas del horizonte (~95 mallas que se recortaban enteras: medio coste de dibujo) y la caja lisa de debajo del suelo, que taparía los pedazos del borde */
+ for(const c of scene.children)if(c.visible&&c!==FOREST&&c!==TOWN.g&&c!==XRS.rig)c.traverse(o=>{if(!o.isMesh||!o.visible||!o.frustumCulled||!o.geometry)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const b=g.boundingSphere;if(!b)return;o.updateWorldMatrix(true,false);const q=b.clone().applyMatrix4(o.matrixWorld);if(Math.hypot(q.center.x,q.center.z)-q.radius>BOUND+3||(MAP===0&&g.type==='BoxGeometry'&&q.radius>40)){o.visible=false;S.hid.push(o)}});}
+/* escenario en AR: qué se dibuja depende de la ventana de la mesa, no de la mirada (popping), y el borde se rompe en pedazos.
+ Ciudad: una sola malla con instancias por pieza (solo las que tocan la ventana) en vez de una por celda de 27 m: menos llamadas. El resto: capa 0 fuera de la ventana */
+const arCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function arDef(m,k){if(m&&!Array.isArray(m)&&(!m.defines||!m.defines[k])){m.defines=Object.assign({},m.defines,{[k]:1});m.needsUpdate=true}}
+function arShard(g,cell){if(g.getAttribute('arC')||g.index)return !!g.getAttribute('arC');g.setAttribute('arC',new THREE.BufferAttribute(SRXR.shardCenters(g.getAttribute('position').array,cell),3));return true}
+function arTown(){const S=ARS,by={},M=new THREE.Matrix4();S.town=[];const sh=!arCalm();
+ for(const p of TOWN.P)if(p.I)(by[p.n]=by[p.n]||[]).push(p);
+ for(const n in by){const L=by[n],src=L[0].I.geometry;let g=TOWN.arG&&TOWN.arG[n];
+  if(!g){g=new THREE.BufferGeometry();for(const k of['position','normal','color'])g.setAttribute(k,src.getAttribute(k));g.setAttribute('iF',new THREE.InstancedBufferAttribute(new Float32Array(L.length).fill(1),1));g.computeBoundingSphere();arShard(g,.7);(TOWN.arG=TOWN.arG||{})[n]=g}
+  const I=new THREE.InstancedMesh(g,L[0].I.material,L.length),b=g.boundingSphere;I.frustumCulled=false;I.count=0;I.userData.arT=1;TOWN.g.add(I);
+  S.town.push({I,L:L.map(p=>{const m=new THREE.Matrix4();p.I.getMatrixAt(p.i,m);const c=b.center.clone().applyMatrix4(m);return{m,x:c.x,z:c.z,r:b.radius*m.getMaxScaleOnAxis()}})})}
+ const m0=TOWN.inst[0]&&TOWN.inst[0].material;if(m0)arDef(m0,sh?'SR_SHARD':'SR_TILE');for(const I of TOWN.inst)I.visible=false}
+function arScene(){const S=ARS;if(S.hMap!==MAP)arHide();if(MAP===0&&TOWN.ready&&!S.town)arTown();
+ const G=MAP===1?FOREST:TOWN.g;if(!G)return;if(MAP===1)G.name='BOSQUE';
+ if(S.mapG!==G||S.mapN!==G.children.length){S.mapG=G;S.mapN=G.children.length;S.k='';if(S.geo)for(const q of S.geo)q.o.layers.mask=1;S.geo=[];const mine=new Set((S.town||[]).map(t=>t.I)),sh=!arCalm();
+  G.traverse(o=>{if(!o.isMesh||mine.has(o)||TOWN.inst.includes(o))return;const m=o.material;if(m&&m.isMeshLambertMaterial){/* suelo y terrazas (triángulos pequeños, sin índices): pedazos; lo demás, losas */
+     if(sh&&G===TOWN.g&&!o.isInstancedMesh&&!o.geometry.index&&o.geometry.getAttribute('position').count>3000&&o!==TOWN.fb&&arShard(o.geometry,1))arDef(m,'SR_SHARD');else arDef(m,'SR_TILE')}
+   if(!o.frustumCulled)return;let b;if(o.isInstancedMesh){if(!o.boundingSphere)o.computeBoundingSphere();b=o.boundingSphere}else{if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();b=o.geometry.boundingSphere}
+   if(!b)return;o.updateWorldMatrix(true,false);const q=b.clone().applyMatrix4(o.matrixWorld);S.geo.push({o,x:q.center.x,z:q.center.z,r:q.radius})})}
+ /* solo se rehace cuando la ventana se ha movido: el margen (1,2 m) es mayor que el paso (0,5 m), así nada entra tarde */
+ const c=XRS.board.center,h=XRS.half,k=[Math.round(c[0]*2),Math.round(c[2]*2),Math.round(h[0]*2),Math.round(h[1]*2)].join();if(k===S.k)return;S.k=k;
+ for(const q of S.geo)q.o.layers.mask=XRS.sees(q.x,q.z,q.r+1.2)?1:0;
+ if(S.town&&MAP===0)for(const t of S.town){let n=0;for(const p of t.L)if(XRS.sees(p.x,p.z,p.r+1.2))t.I.setMatrixAt(n++,p.m);t.I.count=n;t.I.visible=n>0;t.I.instanceMatrix.needsUpdate=true}}
+function arSceneOff(){const S=ARS;pMat.uniforms.uWin.value.set(0,0,1e6,1e6);if(S.geo)for(const q of S.geo)q.o.layers.mask=1;if(S.town){for(const t of S.town){TOWN.g.remove(t.I);t.I.dispose()}for(const I of TOWN.inst)I.visible=true}S.town=S.geo=S.mapG=null;S.k=''}
+function arExit(){const S=ARS;if(!S.on)return;S.on=false;arSceneOff();scene.background=S.bg||BGC;scene.fog.near=S.fn;scene.fog.far=S.ff;
+ for(const o of S.hid)o.visible=true;for(const o of MAP0)o.visible=MAP===0;if(FOREST)FOREST.visible=MAP===1;for(const o of S.pts)o.material.size=o.userData.arSz;S.hid=[];S.pts=[];
  if(window.SUMIE&&SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(!!KGFX.smBtn);
  quality=S.q;sun.castShadow=S.cast;applyQuality();mapLook();last=performance.now();requestAnimationFrame(frame);
  if(state==='play')hudShow(true);banner('🥽 Fuera de la mesa')}
@@ -7209,7 +7240,7 @@ function arSpr(o){if(o.userData.arW)return;o.userData.arW=1;const b=o.onBeforeRe
  o.onBeforeRender=function(...x){b.apply(this,x);if(XRS.on){const k=XRS.board.scale,e=this.matrixWorld.elements;for(let i=0;i<3;i++){e[i]*=k;e[4+i]*=k}this.userData.arK=k}};
  o.onAfterRender=function(...x){const k=this.userData.arK;if(k){const e=this.matrixWorld.elements;for(let i=0;i<3;i++){e[i]/=k;e[4+i]/=k}this.userData.arK=0}a.apply(this,x)}}
 /* en AR la cabeza es la cámara: sin seguimiento, sin ventana 窓 ni fadeOccluders, sin temblor ni fovKick en la cabeza (el temblor mueve el tablero) */
-function arCamera(){if(XRS.camYaw!=null)camYaw=XRS.camYaw;scene.fog.near=1e4;scene.fog.far=2e4;scene.background=null;sunDisc.visible=false;mapStep();
+function arCamera(){if(XRS.camYaw!=null)camYaw=XRS.camYaw;scene.fog.near=1e4;scene.fog.far=2e4;scene.background=null;sunDisc.visible=false;mapStep();arScene();{const c=XRS.board.center,h=XRS.half;pMat.uniforms.uWin.value.set(c[0],c[2],h[0]*.95,h[1]*.95)}
  sun.position.set(camTX-10,camTY+20,camTZ+8);sun.target.position.set(camTX,camTY-1.5,camTZ);
  const k=XRS.board.scale;for(const o of ARS.pts)o.material.size=o.userData.arSz*k;
  scene.traverse(o=>{if(o.isSprite&&!o.userData.arW)arSpr(o)})}
@@ -7228,19 +7259,17 @@ function arDesc(e){if(e.classList.contains('kcard')){const q=c=>{const n=e.query
  return{kind:'btn',ico:m?m[1]:'',label:m?m[2]:t,primary:e.classList.contains('go')||e.classList.contains('primary')||e.classList.contains('sr-cta')||e.id==='bResume'||e.id==='bCont'}}
 function arPress(i,how){const e=ARS.it&&ARS.it[i];if(!e||!document.contains(e))return;navSet(e);sfx(how==='punch'?'blunt':how==='poke'?'block':'sheath');navPress(e);ARS.m=null/* rehacer la lista al momento */}
 function arHover(i){const e=ARS.it&&ARS.it[i];if(e&&e!==gnav.el)navSet(e)}
-/* al colocar el tablero: compilar ya los sombreadores con el recorte puesto (si no, cada pieza que entra a la vista tarda un fotograma en aparecer) */
-function arWarm(){setTimeout(()=>{try{const p=renderer.compileAsync?renderer.compileAsync(scene,camera):(renderer.compile(scene,camera),null);if(p&&p.catch)p.catch(()=>{})}catch(_){}},60)}
 /* en la Mesa AR sobran los enlaces que sacan de la página (editor, roadmap), entrar otra vez en AR y el modo XR */
 function arKeep(e){return !(e.tagName==='A'&&e.getAttribute('href'))&&e.id!=='bAR'&&!/^\s*(🥽\s*)?XR\s*$/.test(e.textContent||'')}
 function arPanels(){
- if(XRS.placing){ARS.root=null;XRS.drawMenu({title:'卓 Mesa AR',sub:'Apunta a la mesa con el mando derecho',high:1,foot:'Gatillo: colocar el tablero aquí',items:[{kind:'info',ico:'🎯',label:'Gatillo: colocar el tablero aquí'},{kind:'info',ico:'🔄',label:'Stick derecho: girar ↔ · tamaño ↕'},{kind:'info',ico:'📍',label:'Clic stick izquierdo: volver a colocar'},{kind:'info',ico:'👁',label:'Clic stick derecho: seguir al rōnin'},{kind:'info',ico:'☰',label:'Y: pausa (recolocar, seguir, salir)'}],sel:-1});XRS.drawHud(null);return}
+ if(XRS.placing){ARS.root=null;XRS.drawMenu(XRS.stageMenu());XRS.drawHud(null);return}
  const root=menuRoot();
  if(root){ARS.fc=(ARS.fc||0)+1;if(!ARS.m||ARS.root!==root||ARS.fc%10===0||!ARS.it.includes(gnav.el)){ARS.root=root;const it=navItems(root).filter(arKeep),h=['.ktitle','.dh b','h1','h2','h3'].map(q=>[...root.querySelectorAll(q)].find(x=>x.offsetParent))[0]||null,sb=root.querySelector('h2,.ksub,.sec');
    ARS.it=it;ARS.m={title:h?arTxt(h):'STICK RŌNIN 卓',sub:sb&&sb!==h?arTxt(sb):'',items:it.map(arDesc),sel:-1}}ARS.m.sel=ARS.it.indexOf(gnav.el);XRS.drawMenu(ARS.m)}else{ARS.m=null;ARS.root=null;XRS.drawMenu(null)}/* el foco se lee cada fotograma; la lista, cada 10 (en los menús el juego está congelado) */
  if(state==='title'||!P){XRS.drawHud(null);return}
  const bb=document.getElementById('bossBar');let boss=null;if(bb&&bb.style.display!=='none'&&getComputedStyle(bb).display!=='none'){const nb=bb.querySelector('b'),sb=bb.querySelector('i s');boss={n:nb?nb.textContent:'',f:sb?(parseFloat(sb.style.width)||0)/100:0}}
  const pips=Array.from($('dpips').children).map(i=>({on:i.classList.contains('on'),sp:i.classList.contains('sp')}));
- XRS.drawHud({hp:clamp(P.hp/(P.hpMax||100),0,1),wave:waveEl.textContent,kills:killsEl.textContent,banner:banEl.textContent,banA:Math.min(1,bannerT*1.5),boss,pips,combo:combo>1?'x'+combo:'',dmg:dmgFlash,hint:time<ARS.tip?'Gatillo ⚔ · A salto · B lanzar · gatillo izq. gancho · X arma':''})}
+ XRS.drawHud({hp:clamp(P.hp/(P.hpMax||100),0,1),wave:waveEl.textContent,kills:killsEl.textContent,banner:banEl.textContent,banA:Math.min(1,bannerT*1.5),boss,pips,combo:combo>1?'x'+combo:'',dmg:dmgFlash,dbg:ARS.dbgOn?arStat():'',hint:time<ARS.tip?'Gatillo ⚔ · A salto · B lanzar · gatillo izq. gancho · X arma':''})}
 function resize(){if(XRS.on)return;/* en AR manda el casco */const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);
 resetGame();resize();showTitle();hudShow(false);
@@ -7307,8 +7336,8 @@ function frame(now,xf){
 }
 /* «Probar en el juego» del addon de Blender: ?mapa=nombre carga mapas/nombre.json y entra en el dojo. Solo en el propio ordenador */
 {const q=new URLSearchParams(location.search).get('mapa');if(q&&/^[\w-]{1,40}$/.test(q)&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))fetch('mapas/'+q+'.json?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('no encuentro el mapa ('+r.status+')');return r.json()}).then(J=>{const e=mapBad(J);if(e)throw new Error(e);MAPJ=J;startDojo();closeDojo();setMap(1);const i=Array.isArray(J.ini)&&J.ini.every(Number.isFinite)?J.ini:[0,0,2];P.x=i[0];P.z=i[2];P.y=groundAt(i[0],i[1]+.5,i[2]);P.vx=P.vy=P.vz=0;window.__mapa='ok';banner('🗺 '+(J.name||q)+' · '+J.pieces.length+' piezas')}).catch(e=>{window.__mapa='error: '+e.message;const d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:200;background:#c8102e;color:#fff;font:800 16px system-ui;padding:14px;text-align:center';d.textContent='No se pudo cargar el mapa: '+e.message;document.body.appendChild(d)})}
-document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#bAR,#bAR2,#bArExit,#bArPlace,#bArFol');if(!t)return;e.preventDefault();e.stopPropagation();
- if(t.id==='bArExit')XRS.exit();else if(t.id==='bArPlace'){resumeGame();XRS.replace();banner('卓 Apunta a la mesa y pulsa el gatillo')}else if(t.id==='bArFol'){XRS.followMode=XRS.followMode===false?'auto':false;t.textContent='👁 Seguir al rōnin: '+(XRS.followMode===false?'no':'sí')}else arStart()},true);
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#bAR,#bAR2,#bArExit,#bArPlace,#bArScan,#bArFol');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.id==='bArExit')XRS.exit();else if(t.id==='bArScan'){if(XRS.canScan()){resumeGame();XRS.rescan()}else t.textContent='🏠 Sal de la mesa y vuelve a entrar para escanear'}else if(t.id==='bArPlace'){resumeGame();XRS.replace()}else if(t.id==='bArFol'){XRS.followMode=XRS.followMode===false?'auto':false;t.textContent='👁 Seguir al rōnin: '+(XRS.followMode===false?'no':'sí')}else arStart()},true);
 XRS.check().then(ok=>{if((ok||XRS.force)&&state==='title'&&$('ov').style.display==='flex'&&$('bTree'))showTitle()});
 requestAnimationFrame(frame);
 }

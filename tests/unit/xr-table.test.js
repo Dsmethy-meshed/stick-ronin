@@ -7,6 +7,7 @@ import {
   realDirToCamYaw,
   yawOf,
   quatForward,
+  headDir,
   xrToPad,
   xrBoardInput,
   grabSolve,
@@ -177,5 +178,21 @@ describe('recorte del diorama', () => {
     expect(vis([37.1, 5, -5])).toBe(false); // fuera por la derecha
     expect(vis([10, 5, 22.5])).toBe(false); // fuera por delante
     expect(vis([10, -8, -5])).toBe(false); // raíces de la isla bajo la mesa
+  });
+});
+
+describe('jugar desde cualquier lado', () => {
+  const q = (yaw, pitch) => {
+    const cy = Math.cos(yaw / 2), sy = Math.sin(yaw / 2), cx = Math.cos(pitch / 2), sx = Math.sin(pitch / 2);
+    return [cy * sx, sy * cx, -sy * sx, cy * cx];
+  };
+  it('el adelante del stick es el tuyo, también asomado en vertical sobre la mesa', () => {
+    for (const yaw of [0, Math.PI / 2, Math.PI, -2])
+      for (const pitch of [0, -0.8, -1.4, -1.57, -1.75]) {
+        const d = headDir(q(yaw, pitch)), l = Math.hypot(d[0], d[2]);
+        expect(l).toBeGreaterThan(0.3);
+        expect(d[0] / l).toBeCloseTo(-Math.sin(yaw), 5);
+        expect(d[2] / l).toBeCloseTo(-Math.cos(yaw), 5);
+      }
   });
 });

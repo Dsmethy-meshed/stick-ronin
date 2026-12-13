@@ -23,7 +23,7 @@
 
 export const ARM_DEFAULTS = {
   scale: 1 / 45, // 1 m de juego = 2,2 cm en la mesa (el rōnin mide ~4 cm)
-  minScale: 1 / 110,
+  minScale: 1 / 70, // tope de lejos: más pequeño no se juega (el rōnin, ~4 cm)
   maxScale: 1 / 12,
   size: 1.2, // lado del tablero en la mesa (m reales)
   baseDepth: 3.2, // grosor de la peana bajo el suelo (m de juego)
@@ -32,9 +32,10 @@ export const ARM_DEFAULTS = {
   charK: 1.5, // el rōnin se dibuja más grande en AR (a 1/45 mide ~6 cm)
   labelK: 1.7, // y las etiquetas (危, 忍殺, 箱…)
   fb: 0.9, // framebufferScaleFactor
-  hudH: 0.2, // altura del HUD sobre la mesa (m reales)
+  hudH: 0.02, // altura del HUD sobre el suelo del mapa (m reales)
   zoomSpeed: 0.9, // zoom con el stick derecho (×/s)
-  snap: Math.PI / 6, // giro del tablero con el stick derecho
+  snap: Math.PI / 2, // giro del mapa con el stick derecho: cuartos de vuelta, la zona de la mesa no se mueve
+  grow: 1.6, // s que tarda el mapa en montarse desde el centro
   shakeK: 0.35, // temblor: mueve el tablero (nunca la cabeza)
 };
 
@@ -101,6 +102,18 @@ export function yawOf(dir) {
 export function quatForward(q) {
   const [x, y, z, w] = q;
   return [-(2 * (x * z + w * y)), -(2 * (y * z - w * x)), -(1 - 2 * (x * x + y * y))];
+}
+
+/**
+ * «Adelante» de la cabeza sobre el suelo, también asomado encima de la mesa: mirando hacia abajo, el adelante
+ * casi no tiene parte horizontal (y se da la vuelta al pasar de la vertical); ahí manda la coronilla.
+ */
+export function headDir(q) {
+  const [x, y, z, w] = q,
+    f = quatForward(q),
+    up = [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)],
+    k = Math.max(0, -f[1]);
+  return [f[0] + up[0] * k, 0, f[2] + up[2] * k];
 }
 
 /** Yaw (giro sobre Y) de un cuaternión, a partir de su adelante. */
@@ -230,26 +243,311 @@ export function followOn(mode, half, bound) {
  * Si el mapa cabe entero, se queda en el centro del mapa.
  */
 export function followCenter(center, target, dt, k, half, bound, on) {
-  const lim = Math.max(0, bound - half);
-  const tx = on ? clamp(target[0], -lim, lim) : 0,
-    tz = on ? clamp(target[2], -lim, lim) : 0;
+  const [hx, hz] = pair(half);
+  const lx = Math.max(0, bound - hx),
+    lz = Math.max(0, bound - hz);
+  const tx = on ? clamp(target[0], -lx, lx) : 0,
+    tz = on ? clamp(target[2], -lz, lz) : 0;
   const a = 1 - Math.exp(-k * dt);
   return [center[0] + (tx - center[0]) * a, center[1], center[2] + (tz - center[2]) * a];
 }
+/** medio lado: un número (cuadrado) o [x, z] */
+const pair = (h) => (Array.isArray(h) ? h : [h, h]);
 
 /**
  * Planos de recorte del diorama en coordenadas de juego: 4 paredes verticales alrededor de la
  * ventana y un suelo bajo la peana. Formato three.js Plane: normal·p + constant ≥ 0 se ve.
+ * El orden importa: el borde deshecho (EDGE_GLSL) lee de aquí las distancias a cada lado.
  */
 export function clipPlanes(center, half, floorY) {
-  const [cx, , cz] = center;
+  const [cx, , cz] = center,
+    [hx, hz] = pair(half);
   return [
-    { n: [1, 0, 0], c: -(cx - half) },
-    { n: [-1, 0, 0], c: cx + half },
-    { n: [0, 0, 1], c: -(cz - half) },
-    { n: [0, 0, -1], c: cz + half },
+    { n: [1, 0, 0], c: -(cx - hx) },
+    { n: [-1, 0, 0], c: cx + hx },
+    { n: [0, 0, 1], c: -(cz - hz) },
+    { n: [0, 0, -1], c: cz + hz },
     { n: [0, 1, 0], c: -floorY },
   ];
+}
+
+/** ¿Toca la ventana un círculo (x, z, radio) del juego? Decide qué se dibuja en AR: nunca la mirada. */
+export function inWindow(center, half, x, z, r = 0) {
+  const [hx, hz] = pair(half);
+  return Math.abs(x - center[0]) <= hx + r && Math.abs(z - center[2]) <= hz + r;
+}
+
+/* ---- sala y zona de juego ---- */
+
+export const ZONE_DEF = { min: 0.35, max: 2, drag: 0.1, view: 16, yMin: 0.25, yMax: 1.4 };
+
+/**
+ * Qué hacer con la sala. o = {t: s a la vista, planes: nº de planos, can: ¿se puede escanear?}
+ * st = {asked, doneT}. Los planos tardan en llegar: se esperan 3 s antes de decir que no hay sala.
+ */
+export function roomStep(st, o) {
+  if (o.planes > 0) return 'lista';
+  if (st.asked) {
+    if (st.doneT != null) return o.t - st.doneT > 4 ? 'sin-sala' : 'esperar';
+    return o.t - (st.askT || 0) > 20 ? 'sin-sala' : 'escaneando';
+  }
+  if (o.t < 3) return 'esperar';
+  return o.can ? 'escanear' : 'sin-sala';
+}
+
+const toYaw = (p, yaw) => {
+  const c = Math.cos(yaw),
+    n = Math.sin(yaw);
+  return [c * p[0] - n * p[1], n * p[0] + c * p[1]];
+};
+const fromYaw = (p, yaw) => toYaw(p, -yaw);
+
+/** ¿Punto [x,z] dentro del polígono? */
+export function inPoly(p, poly) {
+  let ok = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i],
+      b = poly[j];
+    if (a[1] > p[1] !== b[1] > p[1] && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) ok = !ok;
+  }
+  return ok;
+}
+
+/** Giro del lado más largo de la mesa, en el cuarto de vuelta más cercano a hacia donde miras. */
+export function polyYaw(poly, look) {
+  let best = 0,
+    ang = look;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i],
+      b = poly[(i + 1) % poly.length],
+      l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (l > best) {
+      best = l;
+      ang = Math.atan2(b[0] - a[0], b[1] - a[1]);
+    }
+  }
+  const q = Math.PI / 2;
+  return ang + Math.round((look - ang) / q) * q;
+}
+
+/** El rectángulo más grande que cabe en la mesa con ese giro. poly = [[x,z]…] reales → {x,z,yaw,w,d} */
+export function fitZone(poly, yaw, near, o = ZONE_DEF) {
+  const q = poly.map((p) => toYaw(p, yaw));
+  let x0 = 1e9,
+    x1 = -1e9,
+    z0 = 1e9,
+    z1 = -1e9;
+  for (const p of q) {
+    x0 = Math.min(x0, p[0]);
+    x1 = Math.max(x1, p[0]);
+    z0 = Math.min(z0, p[1]);
+    z1 = Math.max(z1, p[1]);
+  }
+  const N = 32,
+    cw = (x1 - x0) / N,
+    ch = (z1 - z0) / N;
+  if (!(cw > 0) || !(ch > 0)) return null;
+  const e = 1e-4,
+    // una casilla vale si sus 4 esquinas (un pelo hacia dentro) están en la mesa
+    cell = (i, j) => {
+      for (const a of [e, 1 - e]) for (const b of [e, 1 - e]) if (!inPoly([x0 + (i + a) * cw, z0 + (j + b) * ch], q)) return false;
+      return true;
+    };
+  const H = new Array(N).fill(0);
+  let best = null,
+    area = 0;
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) H[i] = cell(i, j) ? H[i] + 1 : 0;
+    for (let i = 0; i < N; i++) {
+      let h = H[i];
+      for (let k = i; k < N && h > 0; k++) {
+        h = Math.min(h, H[k]);
+        const A = h * ch * (k - i + 1) * cw;
+        if (A > area + 1e-9) {
+          area = A;
+          best = [x0 + i * cw, x0 + (k + 1) * cw, z0 + (j - h + 1) * ch, z0 + (j + 1) * ch];
+        }
+      }
+    }
+  }
+  if (!best) return null;
+  let [a0, a1, b0, b1] = best;
+  // mesa enorme: como mucho 2 m, cerca de donde apuntas
+  const n = near ? toYaw(near, yaw) : [(a0 + a1) / 2, (b0 + b1) / 2];
+  const lim = (lo, hi, c) => {
+    if (hi - lo <= o.max) return [lo, hi];
+    const m = clamp(c, lo + o.max / 2, hi - o.max / 2);
+    return [m - o.max / 2, m + o.max / 2];
+  };
+  [a0, a1] = lim(a0, a1, n[0]);
+  [b0, b1] = lim(b0, b1, n[1]);
+  return rectOf(a0, a1, b0, b1, yaw);
+}
+function rectOf(a0, a1, b0, b1, yaw) {
+  const c = fromYaw([(a0 + a1) / 2, (b0 + b1) / 2], yaw);
+  return { x: c[0], z: c[1], yaw, w: a1 - a0, d: b1 - b0 };
+}
+/** Esquinas reales [x,z] de una zona. */
+export function zoneCorners(Z) {
+  const c = toYaw([Z.x, Z.z], Z.yaw);
+  return [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map((k) => fromYaw([c[0] + (k[0] * Z.w) / 2, c[1] + (k[1] * Z.d) / 2], Z.yaw));
+}
+
+/** Zona dibujada de esquina a esquina. Con mesa, se encoge hasta no salirse. null = demasiado pequeña. */
+export function dragZone(p0, p1, yaw, poly, o = ZONE_DEF) {
+  const a = toYaw(p0, yaw),
+    b = toYaw(p1, yaw);
+  const mk = (k) => {
+    const ex = clamp((b[0] - a[0]) * k, -o.max, o.max),
+      ez = clamp((b[1] - a[1]) * k, -o.max, o.max);
+    return rectOf(Math.min(a[0], a[0] + ex), Math.max(a[0], a[0] + ex), Math.min(a[1], a[1] + ez), Math.max(a[1], a[1] + ez), yaw);
+  };
+  let Z = mk(1);
+  if (poly && !zoneCorners(Z).every((c) => inPoly(c, poly))) {
+    let lo = 0,
+      hi = 1;
+    for (let i = 0; i < 12; i++) {
+      const m = (lo + hi) / 2;
+      if (zoneCorners(mk(m)).every((c) => inPoly(c, poly))) lo = m;
+      else hi = m;
+    }
+    Z = mk(lo);
+  }
+  return Z.w < o.min || Z.d < o.min ? null : Z;
+}
+
+/** Límites del zoom: de lejos nunca se ve fuera del mapa ni más pequeño que cfg.minScale; de cerca, al menos 16 m de mapa. */
+export function zoomRange(Z, bound, cfg = ARM_DEFAULTS) {
+  const min = Math.max(cfg.minScale, Math.max(Z.w, Z.d) / (2 * bound)),
+    max = Math.max(min, Math.min(cfg.maxScale, Math.min(Z.w, Z.d) / ZONE_DEF.view));
+  return { min, max };
+}
+
+/* ---- borde del mapa: se deshace en piezas y tinta, no en un corte recto ----
+ * Va dentro de los trozos de three que recortan con planos, así que solo existe con los 5 planos de la Mesa AR:
+ * fuera de AR el sombreador que se compila es el de siempre.
+ *   SR_SHARD: la malla trae el centro de cada pedazo (atributo arC) → los pedazos se encogen, giran y se separan.
+ *   SR_TILE:  sin ese atributo → losas que se encogen, recortadas por píxel.
+ *   nada:     personajes y efectos → se deshacen en grano de tinta. */
+export const EDGE_GLSL = `
+vec2 srEdge(vec3 p){
+  vec4 d=vec4(clippingPlanes[0].w-dot(p,clippingPlanes[0].xyz),clippingPlanes[1].w-dot(p,clippingPlanes[1].xyz),clippingPlanes[2].w-dot(p,clippingPlanes[2].xyz),clippingPlanes[3].w-dot(p,clippingPlanes[3].xyz));
+  vec2 W=vec2(d.x+d.y,d.z+d.w);float S=max(min(W.x,W.y),1e-4),B=.1*S,r=.2*S;
+  vec2 m=vec2(min(d.x,d.y),min(d.z,d.w)),q=max(vec2(r)-m,0.);
+  float e=min(min(m.x,m.y),r-length(q));
+  vec2 t=vec2(d.x-d.y,d.z-d.w)/S*3.1;
+  e-=B*.5*(.5+.5*sin(t.x*2.3+1.4*sin(t.y*1.9))*sin(t.y*2.7+1.1*sin(t.x*1.6)+1.));
+  return vec2(e/B,B);}
+float srH(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}
+`;
+
+/* movimiento reducido: los pedazos solo se encogen y el mapa aparece de golpe */
+const CALM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function installEdge(THREE, calm = CALM) {
+  const C = THREE.ShaderChunk;
+  if (!C || C.__srEdge) return false;
+  C.__srEdge = 1;
+  const orig = C.clipping_planes_fragment;
+  C.clipping_planes_pars_vertex = `#if NUM_CLIPPING_PLANES > 0
+varying vec3 vClipPosition;
+#endif
+#if NUM_CLIPPING_PLANES > 4 && defined( SR_SHARD )
+uniform vec4 clippingPlanes[ NUM_CLIPPING_PLANES ];
+attribute vec3 arC;
+${EDGE_GLSL}
+#endif`;
+  C.clipping_planes_vertex = `#if NUM_CLIPPING_PLANES > 4 && defined( SR_SHARD )
+{ vec4 srC=vec4(arC,1.);
+#ifdef USE_INSTANCING
+srC=instanceMatrix*srC;
+#endif
+vec4 srV=modelViewMatrix*srC;vec2 srE=srEdge(-srV.xyz);
+if(srE.x<1.){
+  float a=srH(floor(srC.xyz*7.)+3.),b=srH(floor(srC.zxy*9.)+17.);
+  float g=clamp((1.-srE.x)*(1.+.7*a),0.,1.);g=g*g*(3.-2.*g);
+  vec3 q=mvPosition.xyz-srV.xyz,ax=normalize(vec3(a-.5,b-.5,.35));float mv=${calm ? '0.' : '1.'},th=mv*g*(b-.5)*3.4;
+  q=q*cos(th)+cross(ax,q)*sin(th)+ax*dot(ax,q)*(1.-cos(th));
+  vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);
+  mvPosition.xyz=srV.xyz+q*(1.-g)+mv*(up*srE.y*g*(a*1.1-.45)+cross(up,ax)*srE.y*g*(b-.5)*.5);
+  gl_Position=projectionMatrix*mvPosition;}}
+#endif
+#if NUM_CLIPPING_PLANES > 0
+vClipPosition = - mvPosition.xyz;
+#endif`;
+  C.clipping_planes_pars_fragment += `
+#if NUM_CLIPPING_PLANES > 4
+${EDGE_GLSL}
+#endif`;
+  C.clipping_planes_fragment = `#if NUM_CLIPPING_PLANES > 4
+#define SR_EDGE
+float srK=1.;
+{ if(dot(vClipPosition,clippingPlanes[4].xyz)>clippingPlanes[4].w)discard;
+  srK=srEdge(vClipPosition).x;
+#ifdef SR_SHARD
+  if(srK<-.35)discard;
+#else
+  if(srK<=0.)discard;
+  if(srK<1.){
+    float s2=dot(viewMatrix[0].xyz,viewMatrix[0].xyz);
+    if(s2>1e-9){
+      vec3 w=((-vClipPosition-viewMatrix[3].xyz)*mat3(viewMatrix))/s2;
+#ifdef SR_TILE
+      vec3 nn=abs(normalize(cross(dFdx(w),dFdy(w)))),c=w/.95+.013,f=abs(fract(c)-.5)*2.*step(nn,vec3(.6));
+      float g=clamp((1.-srK)*(1.+.7*srH(floor(c)+40.)),0.,1.);
+      if(max(f.x,max(f.y,f.z))>1.-g*g*(3.-2.*g))discard;
+#else
+      if(srH(floor(w*16.)+200.)>srK*1.4)discard;
+#endif
+    }else if(srK<.35)discard;
+  }
+#endif
+  srK=clamp(srK,0.,1.);}
+#else
+${orig}
+#endif`;
+  // el papel se quema en tinta, con un hilo rojo en la punta
+  C.fog_fragment += `
+#ifdef SR_EDGE
+#ifdef SR_SHARD
+#define SR_RED .22
+#else
+#define SR_RED .75
+#endif
+gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.07,.055,.05),(1.-srK)*.6);
+gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.784,.063,.18),smoothstep(.3,.05,srK)*SR_RED);
+#endif`;
+  return true;
+}
+
+/**
+ * Centro del pedazo de cada triángulo (malla sin índices): los triángulos vecinos, por casillas de `cell` m,
+ * comparten centro y se mueven juntos.
+ */
+export function shardCenters(pos, cell = 0.7) {
+  const n = pos.length / 9,
+    out = new Float32Array(pos.length),
+    by = new Map(),
+    key = new Array(n);
+  for (let t = 0; t < n; t++) {
+    const o = t * 9,
+      c = [0, 1, 2].map((a) => (pos[o + a] + pos[o + 3 + a] + pos[o + 6 + a]) / 3);
+    const k = (key[t] = c.map((v) => Math.floor(v / cell)).join());
+    const g = by.get(k) || [0, 0, 0, 0];
+    for (let a = 0; a < 3; a++) g[a] += c[a];
+    g[3]++;
+    by.set(k, g);
+  }
+  for (let t = 0; t < n; t++) {
+    const g = by.get(key[t]);
+    for (let v = 0; v < 3; v++) for (let a = 0; a < 3; a++) out[t * 9 + v * 3 + a] = g[a] / g[3];
+  }
+  return out;
 }
 
 /** Zoom suave con el stick (escala multiplicativa, con límites). */
@@ -513,6 +811,12 @@ export function punchStep(st, p, dt, hw, hh, o = PUNCH_DEF) {
         st.armed = st.in = false;
         return out;
       }
+      // un tirón se comió el movimiento: el puño ya ha salido por detrás de la carta
+      if (dt > 0.08 && -z >= o.depth) {
+        out.hit = 'push';
+        st.armed = st.in = false;
+        return out;
+      }
       st.in = true; // apoyado despacio: la carta cede
     }
   }
@@ -562,40 +866,16 @@ export function createTable(opts) {
     followMode: cfg.follow,
     lastHit: null,
     err: '',
+    stage: 'off', // 'room' (escanear) → 'aim' (elegir zona) → 'confirm' → 'play'
+    zone: { w: cfg.size, d: cfg.size },
+    grow: 0,
+    half: [0, 0],
   };
+  installEdge(THREE);
   const rig = new THREE.Group();
   rig.matrixAutoUpdate = false;
   rig.name = 'XR_RIG';
   T.rig = rig;
-
-  /* ---- retícula de colocación (metros reales, cuelga del rig) ---- */
-  const ret = new THREE.Group();
-  {
-    const m = new THREE.MeshBasicMaterial({ color: 0xc8102e, transparent: true, opacity: 0.9, depthTest: false });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.085, 40).rotateX(-Math.PI / 2), m);
-    const sq = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)),
-      new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthTest: false })
-    );
-    sq.name = 'sq';
-    ring.renderOrder = sq.renderOrder = 30;
-    ret.add(ring, sq);
-    ret.visible = false;
-    rig.add(ret);
-  }
-
-  /* ---- peana del diorama (metros de juego, cuelga de la escena) ---- */
-  const base = new THREE.Mesh(
-    new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshBasicMaterial({ color: 0x15110f })
-  );
-  base.visible = false;
-  base.name = 'XR_BASE';
-  const baseRim = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
-    new THREE.LineBasicMaterial({ color: 0xc8102e })
-  );
-  base.add(baseRim);
 
   /* ---- materiales de la interfaz: ShaderMaterial, que NO se recorta con los planos del diorama
      (renderer.clippingPlanes es global y se come cualquier MeshBasicMaterial que flote fuera del tablero) ---- */
@@ -629,6 +909,101 @@ export function createTable(opts) {
     return m;
   }
   T.uiMat = uiMat;
+
+  /* ---- zona de juego: rectángulo rojo sobre la mesa y contorno de las mesas detectadas (metros reales) ---- */
+  const ret = new THREE.Group();
+  ret.name = 'XR_ZONE';
+  ret.visible = false;
+  rig.add(ret);
+  const zFill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), colMat(0xc8102e, 0.22));
+  zFill.material.side = THREE.DoubleSide;
+  const zBars = [0, 1, 2, 3].map(() => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), colMat(0xc8102e, 0.95)));
+  zFill.renderOrder = 30;
+  for (const b of zBars) b.renderOrder = 31;
+  ret.add(zFill, ...zBars);
+  function showZone(Z, y, ok) {
+    ret.visible = true;
+    ret.position.set(Z.x, y + 0.004, Z.z);
+    ret.rotation.set(0, Z.yaw, 0);
+    zFill.scale.set(Z.w, 1, Z.d);
+    const t = 0.007;
+    zBars.forEach((b, i) => {
+      const s = i % 2 ? 1 : -1;
+      if (i < 2) {
+        b.position.set(0, 0, (s * Z.d) / 2);
+        b.scale.set(Z.w + t, 0.003, t);
+      } else {
+        b.position.set((s * Z.w) / 2, 0, 0);
+        b.scale.set(t, 0.003, Z.d + t);
+      }
+      b.material.color.setHex(ok ? 0xc8102e : 0x6b625a);
+    });
+    zFill.material.color.setHex(ok ? 0xc8102e : 0x6b625a);
+  }
+  const TBL = { g: new THREE.Group(), list: [] };
+  TBL.g.visible = false;
+  rig.add(TBL.g);
+  function showTables(L) {
+    TBL.g.visible = L.length > 0;
+    let n = 0;
+    for (const t of L)
+      for (let i = 0; i < t.poly.length; i++) {
+        const a = t.poly[i],
+          b = t.poly[(i + 1) % t.poly.length];
+        let m = TBL.list[n++];
+        if (!m) {
+          m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), colMat(0xefe6d6, 0.7));
+          m.renderOrder = 29;
+          TBL.list.push(m);
+          TBL.g.add(m);
+        }
+        m.visible = true;
+        m.position.set((a[0] + b[0]) / 2, t.y + 0.003, (a[1] + b[1]) / 2);
+        m.rotation.set(0, Math.atan2(b[0] - a[0], b[1] - a[1]), 0);
+        m.scale.set(0.004, 0.002, Math.hypot(b[0] - a[0], b[1] - a[1]));
+      }
+    for (; n < TBL.list.length; n++) TBL.list[n].visible = false;
+  }
+
+  /* ---- humo de tinta: tapa el final del mapa y el hueco hasta la mesa (metros reales) ---- */
+  const SMOKE = new THREE.Group();
+  SMOKE.name = 'XR_SMOKE';
+  SMOKE.visible = false;
+  rig.add(SMOKE);
+  const smU = { uT: { value: 0 }, uH: { value: new THREE.Vector2(0.6, 0.6) }, uG: { value: 0 } };
+  [
+    { h: 0, a: 0.92, c: 0x15110f, k: 0 },
+    { h: 0.45, a: 0.62, c: 0x2a2421, k: 1 },
+    { h: 0.95, a: 0.55, c: 0xcfc6b8, k: 2 },
+    { h: 1.5, a: 0.4, c: 0xe8e1d4, k: 3 },
+  ].forEach((L) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2),
+      new THREE.ShaderMaterial({
+        uniforms: { ...smU, uA: { value: L.a }, uC: { value: new THREE.Color(L.c) }, uK: { value: L.k } },
+        vertexShader: 'uniform vec2 uH;varying vec2 vP;void main(){float m=.22*min(uH.x,uH.y)*2.;vP=position.xz*(uH+m);gl_Position=projectionMatrix*modelViewMatrix*vec4(vP.x,0.,vP.y,1.);}',
+        fragmentShader: `uniform vec2 uH;uniform float uT,uG,uA,uK;uniform vec3 uC;varying vec2 vP;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+void main(){float S=2.*min(uH.x,uH.y);vec2 a=abs(vP);float r=.2*S;vec2 q=a-uH+r;
+float e=(length(max(q,0.))+min(max(q.x,q.y),0.)-r)/S;/* <0 dentro del borde, en lados del tablero */
+vec2 p=vP*9.+vec2(uK*7.3,uK*3.1);float w=n(p*.8+vec2(uT*.11,-uT*.07));float f=n(p+2.2*w+vec2(-uT*.09,uT*.12))*.65+n(p*2.7+3.*w-uT*.1)*.35;
+float A;
+if(uK<.5)A=smoothstep(.09,-.12,e+(f-.5)*.16);
+else{float c=-.035+.02*uK;A=smoothstep(.15,.0,abs(e-c)+(.55-f)*.17)*smoothstep(.2,.62,f);}
+A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A);
+#include <colorspace_fragment>
+}`,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      })
+    );
+    m.frustumCulled = false;
+    m.userData.h = L.h;
+    m.renderOrder = 20 + L.k;
+    SMOKE.add(m);
+  });
 
   /* ---- paneles con CanvasTexture (HUD y menús) ---- */
   function panel(w, h, pw) {
@@ -892,6 +1267,7 @@ export function createTable(opts) {
   };
 
   /* ---- entrar / salir ---- */
+  const ZN = { src: null, down: false, up: false, p0: null, Z: null, y: 0, poly: null, yaw: 0, room: {}, t: 0 };
   let hitSrc = null,
     hitSrcFor = null,
     viewerSpace = null,
@@ -947,9 +1323,14 @@ export function createTable(opts) {
     camera.updateProjectionMatrix();
     scene.add(rig);
     rig.add(camera);
-    scene.add(base);
     T.on = true;
-    T.placing = !T.placedOnce;
+    T.placing = true; // la mesa es de esta sesión: siempre se elige al entrar
+    T.stage = 'room';
+    T.grow = 0;
+    ZN.t = 0;
+    ZN.room = {};
+    ZN.down = ZN.up = false;
+    ZN.p0 = null;
     grab = null;
     anchor = null;
     hitSrc = null;
@@ -964,12 +1345,18 @@ export function createTable(opts) {
     // gatillo o pellizco: pulsa en el menú lo que apunta ese láser
     // con las cartas en arco cuenta al soltar: al cerrar el puño también se aprieta el gatillo, y eso no debe elegir
     session.addEventListener('selectstart', (e) => {
+      if (T.stage === 'aim') {
+        ZN.src = e.inputSource;
+        ZN.down = true;
+        return;
+      }
       if (!MN.open || !MN.lay) return;
       const s = e.inputSource;
       if (MN.lay.arc) MN.down.set(s, { i: s._lzHit, sp: 0 });
       else MN.sel.push(s);
     });
     session.addEventListener('selectend', (e) => {
+      if (T.stage === 'aim' && ZN.p0) ZN.up = true;
       const s = e.inputSource,
         d = MN.down.get(s);
       MN.down.delete(s);
@@ -1001,6 +1388,8 @@ export function createTable(opts) {
     if (!T.on) return;
     T.on = false;
     T.placing = false;
+    T.stage = 'off';
+    SMOKE.visible = TBL.g.visible = false;
     renderer.setAnimationLoop(null);
     try {
       if (hitSrc) hitSrc.cancel();
@@ -1019,7 +1408,6 @@ export function createTable(opts) {
     camera.near = T.save.near;
     camera.updateProjectionMatrix();
     scene.remove(rig);
-    scene.remove(base);
     renderer.clippingPlanes = T.save.clipping || [];
     renderer.setClearAlpha(T.save.clear);
     T.labels.begin();
@@ -1038,6 +1426,10 @@ export function createTable(opts) {
 
   T.replace = function () {
     T.placing = true;
+    T.stage = 'aim';
+    T.grow = 0;
+    ZN.down = ZN.up = false;
+    ZN.p0 = null;
     if (anchor)
       try {
         anchor.delete();
@@ -1046,11 +1438,244 @@ export function createTable(opts) {
   };
 
   T.toggleFollow = function () {
-    const half = windowHalf(T.board.scale, cfg.size);
-    const cur = followOn(T.followMode, half, hooks.bound());
+    const cur = followOn(T.followMode, Math.min(...halfNow()), hooks.bound());
     T.followMode = !cur;
     return T.followMode;
   };
+
+  const halfNow = () => [T.zone.w / 2 / T.board.scale, T.zone.d / 2 / T.board.scale];
+
+  /* ---- sala: el Quest solo deja lanzar el escaneo una vez por sesión ---- */
+  T.canScan = () => !!(T.session && T.session.initiateRoomCapture && !ZN.room.asked);
+  T.scan = function () {
+    if (!T.canScan()) return false;
+    const r = ZN.room;
+    r.asked = true;
+    r.askT = ZN.t;
+    r.doneT = null;
+    const end = () => (r.doneT = ZN.t);
+    try {
+      T.session.initiateRoomCapture().then(end, end);
+    } catch (_) {
+      end();
+    }
+    return true;
+  };
+  T.rescan = function () {
+    if (!T.canScan()) return false;
+    T.replace();
+    T.stage = 'room';
+    ZN.force = true; // aunque ya haya planos
+    T.scan();
+    return true;
+  };
+
+  /* mesas de la sala: planos horizontales a la altura de una mesa */
+  function tables(xf, ref) {
+    const out = [],
+      ps = xf.detectedPlanes;
+    if (!ps || !ps.forEach) return out;
+    ps.forEach((p) => {
+      if (p.orientation && p.orientation !== 'horizontal') return;
+      if (/floor|ceiling|wall|door|window/.test(p.semanticLabel || '')) return;
+      const q = xf.getPose(p.planeSpace, ref);
+      if (!q || !p.polygon || p.polygon.length < 3) return;
+      const m = q.transform.matrix,
+        poly = [];
+      let y = 0;
+      for (const v of p.polygon) {
+        const w = applyM(m, [v.x, v.y, v.z]);
+        poly.push([w[0], w[2]]);
+        y += w[1] / p.polygon.length;
+      }
+      if (y > ZONE_DEF.yMin && y < ZONE_DEF.yMax) out.push({ poly, y, label: p.semanticLabel || '' });
+    });
+    return out;
+  }
+
+  /* apuntar, arrastrar y soltar la zona */
+  function aimStep(xf, ref, srcs, head, headF) {
+    const L = tables(xf, ref);
+    T.tables = L.length;
+    T.tableList = () => L;
+    showTables(L);
+    let src = null;
+    for (const s of srcs) if (s.targetRaySpace && (s === ZN.src || (!src && s.handedness === 'right'))) src = s;
+    if (!src) for (const s of srcs) if (s.targetRaySpace) src = s;
+    const want = src ? src.targetRaySpace : viewerSpace;
+    if (want && hitSrcFor !== want && T.session.requestHitTestSource) {
+      hitSrcFor = want;
+      try {
+        if (hitSrc) hitSrc.cancel();
+      } catch (_) {}
+      hitSrc = null;
+      T.session
+        .requestHitTestSource({ space: want })
+        .then((h) => {
+          if (hitSrcFor === want) hitSrc = h;
+          else h.cancel();
+        })
+        .catch(() => {});
+    }
+    const rp = want && xf.getPose(want, ref),
+      o = rp && pose3(rp),
+      d = rp && quatForward(quat4(rp));
+    const onY = (y) => {
+      if (!o || Math.abs(d[1]) < 1e-3) return null;
+      const t = (y - o[1]) / d[1];
+      return t > 0 && t < 6 ? { t, p: [o[0] + d[0] * t, o[2] + d[2] * t] } : null;
+    };
+    const look = headF ? yawOf([headF[0], 0, headF[2]]) : 0;
+    let len = 0.6;
+    if (ZN.p0) {
+      // arrastrando: de esquina a esquina sobre el mismo plano
+      const h = onY(ZN.y);
+      if (h) {
+        len = h.t;
+        if (Math.hypot(h.p[0] - ZN.p0[0], h.p[1] - ZN.p0[1]) > ZONE_DEF.drag) ZN.drag = true;
+        if (ZN.drag) {
+          const Z = dragZone(ZN.p0, h.p, ZN.yaw); // libre: la cama o una mesa mal detectada también valen
+          ZN.Z = Z;
+          const g = Z || rectOf2(ZN.p0, h.p, ZN.yaw);
+          showZone(g, ZN.y, !!Z);
+        }
+      }
+      if (ZN.up) {
+        ZN.up = false;
+        ZN.p0 = null;
+        if (ZN.Z && ZN.drag) {
+          T.stage = 'confirm';
+          T.pulse(40, 0.7);
+        } else T.short = true; // un toque o una zona diminuta: hay que dibujarla
+      }
+    } else {
+      let best = null;
+      for (const t of L) {
+        const h = onY(t.y);
+        if (h && inPoly(h.p, t.poly) && (!best || h.t < best.h.t)) best = { h, t };
+      }
+      let p = null;
+      if (best) {
+        p = best.h.p;
+        len = best.h.t;
+        ZN.y = best.t.y;
+        ZN.poly = best.t.poly;
+        ZN.yaw = polyYaw(best.t.poly, look);
+      } else {
+        // sin mesa detectada: la superficie que toque el rayo, o delante de ti a la altura de una mesa
+        ZN.poly = null;
+        ZN.yaw = look;
+        let y = null;
+        if (hitSrc)
+          for (const r of xf.getHitTestResults(hitSrc)) {
+            const q = r.getPose(ref);
+            if (!q) continue;
+            const k = quat4(q);
+            if (1 - 2 * (k[0] * k[0] + k[2] * k[2]) > 0.9) {
+              const c = pose3(q);
+              p = [c[0], c[2]];
+              y = c[1];
+              T.lastHit = { p: c };
+              break;
+            }
+          }
+        if (!p && head && headF) {
+          const f = Math.hypot(headF[0], headF[2]) || 1;
+          p = [head[0] + (headF[0] / f) * 0.8, head[2] + (headF[2] / f) * 0.8];
+          y = Math.max(0.55, head[1] - 0.55);
+        }
+        if (p) {
+          ZN.y = y;
+          if (o) len = Math.hypot(p[0] - o[0], y - o[1], p[1] - o[2]);
+        }
+      }
+      // punta del pincel: la primera esquina
+      if (p) showZone({ x: p[0], z: p[1], yaw: ZN.yaw, w: 0.04, d: 0.04 }, ZN.y, true);
+      else ret.visible = false;
+      if (ZN.down && p) {
+        ZN.p0 = p;
+        ZN.Z = null;
+        ZN.drag = T.short = false;
+      }
+    }
+    ZN.down = false;
+    for (const k in LZ) LZ[k].g.visible = false;
+    if (o && src) {
+      const Lz = laser(src.handedness === 'left' ? 'L' : 'R'),
+        q = quat4(rp);
+      Lz.g.visible = Lz.dot.visible = true;
+      Lz.g.position.set(...o);
+      Lz.g.quaternion.set(...q);
+      Lz.beam.scale.z = len;
+      Lz.dot.position.set(0, 0, -len);
+      Lz.beam.material.opacity = 0.8;
+    }
+  }
+  const rectOf2 = (p0, p1, yaw) => dragZone(p0, p1, yaw, null, { ...ZONE_DEF, min: 0 });
+
+  /* menú de cada paso (lo dibuja drawMenu como cualquier otro) */
+  T.stageMenu = function () {
+    const info = (ico, label) => ({ kind: 'info', ico, label });
+    if (T.stage === 'room') {
+      const asked = ZN.room.asked;
+      return { title: '卓 Tu habitación', sub: asked ? 'Mira alrededor y sigue los pasos del Quest' : 'Buscando tu habitación…', high: 1, sel: -1, foot: ' ', items: [info('🏠', asked ? 'Escaneando paredes y mesas' : 'Si no está escaneada, se abre el escaneo')] };
+    }
+    if (T.stage === 'confirm') {
+      const Z = ZN.Z,
+        items = [{ kind: 'btn', ico: '⚔', label: 'Jugar aquí', primary: true }];
+      T.acts = ['ok'];
+      if (ZN.poly) {
+        items.push({ kind: 'btn', ico: '⛶', label: 'Usar toda la mesa' });
+        T.acts.push('all');
+      }
+      items.push({ kind: 'btn', ico: '↺', label: 'Elegir otra vez' });
+      T.acts.push('again');
+      return { title: '卓 Zona de juego', sub: zoneTxt(Z), high: 1, sel: -1, foot: 'Láser y gatillo', items };
+    }
+    return {
+      title: '卓 Dibuja tu zona',
+      sub: ZN.p0 && ZN.Z ? zoneTxt(ZN.Z) : ZN.p0 || T.short ? 'Más grande: al menos ' + ZONE_DEF.min * 100 + ' cm por lado' : 'En la mesa, la cama, el suelo…',
+      high: 1,
+      sel: -1,
+      foot: ' ',
+      items: [info('⤢', 'Gatillo apretado y arrastra'), info('🗺', 'Más grande = ves más mapa')],
+    };
+  };
+  /* medida de la zona y cuánto mapa cabe: 1/45 fijo, así que más zona = más mapa */
+  function zoneTxt(Z) {
+    const r = zoomRange(Z, hooks.bound(), cfg),
+      k = clamp(cfg.scale, r.min, r.max),
+      a = Math.min(1, (Z.w * Z.d) / k / k / (4 * hooks.bound() * hooks.bound()));
+    return Math.round(Z.w * 100) + ' × ' + Math.round(Z.d * 100) + ' cm · ves el ' + Math.round(a * 100) + ' % del mapa';
+  }
+  function stagePress(i) {
+    const a = (T.acts || [])[i];
+    if (T.stage !== 'confirm' || !a) return;
+    if (a === 'ok') T._go = true;
+    else if (a === 'all') {
+      ZN.Z = fitZone(ZN.poly, ZN.yaw) || ZN.Z;
+      ZN.poly = null;
+    } else T.replace();
+  }
+  function startPlay(xf, ref) {
+    const Z = ZN.Z;
+    T.zone = { w: Z.w, d: Z.d };
+    T.range = zoomRange(T.zone, hooks.bound(), cfg);
+    T.board.scale = clamp(cfg.scale, T.range.min, T.range.max);
+    T.board.yaw = Z.yaw;
+    T.board.pos = [Z.x, ZN.y + cfg.baseDepth * T.board.scale, Z.z];
+    T.placing = false;
+    T.placedOnce = true;
+    T.stage = 'play';
+    T.grow = CALM ? 1 : 0;
+    T.needRelease = true; // el gatillo que coloca no ataca ni pulsa el menú
+    ret.visible = TBL.g.visible = false;
+    const h = halfNow(),
+      b = hooks.bound();
+    T.board.center = followCenter(T.board.center, hooks.focus(), 10, 10, h, b, followOn(T.followMode, Math.min(...h), b));
+    makeAnchor(xf, ref, null);
+    hooks.onPlaced && hooks.onPlaced();
+  }
 
   /* vibración en los mandos (en AR no hay navigator.vibrate) */
   T.pulse = function (ms, k) {
@@ -1084,66 +1709,31 @@ export function createTable(opts) {
       headF = null;
     if (vpose) {
       head = pose3(vpose);
-      headF = quatForward(quat4(vpose));
+      headF = headDir(quat4(vpose));
     }
 
-    /* colocar */
+    /* sala → zona → jugar */
     if (T.placing) {
-      let src = null;
-      for (const s of srcs) if (s.handedness === 'right' && s.targetRaySpace) src = s;
-      const want = src ? src.targetRaySpace : viewerSpace;
-      if (want && hitSrcFor !== want && T.session.requestHitTestSource) {
-        hitSrcFor = want;
-        try {
-          if (hitSrc) hitSrc.cancel();
-        } catch (_) {}
-        hitSrc = null;
-        T.session
-          .requestHitTestSource({ space: want })
-          .then((h) => {
-            if (hitSrcFor === want) hitSrc = h;
-            else h.cancel();
-          })
-          .catch(() => {});
-      }
-      let hit = null;
-      if (hitSrc) {
-        const rs = xf.getHitTestResults(hitSrc);
-        for (const r of rs) {
-          const p = r.getPose(ref);
-          if (!p) continue;
-          const q = quat4(p);
-          // normal (eje Y del cuaternión): solo superficies horizontales que miran arriba
-          const upY = 1 - 2 * (q[0] * q[0] + q[2] * q[2]);
-          if (upY > 0.9) {
-            hit = { r, p: pose3(p) };
-            break;
-          }
+      ZN.t += dt;
+      if (T.stage === 'room') {
+        const ps = xf.detectedPlanes,
+          n = ps ? ps.size : 0;
+        // «Volver a escanear»: los planos viejos no cuentan hasta que acabe
+        const q = roomStep(ZN.room, { t: ZN.t, planes: ZN.force && ZN.room.doneT == null ? 0 : n, can: T.canScan() });
+        T.room = q;
+        if (q === 'escanear') T.scan();
+        else if (q === 'lista' || q === 'sin-sala') {
+          ZN.force = false;
+          T.stage = 'aim';
+          if (q === 'sin-sala') hooks.onToast && hooks.onToast('卓 Sin sala escaneada: dibuja tu zona donde quieras');
         }
-      }
-      if (hit) {
-        T.lastHit = hit;
-        T.board.pos = [hit.p[0], hit.p[1] + cfg.baseDepth * T.board.scale, hit.p[2]];
-        if (headF) T.board.yaw = yawOf([headF[0], 0, headF[2]]);
-        T.onTable = tableLabel(xf, hit.p[1]);
-      } else if (!T.lastHit && head && headF) {
-        // sin superficie todavía: delante de ti, a la altura de una mesa
-        const f = Math.hypot(headF[0], headF[2]) || 1;
-        T.board.pos = [head[0] + (headF[0] / f) * 0.8, Math.max(0.55, head[1] - 0.55), head[2] + (headF[2] / f) * 0.8];
-        T.board.yaw = yawOf([headF[0], 0, headF[2]]);
-      }
-      ret.visible = true;
-      ret.position.set(T.board.pos[0], T.board.pos[1] - cfg.baseDepth * T.board.scale + 0.003, T.board.pos[2]);
-      ret.rotation.set(0, T.board.yaw, 0);
-      ret.getObjectByName('sq').scale.setScalar(cfg.size);
-      ret.children[0].material.color.setHex(T.onTable ? 0xffd23a : 0xc8102e);
-      if (bi.trig && !prevB.trig) {
-        T.placing = false;
-        T.placedOnce = true;
-        T.needRelease = true; // el gatillo que coloca no ataca ni pulsa el menú
-        ret.visible = false;
-        makeAnchor(xf, ref, hit);
-        hooks.onPlaced && hooks.onPlaced();
+      } else if (T.stage === 'aim') aimStep(xf, ref, srcs, head, headF);
+      else if (T.stage === 'confirm') {
+        showZone(ZN.Z, ZN.y, true);
+        if (T._go) {
+          T._go = false;
+          startPlay(xf, ref);
+        }
       }
     } else {
       ret.visible = false;
@@ -1161,8 +1751,8 @@ export function createTable(opts) {
        El tablero se coloca otra vez con el clic del stick izquierdo o desde la pausa. */
 
     /* menú abierto: láser, toque y stick derecho para desplazar */
-    if (MN.open && head) menuStep(xf, ref, srcs, head, bi, dt, rdt);
-    else {
+    if (MN.open && head && T.stage !== 'aim') menuStep(xf, ref, srcs, head, bi, dt, rdt);
+    else if (T.stage !== 'aim') {
       for (const k in LZ) LZ[k].g.visible = false;
       MN.sel.length = 0;
     }
@@ -1171,8 +1761,13 @@ export function createTable(opts) {
     if (!T.placing && !MN.open) {
       const sn = snapTurn(bi.rx, snapArm, cfg.snap);
       snapArm = sn.armed;
-      if (sn.d) T.board.yaw += sn.d;
-      const ns = zoomScale(T.board.scale, bi.ry, dt, cfg);
+      if (sn.d) {
+        // gira el mapa un cuarto de vuelta: la zona de la mesa es la misma, cambian ancho y fondo
+        T.board.yaw += sn.d;
+        T.zone = { w: T.zone.d, d: T.zone.w };
+      }
+      T.range = zoomRange(T.zone, hooks.bound(), cfg); // el mapa puede haber cambiado
+      const ns = clamp(zoomScale(T.board.scale, bi.ry, dt, cfg), T.range.min, T.range.max);
       if (ns !== T.board.scale) {
         T.board.pos[1] += cfg.baseDepth * (ns - T.board.scale); // la peana sigue apoyada en la mesa
         T.board.scale = ns;
@@ -1180,16 +1775,16 @@ export function createTable(opts) {
       if (bi.stickR && !prevB.stickR) hooks.onToast && hooks.onToast(T.toggleFollow() ? '卓 Seguir al rōnin' : '卓 Tablero fijo');
       if (bi.stickL && !prevB.stickL) {
         T.replace();
-        hooks.onToast && hooks.onToast('卓 Apunta a la mesa y pulsa el gatillo');
+        hooks.onToast && hooks.onToast('卓 Dibuja otra vez tu zona');
       }
     }
     prevB = bi;
 
     /* seguir al rōnin */
     const bound = hooks.bound();
-    const half = windowHalf(T.board.scale, cfg.size);
-    const fon = followOn(T.followMode, half, bound);
-    T.board.center = followCenter(T.board.center, hooks.focus(), dt, cfg.followK, half, bound, fon);
+    const half = halfNow();
+    const fon = followOn(T.followMode, Math.min(...half), bound);
+    T.board.center = followCenter(T.board.center, T.held ? T.board.center : hooks.focus(), dt, cfg.followK, half, bound, fon);
 
     /* temblor: mueve un poco el tablero, nunca la cabeza (mareo) */
     const sk = (hooks.shake ? hooks.shake() : 0) * cfg.shakeK * T.board.scale;
@@ -1199,18 +1794,30 @@ export function createTable(opts) {
     rig.matrix.fromArray(rigMatrix(B));
     rig.matrixWorldNeedsUpdate = true;
 
-    /* peana y recorte (metros de juego) */
+    /* ventana: el mapa se monta desde el centro. Los 5 planos están siempre (al elegir la zona, con medida 0),
+       así los sombreadores se compilan antes de jugar */
+    T.grow = T.placing ? 0 : Math.min(1, T.grow + dt / cfg.grow);
     const c = T.board.center,
-      bd = cfg.baseDepth;
-    base.visible = true;
-    base.position.set(c[0], -bd / 2 - 0.06, c[2]);
-    base.scale.set(half * 2 * 0.999, bd - 0.1, half * 2 * 0.999);
-    const pl = T.placing ? [] : clipPlanes(c, half, -bd - 0.2);
+      bd = cfg.baseDepth,
+      ge = 1 - Math.pow(1 - T.grow, 3);
+    T.half = [half[0] * ge, half[1] * ge];
+    const pl = clipPlanes(c, T.half, -bd - 0.2);
     if (!T.planes) T.planes = Array.from({ length: 5 }, () => new THREE.Plane());
-    renderer.clippingPlanes = pl.length ? T.planes : [];
+    renderer.clippingPlanes = T.planes;
     for (let i = 0; i < pl.length; i++) {
       T.planes[i].normal.set(pl[i].n[0], pl[i].n[1], pl[i].n[2]);
       T.planes[i].constant = pl[i].c;
+    }
+    SMOKE.visible = !T.placing;
+    if (SMOKE.visible) {
+      const y0 = B.pos[1] - bd * B.scale + 0.002,
+        hh = bd * B.scale;
+      SMOKE.position.set(B.pos[0], y0, B.pos[2]);
+      SMOKE.rotation.set(0, B.yaw, 0);
+      for (const m of SMOKE.children) m.position.y = m.userData.h * hh;
+      smU.uT.value = (t / 1000) % 1000;
+      smU.uH.value.set(Math.max(0.01, (T.zone.w / 2) * ge), Math.max(0.01, (T.zone.d / 2) * ge));
+      smU.uG.value = Math.min(1, T.grow * 3);
     }
 
     /* camYaw: «adelante» del stick = hacia donde miras sobre la mesa */
@@ -1238,18 +1845,6 @@ export function createTable(opts) {
     return { pos: b.pos.slice(), yaw: b.yaw, scale: b.scale, center: b.center.slice() };
   }
 
-  function tableLabel(xf, y) {
-    const ps = xf.detectedPlanes;
-    if (!ps || !ps.forEach) return false;
-    let ok = false;
-    ps.forEach((p) => {
-      if (ok || p.orientation !== 'horizontal') return;
-      const pp = xf.getPose(p.planeSpace, T.ref);
-      if (pp && Math.abs(pp.transform.position.y - y) < 0.04 && (p.semanticLabel === 'table' || p.semanticLabel === 'desk')) ok = true;
-    });
-    return ok;
-  }
-
   function makeAnchor(xf, ref, hit) {
     try {
       const y = T.board.pos[1] - cfg.baseDepth * T.board.scale;
@@ -1269,8 +1864,7 @@ export function createTable(opts) {
 
   const hv = new THREE.Vector3();
   function placePanels(head, dt, headF) {
-    const b = T.board,
-      halfR = cfg.size / 2;
+    const b = T.board;
     if (!head) return;
     // HUD: en el borde de la mesa que tienes más cerca
     let dx = head[0] - b.pos[0],
@@ -1278,9 +1872,13 @@ export function createTable(opts) {
     const l = Math.hypot(dx, dz) || 1;
     dx /= l;
     dz /= l;
+    // del centro de la zona a su borde, en esa dirección
+    const ld = toYaw([dx, dz], b.yaw),
+      halfR = Math.min(T.zone.w / 2 / Math.max(1e-3, Math.abs(ld[0])), T.zone.d / 2 / Math.max(1e-3, Math.abs(ld[1])));
     const k = 1 - Math.exp(-6 * dt);
     const H = HUD.mesh;
-    const tH = [b.pos[0] + dx * (halfR - 0.08), b.pos[1] + cfg.hudH, b.pos[2] + dz * (halfR - 0.08)];
+    const tH = [b.pos[0] + dx * (halfR + 0.07), b.pos[1] + cfg.hudH, b.pos[2] + dz * (halfR + 0.07)]; // por fuera y bajo: no tapa el mapa
+    H.scale.setScalar(clamp(Math.min(T.zone.w, T.zone.d) / 0.9, 0.6, 1));
     if (!H.userData.ok) {
       H.position.set(...tH);
       H.userData.ok = 1;
@@ -1501,6 +2099,7 @@ export function createTable(opts) {
       T.lastPunch = { i, how, v: +v.toFixed(2) };
     } else buzz(s, 0.7, 35);
     T.menuHold = true; // el gatillo que pulsa no ataca al volver al juego
+    if (T.placing) return stagePress(i);
     hooks.menuPress && hooks.menuPress(i, how, hit ? hit.v : 0);
   }
 
@@ -1519,16 +2118,24 @@ export function createTable(opts) {
       n = qrot(Q, [0, 0, 1]);
     return { p: [P[0] + c[0], P[1] + c[1], P[2] + c[2]], n, vis: r.vis };
   };
-  const _fr = new THREE.Frustum(),
-    _m4 = new THREE.Matrix4(),
-    _v = new THREE.Vector3();
-  T.inView = function (real) {
-    const X = renderer.xr.getCamera();
-    _m4.multiplyMatrices(X.projectionMatrix, X.matrixWorldInverse);
-    _fr.setFromProjectionMatrix(_m4);
-    _v.set(real[0], real[1], real[2]).applyMatrix4(rig.matrixWorld); // real → juego
-    return _fr.containsPoint(_v);
+  /** ¿Se dibuja algo del juego en (x, z) con ese radio? Solo depende de la ventana de la mesa. */
+  T.sees = (x, z, r) => inWindow(T.board.center, T.half, x, z, r);
+  /* para las pruebas: la cámara común, la escala y parar el seguimiento del rōnin */
+  T.xrCam = () => renderer.xr.getCamera();
+  T.setScale = (v) => {
+    T.board.pos[1] += cfg.baseDepth * (v - T.board.scale);
+    T.board.scale = v;
   };
+  T.hold = (v) => (T.held = v);
+  T.hudPos = () => HUD.mesh.position.toArray();
+  /* stick [x, y] → dirección real sobre la mesa en la que andará el rōnin */
+  T.walkDir = (st) => {
+    const a = T.camYaw,
+      g = [Math.sin(a) * -st[1], Math.cos(a) * -st[1]];
+    return fromYaw(g, T.board.yaw);
+  };
+  /** Medidas para ?ardebug=1 y las pruebas. */
+  T.stats = () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles });
 
   /* diagnóstico: dónde cae el centro del menú en la pantalla del ojo izquierdo */
   T.dbgMenu = function () {
@@ -1549,45 +2156,16 @@ export function createTable(opts) {
     return n;
   };
 
-  /** three junta los dos ojos en un frustum para recortar, pero con la cámara escalada (rig ×1/escala)
-   *  mezcla metros reales y de juego y deja el plano cercano a ~1,3 m: lo cercano aparece y desaparece
-   *  al girar la cabeza. Se rehace aquí: vértice entre los ojos y el campo de visión de los dos, con margen. */
-  const _vL = new THREE.Vector3(),
-    _vR = new THREE.Vector3(),
-    _q = new THREE.Quaternion(),
-    _s = new THREE.Vector3(),
-    _p = new THREE.Vector3(),
-    _t = new THREE.Vector3();
+  /** three descarta lo que queda fuera de un cono común a los dos ojos, y con la cámara escalada (rig ×1/escala) lo
+   *  calcula mal: el plano cercano se aleja al alejar el zoom y las piezas desaparecían al girar la cabeza.
+   *  Sobre una mesa se ve casi todo a la vez, así que aquí no se descarta nada por la mirada: una caja de 100 m
+   *  alrededor de la cabeza (mantiene el orden por distancia). Qué sobra lo decide T.sees. */
   T.preRender = function (cam) {
     if (!T.on || !renderer.xr.isPresenting) return;
     rig.updateMatrixWorld(true);
     renderer.xr.updateCamera(cam);
-    const X = renderer.xr.getCamera(),
-      cs = X.cameras;
-    if (!cs || cs.length < 2) return;
-    const L = cs[0],
-      R = cs[1],
-      pl = L.projectionMatrix.elements,
-      pr = R.projectionMatrix.elements;
-    const near = pl[14] / (pl[10] - 1),
-      far = pl[14] / (pl[10] + 1);
-    if (!(near > 0) || !(far > near)) return;
-    const m = 1.08; // margen
-    const lf = Math.min((pl[8] - 1) / pl[0], (pr[8] - 1) / pr[0]) * m,
-      rf = Math.max((pl[8] + 1) / pl[0], (pr[8] + 1) / pr[0]) * m,
-      tf = Math.max((pl[9] + 1) / pl[5], (pr[9] + 1) / pr[5]) * m,
-      bf = Math.min((pl[9] - 1) / pl[5], (pr[9] - 1) / pr[5]) * m;
-    _vL.setFromMatrixPosition(L.matrixWorld);
-    _vR.setFromMatrixPosition(R.matrixWorld);
-    L.matrixWorld.decompose(_p, _q, _s);
-    // vértice entre los ojos, retrasado lo justo para que el cono contenga los dos (en metros reales ×escala)
-    const ipd = _vL.distanceTo(_vR) / (_s.x || 1),
-      zb = ipd / 2 / Math.max(0.2, Math.min(-lf, rf));
-    _p.copy(_vL).add(_vR).multiplyScalar(0.5).add(_t.set(0, 0, zb * _s.x).applyQuaternion(_q));
-    X.matrixWorld.compose(_p, _q, _s);
-    X.matrixWorldInverse.copy(X.matrixWorld).invert();
-    const n2 = near * 0.5 + zb;
-    X.projectionMatrix.makePerspective(lf * n2, rf * n2, tf * n2, bf * n2, n2, far);
+    const X = renderer.xr.getCamera();
+    X.projectionMatrix.makeOrthographic(-50, 50, 50, -50, -50, 50);
     X.projectionMatrixInverse.copy(X.projectionMatrix).invert();
     T.unionFixed = (T.unionFixed || 0) + 1;
   };
@@ -1597,7 +2175,7 @@ export function createTable(opts) {
     const P = HUD;
     P.mesh.visible = T.on && !T.placing && !!d;
     if (!P.mesh.visible) return;
-    const sig = [d.hp.toFixed(3), d.wave, d.kills, d.banner, (d.banA || 0).toFixed(1), d.boss ? d.boss.n + d.boss.f.toFixed(3) : '', d.pips, d.combo, (d.dmg || 0).toFixed(1), d.hint].join('|');
+    const sig = [d.hp.toFixed(3), d.wave, d.kills, d.banner, (d.banA || 0).toFixed(1), d.boss ? d.boss.n + d.boss.f.toFixed(3) : '', d.pips, d.combo, (d.dmg || 0).toFixed(1), d.hint, d.dbg].join('|');
     if (sig === P.sig) return;
     P.sig = sig;
     const x = P.x,
@@ -1649,6 +2227,12 @@ export function createTable(opts) {
       x.fillRect(40, 150, W - 80, 10);
       x.fillStyle = '#c8102e';
       x.fillRect(40, 150, (W - 80) * clamp(d.boss.f, 0, 1), 10);
+    }
+    if (d.dbg) {
+      x.textAlign = 'right';
+      x.font = '700 17px ui-monospace,monospace';
+      x.fillStyle = '#ffd23a';
+      x.fillText(d.dbg, W - 24, 34);
     }
     if (d.hint && !d.boss) {
       x.textAlign = 'center';
@@ -2131,6 +2715,7 @@ export const SRXR = {
   yawOf,
   quatForward,
   quatYaw,
+  headDir,
   xrToPad,
   xrBoardInput,
   grabSolve,
@@ -2139,6 +2724,17 @@ export const SRXR = {
   followOn,
   followCenter,
   clipPlanes,
+  inWindow,
+  ZONE_DEF,
+  roomStep,
+  inPoly,
+  polyYaw,
+  fitZone,
+  dragZone,
+  zoneCorners,
+  zoomRange,
+  installEdge,
+  shardCenters,
   zoomScale,
   snapTurn,
   MENU_DEF,

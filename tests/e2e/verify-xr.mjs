@@ -83,11 +83,6 @@ try {
   let st = await page.evaluate(() => ({ on: XRS.on, placing: XRS.placing, bg: XRS.dbg().bg, q: XRS.dbg().quality, loop: XRS.dbg().present, err: XRS.err }));
   st.on && st.placing && st.bg === null ? ok('sesión immersive-ar abierta, colocando el tablero, fondo transparente') : fail('no entró en AR: ' + JSON.stringify(st));
 
-  await page.waitForTimeout(1500);
-  const hit = await page.evaluate(() => !!XRS.lastHit);
-  hit ? ok('hit-test sobre una superficie de la sala') : console.log('[XR] (sin impacto de hit-test: se usa la posición de respaldo delante de la cabeza)');
-  await page.screenshot({ path: path.join(shotsDir, 'xr-01-colocar.png') });
-
   /* espera fotogramas XR de verdad (en un PC sin GPU van muy lentos) */
   const frames = async (n) => {
     const f0 = await page.evaluate(() => XRS.frames || 0);
@@ -99,14 +94,6 @@ try {
     await page.evaluate(([h, i]) => window.__xrd.controllers[h].updateButtonValue(i, 0), [hand, id]);
     await frames(3);
   };
-  await press('right', 'trigger');
-  st = await page.evaluate(() => ({ placing: XRS.placing, pos: XRS.board.pos, clip: XRS.dbg().clip, menu: XRS.rig.getObjectByName('XR_MENU').visible }));
-  !st.placing && st.clip === 5 ? ok('tablero colocado en ' + st.pos.map((v) => v.toFixed(2)).join(', ') + ' con 5 planos de recorte') : fail('no se colocó: ' + JSON.stringify(st));
-  st.menu ? ok('menú 3D visible delante de ti, al alcance de la mano') : fail('no se ve el menú 3D en AR');
-  if (process.env.XR_DEBUG) console.log('[menu]', JSON.stringify(await page.evaluate(() => XRS.dbgMenu())));
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: path.join(shotsDir, 'xr-02-tablero-menu.png') });
-
   /* apuntar el láser del mando derecho al centro de la tarjeta i (desde la mano, a ~0,4 m) */
   const aim = (i, hand = 'right') =>
     page.evaluate(
@@ -129,6 +116,79 @@ try {
       },
       [i, hand]
     );
+  const aimMenu = aim;
+  /* 1. sala: el emulador trae la habitación con planos; sin ellos se pediría el escaneo */
+  await page.waitForFunction(() => XRS.stage === 'aim', null, { timeout: 30000 }).catch(() => {});
+  st = await page.evaluate(() => ({ stage: XRS.stage, room: XRS.room, tables: XRS.tables, planes: window.__planes || 0 }));
+  st.stage === 'aim' ? ok('sala: ' + st.room + ' → elegir zona') : fail('no se pasó de la sala: ' + JSON.stringify(st));
+
+  /* 2. zona: apuntar a la mesa más cercana (si la sala tiene) y arrastrar un rectángulo */
+  const aimAt = (p) =>
+    page.evaluate((p) => {
+      const c = window.__xrd.controllers.right, o = c.position;
+      let d = [p[0] - o.x, p[1] - o.y, p[2] - o.z];
+      const l = Math.hypot(...d);
+      d = d.map((v) => v / l);
+      const q = [d[1], -d[0], 0, 1 - d[2]], n = Math.hypot(...q); // (0,0,−1) → d
+      c.quaternion.set(q[0] / n, q[1] / n, q[2] / n, q[3] / n);
+    }, p);
+  await frames(6);
+  const draw = async (p, q) => {
+    await aimAt(p);
+    await frames(4);
+    await page.evaluate(() => window.__xrd.controllers.right.updateButtonValue('trigger', 1));
+    await frames(3);
+    await aimAt(q);
+    await frames(5);
+    await page.screenshot({ path: path.join(shotsDir, 'xr-01b-zona.png') });
+    await page.evaluate(() => window.__xrd.controllers.right.updateButtonValue('trigger', 0));
+    await frames(4);
+  };
+  await press('right', 'trigger');
+  (await page.evaluate(() => XRS.stage)) === 'aim' ? ok('un toque no elige nada: la zona hay que dibujarla') : fail('un toque eligió la zona');
+  {
+    // sobre una mesa detectada, «toda la mesa» está a un botón
+    const T0 = await page.evaluate(() => XRS.tableList()[0] || null);
+    if (T0) {
+      const c = T0.poly.reduce((a, v) => [a[0] + v[0] / T0.poly.length, a[1] + v[1] / T0.poly.length], [0, 0]);
+      await draw([c[0] - 0.2, T0.y, c[1] - 0.2], [c[0] + 0.2, T0.y, c[1] + 0.2]);
+      const w0 = await page.evaluate(() => ({ s: XRS.stage, m: XRS.dbg().menu, z: XRS.rig.getObjectByName('XR_ZONE').children[0].scale.toArray() }));
+      await aim(1);
+      await frames(5);
+      await press('right', 'trigger');
+      await frames(4);
+      const z = await page.evaluate(() => XRS.rig.getObjectByName('XR_ZONE').children[0].scale.toArray());
+      w0.s === 'confirm' && z[0] * z[2] > w0.z[0] * w0.z[2] * 1.5 ? ok('mesa detectada: «usar toda la mesa» la amplía a ' + (z[0] * 100).toFixed(0) + '×' + (z[2] * 100).toFixed(0) + ' cm') : fail('toda la mesa: ' + JSON.stringify({ w0, z }));
+      await aim(1);
+      await frames(5);
+      await press('right', 'trigger');
+      await frames(4);
+      (await page.evaluate(() => XRS.stage)) === 'aim' ? ok('«elegir otra vez» vuelve a dibujar') : fail('elegir otra vez no vuelve');
+      await pose();
+      await frames(6);
+    }
+  }
+  const zone0 = await page.evaluate(() => { const z = XRS.rig.getObjectByName('XR_ZONE'); return { vis: z.visible, p: z.position.toArray(), yaw: z.rotation.y, tables: XRS.tables }; });
+  zone0.vis ? ok('la zona se ve sobre la superficie (mesas detectadas: ' + zone0.tables + ')') : fail('no se ve la zona');
+  await page.screenshot({ path: path.join(shotsDir, 'xr-01-colocar.png') });
+  {
+    const [x, y, z] = zone0.p, at = (a, b) => { const c = Math.cos(zone0.yaw), n = Math.sin(zone0.yaw); return [x + c * a + n * b, y, z - n * a + c * b]; };
+    await draw(at(-0.4, -0.3), at(0.5, 0.45));
+  }
+  st = await page.evaluate(() => ({ stage: XRS.stage, m: XRS.dbg().menu }));
+  st.stage === 'confirm' ? ok('arrastrar con el gatillo dibuja la zona y pide confirmar') : fail('no se confirmó la zona: ' + JSON.stringify(st));
+  await aimMenu(0);
+  await frames(5);
+  await page.screenshot({ path: path.join(shotsDir, 'xr-01c-confirmar.png') });
+  await press('right', 'trigger');
+  await frames(4);
+  st = await page.evaluate(() => ({ placing: XRS.placing, pos: XRS.board.pos, zone: XRS.zone, clip: XRS.dbg().clip, menu: XRS.rig.getObjectByName('XR_MENU').visible }));
+  !st.placing && st.clip === 5 && Math.abs(st.zone.w - 0.9) < 0.12 && Math.abs(st.zone.d - 0.75) < 0.12 ? ok('el mapa ocupa la zona elegida: ' + (st.zone.w * 100).toFixed(0) + '×' + (st.zone.d * 100).toFixed(0) + ' cm') : fail('no se colocó: ' + JSON.stringify(st));
+  st.menu ? ok('menú 3D visible delante de ti, al alcance de la mano') : fail('no se ve el menú 3D en AR');
+  if (process.env.XR_DEBUG) console.log('[menu]', JSON.stringify(await page.evaluate(() => XRS.dbgMenu())));
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(shotsDir, 'xr-02-tablero-menu.png') });
+
   /* puño derecho en línea recta contra la carta i, a v m/s de verdad, de 30 cm delante a `to` metros */
   const punch = (i, v, to = -0.12) =>
     page.evaluate(
@@ -241,13 +301,6 @@ try {
   st = await page.evaluate(() => ({ state: XRS.dbg().state, on: XRS.on, vpad: !!XRS.vpad }));
   st.state === 'play' ? ok('partida empezada desde el menú 3D (láser y toque)') : fail('no se llegó a jugar con el mando XR: ' + JSON.stringify(st));
 
-  /* recorte de la cámara (popping): lo que está a 25 cm delante de los ojos se dibuja; lo de detrás, no */
-  {
-    await frames(4);
-    const v = await page.evaluate(() => ({ fix: XRS.unionFixed || 0, near: XRS.inView([0, 1.475, -0.2165]), mid: XRS.inView([0.15, 1.2, -0.6]), back: XRS.inView([0, 1.6, 0.6]) }));
-    v.fix > 0 && v.near && v.mid && !v.back ? ok('recorte de la cámara corregido: lo cercano (25 cm) se ve y lo de detrás no (' + v.fix + ' fotogramas)') : fail('recorte de la cámara: ' + JSON.stringify(v));
-  }
-
   // mover: el stick izquierdo hacia delante = hacia donde mira la cabeza
   const p0 = await page.evaluate(() => [...XRS.dbg().P, XRS.camYaw]);
   await page.evaluate(() => window.__xrd.controllers.left.updateAxes('thumbstick', 0, -1));
@@ -260,6 +313,27 @@ try {
   Math.hypot(...mv) > 1 && dAng < 0.6
     ? ok(`el rōnin anda ${Math.hypot(...mv).toFixed(1)} m hacia donde miras (desvío ${(dAng * 57.3).toFixed(0)}°)`)
     : fail('movimiento con el stick XR: ' + JSON.stringify({ mv, camYaw: p0[2], dAng }));
+
+  /* andar alrededor: desde los 4 lados, stick adelante = alejarse de ti, y el marcador se pone en tu borde */
+  {
+    const res = [];
+    for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      await page.evaluate((a) => {
+        const b = XRS.board.pos, d = window.__xrd, x = -0.9;
+        d.position.set(b[0] + Math.sin(a) * 0.8, b[1] + 0.75, b[2] + Math.cos(a) * 0.8);
+        d.quaternion.set(Math.cos(a / 2) * Math.sin(x / 2), Math.sin(a / 2) * Math.cos(x / 2), -Math.sin(a / 2) * Math.sin(x / 2), Math.cos(a / 2) * Math.cos(x / 2));
+      }, a);
+      await frames(40);
+      const r = await page.evaluate(() => XRS.walkDir([0, -1]));
+      const want = [-Math.sin(a), -Math.cos(a)];
+      const hud = await page.evaluate(() => { const b = XRS.board.pos, h = XRS.hudPos(); return [h[0] - b[0], h[2] - b[2]]; });
+      const hl = Math.hypot(...hud);
+      res.push(r[0] * want[0] + r[1] * want[1] > 0.98 && (hud[0] * -want[0] + hud[1] * -want[1]) / hl > 0.95);
+    }
+    res.every(Boolean) ? ok('jugable desde los 4 lados de la mesa: adelante es siempre hacia donde miras y el marcador te sigue') : fail('lados: ' + res.join());
+    await pose();
+    await frames(10);
+  }
 
   // atacar con el gatillo derecho, temblor sin mover la cabeza
   await press('right', 'trigger', 4);
@@ -290,6 +364,56 @@ try {
   );
   console.log('[XR] fotogramas XR en este PC sin GPU (swiftshader, 2 ojos): ' + fps.toFixed(1) + '/s (no es la medida del Quest)');
 
+  /* popping: en los dos topes del zoom y en medio, girar la cabeza no cambia lo que se dibuja */
+  const sweep = async (map) => {
+    await page.waitForFunction(() => XRS.grow >= 1, null, { timeout: 60000 }).catch(() => {});
+    const R = await page.evaluate(() => XRS.range), b = await page.evaluate(() => XRS.board.pos);
+    const head = (y, pitch) => page.evaluate(([b, y, x]) => { const d = window.__xrd; d.position.set(b[0], b[1] + 0.7, b[2] + 0.75); const cy = Math.cos(y / 2), sy = Math.sin(y / 2), cx = Math.cos(x / 2), sx = Math.sin(x / 2); d.quaternion.set(cy * sx, sy * cx, -sy * sx, cy * cx); }, [b, y, pitch]);
+    const list = () => page.evaluate(() => {
+      // lo que three mandaría a dibujar: visible, en su capa y sin descartar por la cámara común
+      const X = XRS.xrCam(), out = [], F = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(X.projectionMatrix, X.matrixWorldInverse));
+      let cut = 0; // descartadas por la cámara común: debe ser 0 siempre
+      const walk = (o, env) => {
+        if (!o.visible) return;
+        env = env || o.name === 'CIUDAD' || o.name === 'BOSQUE';
+        if (o.isMesh && o.layers.mask & 1) {
+          if (o.frustumCulled && !F.intersectsObject(o)) cut++;
+          else if (env) out.push(o.id + ':' + (o.userData.arT ? o.count : ''));
+        }
+        o.children.forEach((c) => walk(c, env));
+      };
+      walk(XRS.rig.parent, false);
+      return { cut, n: out.length, s: out.join(' '), st: XRS.stats() };
+    });
+    await page.evaluate(() => XRS.hold(true));
+    for (const [nm, k] of [['lejos', 0], ['medio', 0.5], ['cerca', 1]]) {
+      await page.evaluate((v) => XRS.setScale(v), R.min + (R.max - R.min) * k);
+      await head(0, -0.8);
+      await frames(90);
+      const a = await list();
+      let diff = 0, min = a.n;
+      for (const [y, p] of [[0.5, -0.8], [1.2, -0.6], [2.4, -0.2], [Math.PI, 0], [-1.6, -0.5], [0, 0.6]]) {
+        await head(y, p);
+        await frames(4);
+        const c = await list();
+        if (c.s !== a.s || c.cut) diff++;
+        min = Math.min(min, c.n);
+      }
+      await head(0, -0.8);
+      await frames(4);
+      await page.screenshot({ path: path.join(shotsDir, 'xr-05-' + (map ? map + '-' : '') + 'zoom-' + nm + '.png') });
+      diff === 0 && a.cut === 0 && min > 15 ? ok(`${map || 'ciudad'}, zoom ${nm} (1/${(1 / (R.min + (R.max - R.min) * k)).toFixed(0)}): ${a.n} mallas, las mismas mirando a 7 sitios · ${a.st.calls} llamadas, ${(a.st.tris / 1000).toFixed(0)}k triángulos (2 ojos)`) : fail(`${map || 'ciudad'}, zoom ${nm}: cambia al girar la cabeza en ${diff} de 6 posturas, mínimo ${min}`);
+    }
+    if (map) return;
+    // primer plano del borde
+    await page.evaluate((v) => XRS.setScale(v), (R.min + R.max) / 2);
+    await page.evaluate((b) => { const d = window.__xrd; d.position.set(b[0] + 0.1, b[1] + 0.22, b[2] + 0.62); d.quaternion.set(-0.2, 0, 0, 0.98); }, b);
+    await frames(60);
+    await page.screenshot({ path: path.join(shotsDir, 'xr-06-borde.png') });
+    await page.evaluate(() => XRS.hold(false));
+  };
+  await sweep('');
+
   // salir y comprobar que todo vuelve
   await page.evaluate(() => XRS.exit());
   await page.waitForTimeout(800);
@@ -300,6 +424,42 @@ try {
   fr1 > st.fr0 + 5 ? ok('el bucle normal (requestAnimationFrame) sigue tras salir') : fail('el juego se quedó parado al salir de AR');
   st.errs === 0 ? ok('0 errores en window.__errs') : fail('__errs: ' + JSON.stringify(st.last));
   await page.screenshot({ path: path.join(shotsDir, 'xr-04-fuera.png') });
+
+  /* segunda entrada: habitación sin escanear (se lanza el escaneo una vez) y mapa del bosque elegido dentro de AR */
+  {
+    const r = await page.evaluate(async () => {
+      const F = XRFrame.prototype, D = Object.getOwnPropertyDescriptor(F, 'detectedPlanes');
+      window.__scan = 0;
+      window.__empty = true;
+      Object.defineProperty(F, 'detectedPlanes', { configurable: true, get() { return window.__empty ? new Set() : D.get.call(this); } });
+      XRSession.prototype.initiateRoomCapture = () => { window.__scan++; return new Promise((r) => setTimeout(() => { window.__empty = false; r(); }, 900)); };
+      return { ok: await XRS.enter(), st: XRS.stage };
+    });
+    await page.waitForTimeout(1000);
+    const w = await page.evaluate(() => ({ st: XRS.stage, scan: window.__scan }));
+    await page.waitForFunction(() => XRS.stage === 'aim', null, { timeout: 30000 }).catch(() => {});
+    const e = await page.evaluate(() => ({ st: XRS.stage, scan: window.__scan, room: XRS.room, again: XRS.canScan() }));
+    r.ok && w.st === 'room' && w.scan === 0 && e.st === 'aim' && e.scan === 1 && e.room === 'lista' && !e.again ? ok('habitación sin escanear: espera, lanza el escaneo una vez y sigue con las mesas nuevas') : fail('escaneo: ' + JSON.stringify({ r, w, e }));
+    await pose();
+    await frames(6);
+    const b0 = await page.evaluate(() => XRS.rig.getObjectByName('XR_ZONE').position.toArray());
+    await draw([b0[0] - 0.6, b0[1], b0[2] - 0.5], [b0[0] + 0.6, b0[1], b0[2] + 0.6]);
+    await aim(0);
+    await frames(5);
+    await press('right', 'trigger');
+    await page.evaluate(() => { XRS.hold(true); XRS.dbgMap(1); });
+    await page.waitForFunction(() => XRS.grow >= 1, null, { timeout: 60000 }).catch(() => {});
+    await page.evaluate(() => { XRS.setScale((XRS.range.min + XRS.range.max) / 2); const b = XRS.board.pos, d = window.__xrd; d.position.set(b[0], b[1] + 0.6, b[2] + 0.95); d.quaternion.set(-0.3, 0, 0, 0.954); });
+    await frames(60);
+    await page.screenshot({ path: path.join(shotsDir, 'xr-07-bosque.png') });
+    const q = await page.evaluate(() => ({ st: XRS.stats(), stage: XRS.stage, vis: XRS.dbgVis() }));
+    q.stage === 'play' && q.vis.sky === false && q.vis.halo < 0.3 ? ok('bosque en la mesa: ' + q.st.calls + ' llamadas, ' + (q.st.tris / 1000).toFixed(0) + 'k triángulos, sin cielo flotando por la habitación') : fail('bosque: ' + JSON.stringify(q));
+    await sweep('bosque');
+    await page.evaluate(() => { XRS.hold(false); XRS.exit(); });
+    await page.waitForTimeout(700);
+    const z = await page.evaluate(() => ({ ...XRS.dbgVis(), errs: XRS.dbg().errs, last: XRS.dbg().last }));
+    z.sky && !z.city && !z.box && z.halo > 1 && z.errs === 0 ? ok('al salir, el bosque vuelve a tener cielo y la ciudad sigue oculta') : fail('salir del bosque: ' + JSON.stringify(z));
+  }
 } finally {
   await browser.close();
   server.close();

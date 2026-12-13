@@ -1,6 +1,6 @@
 # Plan · Mesa AR: escaneo, zona de juego, zoom, popping y borde del mapa
 
-**Estado:** borrador, pendiente del visto bueno de Daniel (13 dic 2026). Nada construido.
+**Estado:** aprobado y construido el 13 dic 2026 en `dev`; falta probarlo en el Quest 3. Cambios sobre el plan: la zona siempre se dibuja (Daniel), lado mínimo 0,35 m y todo en una sola entrega. Resultado en el FTD.
 **Partida:** `../../ftd/mesa-ar-quest.md`. No hay especificación aparte: la petición de Daniel está en «Qué se pide» y las dudas, en §7.
 
 ## Qué se pide (criterios de aceptación)

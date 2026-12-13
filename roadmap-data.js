@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-13 12:00",
-    updatedBy: "Claude Code — Mesa AR 卓: menú 3D con láser y toque, sin agarre, popping arreglado",
+    updatedAt: "2026-12-13 16:30",
+    updatedBy: "Claude Code — Mesa AR 卓: zona dibujada, sin popping, borde de humo y piezas",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -181,6 +181,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-13 16:30",
+      agent: "Claude Code",
+      phase: "F2 · f2-8 Mesa AR 卓 (Meta Quest 3)",
+      done: "Escaneo de la habitación si el Quest no la tiene; la zona de juego se dibuja arrastrando sobre mesa, cama o suelo (más grande = más mapa); se juega desde cualquier lado; zoom con topes jugables; sin popping (lo que se dibuja depende de la mesa, no de la cabeza); borde que se rompe en piezas con humo de tinta y mapa que crece al empezar. Vitest 139/139, verify-xr y verify-all OK.",
+      notDone: "Todo medido en el emulador: sin probar en el Quest el escaneo real, los fps ni el popping. El bosque es lo más pesado (655k triángulos).",
+      next: "Daniel lo prueba en el Quest con el enlace de dev y ?ardebug=1, y dice los fps en la ciudad y en el bosque.",
+    },
     {
       date: "2026-12-13 12:00",
       agent: "Claude Code",

@@ -105,6 +105,13 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-13 16:30 · Claude Code
+- **Hecho:** Mesa AR 卓: escaneo de la habitación, zona de juego dibujada a mano (`dragZone`, `zoomRange`), jugar desde cualquier lado (`headDir`), sin popping (`XRS.sees`, `arTown`), borde en piezas y humo (`installEdge`, `XR_SMOKE`).
+- **Probado:** Vitest 139/139, `verify-xr.mjs` y `verify-all.mjs` en el emulador.
+- **No probado:** nada de esto en el Quest real (fps, escaneo, popping).
+- **Aviso:** los sombreadores del borde van en `THREE.ShaderChunk` y solo actúan con más de 4 planos de recorte. Un mapa u objeto nuevo en AR debe pasar por `XRS.sees` o `arTown`.
+- **Siguiente:** Daniel prueba con `?ardebug=1` y da los fps en la ciudad y en el bosque. Detalle en `02-DOCS/wiki/ftd/mesa-ar-quest.md`.
+
 ### 2026-12-13 12:00 · Claude Code
 - **Hecho:** Mesa AR 卓: cartas en arco a tu alrededor y elección de un puñetazo (`arcMenu`, `punchStep`, `burst` en `src/engine/xr-table.js`); láser al soltar el gatillo.
 - **No tocado:** escaneo de la habitación, zoom, popping y borde del mapa (pedidos por Daniel el 13 dic; plan en `02-DOCS/wiki/sdd/plans/mesa-ar-inmersion.md`).
