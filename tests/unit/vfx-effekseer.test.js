@@ -155,7 +155,7 @@ describe('SRVFX', () => {
     const V = createVFX({ global: F.global, loadScript: () => Promise.resolve() });
     V.init({ renderer: F.renderer, camera: F.camera, getQuality: () => 2 });
     V.warm();
-    await new Promise((r) => setTimeout(r, 5));
+    await vi.waitFor(() => expect(V.play('zan', 0, 0, 0)).not.toBe(null));
     expect(V.play('rai', 0, 0, 0)).toBe(null);
     expect(V.play('zan', 0, 0, 0)).not.toBe(null);
   });
