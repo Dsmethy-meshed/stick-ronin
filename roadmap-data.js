@@ -22,7 +22,7 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-11 12:00",
+    updatedAt: "2026-12-13 12:00",
     updatedBy: "Claude Code — Mesa AR 卓: menú 3D con láser y toque, sin agarre, popping arreglado",
     activePhaseId: "f1-combate",
     summary:
@@ -181,6 +181,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-13 12:00",
+      agent: "Claude Code",
+      phase: "F2 · f2-8 Mesa AR 卓 (Meta Quest 3)",
+      done: "Las cartas (bendiciones, martillos, pactos) aparecen en arco a tu alrededor y se eligen de un puñetazo, con mancha de tinta, sello y vibración; el láser sigue (elige al soltar el gatillo). Vitest y verify-xr OK.",
+      notDone: "Sin probar en el Quest real: alcance y fuerza del golpe, manos sin mando. Pedido por Daniel y solo planificado: escaneo de la habitación, zona de juego, límite de zoom, popping y borde del mapa con efecto.",
+      next: "Aprobar el plan 02-DOCS/wiki/sdd/plans/mesa-ar-inmersion.md y construirlo.",
+    },
     {
       date: "2026-12-11 12:00",
       agent: "Claude Code",

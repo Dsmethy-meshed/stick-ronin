@@ -105,6 +105,11 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-13 12:00 · Claude Code
+- **Hecho:** Mesa AR 卓: cartas en arco a tu alrededor y elección de un puñetazo (`arcMenu`, `punchStep`, `burst` en `src/engine/xr-table.js`); láser al soltar el gatillo.
+- **No tocado:** escaneo de la habitación, zoom, popping y borde del mapa (pedidos por Daniel el 13 dic; plan en `02-DOCS/wiki/sdd/plans/mesa-ar-inmersion.md`).
+- **Siguiente:** visto bueno de Daniel al plan; probar el puñetazo en el Quest.
+
 ### 2026-12-11 12:00 · Claude Code
 - **Hecho:** Mesa AR 卓, tras la prueba de Daniel en el Quest 3.
   - Menú 3D estilo tinta (`T.drawMenu` en `src/engine/xr-table.js`): láser + gatillo/pellizco, toque con la yema o la punta del mando, stick un hueco (`gridNav`).

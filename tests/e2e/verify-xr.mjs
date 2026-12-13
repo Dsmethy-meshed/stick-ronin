@@ -129,30 +129,29 @@ try {
       },
       [i, hand]
     );
-  /* tocar con la punta del mando: acercarla desde delante y cruzar el plano */
-  const poke = async (i) => {
-    if (process.env.XR_DEBUG) console.log('[lay]', JSON.stringify(await page.evaluate(() => { const L = XRS.menuLay(); return { H: L.H, top: L.top, viewH: L.viewH, sc: L.scroll, max: L.maxScroll, total: L.total, r: L.rects.slice(0, 6), kinds: XRS.dbg().menu.items.map((x) => x.kind + ':' + (x.label || x.name || '').slice(0, 14)) }; })));
-    for (const k of [0.06, 0.03, 0.012, -0.012]) {
-      await page.evaluate(
-        ([i, k]) => {
+  /* puño derecho en línea recta contra la carta i, a v m/s de verdad, de 30 cm delante a `to` metros */
+  const punch = (i, v, to = -0.12) =>
+    page.evaluate(
+      ([i, v, to]) =>
+        new Promise((done) => {
           const m = XRS.menuPoint(i),
             c = window.__xrd.controllers.right;
-          if (!m) return;
-          // el mando mira al panel; la punta (origen del rayo) a k metros delante
-          const d = m.n.map((v) => -v),
-            a = [0, 0, -1],
-            cx = [a[1] * d[2] - a[2] * d[1], a[2] * d[0] - a[0] * d[2], a[0] * d[1] - a[1] * d[0]],
-            w = 1 + (a[0] * d[0] + a[1] * d[1] + a[2] * d[2]),
-            n = Math.hypot(cx[0], cx[1], cx[2], w) || 1;
-          c.quaternion.set(cx[0] / n, cx[1] / n, cx[2] / n, w / n);
-          c.position.set(m.p[0] + m.n[0] * (k + 0.012), m.p[1] + m.n[1] * (k + 0.012), m.p[2] + m.n[2] * (k + 0.012));
-        },
-        [i, k]
-      );
-      await frames(3);
-      if (process.env.XR_DEBUG) console.log('[poke]', k, JSON.stringify(await page.evaluate(([i]) => ({ lp: XRS.lastPoke, mp: XRS.menuPoint(i) }), [i])));
-    }
-  };
+          if (!m) return done(null);
+          XRS.lastPunch = null;
+          const t0 = performance.now();
+          const at = (k) => c.position.set(m.p[0] + m.n[0] * k, m.p[1] + m.n[1] * k, m.p[2] + m.n[2] * k);
+          at(0.3);
+          const step = () => {
+            const t = (performance.now() - t0) / 1000 - 0.45; // quieto un momento, como una guardia
+            const k = 0.3 - Math.max(0, t) * v;
+            at(Math.max(k, to));
+            if (k > to) setTimeout(step, 4);
+            else setTimeout(() => { const r = { hit: XRS.lastPunch, fx: XRS.punchFx() }; at(0.3); setTimeout(() => done(r), 250); }, 150);
+          };
+          step();
+        }),
+      [i, v, to]
+    );
   const menu = () => page.evaluate(() => { const x = XRS.dbg(); return { state: x.state, nav: x.nav || '', kgo: x.kgo, items: x.menu ? x.menu.items : [], sel: x.menu ? x.menu.sel : -1, hov: XRS.menuHover() }; });
 
   /* stick: abajo = el de justo debajo en el dibujo */
@@ -169,7 +168,7 @@ try {
   }
 
   /* láser: apuntar y gatillo. Cartas: tocarlas con la mano. Hasta empezar a jugar */
-  let seen = '', usedLaser = 0, usedPoke = 0, hovOk = false;
+  let seen = '', usedLaserCard = 0, usedLaser = 0, usedPunch = 0, hovOk = false;
   const bad = /^(Ajustes|Árbol|Ranking|Tu nombre|Info|Cambiar|Salir|🥽|Dojo|Multi|Asedio|Mesa)/i;
   for (let i = 0; i < 40; i++) {
     const d = await menu();
@@ -178,17 +177,40 @@ try {
     if (d.kgo && !seen.includes(d.kgo)) seen += d.kgo + ' ';
     let t = d.items.findIndex((x) => x.kind === 'card');
     if (t >= 0) {
-      if (!usedPoke) {
+      if (!usedPunch) {
+        const arc = await page.evaluate(() => {
+          const L = XRS.menuLay(), h = window.__xrd.position;
+          return { arc: !!L.arc, d: L.rects.map((r, i) => (r && r.arc ? XRS.menuPoint(i).p : null)).filter(Boolean).map((p) => [Math.hypot(p[0] - h.x, p[2] - h.z), Math.atan2(p[0] - h.x, -(p[2] - h.z))]) };
+        });
+        arc.arc && arc.d.length === 3 && arc.d.every((x) => Math.abs(x[0] - 0.52) < 0.03) ? ok('3 cartas a tu alrededor, a 52 cm: ' + arc.d.map((x) => (x[1] * 57.3).toFixed(0) + '°').join(', ')) : fail('cartas en arco: ' + JSON.stringify(arc));
         // captura: las cartas con el láser encima de la del medio
-        const mid = d.items.findIndex((x, k) => x.kind === 'card' && k > t) >= 0 ? d.items.findIndex((x, k) => x.kind === 'card' && k > t) : t;
-        await page.evaluate(() => { const h = window.__xrd; h.quaternion.set(-0.13, 0, 0, 0.991); });
-        await aim(mid);
+        await page.evaluate(() => { const h = window.__xrd; h.quaternion.set(-0.1, 0, 0, 0.995); });
+        await aim(t + 1);
+        await page.waitForTimeout(700);
         await frames(10);
+        (await page.evaluate(() => XRS.menuHover())) === t + 1 ? ok('el láser también apunta a las cartas') : fail('el láser no resalta la carta del arco');
         await page.screenshot({ path: path.join(shotsDir, 'xr-02b-cartas.png') });
+        const slow = await punch(t + 1, 0.25, 0.03);
+        !slow.hit ? ok('rozar una carta despacio no la elige') : fail('un roce eligió: ' + JSON.stringify(slow));
+        // puño cerrado (gatillo apretado) y golpe: elige la golpeada, no la apuntada
+        await page.evaluate(() => window.__xrd.controllers.right.updateButtonValue('trigger', 1));
+        // captura en pleno vuelo: se espera al golpe mientras el puño va en camino
+        const pr = punch(t + 2, 2.5);
+        await page.waitForFunction(() => XRS.punchFx() > 5, null, { timeout: 5000, polling: 'raf' }).catch(() => {});
+        await page.screenshot({ path: path.join(shotsDir, 'xr-02c-golpe.png') });
+        const r = await pr;
+        r.hit && r.hit.how === 'punch' && r.hit.i === t + 2 && r.fx > 5 ? ok('puñetazo a la carta de la derecha: elegida a ' + r.hit.v + ' m/s, salta en pedazos') : fail('puñetazo: ' + JSON.stringify(r));
+        
+        await page.evaluate(() => window.__xrd.controllers.right.updateButtonValue('trigger', 0));
         await page.evaluate(() => { const h = window.__xrd; h.quaternion.set(-0.2588, 0, 0, 0.9659); });
-      }
-      await poke(t);
-      usedPoke++;
+        usedPunch++;
+      } else if (!usedLaserCard) {
+        await aim(t);
+        await page.waitForTimeout(500);
+        await frames(4);
+        await press('right', 'trigger', 3);
+        usedLaserCard++;
+      } else { await punch(t, 2.5); usedPunch++; }
       await frames(8);
       continue;
     }
@@ -213,7 +235,7 @@ try {
   }
   hovOk ? ok('el láser resalta la tarjeta a la que apunta') : fail('el láser no resalta nada');
   usedLaser ? ok('botones pulsados con láser + gatillo: ' + usedLaser) : fail('no se usó el láser');
-  usedPoke ? ok('cartas elegidas tocándolas con la punta del mando: ' + usedPoke) : console.log('[XR] (no salió ninguna carta para tocar)');
+  usedPunch ? ok('cartas golpeadas: ' + usedPunch) : fail('no salió ninguna carta');
   console.log('[XR] menús recorridos: ' + seen.trim());
   if (process.env.XR_DEBUG) console.log('[dbg]', JSON.stringify(await page.evaluate(() => { const d = XRS.dbg(); delete d.bg; return d; })).slice(0, 1500));
   st = await page.evaluate(() => ({ state: XRS.dbg().state, on: XRS.on, vpad: !!XRS.vpad }));

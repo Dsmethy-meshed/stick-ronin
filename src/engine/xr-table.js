@@ -290,7 +290,7 @@ export const MENU_DEF = {
 export function menuLayout(items, scroll = 0, o = MENU_DEF) {
   const cards = [],
     btns = [];
-  (items || []).forEach((it, i) => (it && it.kind === 'card' ? cards : btns).push(i));
+  (items || []).forEach((it, i) => it && (it.kind === 'card' ? cards : btns).push(i));
   const inner = o.W - 2 * o.pad;
   const rows = [];
   if (cards.length) {
@@ -304,7 +304,7 @@ export function menuLayout(items, scroll = 0, o = MENU_DEF) {
     }
   }
   if (btns.length) {
-    const cols = btns.length <= 6 ? 1 : btns.length <= 14 ? 2 : 3;
+    const cols = o.cols || (btns.length <= 6 ? 1 : btns.length <= 14 ? 2 : 3);
     const w = (inner - o.gap * (cols - 1)) / cols;
     for (let r = 0; r * cols < btns.length; r++) {
       const row = btns.slice(r * cols, r * cols + cols);
@@ -334,7 +334,7 @@ export function menuLayout(items, scroll = 0, o = MENU_DEF) {
 /** Desplazamiento para que se vea entero el elemento i. */
 export function scrollToShow(lay, i) {
   const r = lay.rects[i];
-  if (!r) return lay.scroll;
+  if (!r || r.arc) return lay.scroll;
   if (r.cy < lay.scroll) return r.cy;
   if (r.cy + r.h > lay.scroll + lay.viewH) return r.cy + r.h - lay.viewH;
   return lay.scroll;
@@ -370,7 +370,7 @@ export function rayPanel(o, d, pp, pq) {
 export function pickRect(rects, x, y, m = 0.002) {
   for (let i = 0; i < rects.length; i++) {
     const r = rects[i];
-    if (r && r.vis && x >= r.x - m && x <= r.x + r.w + m && y >= r.y - m && y <= r.y + r.h + m) return i;
+    if (r && r.vis && !r.arc && x >= r.x - m && x <= r.x + r.w + m && y >= r.y - m && y <= r.y + r.h + m) return i;
   }
   return -1;
 }
@@ -417,6 +417,115 @@ export function pokeStep(st, z, inside) {
     return true;
   }
   return false;
+}
+
+/* ---- cartas en arco a tu alrededor, que se eligen de un puñetazo ---- */
+
+export const ARC_DEF = {
+  R: 0.52, // distancia de las cartas a la cabeza: un puñetazo sin estirarse del todo
+  w: 0.24, // ancho de la carta (alto ×1,4)
+  step: 0.63, // separación entre cartas (36°)
+  spread: 1.1, // la carta más lateral, como mucho a 63°
+  drop: 0.2, // centro de las cartas por debajo de los ojos (altura del hombro)
+  max: 5, // con más cartas se usa el panel plano
+};
+/* bandeja de botones bajo las cartas */
+export const TRAY_DEF = { ...MENU_DEF, W: 0.42, head: 0.02, cols: 2, dist: 0.5, drop: 0.52 };
+
+export const PUNCH_DEF = {
+  r: 0.05, // radio del puño
+  speed: 0.9, // m/s hacia la carta: menos no es un puñetazo
+  depth: 0.09, // empujarla despacio hasta aquí también la elige
+  arm: 0.04, // hay que venir desde delante
+  lost: 14, // más rápido es un salto del seguimiento, no una mano
+};
+
+/** n cartas en arco: ángulo a (positivo = derecha), ancho y alto. */
+export function arcLayout(n, o = ARC_DEF) {
+  const step = n > 1 ? Math.min(o.step, (2 * o.spread) / (n - 1)) : 0;
+  const w = n > 1 ? Math.min(o.w, 2 * o.R * Math.tan(step / 2) * 0.9) : o.w;
+  return Array.from({ length: n }, (_, i) => ({ a: (i - (n - 1) / 2) * step, w, h: w * 1.4 }));
+}
+
+/** Menú con cartas: las cartas en arco y el resto en una bandeja. Sin cartas (o con demasiadas), el panel de siempre. */
+export function arcMenu(items, scroll = 0, o = ARC_DEF, tray = TRAY_DEF) {
+  const ix = [];
+  (items || []).forEach((it, i) => it && it.kind === 'card' && ix.push(i));
+  if (!ix.length || ix.length > o.max) return menuLayout(items, scroll);
+  const rest = items.map((it) => (it && it.kind === 'card' ? null : it));
+  const lay = menuLayout(rest, scroll, rest.filter(Boolean).length < 2 ? { ...tray, cols: 1 } : tray);
+  lay.arc = true;
+  lay.tray = rest.some(Boolean);
+  // x,y solo sirven para moverse con el stick: las cartas quedan «encima» de la bandeja
+  arcLayout(ix.length, o).forEach((c, k) => {
+    lay.rects[ix[k]] = { x: c.a * o.R - c.w / 2, y: lay.H / 2 + 0.05, w: c.w, h: c.h, cy: 0, vis: true, arc: c };
+  });
+  return lay;
+}
+
+/** Posición y giro reales de una carta del arco. arc = {pos (altura de las cartas), yaw}. */
+export function cardPose(arc, c, o = ARC_DEF) {
+  const l = rotY([Math.sin(c.a) * o.R, 0, -Math.cos(c.a) * o.R], arc.yaw);
+  const y = (arc.yaw - c.a) / 2,
+    x = (-Math.atan2(o.drop, o.R) * 0.7) / 2; // mirando un poco hacia arriba, a tus ojos
+  return {
+    p: [arc.pos[0] + l[0], arc.pos[1], arc.pos[2] + l[2]],
+    q: [Math.cos(y) * Math.sin(x), Math.sin(y) * Math.cos(x), -Math.sin(y) * Math.sin(x), Math.cos(y) * Math.cos(x)],
+  };
+}
+
+/**
+ * Puño contra una carta. p = centro del puño en local de la carta (z positivo = tu lado); hw, hh = media carta.
+ * Mira el recorrido entero del fotograma, así un golpe rápido no la atraviesa sin contar.
+ * Devuelve {hit: ''|'punch'|'push', v, push, near, x, y}. st guarda el estado de ese puño con esa carta.
+ */
+export function punchStep(st, p, dt, hw, hh, o = PUNCH_DEF) {
+  const z = p[2] - o.r,
+    a = st.p,
+    out = { hit: '', v: 0, push: 0, near: false, x: p[0], y: p[1] };
+  st.p = [p[0], p[1], z];
+  const inside = (x, y, m) => Math.abs(x) <= hw + m && Math.abs(y) <= hh + m;
+  if (!a || !(dt > 0) || Math.hypot(p[0] - a[0], p[1] - a[1], z - a[2]) / dt > o.lost) {
+    st.armed = z > o.arm;
+    st.in = false;
+    st.v = 0;
+    st.h = [[0, z]];
+    return out;
+  }
+  // velocidad en una ventana de ~50 ms: con un solo fotograma, el temblor de la mano parece un golpe
+  const h = st.h;
+  for (const e of h) e[0] += dt;
+  h.push([0, z]);
+  while (h.length > 2 && h[1][0] >= 0.045) h.shift();
+  const v = (h[0][1] - z) / h[0][0];
+  st.v = Math.max(v, (st.v || 0) * Math.exp(-dt / 0.06)); // el pico de los últimos instantes
+  out.v = st.v;
+  if (z > o.arm) st.armed = true;
+  if (a[2] > 0 && z <= 0 && st.armed) {
+    const k = a[2] / (a[2] - z),
+      x = a[0] + (p[0] - a[0]) * k,
+      y = a[1] + (p[1] - a[1]) * k;
+    if (inside(x, y, 0.015)) {
+      out.x = x;
+      out.y = y;
+      if (st.v >= o.speed) {
+        out.hit = 'punch';
+        st.armed = st.in = false;
+        return out;
+      }
+      st.in = true; // apoyado despacio: la carta cede
+    }
+  }
+  if (z > 0 || !inside(p[0], p[1], 0.03)) st.in = false;
+  if (st.in) {
+    out.push = Math.min(-z, o.depth);
+    if (-z >= o.depth) {
+      out.hit = 'push';
+      st.armed = st.in = false;
+    }
+  }
+  out.near = st.in || (z > -0.02 && z < 0.14 && inside(p[0], p[1], 0.01));
+  return out;
 }
 
 /** Pose del menú: delante de la cabeza, hacia el tablero, al alcance de la mano. */
@@ -567,6 +676,129 @@ export function createTable(opts) {
     MN.bg = { mesh, cv, x: cv.getContext('2d'), tex, sig: '' };
     MN.g.add(mesh);
   }
+  /* cartas en arco: cada una con su sitio alrededor de ti; el título, en una tira de papel encima */
+  MN.arc = new THREE.Group();
+  MN.arc.name = 'XR_ARC';
+  MN.arc.visible = false;
+  rig.add(MN.arc);
+  MN.arcCur = null; // {pos, yaw} en metros reales
+  MN.fist = new Map(); // mando o mano → {p, sp, c: [estado por carta]}
+  MN.down = new Map(); // gatillo apretado → carta apuntada al apretar
+  MN.push = [];
+  const BAN = panel(1024, 220, 0.54);
+  BAN.mesh.visible = true;
+  BAN.mesh.renderOrder = 41;
+  BAN.mesh.position.set(0, ARC_DEF.w * 0.7 + 0.085, -ARC_DEF.R - 0.01);
+  MN.arc.add(BAN.mesh);
+
+  /* lo que sale volando al golpear: la carta, jirones de papel y una mancha de tinta */
+  const FX = { g: new THREE.Group(), list: [], splat: null };
+  FX.g.name = 'XR_PUNCH';
+  rig.add(FX.g);
+  function splatTex() {
+    if (FX.splat) return FX.splat;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 256;
+    const x = cv.getContext('2d');
+    let sd = 11;
+    const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    x.fillStyle = '#c8102e';
+    x.beginPath();
+    x.arc(128, 128, 40, 0, 7);
+    x.fill();
+    for (let i = 0; i < 26; i++) {
+      const a = rnd() * 6.283,
+        l = 46 + rnd() * 70,
+        w = 3 + rnd() * 11;
+      x.beginPath(); // salpicadura: trazo que se afina y acaba en gota
+      x.moveTo(128 + Math.cos(a - 0.16) * 34, 128 + Math.sin(a - 0.16) * 34);
+      x.lineTo(128 + Math.cos(a) * l, 128 + Math.sin(a) * l);
+      x.lineTo(128 + Math.cos(a + 0.16) * 34, 128 + Math.sin(a + 0.16) * 34);
+      x.fill();
+      x.beginPath();
+      x.arc(128 + Math.cos(a) * l, 128 + Math.sin(a) * l, w * 0.5, 0, 7);
+      x.fill();
+    }
+    FX.splat = new THREE.CanvasTexture(cv);
+    if (THREE.SRGBColorSpace) FX.splat.colorSpace = THREE.SRGBColorSpace;
+    return FX.splat;
+  }
+  const triG = new THREE.BufferGeometry();
+  triG.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, -0.4, 0, 0.6, -0.2, 0, -0.1, 0.6, 0]), 3));
+  triG.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(6), 2));
+  const quadG = new THREE.PlaneGeometry(1, 1);
+  function fxAdd(mesh, life, vel, rot, o) {
+    mesh.renderOrder = (o && o.ro) || 44;
+    FX.g.add(mesh);
+    FX.list.push({ mesh, life, t: 0, vel, rot, s0: mesh.scale.clone(), ...(o || {}) });
+  }
+  function fxStep(dt) {
+    for (let i = FX.list.length - 1; i >= 0; i--) {
+      const f = FX.list[i];
+      f.t += dt;
+      const k = f.t / f.life;
+      if (k >= 1) {
+        FX.g.remove(f.mesh);
+        f.mesh.material.dispose();
+        if (f.tex) f.tex.dispose();
+        if (f.own) f.mesh.geometry.dispose();
+        FX.list.splice(i, 1);
+        continue;
+      }
+      f.vel[1] -= (f.grav || 0) * dt;
+      const dr = Math.exp(-2.5 * dt);
+      for (let a = 0; a < 3; a++) f.vel[a] *= dr;
+      f.mesh.position.x += f.vel[0] * dt;
+      f.mesh.position.y += f.vel[1] * dt;
+      f.mesh.position.z += f.vel[2] * dt;
+      f.mesh.rotateX(f.rot[0] * dt);
+      f.mesh.rotateY(f.rot[1] * dt);
+      f.mesh.rotateZ(f.rot[2] * dt);
+      const g = f.grow ? 1 + f.grow * (1 - Math.pow(1 - k, 3)) : 1 - 0.75 * k * k;
+      f.mesh.scale.copy(f.s0).multiplyScalar(g);
+      f.mesh.material.uniforms.opacity.value = k < 0.45 ? 1 : 1 - (k - 0.45) / 0.55;
+    }
+  }
+  function fxClear() {
+    for (const f of FX.list) f.t = f.life;
+    fxStep(0);
+  }
+  /* la carta i sale despedida desde el punto del golpe (x,y en local), más fuerte cuanto más rápido */
+  function burst(i, v, x, y) {
+    const it = MN.items[i],
+      d = MN.m.items[i],
+      r = MN.lay.rects[i],
+      c = cardPose(MN.arcCur, r.arc),
+      n = qrot(c.q, [0, 0, 1]),
+      k = clamp(v / 4, 0.25, 1.2);
+    drawItem(it, d, r.w, r.h, true, true, true); // con el sello 印
+    MN.items[i] = newItem();
+    it.mesh.removeFromParent();
+    it.mesh.position.set(...c.p);
+    it.mesh.quaternion.set(...c.q);
+    it.mesh.scale.set(r.w, r.h, 1);
+    fxAdd(it.mesh, 0.6, [-n[0] * 3 * k, 0.5 * k, -n[2] * 3 * k], [(-y / r.h) * 16 * k, (x / r.w) * 16 * k, 1.5], { grav: 2, tex: it.tex, own: 1, ro: 43 });
+    const at = qrot(c.q, [x, y, 0.004]),
+      o = [c.p[0] + at[0], c.p[1] + at[1], c.p[2] + at[2]];
+    const sp = new THREE.Mesh(quadG, uiMat(splatTex()));
+    sp.position.set(...o);
+    sp.quaternion.set(...c.q);
+    sp.scale.setScalar(0.1 + 0.08 * k);
+    fxAdd(sp, 0.4, [0, 0, 0], [0, 0, 0.6], { grow: 1.4, ro: 46 });
+    const cols = [d.col || '#c8102e', '#efe6d6', '#16110e'];
+    for (let j = 0; j < 18; j++) {
+      const m = new THREE.Mesh(triG, colMat(cols[j % 3], 1));
+      m.material.side = THREE.DoubleSide;
+      const a = (j / 18) * 6.283 + Math.random() * 0.3,
+        sv = (0.5 + Math.random() * 1.3) * (0.5 + k),
+        u = qrot(c.q, [Math.cos(a) * sv, Math.sin(a) * sv, -0.6 * k + Math.random() * 0.5]);
+      m.position.set(...o);
+      m.quaternion.set(...c.q);
+      m.scale.setScalar(0.012 + Math.random() * 0.026);
+      fxAdd(m, 0.45 + Math.random() * 0.3, u, [Math.random() * 18 - 9, Math.random() * 18 - 9, 6], { grav: 3.5 });
+    }
+  }
+  T.punchFx = () => FX.list.length;
   T.menuLay = () => MN.lay;
   T.menuHover = () => MN.hover;
 
@@ -730,11 +962,23 @@ export function createTable(opts) {
       hitSrcFor = null;
     });
     // gatillo o pellizco: pulsa en el menú lo que apunta ese láser
+    // con las cartas en arco cuenta al soltar: al cerrar el puño también se aprieta el gatillo, y eso no debe elegir
     session.addEventListener('selectstart', (e) => {
-      if (MN.open) MN.sel.push(e.inputSource);
+      if (!MN.open || !MN.lay) return;
+      const s = e.inputSource;
+      if (MN.lay.arc) MN.down.set(s, { i: s._lzHit, sp: 0 });
+      else MN.sel.push(s);
+    });
+    session.addEventListener('selectend', (e) => {
+      const s = e.inputSource,
+        d = MN.down.get(s);
+      MN.down.delete(s);
+      if (d && MN.open && d.i >= 0 && d.i === s._lzHit && d.sp < 0.8) MN.sel.push(s);
     });
     MN.sel = [];
     MN.poke.clear();
+    MN.fist.clear();
+    MN.down.clear();
     MN.anchorHead = null;
     // three calcula mal el frustum común de los dos ojos con la cámara escalada (ver fixUnion)
     T.saveAuto = renderer.xr.cameraAutoUpdate;
@@ -780,7 +1024,8 @@ export function createTable(opts) {
     renderer.setClearAlpha(T.save.clear);
     T.labels.begin();
     T.labels.end();
-    ret.visible = HUD.mesh.visible = MN.g.visible = false;
+    ret.visible = HUD.mesh.visible = MN.g.visible = MN.arc.visible = false;
+    fxClear();
     MN.open = false;
     MN.m = null;
     for (const k in LZ) LZ[k].g.visible = false;
@@ -827,6 +1072,7 @@ export function createTable(opts) {
     if (!T.on || !xf) return;
     T.frames = (T.frames || 0) + 1;
     const dt = lastT ? clamp((t - lastT) / 1000, 0, 0.1) : 1 / 72;
+    const rdt = lastT ? (t - lastT) / 1000 : 0; // sin tope: la velocidad del puño es la de verdad
     lastT = t;
     const ref = renderer.xr.getReferenceSpace() || T.ref;
     const srcs = T.session.inputSources;
@@ -915,7 +1161,7 @@ export function createTable(opts) {
        El tablero se coloca otra vez con el clic del stick izquierdo o desde la pausa. */
 
     /* menú abierto: láser, toque y stick derecho para desplazar */
-    if (MN.open && head) menuStep(xf, ref, srcs, head, bi, dt);
+    if (MN.open && head) menuStep(xf, ref, srcs, head, bi, dt, rdt);
     else {
       for (const k in LZ) LZ[k].g.visible = false;
       MN.sel.length = 0;
@@ -984,7 +1230,8 @@ export function createTable(opts) {
     }
 
     /* HUD y panel de menús, en el borde de la mesa que tienes más cerca */
-    placePanels(head, dt);
+    placePanels(head, dt, headF);
+    if (FX.list.length) fxStep(dt);
   };
 
   function cloneB(b) {
@@ -1021,7 +1268,7 @@ export function createTable(opts) {
   }
 
   const hv = new THREE.Vector3();
-  function placePanels(head, dt) {
+  function placePanels(head, dt, headF) {
     const b = T.board,
       halfR = cfg.size / 2;
     if (!head) return;
@@ -1053,11 +1300,16 @@ export function createTable(opts) {
       if (moved) {
         MN.anchorHead = head.slice();
         // al colocar: más alto y más lejos, para no tapar la mesa a la que apuntas
-        MN.pose = menuPose(head, b.pos, MN.m && MN.m.high ? { ...MENU_DEF, dist: 0.85, drop: -0.04 } : MENU_DEF);
+        const arc = MN.lay && MN.lay.arc;
+        // encima mismo del tablero no hay «hacia el tablero»: entonces, hacia donde miras
+        const to = headF && Math.hypot(dx * l, dz * l) < 0.3 ? [head[0] + headF[0], 0, head[2] + headF[2]] : b.pos;
+        MN.pose = menuPose(head, to, MN.m && MN.m.high ? { ...MENU_DEF, dist: 0.85, drop: -0.04 } : arc ? TRAY_DEF : MENU_DEF);
+        MN.arcTo = { pos: [head[0], head[1] - ARC_DEF.drop, head[2]], yaw: MN.pose.yaw };
         if (!MN.g.userData.ok) {
           MN.g.position.set(...MN.pose.pos);
           MN.g.rotation.set(MN.pose.pitch, MN.pose.yaw, 0);
           MN.g.userData.ok = 1;
+          MN.arcCur = { pos: MN.arcTo.pos.slice(), yaw: MN.arcTo.yaw };
         }
       }
       const p = MN.pose,
@@ -1067,6 +1319,12 @@ export function createTable(opts) {
       dy = Math.atan2(Math.sin(dy), Math.cos(dy));
       MN.g.rotation.set(MN.g.rotation.x + (p.pitch - MN.g.rotation.x) * km, MN.g.rotation.y + dy * km, 0);
       MN.g.updateMatrix();
+      const A = MN.arcCur,
+        B = MN.arcTo;
+      for (let i = 0; i < 3; i++) A.pos[i] += (B.pos[i] - A.pos[i]) * km;
+      A.yaw += Math.atan2(Math.sin(B.yaw - A.yaw), Math.cos(B.yaw - A.yaw)) * km;
+      MN.arc.position.set(...A.pos);
+      MN.arc.rotation.set(0, A.yaw, 0);
     }
   }
 
@@ -1080,7 +1338,7 @@ export function createTable(opts) {
   const pq = () => [MN.g.quaternion.x, MN.g.quaternion.y, MN.g.quaternion.z, MN.g.quaternion.w];
   const pp = () => [MN.g.position.x, MN.g.position.y, MN.g.position.z];
   const pickable = (i) => MN.m && MN.m.items[i] && MN.m.items[i].kind !== 'info';
-  function menuStep(xf, ref, srcs, head, bi, dt) {
+  function menuStep(xf, ref, srcs, head, bi, dt, rdt) {
     if (!MN.lay) return;
     const P = pp(),
       Q = pq(),
@@ -1088,6 +1346,13 @@ export function createTable(opts) {
     let hov = -1,
       hovSrc = null,
       edge = 0;
+    const arc = lay.arc && MN.arcCur;
+    const ready = performance.now() - MN.openAt > 350; // lo que ya venía moviéndose al abrirse no elige
+    const tray = !lay.arc || lay.tray;
+    const cards = []; // {i, r, c: pose real}
+    if (arc) lay.rects.forEach((r, i) => r && r.arc && cards.push({ i, r, c: cardPose(arc, r.arc) }));
+    const push = [];
+    let hitP = null;
     const seen = {};
     for (const s of srcs) {
       const h = s.handedness === 'left' ? 'L' : 'R';
@@ -1101,6 +1366,38 @@ export function createTable(opts) {
       const o = pose3(rp),
         q = quat4(rp),
         d = quatForward(q);
+      // puño contra las cartas
+      let fs = 0;
+      if (arc) {
+        let f = null;
+        if (s.hand && xf.getJointPose) {
+          const j = s.hand.get && s.hand.get('middle-finger-phalanx-proximal'); // los nudillos
+          const jp = j && xf.getJointPose(j, ref);
+          if (jp) f = pose3(jp);
+        } else {
+          const gp = s.gripSpace && xf.getPose(s.gripSpace, ref);
+          f = gp ? pose3(gp) : o;
+        }
+        let F = MN.fist.get(s);
+        if (!F) MN.fist.set(s, (F = { p: null, sp: 0, c: [] }));
+        if (f) {
+          if (F.p && rdt > 0) F.sp += (Math.hypot(f[0] - F.p[0], f[1] - F.p[1], f[2] - F.p[2]) / rdt - F.sp) * 0.6;
+          F.p = f;
+          for (const k of cards) {
+            const st = F.c[k.i] || (F.c[k.i] = {});
+            const res = punchStep(st, toPanel(f, k.c.p, k.c.q), rdt, k.r.w / 2, k.r.h / 2);
+            if (res.near && hov < 0) {
+              hov = k.i;
+              hovSrc = s;
+            }
+            if (res.push) push[k.i] = Math.max(push[k.i] || 0, res.push);
+            if (res.hit && ready && !hitP && pickable(k.i)) hitP = { i: k.i, s, ...res };
+          }
+        } else F.p = null;
+        fs = F.sp;
+        const dn = MN.down.get(s);
+        if (dn) dn.sp = Math.max(dn.sp, fs);
+      }
       // toque: yema del índice (manos) o punta del mando
       let tip = null;
       if (s.hand && xf.getJointPose) {
@@ -1108,7 +1405,7 @@ export function createTable(opts) {
         const jp = j && xf.getJointPose(j, ref);
         if (jp) tip = pose3(jp);
       } else tip = [o[0] + d[0] * 0.012, o[1] + d[1] * 0.012, o[2] + d[2] * 0.012];
-      if (tip) {
+      if (tip && tray && fs < 1) {
         const lt = toPanel(tip, P, Q);
         const inPanel = Math.abs(lt[0]) <= lay.W / 2 && Math.abs(lt[1]) <= lay.H / 2;
         const i = inPanel ? pickRect(lay.rects, lt[0], lt[1]) : -1;
@@ -1123,8 +1420,16 @@ export function createTable(opts) {
         if (pokeStep(st, lt[2], ok)) press(i, s, 'poke');
       }
       // láser
-      const hit = rayPanel(o, d, P, Q);
-      const onP = hit && Math.abs(hit.x) <= lay.W / 2 + 0.01 && Math.abs(hit.y) <= lay.H / 2 + 0.01 && hit.t < 4;
+      let hit = tray ? rayPanel(o, d, P, Q) : null,
+        ci = -1;
+      for (const k of cards) {
+        const a = rayPanel(o, d, k.c.p, k.c.q);
+        if (a && Math.abs(a.x) <= k.r.w / 2 && Math.abs(a.y) <= k.r.h / 2 && (ci < 0 || a.t < hit.t)) {
+          hit = a;
+          ci = k.i;
+        }
+      }
+      const onP = ci >= 0 ? hit.t < 4 : hit && Math.abs(hit.x) <= lay.W / 2 + 0.01 && Math.abs(hit.y) <= lay.H / 2 + 0.01 && hit.t < 4;
       Lz.g.visible = true;
       Lz.g.position.set(o[0], o[1], o[2]);
       Lz.g.quaternion.set(q[0], q[1], q[2], q[3]);
@@ -1134,13 +1439,13 @@ export function createTable(opts) {
       Lz.dot.visible = !!onP;
       Lz.beam.material.opacity = onP ? 0.8 : 0.3;
       if (onP) {
-        const i = pickRect(lay.rects, hit.x, hit.y);
+        const i = ci >= 0 ? ci : pickRect(lay.rects, hit.x, hit.y);
         if (i >= 0 && pickable(i) && hov < 0) {
           hov = i;
           hovSrc = s;
         }
         // apuntar al borde de arriba/abajo de la lista la desplaza
-        if (lay.maxScroll > 0 && Math.abs(hit.x) < lay.W / 2) {
+        if (ci < 0 && lay.maxScroll > 0 && Math.abs(hit.x) < lay.W / 2) {
           const yTop = lay.top,
             yBot = lay.top - lay.viewH;
           if (hit.y > yTop - 0.02 && hit.y < yTop + 0.03) edge = -1;
@@ -1152,6 +1457,12 @@ export function createTable(opts) {
     }
     for (const k in LZ) if (!seen[k]) LZ[k].g.visible = false;
     // gatillo o pellizco: pulsa lo que apunta ese láser
+    MN.push = push;
+    if (hitP) {
+      MN.sel.length = 0;
+      press(hitP.i, hitP.s, 'punch', hitP);
+      return;
+    }
     for (const s of MN.sel.splice(0)) {
       const i = s._lzHit;
       if (i != null && i >= 0 && pickable(i)) press(i, s, 'laser');
@@ -1175,18 +1486,33 @@ export function createTable(opts) {
         h.pulse(k, ms);
       } catch (_) {}
   }
-  function press(i, s, how) {
-    const it = MN.items[i];
+  function press(i, s, how, hit) {
+    const it = MN.items[i],
+      r = MN.lay && MN.lay.rects[i];
     if (it) it.flash = 1;
-    buzz(s, 0.7, 35);
+    if (r && r.arc && MN.arcCur) {
+      const v = how === 'punch' ? Math.max(hit.v, 1.5) : 1.2;
+      burst(i, v, hit ? hit.x : 0, hit ? hit.y : 0);
+      MN.gone = { i, until: performance.now() + 900 }; // el hueco queda vacío mientras el juego cierra el menú
+      buzz(s, how === 'punch' ? clamp(v / 3.5, 0.6, 1) : 0.7, how === 'punch' ? 80 : 35);
+      MN.openAt = performance.now(); // un puñetazo, una carta
+      for (const F of MN.fist.values()) F.c.length = 0;
+      MN.down.clear();
+      T.lastPunch = { i, how, v: +v.toFixed(2) };
+    } else buzz(s, 0.7, 35);
     T.menuHold = true; // el gatillo que pulsa no ataca al volver al juego
-    hooks.menuPress && hooks.menuPress(i, how);
+    hooks.menuPress && hooks.menuPress(i, how, hit ? hit.v : 0);
   }
 
   /* para las pruebas: centro real de una tarjeta, su normal, y si un punto real entra en el recorte de la cámara */
   T.menuPoint = function (i) {
     const r = MN.lay && MN.lay.rects[i];
     if (!r) return null;
+    if (r.arc) {
+      if (!MN.arcCur) return null;
+      const k = cardPose(MN.arcCur, r.arc);
+      return { p: k.p, n: qrot(k.q, [0, 0, 1]), vis: true, arc: true };
+    }
     const Q = pq(),
       P = pp(),
       c = qrot(Q, [r.x + r.w / 2, r.y + r.h / 2, 0]),
@@ -1351,8 +1677,11 @@ export function createTable(opts) {
     SANS = 'system-ui,"Segoe UI",Roboto,sans-serif';
   T.drawMenu = function (m) {
     MN.open = T.on && !!m;
-    MN.g.visible = MN.open;
     if (!m) {
+      MN.g.visible = MN.arc.visible = false;
+      MN.key = '';
+      MN.fist.clear();
+      MN.down.clear();
       MN.m = null;
       MN.lay = null;
       MN.hover = -1;
@@ -1366,14 +1695,29 @@ export function createTable(opts) {
     if (MN.key !== keyNew) {
       // menú nuevo: arriba del todo y el panel aparece con un pequeño rebote
       if (!MN.m || MN.m.title !== m.title) MN.pop = 0;
+      MN.openAt = performance.now();
+      MN.gone = null;
+      MN.down.clear();
+      for (const F of MN.fist.values()) F.c.length = 0;
       MN.key = keyNew;
       MN.scroll = 0;
     }
     MN.m = m;
     // el desplazamiento solo sigue al foco cuando lo mueve el stick (menuNav): el juego enfoca solo botones de abajo
-    const lay = (MN.lay = menuLayout(m.items, MN.scroll));
+    const wasArc = !!(MN.lay && MN.lay.arc);
+    const lay = (MN.lay = arcMenu(m.items, MN.scroll));
     MN.scroll = lay.scroll;
-    drawBg(m, lay);
+    if (wasArc !== !!lay.arc) {
+      // de panel a cartas (o al revés): se coloca de nuevo delante de ti
+      MN.anchorHead = null;
+      MN.g.userData.ok = 0;
+    }
+    MN.arc.visible = MN.open && !!lay.arc;
+    MN.g.visible = MN.open && (!lay.arc || lay.tray);
+    if (lay.arc) drawBan(m);
+    if (MN.g.visible) drawBg(m, lay);
+    const age = (performance.now() - MN.openAt) / 1000;
+    let cn = 0;
     // tarjetas
     while (MN.items.length < m.items.length) MN.items.push(newItem());
     const t = performance.now() / 1000;
@@ -1384,7 +1728,7 @@ export function createTable(opts) {
       const it = MN.items[i],
         d = m.items[i],
         r = lay.rects[i];
-      if (!d || !r || !r.vis) {
+      if (!d || !r || !r.vis || (MN.gone && MN.gone.i === i && performance.now() < MN.gone.until)) {
         it.mesh.visible = false;
         continue;
       }
@@ -1401,6 +1745,21 @@ export function createTable(opts) {
       it.flash = Math.max(0, it.flash - 0.06);
       const k = 1 + 0.045 * it.lift - 0.05 * it.flash;
       it.mesh.visible = true;
+      if (r.arc) {
+        // carta del arco: sale desde delante de ti hasta su sitio, flota un poco y cede si la empujas
+        if (it.mesh.parent !== MN.arc) MN.arc.add(it.mesh);
+        const a = clamp((age - cn * 0.07) / 0.3, 0, 1),
+          e = easeBack(a),
+          c = cardPose({ pos: [0, 0, 0], yaw: 0 }, { a: r.arc.a * e }),
+          n = qrot(c.q, [0, 0, 1]),
+          f = 0.03 * it.lift - (MN.push[i] || 0);
+        cn++;
+        it.mesh.position.set(c.p[0] + n[0] * f, c.p[1] + n[1] * f + Math.sin(t * 1.4 + i * 1.9) * 0.004, c.p[2] + n[2] * f);
+        it.mesh.quaternion.set(...c.q);
+        it.mesh.scale.set(r.w * k * Math.max(0.01, e), r.h * k * Math.max(0.01, e), 1);
+        continue;
+      }
+      if (it.mesh.parent !== MN.g) MN.g.add(it.mesh);
       it.mesh.position.set(r.x + r.w / 2, r.y + r.h / 2, 0.003 + 0.016 * it.lift);
       it.mesh.scale.set(r.w * k, r.h * k, 1);
       // la carta apuntada se inclina un poco hacia ti
@@ -1422,11 +1781,46 @@ export function createTable(opts) {
     return { mesh, cv, x: cv.getContext('2d'), tex, sig: '', lift: 0, flash: 0 };
   }
 
+  /* tira de papel con el título, encima de las cartas */
+  function drawBan(m) {
+    const sig = m.title + '|' + (m.sub || '');
+    if (sig === BAN.sig) return;
+    BAN.sig = sig;
+    const x = BAN.x,
+      W = 1024,
+      H = 220;
+    let sd = 23;
+    const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = '#f1eadc';
+    x.beginPath(); // bordes rasgados
+    x.moveTo(14, 16);
+    x.lineTo(W - 14, 10);
+    for (let y = 10; y < H - 14; y += 16) x.lineTo(W - 12 - rnd() * 18, y + 8);
+    x.lineTo(14, H - 10);
+    for (let y = H - 14; y > 16; y -= 16) x.lineTo(10 + rnd() * 18, y - 8);
+    x.closePath();
+    x.fill();
+    brush(x, 40, H - 24, W - 46, H - 30, 9, rnd);
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = '#16110e';
+    let fs = 78;
+    do x.font = `900 ${fs}px ${SERIF}`;
+    while (x.measureText(m.title || '').width > W - 110 && (fs -= 4) > 40);
+    x.fillText(fit(x, m.title || '', W - 110), W / 2, 76);
+    x.fillStyle = '#c8102e';
+    x.font = '800 38px ' + SANS;
+    x.fillText('👊 Dale un puñetazo a una · o láser y gatillo', W / 2, 148);
+    BAN.tex.needsUpdate = true;
+  }
+
   /* fondo: papel con fibras, marco de pincel, sello rojo y título */
   function drawBg(m, lay) {
     const B = MN.bg;
     B.mesh.scale.set(lay.W, lay.H, 1);
-    const sig = m.title + '|' + m.sub + '|' + lay.H.toFixed(3) + '|' + (lay.maxScroll > 0 ? (lay.scroll > 0.001 ? 'u' : '') + (lay.scroll < lay.maxScroll - 0.001 ? 'd' : '') : '') + '|' + (m.foot || '');
+    if (lay.arc) m = { title: '', sub: '', foot: m.foot }; // el título va encima de las cartas
+    const sig = (lay.arc ? 'arc' : '') + m.title + '|' + m.sub + '|' + lay.H.toFixed(3) + '|' + (lay.maxScroll > 0 ? (lay.scroll > 0.001 ? 'u' : '') + (lay.scroll < lay.maxScroll - 0.001 ? 'd' : '') : '') + '|' + (m.foot || '');
     if (sig === B.sig) return;
     B.sig = sig;
     const PX = 2048,
@@ -1467,6 +1861,7 @@ export function createTable(opts) {
     brush(x, 26, Hh - 22, 28, 34, 6, rnd);
     // sello rojo 印 con el primer kanji del título (o 卓)
     const kj = (String(m.title).match(/[\u3040-\u30ff\u3400-\u9fff]/) || ['卓'])[0];
+    if (!lay.arc) {
     x.save();
     x.translate(W - 92, 84);
     x.rotate(-0.06);
@@ -1502,6 +1897,7 @@ export function createTable(opts) {
     x.moveTo(50, (lay.H / 2 - lay.top) * (W / lay.W) - 6);
     x.quadraticCurveTo(W * 0.4, (lay.H / 2 - lay.top) * (W / lay.W) - 12, W * 0.62, (lay.H / 2 - lay.top) * (W / lay.W) - 4);
     x.stroke();
+    }
     // flechas de desplazamiento
     const py = (yy) => (lay.H / 2 - yy) * (W / lay.W);
     x.fillStyle = 'rgba(26,21,18,.55)';
@@ -1534,7 +1930,7 @@ export function createTable(opts) {
 
   /* una tarjeta o botón */
   function drawItem(it, d, w, h, hov, foc, pressed) {
-    const ppm = 2000,
+    const ppm = d.kind === 'card' ? 2800 : 2000,
       cw = Math.min(768, Math.round(w * ppm)),
       ch = Math.max(16, Math.round((cw * h) / w));
     if (it.cv.width !== cw || it.cv.height !== ch) {

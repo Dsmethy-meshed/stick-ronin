@@ -181,6 +181,17 @@ Evidencia:
 - `verify-all.mjs`: 4 apps, 0 errores.
 - Sin probar en las gafas: manos reales (`hand-tracking`), vibración y comodidad de la distancia del panel.
 
+## Cartas a tu alrededor y puñetazo (13 dic 2026)
+
+Daniel: las bendiciones como 3 paneles a tu alrededor que se eligen de un puñetazo, sin quitar el láser.
+
+- **Arco** (`arcMenu`, `arcLayout`, `cardPose`, `ARC_DEF`): todo menú con 1-5 cartas (bendiciones, martillos, pactos) las pone a 52 cm, separadas 36° y a la altura del hombro. El título va en una tira de papel encima y los botones en una bandeja debajo (`TRAY_DEF`). Con más de 5 cartas, el panel plano.
+- **Puño** (`punchStep`, `PUNCH_DEF`): posición del agarre del mando (`gripSpace`) o los nudillos. Elige si cruza la carta desde delante a 0,9 m/s o más (velocidad medida en ~50 ms, para que el temblor no cuente). Despacio, la carta cede; a los 9 cm también elige. Hay que retirar la mano para la siguiente.
+- **Láser**: en las cartas elige al **soltar** el gatillo y con la mano quieta; al cerrar el puño se aprieta el gatillo y elegía otra carta.
+- **Efecto** (`burst`): la carta sale despedida con el sello 印, mancha de tinta roja y jirones del color del kami; vibración según la fuerza; sonido `blunt`.
+- Evidencia: Vitest `tests/unit/xr-punch.test.js`; `verify-xr.mjs` (arco, láser, roce que no elige, puñetazo con el gatillo apretado que elige la golpeada). Capturas `xr-02b-cartas.png` y `xr-02c-golpe.png`.
+- Sin probar en las gafas: alcance (52 cm), fuerza mínima y manos sin mando.
+
 ## Siguiente paso
 
 Daniel lo prueba en las Quest 3 con el enlace de `dev`: comodidad del tamaño, si el rōnin se ve bien, fps en la oleada 10 y si quiere `depth-sensing`.
