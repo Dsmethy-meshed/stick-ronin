@@ -76,12 +76,19 @@ function fakeEnv() {
   return { ctx, handles, global, renderer, camera };
 }
 
+/* espera a que acabe la carga (todo listo o fallido), no un tiempo fijo */
+const settled = (V) =>
+  vi.waitFor(() => {
+    expect(['ready', 'failed']).toContain(V.S.state);
+    expect(Object.values(V.S.fx)).not.toContain('loading');
+  });
+
 async function ready(cfg) {
   const F = fakeEnv();
   const V = createVFX({ global: F.global, loadScript: () => Promise.resolve() });
   V.init(Object.assign({ renderer: F.renderer, camera: F.camera, getQuality: () => 2, isMobile: false, getFlash: () => true }, cfg));
   V.warm();
-  await new Promise((r) => setTimeout(r, 5));
+  await settled(V);
   return { V, F };
 }
 
@@ -140,7 +147,7 @@ describe('SRVFX', () => {
     const V = createVFX({ global: F.global, loadScript: () => Promise.resolve() });
     V.init({ renderer: F.renderer, camera: F.camera, getQuality: () => 2 });
     V.warm();
-    await new Promise((r) => setTimeout(r, 5));
+    await settled(V);
     expect(V.S.state).toBe('failed');
     expect(V.budget()).toBe(0);
     expect(V.play('zan', 0, 0, 0)).toBe(null);
@@ -155,7 +162,7 @@ describe('SRVFX', () => {
     const V = createVFX({ global: F.global, loadScript: () => Promise.resolve() });
     V.init({ renderer: F.renderer, camera: F.camera, getQuality: () => 2 });
     V.warm();
-    await vi.waitFor(() => expect(V.play('zan', 0, 0, 0)).not.toBe(null));
+    await settled(V);
     expect(V.play('rai', 0, 0, 0)).toBe(null);
     expect(V.play('zan', 0, 0, 0)).not.toBe(null);
   });
