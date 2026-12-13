@@ -9,3 +9,8 @@
 - La lógica va en un módulo puro nuevo `src/engine/player-ik.js` (`SRPIK`) para poder probarla con Vitest; usa el `solveTwoBoneIK` de `procedural-locomotion.js`.
 - `finishPose` no se toca: rodillas y codos entran por `ext`, que se vuelve a resolver con largos fijos (`ik3`).
 - La bajada fija de la pelvis por `P.land` pasa a un muelle de aterrizaje proporcional a la velocidad de caída; `P.land` sigue para polvo, sonido y temblor.
+
+## 2026-12-13 · mesa-ar-inmersion (plan, pendiente de aprobar)
+- En AR, qué se dibuja depende de la ventana del tablero y nunca de hacia dónde mira la cabeza: el descarte por mirada es la causa del popping y sobre una mesa ahorra poco.
+- Popping y «al alejar el zoom desaparece el escenario» son el mismo fallo (plano cercano de la cámara unión de three r172): a 1/110 se borrarían 299 de 306 piezas.
+- El borde se hace en dos pasos, humo y después piezas, midiendo fps en el Quest antes.
