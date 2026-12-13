@@ -14,6 +14,12 @@ Arcade y legible en un móvil: siluetas negras muy claras sobre fondo claro, y e
 4. **Brillo = excepción.** Brasas, rayos y bendiciones pueden brillar (aditivo), pero pequeños y breves. El brillo es el único sitio donde aparece otro color (naranja de brasa, color de cada kami).
 5. **Formas de pincel.** Bordes irregulares, manchas, salpicaduras y trazos con punta, nunca círculos perfectos ni degradados suaves.
 
+## Dibujos en vez de kanji (13 dic 2026, Daniel)
+
+- La interfaz no enseña símbolos japoneses ni chinos. Cada idea es un dibujo que se entiende solo.
+- `tools/iconos/dibujos.py` dibuja 155 iconos en color y `ttf.py` los mete en `assets/fonts/sr-dibujos.ttf`. Cada dibujo ocupa el código de un kanji: en el código 魂 es la llama de alma, 箱 el cofre.
+- Para uno nuevo: añadir `D('字', …)`, ejecutar `python tools/iconos/dibujos.py` (`--hoja` saca una página con todos) y subir el `?v=` de la fuente en `index.html`.
+
 ## Paleta propuesta
 
 | Uso | Color | Hex |

@@ -32,7 +32,7 @@ export const ARM_DEFAULTS = {
   charK: 1.5, // el rōnin se dibuja más grande en AR (a 1/45 mide ~6 cm)
   labelK: 1.7, // y las etiquetas (危, 忍殺, 箱…)
   fb: 0.9, // framebufferScaleFactor
-  hudH: 0.02, // altura del HUD sobre el suelo del mapa (m reales)
+  hudH: 0.16, // altura del marcador sobre el suelo del mapa (m reales)
   zoomSpeed: 0.9, // zoom con el stick derecho (×/s)
   snap: Math.PI / 2, // giro del mapa con el stick derecho: cuartos de vuelta, la zona de la mesa no se mueve
   grow: 1.6, // s que tarda el mapa en montarse desde el centro
@@ -242,10 +242,10 @@ export function followOn(mode, half, bound) {
  * Centro de la ventana: se acerca suavemente al rōnin y no deja ver fuera del mapa.
  * Si el mapa cabe entero, se queda en el centro del mapa.
  */
-export function followCenter(center, target, dt, k, half, bound, on) {
+export function followCenter(center, target, dt, k, half, bound, on, margin = 0) {
   const [hx, hz] = pair(half);
-  const lx = Math.max(0, bound - hx),
-    lz = Math.max(0, bound - hz);
+  const lx = Math.max(0, bound + margin - hx),
+    lz = Math.max(0, bound + margin - hz);
   const tx = on ? clamp(target[0], -lx, lx) : 0,
     tz = on ? clamp(target[2], -lz, lz) : 0;
   const a = 1 - Math.exp(-k * dt);
@@ -255,11 +255,35 @@ export function followCenter(center, target, dt, k, half, bound, on) {
 const pair = (h) => (Array.isArray(h) ? h : [h, h]);
 
 /**
+ * Lo que la ventana se asoma fuera del mapa (metros de juego): justo lo que ocupa el borde que se deshace.
+ * Así, al llegar al límite, lo jugable se ve entero y el efecto cae sobre lo que ya no se pisa.
+ */
+export const edgeMargin = (half) => 2 * Math.min(...pair(half)) * EDGE_DEF.out;
+export const EDGE_DEF = { band: 0.1, round: 0.15, out: 0.15, near: 0.16, far: 0.34, thin: 0.3 };
+
+/** El rōnin nunca entra en el borde deshecho: si se acerca, el mapa se mueve al momento (también con el tablero fijo). */
+export function keepIn(center, target, half, bound) {
+  const h = pair(half),
+    m = edgeMargin(half),
+    keep = Math.min(...h) * 0.5,
+    c = center.slice();
+  for (const [a, i] of [
+    [0, 0],
+    [2, 1],
+  ]) {
+    const l = Math.max(0, bound + m - h[i]),
+      d = h[i] - keep;
+    c[a] = clamp(clamp(c[a], target[a] - d, target[a] + d), -l, l);
+  }
+  return c;
+}
+
+/**
  * Planos de recorte del diorama en coordenadas de juego: 4 paredes verticales alrededor de la
  * ventana y un suelo bajo la peana. Formato three.js Plane: normal·p + constant ≥ 0 se ve.
  * El orden importa: el borde deshecho (EDGE_GLSL) lee de aquí las distancias a cada lado.
  */
-export function clipPlanes(center, half, floorY) {
+export function clipPlanes(center, half, floorY, who = center) {
   const [cx, , cz] = center,
     [hx, hz] = pair(half);
   return [
@@ -268,6 +292,9 @@ export function clipPlanes(center, half, floorY) {
     { n: [0, 0, 1], c: -(cz - hz) },
     { n: [0, 0, -1], c: cz + hz },
     { n: [0, 1, 0], c: -floorY },
+    // estos dos no recortan: le dicen al sombreador dónde está el rōnin
+    { n: [1, 0, 0], c: -who[0] },
+    { n: [0, 0, 1], c: -who[2] },
   ];
 }
 
@@ -423,21 +450,24 @@ export function dragZone(p0, p1, yaw, poly, o = ZONE_DEF) {
 
 /** Límites del zoom: de lejos nunca se ve fuera del mapa ni más pequeño que cfg.minScale; de cerca, al menos 16 m de mapa. */
 export function zoomRange(Z, bound, cfg = ARM_DEFAULTS) {
-  const min = Math.max(cfg.minScale, Math.max(Z.w, Z.d) / (2 * bound)),
+  // de lejos, el mapa entero y su borde caben justos en la zona
+  const min = Math.max(cfg.minScale, (Math.max(Z.w, Z.d) / 2 - EDGE_DEF.out * Math.min(Z.w, Z.d)) / bound),
     max = Math.max(min, Math.min(cfg.maxScale, Math.min(Z.w, Z.d) / ZONE_DEF.view));
   return { min, max };
 }
 
 /* ---- borde del mapa: se deshace en piezas y tinta, no en un corte recto ----
  * Va dentro de los trozos de three que recortan con planos, así que solo existe con los 5 planos de la Mesa AR:
- * fuera de AR el sombreador que se compila es el de siempre.
+ * fuera de AR el sombreador que se compila es el de siempre. Cerca del rōnin el borde se estrecha: lo que pisas se ve.
  *   SR_SHARD: la malla trae el centro de cada pedazo (atributo arC) → los pedazos se encogen, giran y se separan.
  *   SR_TILE:  sin ese atributo → losas que se encogen, recortadas por píxel.
  *   nada:     personajes y efectos → se deshacen en grano de tinta. */
 export const EDGE_GLSL = `
 vec2 srEdge(vec3 p){
   vec4 d=vec4(clippingPlanes[0].w-dot(p,clippingPlanes[0].xyz),clippingPlanes[1].w-dot(p,clippingPlanes[1].xyz),clippingPlanes[2].w-dot(p,clippingPlanes[2].xyz),clippingPlanes[3].w-dot(p,clippingPlanes[3].xyz));
-  vec2 W=vec2(d.x+d.y,d.z+d.w);float S=max(min(W.x,W.y),1e-4),B=.1*S,r=.2*S;
+  vec2 W=vec2(d.x+d.y,d.z+d.w);float S=max(min(W.x,W.y),1e-4);
+  vec2 o=vec2(clippingPlanes[5].w-dot(p,clippingPlanes[5].xyz),clippingPlanes[6].w-dot(p,clippingPlanes[6].xyz))/S;
+  float u=mix(1.,${EDGE_DEF.thin},1.-smoothstep(${EDGE_DEF.near},${EDGE_DEF.far},length(o))),B=${EDGE_DEF.band}*S*u,r=${EDGE_DEF.round}*S*u;
   vec2 m=vec2(min(d.x,d.y),min(d.z,d.w)),q=max(vec2(r)-m,0.);
   float e=min(min(m.x,m.y),r-length(q));
   vec2 t=vec2(d.x-d.y,d.z-d.w)/S*3.1;
@@ -457,12 +487,12 @@ export function installEdge(THREE, calm = CALM) {
   C.clipping_planes_pars_vertex = `#if NUM_CLIPPING_PLANES > 0
 varying vec3 vClipPosition;
 #endif
-#if NUM_CLIPPING_PLANES > 4 && defined( SR_SHARD )
+#if NUM_CLIPPING_PLANES > 6 && defined( SR_SHARD )
 uniform vec4 clippingPlanes[ NUM_CLIPPING_PLANES ];
 attribute vec3 arC;
 ${EDGE_GLSL}
 #endif`;
-  C.clipping_planes_vertex = `#if NUM_CLIPPING_PLANES > 4 && defined( SR_SHARD )
+  C.clipping_planes_vertex = `#if NUM_CLIPPING_PLANES > 6 && defined( SR_SHARD )
 { vec4 srC=vec4(arC,1.);
 #ifdef USE_INSTANCING
 srC=instanceMatrix*srC;
@@ -481,10 +511,10 @@ if(srE.x<1.){
 vClipPosition = - mvPosition.xyz;
 #endif`;
   C.clipping_planes_pars_fragment += `
-#if NUM_CLIPPING_PLANES > 4
+#if NUM_CLIPPING_PLANES > 6
 ${EDGE_GLSL}
 #endif`;
-  C.clipping_planes_fragment = `#if NUM_CLIPPING_PLANES > 4
+  C.clipping_planes_fragment = `#if NUM_CLIPPING_PLANES > 6
 #define SR_EDGE
 float srK=1.;
 { if(dot(vClipPosition,clippingPlanes[4].xyz)>clippingPlanes[4].w)discard;
@@ -629,10 +659,92 @@ export function menuLayout(items, scroll = 0, o = MENU_DEF) {
   return { W: o.W, H, rects, total, viewH, scroll, maxScroll, top };
 }
 
+/* menú de casillas con dibujos, como en la pantalla del móvil */
+export const TILE_DEF = { W: 0.56, maxH: 0.62, pad: 0.02, gap: 0.01, head: 0.084, foot: 0.02, btnH: 0.05, ctaH: 0.062, tile: 0.142, big: 0.066 };
+
+/**
+ * items en orden de lectura. Seguidos con el mismo `r` (o el mismo tipo) van en el mismo bloque:
+ *   tile → casillas de `per` en `per` (o las que quepan), alto h o casi cuadradas
+ *   btn  → en fila; uno principal, a lo ancho · info → a lo ancho
+ * Los que llevan `pin` se quedan siempre a la vista abajo del todo.
+ */
+export function tileLayout(items, scroll = 0, o = TILE_DEF) {
+  const inner = o.W - 2 * o.pad,
+    runs = [],
+    pins = [];
+  items.forEach((d, i) => {
+    if (!d) return;
+    if (d.pin) return pins.push(i);
+    const key = d.kind + (d.primary && d.kind === 'btn' ? '!' : '') + (d.r || ''),
+      L = runs[runs.length - 1];
+    if (L && L.key === key) L.ix.push(i);
+    else runs.push({ key, d, ix: [i] });
+  });
+  const rows = [];
+  for (const { d, ix } of runs) {
+    const n = ix.length,
+      tile = d.kind === 'tile',
+      per = d.per || (tile ? (n <= 4 ? n : n <= 6 ? 3 : n <= 8 ? 4 : n <= 10 ? 5 : 6) : d.kind === 'info' || d.primary ? 1 : n <= 4 ? n : 2),
+      fw = (inner - o.gap * (per - 1)) / per,
+      w = tile && !d.h ? Math.min(o.tile, fw) : fw,
+      h = d.h || (tile ? w * 0.96 : d.primary ? o.ctaH : o.btnH);
+    for (let a = 0; a < n; a += per) {
+      const row = ix.slice(a, a + per),
+        tw = row.length * w + (row.length - 1) * o.gap;
+      rows.push({ h, cells: row.map((i, k) => ({ ix: i, x: -tw / 2 + k * (w + o.gap), w })) });
+    }
+  }
+  let total = 0;
+  for (const q of rows) total += q.h + o.gap;
+  total = Math.max(0, total - o.gap);
+  const pinH = pins.length ? o.ctaH + o.gap : 0,
+    viewH = Math.min(total, o.maxH - o.head - o.foot - pinH),
+    maxScroll = Math.max(0, total - viewH),
+    H = o.head + viewH + pinH + o.foot,
+    top = H / 2 - o.head,
+    rects = new Array(items.length).fill(null);
+  scroll = clamp(scroll, 0, maxScroll);
+  let y = 0;
+  for (const q of rows) {
+    for (const c of q.cells) {
+      const vy = y - scroll;
+      rects[c.ix] = { x: c.x, y: top - vy - q.h, w: c.w, h: q.h, cy: y, vis: vy >= -1e-6 && vy + q.h <= viewH + 1e-6 };
+    }
+    y += q.h + o.gap;
+  }
+  rowRects(rects, pins, -inner / 2, -H / 2 + o.foot, inner, o.ctaH, o.gap);
+  for (const i of pins) rects[i].pin = true;
+  return { W: o.W, H, rects, total, viewH, scroll, maxScroll, top, tiles: true };
+}
+
+/* el árbol del rōnin, entero y delante de ti: tronco abajo, una rama por familia y los dibujos colgando */
+export const TREE_DEF = { W: 1.46, H: 0.98, base: 0.17, R: [0.25, 0.37, 0.48, 0.585, 0.685], S: [0.066, 0.05, 0.06, 0.07, 0.078], fan: 22.8, col: 7.6, dist: 1.02, drop: 0.06 };
+/** Sitio de la habilidad (rama b 0-6, fila r 0-4, columna c 0-2) en el plano del panel, y hacia dónde crece su rama. */
+export function treeAt(b, r, c, o = TREE_DEF) {
+  const a = (((b - 3) * o.fan + (c - 1) * o.col) * Math.PI) / 180;
+  return { x: o.R[r] * Math.sin(a), y: -o.H / 2 + o.base + o.R[r] * Math.cos(a), a };
+}
+const TREE_SLOT = { back: [-0.71, 0.145], logros: [-0.555, 0.145], off: [-0.4, 0.2], leaf: [0.105, 0.415], buy: [0.53, 0.18] };
+/** items: {kind:'node', b, r, c} o {slot:'back'|'logros'|'off'|'leaf'|'buy'}. */
+export function treeLayout(items, o = TREE_DEF) {
+  const yb = -o.H / 2 + 0.028,
+    rects = items.map((d) => {
+      if (!d) return null;
+      if (d.kind === 'node') {
+        const q = treeAt(d.b, d.r, d.c, o),
+          z = o.S[d.r];
+        return { x: q.x - z / 2, y: q.y - z / 2, w: z, h: z, cy: 0, vis: true };
+      }
+      const k = TREE_SLOT[d.slot];
+      return k ? { x: k[0], y: yb, w: k[1], h: d.slot === 'leaf' || d.slot === 'buy' ? 0.15 : 0.1, cy: 0, vis: true } : null;
+    });
+  return { W: o.W, H: o.H, rects, total: o.H, viewH: o.H, scroll: 0, maxScroll: 0, top: o.H / 2, tree: true };
+}
+
 /** Desplazamiento para que se vea entero el elemento i. */
 export function scrollToShow(lay, i) {
   const r = lay.rects[i];
-  if (!r || r.arc) return lay.scroll;
+  if (!r || r.arc || r.pin) return lay.scroll;
   if (r.cy < lay.scroll) return r.cy;
   if (r.cy + r.h > lay.scroll + lay.viewH) return r.cy + r.h - lay.viewH;
   return lay.scroll;
@@ -706,10 +818,10 @@ export function gridNav(rects, cur, dir, pickable = () => true) {
 
 /**
  * Toque con el dedo o la punta del mando: pulsa al cruzar el panel desde delante.
- * st = {armed}; z = distancia local al plano (positivo = delante). Se rearma al apartarse 3 cm.
+ * st = {armed}; z = distancia local al plano (positivo = delante). Se arma estando 3 cm por delante.
  */
 export function pokeStep(st, z, inside) {
-  if (z > 0.03 || z < -0.08) st.armed = true;
+  if (z > 0.03) st.armed = true; // solo desde delante: por detrás no arma
   if (st.armed && inside && z < 0.006 && z > -0.05) {
     st.armed = false;
     return true;
@@ -749,6 +861,7 @@ export function arcLayout(n, o = ARC_DEF) {
 export function arcMenu(items, scroll = 0, o = ARC_DEF, tray = TRAY_DEF) {
   const ix = [];
   (items || []).forEach((it, i) => it && it.kind === 'card' && ix.push(i));
+  if (!ix.length && (items || []).some((it) => it && (it.kind === 'tile' || it.pin))) return tileLayout(items, scroll);
   if (!ix.length || ix.length > o.max) return menuLayout(items, scroll);
   const rest = items.map((it) => (it && it.kind === 'card' ? null : it));
   const lay = menuLayout(rest, scroll, rest.filter(Boolean).length < 2 ? { ...tray, cols: 1 } : tray);
@@ -885,6 +998,44 @@ export function pickLayout(items, o = PICK_DEF) {
   rowRects(rects, ix.filter((i) => items[i].kind === 'info'), -iw / 2, H / 2 - o.head - o.info, iw, o.info, o.gap);
   rowRects(rects, ix.filter((i) => items[i].kind !== 'info'), -iw / 2, H / 2 - o.head - o.info - o.gap - o.btn, iw, o.btn, o.gap);
   return { ...flatLay(o, H, rects), live: true };
+}
+
+/* ---- tienda: coges lo que quieres y lo echas al hatillo ---- */
+export const SHOP_DEF = { W: 0.56, pad: 0.02, gap: 0.012, head: 0.084, foot: 0.02, ware: 0.18, bag: 0.12, go: 0.16 };
+export function shopLayout(items, o = SHOP_DEF) {
+  const of = (k) => items.map((d, i) => (d && d.kind === k ? i : -1)).filter((i) => i >= 0),
+    H = o.head + o.ware + o.gap + o.bag + o.foot,
+    rects = new Array(items.length).fill(null),
+    iw = o.W - 2 * o.pad,
+    y = H / 2 - o.head - o.ware;
+  rowRects(rects, of('ware'), -iw / 2, y, iw, o.ware, o.gap);
+  rowRects(rects, of('bag'), -iw / 2, y - o.gap - o.bag, iw - o.go - o.gap, o.bag, o.gap);
+  rowRects(rects, of('btn'), iw / 2 - o.go, y - o.gap - o.bag, o.go, o.bag, o.gap);
+  return { ...flatLay(o, H, rects), shop: true };
+}
+
+/* ---- cofre: levantas la tapa y salen los tesoros ---- */
+export const CHEST_DEF = { W: 0.56, pad: 0.02, gap: 0.012, head: 0.076, foot: 0.02, loot: 0.17, box: 0.14, pair: 0.05, go: 0.06, lift: 0.09 };
+export function chestLayout(items, o = CHEST_DEF) {
+  const of = (k) => items.map((d, i) => (d && d.kind === k ? i : -1)).filter((i) => i >= 0),
+    H = o.head + o.loot + o.box + o.pair + o.go + 3 * o.gap + o.foot,
+    rects = new Array(items.length).fill(null),
+    iw = o.W - 2 * o.pad,
+    loot = of('loot'),
+    open = loot.length > 0,
+    L = H / 2 - o.head - o.loot; // pie de la fila de tesoros
+  const n = loot.length,
+    lw = Math.min(0.16, (iw - o.gap * (n - 1)) / Math.max(1, n));
+  rowRects(rects, loot, -(n * lw + (n - 1) * o.gap) / 2, L, n * lw + (n - 1) * o.gap, o.loot, o.gap);
+  // cerrado ocupa el sitio de los tesoros; abierto, baja y los deja salir
+  const bh = open ? o.box : o.loot + o.box + o.gap,
+    bw = open ? 0.24 : 0.4;
+  rowRects(rects, of('chest'), -bw / 2, L - o.gap - o.box, bw, bh, 0);
+  const pr = of('pair'),
+    pw = Math.min(0.17, (iw - o.gap * 2) / 3);
+  rowRects(rects, pr, -(pr.length * pw + (pr.length - 1) * o.gap) / 2, L - 2 * o.gap - o.box - o.pair, pr.length * pw + (pr.length - 1) * o.gap, o.pair, o.gap);
+  rowRects(rects, of('btn'), -0.13, -H / 2 + o.foot, 0.26, o.go, o.gap);
+  return { ...flatLay(o, H, rects), chest: true };
 }
 
 const onRect = (r, p, m = 0) => !!r && p[0] >= r.x - m && p[0] <= r.x + r.w + m && p[1] >= r.y - m && p[1] <= r.y + r.h + m;
@@ -1117,14 +1268,16 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
     cv.width = w;
     cv.height = h;
     const tex = new THREE.CanvasTexture(cv);
-    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(pw, (pw * h) / w), uiMat(tex));
     mesh.renderOrder = 40;
     mesh.visible = false;
     return { cv, x: cv.getContext('2d'), tex, mesh, sig: '' };
   }
-  const HUD = panel(512, 200, 0.3);
-  rig.add(HUD.mesh);
+  /* marcador: al fondo del mapa y en alto, delante de tus ojos; y la vida, también encima del rōnin */
+  const HUD = panel(1024, 300, 0.6); // texturas sin espacio de color: el juego dibuja en lineal y en sRGB saldrían oscuras
+  const LIFE = panel(320, 84, 0.1);
+  LIFE.mesh.renderOrder = 39;
+  rig.add(HUD.mesh, LIFE.mesh);
 
   /* ---- menú 3D: papel washi con tarjetas que se tocan o se apuntan con el láser ---- */
   const MN = {
@@ -1151,7 +1304,6 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
     cv.width = 1024;
     cv.height = 1024;
     const tex = new THREE.CanvasTexture(cv);
-    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), uiMat(tex));
     mesh.renderOrder = 41;
     MN.bg = { mesh, cv, x: cv.getContext('2d'), tex, sig: '' };
@@ -1201,7 +1353,6 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
       x.fill();
     }
     FX.splat = new THREE.CanvasTexture(cv);
-    if (THREE.SRGBColorSpace) FX.splat.colorSpace = THREE.SRGBColorSpace;
     return FX.splat;
   }
   const triG = new THREE.BufferGeometry();
@@ -1331,7 +1482,8 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
   BN.tool.visible = false;
   BN.hRock = rock(0xffffff, 50);
   BN.hHam = hammer(50);
-  BN.tool.add(BN.hRock, BN.hHam);
+  BN.hTok = new THREE.Group(); // lo que compras
+  BN.tool.add(BN.hRock, BN.hHam, BN.hTok);
   BN.ghost = rock(0xffffff, 49); // enseña el gesto la primera vez
   BN.ghost.visible = false;
   BN.weap = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), uiMat(null));
@@ -1412,7 +1564,6 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       x.font = `900 ${a.k.length > 1 ? 92 : 150}px ${SERIF}`;
       x.fillText(a.k, 128, 136);
       const tex = new THREE.CanvasTexture(cv);
-      if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
       const m = new THREE.Mesh(quadG, uiMat(tex));
       m.position.set(...toReal([c[0], c[1], 0.06]));
       m.quaternion.set(...pq());
@@ -1423,9 +1574,11 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     buzz(BN.last, bad ? 0.35 : 1, bad ? 40 : big ? 180 : 90);
   }
   const bladeRect = () => MN.lay.rects[MN.m.items.findIndex((d) => d.kind === 'blade')];
-  const GRAB = { stone: 1, steel: 1 };
+  const GRAB = { stone: 1, steel: 1, ware: 1, chest: 1 };
   function drop() {
     BN.held = null;
+    BN.over = false;
+    BN.lift = 0;
     BN.tool.visible = false;
     BN.rub = 0;
   }
@@ -1454,6 +1607,10 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
           BN.held = { s, i, key: it.key, kind: it.kind, mode, t: 0, st: {}, l0: null, mv: 0 };
           BN.hRock.visible = it.kind === 'stone';
           BN.hHam.visible = it.kind === 'steel';
+          BN.hTok.visible = it.kind === 'ware';
+          BN.hTok.clear();
+          if (it.kind === 'ware') BN.hTok.add(wareMesh(it, 50));
+          BN.lift = 0;
           BN.hRock.material.uniforms.color.value.set(it.col || '#b8a68a');
           buzz(s, 0.5, 25);
         }
@@ -1475,6 +1632,8 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     if (!H.l) return;
     if (!H.l0) H.l0 = H.l.slice();
     H.mv = Math.max(H.mv, Math.hypot(H.l[0] - H.l0[0], H.l[1] - H.l0[1], H.l[2] - H.l0[2]));
+    if (H.kind === 'chest') return liftStep(s, H);
+    if (H.kind === 'ware') return wareStep(s, H, hand, q);
     const b = bladeRect(),
       over = onRect(b, H.l, 0.01) && Math.abs(H.l[2]) < 0.12;
     if (!over) H.used = false;
@@ -1514,11 +1673,45 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     }
   }
   const hq = new THREE.Quaternion();
+  const rectOf = (k) => MN.lay.rects[MN.m.items.findIndex((d) => d.kind === k)];
+  /* tienda: se lleva en la mano (o con el láser) y se suelta en el hatillo. Soltarla fuera no compra */
+  function wareStep(s, H, hand, q) {
+    const b = rectOf('bag'),
+      over = onRect(b, H.l, 0.015) && Math.abs(H.l[2]) < 0.14;
+    BN.tool.visible = true;
+    BN.tool.position.set(H.l[0], H.l[1], Math.max(H.l[2], 0.03));
+    if (hand) BN.tool.quaternion.copy(MN.g.quaternion).invert().multiply(hq.set(...q));
+    else BN.tool.rotation.set(0.1, 0.35 * Math.sin(H.t * 4), 0);
+    if (over && !H.over) buzz(s, 0.4, 20);
+    H.over = BN.over = over;
+    if (!BN.rq.delete(s)) return;
+    const i = H.i,
+      ok = MN.m.items[i] && MN.m.items[i].key === H.key,
+      tap = H.t < 0.45 && H.mv < 0.03;
+    drop();
+    if (ok && (over || tap)) {
+      if (tap) wareFly(i);
+      press(i, s, over ? 'drop' : 'laser');
+    }
+  }
+  /* cofre: la tapa sigue a tu mano; arriba del todo, se abre. Un toque también vale */
+  function liftStep(s, H) {
+    BN.tool.visible = false;
+    const k = clamp((H.l[1] - H.l0[1]) / CHEST_DEF.lift, 0, 1);
+    if (Math.floor(k * 6) !== Math.floor(BN.lift * 6)) buzz(s, 0.2 + 0.5 * k, 20);
+    BN.lift = k;
+    const end = BN.rq.delete(s),
+      tap = end && H.t < 0.45 && H.mv < 0.03;
+    if (k < 1 && !end) return;
+    drop();
+    if (k >= 1 || tap) press(H.i, s, k >= 1 ? 'lift' : 'laser');
+  }
   /* piedras, arma, barra de afilado y resultado */
   function drawBench(m, lay, t) {
     const on = !!lay.bench;
     for (const k in BN.rocks) BN.rocks[k].visible = false;
     BN.ghost.visible = BN.weap.visible = BN.bar.visible = false;
+    if (!on && (lay.shop || lay.chest)) return;
     if (!on) {
       if (BN.held) drop();
       BN.gq.clear();
@@ -1572,7 +1765,6 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
           const M = BN.weap.material.uniforms.map;
           if (M.value) M.value.dispose();
           M.value = new THREE.CanvasTexture(cv);
-          if (THREE.SRGBColorSpace) M.value.colorSpace = THREE.SRGBColorSpace;
           M.value.anisotropy = 4;
         }
         BN.jolt = Math.max(0, BN.jolt - 0.05);
@@ -1606,7 +1798,203 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       if (b) result(m.anim, b);
     }
   }
+  /* ---- tienda del tanuki ---- */
+  const SH = { w: {}, anim: 0, jolt: 0 };
+  /* una ficha gruesa con el dibujo del objeto por los dos lados; las piedras, piedras */
+  function wareMesh(d, ro) {
+    if (d.stone) {
+      const m = rock(d.stone, ro);
+      m.scale.setScalar(0.03);
+      m.mats = [m.material];
+      return m;
+    }
+    const g = new THREE.Group(),
+      z = document.createElement('canvas');
+    z.width = z.height = 256;
+    const x = z.getContext('2d'),
+      rim = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.011, 28).rotateX(Math.PI / 2), litMat(d.col || 0xc9a24a));
+    x.fillStyle = '#1c1916';
+    x.beginPath();
+    x.arc(128, 128, 120, 0, 7);
+    x.fill();
+    x.strokeStyle = d.col || '#c9a24a';
+    x.lineWidth = 10;
+    x.stroke();
+    pict(x, d, 128, 130, 168);
+    const tex = new THREE.CanvasTexture(z);
+    const face = new THREE.Mesh(quadG, uiMat(tex));
+    face.material.side = THREE.FrontSide;
+    face.scale.setScalar(0.066);
+    face.position.z = 0.0062;
+    rim.renderOrder = ro;
+    face.renderOrder = ro + 1;
+    g.add(rim, face);
+    g.mats = [rim.material, face.material];
+    return g;
+  }
+  function wareFly(i) {
+    const d = MN.m.items[i],
+      r = MN.lay.rects[i],
+      b = rectOf('bag');
+    if (!r || !b) return;
+    const m = wareMesh(d, 51);
+    MN.g.add(m);
+    SH.fly = { m, t: 0, a: [r.x + r.w / 2, r.y + r.h * 0.7, 0.04], b: [b.x + b.w * 0.2, b.y + b.h / 2, 0.02] };
+  }
+  function flyEnd() {
+    if (SH.fly) MN.g.remove(SH.fly.m);
+    SH.fly = null;
+  }
+  function drawShop(m, lay, t) {
+    if (!lay.shop) {
+      for (const k in SH.w) MN.g.remove(SH.w[k]);
+      SH.w = {};
+      SH.anim = 0;
+      return flyEnd();
+    }
+    const H = BN.held,
+      b = rectOf('bag');
+    m.items.forEach((d, i) => {
+      const r = lay.rects[i];
+      if (d.kind !== 'ware' || !r) return;
+      const K = SH.w[d.key] || (SH.w[d.key] = wareMesh(d, 43));
+      if (!K.parent) MN.g.add(K);
+      const h = MN.items[i].lift;
+      K.visible = !(H && H.key === d.key && d.n <= 1) && d.n > 0;
+      K.position.set(r.x + r.w / 2, r.y + r.h * 0.7 + 0.002 * Math.sin(t * 1.7 + i), 0.022 + 0.022 * h);
+      K.rotation.set(0.08, 0.45 * Math.sin(t * 0.9 + i * 1.3), 0);
+      if (K.bs == null) K.bs = K.scale.x;
+      K.scale.setScalar(K.bs * (1 + 0.16 * h));
+      for (const q of K.mats) q.uniforms.opacity.value = d.off ? 0.3 : 1;
+    });
+    if (SH.fly) {
+      const F = SH.fly;
+      F.t += 1 / 72;
+      const k = Math.min(1, F.t / 0.32);
+      F.m.position.set(F.a[0] + (F.b[0] - F.a[0]) * k, F.a[1] + (F.b[1] - F.a[1]) * k + 0.05 * Math.sin(k * 3.14), F.a[2] + 0.05 * Math.sin(k * 3.14));
+      if (k >= 1) flyEnd();
+    }
+    if (m.buy !== SH.anim) {
+      const first = !SH.anim;
+      SH.anim = m.buy;
+      if (!first && b) {
+        sparks([b.x + b.w * 0.2, b.y + b.h * 0.6, 0.03], 26, ['#ffd23a', '#c9a24a', '#fff3cf'], 1);
+        buzz(BN.last, 0.8, 70);
+      }
+    }
+  }
+
+  /* ---- cofre ---- */
+  const CB = { g: null, open: 0, was: '', k: 0 };
+  function chestMesh() {
+    const g = new THREE.Group(),
+      add = (geo, hex, ro, to) => {
+        const m = new THREE.Mesh(geo, litMat(hex));
+        m.renderOrder = ro;
+        (to || g).add(m);
+        return m;
+      };
+    const B = (w, h, d, y, z) => new THREE.BoxGeometry(w, h, d).translate(0, y, z || 0);
+    CB.body = add(B(0.17, 0.075, 0.1, 0.0375), 0x3a1712, 44);
+    CB.gold = [add(B(0.176, 0.012, 0.106, 0.006), 0xc9a24a, 45), add(B(0.176, 0.01, 0.106, 0.07), 0xc9a24a, 45)];
+    for (const x of [-0.06, 0.06]) CB.gold.push(add(new THREE.BoxGeometry(0.014, 0.077, 0.104).translate(x, 0.0375, 0), 0xc9a24a, 45));
+    const L = (CB.lid = new THREE.Group());
+    L.position.set(0, 0.076, -0.05);
+    g.add(L);
+    CB.lids = [
+      add(new THREE.CylinderGeometry(0.05, 0.05, 0.17, 18, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).scale(1, 0.78, 1).translate(0, 0, 0.05), 0x8a1526, 46, L),
+      add(new THREE.BoxGeometry(0.17, 0.004, 0.1).translate(0, 0, 0.05), 0x8a3a22, 45.5, L),
+    ];
+    for (const x of [-0.06, 0.06]) CB.lids.push(add(new THREE.CylinderGeometry(0.0525, 0.0525, 0.014, 18, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).scale(1, 0.78, 1).translate(x, 0, 0.05), 0xc9a24a, 47, L));
+    CB.lock = add(new THREE.BoxGeometry(0.028, 0.03, 0.01).translate(0, 0.066, 0.053), 0xe2c275, 48);
+    // dentro, un mar de oro
+    CB.sea = new THREE.Mesh(new THREE.BoxGeometry(0.156, 0.004, 0.088).translate(0, 0.0765, 0), colMat(0xffe08a, 1));
+    CB.sea.renderOrder = 45.2;
+    g.add(CB.sea);
+    // las piezas se tapan entre ellas (con profundidad propia), pero nada del mapa tapa el cofre
+    g.traverse((o) => {
+      if (o.material) o.material.depthTest = o.material.depthWrite = true;
+    });
+    CB.body.onBeforeRender = (R) => R.clearDepth();
+    const z = document.createElement('canvas');
+    z.width = z.height = 128;
+    const x = z.getContext('2d'),
+      gr = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+    gr.addColorStop(0, 'rgba(255,240,190,1)');
+    gr.addColorStop(0.35, 'rgba(255,210,58,.55)');
+    gr.addColorStop(1, 'rgba(255,180,40,0)');
+    x.fillStyle = gr;
+    x.fillRect(0, 0, 128, 128);
+    CB.glow = new THREE.Mesh(quadG, uiMat(new THREE.CanvasTexture(z)));
+    CB.glow.renderOrder = 43;
+    g.add(CB.glow);
+    MN.g.add(g);
+    return (CB.g = g);
+  }
+  function drawChest(m, lay, t) {
+    if (!lay.chest) {
+      if (CB.g) CB.g.visible = false;
+      CB.was = '';
+      return;
+    }
+    const G = CB.g || chestMesh(),
+      i = m.items.findIndex((d) => d.kind === 'chest'),
+      d = m.items[i],
+      r = lay.rects[i];
+    G.visible = !!r;
+    if (!r) return;
+    if (!CB.was) {
+      CB.was = 'c';
+      CB.k = CB.open = d.open ? 1 : 0;
+      CB.s = 0.2;
+      CB.y = r.y + 0.02;
+      CB.body.material.uniforms.color.value.set(d.gold ? '#c9962a' : '#4a1c15');
+      CB.lids[0].material.uniforms.color.value.set(d.gold ? '#e2b84a' : '#8a1526');
+    }
+    if (d.open && CB.was === 'c') {
+      // se abre: luz, monedas y vibración
+      CB.was = 'o';
+      CB.t0 = t;
+      sparks([0, CB.y + 0.12, 0.05], d.gold ? 70 : 44, [d.col || '#ffd23a', '#ffd23a', '#fff3cf', '#c8102e'], 1.9);
+      buzz(BN.last, 1, 180);
+    }
+    CB.open += ((d.open ? 1 : 0.3 * BN.lift) - CB.open) * (d.open ? 0.22 : 0.5);
+    CB.s += ((d.open ? 0.82 : 1.55) - CB.s) * 0.14;
+    CB.y += (r.y + (d.open ? 0.022 : 0.07) - CB.y) * 0.14;
+    const sh = d.open ? 0 : Math.max(0, Math.sin(t * 2.6)) ** 12 + BN.lift * 0.5, // se sacude: quiere abrirse
+      hov = MN.items[i].lift;
+    G.position.set((Math.random() - 0.5) * 0.004 * sh, CB.y + 0.008 * sh, 0.05 + 0.02 * hov);
+    G.rotation.set(0.3, d.open ? 0 : 0.28 * Math.sin(t * 0.8), 0.05 * sh * Math.sin(t * 60));
+    G.scale.setScalar(CB.s * (1 + 0.05 * hov));
+    CB.lid.rotation.x = -1.95 * CB.open;
+    CB.sea.visible = CB.open > 0.05;
+    CB.lock.visible = CB.open < 0.2;
+    CB.glow.visible = CB.open > 0.02;
+    CB.glow.position.set(0, 0.085, 0);
+    CB.glow.scale.set(0.34 * CB.open + 0.05 * Math.sin(t * 5) * CB.open, 0.3 * CB.open, 1);
+    CB.glow.material.uniforms.opacity.value = Math.min(1, CB.open * 1.4) * 0.9;
+    // los tesoros suben del cofre, uno detrás de otro
+    let n = 0;
+    m.items.forEach((e, j) => {
+      if (e.kind !== 'loot' || !lay.rects[j]) return;
+      const q = lay.rects[j],
+        M = MN.items[j].mesh,
+        k = CB.t0 == null ? 1 : clamp((t - CB.t0 - 0.12 - n * 0.34) / 0.36, 0, 1),
+        z = k ? easeBack(k) : 0;
+      n++;
+      if (k > 0 && k < 1 && !e.sent && MN.items[j].popped !== CB.t0) {
+        MN.items[j].popped = CB.t0;
+        buzz(BN.last, 0.6, 45);
+        hooks.loot && hooks.loot(n - 1);
+      }
+      M.renderOrder = 49;
+      M.position.set((q.x + q.w / 2) * z, CB.y + 0.1 + (q.y + q.h / 2 - CB.y - 0.1) * z, 0.06 - 0.04 * k);
+      M.scale.set(Math.max(0.001, q.w * z), Math.max(0.001, q.h * z), 1);
+    });
+  }
+
   T.punchFx = () => FX.list.length;
+  T.chest = () => ({ open: +CB.open.toFixed(2), lift: BN.lift });
   T.forgeHeld = () => BN.held && { kind: BN.held.kind, key: BN.held.key, mode: BN.held.mode, rub: BN.rub };
   T.menuLay = () => MN.lay;
   T.menuHover = () => MN.hover;
@@ -1643,7 +2031,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     const cv = document.createElement('canvas');
     cv.width = cv.height = 128;
     const x = cv.getContext('2d');
-    x.font = '900 72px "Noto Serif JP","Yu Mincho",serif';
+    x.font = '900 72px "SR Dibujos","Shippori Mincho",serif';
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.lineWidth = 12;
@@ -1652,7 +2040,6 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     x.fillStyle = col || '#fff';
     x.fillText(txt, 64, 68);
     t = new THREE.CanvasTexture(cv);
-    if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
     if (LAB.cache.size > 80) {
       for (const v of LAB.cache.values()) v.dispose();
       LAB.cache.clear();
@@ -1788,7 +2175,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       if (!MN.open || !MN.lay) return;
       const s = e.inputSource;
       if (MN.lay.arc) MN.down.set(s, { i: s._lzHit, sp: 0 });
-      else if (MN.lay.bench) BN.gq.add(s);
+      else if (MN.lay.bench || MN.lay.shop || MN.lay.chest) BN.gq.add(s);
       else if (!MN.lay.live) MN.sel.push(s);
     });
     session.addEventListener('selectend', (e) => {
@@ -1850,7 +2237,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     T.labels.begin();
     T.labels.end();
     drop();
-    ret.visible = HUD.mesh.visible = MN.g.visible = MN.arc.visible = false;
+    ret.visible = HUD.mesh.visible = LIFE.mesh.visible = MN.g.visible = MN.arc.visible = false;
     fxClear();
     MN.open = false;
     MN.m = null;
@@ -2053,22 +2440,21 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
 
   /* menú de cada paso (lo dibuja drawMenu como cualquier otro) */
   T.stageMenu = function () {
-    const info = (ico, label) => ({ kind: 'info', ico, label });
     if (T.stage === 'room') {
       const asked = ZN.room.asked;
-      return { title: '卓 Tu habitación', sub: asked ? 'Mira alrededor y sigue los pasos del Quest' : 'Buscando tu habitación…', high: 1, sel: -1, foot: ' ', items: [info('🏠', asked ? 'Escaneando paredes y mesas' : 'Si no está escaneada, se abre el escaneo')] };
+      return { title: '卓 Tu habitación', sub: asked ? 'Mira alrededor y sigue los pasos del Quest' : 'Buscando tu habitación…', high: 1, sel: -1, foot: ' ', items: [{ kind: 'tile', svg: 'casa', h: 0.17 }] };
     }
     if (T.stage === 'confirm') {
       const Z = ZN.Z,
-        items = [{ kind: 'btn', ico: '⚔', label: 'Jugar aquí', primary: true }];
+        items = [{ kind: 'tile', svg: 'katanas', label: 'Jugar', primary: true, h: 0.14, r: 'z' }];
       T.acts = ['ok'];
       if (ZN.poly) {
-        items.push({ kind: 'btn', ico: '⛶', label: 'Usar toda la mesa' });
+        items.push({ kind: 'tile', svg: 'mesa', label: 'Toda la mesa', h: 0.14, r: 'z' });
         T.acts.push('all');
       }
-      items.push({ kind: 'btn', ico: '↺', label: 'Elegir otra vez' });
+      items.push({ kind: 'tile', svg: 'otra', label: 'Otra vez', h: 0.14, r: 'z' });
       T.acts.push('again');
-      return { title: '卓 Zona de juego', sub: zoneTxt(Z), high: 1, sel: -1, foot: 'Láser y gatillo', items };
+      return { title: '卓 Zona de juego', sub: zoneTxt(Z), high: 1, sel: -1, foot: '', items };
     }
     return {
       title: '卓 Dibuja tu zona',
@@ -2076,7 +2462,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       high: 1,
       sel: -1,
       foot: ' ',
-      items: [info('⤢', 'Gatillo apretado y arrastra'), info('🗺', 'Más grande = ves más mapa')],
+      items: [{ kind: 'tile', svg: 'dibujar', h: 0.17 }],
     };
   };
   /* medida de la zona y cuánto mapa cabe: 1/45 fijo, así que más zona = más mapa */
@@ -2110,7 +2496,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     ret.visible = TBL.g.visible = false;
     const h = halfNow(),
       b = hooks.bound();
-    T.board.center = followCenter(T.board.center, hooks.focus(), 10, 10, h, b, followOn(T.followMode, Math.min(...h), b));
+    T.board.center = followCenter(T.board.center, hooks.focus(), 10, 10, h, b, followOn(T.followMode, Math.min(...h), b), edgeMargin(h));
     makeAnchor(xf, ref, null);
     hooks.onPlaced && hooks.onPlaced();
   }
@@ -2149,6 +2535,8 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       head = pose3(vpose);
       headF = headDir(quat4(vpose));
     }
+
+    T.head = head;
 
     /* sala → zona → jugar */
     if (T.placing) {
@@ -2222,7 +2610,9 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     const bound = hooks.bound();
     const half = halfNow();
     const fon = followOn(T.followMode, Math.min(...half), bound);
-    T.board.center = followCenter(T.board.center, T.held ? T.board.center : hooks.focus(), dt, cfg.followK, half, bound, fon);
+    const who = hooks.focus();
+    T.board.center = followCenter(T.board.center, T.held ? T.board.center : fon || T.followMode !== false ? who : T.board.center, dt, cfg.followK, half, bound, fon || T.followMode === false, edgeMargin(half));
+    if (!T.held && !T.placing) T.board.center = keepIn(T.board.center, who, half, bound);
 
     /* temblor: mueve un poco el tablero, nunca la cabeza (mareo) */
     const sk = (hooks.shake ? hooks.shake() : 0) * cfg.shakeK * T.board.scale;
@@ -2232,15 +2622,15 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     rig.matrix.fromArray(rigMatrix(B));
     rig.matrixWorldNeedsUpdate = true;
 
-    /* ventana: el mapa se monta desde el centro. Los 5 planos están siempre (al elegir la zona, con medida 0),
+    /* ventana: el mapa se monta desde el centro. Los planos están siempre (al elegir la zona, con medida 0),
        así los sombreadores se compilan antes de jugar */
     T.grow = T.placing ? 0 : Math.min(1, T.grow + dt / cfg.grow);
     const c = T.board.center,
       bd = cfg.baseDepth,
       ge = 1 - Math.pow(1 - T.grow, 3);
     T.half = [half[0] * ge, half[1] * ge];
-    const pl = clipPlanes(c, T.half, -bd - 0.2);
-    if (!T.planes) T.planes = Array.from({ length: 5 }, () => new THREE.Plane());
+    const pl = clipPlanes(c, T.half, -bd - 0.2, who);
+    if (!T.planes) T.planes = Array.from({ length: pl.length }, () => new THREE.Plane());
     renderer.clippingPlanes = T.planes;
     for (let i = 0; i < pl.length; i++) {
       T.planes[i].normal.set(pl[i].n[0], pl[i].n[1], pl[i].n[2]);
@@ -2301,10 +2691,17 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
   }
 
   const hv = new THREE.Vector3();
+  /* un panel derecho que te mira */
+  function faceYou(m, head) {
+    const ex = head[0] - m.position.x,
+      ey = head[1] - m.position.y,
+      ez = head[2] - m.position.z;
+    m.rotation.order = 'YXZ';
+    m.rotation.set(-Math.atan2(ey, Math.hypot(ex, ez)), Math.atan2(ex, ez), 0);
+  }
   function placePanels(head, dt, headF) {
     const b = T.board;
     if (!head) return;
-    // HUD: en el borde de la mesa que tienes más cerca
     let dx = head[0] - b.pos[0],
       dz = head[2] - b.pos[2];
     const l = Math.hypot(dx, dz) || 1;
@@ -2314,20 +2711,28 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     const ld = toYaw([dx, dz], b.yaw),
       halfR = Math.min(T.zone.w / 2 / Math.max(1e-3, Math.abs(ld[0])), T.zone.d / 2 / Math.max(1e-3, Math.abs(ld[1])));
     const k = 1 - Math.exp(-6 * dt);
-    const H = HUD.mesh;
-    const tH = [b.pos[0] + dx * (halfR + 0.07), b.pos[1] + cfg.hudH, b.pos[2] + dz * (halfR + 0.07)]; // por fuera y bajo: no tapa el mapa
-    H.scale.setScalar(clamp(Math.min(T.zone.w, T.zone.d) / 0.9, 0.6, 1));
+    /* marcador: en el borde de enfrente y en alto. Se ve sin bajar la vista y no tapa la partida */
+    const H = HUD.mesh,
+      far = l + halfR,
+      z = clamp(far / 1.1, 0.75, 2.4); // del mismo tamaño aparente en cualquier mesa
+    const tH = [b.pos[0] - dx * halfR, b.pos[1] + cfg.hudH + 0.1 * z, b.pos[2] - dz * halfR];
+    H.scale.setScalar(z);
     if (!H.userData.ok) {
       H.position.set(...tH);
       H.userData.ok = 1;
     }
     H.position.lerp(hv.set(...tH), k);
-    {
-      const ex = head[0] - H.position.x,
-        ey = head[1] - H.position.y,
-        ez = head[2] - H.position.z;
-      H.rotation.order = 'YXZ';
-      H.rotation.set(-Math.atan2(ey, Math.hypot(ex, ez)) * 0.6, Math.atan2(ex, ez), 0);
+    faceYou(H, head);
+    /* la vida, encima del rōnin */
+    const L = LIFE.mesh;
+    if (L.visible) {
+      const f = hooks.focus(),
+        q = T.toRoom([f[0], f[1] + 2.15 * cfg.charK, f[2]]),
+        dd = Math.hypot(head[0] - q[0], head[1] - q[1], head[2] - q[2]),
+        ls = clamp(dd / 0.8, 0.7, 2.2);
+      L.scale.setScalar(ls);
+      L.position.set(q[0], q[1] + 0.014 * ls, q[2]);
+      faceYou(L, head);
     }
     // menú: fijo en el mundo, al alcance de la mano; se recoloca solo si te alejas o giras mucho
     if (MN.open) {
@@ -2339,7 +2744,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
         const arc = MN.lay && MN.lay.arc;
         // encima mismo del tablero no hay «hacia el tablero»: entonces, hacia donde miras
         const to = headF && Math.hypot(dx * l, dz * l) < 0.3 ? [head[0] + headF[0], 0, head[2] + headF[2]] : b.pos;
-        MN.pose = menuPose(head, to, MN.m && MN.m.high ? { ...MENU_DEF, dist: 0.85, drop: -0.04 } : arc ? TRAY_DEF : MN.mode === 'bench' ? BENCH_DEF : MN.mode === 'live' ? PICK_DEF : MENU_DEF);
+        MN.pose = menuPose(head, to, MN.m && MN.m.high ? { ...MENU_DEF, dist: 0.85, drop: -0.04 } : arc ? TRAY_DEF : MN.mode === 'bench' || MN.mode === 'shop' || MN.mode === 'chest' ? BENCH_DEF : MN.mode === 'live' ? PICK_DEF : MN.mode === 'tree' ? { ...MENU_DEF, dist: TREE_DEF.dist, drop: TREE_DEF.drop } : MENU_DEF);
         MN.arcTo = { pos: [head[0], head[1] - ARC_DEF.drop, head[2]], yaw: MN.pose.yaw };
         if (!MN.g.userData.ok) {
           MN.g.position.set(...MN.pose.pos);
@@ -2373,9 +2778,9 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
   /* ---- interacción con el menú: láser (gatillo o pellizco), toque con el dedo o la punta del mando ---- */
   const pq = () => [MN.g.quaternion.x, MN.g.quaternion.y, MN.g.quaternion.z, MN.g.quaternion.w];
   const pp = () => [MN.g.position.x, MN.g.position.y, MN.g.position.z];
-  const pickable = (i) => MN.m && MN.m.items[i] && MN.m.items[i].kind !== 'info' && !MN.m.items[i].off;
+  const pickable = (i) => MN.m && MN.m.items[i] && !{ info: 1, leaf: 1, bag: 1, loot: 1, pair: 1 }[MN.m.items[i].kind] && !MN.m.items[i].off;
   // en el banco, el roce de la mano solo pulsa botones: las piedras se cogen y la hoja se trabaja
-  const pokable = (i) => pickable(i) && !(MN.lay.bench && (GRAB[MN.m.items[i].kind] || MN.m.items[i].kind === 'blade'));
+  const pokable = (i) => pickable(i) && !((MN.lay.bench || MN.lay.shop) && (GRAB[MN.m.items[i].kind] || MN.m.items[i].kind === 'blade'));
   function menuStep(xf, ref, srcs, head, bi, dt, rdt) {
     if (!MN.lay) return;
     const P = pp(),
@@ -2449,7 +2854,9 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
         const i = inPanel ? pickRect(lay.rects, lt[0], lt[1]) : -1;
         const ok = i >= 0 && pickable(i);
         let st = MN.poke.get(s);
-        if (!st) MN.poke.set(s, (st = { armed: true }));
+        if (!st) MN.poke.set(s, (st = { armed: false }));
+        // si el panel se abre encima de tu mano, primero hay que apartarla: si no, pulsaría solo
+        if (performance.now() - MN.shownAt < 350 && lt[2] < 0.03) st.armed = false;
         if (ok && lt[2] < 0.07 && lt[2] > -0.04) {
           hov = i;
           hovSrc = s;
@@ -2499,9 +2906,10 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
         Lz.dot.material.color.setHex(i >= 0 && pickable(i) ? 0xc8102e : 0x1a1512);
         s._lzHit = i;
       } else s._lzHit = -1;
-      if (lay.bench) benchStep(s, tip, d, q, hit, rdt);
+      if (lay.bench || lay.shop || lay.chest) benchStep(s, tip, d, q, hit, rdt);
     }
     if (BN.held && !Array.from(srcs).includes(BN.held.s)) drop();
+    if (!MN.lay) return;
     for (const k in LZ) if (!seen[k]) LZ[k].g.visible = false;
     // gatillo o pellizco: pulsa lo que apunta ese láser
     MN.push = push;
@@ -2548,6 +2956,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       T.lastPunch = { i, how, v: +v.toFixed(2) };
     } else buzz(s, 0.7, 35);
     T.lastPress = { i, how };
+    BN.last = s;
     if (!MN.lay.live) T.menuHold = true; // el gatillo que pulsa no ataca al volver al juego
     if (T.placing) return stagePress(i);
     hooks.menuPress && hooks.menuPress(i, how, hit ? hit.v : 0);
@@ -2577,6 +2986,16 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     T.board.scale = v;
   };
   T.hold = (v) => (T.held = v);
+  /** tu cabeza en metros de juego: lo que mira a la cámara en la pantalla, en la mesa te mira a ti */
+  T.headG = () => {
+    const h = T.head || [0, 1.5, 0],
+      b = T.board,
+      l = toYaw([h[0] - b.pos[0], h[2] - b.pos[2]], b.yaw);
+    return [b.center[0] + l[0] / b.scale, b.center[1] + (h[1] - b.pos[1]) / b.scale, b.center[2] + l[1] / b.scale];
+  };
+  /** un punto del juego, en metros de la habitación */
+  const toRoom = (p) => applyM(boardMatrix(T.board), p);
+  T.toRoom = toRoom;
   T.hudPos = () => HUD.mesh.position.toArray();
   /* stick [x, y] → dirección real sobre la mesa en la que andará el rōnin */
   T.walkDir = (st) => {
@@ -2620,86 +3039,128 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     T.unionFixed = (T.unionFixed || 0) + 1;
   };
 
-  /* ---- dibujar HUD ---- */
+  /* ---- dibujar el marcador: dibujos y números, sin frases ---- */
+  function bar(x, X, Y, w, h, f, c) {
+    x.fillStyle = 'rgba(0,0,0,.6)';
+    rr(x, X, Y, w, h, h / 2);
+    x.fill();
+    if (f > 0) {
+      x.save();
+      rr(x, X, Y, w, h, h / 2);
+      x.clip();
+      x.fillStyle = c;
+      x.fillRect(X, Y, w * f, h);
+      x.fillStyle = 'rgba(255,255,255,.22)';
+      x.fillRect(X, Y, w * f, h * 0.35);
+      x.restore();
+    }
+    x.strokeStyle = '#efe9df';
+    x.lineWidth = Math.max(3, h * 0.09);
+    rr(x, X, Y, w, h, h / 2);
+    x.stroke();
+  }
+  function heart(x, X, Y, r, c) {
+    x.beginPath();
+    x.moveTo(X, Y + r * 0.95);
+    x.bezierCurveTo(X - r * 1.7, Y - r * 0.2, X - r * 0.8, Y - r * 1.3, X, Y - r * 0.4);
+    x.bezierCurveTo(X + r * 0.8, Y - r * 1.3, X + r * 1.7, Y - r * 0.2, X, Y + r * 0.95);
+    x.fillStyle = c;
+    x.fill();
+    x.strokeStyle = '#efe9df';
+    x.lineWidth = r * 0.16;
+    x.stroke();
+  }
+  const lifeCol = (f) => (f > 0.5 ? '#de2441' : f > 0.25 ? '#e8732c' : '#ff2a2a');
+  function drawLife(d) {
+    const L = LIFE,
+      W = L.cv.width,
+      low = d.hp <= 0.25,
+      sig = [Math.round(d.hp * 200), low ? d.blink : 0, (d.dmg || 0) > 0.05 ? 1 : 0, (d.pips || []).map((p) => (p.on ? 1 : 0)).join('')].join('|');
+    if (sig === L.sig) return;
+    L.sig = sig;
+    const x = L.x;
+    x.clearRect(0, 0, W, L.cv.height);
+    bar(x, 50, 12, W - 62, 34, d.hp, d.dmg > 0.05 || (low && d.blink) ? '#ffffff' : lifeCol(d.hp));
+    heart(x, 34, 30, 22, low && d.blink ? '#ffffff' : '#de2441');
+    (d.pips || []).forEach((p, i) => {
+      x.beginPath();
+      x.arc(72 + i * 30, 66, 10, 0, 7);
+      x.fillStyle = p.on ? (p.sp ? '#de2441' : '#efe9df') : 'rgba(0,0,0,.55)';
+      x.fill();
+      x.strokeStyle = '#12100e';
+      x.lineWidth = 3;
+      x.stroke();
+    });
+    L.tex.needsUpdate = true;
+  }
   T.drawHud = function (d) {
-    const P = HUD;
-    P.mesh.visible = T.on && !T.placing && !!d;
+    const P = HUD,
+      menu = MN.open && !(MN.m && MN.m.live);
+    P.mesh.visible = LIFE.mesh.visible = T.on && !T.placing && !!d && !menu;
     if (!P.mesh.visible) return;
-    const sig = [d.hp.toFixed(3), d.wave, d.kills, d.banner, (d.banA || 0).toFixed(1), d.boss ? d.boss.n + d.boss.f.toFixed(3) : '', d.pips, d.combo, (d.dmg || 0).toFixed(1), d.hint, d.dbg].join('|');
+    d.blink = performance.now() % 500 < 250 ? 1 : 0;
+    drawLife(d);
+    const low = d.hp <= 0.25;
+    const sig = [d.hp.toFixed(3), d.hpN, d.wave, d.left, d.banner, (d.banA || 0).toFixed(1), d.boss ? d.boss.n + d.boss.f.toFixed(3) : '', d.combo, (d.dmg || 0).toFixed(1), low ? d.blink : 0, d.tama, d.wpn && d.wpn.type + d.wpn.rc, BN.iv, d.dbg].join('|');
     if (sig === P.sig) return;
     P.sig = sig;
     const x = P.x,
       W = P.cv.width,
       Hh = P.cv.height;
     x.clearRect(0, 0, W, Hh);
-    x.fillStyle = d.dmg > 0 ? `rgba(120,10,20,${0.78 + 0.2 * d.dmg})` : 'rgba(16,13,11,.78)';
-    rr(x, 4, 4, W - 8, Hh - 8, 18);
+    const g = x.createLinearGradient(0, 0, 0, 200);
+    g.addColorStop(0, d.dmg > 0 ? `rgba(122,10,27,${0.6 + 0.35 * d.dmg})` : 'rgba(28,25,22,.88)');
+    g.addColorStop(1, 'rgba(18,16,14,.88)');
+    x.fillStyle = g;
+    rr(x, 5, 5, W - 10, 190, 30);
     x.fill();
-    x.strokeStyle = '#c8102e';
-    x.lineWidth = 3;
+    x.strokeStyle = low ? '#ff2a2a' : '#544b40';
+    x.lineWidth = low ? 8 : 4;
     x.stroke();
-    // vida
-    x.fillStyle = '#2a2220';
-    rr(x, 24, 22, W - 48, 22, 6);
-    x.fill();
-    x.fillStyle = d.hp > 0.3 ? '#c8102e' : '#ff3a3a';
-    rr(x, 24, 22, Math.max(0, (W - 48) * d.hp), 22, 6);
-    x.fill();
-    x.font = '800 26px system-ui,sans-serif';
-    x.fillStyle = '#efe9df';
-    x.textBaseline = 'top';
-    x.textAlign = 'left';
-    x.fillText(d.wave, 24, 56);
-    x.textAlign = 'right';
-    x.fillText(d.kills, W - 24, 56);
-    // cargas de dash / especial
-    x.textAlign = 'left';
-    for (let i = 0; i < (d.pips || []).length; i++) {
-      const p = d.pips[i];
-      x.beginPath();
-      x.arc(36 + i * 26, 106, 9, 0, 7);
-      x.fillStyle = p.on ? (p.sp ? '#e0283c' : '#efe9df') : 'rgba(239,233,223,.18)';
+    x.textBaseline = 'middle';
+    // el arma que llevas
+    let X0 = 30;
+    if (d.wpn) {
+      const im = icon(d.wpn.type, d.wpn.rc);
+      x.fillStyle = '#26221e';
+      rr(x, 26, 26, 148, 148, 20);
       x.fill();
+      x.strokeStyle = d.wpn.rc;
+      x.lineWidth = 5;
+      x.stroke();
+      if (im) x.drawImage(im, 38, 38, 124, 124);
+      X0 = 200;
     }
-    if (d.combo) {
-      x.textAlign = 'right';
-      x.font = '900 30px system-ui,sans-serif';
-      x.fillStyle = '#ffd23a';
-      x.fillText(d.combo, W - 24, 92);
-    }
+    // vida
+    heart(x, X0 + 34, 62, 34, low && d.blink ? '#fff' : '#de2441');
+    bar(x, X0 + 84, 36, W - X0 - 84 - 160, 52, d.hp, lifeCol(d.hp));
+    txt(x, String(d.hpN), W - 30, 64, `900 64px ${SANS}`, low ? '#ff5a5a' : '#efe9df', 'right');
+    // oleada, los que quedan y la tama
+    let X = X0;
+    const chip = (k, v, c) => {
+      txt(x, k, X, 142, `800 50px ${SERIF}`, c, 'left');
+      X += x.measureText(k).width + 12;
+      txt(x, String(v), X, 144, `900 54px ${SANS}`, '#efe9df', 'left');
+      X += x.measureText(String(v)).width + 44;
+    };
+    chip('波', d.wave, '#e2c275');
+    if (d.left !== '') chip('💀', d.left, '#efe9df');
+    if (d.tama != null) chip('魂', d.tama, '#e2c275');
+    if (d.combo) txt(x, d.combo, W - 30, 142, `900 66px ${SERIF}`, '#ffd23a', 'right');
     // jefe
     if (d.boss) {
-      x.textAlign = 'center';
-      x.font = '800 18px system-ui,sans-serif';
-      x.fillStyle = '#efe9df';
-      x.fillText(d.boss.n, W / 2, 128);
-      x.fillStyle = '#2a2220';
-      x.fillRect(40, 150, W - 80, 10);
-      x.fillStyle = '#c8102e';
-      x.fillRect(40, 150, (W - 80) * clamp(d.boss.f, 0, 1), 10);
+      bar(x, 120, 212, W - 240, 34, clamp(d.boss.f, 0, 1), '#c8102e');
+      txt(x, '鬼', 66, 230, `800 64px ${SERIF}`, '#de2441', 'center');
+      x.lineWidth = 6;
     }
-    if (d.dbg) {
-      x.textAlign = 'right';
-      x.font = '700 17px ui-monospace,monospace';
-      x.fillStyle = '#ffd23a';
-      x.fillText(d.dbg, W - 24, 34);
-    }
-    if (d.hint && !d.boss) {
-      x.textAlign = 'center';
-      x.font = '600 17px system-ui,sans-serif';
-      x.fillStyle = 'rgba(239,233,223,.7)';
-      x.fillText(d.hint, W / 2, 138);
-    }
+    if (d.dbg) txt(x, d.dbg, W / 2, 272, '700 30px ui-monospace,monospace', '#ffd23a', 'center', W - 40);
     // aviso grande
     if (d.banner && d.banA > 0.02) {
       x.globalAlpha = Math.min(1, d.banA);
-      x.fillStyle = 'rgba(200,16,46,.92)';
-      rr(x, 14, Hh - 50, W - 28, 40, 8);
+      x.fillStyle = 'rgba(200,16,46,.95)';
+      rr(x, 20, 212, W - 40, 76, 14);
       x.fill();
-      x.fillStyle = '#fff';
-      x.textAlign = 'center';
-      x.font = '900 24px system-ui,sans-serif';
-      x.fillText(fit(x, d.banner, W - 44), W / 2, Hh - 43);
+      txt(x, d.banner, W / 2, 251, `800 44px ${SERIF}`, '#fff', 'center', W - 80);
       x.globalAlpha = 1;
     }
     P.tex.needsUpdate = true;
@@ -2707,8 +3168,8 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
 
   /* ---- menú 3D: estilo tinta (papel washi, pincel, sello rojo, cartas de los kami) ----
    m = {title, sub, sel, items:[{kind:'card'|'btn'|'info', label, ico, tag, name, desc, hint, kbg, col, rc, primary}]} */
-  const SERIF = '"Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif',
-    SANS = 'system-ui,"Segoe UI",Roboto,sans-serif';
+  const SERIF = '"SR Dibujos","Shippori Mincho","Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif',
+    SANS = '"SR Dibujos","Zen Kaku Gothic New",system-ui,"Segoe UI",Roboto,sans-serif';
   T.drawMenu = function (m) {
     MN.open = T.on && !!m;
     if (!m) {
@@ -2724,13 +3185,18 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       for (const it of MN.items) it.mesh.visible = false;
       MN.mode = '';
       drawBench(null, {}, 0);
+      drawShop(null, {}, 0);
+      drawChest(null, {}, 0);
       return;
     }
     const keyNew = m.title + '|' + m.items.length + '|' + m.items.map((d) => d.kind + (d.name || d.label || '')).join('¦');
     if (MN.m && !!MN.m.high !== !!m.high) MN.anchorHead = null;
     if (MN.key !== keyNew) {
       // menú nuevo: arriba del todo y el panel aparece con un pequeño rebote
-      if (!MN.m || MN.m.title !== m.title) MN.pop = 0;
+      if (!MN.m || MN.m.title !== m.title) {
+        MN.pop = 0;
+        MN.shownAt = performance.now(); // panel nuevo (no solo otro contenido)
+      }
       MN.openAt = performance.now();
       MN.gone = null;
       MN.down.clear();
@@ -2740,8 +3206,8 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     }
     MN.m = m;
     // el desplazamiento solo sigue al foco cuando lo mueve el stick (menuNav): el juego enfoca solo botones de abajo
-    const lay = (MN.lay = m.bench ? benchLayout(m.items) : m.live ? pickLayout(m.items) : arcMenu(m.items, MN.scroll)),
-      mode = lay.arc ? 'arc' : lay.bench ? 'bench' : lay.live ? 'live' : 'menu';
+    const lay = (MN.lay = m.bench ? benchLayout(m.items) : m.live ? pickLayout(m.items) : m.shop ? shopLayout(m.items) : m.chest ? chestLayout(m.items) : m.tree ? treeLayout(m.items) : arcMenu(m.items, MN.scroll)),
+      mode = lay.arc ? 'arc' : lay.bench ? 'bench' : lay.live ? 'live' : lay.shop ? 'shop' : lay.chest ? 'chest' : lay.tree ? 'tree' : 'menu';
     MN.scroll = lay.scroll;
     if (MN.mode !== mode) {
       // de panel a cartas, a la forja…: se coloca de nuevo delante de ti
@@ -2752,7 +3218,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     MN.arc.visible = MN.open && !!lay.arc;
     MN.g.visible = MN.open && (!lay.arc || lay.tray);
     if (lay.arc) drawBan(m);
-    if (MN.g.visible) drawBg(m, lay);
+    if (MN.g.visible) (lay.tree ? drawTree : drawBg)(m, lay);
     const age = (performance.now() - MN.openAt) / 1000;
     let cn = 0;
     // tarjetas
@@ -2772,12 +3238,12 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       const hov = i === MN.hover,
         foc = i === m.sel;
       const st = (hov ? 'h' : '') + (foc ? 'f' : '') + (it.flash > 0.5 ? 'p' : '');
-      const sig = st + (d.type ? BN.iv : '') + JSON.stringify(d) + r.w.toFixed(3) + r.h.toFixed(3);
+      const sig = st + (d.type || d.svg ? BN.iv : '') + JSON.stringify(d) + r.w.toFixed(3) + r.h.toFixed(3);
       if (sig !== it.sig) {
         it.sig = sig;
         drawItem(it, d, r.w, r.h, hov, foc, it.flash > 0.5);
       }
-      const lift = d.kind === 'info' ? 0 : hov ? 1 : foc ? 0.55 : 0;
+      const lift = d.kind === 'info' || d.kind === 'bag' || d.kind === 'loot' || d.kind === 'pair' ? 0 : hov ? 1 : foc ? 0.55 : 0;
       it.lift += (lift - it.lift) * 0.3;
       it.flash = Math.max(0, it.flash - 0.06);
       const k = 1 + 0.045 * it.lift - 0.05 * it.flash;
@@ -2800,10 +3266,12 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       it.mesh.position.set(r.x + r.w / 2, r.y + r.h / 2, 0.003 + 0.016 * it.lift);
       it.mesh.scale.set(r.w * k, r.h * k, 1);
       // la carta apuntada se inclina un poco hacia ti
-      if (d.kind === 'blade') it.mesh.scale.set(r.w, r.h, 1);
+      if (d.kind === 'blade' || d.kind === 'chest') it.mesh.scale.set(r.w, r.h, 1);
       it.mesh.rotation.set(d.kind === 'card' ? -0.12 * it.lift : 0, d.kind === 'card' ? Math.sin(t * 2 + i) * 0.02 * it.lift : 0, 0);
     }
     drawBench(m, lay, t);
+    drawShop(m, lay, t);
+    drawChest(m, lay, t);
   };
   const easeBack = (x) => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
 
@@ -2811,7 +3279,6 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     const cv = document.createElement('canvas');
     cv.width = cv.height = 16;
     const tex = new THREE.CanvasTexture(cv);
-    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), uiMat(tex));
     mesh.renderOrder = 42;
@@ -2820,151 +3287,241 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     return { mesh, cv, x: cv.getContext('2d'), tex, sig: '', lift: 0, flash: 0 };
   }
 
-  /* tira de papel con el título, encima de las cartas */
+  /* pergamino oscuro con el título, encima de las cartas */
   function drawBan(m) {
-    const sig = m.title + '|' + (m.sub || '');
+    const sig = m.title + '|' + (m.col || '');
     if (sig === BAN.sig) return;
     BAN.sig = sig;
     const x = BAN.x,
       W = 1024,
       H = 220;
-    let sd = 23;
-    const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
     x.clearRect(0, 0, W, H);
-    x.fillStyle = '#f1eadc';
-    x.beginPath(); // bordes rasgados
-    x.moveTo(14, 16);
-    x.lineTo(W - 14, 10);
-    for (let y = 10; y < H - 14; y += 16) x.lineTo(W - 12 - rnd() * 18, y + 8);
-    x.lineTo(14, H - 10);
-    for (let y = H - 14; y > 16; y -= 16) x.lineTo(10 + rnd() * 18, y - 8);
-    x.closePath();
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, mix(m.col || '#ffd23a', '#1c1916', 0.16));
+    g.addColorStop(1, '#12100e');
+    x.fillStyle = g;
+    rr(x, 8, 8, W - 16, H - 16, 30);
     x.fill();
-    brush(x, 40, H - 24, W - 46, H - 30, 9, rnd);
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillStyle = '#16110e';
-    let fs = 78;
-    do x.font = `900 ${fs}px ${SERIF}`;
-    while (x.measureText(m.title || '').width > W - 110 && (fs -= 4) > 40);
-    x.fillText(fit(x, m.title || '', W - 110), W / 2, 76);
-    x.fillStyle = '#c8102e';
-    x.font = '800 38px ' + SANS;
-    x.fillText('👊 Dale un puñetazo a una · o láser y gatillo', W / 2, 148);
+    x.strokeStyle = '#544b40';
+    x.lineWidth = 4;
+    x.stroke();
+    let fs = 70;
+    do x.font = `800 ${fs}px ${SERIF}`;
+    while (x.measureText(m.title || '').width > W - 100 && (fs -= 4) > 34);
+    txt(x, m.title || '', W / 2, 76, `800 ${fs}px ${SERIF}`, '#efe9df', 'center', W - 90);
+    rule(x, W / 2, 122, 300);
+    txt(x, '👊', W / 2, 168, `60px ${SANS}`, '#fff', 'center');
     BAN.tex.needsUpdate = true;
   }
+  /* la raya roja y dorada de los títulos */
+  function rule(x, X, Y, w) {
+    const g = x.createLinearGradient(X - w / 2, 0, X + w / 2, 0);
+    g.addColorStop(0, 'rgba(200,16,46,0)');
+    g.addColorStop(0.3, '#c8102e');
+    g.addColorStop(0.7, '#c9a24a');
+    g.addColorStop(1, 'rgba(201,162,74,0)');
+    x.fillStyle = g;
+    x.fillRect(X - w / 2, Y - 2.5, w, 5);
+  }
 
-  /* fondo: papel con fibras, marco de pincel, sello rojo y título */
+  /* fondo: tinta oscura con un halo de color, como en la pantalla del móvil. El dibujo del título (un kanji en el texto) va arriba a la derecha */
   function drawBg(m, lay) {
     const B = MN.bg;
     B.mesh.scale.set(lay.W, lay.H, 1);
     if (lay.arc) m = { title: '', sub: '', foot: m.foot }; // el título va encima de las cartas
-    const sig = (lay.arc ? 'arc' : '') + m.title + '|' + m.sub + '|' + lay.H.toFixed(3) + '|' + (lay.maxScroll > 0 ? (lay.scroll > 0.001 ? 'u' : '') + (lay.scroll < lay.maxScroll - 0.001 ? 'd' : '') : '') + '|' + (m.foot || '');
+    const sig = (lay.arc ? 'arc' : '') + m.title + '|' + m.sub + '|' + m.tama + '|' + (m.col || '') + '|' + lay.H.toFixed(3) + '|' + (lay.maxScroll > 0 ? (lay.scroll > 0.001 ? 'u' : '') + (lay.scroll < lay.maxScroll - 0.001 ? 'd' : '') : '') + '|' + (m.foot || '');
     if (sig === B.sig) return;
     B.sig = sig;
-    const PX = 2048,
-      W = 1024,
+    const W = 1024,
       Hh = Math.round((W * lay.H) / lay.W);
-    if (B.cv.height !== Hh) {
+    if (B.cv.height !== Hh || B.cv.width !== W) {
+      B.cv.width = W;
       B.cv.height = Hh;
       B.tex.dispose(); // la textura de la GPU tiene tamaño fijo: si cambia el lienzo hay que rehacerla
     }
     const x = B.x;
     x.clearRect(0, 0, W, Hh);
-    // papel
-    const g = x.createLinearGradient(0, 0, 0, Hh);
-    g.addColorStop(0, '#f1eadc');
-    g.addColorStop(1, '#e3d8c4');
-    x.fillStyle = g;
-    rr(x, 10, 10, W - 20, Hh - 20, 26);
-    x.fill();
-    // fibras del washi (siempre iguales)
-    let sd = 7;
-    const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-    x.strokeStyle = 'rgba(120,96,70,.07)';
-    x.lineWidth = 1.2;
-    for (let i = 0; i < 260; i++) {
-      const px = 20 + rnd() * (W - 40),
-        py = 20 + rnd() * (Hh - 40),
-        a = rnd() * 6.28,
-        l = 6 + rnd() * 22;
-      x.beginPath();
-      x.moveTo(px, py);
-      x.quadraticCurveTo(px + Math.cos(a) * l * 0.5 + rnd() * 4, py + Math.sin(a) * l * 0.5, px + Math.cos(a) * l, py + Math.sin(a) * l);
-      x.stroke();
-    }
-    // marco de pincel: trazos que no cierran del todo y se secan
-    brush(x, 26, 26, W - 26, 26, 9, rnd);
-    brush(x, W - 26, 22, W - 28, Hh - 30, 7, rnd);
-    brush(x, W - 22, Hh - 26, 30, Hh - 28, 10, rnd);
-    brush(x, 26, Hh - 22, 28, 34, 6, rnd);
-    // sello rojo 印 con el primer kanji del título (o 卓)
-    const kj = (String(m.title).match(/[\u3040-\u30ff\u3400-\u9fff]/) || ['卓'])[0];
-    if (!lay.arc) {
+    rr(x, 8, 8, W - 16, Hh - 16, 34);
     x.save();
-    x.translate(W - 92, 84);
-    x.rotate(-0.06);
-    x.fillStyle = '#c8102e';
-    rr(x, -44, -44, 88, 88, 10);
-    x.fill();
-    x.strokeStyle = '#f1eadc';
-    x.lineWidth = 4;
-    rr(x, -36, -36, 72, 72, 6);
-    x.stroke();
-    x.fillStyle = '#f7f0e2';
-    x.font = '900 52px ' + SERIF;
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText(kj, 0, 3);
+    x.clip();
+    x.fillStyle = '#12100e';
+    x.fillRect(0, 0, W, Hh);
+    const g = x.createRadialGradient(W / 2, -60, 20, W / 2, -60, W * 0.75);
+    g.addColorStop(0, mix(m.col || '#c8102e', '#12100e', 0.42));
+    g.addColorStop(1, 'rgba(18,16,14,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, Hh);
     x.restore();
-    // título y subtítulo
-    x.textAlign = 'left';
-    x.textBaseline = 'alphabetic';
-    x.fillStyle = '#16110e';
-    x.font = '900 60px ' + SERIF;
-    x.fillText(fit(x, m.title || '', W - 210), 52, 92);
-    if (m.sub) {
-      x.fillStyle = '#6a5a4c';
-      x.font = '600 30px ' + SANS;
-      x.fillText(fit(x, m.sub, W - 210), 54, 134);
-    }
-    // pincelada roja bajo el título
-    x.strokeStyle = 'rgba(200,16,46,.85)';
-    x.lineCap = 'round';
-    x.lineWidth = 6;
-    x.beginPath();
-    x.moveTo(50, (lay.H / 2 - lay.top) * (W / lay.W) - 6);
-    x.quadraticCurveTo(W * 0.4, (lay.H / 2 - lay.top) * (W / lay.W) - 12, W * 0.62, (lay.H / 2 - lay.top) * (W / lay.W) - 4);
+    x.strokeStyle = '#544b40';
+    x.lineWidth = 5;
+    rr(x, 10, 10, W - 20, Hh - 20, 32);
     x.stroke();
+    if (!lay.arc) {
+      const hh = (lay.H / 2 - lay.top) * (W / lay.W),
+        K = '[\\u3040-\\u30ff\\u3400-\\u9fff]',
+        kj = (String(m.title).match(new RegExp(K + '+')) || [''])[0].slice(0, 2),
+        name = String(m.title).replace(new RegExp('\\s*' + K + '+\\s*', 'g'), ' ').trim(),
+        cy = m.sub ? hh * 0.36 : hh * 0.46;
+      let fs = Math.min(62, hh * 0.5);
+      do x.font = `800 ${fs}px ${SERIF}`;
+      while (x.measureText(name).width > W - 420 && (fs -= 3) > 30);
+      txt(x, name, W / 2, cy, `800 ${fs}px ${SERIF}`, '#efe9df', 'center', W - 400);
+      rule(x, W / 2, m.sub ? hh * 0.62 : hh * 0.84, 300);
+      if (m.sub) txt(x, m.sub, W / 2, hh * 0.81, `700 30px ${SANS}`, '#e2c275', 'center', W - 90);
+      if (kj) {
+        // su dibujo
+        const z = Math.min(44, hh * 0.36);
+        x.save();
+        x.translate(W - 46 - z, Math.max(z + 24, cy));
+        txt(x, kj, 0, 3, `${Math.round(z * 1.9)}px ${SERIF}`, '#f7f0e2', 'center');
+        x.restore();
+      }
+      if (m.tama != null) {
+        // lo que llevas para gastar
+        x.fillStyle = '#26221e';
+        rr(x, 32, cy - 33, 168, 66, 14);
+        x.fill();
+        x.strokeStyle = '#c9a24a';
+        x.lineWidth = 4;
+        x.stroke();
+        txt(x, '魂 ' + m.tama, 116, cy + 2, `800 40px ${SANS}`, '#e2c275', 'center', 150);
+      }
     }
     // flechas de desplazamiento
     const py = (yy) => (lay.H / 2 - yy) * (W / lay.W);
-    x.fillStyle = 'rgba(26,21,18,.55)';
-    x.font = '800 30px ' + SANS;
-    x.textAlign = 'center';
-    if (sig.includes('|u')) x.fillText('▲', W / 2, py(lay.top) + 2);
-    if (/\|u?d\|/.test(sig)) x.fillText('▼', W / 2, py(lay.top - lay.viewH) + 28);
-    // ayuda
-    x.fillStyle = '#6a5a4c';
-    x.font = '600 25px ' + SANS;
-    x.fillText(fit(x, m.foot || '☝ Toca con la mano · 🎯 apunta y gatillo · stick + A', W - 80), W / 2, Hh - (m.bench || m.live ? 46 : 34));
+    if (lay.maxScroll > 0 && lay.scroll > 0.001) txt(x, '▲', W / 2, py(lay.top) - 6, '800 30px ' + SANS, '#e2c275', 'center');
+    if (lay.maxScroll > 0 && lay.scroll < lay.maxScroll - 0.001) txt(x, '▼', W / 2, py(lay.top - lay.viewH) + 16, '800 30px ' + SANS, '#e2c275', 'center');
+    if (m.foot && m.foot.trim()) txt(x, m.foot, W / 2, Hh - 36, '700 26px ' + SANS, '#9f9585', 'center', W - 80);
     B.tex.needsUpdate = true;
-    void PX;
   }
-  function brush(x, x0, y0, x1, y1, w, rnd) {
-    const n = 22;
-    x.lineCap = 'round';
-    for (let i = 0; i < n; i++) {
-      const a = i / n,
-        b = (i + 1) / n;
-      const dry = a > 0.75 ? 1 - (a - 0.75) * 3 : 1;
-      x.strokeStyle = `rgba(22,17,14,${0.85 * dry})`;
-      x.lineWidth = w * (0.6 + 0.6 * Math.sin(a * 3.1)) * (0.8 + rnd() * 0.4);
+
+  /* el árbol: un trazo que se afina de a hacia b, curvado por c (en píxeles) */
+  function limb(x, a, c, b, w0, w1, col) {
+    const L = [],
+      R = [];
+    for (let i = 0; i <= 18; i++) {
+      const t = i / 18,
+        u = 1 - t,
+        X = u * u * a[0] + 2 * u * t * c[0] + t * t * b[0],
+        Y = u * u * a[1] + 2 * u * t * c[1] + t * t * b[1];
+      let dx = u * (c[0] - a[0]) + t * (b[0] - c[0]),
+        dy = u * (c[1] - a[1]) + t * (b[1] - c[1]);
+      const l = Math.hypot(dx, dy) || 1,
+        w = (w0 + (w1 - w0) * t) / 2 + Math.sin(i * 2.3 + a[0]) * Math.min(1.5, w1 * 0.08);
+      dx /= l;
+      dy /= l;
+      L.push([X - dy * w, Y + dx * w]);
+      R.unshift([X + dy * w, Y - dx * w]);
+    }
+    x.fillStyle = col;
+    x.beginPath();
+    for (const q of L.concat(R)) x.lineTo(q[0], q[1]);
+    x.fill();
+    x.beginPath();
+    x.arc(b[0], b[1], w1 / 2, 0, 7);
+    x.fill();
+  }
+  function drawTree(m, lay) {
+    const B = MN.bg,
+      W = 2048,
+      k = W / lay.W,
+      H = Math.round(lay.H * k);
+    B.mesh.scale.set(lay.W, lay.H, 1);
+    const sig = 'árbol' + JSON.stringify([m.title, m.res, m.lv, m.links, m.items.map((d) => (d && d.kind === 'node' ? (d.own ? 1 : 0) : ''))]);
+    if (sig === B.sig) return;
+    B.sig = sig;
+    if (B.cv.width !== W || B.cv.height !== H) {
+      B.cv.width = W;
+      B.cv.height = H;
+      B.tex.dispose();
+    }
+    const x = B.x,
+      T0 = TREE_DEF,
+      px = (q) => [(q.x + lay.W / 2) * k, (lay.H / 2 - q.y) * k];
+    x.clearRect(0, 0, W, H);
+    x.save();
+    rr(x, 8, 8, W - 16, H - 16, 60);
+    x.clip();
+    const sky = x.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#171219');
+    sky.addColorStop(0.7, '#241619');
+    sky.addColorStop(1, '#12100e');
+    x.fillStyle = sky;
+    x.fillRect(0, 0, W, H);
+    // el sol rojo detrás de la copa
+    const foot = px({ x: 0, y: -lay.H / 2 + T0.base }),
+      sun = [W / 2, foot[1] - 0.36 * k];
+    const g = x.createRadialGradient(...sun, 0.1 * k, ...sun, 0.62 * k);
+    g.addColorStop(0, 'rgba(200,16,46,.34)');
+    g.addColorStop(1, 'rgba(200,16,46,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+    x.fillStyle = '#7c1424';
+    x.beginPath();
+    x.arc(sun[0], sun[1], 0.27 * k, 0, 7);
+    x.fill();
+    // ramas: de cada padre a su hija, más finas cuanto más lejos
+    const N = m.items,
+      limbs = (m.links || []).map(([a, b, on]) => {
+        const d = N[b],
+          q = treeAt(d.b, d.r, d.c),
+          P0 = a < 0 ? { x: Math.sin(q.a) * 0.02, y: -lay.H / 2 + T0.base - 0.01, a: q.a * 0.35 } : treeAt(N[a].b, N[a].r, N[a].c),
+          len = Math.hypot(q.x - P0.x, q.y - P0.y) * 0.5,
+          C = { x: P0.x + Math.sin(P0.a) * len, y: P0.y + Math.cos(P0.a) * len },
+          w = a < 0 ? [0.034, 0.02] : [0.019 - d.r * 0.002, 0.014 - d.r * 0.0016];
+        return { a: px(P0), c: px(C), b: px(q), w0: w[0] * k, w1: w[1] * k, on, col: d.col };
+      });
+    const trunk = (o, col) => {
+      const [X, Y] = foot,
+        b = H - 8;
+      x.fillStyle = col;
       x.beginPath();
-      x.moveTo(x0 + (x1 - x0) * a + (rnd() - 0.5) * 2, y0 + (y1 - y0) * a + (rnd() - 0.5) * 2);
-      x.lineTo(x0 + (x1 - x0) * b, y0 + (y1 - y0) * b);
+      x.moveTo(X - 0.1 * k - o, b);
+      x.bezierCurveTo(X - 0.03 * k - o, b - 0.03 * k, X - 0.045 * k - o, Y + 0.03 * k, X - 0.05 * k - o, Y - 0.02 * k);
+      x.lineTo(X + 0.05 * k + o, Y - 0.02 * k);
+      x.bezierCurveTo(X + 0.045 * k + o, Y + 0.03 * k, X + 0.03 * k + o, b - 0.03 * k, X + 0.1 * k + o, b);
+      x.fill();
+    };
+    trunk(9, '#0c0908');
+    for (const l of limbs) limb(x, l.a, l.c, l.b, l.w0 + 16, l.w1 + 14, '#0c0908');
+    trunk(0, '#6b452b');
+    for (const l of limbs) limb(x, l.a, l.c, l.b, l.w0, l.w1, l.on ? '#8a5a36' : '#4b3a30');
+    // la savia: las ramas abiertas llevan el color de su familia
+    for (const l of limbs) if (l.on) limb(x, l.a, l.c, l.b, l.w0 * 0.28, l.w1 * 0.34, l.col);
+    x.strokeStyle = '#4a2e1c';
+    x.lineWidth = 5;
+    for (const o of [-0.022, 0.004, 0.026]) {
+      x.beginPath();
+      x.moveTo(foot[0] + o * k, foot[1] + 4);
+      x.quadraticCurveTo(foot[0] + (o * 0.6 + 0.006) * k, foot[1] + 0.06 * k, foot[0] + o * 1.5 * k, H - 24);
       x.stroke();
     }
+    // flores en lo que ya es tuyo
+    N.forEach((d, i) => {
+      if (!d || d.kind !== 'node' || !d.own) return;
+      const [X, Y] = px(treeAt(d.b, d.r, d.c)),
+        z = T0.S[d.r] * k * 0.56;
+      for (let j = 0; j < 5; j++) {
+        const a = i * 1.7 + j * 1.26,
+          f = 22 + ((i * 7 + j * 11) % 14);
+        txt(x, '桜', X + Math.cos(a) * z, Y + Math.sin(a) * z, `${f}px ${SERIF}`, '#ffb3ca', 'center');
+      }
+    });
+    x.restore();
+    x.strokeStyle = '#c9a24a';
+    x.lineWidth = 7;
+    rr(x, 12, 12, W - 24, H - 24, 56);
+    x.stroke();
+    // lo que tienes para gastar: dibujo y número
+    let X = 60;
+    for (const [ico, n] of m.res || []) {
+      txt(x, ico, X + 34, 78, `62px ${SANS}`, '#fff', 'center');
+      x.font = `800 46px ${SANS}`;
+      txt(x, String(n), X + 76, 82, `800 46px ${SANS}`, '#efe9df', 'left');
+      X += 76 + x.measureText(String(n)).width + 40;
+    }
+    txt(x, '威 ' + (m.lv || 0), W - 70, 82, `800 54px ${SANS}`, '#e2c275', 'right');
+    B.tex.needsUpdate = true;
   }
 
   /* tarjetas de la forja */
@@ -2984,6 +3541,79 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     x.fillText(w ? fit(x, s, w) : s, X, Y);
   };
   const DRAW = {
+    /* habilidad del árbol: solo su dibujo. Gris = cerrada, aro dorado = te llega para subirla, puntos = nivel */
+    node(x, d, W, H, on) {
+      const c = W / 2,
+        R = W * 0.43;
+      if (d.buy || on || d.sel) {
+        x.shadowColor = on || d.sel ? '#fff' : '#ffd23a';
+        x.shadowBlur = W * 0.07;
+      }
+      x.fillStyle = '#12100e';
+      x.beginPath();
+      x.arc(c, c, R, 0, 7);
+      x.fill();
+      x.shadowBlur = 0;
+      const g = x.createRadialGradient(c, c * 0.8, 2, c, c, R);
+      g.addColorStop(0, d.own ? mix(d.col, '#1c1916', 0.62) : '#4a4239');
+      g.addColorStop(1, d.own ? mix(d.col, '#1c1916', 0.25) : '#26211c');
+      x.fillStyle = g;
+      x.beginPath();
+      x.arc(c, c, R - 3, 0, 7);
+      x.fill();
+      x.strokeStyle = on || d.sel ? '#fff' : d.buy || d.full ? '#ffd23a' : d.own ? d.col : '#5d5348';
+      x.lineWidth = W * (on || d.sel || d.buy ? 0.06 : 0.04);
+      x.stroke();
+      if (d.lk) {
+        x.filter = 'grayscale(1) brightness(.95)';
+        x.globalAlpha = 0.72;
+      }
+      pict(x, d, c, c * (d.mx > 1 ? 0.94 : 1), W * 0.6);
+      x.filter = 'none';
+      x.globalAlpha = 1;
+      if (d.lk) txt(x, '🔒', W * 0.8, W * 0.82, `${Math.round(W * 0.24)}px ${SANS}`, '#fff', 'center');
+      else if (d.full) txt(x, '✔', W * 0.8, W * 0.82, `800 ${Math.round(W * 0.26)}px ${SANS}`, '#ffd23a', 'center');
+      else if (d.mx > 1)
+        for (let i = 0; i < d.mx; i++) {
+          const a = Math.PI / 2 - (i - (d.mx - 1) / 2) * 0.24;
+          x.fillStyle = i < d.n ? '#ffd23a' : '#6b6156';
+          x.beginPath();
+          x.arc(c + Math.cos(a) * R * 0.8, c + Math.sin(a) * R * 0.8, W * 0.032, 0, 7);
+          x.fill();
+        }
+    },
+    /* la elegida: dibujo grande, nombre y qué da */
+    leaf(x, d, W, H) {
+      plate(x, W, H, mix(d.col || '#e2c275', '#1c1916', 0.3), '#12100e', d.col || '#544b40', 5, 26);
+      pict(x, d, H * 0.48, H * 0.5, H * 0.66);
+      const X = H * 0.94,
+        w = W - X - 24;
+      txt(x, d.label || '', X, H * 0.21, `800 ${Math.round(H * 0.19)}px ${SERIF}`, '#efe9df', 'left', w);
+      x.fillStyle = '#d8cdbc';
+      x.font = `600 ${Math.round(H * 0.135)}px ${SANS}`;
+      x.textAlign = 'left';
+      wrap(x, d.desc || '', X, H * 0.43, w, H * 0.165, d.need ? 2 : 3);
+      if (d.need) txt(x, d.need, X, H * 0.84, `800 ${Math.round(H * 0.135)}px ${SANS}`, '#ff9a7a', 'left', w);
+    },
+    /* subir la habilidad: lo que cuesta, en dibujos */
+    price(x, d, W, H, on) {
+      x.globalAlpha = d.off ? 0.75 : 1;
+      plate(x, W, H, d.off ? '#2b2622' : '#e0283c', d.off ? '#171412' : '#a50d26', on && !d.off ? '#fff' : d.off ? '#544b40' : '#ff6b72', on && !d.off ? 10 : 5, 26);
+      const L = d.cost || [];
+      if (d.big) txt(x, d.big, W / 2, H / 2, `800 ${Math.round(H * 0.5)}px ${SANS}`, '#ffd23a', 'center');
+      else {
+        txt(x, '⬆', W / 2, H * 0.24, `800 ${Math.round(H * 0.26)}px ${SANS}`, d.off ? '#8b8175' : '#fff', 'center');
+        const n = L.length,
+          lh = n > 2 ? 0.19 : 0.25,
+          fs = Math.round(H * lh * 0.86);
+        L.forEach(([i, v, ok], j) => {
+          const y = H * (0.68 + (j - (n - 1) / 2) * lh);
+          txt(x, i, W * 0.36, y, `${fs}px ${SANS}`, '#fff', 'center');
+          txt(x, v, W * 0.5, y, `800 ${fs}px ${SANS}`, ok ? '#fff' : '#ff8a7a', 'left');
+        });
+      }
+      x.globalAlpha = 1;
+    },
     blade(x, d, W, H, on) {
       ink(x, W, H, on, '#15110f', d.rc);
       const g = x.createRadialGradient(W * 0.32, H / 2, 10, W * 0.32, H / 2, W * 0.34);
@@ -3022,31 +3652,31 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     },
     stone(x, d, W, H, on) {
       x.globalAlpha = d.off ? 0.5 : 1;
-      ink(x, W, H, on || d.sel, d.sel ? '#fff8e6' : '#f7f1e6', '#16110e');
+      ink(x, W, H, on || d.sel, d.sel ? '#33291a' : '#1c1916', '#544b40');
       x.fillStyle = d.col;
-      x.globalAlpha *= 0.28;
+      x.globalAlpha *= 0.34;
       x.beginPath();
       x.ellipse(W / 2, H * 0.36, W * 0.36, H * 0.22, 0, 0, 7);
       x.fill();
       x.globalAlpha = d.off ? 0.5 : 1;
-      wrapC(x, d.name, W / 2, H * 0.72, W - 20, H * 0.12, `700 ${Math.round(H * 0.105)}px ${SANS}`, '#3a2f28');
+      wrapC(x, d.name, W / 2, H * 0.72, W - 20, H * 0.12, `700 ${Math.round(H * 0.105)}px ${SANS}`, '#bdb3a3');
       // cuántas tienes
-      x.fillStyle = d.off ? '#8a8078' : '#c8102e';
+      x.fillStyle = d.off ? '#544b40' : '#c8102e';
       x.beginPath();
       x.arc(W - 30, 30, 23, 0, 7);
       x.fill();
       txt(x, String(d.n), W - 30, 32, `900 28px ${SANS}`, '#fff', 'center');
-      if (d.k) txt(x, d.k, 14, 30, `900 ${Math.round(H * 0.13)}px ${SERIF}`, '#16110e', 'left');
+      if (d.k) txt(x, d.k, 14, 30, `800 ${Math.round(H * 0.13)}px ${SERIF}`, '#efe9df', 'left');
       x.globalAlpha = 1;
     },
     tab(x, d, W, H, on) {
-      ink(x, W, H, on, d.sel ? '#16110e' : '#f7f1e6', d.rc);
+      ink(x, W, H, on, d.sel ? '#33291a' : '#1c1916', d.sel ? '#e2c275' : d.rc);
       const im = icon(d.type, d.rc);
       if (im) x.drawImage(im, 14, H * 0.12, H * 0.76, H * 0.76);
-      txt(x, d.name, H + 14, H / 2 + 1, `800 ${Math.round(H * 0.36)}px ${SANS}`, d.sel ? '#f7f0e2' : '#16110e', 'left', W - H - 30);
+      txt(x, d.name, H + 14, H / 2 + 1, `800 ${Math.round(H * 0.36)}px ${SANS}`, d.sel ? '#efe9df' : '#9f9585', 'left', W - H - 30);
     },
     merge(x, d, W, H, on) {
-      ink(x, W, H, on, on ? '#16110e' : '#efe6d6', '#16110e');
+      ink(x, W, H, on, '#26221e', '#c9a24a');
       const r = H * 0.27,
         f = `900 ${Math.round(H * 0.24)}px ${SERIF}`;
       let X = 22 + r;
@@ -3059,11 +3689,87 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       };
       for (let i = 0; i < d.n; i++, X += r * 1.25) dot(d.ca, d.ka[0]);
       X += r * 0.5;
-      txt(x, '→', X, H / 2, `900 ${Math.round(H * 0.44)}px ${SANS}`, on ? '#f7f0e2' : '#c8102e', 'center');
+      txt(x, '→', X, H / 2, `900 ${Math.round(H * 0.44)}px ${SANS}`, '#e2c275', 'center');
       X += r * 1.8;
       dot(d.cb, d.kb[0]);
-      txt(x, 'Juntar', X + r + 12, H / 2 + 1, `800 ${Math.round(H * 0.34)}px ${SANS}`, on ? '#f7f0e2' : '#16110e', 'left', W - X - r - 24);
+      txt(x, 'Juntar', X + r + 12, H / 2 + 1, `800 ${Math.round(H * 0.34)}px ${SANS}`, '#efe9df', 'left', W - X - r - 24);
     },
+  };
+
+  /* tarjetas de la tienda y del cofre */
+  DRAW.ware = (x, d, W, H, on) => {
+    plate(x, W, H, d.off ? '#1c1916' : mix(d.col || '#c9a24a', '#26221e', 0.2), '#151210', on ? '#de2441' : d.off ? '#3a342c' : '#c9a24a', on ? 10 : 5, 24);
+    // sombra de la bandeja
+    x.fillStyle = 'rgba(0,0,0,.45)';
+    x.beginPath();
+    x.ellipse(W / 2, H * 0.5, W * 0.32, H * 0.035, 0, 0, 7);
+    x.fill();
+    x.globalAlpha = d.off ? 0.5 : 1;
+    txt(x, d.fx, W / 2, H * 0.625, `800 ${Math.round(H * 0.105)}px ${SANS}`, '#efe9df', 'center', W - 20);
+    txt(x, d.name, W / 2, H * 0.735, `700 ${Math.round(H * 0.058)}px ${SANS}`, '#9f9585', 'center', W - 20);
+    x.globalAlpha = 1;
+    if (d.n > 0) {
+      x.fillStyle = d.poor ? '#3a342c' : '#c9a24a';
+      rr(x, 18, H * 0.795, W - 36, H * 0.15, 14);
+      x.fill();
+      txt(x, '魂 ' + d.c, W / 2, H * 0.873, `800 ${Math.round(H * 0.1)}px ${SANS}`, d.poor ? '#e0737f' : '#12100e', 'center');
+    } else txt(x, '✔', W / 2, H * 0.34, `800 ${Math.round(H * 0.3)}px ${SANS}`, '#68ad79', 'center');
+    if (d.n > 1) {
+      x.fillStyle = '#c8102e';
+      rr(x, W - 76, 14, 62, 46, 12);
+      x.fill();
+      txt(x, '×' + d.n, W - 45, 38, `800 32px ${SANS}`, '#fff', 'center');
+    }
+  };
+  DRAW.bag = (x, d, W, H) => {
+    plate(x, W, H, '#33291a', '#1a1511', '#c9a24a', 6, 26);
+    x.setLineDash([18, 14]);
+    x.strokeStyle = 'rgba(226,194,117,.5)';
+    x.lineWidth = 4;
+    rr(x, 22, 22, W - 44, H - 44, 18);
+    x.stroke();
+    x.setLineDash([]);
+    pict(x, d, H * 0.62, H / 2, H * 0.82);
+    txt(x, '魂', H * 1.2, H * 0.52, `800 ${Math.round(H * 0.42)}px ${SERIF}`, '#e2c275', 'left');
+    txt(x, String(d.tama), H * 1.72, H * 0.54, `800 ${Math.round(H * 0.5)}px ${SANS}`, '#efe9df', 'left', W - H * 1.8);
+  };
+  DRAW.chest = () => {};
+  DRAW.loot = (x, d, W, H) => {
+    plate(x, W, H, mix(d.col, '#1c1916', 0.36), '#12100e', d.col, 8, 28);
+    const cy = H * 0.34,
+      g = x.createRadialGradient(W / 2, cy, 4, W / 2, cy, W * 0.46);
+    g.addColorStop(0, mix(d.col, '#1c1916', 0.7));
+    g.addColorStop(1, 'rgba(28,25,22,0)');
+    x.fillStyle = g;
+    x.fillRect(12, 12, W - 24, H * 0.62);
+    pict(x, d, W / 2, cy, W * 0.52);
+    txt(x, d.name, W / 2, H * 0.655, `800 ${Math.round(H * 0.075)}px ${SERIF}`, '#efe9df', 'center', W - 24);
+    txt(x, d.fx, W / 2, H * 0.765, `800 ${Math.round(H * 0.075)}px ${SANS}`, '#e2c275', 'center', W - 20);
+    for (let i = 0; i < (d.max || 0); i++) {
+      x.beginPath();
+      x.arc(W / 2 + (i - (d.max - 1) / 2) * W * 0.13, H * 0.885, W * 0.042, 0, 7);
+      x.fillStyle = i < d.lv ? d.col : '#3a342c';
+      x.fill();
+      if (i === d.lv - 1) {
+        x.strokeStyle = '#fff';
+        x.lineWidth = 5;
+        x.stroke();
+      }
+    }
+  };
+  /* pareja de objetos que te transforma: dibujo + dibujo → kanji */
+  DRAW.pair = (x, d, W, H) => {
+    plate(x, W, H, mix(d.col, '#1c1916', d.done ? 0.5 : 0.2), '#12100e', d.col, 5, 18);
+    const f = `800 ${Math.round(H * 0.26)}px ${SANS}`,
+      one = (p, X) => {
+        pict(x, p, X, H * 0.42, H * 0.5);
+        txt(x, p.n + '/' + p.of, X, H * 0.8, f, p.n >= p.of ? '#68ad79' : '#bdb3a3', 'center');
+      };
+    one(d.a, W * 0.17);
+    txt(x, '+', W * 0.34, H * 0.45, `800 ${Math.round(H * 0.36)}px ${SANS}`, '#9f9585', 'center');
+    one(d.b, W * 0.5);
+    txt(x, '→', W * 0.68, H * 0.45, `800 ${Math.round(H * 0.36)}px ${SANS}`, '#e2c275', 'center');
+    txt(x, d.k, W * 0.86, H * 0.5, `800 ${Math.round(H * 0.56)}px ${SERIF}`, d.col, 'center', W * 0.26);
   };
   DRAW.steel = DRAW.stone;
   /* arma del suelo: solo informa; el que pesa es ▲ o ▼ */
@@ -3087,8 +3793,8 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
 
   /* una tarjeta o botón */
   function drawItem(it, d, w, h, hov, foc, pressed) {
-    const ppm = d.kind === 'card' ? 2800 : 2000,
-      cw = Math.min(d.kind === 'blade' ? 1024 : 768, Math.round(w * ppm)),
+    const ppm = d.kind === 'card' || d.kind === 'loot' ? 2800 : 2300,
+      cw = Math.min(d.kind === 'blade' || w > 0.4 ? 1024 : 768, Math.round(w * ppm)),
       ch = Math.max(16, Math.round((cw * h) / w));
     if (it.cv.width !== cw || it.cv.height !== ch) {
       it.cv.width = cw;
@@ -3097,141 +3803,203 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     }
     const x = it.x,
       W = cw,
-      H = ch,
-      u = W / (w * 1000); // px por mm
+      H = ch;
     x.clearRect(0, 0, W, H);
     const on = hov || foc;
     if (d.kind === 'info' && d.type) floorCard(x, d, W, H);
     else if (DRAW[d.kind]) DRAW[d.kind](x, d, W, H, on);
-    else if (d.kind === 'card') {
-      const kc = d.col || '#c8102e';
-      const g = x.createLinearGradient(0, 0, W * 0.4, H);
-      g.addColorStop(0, mix(kc, '#1d1916', 0.22));
-      g.addColorStop(0.72, '#141110');
-      x.fillStyle = g;
-      rr(x, 4, 4, W - 8, H - 8, 22);
-      x.fill();
-      if (on) {
-        x.shadowColor = 'rgba(200,16,46,.9)';
-        x.shadowBlur = 26;
-      }
-      x.strokeStyle = on ? '#e0283c' : d.rc || kc;
-      x.lineWidth = on ? 9 : 5;
-      rr(x, 6, 6, W - 12, H - 12, 20);
-      x.stroke();
-      x.shadowBlur = 0;
-      // kanji grande y tenue
-      if (d.kbg) {
-        x.fillStyle = kc;
-        x.globalAlpha = 0.13;
-        x.font = `900 ${Math.round(H * 0.42)}px ${SERIF}`;
-        x.textAlign = 'right';
-        x.textBaseline = 'alphabetic';
-        x.fillText(d.kbg, W - 8, H - 10);
-        x.globalAlpha = 1;
-      }
-      const P = Math.round(W * 0.08);
-      let y = P;
-      x.textBaseline = 'top';
-      x.textAlign = 'left';
-      x.font = `${Math.round(W * 0.15)}px ${SANS}`;
-      x.fillText(d.ico || '', P, y);
-      x.fillStyle = kc;
-      x.font = `800 ${Math.round(W * 0.062)}px ${SANS}`;
-      x.fillText(fit(x, (d.tag || '').toUpperCase(), W - P * 2 - W * 0.18), P + W * 0.2, y + W * 0.045);
-      y += W * 0.2;
-      x.fillStyle = '#f2ebdf';
-      x.font = `800 ${Math.round(W * 0.095)}px ${SERIF}`;
-      y = wrap(x, d.name || d.label || '', P, y, W - P * 2, W * 0.11, 2);
-      y += W * 0.03;
-      x.fillStyle = 'rgba(232,224,210,.82)';
-      x.font = `500 ${Math.round(W * 0.07)}px ${SANS}`;
-      y = wrap(x, d.desc || '', P, y, W - P * 2, W * 0.087, d.hint ? 5 : 6);
-      if (d.hint) {
-        x.fillStyle = '#ffd23a';
-        x.font = `800 ${Math.round(W * 0.064)}px ${SANS}`;
-        wrap(x, d.hint, P, Math.max(y + W * 0.02, H - P - W * 0.16), W - P * 2, W * 0.075, 2);
-      }
-      if (pressed) {
-        // sello 印 al elegir
-        x.save();
-        x.translate(W - P - W * 0.12, P + W * 0.12);
-        x.rotate(-0.12);
-        x.fillStyle = '#efe6d6';
-        rr(x, -W * 0.12, -W * 0.12, W * 0.24, W * 0.24, 8);
-        x.fill();
-        x.strokeStyle = '#c8102e';
-        x.lineWidth = 5;
-        x.stroke();
-        x.fillStyle = '#c8102e';
-        x.font = `900 ${Math.round(W * 0.15)}px ${SERIF}`;
-        x.textAlign = 'center';
-        x.textBaseline = 'middle';
-        x.fillText('印', 0, 2);
-        x.restore();
-      }
-    } else {
-      const info = d.kind === 'info';
-      const prim = !!d.primary;
-      let bg, fg, br;
-      if (info) {
-        bg = 'rgba(26,21,18,.06)';
-        fg = '#3a2f28';
-        br = null;
-      } else if (on) {
-        bg = prim ? '#e0283c' : '#16110e';
-        fg = '#f7f0e2';
-        br = '#c8102e';
-      } else if (prim) {
-        bg = '#c8102e';
-        fg = '#fff6ea';
-        br = '#7a0a1c';
-      } else {
-        bg = '#f7f1e6';
-        fg = '#16110e';
-        br = '#16110e';
-      }
-      x.fillStyle = bg;
-      rr(x, 4, 4, W - 8, H - 8, Math.min(18, H * 0.3));
-      x.fill();
-      if (br) {
-        x.strokeStyle = br;
-        x.lineWidth = on ? 7 : 4;
-        x.stroke();
-      }
-      if (on && !info && !d.big) {
-        // pincelada roja a la izquierda
-        x.fillStyle = '#c8102e';
-        rr(x, 10, H * 0.18, 12, H * 0.64, 6);
-        x.fill();
-      }
-      x.fillStyle = fg;
-      x.textBaseline = 'middle';
-      x.textAlign = info ? 'left' : 'center';
-      const fs = Math.round(H * (info ? 0.36 : 0.42));
-      x.font = `${prim || on ? 800 : 650} ${fs}px ${SANS}`;
-      if (d.big) {
-        // símbolo grande y una palabra debajo
-        x.font = `900 ${Math.round(H * 0.42)}px ${SERIF}`;
-        x.fillText(d.big, W / 2, H * (d.label ? 0.36 : 0.52));
-        x.font = `800 ${Math.round(H * 0.2)}px ${SANS}`;
-        x.fillText(fit(x, d.label, W - 16), W / 2, H * 0.76);
-        it.tex.needsUpdate = true;
-        return;
-      }
-      const txt = (d.ico ? d.ico + ' ' : '') + (d.label || d.name || '');
-      if (x.measureText(txt).width > W - 60 && !info) {
-        x.font = `${prim || on ? 800 : 650} ${Math.round(fs * 0.8)}px ${SANS}`;
-      }
-      x.fillText(fit(x, txt, W - 60), info ? 30 : W / 2, H / 2 + 1);
-      if (pressed) {
-        x.fillStyle = 'rgba(255,255,255,.35)';
-        rr(x, 4, 4, W - 8, H - 8, 16);
-        x.fill();
-      }
-    }
-    void u;
+    else if (d.kind === 'card') kcard(x, d, W, H, on, pressed);
+    else if (d.kind === 'tile') tile(x, d, W, H, on, pressed);
+    else button(x, d, W, H, on, pressed);
     it.tex.needsUpdate = true;
+  }
+
+  /* el dibujo de una casilla: arma, ilustración, emoji o kanji */
+  function pict(x, d, X, Y, z) {
+    const im = d.type ? icon(d.type, d.ic || '#c8102e') : d.svg ? icon('svg:' + d.svg, d.ic || '') : null;
+    if (im) return x.drawImage(im, X - z / 2, Y - z / 2, z, z);
+    if (d.type || d.svg || !d.ico) return;
+    const kan = /[\u3400-\u9fff]/.test(d.ico);
+    if (d.ico2) txt(x, d.ico2, X + z * 0.46, Y + z * 0.4, `${Math.round(z * 0.5)}px ${SERIF}`, '#fff', 'center');
+    txt(x, d.ico, X, Y + z * 0.04, `800 ${Math.round(z * (kan && d.ico.length > 1 ? 0.5 : 0.86))}px ${kan ? SERIF : SANS}`, d.ic || '#efe9df', 'center');
+  }
+  function plate(x, W, H, c0, c1, br, lw, R) {
+    const g = x.createLinearGradient(0, 0, W * 0.3, H);
+    g.addColorStop(0, c0);
+    g.addColorStop(1, c1);
+    x.fillStyle = g;
+    rr(x, 6, 6, W - 12, H - 12, R);
+    x.fill();
+    x.strokeStyle = br;
+    x.lineWidth = lw;
+    x.stroke();
+  }
+  /* casilla: un dibujo grande y, como mucho, una o dos palabras */
+  function tile(x, d, W, H, on, pressed) {
+    const c = d.col || '#e2c275',
+      act = d.on || d.primary;
+    x.globalAlpha = d.off ? 0.45 : 1;
+    if (d.primary) plate(x, W, H, '#de2441', '#a50d26', on ? '#fff' : '#de2441', on ? 9 : 4, H * 0.12);
+    else plate(x, W, H, act ? mix(c, '#1c1916', 0.28) : '#26221e', '#151210', on ? '#de2441' : act ? c : '#544b40', on ? 10 : act ? 6 : 4, H * 0.12);
+    const lab = d.label && H > 60,
+      z = Math.min(W * 0.72, H * (lab ? 0.56 : 0.74)),
+      cy = lab ? H * 0.4 : H * 0.5;
+    if (!d.primary) {
+      const g = x.createRadialGradient(W / 2, cy, 4, W / 2, cy, z * 0.72);
+      g.addColorStop(0, mix(c, '#1c1916', act ? 0.5 : 0.22));
+      g.addColorStop(1, 'rgba(28,25,22,0)');
+      x.fillStyle = g;
+      x.fillRect(12, 12, W - 24, H - 24);
+    }
+    pict(x, d, W / 2, cy, z);
+    if (lab) {
+      let fs = Math.round(Math.min(H * 0.17, W * 0.17));
+      do x.font = `800 ${fs}px ${SANS}`;
+      while (x.measureText(d.label).width > W - 26 && --fs > H * 0.105);
+      txt(x, d.label, W / 2, H * (d.bar != null ? 0.75 : 0.83), `800 ${fs}px ${SANS}`, d.lc || '#efe9df', 'center', W - 22);
+    }
+    if (d.bar != null) {
+      x.fillStyle = '#000';
+      rr(x, W * 0.12, H * 0.87, W * 0.76, H * 0.055, H * 0.025);
+      x.fill();
+      x.fillStyle = '#c9a24a';
+      rr(x, W * 0.12, H * 0.87, Math.max(H * 0.055, W * 0.76 * d.bar), H * 0.055, H * 0.025);
+      if (d.bar > 0) x.fill();
+    }
+    if (d.tog != null) pill(x, W - 20 - H * 0.36, H * 0.07, H * 0.36, H * 0.19, d.tog);
+    if (d.badge) {
+      const f = Math.round(H * 0.17);
+      x.font = `800 ${f}px ${SANS}`;
+      const w = Math.max(f * 1.35, x.measureText(d.badge).width + f * 0.6);
+      x.fillStyle = d.bc || '#12100e';
+      rr(x, W - w - 12, 12, w, f * 1.35, f * 0.35);
+      x.fill();
+      txt(x, d.badge, W - 12 - w / 2, 13 + f * 0.7, `800 ${f}px ${SANS}`, d.bt || '#efe9df', 'center');
+    }
+    if (pressed) flash(x, W, H);
+    x.globalAlpha = 1;
+  }
+  /* interruptor: se entiende sin leer */
+  function pill(x, X, Y, w, h, on) {
+    x.fillStyle = on ? '#68ad79' : '#3a342c';
+    rr(x, X, Y, w, h, h / 2);
+    x.fill();
+    x.fillStyle = '#efe9df';
+    x.beginPath();
+    x.arc(on ? X + w - h / 2 : X + h / 2, Y + h / 2, h * 0.36, 0, 7);
+    x.fill();
+  }
+  function flash(x, W, H) {
+    x.fillStyle = 'rgba(255,255,255,.3)';
+    rr(x, 6, 6, W - 12, H - 12, 18);
+    x.fill();
+  }
+  /* carta de los kami: el dibujo manda; la descripción, pequeña debajo */
+  function kcard(x, d, W, H, on, pressed) {
+    const kc = d.col || '#c8102e';
+    if (on) {
+      x.shadowColor = kc;
+      x.shadowBlur = 30;
+    }
+    plate(x, W, H, mix(kc, '#1c1916', 0.3), '#12100e', on ? '#efe9df' : d.rc || kc, on ? 12 : 8, 34);
+    x.shadowBlur = 0;
+    if (d.kbg) {
+      x.globalAlpha = 0.13;
+      const n = [...d.kbg].length;
+      txt(x, d.kbg, W / 2, H * 0.3, `800 ${Math.round(Math.min(W * 0.9, (W * 1.0) / n))}px ${SERIF}`, kc, 'center');
+      x.globalAlpha = 1;
+    }
+    const cy = H * 0.29,
+      g = x.createRadialGradient(W / 2, cy, 8, W / 2, cy, W * 0.42);
+    g.addColorStop(0, mix(kc, '#1c1916', 0.62));
+    g.addColorStop(1, 'rgba(28,25,22,0)');
+    x.fillStyle = g;
+    x.fillRect(14, 14, W - 28, H * 0.6);
+    pict(x, d, W / 2, cy, W * 0.46);
+    // a qué botón va: su kanji en una chapa
+    if (d.tag) {
+      x.font = `800 ${Math.round(W * 0.066)}px ${SANS}`;
+      const t = fit(x, d.tag, W * 0.72),
+        w = x.measureText(t).width + W * 0.09;
+      x.fillStyle = kc;
+      rr(x, W / 2 - w / 2, H * 0.478, w, W * 0.11, W * 0.055);
+      x.fill();
+      txt(x, t, W / 2, H * 0.478 + W * 0.057, `800 ${Math.round(W * 0.066)}px ${SANS}`, '#12100e', 'center');
+    }
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = '#efe9df';
+    let fs = W * 0.105;
+    const nm = d.name || d.label || '';
+    do x.font = `800 ${Math.round(fs)}px ${SERIF}`;
+    while (x.measureText(nm).width > W * 0.88 && (fs -= 2) > W * 0.078);
+    let y = wrap(x, nm, W / 2, H * 0.62, W * 0.88, W * 0.11, 2);
+    x.fillStyle = '#bdb3a3';
+    x.font = `500 ${Math.round(W * 0.066)}px ${SANS}`;
+    wrap(x, d.desc || '', W / 2, y + W * 0.005, W * 0.86, W * 0.084, d.hint ? 2 : 3);
+    if (d.hint) {
+      x.fillStyle = '#e2c275';
+      x.font = `800 ${Math.round(W * 0.064)}px ${SANS}`;
+      wrap(x, d.hint, W / 2, H * 0.935, W * 0.88, W * 0.075, 1);
+    }
+    if (pressed) {
+      // sello 印 al elegir
+      x.save();
+      x.translate(W * 0.82, H * 0.13);
+      x.rotate(-0.12);
+      x.fillStyle = '#efe9df';
+      rr(x, -W * 0.12, -W * 0.12, W * 0.24, W * 0.24, 8);
+      x.fill();
+      x.strokeStyle = '#c8102e';
+      x.lineWidth = 6;
+      x.stroke();
+      txt(x, '✔', 0, 2, `800 ${Math.round(W * 0.16)}px ${SANS}`, '#c8102e', 'center');
+      x.restore();
+    }
+  }
+  /* botón ancho: dibujo a la izquierda y una palabra */
+  function button(x, d, W, H, on, pressed) {
+    const info = d.kind === 'info',
+      prim = !!d.primary;
+    x.globalAlpha = d.off ? 0.45 : 1;
+    if (!info) plate(x, W, H, prim ? '#de2441' : d.on ? '#17231b' : '#26221e', prim ? '#b00e29' : '#151210', on ? (prim ? '#fff' : '#de2441') : prim ? '#de2441' : d.on ? '#68ad79' : '#544b40', on ? 9 : 4, Math.min(22, H * 0.22));
+    if (d.big) {
+      // símbolo grande y una palabra debajo
+      txt(x, d.big, W / 2, H * (d.label ? 0.38 : 0.52), `800 ${Math.round(H * 0.44)}px ${SERIF}`, '#efe9df', 'center');
+      if (d.label) txt(x, d.label, W / 2, H * 0.78, `800 ${Math.round(H * 0.2)}px ${SANS}`, '#e2c275', 'center', W - 16);
+      if (pressed) flash(x, W, H);
+      x.globalAlpha = 1;
+      return;
+    }
+    const lab = d.label || d.name || '',
+      pic = !!(d.type || d.svg || d.ico),
+      z = H * (prim ? 0.6 : 0.62),
+      right = d.tog != null ? H * 1.15 : 24;
+    let fs = Math.round(H * (prim ? 0.42 : info ? 0.34 : 0.36));
+    const F = () => `800 ${fs}px ${prim ? SERIF : SANS}`;
+    x.font = F();
+    const room = W - 40 - (pic ? z + 18 : 0) - (right - 24);
+    if (info) {
+      const two = x.measureText(lab).width > room;
+      if (two) fs = Math.round(H * 0.25);
+      x.font = `700 ${fs}px ${SANS}`;
+      x.fillStyle = '#bdb3a3';
+      x.textBaseline = 'middle';
+      x.textAlign = 'left';
+      if (pic) pict(x, d, 24 + z / 2, H / 2, z);
+      wrap(x, lab, pic ? z + 46 : 24, two ? H * 0.32 : H / 2, W - (pic ? z + 66 : 48), H * 0.34, 2);
+      x.globalAlpha = 1;
+      return;
+    }
+    while (x.measureText(lab).width > room && --fs > H * 0.22) x.font = F();
+    const tw = Math.min(room, x.measureText(lab).width),
+      w = tw + (pic ? z + 18 : 0),
+      X = d.tog != null ? 26 : (W - w) / 2;
+    if (pic) pict(x, d, X + z / 2, H / 2, z);
+    txt(x, lab, X + (pic ? z + 18 : 0), H / 2 + 2, F(), prim ? '#fff6ea' : '#efe9df', 'left', room);
+    if (d.tog != null) pill(x, W - 22 - H * 0.82, H * 0.28, H * 0.82, H * 0.44, d.tog);
+    if (pressed) flash(x, W, H);
+    x.globalAlpha = 1;
   }
   function wrap(x, s, X, Y, w, lh, max) {
     const words = String(s).replace(/\s+/g, ' ').trim().split(' ');
@@ -3307,6 +4075,9 @@ export const SRXR = {
   windowHalf,
   followOn,
   followCenter,
+  keepIn,
+  edgeMargin,
+  EDGE_DEF,
   clipPlanes,
   inWindow,
   ZONE_DEF,
@@ -3335,6 +4106,15 @@ export const SRXR = {
   PICK_DEF,
   benchLayout,
   pickLayout,
+  TILE_DEF,
+  TREE_DEF,
+  treeAt,
+  treeLayout,
+  tileLayout,
+  SHOP_DEF,
+  shopLayout,
+  CHEST_DEF,
+  chestLayout,
   rubStep,
   hammerStep,
   createTable,

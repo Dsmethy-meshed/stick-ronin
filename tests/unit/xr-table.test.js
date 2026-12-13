@@ -171,7 +171,7 @@ describe('agarrar, girar, escalar y seguir', () => {
 
 describe('recorte del diorama', () => {
   it('lo que queda dentro de la ventana y sobre la peana se ve; lo de fuera no', () => {
-    const pl = clipPlanes([10, 0, -5], 27, -3.4);
+    const pl = clipPlanes([10, 0, -5], 27, -3.4).slice(0, 5); // los otros dos solo marcan al rōnin
     const vis = (p) => pl.every((q) => q.n[0] * p[0] + q.n[1] * p[1] + q.n[2] * p[2] + q.c >= 0);
     expect(vis([10, 0, -5])).toBe(true);
     expect(vis([36.9, 5, -5])).toBe(true);

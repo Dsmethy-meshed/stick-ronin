@@ -236,6 +236,20 @@ Daniel: «implementa también el sistema de mejora en la partida […] buena y s
 - Evidencia: `tests/unit/xr-forge.test.js` (9) y `verify-xr.mjs` (coger, frotar una sola vez, martillo ×2, láser, toque corto, juntar, cambiar de arma, seguir, arma del suelo). Capturas `xr-08*.png`.
 - **Falta en el Quest:** si el banco queda a buena altura y si 32 cm de roce es cómodo (`RUB_DEF.len`).
 
+## Tienda, cofres, límite, marcador y árbol (13 dic 2026)
+
+Daniel: «en VR hay que evitar leer lo máximo posible», «el árbol tiene que ser como el árbol» y nada de símbolos en otro idioma.
+
+- [x] **Tienda** (`arShop`, `shopLayout`): coges el objeto y lo echas al hatillo; con el láser basta un toque.
+- [x] **Cofre** (`arChest`, `chestLayout`): levantas la tapa.
+- [x] **Límite del mapa:** el borde se deshace solo en la parte inaccesible; al llegar al límite jugable se ve limpio.
+- [x] **Vida y gancho:** marcador más alto y legible; gancho más pequeño y de frente.
+- [x] **Menús** (`arMenu`, `ARI`, `tileLayout`): casillas con dibujo, casi sin texto.
+- [x] **Árbol entero** (`arTree`, `treeLayout`, `treeAt`, `drawTree`): 1,46 × 0,98 m, a 1 m. Siete ramas con sus 60 habilidades. Gris con candado = cerrada; aro dorado = te llega; puntos = nivel; flores = tuya. Apuntar enseña qué es; se sube con el botón rojo. Los logros siguen en casillas.
+- [x] **Pulsaciones solas:** un panel nuevo que se abre encima de la mano no se pulsa hasta apartarla más de 3 cm (`pokeStep`, `MN.shownAt`).
+- Evidencia: Vitest 156/156, `verify-xr.mjs` tres veces seguidas sin fallos y `verify-all.mjs`. La prueba de los kanji falla si se cuela uno sin dibujo (comprobado). No ejecutado: gafas reales, Android real, linter (el proyecto no tiene). Volver atrás: revertir el commit. Capturas `xr-09*` a `xr-14*`.
+- **Falta en el Quest:** tamaño de los dibujos del árbol y si el panel queda cómodo a 1 m.
+
 ## Siguiente paso
 
 Daniel lo prueba en las Quest 3 con el enlace de `dev`: comodidad del tamaño, si el rōnin se ve bien, fps en la oleada 10 y si quiere `depth-sensing`.

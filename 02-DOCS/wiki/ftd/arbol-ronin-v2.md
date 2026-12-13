@@ -147,6 +147,11 @@ Pruebas en el navegador con Playwright (`__tree.mjs` y `__tree2.mjs`, sin subir)
 - Sin errores, 33/33 tests y e2e en verde.
 - El detector de Impeccable solo marca el brillo dorado de rareza y cofres. Es intencionado: el estilo del juego pide brillos en vez de texto.
 
+## Dibujo del árbol (13 dic 2026)
+
+- Cada pestaña es una rama que crece de abajo arriba (`mtRender`): corteza en SVG con curvas, savia del color de la rama en lo abierto, flores de cerezo en lo comprado y el sol rojo detrás. Se abre por el tronco y conserva el desplazamiento al comprar.
+- Los kanji de los nodos son ahora dibujos (`tools/iconos`). En la Mesa AR sale el árbol entero: `mesa-ar-quest.md`.
+
 ## Pendiente
 - Probarlo en Android y ajustar los costes.
 - Qué hacer con los recursos que sobran cuando el árbol está completo.

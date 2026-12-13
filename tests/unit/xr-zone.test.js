@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ARM_DEFAULTS, roomStep, inPoly, polyYaw, fitZone, dragZone, zoneCorners, zoomRange, inWindow, followCenter, clipPlanes, shardCenters, punchStep } from '../../src/engine/xr-table.js';
+import { ARM_DEFAULTS, roomStep, inPoly, polyYaw, fitZone, dragZone, zoneCorners, zoomRange, inWindow, followCenter, keepIn, edgeMargin, EDGE_DEF, clipPlanes, shardCenters, punchStep } from '../../src/engine/xr-table.js';
 
 const rect = (cx, cz, w, d, a) => zoneCorners({ x: cx, z: cz, yaw: a, w, d });
 
@@ -60,7 +60,8 @@ describe('zoom jugable', () => {
       for (const [w, d] of [[1.2, 1.2], [0.4, 0.5], [2, 0.8], [2, 2], [2, 0.35]]) {
         const r = zoomRange({ w, d }, bound);
         expect(r.min).toBeGreaterThanOrEqual(ARM_DEFAULTS.minScale);
-        expect(Math.max(w, d) / r.min).toBeLessThanOrEqual(2 * bound + 1e-6);
+        // fuera del mapa solo asoma lo que ocupa el borde
+        expect(Math.max(w, d) / r.min).toBeLessThanOrEqual(2 * (bound + edgeMargin([w / 2 / r.min, d / 2 / r.min])) + 1e-6);
         expect(r.max).toBeGreaterThanOrEqual(r.min);
         expect(r.max).toBeLessThanOrEqual(1 / 12 + 1e-9);
       }
@@ -78,12 +79,34 @@ describe('ventana rectangular', () => {
   it('inWindow y los planos de recorte dicen lo mismo', () => {
     const c = [3, 0, -4],
       h = [12, 7],
-      pl = clipPlanes(c, h, -3);
+      pl = clipPlanes(c, h, -3).slice(0, 5);
     for (const [x, z] of [[14, -4], [16, -4], [3, 2.9], [3, 3.2], [-9.2, 0]]) {
       const v = pl.every((q) => q.n[0] * x + q.n[2] * z + q.c >= (q.n[1] ? -1e9 : 0));
       expect(inWindow(c, h, x, z)).toBe(v);
     }
     expect(inWindow(c, h, 16, -4, 1.5)).toBe(true);
+  });
+});
+
+describe('límite del mapa', () => {
+  it('al llegar al límite, el borde deshecho cae fuera de lo jugable', () => {
+    const h = [11, 8],
+      b = 39;
+    let c = [0, 0, 0];
+    for (let i = 0; i < 900; i++) c = keepIn(followCenter(c, [b, 0, b], 1 / 60, 2.2, h, b, true, edgeMargin(h)), [b, 0, b], h, b);
+    const band = EDGE_DEF.band * 1.5 * 16; // la franja y su ondulación
+    expect(c[0] + h[0] - b).toBeGreaterThanOrEqual(band - 1e-6);
+    expect(c[2] + h[1] - b).toBeGreaterThanOrEqual(band - 1e-6);
+  });
+  it('corriendo o con el tablero fijo, el rōnin nunca entra en el borde', () => {
+    const h = [8, 8];
+    let c = [0, 0, 0];
+    for (let x = 0; x < 30; x += 0.5) {
+      c = keepIn(c, [x, 0, -x], h, 39);
+      expect(h[0] - Math.abs(x - c[0])).toBeGreaterThanOrEqual(4 - 1e-6);
+      expect(h[1] - Math.abs(-x - c[2])).toBeGreaterThanOrEqual(4 - 1e-6);
+    }
+    expect(keepIn([1, 0, 1], [2, 0, 0], h, 39)).toEqual([1, 0, 1]); // cerca del centro no mueve nada
   });
 });
 

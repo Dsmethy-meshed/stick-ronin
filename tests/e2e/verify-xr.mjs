@@ -183,7 +183,7 @@ try {
   await press('right', 'trigger');
   await frames(4);
   st = await page.evaluate(() => ({ placing: XRS.placing, pos: XRS.board.pos, zone: XRS.zone, clip: XRS.dbg().clip, menu: XRS.rig.getObjectByName('XR_MENU').visible }));
-  !st.placing && st.clip === 5 && Math.abs(st.zone.w - 0.9) < 0.12 && Math.abs(st.zone.d - 0.75) < 0.12 ? ok('el mapa ocupa la zona elegida: ' + (st.zone.w * 100).toFixed(0) + '×' + (st.zone.d * 100).toFixed(0) + ' cm') : fail('no se colocó: ' + JSON.stringify(st));
+  !st.placing && st.clip === 7 && Math.abs(st.zone.w - 0.9) < 0.12 && Math.abs(st.zone.d - 0.75) < 0.12 ? ok('el mapa ocupa la zona elegida: ' + (st.zone.w * 100).toFixed(0) + '×' + (st.zone.d * 100).toFixed(0) + ' cm') : fail('no se colocó: ' + JSON.stringify(st));
   st.menu ? ok('menú 3D visible delante de ti, al alcance de la mano') : fail('no se ve el menú 3D en AR');
   if (process.env.XR_DEBUG) console.log('[menu]', JSON.stringify(await page.evaluate(() => XRS.dbgMenu())));
   await page.waitForTimeout(500);
@@ -329,7 +329,7 @@ try {
       const want = [-Math.sin(a), -Math.cos(a)];
       const hud = await page.evaluate(() => { const b = XRS.board.pos, h = XRS.hudPos(); return [h[0] - b[0], h[2] - b[2]]; });
       const hl = Math.hypot(...hud);
-      res.push(r[0] * want[0] + r[1] * want[1] > 0.98 && (hud[0] * -want[0] + hud[1] * -want[1]) / hl > 0.95);
+      res.push(r[0] * want[0] + r[1] * want[1] > 0.98 && (hud[0] * want[0] + hud[1] * want[1]) / hl > 0.95); // marcador enfrente
     }
     res.every(Boolean) ? ok('jugable desde los 4 lados de la mesa: adelante es siempre hacia donde miras y el marcador te sigue') : fail('lados: ' + res.join());
     await pose();
@@ -351,7 +351,7 @@ try {
     const trig = (v) => page.evaluate((v) => window.__xrd.controllers.right.updateButtonValue('trigger', v), v);
     const look = async () => {
       await frames(25);
-      await page.evaluate(() => { const i = XRS.drawn().findIndex((d) => d.kind === 'blade' || d.kind === 'info'), m = XRS.menuPoint(i), d = window.__xrd, h = d.position; const v = [m.p[0] - h.x, m.p[1] - 0.05 - h.y, m.p[2] - h.z], y = Math.atan2(-v[0], -v[2]), x = Math.atan2(v[1], Math.hypot(v[0], v[2])); d.quaternion.set(Math.cos(y / 2) * Math.sin(x / 2), Math.sin(y / 2) * Math.cos(x / 2), -Math.sin(y / 2) * Math.sin(x / 2), Math.cos(y / 2) * Math.cos(x / 2)); });
+      await page.evaluate(() => { const i = XRS.drawn().findIndex((d) => d.kind === 'blade' || d.kind === 'info' || d.kind === 'ware' || d.kind === 'chest'), m = XRS.menuPoint(i), d = window.__xrd, h = d.position; const v = [m.p[0] - h.x, m.p[1] - 0.05 - h.y, m.p[2] - h.z], y = Math.atan2(-v[0], -v[2]), x = Math.atan2(v[1], Math.hypot(v[0], v[2])); d.quaternion.set(Math.cos(y / 2) * Math.sin(x / 2), Math.sin(y / 2) * Math.cos(x / 2), -Math.sin(y / 2) * Math.sin(x / 2), Math.cos(y / 2) * Math.cos(x / 2)); });
       await frames(6);
     };
 
@@ -449,6 +449,111 @@ try {
       const e = await page.evaluate(() => ({ st: XRS.dbg().state, bench: !!(XRS.menuLay() && XRS.menuLay().bench), kgo: XRS.dbg().kgo }));
       !e.bench ? ok('«Seguir» sale de la forja (' + (e.kgo || e.st) + ')') : fail('no sale de la forja: ' + JSON.stringify(e));
     }
+    // 3. tienda: coger y echar al hatillo, láser, y lo que no puedes pagar
+    const sees = async () => { await look(); await frames(10); };
+    await page.evaluate(() => XRS.dbgShop(120));
+    await page.waitForFunction(() => XRS.menuLay() && XRS.menuLay().shop, null, { timeout: 8000 }).catch(() => {});
+    await sees();
+    I = await items();
+    const wares = I.map((d, i) => (d.kind === 'ware' && !d.off ? i : -1)).filter((i) => i >= 0), bag = at((d) => d.kind === 'bag');
+    if (!wares.length || bag < 0) fail('no sale la tienda en 3D: ' + JSON.stringify(I));
+    else {
+      ok('tienda: ' + I.map((d) => (d.kind === 'ware' ? d.ico + d.c : d.kind)).join(' · '));
+      await hand(wares[0], 0.5, 0.35); await frames(10);
+      await page.screenshot({ path: path.join(shotsDir, 'xr-09a-tienda.png') });
+      const t0 = (await run()).tama;
+      await hand(wares[0], 0.04); await frames(3); await hand(wares[0], -0.01); await frames(3); await hand(wares[0], 0.02); await frames(3);
+      (await run()).tama === t0 ? ok('rozar un objeto no lo compra') : fail('un roce compró');
+      await trig(1); await frames(3); await hand(wares[0], 0.25); await frames(4); await trig(0); await frames(4);
+      (await run()).tama === t0 ? ok('soltarlo fuera del hatillo no lo compra') : fail('compró fuera del hatillo');
+      await hand(wares[0], 0.02); await frames(3); await trig(1); await frames(3); await hand(bag, 0.04); await frames(4);
+      await page.screenshot({ path: path.join(shotsDir, 'xr-09b-hatillo.png') });
+      await trig(0); await frames(12);
+      const t1 = (await run()).tama;
+      t1 === t0 - I[wares[0]].c ? ok('echarlo al hatillo lo compra (' + t0 + ' → ' + t1 + ' 魂)') : fail('hatillo: ' + t0 + ' → ' + t1 + ' precio ' + I[wares[0]].c);
+      await hand(wares[0], 0.5, 0.35);
+      I = await items();
+      const w2 = at((d) => d.kind === 'ware' && !d.off);
+      if (w2 >= 0) { await aim(w2); await frames(4); await press('right', 'trigger', 2); await frames(30); const t2 = (await run()).tama; t2 === t1 - I[w2].c ? ok('con el láser, un toque también compra') : fail('láser en la tienda: ' + t1 + ' → ' + t2); }
+      await page.evaluate(() => XRS.dbgShop(0)); await frames(14);
+      I = await items();
+      I.filter((d) => d.kind === 'ware').every((d) => d.off) ? ok('sin tama, todo sale apagado pero a la vista') : fail('sin tama se puede comprar');
+      const go = at((d) => d.kind === 'btn');
+      await hand(go, 0.05); await frames(3); await hand(go, -0.01); await frames(3); await hand(go, 0.2); await page.waitForTimeout(400); await frames(6);
+      (await page.evaluate(() => !!(XRS.menuLay() && XRS.menuLay().shop))) ? fail('no sale de la tienda') : ok('«Seguir» sale de la tienda');
+    }
+    // 4. cofre: levantar la tapa con la mano, y con el láser
+    for (const how of ['mano', 'láser']) {
+      await page.evaluate((g) => XRS.dbgShop(0, g), how === 'mano' ? 1 : 0);
+      await page.waitForFunction(() => XRS.menuLay() && XRS.menuLay().chest, null, { timeout: 8000 }).catch(() => {});
+      await sees();
+      I = await items();
+      const c = at((d) => d.kind === 'chest');
+      if (c < 0 || I[c].open) { fail('no sale el cofre cerrado: ' + JSON.stringify(I)); break; }
+      if (how === 'mano') {
+        await hand(c, 0.5, 0.35); await frames(6);
+        await page.screenshot({ path: path.join(shotsDir, 'xr-10a-cofre.png') });
+        await hand(c, 0.02); await frames(3); await trig(1); await frames(3);
+        const up = (dy) => page.evaluate((dy) => { const p = window.__xrd.controllers.right.position; p.set(p.x, p.y + dy, p.z); }, dy);
+        await up(0.05); await frames(4);
+        const half = await page.evaluate(() => XRS.chest());
+        half.lift > 0.3 && half.lift < 1 ? ok('la tapa sigue a tu mano') : fail('tapa: ' + JSON.stringify(half));
+        await up(0.07); await frames(4); await trig(0);
+      } else { await aim(c); await frames(4); await press('right', 'trigger', 2); }
+      await page.waitForTimeout(1600); await frames(10);
+      I = await items();
+      const n = I.filter((d) => d.kind === 'loot').length;
+      n >= 1 && I[at((d) => d.kind === 'chest')].open ? ok('cofre abierto con ' + how + ': ' + I.filter((d) => d.kind === 'loot').map((d) => d.ico + ' ' + d.name).join(' · ')) : fail('el cofre no se abre con ' + how + ': ' + JSON.stringify(I));
+      if (how === 'mano') { await hand(at((d) => d.kind === 'btn'), 0.5, 0.35); await frames(6); await page.screenshot({ path: path.join(shotsDir, 'xr-10b-tesoro.png') }); }
+      const go = at((d) => d.kind === 'btn');
+      await aim(go); await frames(4); await press('right', 'trigger', 2); await page.waitForTimeout(300); await frames(6);
+      const st = await page.evaluate(() => XRS.dbg().state);
+      st === 'play' ? ok('«Seguir» vuelve a la partida') : fail('el cofre no se cierra: ' + st);
+    }
+    await pose();
+    await frames(10);
+    // menús con dibujos: cada uno sale, cabe y casi todo lleva dibujo
+    for (const k of ['pause', 'set', 'arm', 'tree', 'log', 'info', 'pause']) {
+      await page.evaluate((k) => { const s = document.getElementById('keys'); s.style.display = 'none'; XRS.dbgMenu(k); }, k);
+      await page.waitForTimeout(800); await pose(); await frames(12);
+      const m = await page.evaluate(() => { const L = XRS.menuLay(), D = XRS.drawn(); return L && { n: D.length, pic: D.filter((d) => d.svg || d.ico || d.type || d.tog != null || d.on != null).length, H: L.H }; });
+      m && m.n && m.H < (k === 'tree' ? 1 : 0.7) && m.pic / m.n > 0.7 ? ok('menú ' + k + ': ' + m.pic + ' de ' + m.n + ' con dibujo') : fail('menú ' + k + ': ' + JSON.stringify(m));
+      if (k === 'tree') {
+        // el árbol entero: 60 habilidades; con el láser se elige una de otra rama y se sube
+        await page.evaluate(() => XRS.dbgTree(5000)); await frames(12);
+        const D = await items(), nn = D.filter((d) => d && d.kind === 'node').length, t = D.findIndex((d) => d && d.ico === '体');
+        await aim(t); await frames(4); await press('right', 'trigger', 2); await page.waitForTimeout(300); await frames(12);
+        const s1 = await page.evaluate(() => XRS.dbgTree()), by = (await items()).findIndex((d) => d && d.kind === 'price');
+        await page.screenshot({ path: path.join(shotsDir, 'xr-14-arbol.png') });
+        await aim(by); await frames(4); await press('right', 'trigger', 2); await page.waitForTimeout(300); await frames(12);
+        const s2 = await page.evaluate(() => XRS.dbgTree());
+        nn === 60 && s1.sel === 'hp' && s1.tab === 1 && (s2.t.hp | 0) === (s1.t.hp | 0) + 1 && s2.gold < s1.gold ? ok('el árbol entero: 60 dibujos, eliges una de otra rama y la subes con el láser') : fail('árbol: ' + JSON.stringify({ nn, t, by, s1, s2 }));
+      }
+      await page.evaluate(() => { const h = window.__xrd; h.quaternion.set(-0.13, 0, 0, 0.991); }); await frames(4);
+      await page.screenshot({ path: path.join(shotsDir, 'xr-13-' + k + '.png') });
+    }
+    await page.evaluate(() => XRS.dbgMenu('play')); await frames(8);
+    // 5. al llegar al límite del mapa, lo jugable se ve entero
+    await page.evaluate(() => { XRS.hold(false); XRS.dbgAt(0, 36.5); });
+    await page.waitForTimeout(1500); await frames(30);
+    const E = await page.evaluate(() => ({ c: XRS.board.center, h: XRS.half, P: XRS.dbg().P, hook: XRS.dbgHook() }));
+    const over = E.c[2] + E.h[1] - 39, need = 0.15 * 2 * Math.min(...E.h);
+    Math.abs(over - need) < 0.6 && E.c[2] + E.h[1] - E.P[1] > need ? ok('en el límite, el borde deshecho cae ' + over.toFixed(1) + ' m fuera del mapa y el rōnin queda dentro') : fail('límite del mapa: ' + JSON.stringify({ E, over, need }));
+    const lean = () => page.evaluate(() => { const d = window.__xrd, b = XRS.board.pos; d.position.set(b[0], b[1] + 0.5, b[2] + 0.6); d.quaternion.set(-0.3, 0, 0, 0.954); });
+    await lean(); await frames(60);
+    await page.screenshot({ path: path.join(shotsDir, 'xr-11-limite.png') });
+    // marca del gancho: te mira y mide lo mismo con cualquier zoom
+    let hk = null;
+    for (const [x, z] of [[0, 8], [8, 0], [-8, 6], [0, -10], [12, 12], [-14, -6], [4, 20]]) {
+      await page.evaluate(([x, z]) => XRS.dbgAt(x, z), [x, z]); await page.waitForTimeout(350); await lean(); await frames(6);
+      hk = await page.evaluate(() => { const h = XRS.dbgHook(); if (!h.on) return null; const [x, y, z, w] = h.q, f = [2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)], c = XRS.headG(), v = h.p.map((a, i) => c[i] - a), l = Math.hypot(...v); return { cm: h.s * 0.76 * XRS.board.scale * 100, dot: f.reduce((a, b, i) => a + (b * v[i]) / l, 0) }; });
+      if (hk) break;
+    }
+    if (!hk) console.log('[XR] – marca del gancho: no salió ninguna en la prueba');
+    else {
+      hk.dot > 0.99 && hk.cm > 0.8 && hk.cm < 4.2 ? ok('marca del gancho: te mira y mide ' + hk.cm.toFixed(1) + ' cm') : fail('marca del gancho: ' + JSON.stringify(hk));
+      await page.screenshot({ path: path.join(shotsDir, 'xr-12-gancho.png') });
+    }
     await pose();
     await frames(10);
   }
@@ -520,7 +625,7 @@ try {
       await head(0, -0.8);
       await frames(4);
       await page.screenshot({ path: path.join(shotsDir, 'xr-05-' + (map ? map + '-' : '') + 'zoom-' + nm + '.png') });
-      diff === 0 && a.cut === 0 && min > 15 ? ok(`${map || 'ciudad'}, zoom ${nm} (1/${(1 / (R.min + (R.max - R.min) * k)).toFixed(0)}): ${a.n} mallas, las mismas mirando a 7 sitios · ${a.st.calls} llamadas, ${(a.st.tris / 1000).toFixed(0)}k triángulos (2 ojos)`) : fail(`${map || 'ciudad'}, zoom ${nm}: cambia al girar la cabeza en ${diff} de 6 posturas, mínimo ${min}`);
+      diff === 0 && a.cut === 0 && min > 15 ? ok(`${map || 'ciudad'}, zoom ${nm} (1/${(1 / (R.min + (R.max - R.min) * k)).toFixed(0)}): ${a.n} mallas, las mismas mirando a 7 sitios · ${a.st.calls} llamadas, ${(a.st.tris / 1000).toFixed(0)}k triángulos (2 ojos)`) : fail(`${map || 'ciudad'}, zoom ${nm}: cambia al girar la cabeza en ${diff} de 6 posturas, mínimo ${min} · ${JSON.stringify(await page.evaluate(() => ({ st: XRS.dbg().state, k: XRS.dbg().kgo, p: XRS.lastPress })))}`);
     }
     if (map) return;
     // primer plano del borde
@@ -576,7 +681,7 @@ try {
     await page.evaluate(() => { XRS.hold(false); XRS.exit(); });
     await page.waitForTimeout(700);
     const z = await page.evaluate(() => ({ ...XRS.dbgVis(), errs: XRS.dbg().errs, last: XRS.dbg().last }));
-    z.sky && !z.city && !z.box && z.halo > 1 && z.errs === 0 ? ok('al salir, el bosque vuelve a tener cielo y la ciudad sigue oculta') : fail('salir del bosque: ' + JSON.stringify(z));
+    z.sky && !z.city && !z.box && z.halo > 1 && z.errs === 0 ? ok('al salir, el bosque vuelve a tener cielo y la ciudad sigue oculta') : fail('salir del bosque: ' + JSON.stringify({ ...z, lp: await page.evaluate(() => ({ p: XRS.lastPress, st: XRS.dbg().state, kgo: XRS.dbg().kgo })) }));
   }
 } finally {
   await browser.close();

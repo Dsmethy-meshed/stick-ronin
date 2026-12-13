@@ -596,15 +596,15 @@ function createRuntime() {
     const b = document.createElement('button');
     b.id = 'smBtn';
     b.type = 'button';
-    b.textContent = '墨';
-    b.title = 'Posprocesado Sumi-e (墨)';
+    b.textContent = '🖌';
+    b.title = 'Posprocesado Sumi-e';
     b.style.display = floatVisible ? '' : 'none';
 
     const p = document.createElement('div');
     p.id = 'smP';
 
     let h =
-      '<h3><span>墨 Posprocesado Sumi-e</span><label style="margin:0;font:600 12px system-ui;cursor:pointer"><input type="checkbox" id="smOn"> activo</label></h3>';
+      '<h3><span>🖌 Posprocesado Sumi-e</span><label style="margin:0;font:600 12px system-ui;cursor:pointer"><input type="checkbox" id="smOn"> activo</label></h3>';
     h +=
       '<div class="presets">' +
       Object.entries(SUMIE_PRESETS)

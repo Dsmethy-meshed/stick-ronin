@@ -39,4 +39,6 @@
 - Mesa AR: la zona de juego siempre se dibuja a mano, sobre cualquier superficie; su tamaño decide cuánto mapa se ve y se juega desde cualquier lado (Daniel).
 - Mesa AR: lo que se dibuja depende de la ventana de la mesa, nunca de la cabeza. Así no hay popping.
 - Mesa AR: el borde va en `THREE.ShaderChunk` y solo actúa en AR; el juego normal no cambia.
+- La interfaz no lleva kanji: cada símbolo es un dibujo que se entiende sin leer (Daniel).
+- El árbol del rōnin se dibuja como un árbol; en la Mesa AR sale entero de una vez (Daniel).
 - Mesa AR: las cartas se eligen a puñetazos o con el láser, que elige al soltar el gatillo (Daniel).

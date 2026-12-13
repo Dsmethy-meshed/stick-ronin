@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-13 18:40",
-    updatedBy: "Claude Code — Mesa AR 卓: forja en la mano y arma del suelo",
+    updatedAt: "2026-12-13 23:30",
+    updatedBy: "Claude Code — Árbol dibujado, interfaz sin kanji y tienda/cofres en la Mesa AR",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -181,6 +181,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-13 23:30",
+      agent: "Claude Code",
+      phase: "F2 · f2-8 Mesa AR 卓 (Meta Quest 3)",
+      done: "Interfaz sin kanji: 155 dibujos propios en una fuente (tools/iconos) que sustituyen a cada símbolo en móvil, PC y AR. Árbol del rōnin como un árbol de verdad (tronco, ramas, flores en lo comprado); en la Mesa AR sale entero, con las 60 habilidades. Cartas con el dibujo grande. En AR: tienda y cofre con las manos, menús con dibujos, vida y gancho recolocados y límite del mapa limpio en la zona jugable. Un panel que se abre encima de la mano ya no se pulsa solo. Vitest 156/156, verify-xr OK dos veces seguidas y verify-all OK.",
+      notDone: "Sin probar en el Quest real ni en el Android de Daniel. Quedan palabras japonesas en letras latinas (Shinpō, Kihon, Henge).",
+      next: "Daniel mira el árbol en el Quest y en el móvil y dice qué dibujos no se entienden.",
+    },
     {
       date: "2026-12-13 18:40",
       agent: "Claude Code",
