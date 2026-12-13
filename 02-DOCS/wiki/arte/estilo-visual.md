@@ -20,6 +20,8 @@ Arcade y legible en un móvil: siluetas negras muy claras sobre fondo claro, y e
 - `tools/iconos/dibujos.py` dibuja 155 iconos en color y `ttf.py` los mete en `assets/fonts/sr-dibujos.ttf`. Cada dibujo ocupa el código de un kanji: en el código 魂 es la llama de alma, 箱 el cofre.
 - Para uno nuevo: añadir `D('字', …)`, ejecutar `python tools/iconos/dibujos.py` (`--hoja` saca una página con todos) y subir el `?v=` de la fuente en `index.html`.
 
+- Los textos van en español (13 dic 2026): tabla de equivalencias en `CLAUDE.md`, reglas de estilo.
+
 ## Paleta propuesta
 
 | Uso | Color | Hex |

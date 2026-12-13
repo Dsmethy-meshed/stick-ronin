@@ -61,6 +61,7 @@ Versión publicada: **v1.7 (7 dic 2026)**, en GitHub Pages: repositorio `Dsmethy
    - Blanco, negro y rojo (tinta japonesa): guía, paleta, técnicas por coste y enlaces en `02-DOCS/wiki/arte/estilo-visual.md`. Decidido el 27 nov 2026: mejorar el juego actual en Three.js r128, sin rehacerlo ni migrar.
    - Muy arcade.
    - **Sin kanji a la vista** (13 dic 2026): cada símbolo es un dibujo de `tools/iconos` que se entiende sin leer.
+   - **Textos en español** (13 dic 2026): en pantalla, kami = dios, Shinpō = legendaria, Henge = transformación, kamon = emblema, Omiki = mejora, tama = almas, toishi = piedra fina, hanko = medallas, yokai = monstruos, Kihon = básico; martillos, estilos, dúos, objetos y zombis también. En el código siguen las claves de siempre. Conservan su nombre las armas, los dioses, los jefes y los monstruos con nombre propio. Lo vigila `tests/unit/dibujos.test.js`.
    - Visual antes que texto: iconos, brillos y animaciones en vez de descripciones largas.
    - Pensado para pantalla táctil.
 

@@ -623,7 +623,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="models/okami-pose.js?v=20261210a"></script>
 <script src="engine/sumie-post.js?v=20261213a"></script>
 <script src="engine/vfx-effekseer.js?v=20261210b"></script>
-<script src="engine/xr-table.js?v=20261213q"></script>
+<script src="engine/xr-table.js?v=20261213r"></script>
 <script>
 {
 'use strict';
@@ -662,7 +662,7 @@ function B(cx,cz,w,d,y0,h,deco){const b={x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2
 const GROUND=B(0,0,81,81,-1,1);
 /* ===== CIUDAD DE LA MONTAÑA 山の町 (mapa 0 ampliado ×4, 9 dic 2026, a petición de Daniel; diseño en 02-DOCS/wiki/ftd/mapa-ciudad-montana.md) =====
  Abajo el pueblo (calles, plaza y casas con azoteas), terraza media a 4 m (torre yagura), terraza alta a 8 m (castillo), colina este a 8 m (pagoda)
- separada por un barranco con puentes cubiertos y un pilar de roca, y colina oeste a 4 m (santuario de los torii). 4 secretos 秘.
+ separada por un barranco con puentes cubiertos y un pilar de roca, y colina oeste a 4 m (santuario de los arcos rojos). 4 secretos 秘.
  Las piezas son GLB hechos con sculta (models/ciudad/*.glb, generador models/src/ciudad/kit_gen.py) y se dibujan con instancias (una llamada por pieza).
  Aquí van las colisiones (síncronas); el dibujo lo monta townVisual() más abajo, cuando ya existen sumi() y la tinta. */
 const TOWN={bound:39,v:'20261209e',T:[],P:[],cols:[],sec:[],ropes:[],rsv:[],inst:[],fade:[],ready:false,found:0,
@@ -763,7 +763,7 @@ function townLayout(){const R=(i=>()=>{i=i*16807%2147483647;return i/2147483647}
  tP('pino',-25.6,4,-18.4,2,1.1);tP('roca',-22.2,4,-18.8,1,.8);TOWN.sec.push({id:0,n:'Cueva del ermitaño',x:-24,y:4.8,z:-24.6});
  tP('toro',-24,4,-25.3,0,.7);
  /* --- yagura 秘: en lo más alto --- */
- TOWN.sec.push({id:3,n:'Nido de la yagura',x:-18,y:4+12.1+.3,z:-13});
+ TOWN.sec.push({id:3,n:'Nido de la torre',x:-18,y:4+12.1+.3,z:-13});
  /* --- detalles: pinos en los bordes, rocas, faroles de piedra, pozo, barriles y vallas --- */
  for(const[x,y,z,r]of[[-29,8,-21.2,0],[7,8,-21,1],[-37,8,-21.5,2],[11,4,-7,3],[-29,4,-7,1],[21,8,7,0],[38,8,-5,2],[-38,4,10.5,1],[-31,4,10.8,3],[0.5,8,-21.4,0],[-12,4,-7.2,2],[24.5,4,-7.2,0]])tP(pk(['pino','pino_b']),x,y,z,r,rr(.9,1.2));
  for(const[x,z]of[[-4.5,6],[4.5,6],[-4.5,-4.5],[4.5,-4.5]])tP('toro',x,0,z);tP('pozo',3.5,0,-4);
@@ -2354,7 +2354,7 @@ function hurtPlayer(dmg,from){
  if(P.hp<=0&&TRAIN&&TRAIN.god)P.hp=1;
  if(P.hp<=0&&NET.on&&mpHunt()){mpDie(NET.lastBy);return}
  if(P.hp<=0&&SIEGE.on){siegePlayerDown();return}
- if(P.hp<=0&&KS.on&&RUN.kg.boons.life){RUN.kg.boons.life=0;if(RUN.kg.life2){RUN.kg.life2=0;RUN.kg.boons.life=1}P.hp=P.hpMax*.5;P.inv=2.5;banner('💀 ¡Shinigami te devuelve a la vida!');ring([P.x,P.y,P.z],4,.5);return}
+ if(P.hp<=0&&KS.on&&RUN.kg.boons.life){RUN.kg.boons.life=0;if(RUN.kg.life2){RUN.kg.life2=0;RUN.kg.boons.life=1}P.hp=P.hpMax*.5;P.inv=2.5;banner('💀 ¡La Muerte te devuelve a la vida!');ring([P.x,P.y,P.z],4,.5);return}
  if(P.hp<=0){P.hp=0;P.dead=true;state='dead';mtEnd();if(!TRAIN)clearSave();deadT=0;slowT=.8;
   const r=makeRag(P.J.map(l=>toW(P,P.yaw,l)),[P.vx,P.vy,P.vz],COL.player);r.keep=true;rags.push(r);spray([P.x,P.y+1,P.z],[dx,1,dz],30,6,1);
   if(kills>best){best=kills;try{localStorage.setItem('ronin3d_best',best)}catch(e){}}
@@ -3600,7 +3600,7 @@ function ykOnDeath(S){if(S.kind==='kurage'){const gy=groundAt(S.x,S.y+1,S.z);psP
   if(SIEGE.on)for(const b of SIEGE.bots)if(!b.down&&Math.hypot(b.x-p[0],b.z-p[2])<Rr)siegeHurtBot(b,12,{x:p[0],z:p[2]});
   for(const z of zs)if(z.alive&&!z.spider&&!z.kind&&Math.hypot(z.x-p[0],z.z-p[2])<Rr)launchZombie(z,[(z.x-p[0])*3,7,(z.z-p[2])*3])}}
 function oniRaid(n){for(let i=0;i<n;i++){const S=spawnYokai('oni',i/n*Math.PI*2+rand(-.2,.2));S.raid=true;S.spawnT=0}banner('👹 ¡INCURSIÓN ONI! ×'+n);sfx('charge');shake=Math.max(shake,.4)}
-const YK_NAME={karasu:'烏 ¡CUERVOS!',ittan:'綿 ¡ITTAN-MOMEN!',nureonna:'濡 ¡NURE-ONNA! · escupe veneno',kurage:'海 ¡KURAGE-HI! · medusas venenosas',amanojaku:'邪 ¡AMANOJAKU!',oni:'鬼 ¡ONI!',kappa:'河 ¡KAPPA!',kasa:'傘 ¡KASA-OBAKE!',rokuro:'首 ¡ROKUROKUBI!',tengu:'狗 ¡TENGU!',ooni:'鬼 ¡Ō-ONI!',karura:'迦 ¡KARURA!',omukade:'百 ¡ŌMUKADE!',okami:'狼 ¡OKAMI! · manada de lobos'};
+const YK_NAME={karasu:'烏 ¡CUERVOS!',ittan:'綿 ¡ITTAN-MOMEN!',nureonna:'濡 ¡MUJER SERPIENTE! · escupe veneno',kurage:'海 ¡MEDUSAS DE FUEGO! · venenosas',amanojaku:'邪 ¡ARQUERO DE TEJADOS!',oni:'鬼 ¡ONI!',kappa:'河 ¡KAPPA!',kasa:'傘 ¡KASA-OBAKE!',rokuro:'首 ¡ROKUROKUBI!',tengu:'狗 ¡TENGU!',ooni:'鬼 ¡Ō-ONI!',karura:'迦 ¡KARURA!',omukade:'百 ¡ŌMUKADE!',okami:'狼 ¡OKAMI! · manada de lobos'};
 let yokaiT=12,raidT=10,raidW=0;
 // director de eventos: entre dos eventos grandes (incursión, Amanojaku, yokai) pasan al menos EV.gap s, y ninguno sale con el jefe vivo
 const EV={gap:14,last:-99,start:10,raidAt:[25,45],raidP:w=>Math.min(.7,.25+.05*w)};
@@ -4137,9 +4137,9 @@ const TYPE_I={katana:'刀',maza:'棒',nito:'双',odachi:'太',naginata:'薙',tek
 const WDESC={katana:'Equilibrada. Combo rápido de 3 tajos; el último gira y barre. Mantener: desenvaine. Especial: lanzar y teletransporte.',maza:'Pesada y lenta. Mantener: golpe al suelo. Especial: embestida que lanza.',
  nito:'Dos katanas, muy ágil. Mantener: modo demonio (corres más rápido cortando todo lo que tocas). Especial: doble paso en zigzag.',odachi:'Enorme, barridos larguísimos. Combo: tajo der→izq, izq→der y diagonal final. Mantener: tajo vertical imparable (te golpean menos mientras cargas). Especial: lanza la espada hacia arriba y te teletransportas a ella para reposicionarte. En el aire a más de 3 m, atacar = picado con onda enorme (puedes usar el gancho durante la caída).',
  naginata:'Barridos amplios a media distancia. Mantener: giro sobre el asta. Especial: salto con pértiga que acaba en barrido.',tekko:'Puños de hierro, cuerpo a cuerpo puro. Combo: directo, cruzado, gancho y uppercut que lanza al enemigo por los aires (y en el aire recibe crítico). Mantener: puñetazo al suelo. Especial: AGARRE, coges un zombi y lo lanzas contra los demás.',
- kusarigama:'Arcos rápidos y largos con la cadena. Mantener: torbellino de 3 s a tu alrededor (arco corto, largo, corto, largo…), luego vuelve a empezar. Especial: la hoz va sola al enemigo más fuerte que ves, te arrastra hasta él y al llegar sales despedido hacia arriba con una onda que lo golpea; sin nadie a la vista, hacia donde apuntas (mantenlo para lanzarla más lejos, la que más llega de todas).',ofuda:'Talismanes de onmyōji: lanzas ofuda que buscan al enemigo y estallan (llevan tu bendición de ataque). En el aire, a pie: lanzas un talismán al suelo, te teletransportas a él y sueltas una onda (más grande cuanto más alto estabas); disparar en el aire, solo subido en la grulla. Persiguen al enemigo también hacia arriba y hacia abajo. Toque en combo: 1, 1 y 3 en abanico; la rareza y el afilado suben cuántos lanzas, su alcance, su explosión y la cadencia. Mantener: cargas y al soltar estallas a tu alrededor y sales despedido hacia arriba. Especial: GRULLA, montas un pájaro de papel que vuela libre y rápido (2 s; 3 Rara, 4,5 Épica y sin límite Legendaria); montado, solo tu primer combo aplica los efectos de las bendiciones; pulsa el especial otra vez para saltar y la grulla se lanza al enemigo más cercano y explota.',
+ kusarigama:'Arcos rápidos y largos con la cadena. Mantener: torbellino de 3 s a tu alrededor (arco corto, largo, corto, largo…), luego vuelve a empezar. Especial: la hoz va sola al enemigo más fuerte que ves, te arrastra hasta él y al llegar sales despedido hacia arriba con una onda que lo golpea; sin nadie a la vista, hacia donde apuntas (mantenlo para lanzarla más lejos, la que más llega de todas).',ofuda:'Talismanes mágicos: lanzas ofudas que buscan al enemigo y estallan (llevan tu bendición de ataque). En el aire, a pie: lanzas un talismán al suelo, te teletransportas a él y sueltas una onda (más grande cuanto más alto estabas); disparar en el aire, solo subido en la grulla. Persiguen al enemigo también hacia arriba y hacia abajo. Toque en combo: 1, 1 y 3 en abanico; la rareza y el afilado suben cuántos lanzas, su alcance, su explosión y la cadencia. Mantener: cargas y al soltar estallas a tu alrededor y sales despedido hacia arriba. Especial: GRULLA, montas un pájaro de papel que vuela libre y rápido (2 s; 3 Rara, 4,5 Épica y sin límite Legendaria); montado, solo tu primer combo aplica los efectos de las bendiciones; pulsa el especial otra vez para saltar y la grulla se lanza al enemigo más cercano y explota.',
  kama:'Dos hoces muy rápidas; el 4.º golpe es un torbellino. Mantener: lanzar las hoces. Especial: aparecer a su espalda.',tanegashima:'Mosquete pesado: apunta solo al más cercano (diana roja); la bala atraviesa y estalla. Saltar: disparas al suelo y sales despedido, hasta 3 veces en el aire, con daño en área abajo (lleva tu bendición de ataque). Mantener: apuntar. Especial: mantenlo para ver la guía (arrastra el dedo para apuntar) y suelta: descarga de perdigones que te lanza hacia atrás.',
- yumi:'Apunta solo al enemigo más cercano (marca roja) y puedes disparar corriendo hacia atrás. Toque: ráfaga de 3 flechas (recarga 0,4 s). Mantener: flecha gigante que atraviesa toda la línea (tarda en cargar). Especial: bomba de humo y saltas; flotando apuntas un círculo en el suelo (stick para moverlo, mantén para apuntar más), disparas una flecha explosiva ahí y sales despedido con una voltereta; luego flotas. En el aire: disparar te mantiene flotando; a la 3ª flecha caes clavando el gancho con onda de choque.',shuriken:'Shuriken que rebotan, muy ágil. Toque en combo: 1 shuriken, luego 2 seguidos y luego 5 de golpe en abanico (tras ese, espera un poco más). Mantener: METRALLETA, ráfaga continua de shurikens (unos 8 por segundo) sin dejar de correr; a los 3 s se recalienta un momento; al soltar tras 1 s, abanico de kunai. Es la única arma que dispara corriendo casi a toda velocidad. Especial: bomba de humo y desapareces.'};
+ yumi:'Apunta solo al enemigo más cercano (marca roja) y puedes disparar corriendo hacia atrás. Toque: ráfaga de 3 flechas (recarga 0,4 s). Mantener: flecha gigante que atraviesa toda la línea (tarda en cargar). Especial: bomba de humo y saltas; flotando apuntas un círculo en el suelo (stick para moverlo, mantén para apuntar más), disparas una flecha explosiva ahí y sales despedido con una voltereta; luego flotas. En el aire: disparar te mantiene flotando; a la 3ª flecha caes clavando el gancho con onda de choque.',shuriken:'Shuriken que rebotan, muy ágil. Toque en combo: 1 shuriken, luego 2 seguidos y luego 5 de golpe en abanico (tras ese, espera un poco más). Mantener: METRALLETA, ráfaga continua de shurikens (unos 8 por segundo) sin dejar de correr; a los 3 s se recalienta un momento; al soltar tras 1 s, abanico de cuchillos. Es la única arma que dispara corriendo casi a toda velocidad. Especial: bomba de humo y desapareces.'};
 var RUN=null;let SM={},EF={},LOOT=[],PROJ=[],UID=1,DELAY=[];
 function genWeapon(type,rar){return{uid:UID++,kind:'arma',type,name:TYPE_N[type],rar:rar||0,afi:1}} // todas las armas son iguales: lo que cambia son las bendiciones
 function newRun(){return{kg:kgNew(),sty:{},wpn:[genWeapon('katana'),genWeapon('maza')],tama:0,kc:0,sedC:0}}
@@ -4274,95 +4274,95 @@ const WBASE={katana:1.2,maza:2.4,nito:.75,odachi:1.4,naginata:1,tekko:1,kusariga
 // Kaishin 会心: crítico condicional de cada arma (suelo/techo de habilidad)
 const KAI={katana:{m:2,d:'3.er golpe del combo',sk:'Fácil'},maza:{m:2.5,d:'Cargado completo o enemigo aturdido',sk:'Fácil'},naginata:{m:1.8,d:'Barrido que alcanza a 3 o más',sk:'Fácil'},shuriken:{m:2,d:'Enemigo herido o quemado',sk:'Fácil'},
  tekko:{m:2.5,d:'Enemigo en el aire (tras el uppercut)',sk:'Media'},nito:{m:2.5,d:'Tras 8 golpes seguidos sin recibir daño',sk:'Media'},yumi:{m:2.5,d:'Flecha tensada o 2+ flechas clavadas',sk:'Media'},kama:{m:3,d:'Por la espalda',sk:'Media'},
- odachi:{m:3,d:'Carga completa',sk:'Difícil'},kusarigama:{m:2.5,d:'Enemigo en la punta de la cadena',sk:'Difícil'},ofuda:{m:2,d:'Enemigo con un estado de kami',sk:'Fácil'},tanegashima:{m:2.5,d:'A quemarropa (menos de 2 m)',sk:'Difícil'}};
+ odachi:{m:3,d:'Carga completa',sk:'Difícil'},kusarigama:{m:2.5,d:'Enemigo en la punta de la cadena',sk:'Difícil'},ofuda:{m:2,d:'Enemigo quemado, helado, marcado…',sk:'Fácil'},tanegashima:{m:2.5,d:'A quemarropa (menos de 2 m)',sk:'Difícil'}};
 const KSLOT=[['kiri','斬','Ataque'],['tame','溜','Cargado'],['waza','技','Especial'],['hashiri','走','Dash'],['kaeshi','避','Esquiva perfecta']];
 const KAMI={
- raijin:{n:'Raijin',k:'雷',ico:'⚡',c:'#ffd23a',st:'Shibire',sd:'Electrocutado: si le golpeas, un rayo salta a 2 enemigos',
+ raijin:{n:'Raijin',k:'雷',ico:'⚡',c:'#ffd23a',st:'Descarga',sd:'al golpearle, un rayo salta a 2 enemigos',
   s:{kiri:['Golpe del trueno','Cada golpe electrocuta y lanza un rayo de {8} a 3 enemigos'],tame:['Rayo celeste','El cargado hace caer un rayo de {40} en 2 m'],waza:['Ira de Raijin','El especial hace caer 5 rayos de {30} del cielo'],hashiri:['Paso de nube','El dash es un relámpago: electrocuta lo que atraviesa y deja una nube 2 s'],kaeshi:['Contra-rayo','La esquiva perfecta lanza un rayo a 5 enemigos ({20})']},
-  pas:['raiun','Raiun','Los rayos saltan a 3 enemigos más']},
- fujin:{n:'Fūjin',k:'風',ico:'🌪',c:'#5fe0a0',st:'Fukitobi',sd:'Empuje ×2: si choca con otro, +100 % y aturdido',
+  pas:['raiun','Nube de rayos','Los rayos saltan a 3 enemigos más']},
+ fujin:{n:'Fūjin',k:'風',ico:'🌪',c:'#5fe0a0',st:'Empujón',sd:'empuje ×2; si choca con otro, +100 % y aturdido',
   s:{kiri:['Golpe vendaval','Golpes +{40}% y empuje ×2'],tame:['Ráfaga','El cargado suelta una ráfaga en cono de 5 m ({10})'],waza:['Tornado','El especial lanza un tornado gigante de 4 s que arrastra'],hashiri:['Paso de viento','El dash derriba a lo que atraviesa'],kaeshi:['Contra-viento','La esquiva perfecta suelta una onda de viento de 4 m']},
-  pas:['arashi','Arashi','Los choques entre enemigos hacen el doble']},
- kagu:{n:'Kagutsuchi',k:'炎',ico:'🔥',c:'#ff6a2a',st:'Moeru',sd:'Quemadura: {4}/s por pila, hasta 5 pilas',
+  pas:['arashi','Vendaval','Los choques entre enemigos hacen el doble']},
+ kagu:{n:'Kagutsuchi',k:'炎',ico:'🔥',c:'#ff6a2a',st:'Quemadura',sd:'{4}/s por pila, hasta 5 pilas',
   s:{kiri:['Filo ígneo','Golpes +{50}% y +1 pila de quemadura'],tame:['Estallido','El cargado explota en 3 m (3 pilas)'],waza:['Anillo de llamas','El especial estalla en 3,5 m (3 pilas) y deja un anillo de fuego 4 s'],hashiri:['Estela de fuego','El dash deja una estela ardiente'],kaeshi:['Contra-llama','La esquiva perfecta prende todo en 3 m']},
-  pas:['onibi','Oni-bi','El enemigo que muere quemado explota']},
- yuki:{n:'Yuki-onna',k:'雪',ico:'❄',c:'#8fe3ff',st:'Kōri',sd:'Escarcha: −15 % de velocidad por pila; con 5 se congela y recibe ×2',
+  pas:['onibi','Fuego fatuo','El enemigo que muere quemado explota']},
+ yuki:{n:'Yuki-onna',k:'雪',ico:'❄',c:'#8fe3ff',st:'Escarcha',sd:'−15 % de velocidad por pila; con 5 se congela y recibe ×2',
   s:{kiri:['Golpe gélido','Golpes +{50}% y +2 pilas de escarcha'],tame:['Estaca de hielo','El cargado lanza hielo en línea (3 pilas)'],waza:['Ventisca','El especial congela todo en 3,5 m y deja una ventisca 4 s'],hashiri:['Dash helado','El dash congela a lo que atraviesa'],kaeshi:['Contra-hielo','La esquiva perfecta congela al atacante']},
-  pas:['hyoketsu','Hyōketsu','Los congelados reciben ×2,5 en vez de ×2']},
- hachi:{n:'Hachiman',k:'武',ico:'🩸',c:'#ff3048',st:'Kizu',sd:'Herida: a los 1,2 s estalla por {20} + 30 % del daño acumulado',
+  pas:['hyoketsu','Hielo profundo','Los congelados reciben ×2,5 en vez de ×2']},
+ hachi:{n:'Hachiman',k:'武',ico:'🩸',c:'#ff3048',st:'Herida',sd:'a los 1,2 s estalla por {20} + 30 % del daño acumulado',
   s:{kiri:['Corte de guerra','Golpes +{50}% y hieren'],tame:['Herida doble','El cargado hiere el doble'],waza:['Grito de guerra','El especial hiere a todos alrededor'],hashiri:['Paso sangriento','El dash hiere a lo que atraviesa'],kaeshi:['Venganza','La esquiva perfecta devuelve 200 % como herida']},
-  pas:['chimatsuri','Chimatsuri','Tras matar, el siguiente golpe +100 %']},
- tsuku:{n:'Tsukuyomi',k:'月',ico:'🌙',c:'#b48cff',st:'Marca lunar',sd:'El siguiente golpe a un marcado es crítico ×3',
+  pas:['chimatsuri','Sed de guerra','Tras matar, el siguiente golpe +100 %']},
+ tsuku:{n:'Tsukuyomi',k:'月',ico:'🌙',c:'#b48cff',st:'Marca lunar',sd:'el siguiente golpe a un marcado es crítico ×3',
   s:{kiri:['Tercera luna','Golpes +{50}% y el 3.er golpe marca'],tame:['Luna llena','Carga completa = crítico seguro'],waza:['Eclipse','El especial marca a todos alrededor'],hashiri:['Paso lunar','Tras el dash, 1,5 s con +{25}% de crítico'],kaeshi:['Reflejo lunar','La esquiva perfecta marca a todos en 4 m']},
-  pas:['mangetsu','Mangetsu','El crítico de la marca pasa de ×3 a ×4']},
- benzai:{n:'Benzaiten',k:'弁',ico:'🌸',c:'#ff7ac8',st:'Miryō',sd:'Encanto: hace −40 % de daño; a veces pelea a tu lado',
+  pas:['mangetsu','Plenilunio','El crítico de la marca pasa de ×3 a ×4']},
+ benzai:{n:'Benzaiten',k:'弁',ico:'🌸',c:'#ff7ac8',st:'Encanto',sd:'hace −40 % de daño; a veces pelea a tu lado',
   s:{kiri:['Golpe encantador','Golpes +{50}% y encantan'],tame:['Danza','El cargado encanta en 3 m'],waza:['Canción','Los enemigos cercanos pelean por ti 3 s'],hashiri:['Pétalos','El dash deja pétalos que encantan'],kaeshi:['Seducción','La esquiva perfecta pone al atacante de tu lado 6 s']},
-  pas:['kokoro','Kokoro','−20 % de daño recibido de encantados']},
- inari:{n:'Inari',k:'狐',ico:'🦊',c:'#ffe7a8',st:null,sd:'Velocidad, dash y tama',
+  pas:['kokoro','Corazón','−20 % de daño recibido de encantados']},
+ inari:{n:'Inari',k:'狐',ico:'🦊',c:'#ffe7a8',st:null,sd:'Velocidad, dash y almas',
   s:{kiri:['Zarpa rápida','Velocidad de ataque +{30}%'],tame:['Paciencia','Carga un {40}% más rápida'],waza:['Astucia','Recarga del especial −{35}% y suelta 3 fuegos de zorro'],hashiri:['Doble paso','Un dash de cada dos sin recarga'],kaeshi:['Ojo de zorro','Ventana de esquiva perfecta +{50}%']},
-  pas:['megumi','Kitsune no megumi','+50 % de tama']}
+  pas:['megumi','Favor del zorro','+50 % de almas']}
 };
 const KAMI_IDS=Object.keys(KAMI);
 const DUO={
- hyorai:{a:'raijin',b:'yuki',k:'雷雪',n:'Hyōrai',d:'Los rayos sobre congelados hacen ×3 y los rompen en esquirlas'},
- hitatsu:{a:'kagu',b:'fujin',k:'炎風',n:'Hi-tatsumaki',d:'El empuje contagia la quemadura; el tornado arde'},
- tsukikizu:{a:'hachi',b:'tsuku',k:'武月',n:'Tsukikizu',d:'Una herida que estalla sobre un marcado es crítica y salta a 3'},
- raika:{a:'raijin',b:'kagu',k:'雷炎',n:'Raika',d:'Los rayos dejan 2 pilas de quemadura'},
- fubuki:{a:'fujin',b:'yuki',k:'風雪',n:'Fubuki',d:'Un congelado empujado congela a los que choca'},
- chikai:{a:'hachi',b:'benzai',k:'武弁',n:'Chi no chikai',d:'Los encantados que mueren te curan 3'},
- kitsunebi:{a:'inari',b:'kagu',k:'狐炎',n:'Kitsune-bi',d:'Cada dash suelta un fuego fatuo que persigue'},
- gekko:{a:'tsuku',b:'raijin',k:'月雷',n:'Gekkō',d:'Cada salto de rayo marca'},
- hanaarashi:{a:'benzai',b:'fujin',k:'弁風',n:'Hana-arashi',d:'El viento encanta a lo que derriba'},
- tosho:{a:'yuki',b:'hachi',k:'雪武',n:'Tōshō',d:'Las heridas sobre congelados no tienen tope'},
- mirai:{a:'benzai',b:'raijin',k:'弁雷',n:'Mirai',d:'Los encantados electrocutan a los enemigos que tocan'},
- shinsoku:{a:'inari',b:'tsuku',k:'狐月',n:'Shinsoku',d:'Tras el dash, el siguiente golpe es crítico'}};
-const SHINPO={raijin:['Raijin no ikari','Cada rayo provoca una explosión de 2 m'],yuki:['Fuyu no shūkaku','Los enemigos con escarcha estallan al 15 % de vida y congelan alrededor'],
- kagu:['Hi no kami','La quemadura no se apaga y salta a otro al morir'],fujin:['Kamikaze','Cada enemigo derribado derriba a los que toca, en cadena'],
- hachi:['Ikusa no chikai','Las heridas no tienen tope y pasan a otro enemigo al morir'],tsuku:['Tsuki no me','Cada crítico marca a 2 enemigos cercanos'],
- benzai:['Hanafubuki','Los encantados explotan en pétalos al terminar el encanto'],inari:['Kitsune no kage','Cada dash deja un señuelo de zorro que distrae a los enemigos 2 s']};
+ hyorai:{a:'raijin',b:'yuki',k:'雷雪',n:'Rayo de hielo',d:'Los rayos sobre congelados hacen ×3 y los rompen en esquirlas'},
+ hitatsu:{a:'kagu',b:'fujin',k:'炎風',n:'Tornado de fuego',d:'El empuje contagia la quemadura; el tornado arde'},
+ tsukikizu:{a:'hachi',b:'tsuku',k:'武月',n:'Herida lunar',d:'Una herida que estalla sobre un marcado es crítica y salta a 3'},
+ raika:{a:'raijin',b:'kagu',k:'雷炎',n:'Rayo ardiente',d:'Los rayos dejan 2 pilas de quemadura'},
+ fubuki:{a:'fujin',b:'yuki',k:'風雪',n:'Ventisca en cadena',d:'Un congelado empujado congela a los que choca'},
+ chikai:{a:'hachi',b:'benzai',k:'武弁',n:'Pacto de sangre',d:'Los encantados que mueren te curan 3'},
+ kitsunebi:{a:'inari',b:'kagu',k:'狐炎',n:'Fuego de zorro',d:'Cada dash suelta un fuego fatuo que persigue'},
+ gekko:{a:'tsuku',b:'raijin',k:'月雷',n:'Rayo de luna',d:'Cada salto de rayo marca'},
+ hanaarashi:{a:'benzai',b:'fujin',k:'弁風',n:'Viento de pétalos',d:'El viento encanta a lo que derriba'},
+ tosho:{a:'yuki',b:'hachi',k:'雪武',n:'Congelación mortal',d:'Las heridas sobre congelados no tienen tope'},
+ mirai:{a:'benzai',b:'raijin',k:'弁雷',n:'Encanto eléctrico',d:'Los encantados electrocutan a los enemigos que tocan'},
+ shinsoku:{a:'inari',b:'tsuku',k:'狐月',n:'Velocidad divina',d:'Tras el dash, el siguiente golpe es crítico'}};
+const SHINPO={raijin:['Furia del trueno','Cada rayo provoca una explosión de 2 m'],yuki:['Cosecha de invierno','Los enemigos con escarcha estallan al 15 % de vida y congelan alrededor'],
+ kagu:['Fuego eterno','La quemadura no se apaga y salta a otro al morir'],fujin:['Viento divino','Cada enemigo derribado derriba a los que toca, en cadena'],
+ hachi:['Juramento de guerra','Las heridas no tienen tope y pasan a otro enemigo al morir'],tsuku:['Ojo de la luna','Cada crítico marca a 2 enemigos cercanos'],
+ benzai:['Lluvia de pétalos','Los encantados explotan en pétalos al terminar el encanto'],inari:['Sombra del zorro','Cada dash deja un señuelo de zorro que distrae a los enemigos 2 s']};
 // Tsuchi de Amatsumara: 4 martillos por arma (oleadas 4, 9, 14 y 19); cambian cómo funciona, sin animaciones nuevas
 const TSUCHI={
- katana:[['kazegiri','Kaze-giri','El 3.er golpe lanza un corte de viento de 6 m'],['iaishin','Iai-shin','Soltar el cargado justo al estar listo hace ×3'],['zangetsu','Zangetsu','Cada crítico lanza un corte de luna que atraviesa'],['issen','Issen','La esquiva perfecta corta todo en 4,5 m']],
- maza:[['jishin','Jishin','El cargado provoca un terremoto'],['tetsubo','Tetsubō','Cada golpe hace ×2 a la armadura'],['daichi','Daichi','El 2.º golpe del combo abre una onda de 6 m en el suelo'],['inseki','Inseki','El golpe en caída hace llover 4 rocas']],
- naginata:[['sharin','Sharin','El giro suelta cortes en anillo'],['tobiha','Tobi-ha','PÉRTIGA cae con una onda de 4 m'],['mikazuki','Mikazuki','El 3.er golpe deja un remolino que atrae y corta 2 s'],['hayate','Hayate','Cada 3 enemigos golpeados, −1 s de recarga del especial']],
- shuriken:[['hachiho','Hachi-hō','El 3.er lanzamiento suelta 8 kunai en anillo'],['chidori','Chidori','+3 rebotes'],['kage','Kage-bunshin','Cada 3.er lanzamiento, dos sombras lanzan contigo'],['bakuen','Bakuen','Cada 5.º impacto explota en 1,8 m']],
- tekko:[['tetsuken','Tetsu-ken','El 4.º golpe (uppercut) suelta una onda de choque de 3 m'],['nagewaza','Nage-waza','El zombi que lanzas con AGARRE estalla al caer'],['hyakuretsu','Hyakuretsu','Cada 10 golpes sueltas una ráfaga de 8 puñetazos alrededor'],['ganseki','Ganseki','El puñetazo al suelo suelta 3 ondas, cada una más grande']],
- nito:[['ashura','Ashura','Cada golpe del modo demonio te cura'],['juji','Jūji','El 4.º golpe es un corte en cruz en área'],['ranbu','Ranbu','Cada 6 golpes salen 4 cortes en cruz'],['kagami','Kagami-ryū','DOBLE PASO deja 2 dobles que pelean 2 s']],
- yumi:[['yasame','Ya-same','La flecha grande se divide en 6 al impactar'],['hamaya','Hamaya','La 3.ª flecha clavada explota'],['hoshi','Nagareboshi','Cada 4.ª flecha que acierta llama una lluvia de flechas'],['kugi','Kugi','Las flechas clavan: 35 % de aturdir 1,2 s']],
- kama:[['kaeshigama','Kaeshi-gama','Las kamas lanzadas atraviesan otra vez'],['kagenui','Kage-nui','SOMBRA marca al enemigo para un crítico'],['shini','Shinigami','Remata a los que tienen menos del 18 % de vida (jefes no)'],['tsumuji','Tsumuji','El giro del combo crea un remolino que atrae']],
- odachi:[['zantetsu','Zantetsu','El tajo cargado deja una grieta que corta 2 s'],['fudo','Fudō','Mientras cargas reflejas los proyectiles'],['tsunami','Tsunami','El cargado completo lanza 3 olas de corte'],['yamagoe','Yamagoe','El 3.er golpe hace temblar el suelo en 3,4 m']],
- kusarigama:[['hikiyose','Hikiyose','La cadena atrae al enemigo hacia ti'],['kusariuzu','Kusari-uzu','El torbellino arrastra a todos'],['bakusa','Bakusa','Golpear con la punta de la cadena explota en 1,6 m'],['denko','Denkō','La cadena electrocuta a lo que toca']],
- ofuda:[['bakufu','Bakufu','Los talismanes estallan un 60 % más grande'],['renju','Renju','El 3.er toque lanza 2 talismanes más'],['shiki','Shikigami','Cada 3.er toque sale un espíritu que persigue y estalla'],['kekkai','Kekkai','El cargado deja una barrera 4 s que frena y quema']],
- tanegashima:[['sandan','Sandan','3 balas en abanico (recarga ×1,4)'],['ozutsu','Ōzutsu','El disparo cargado explota en 3 m'],['ryuka','Ryūka','Las balas dejan fuego donde impactan'],['hayago','Hayagō','Tras el especial o una esquiva perfecta, 3 s de recarga ×2,5']]};
+ katana:[['kazegiri','Corte de viento','El 3.er golpe lanza un corte de viento de 6 m'],['iaishin','Desenvaine perfecto','Soltar el cargado justo al estar listo hace ×3'],['zangetsu','Luna cortante','Cada crítico lanza un corte de luna que atraviesa'],['issen','Destello','La esquiva perfecta corta todo en 4,5 m']],
+ maza:[['jishin','Terremoto','El cargado provoca un terremoto'],['tetsubo','Rompearmaduras','Cada golpe hace ×2 a la armadura'],['daichi','Onda de tierra','El 2.º golpe del combo abre una onda de 6 m en el suelo'],['inseki','Lluvia de rocas','El golpe en caída hace llover 4 rocas']],
+ naginata:[['sharin','Rueda cortante','El giro suelta cortes en anillo'],['tobiha','Caída con onda','PÉRTIGA cae con una onda de 4 m'],['mikazuki','Remolino','El 3.er golpe deja un remolino que atrae y corta 2 s'],['hayate','Ráfaga','Cada 3 enemigos golpeados, −1 s de recarga del especial']],
+ shuriken:[['hachiho','Ocho direcciones','El 3.er lanzamiento suelta 8 cuchillos en anillo'],['chidori','Rebotes','+3 rebotes'],['kage','Sombras','Cada 3.er lanzamiento, dos sombras lanzan contigo'],['bakuen','Impacto explosivo','Cada 5.º impacto explota en 1,8 m']],
+ tekko:[['tetsuken','Puño de hierro','El 4.º golpe (uppercut) suelta una onda de choque de 3 m'],['nagewaza','Lanzamiento explosivo','El zombi que lanzas con AGARRE estalla al caer'],['hyakuretsu','Cien puños','Cada 10 golpes sueltas una ráfaga de 8 puñetazos alrededor'],['ganseki','Puño de roca','El puñetazo al suelo suelta 3 ondas, cada una más grande']],
+ nito:[['ashura','Demonio sediento','Cada golpe del modo demonio te cura'],['juji','Corte en cruz','El 4.º golpe es un corte en cruz en área'],['ranbu','Danza de cortes','Cada 6 golpes salen 4 cortes en cruz'],['kagami','Dobles','DOBLE PASO deja 2 dobles que pelean 2 s']],
+ yumi:[['yasame','Lluvia de flechas','La flecha grande se divide en 6 al impactar'],['hamaya','Flecha explosiva','La 3.ª flecha clavada explota'],['hoshi','Estrella fugaz','Cada 4.ª flecha que acierta llama una lluvia de flechas'],['kugi','Flecha clavo','Las flechas clavan: 35 % de aturdir 1,2 s']],
+ kama:[['kaeshigama','Hoz de vuelta','Las kamas lanzadas atraviesan otra vez'],['kagenui','Sombra marcada','SOMBRA marca al enemigo para un crítico'],['shini','Guadaña','Remata a los que tienen menos del 18 % de vida (jefes no)'],['tsumuji','Torbellino','El giro del combo crea un remolino que atrae']],
+ odachi:[['zantetsu','Grieta','El tajo cargado deja una grieta que corta 2 s'],['fudo','Muro inmóvil','Mientras cargas reflejas los proyectiles'],['tsunami','Tres olas','El cargado completo lanza 3 olas de corte'],['yamagoe','Temblor','El 3.er golpe hace temblar el suelo en 3,4 m']],
+ kusarigama:[['hikiyose','Cadena que atrae','La cadena atrae al enemigo hacia ti'],['kusariuzu','Remolino de cadena','El torbellino arrastra a todos'],['bakusa','Punta explosiva','Golpear con la punta de la cadena explota en 1,6 m'],['denko','Cadena eléctrica','La cadena electrocuta a lo que toca']],
+ ofuda:[['bakufu','Gran estallido','Los talismanes estallan un 60 % más grande'],['renju','Más talismanes','El 3.er toque lanza 2 talismanes más'],['shiki','Espíritu de papel','Cada 3.er toque sale un espíritu que persigue y estalla'],['kekkai','Barrera','El cargado deja una barrera 4 s que frena y quema']],
+ tanegashima:[['sandan','Triple bala','3 balas en abanico (recarga ×1,4)'],['ozutsu','Cañón','El disparo cargado explota en 3 m'],['ryuka','Balas de fuego','Las balas dejan fuego donde impactan'],['hayago','Recarga rápida','Tras el especial o una esquiva perfecta, 3 s de recarga ×2,5']]};
 // Ryū 流: estilos de cada arma (Kihon = el de siempre). Se desbloquean con un reto y suben por maestría (bajas)
 const RYU={
- katana:['muramasa','Muramasa','Combo de 4. Las bajas llenan la Sed: llena, el giro lanza un corte de sangre. +40 % de daño, −20 de vida'],maza:['oninote','Oni-no-te','Combo de 3 con mazazo al suelo. Cargado de 2 niveles: el 2.º suelta 3 ondas. Los golpeados salen volando'],
- naginata:['tomoe','Tomoe','Combo de 4 con doble giro. Cada giro deja un remolino y el giro cargado te deja correr'],shuriken:['fuma','Fūma','Shuriken gigante que vuelve. Pulsa otra vez y se queda girando en el sitio'],
- tekko:['te','Te','Combo de 6, cada vez más rápido. Tras el uppercut, SALTO te sube con el enemigo y sigues pegando. El 5.º seguido hace ×3'],nito:['niten','Niten','Combo de 5 con corte en cruz. Cada golpe alcanza también a otro enemigo cercano'],
- yumi:['heki','Heki','Una flecha potente que atraviesa. Tiro perfecto: suelta justo al brillar y hace ×2. Sin teledirigidas'],kama:['kusarikama','Kusari-gama','Combo: tajo, tajo, hoz con cadena que arrastra y giro. Los arrastrados quedan de espaldas (crítico ×3). +20 % de alcance'],
- odachi:['nodachi','Nodachi','Espera un instante antes del 3.er golpe y pega ×1,7. Cargado de 2 niveles. Alcance +30 %, carga −20 %'],kusarigama:['gyokko','Gyokko','4.º golpe que junta enemigos. Te mueves durante el torbellino y el gancho rebota entre 3'],
- ofuda:['abe','Abe-ryū','Los talismanes se quedan pegados y el cargado los explota todos a la vez (se repite 3 veces). 4.º toque: sello de estrella'],tanegashima:['teppotai','Teppō-tai','Cada 3.er disparo, 2 tiradores disparan contigo. El especial también los invoca']};
+ katana:['muramasa','Filo sangriento','Combo de 4. Las bajas llenan la Sed: llena, el giro lanza un corte de sangre. +40 % de daño, −20 de vida'],maza:['oninote','Mano de oni','Combo de 3 con mazazo al suelo. Cargado de 2 niveles: el 2.º suelta 3 ondas. Los golpeados salen volando'],
+ naginata:['tomoe','Remolinos','Combo de 4 con doble giro. Cada giro deja un remolino y el giro cargado te deja correr'],shuriken:['fuma','Shuriken gigante','Shuriken gigante que vuelve. Pulsa otra vez y se queda girando en el sitio'],
+ tekko:['te','Puños veloces','Combo de 6, cada vez más rápido. Tras el uppercut, SALTO te sube con el enemigo y sigues pegando. El 5.º seguido hace ×3'],nito:['niten','Cruz doble','Combo de 5 con corte en cruz. Cada golpe alcanza también a otro enemigo cercano'],
+ yumi:['heki','Tiro perfecto','Una flecha potente que atraviesa. Tiro perfecto: suelta justo al brillar y hace ×2. Sin teledirigidas'],kama:['kusarikama','Hoz con cadena','Combo: tajo, tajo, hoz con cadena que arrastra y giro. Los arrastrados quedan de espaldas (crítico ×3). +20 % de alcance'],
+ odachi:['nodachi','Golpe paciente','Espera un instante antes del 3.er golpe y pega ×1,7. Cargado de 2 niveles. Alcance +30 %, carga −20 %'],kusarigama:['gyokko','Gran torbellino','4.º golpe que junta enemigos. Te mueves durante el torbellino y el gancho rebota entre 3'],
+ ofuda:['abe','Sello de estrella','Los talismanes se quedan pegados y el cargado los explota todos a la vez (se repite 3 veces). 4.º toque: sello de estrella'],tanegashima:['teppotai','Escuadrón','Cada 3.er disparo, 2 tiradores disparan contigo. El especial también los invoca']};
 /* mejoras por nivel de los estilos rehechos */
-const RYU_UP={kusarikama:['+10 % de daño','La hoz llega más lejos y arrastra yokai pequeños','+10 % de daño','La hoz engancha a 3'],muramasa:['+10 % de daño','El corte de sangre te cura','+10 % de daño','Si el desenvaine mata, encadena 2 más'],oninote:['+10 % de daño','Cargas andando más rápido','+10 % de daño','Los que salen volando explotan'],tomoe:['+10 % de daño','Remolinos más grandes','+10 % de daño','El remolino te sigue'],te:['+10 % de daño','El 5.º golpe aturde alrededor','+10 % de daño','El remate aéreo suelta una onda'],niten:['+10 % de daño','El modo demonio alcanza más','+10 % de daño','Alcanza a 2 enemigos más'],nodachi:['+10 % de daño','El golpe esperado lanza una ola','+10 % de daño','El cargado rompe la armadura'],gyokko:['+10 % de daño','El gancho rebota entre 4','+10 % de daño','El torbellino arrastra'],heki:['+10 % de daño','Más margen para el tiro perfecto','+10 % de daño','El tiro perfecto atraviesa muros'],teppotai:['+10 % de daño','Los tiradores duran más','+10 % de daño','4 tiradores'],fuma:['+10 % de daño','Gira en el sitio más tiempo','+10 % de daño','Manteniendo, orbita a tu alrededor'],abe:['+10 % de daño','Más daño cuantos más talismanes pegados','+10 % de daño','La estrella dura 5 s y frena']};
+const RYU_UP={kusarikama:['+10 % de daño','La hoz llega más lejos y arrastra monstruos pequeños','+10 % de daño','La hoz engancha a 3'],muramasa:['+10 % de daño','El corte de sangre te cura','+10 % de daño','Si el desenvaine mata, encadena 2 más'],oninote:['+10 % de daño','Cargas andando más rápido','+10 % de daño','Los que salen volando explotan'],tomoe:['+10 % de daño','Remolinos más grandes','+10 % de daño','El remolino te sigue'],te:['+10 % de daño','El 5.º golpe aturde alrededor','+10 % de daño','El remate aéreo suelta una onda'],niten:['+10 % de daño','El modo demonio alcanza más','+10 % de daño','Alcanza a 2 enemigos más'],nodachi:['+10 % de daño','El golpe esperado lanza una ola','+10 % de daño','El cargado rompe la armadura'],gyokko:['+10 % de daño','El gancho rebota entre 4','+10 % de daño','El torbellino arrastra'],heki:['+10 % de daño','Más margen para el tiro perfecto','+10 % de daño','El tiro perfecto atraviesa muros'],teppotai:['+10 % de daño','Los tiradores duran más','+10 % de daño','4 tiradores'],fuma:['+10 % de daño','Gira en el sitio más tiempo','+10 % de daño','Manteniendo, orbita a tu alrededor'],abe:['+10 % de daño','Más daño cuantos más talismanes pegados','+10 % de daño','La estrella dura 5 s y frena']};
 const RYU_LV=[0,100,300,700,1500]; // bajas para cada nivel de maestría
 // pactos de Shinigami (Caos): maldición 3 oleadas → premio permanente
 const CURSE={horde:['+50 % de zombis'],fast:['Enemigos un 30 % más rápidos'],noheal:['Sin curación al acabar la oleada'],champ:['Campeones ×2']};
-const BOON={critdmg:['Daño crítico +60 %'],card4:['Una 4.ª carta en cada elección'],omiki:['+1 Omiki gratis tras cada jefe'],life:['Una vida extra']};
+const BOON={critdmg:['Daño crítico +60 %'],card4:['Una 4.ª carta en cada elección'],omiki:['+1 mejora gratis tras cada jefe'],life:['Una vida extra']};
 // kamon: piezas de 5 juegos (3 del mismo juego = Henge). eff = efecto que ya existía (AR.eff)
-const KAMON={sed:{n:'Sed de sangre',ico:'♥',set:'oni',eff:'sed'},terremoto:{n:'Terremoto',ico:'⛰',set:'oni',eff:'terremoto'},tsuno:{n:'Tsuno',ico:'🦴',set:'oni',d:'Daño +1 mejora',st:{ups:1}},kakera:{n:'Kanabō no kakera',ico:'🪨',set:'oni',d:'+5 de vida máxima y +15 % de empuje',st:{hp:5,kb:.15}},
- hauchiwa:{n:'Hauchiwa',ico:'🪭',set:'tengu',d:'+15 % de alcance del especial',st:{spc:.15}},geta:{n:'Geta',ico:'👡',set:'tengu',d:'+10 % de salto',st:{jmp:.1}},tokin:{n:'Tokin',ico:'🎩',set:'tengu',d:'+20 % de daño en el aire',st:{air:.2}},
- onibi:{n:'Kitsune-bi',ico:'🔥',set:'kitsune',eff:'onibi'},hoshi:{n:'Hoshi no tama',ico:'🔮',set:'kitsune',d:'+15 % de tama',st:{tama:.15}},ofuda:{n:'Ofuda',ico:'📜',set:'kitsune',d:'+6 % de probabilidad de crítico',st:{crit:.06}},
- rayo:{n:'Kaminari-dama',ico:'⚡',set:'ryu',eff:'rayo'},uroko:{n:'Uroko',ico:'🐉',set:'ryu',d:'−8 % de daño recibido',st:{def:.08}},jade:{n:'Tama de jade',ico:'🟢',set:'ryu',d:'+10 de vida máxima',st:{hp:10}},
- shuriken:{n:'Shuriken de sangre',ico:'✴',set:'shinobi',eff:'shuriken'},kemuri:{n:'Kemuri-dama',ico:'💨',set:'shinobi',d:'−15 % de recarga del dash',st:{dcd:.15}},kusari:{n:'Kusari',ico:'⛓',set:'shinobi',d:'+10 % de alcance',st:{rng:.1}}};
+const KAMON={sed:{n:'Sed de sangre',ico:'♥',set:'oni',eff:'sed'},terremoto:{n:'Terremoto',ico:'⛰',set:'oni',eff:'terremoto'},tsuno:{n:'Cuerno',ico:'🦴',set:'oni',d:'Daño +1 mejora',st:{ups:1}},kakera:{n:'Trozo de maza',ico:'🪨',set:'oni',d:'+5 de vida máxima y +15 % de empuje',st:{hp:5,kb:.15}},
+ hauchiwa:{n:'Abanico de plumas',ico:'🪭',set:'tengu',d:'+15 % de alcance del especial',st:{spc:.15}},geta:{n:'Sandalias altas',ico:'👡',set:'tengu',d:'+10 % de salto',st:{jmp:.1}},tokin:{n:'Gorro de monje',ico:'🎩',set:'tengu',d:'+20 % de daño en el aire',st:{air:.2}},
+ onibi:{n:'Fuego de zorro',ico:'🔥',set:'kitsune',eff:'onibi'},hoshi:{n:'Perla de estrella',ico:'🔮',set:'kitsune',d:'+15 % de almas',st:{tama:.15}},ofuda:{n:'Talismán',ico:'📜',set:'kitsune',d:'+6 % de probabilidad de crítico',st:{crit:.06}},
+ rayo:{n:'Bola de rayos',ico:'⚡',set:'ryu',eff:'rayo'},uroko:{n:'Escama de dragón',ico:'🐉',set:'ryu',d:'−8 % de daño recibido',st:{def:.08}},jade:{n:'Perla de jade',ico:'🟢',set:'ryu',d:'+10 de vida máxima',st:{hp:10}},
+ shuriken:{n:'Shuriken de sangre',ico:'✴',set:'shinobi',eff:'shuriken'},kemuri:{n:'Bomba de humo',ico:'💨',set:'shinobi',d:'−15 % de recarga del dash',st:{dcd:.15}},kusari:{n:'Cadena',ico:'⛓',set:'shinobi',d:'+10 % de alcance',st:{rng:.1}}};
 const KAMON_IDS=Object.keys(KAMON);
 const HENGE={oni:{k:'鬼',n:'Oni',c:'#e0453a',d:'+50 % de daño cuerpo a cuerpo, empuje ×1,5, +30 de vida máxima y más grande'},tengu:{k:'狗',n:'Tengu',c:'#9a2a2a',d:'Doble salto y planeo; los golpes en el aire hacen ×2'},
- kitsune:{k:'狐',n:'Kitsune',c:'#ffb347',d:'Cada dash deja un clon que pelea 2 s'},ryu:{k:'龍',n:'Ryū',c:'#3fd1a0',d:'Cada 15 bajas, aliento de fuego en cono de 6 m'},shinobi:{k:'忍',n:'Shinobi',c:'#7d86a0',d:'Por la espalda siempre es crítico; el dash deja humo que aturde'}};
+ kitsune:{k:'狐',n:'Zorro',c:'#ffb347',d:'Cada dash deja un clon que pelea 2 s'},ryu:{k:'龍',n:'Dragón',c:'#3fd1a0',d:'Cada 15 bajas, aliento de fuego en cono de 6 m'},shinobi:{k:'忍',n:'Ninja',c:'#7d86a0',d:'Por la espalda siempre es crítico; el dash deja humo que aturde'}};
 // tatari 祟り: campeones (kanji flotante, no tinte, para no chocar con los estados)
-const TATARI={aka:{k:'赤',c:'#ff3b30',d:'Vida ×2,5 · suelta curación',hp:2.5,w:1},kin:{k:'銭',c:'#ffd23a',d:'+40 % de velocidad · tama ×5',hp:1.5,spd:1.4,w:1},baku:{k:'爆',c:'#ff8a1e',d:'Explota al morir · Omiki pequeño',hp:1.3,w:1},
- bun:{k:'分',c:'#4aa3ff',d:'Se parte en 2 al morir',hp:1.5,w:3},kagami:{k:'鏡',c:'#e8eef6',d:'Refleja proyectiles · suelta kamon',hp:1.5,w:6},iyashi:{k:'癒',c:'#4ee07a',d:'Cura a los cercanos · tama ×3',hp:1.5,w:6},
- o:{k:'王',c:'#ffb020',d:'Vida ×6, convierte a los cercanos · Omiki',hp:6,w:10},niji:{k:'虹',c:'#ff7ac8',d:'Varios a la vez · Shinpō',hp:2.5,w:14}};
+const TATARI={aka:{k:'赤',c:'#ff3b30',d:'Vida ×2,5 · suelta curación',hp:2.5,w:1},kin:{k:'銭',c:'#ffd23a',d:'+40 % de velocidad · almas ×5',hp:1.5,spd:1.4,w:1},baku:{k:'爆',c:'#ff8a1e',d:'Explota al morir · mejora pequeña',hp:1.3,w:1},
+ bun:{k:'分',c:'#4aa3ff',d:'Se parte en 2 al morir',hp:1.5,w:3},kagami:{k:'鏡',c:'#e8eef6',d:'Refleja proyectiles · suelta un emblema',hp:1.5,w:6},iyashi:{k:'癒',c:'#4ee07a',d:'Cura a los cercanos · almas ×3',hp:1.5,w:6},
+ o:{k:'王',c:'#ffb020',d:'Vida ×6, convierte a los cercanos · mejora',hp:6,w:10},niji:{k:'虹',c:'#ff7ac8',d:'Varios a la vez · legendaria',hp:2.5,w:14}};
 // variantes nuevas de zombi
-const ZTYPE={yoroi:{n:'Yoroi-zombi',w:4,p:.08,c:'#6d737c'},yumi:{n:'Yumi-zombi',w:6,p:.06,c:'#7a5a3a'},sohei:{n:'Sōhei',w:7,p:.03,c:'#e9e2d0'},kagami:{n:'Kagami-zombi',w:8,p:.04,c:'#b9c4d0'},bakudan:{n:'Bakudan-zombi',w:5,p:.05,c:'#d0602a',u:'bbaku'},kyo:{n:'Kyō-zombi',w:9,p:.045,c:'#7a1414',u:'bkyo'}};
+const ZTYPE={yoroi:{n:'Zombi acorazado',w:4,p:.08,c:'#6d737c'},yumi:{n:'Zombi arquero',w:6,p:.06,c:'#7a5a3a'},sohei:{n:'Zombi monje',w:7,p:.03,c:'#e9e2d0'},kagami:{n:'Zombi espejo',w:8,p:.04,c:'#b9c4d0'},bakudan:{n:'Zombi bomba',w:5,p:.05,c:'#d0602a',u:'bbaku'},kyo:{n:'Zombi furioso',w:9,p:.045,c:'#7a1414',u:'bkyo'}};
 
 // ---------- estado de la partida ----------
 let KS={slot:{},st:{},pas:{},duo:{},sp:{},ham:{},hg:{},kam:{},sty:null,styLv:1,pr:{},critCh:0,air:0,kb:1,tamaK:1,on:false};
@@ -4814,8 +4814,8 @@ function kgChampDeath(e){const t=e.champ,has=x=>t===x||e.niji&&e.niji.includes(x
  if(has('baku')){fireBoom({x:e.x,y:e.y+1,z:e.z,rad:.01});ring(c,3,.4);kgAoe([e.x,e.y+1,e.z],3,2,e,{col:'#ff8a1e'});if(Math.hypot(P.x-e.x,P.z-e.z)<3)hurtPlayer(15,e);sfx('boom');shake=Math.max(shake,.3);kgOmikiSmall()}
  if(has('bun')){for(let i=0;i<2;i++){addZombie(e.x+rand(-.6,.6),e.y,e.z+rand(-.6,.6),false);const z=zs[zs.length-1];z.hp=z.maxHp=(e.maxHp||1)*.35;z.spawnT=.1}}
  if(has('kagami'))kgDropKamon(e);
- if(t==='o'){const L=kgBlessList().filter(b=>(b.c.lv||1)<4);if(L.length){const b=pick(L);b.c.lv++;refreshSM();banner('王 🍶 Omiki: '+b.n+' sube de nivel')}}
- if(t==='niji'){RUN.kg.nijiSp=1;banner('虹 ¡Shinpō en la próxima ofrenda!')}
+ if(t==='o'){const L=kgBlessList().filter(b=>(b.c.lv||1)<4);if(L.length){const b=pick(L);b.c.lv++;refreshSM();banner('王 🍶 Mejora: '+b.n+' sube de nivel')}}
+ if(t==='niji'){RUN.kg.nijiSp=1;banner('虹 ¡Legendaria en la próxima ofrenda!')}
  kgTama(KG.tama.champ)}
 function kgOmikiSmall(){const L=kgBlessList();if(!L.length)return;const b=pick(L);b.c.bon=(b.c.bon||0)+.25;refreshSM();banner('🍶 +25 % · '+b.n)}
 // al crear un zombi (modo normal): vida, variantes y campeones
@@ -5035,7 +5035,7 @@ function fusDraw(){for(const Z of FZ){const F=Z.f.F,c=kcol(F.c),r=Z.r*Math.min(1
   if((F.a==='raijin')&&tick%3===0)kgZig([Z.x,Z.y+2,Z.z],[Z.x+rand(-r,r),Z.y,Z.z+rand(-r,r)],.045,c,4)}
  if(KS.fus&&P&&!P.dead&&P.Jdraw)KS.fus.slice(0,FUSN.aura).forEach((f,j)=>{const c=kcol(f.F.c);for(let i=0;i<5;i++){const a=time*2.4*(j%2?-1:1)+i/5*6.283;gp([P.x+Math.cos(a)*.55,P.y+.25+.35*(i%3)+.1*Math.sin(time*4+i),P.z+Math.sin(a)*.55],.05,c)}})}
 /* libro de fusiones (códice) */
-function fusBook(){return`<h3>合 Libro de fusiones ${FUS_IDS.filter(i=>FUSB[i]).length}/${FUS_IDS.length}</h3><p class="fusp">Dos kami en tus ranuras, los dos a nivel ${FUSN.lv} o más, abren una carta dorada: se unen en una sola ranura que hace lo de los dos y la otra queda libre para otro kami.</p>`+FUS_IDS.map(id=>{const F=FUS[id],ok=FUSB[id];return`<div class="cx fusb${ok?'':' no'}" style="--kc:${ok?F.c:'#555'}"><b>${ok?F.ico+' '+F.k+' '+F.n:'???'}</b><span>${ok?F.d:'Sin descubrir'}</span><small>${ok?KAMI[F.a].ico+' '+KAMI[F.a].n+' + '+KAMI[F.b].ico+' '+KAMI[F.b].n:KAMI[F.a].ico+' + ?'}</small></div>`}).join('')}
+function fusBook(){return`<h3>合 Libro de fusiones ${FUS_IDS.filter(i=>FUSB[i]).length}/${FUS_IDS.length}</h3><p class="fusp">Dos dioses en tus ranuras, los dos a nivel ${FUSN.lv} o más, abren una carta dorada: se unen en una sola ranura que hace lo de los dos y la otra queda libre para otro dios.</p>`+FUS_IDS.map(id=>{const F=FUS[id],ok=FUSB[id];return`<div class="cx fusb${ok?'':' no'}" style="--kc:${ok?F.c:'#555'}"><b>${ok?F.ico+' '+F.k+' '+F.n:'???'}</b><span>${ok?F.d:'Sin descubrir'}</span><small>${ok?KAMI[F.a].ico+' '+KAMI[F.a].n+' + '+KAMI[F.b].ico+' '+KAMI[F.b].n:KAMI[F.a].ico+' + ?'}</small></div>`}).join('')}
 // ---------- ofertas ----------
 /* ofrendas 奉納: mejoras pequeñas que nunca se acaban */
 const OFR={dmg:{i:'⚔',n:'Filo',d:'+6 % de daño',v:.06},hp:{i:'❤',n:'Vigor',d:'+12 de vida máxima',v:12},spd:{i:'⚡',n:'Presteza',d:'+4 % de velocidad de ataque',v:.04},crit:{i:'🎯',n:'Ojo',d:'+4 % de crítico',v:.04},def:{i:'🛡',n:'Coraza',d:'−4 % de daño recibido',v:.04},cd:{i:'技',n:'Maestría',d:'+6 % de recarga del especial',v:.06},chg:{i:'溜',n:'Temple',d:'+6 % de velocidad de carga',v:.06}};
@@ -5067,14 +5067,14 @@ function kgCardInfo(o){const G=RUN.kg;
  if(o.t==='pas'){const K=KAMI[o.ka];return{ico:K.k,col:K.c,kan:K.k,tag:'✧ Pasiva',name:K.pas[1],desc:K.pas[2],r:0,ka:o.ka}}
  if(o.t==='fus'){const F=FUS[o.id];return{ico:KAMI[F.a].k+KAMI[F.b].k,col:F.c,col2:'#ffd23a',kan:F.k,tag:'合 FUSIÓN',name:FUSB[o.id]?F.n:'??? ¡Nueva!',desc:(p=>F.d+(p?` · Se unen en ${KSLOT.find(x=>x[0]===p.keep)[1]} y queda libre ${KSLOT.find(x=>x[0]===p.free)[1]}`:''))(fusPlan(o.id)),r:-1,duo:1,fus:1}}
  if(o.t==='duo'){const D=DUO[o.id];return{ico:KAMI[D.a].k+KAMI[D.b].k,col:KAMI[D.a].c,col2:KAMI[D.b].c,kan:D.k,tag:'結 DÚO',name:D.n,desc:D.d,r:-1,duo:1}}
- if(o.t==='sp'){const K=KAMI[o.ka];return{ico:K.k,col:K.c,kan:'宝',tag:'★ SHINPŌ',name:SHINPO[o.ka][0],desc:SHINPO[o.ka][1],r:-2,ka:o.ka}}
+ if(o.t==='sp'){const K=KAMI[o.ka];return{ico:K.k,col:K.c,kan:'宝',tag:'★ LEGENDARIA',name:SHINPO[o.ka][0],desc:SHINPO[o.ka][1],r:-2,ka:o.ka}}
  if(o.t==='ofr'){const q=OFR[o.id],n=(G.ofr||{})[o.id]||0;return{ico:q.i,col:'#d8c49a',kan:'供',tag:'OFRENDA'+(n?' ×'+(n+1):''),name:q.n,desc:q.d,r:0}}
  if(o.t==='omiki'&&(o.ref.c.lv||1)>=4){const b=o.ref;return{ico:'極',col:'#ffd98a',kan:'極',tag:'極 AL MÁXIMO',name:b.n,desc:`+${Math.round(KG.kiw*100)} % a esta bendición (llevas +${Math.round((b.c.bon||0)*100)} %)`,r:-3,ka:b.ka}}
- if(o.t==='omiki'){const b=o.ref,lv=b.c.lv||1;return{ico:'🍶',col:'#f3e3b5',kan:'極',tag:'OMIKI',name:b.n,desc:`Nivel ${lv} → ${lv+1}: ×${String(KG.lvmul[lv-1]).replace('.',',')} → ×${String(KG.lvmul[lv]).replace('.',',')}`,r:-3,ka:b.ka}}
- if(o.t==='pact'){return{ico:'💀',col:'#7a3cff',kan:'死',tag:'PACTO · −'+KG.pact.hp+' vida',name:'Shinigami',desc:`3 oleadas: ${CURSE[o.c][0]} → luego: ${BOON[o.b][0]}`,r:-4,pact:1}}}
+ if(o.t==='omiki'){const b=o.ref,lv=b.c.lv||1;return{ico:'🍶',col:'#f3e3b5',kan:'極',tag:'MEJORA',name:b.n,desc:`Nivel ${lv} → ${lv+1}: ×${String(KG.lvmul[lv-1]).replace('.',',')} → ×${String(KG.lvmul[lv]).replace('.',',')}`,r:-3,ka:b.ka}}
+ if(o.t==='pact'){return{ico:'💀',col:'#7a3cff',kan:'死',tag:'PACTO · −'+KG.pact.hp+' vida',name:'La Muerte',desc:`3 oleadas: ${CURSE[o.c][0]} → luego: ${BOON[o.b][0]}`,r:-4,pact:1}}}
 function kgCardHints(o){const G=RUN.kg,h=[];const ka=o.ka;
- if((o.t==='slot'||o.t==='pas')&&ka){const n=kgCount(ka)+(o.t==='slot'&&G.slots[o.s]&&G.slots[o.s].ka===ka?0:1);if(!G.shinpo[ka])h.push(`${KAMI[ka].ico} ${Math.min(3,n)}/3 → SHINPŌ`);
-  if(!kgHas(ka))for(const id in DUO){const D=DUO[id];if(G.duo[id])continue;const p=D.a===ka?D.b:D.b===ka?D.a:null;if(p&&kgHas(p)){h.push(`✦ ¡Abre MUSUBI ${KAMI[D.a].ico}${KAMI[D.b].ico} ${D.k}!`);break}}}
+ if((o.t==='slot'||o.t==='pas')&&ka){const n=kgCount(ka)+(o.t==='slot'&&G.slots[o.s]&&G.slots[o.s].ka===ka?0:1);if(!G.shinpo[ka])h.push(`${KAMI[ka].ico} ${Math.min(3,n)}/3 → ★ LEGENDARIA`);
+  if(!kgHas(ka))for(const id in DUO){const D=DUO[id];if(G.duo[id])continue;const p=D.a===ka?D.b:D.b===ka?D.a:null;if(p&&kgHas(p)){h.push(`✦ ¡Abre un DÚO ${KAMI[D.a].ico}${KAMI[D.b].ico} ${D.k}!`);break}}}
  return h}
 function kgCardHTML(o,i){const I=kgCardInfo(o),H=kgCardHints(o),rc=I.r>=0?I.col:I.r===-1?'#ffd23a':I.r===-2?'#ffb020':I.r===-3?'#f3e3b5':'#7a3cff';
  return`<div class="kcard${I.duo?' duo':''}${I.fus?' fus':''}${I.r===-2?' sp':''}${I.pact?' pact':''}${H.some(x=>x[0]==='✦')?' opens':''}" data-i="${i}" style="--kc:${I.col};--kc2:${I.col2||I.col};--rc:${rc};--d:${(i*.09+.12).toFixed(2)}s">
@@ -5091,14 +5091,14 @@ function kgHead(title,sub){const G=RUN.kg;return`<div class="khead"><div class="
 let KOFF=null,KOFFK='wave';
 function kgOfferScreen(kind){KOFFK=kind;const G=RUN.kg;if(!KOFF||KOFF.kind!==kind||KOFF.w!==wave)KOFF={kind,w:wave,o:kgMakeOffer(kind)};kgOverlay('cards').dataset.mode='cards';KGO.dataset.ban='0';kgRenderOffer(true);sfx('ready');kgVib(30)}
 function kgRenderOffer(anim){const G=RUN.kg,hk=G.hok&&G.hok[G.hokSel];const kami=KOFFK==='start'?null:KOFFK==='orb'&&KORB?KAMI[KORB]:hk&&KAMI[hk.ka];
- const title=KOFFK==='start'?'ELIGE TU PRIMERA BENDICIÓN':KOFFK==='orb'?'ORBE DEL KAMI':'ELIGE UNA BENDICIÓN';
+ const title=KOFFK==='start'?'ELIGE TU PRIMERA BENDICIÓN':KOFFK==='orb'?'ORBE DIVINO':'ELIGE UNA BENDICIÓN';
  KGO.innerHTML=`<div class="krays" style="--kc:${kami?kami.c:'#ffd23a'}"></div><div class="kwrap${anim?' anim':''}">${kgHead(title,KOFFK==='start'?'Para el botón de ataque':KOFFK==='orb'?'Regalo de un minijefe':`OLEADA ${wave} ✔${RUN.kg.skipC>0?' · 道 quedan '+(RUN.kg.skipC+1):''}`)}${kami?`<div class="kgod" style="--kc:${kami.c}">⛩ ${kami.k} ${kami.n.toUpperCase()}<small>${kami.st?kami.st+': '+kgTxt(kami.sd,1):kami.sd}</small></div>`:''}
  <div class="krow">${KOFF.o.map((o,i)=>kgCardHTML(o,i)).join('')}</div>
  <div class="kfoot">${KOFFK==='start'?'<button data-k="startBack" class="kb" type="button">← Armería</button>':''}${KOFFK==='wave'&&P.hp<P.hpMax&&G.done.heal!==wave?`<button data-k="heal" class="kb" ${RUN.tama<KG.shop.hokora?'disabled':''}>⛩ Curar +30 · ${KG.shop.hokora} 魂</button>`:''}<span class="khelp">Toca para elegir · mantén para ver detalles</span></div></div>`;
  if(anim){KGO.classList.add('lock');setTimeout(()=>KGO&&KGO.classList.remove('lock'),650)}
  if(KOFFK==='start')kgTip()}
 function kgTip(){try{if(localStorage.getItem('stickronin_kgtip'))return;localStorage.setItem('stickronin_kgtip','1')}catch(_){return}
- const t=document.createElement('div');t.className='ktip';t.innerHTML=`<b>護 Bendiciones</b><span>⚔ Cada carta va a un botón: ataque, cargado, especial, dash o esquiva perfecta</span><span>避 Haz dash justo cuando te van a golpear: cámara lenta, tu siguiente golpe hace ×2 y recuperas una carga de dash</span><span>⛩ Al acabar cada oleada, el kami de su santuario te ofrece 3</span><span>✦ 2 kami distintos = dúo · 3 del mismo = ★ legendaria</span><span>鬼 3 kamon del mismo juego = te transformas (Henge)</span><button data-k="tipx">¡Entendido!</button>`;KGO.appendChild(t)}
+ const t=document.createElement('div');t.className='ktip';t.innerHTML=`<b>護 Bendiciones</b><span>⚔ Cada carta va a un botón: ataque, cargado, especial, dash o esquiva perfecta</span><span>避 Haz dash justo cuando te van a golpear: cámara lenta, tu siguiente golpe hace ×2 y recuperas una carga de dash</span><span>⛩ Al acabar cada oleada, el dios de su santuario te ofrece 3</span><span>✦ 2 dioses distintos = dúo · 3 del mismo = ★ legendaria</span><span>鬼 3 emblemas del mismo juego = te transformas</span><button data-k="tipx">¡Entendido!</button>`;KGO.appendChild(t)}
 let kgLP=null;
 function kgPDown(e){const c=e.target.closest('.kcard');if(!c)return;clearTimeout(kgLP);kgLP=setTimeout(()=>{kgLP='done';kgDetail(+c.dataset.i)},450)}
 function kgPUp(){if(kgLP!=='done')clearTimeout(kgLP)}
@@ -5134,7 +5134,7 @@ function kgBurst(el,col){try{const r=el.getBoundingClientRect(),cx=r.left+r.widt
  d.innerHTML=Array.from({length:22},()=>{const a=Math.random()*6.283,rr=80+Math.random()*140;return`<i style="--x:${(Math.cos(a)*rr).toFixed(0)}px;--y:${(Math.sin(a)*rr).toFixed(0)}px;background:${col}"></i>`}).join('')+`<u style="border-color:${col}"></u>`;document.body.appendChild(d);setTimeout(()=>d.remove(),900)}catch(_){}}
 function kgSynFX(I){hvfx('henge',P.x,groundAt(P.x,P.y+.5,P.z)+.06,P.z,{scale:I.ico==='変'?1.2:.8});const f=document.createElement('div');f.className='ksyn';f.style.setProperty('--kc',I.col);f.style.setProperty('--kc2',I.col2||I.col);
  f.innerHTML=`<div class="kring"></div><div class="kring r2"></div><div class="kst"><span>${I.ico}</span><b>${I.kan}</b><em>${I.name}</em><small>${I.desc}</small></div>`;document.body.appendChild(f);kgVib([20,30,20,30,60],true);setTimeout(()=>f.remove(),1900)}
-function kgHengeFX(set){const H=HENGE[set];mtSt('henge');lgCheck();kgSynFX({col:H.c,ico:'変',kan:H.k,name:'HENGE · '+H.n,desc:H.d});ring([P.x,P.y,P.z],4,.5);kgNear([P.x,P.y,P.z],4,e=>kgKnock(e,.5,2));shake=Math.max(shake,.4);sfx('boom')}
+function kgHengeFX(set){const H=HENGE[set];mtSt('henge');lgCheck();kgSynFX({col:H.c,ico:'変',kan:H.k,name:'TRANSFORMACIÓN · '+H.n,desc:H.d});ring([P.x,P.y,P.z],4,.5);kgNear([P.x,P.y,P.z],4,e=>kgKnock(e,.5,2));shake=Math.max(shake,.4);sfx('boom')}
 /* ===== ESTILOS 流 (30 nov 2026, diseño en 02-DOCS/wiki/sdd/specs/estilos-ryu.md): cada estilo es otra versión del arma. Nv 2 y 4: +10 % de daño */
 const STY={lvDmg:.1,
  kusarikama:{rng:1.2,seq:['c1','c2','ck','c4'],reach:5.2,reach3:1.25,dmg:1.1,turn:.6,n5:3,at:.14},
@@ -5257,12 +5257,12 @@ let KONI=null;
 function kgOni(){const G=RUN.kg;const best=KAMI_IDS.filter(k=>kgHas(k)&&!G.shinpo[k]).sort((a,b)=>kgCount(b)-kgCount(a))[0];const sets=KS.sets||{};const hs=Object.keys(HENGE).filter(s=>!KS.hg[s]).sort((a,b)=>(sets[b]||0)-(sets[a]||0))[0];
  KONI=[];if(best)KONI.push({t:'oni',sp:best});else if(hs)KONI.push({t:'oni',hg:hs});if(!G.oniTaken)KONI.push({t:'ofr'});KONI.push({t:'skip'});
  kgOverlay('cards oni').dataset.mode='oni';KGO.innerHTML=`<div class="krays" style="--kc:#d1242c"></div><div class="kwrap anim">${kgHead('¡JEFE SIN UN RASGUÑO!','Elige tu recompensa')}<div class="krow">${KONI.map((o,i)=>{
-  if(o.t==='oni'){const nm=o.sp?'★ '+SHINPO[o.sp][0]:'変 Henge '+HENGE[o.hg].n,ds=o.sp?SHINPO[o.sp][1]:HENGE[o.hg].d;return`<div class="kcard pact" data-i="${i}" style="--kc:#d1242c;--rc:#d1242c;--d:.12s"><div class="kin"><div class="kbg">鬼</div><div class="ktop"><span class="kico">👹</span><span class="ktag">TRATO DEL ONI · −25 vida máx</span></div><div class="kname">${nm}</div><div class="kdesc">${ds}</div><div class="krep">Si aceptas, los kami ya no te harán ofrendas</div></div></div>`}
-  if(o.t==='ofr')return`<div class="kcard shine" data-i="${i}" style="--kc:#ffe7a8;--rc:#ffe7a8;--d:.21s"><div class="kin"><div class="kbg">供</div><div class="ktop"><span class="kico">⛩</span><span class="ktag">OFRENDA DEL KAMI</span></div><div class="kname">Bendición mayor</div><div class="kdesc">Sube 1 nivel 2 de tus bendiciones gratis</div></div></div>`;
+  if(o.t==='oni'){const nm=o.sp?'★ '+SHINPO[o.sp][0]:'変 Transformación: '+HENGE[o.hg].n,ds=o.sp?SHINPO[o.sp][1]:HENGE[o.hg].d;return`<div class="kcard pact" data-i="${i}" style="--kc:#d1242c;--rc:#d1242c;--d:.12s"><div class="kin"><div class="kbg">鬼</div><div class="ktop"><span class="kico">👹</span><span class="ktag">TRATO DEL ONI · −25 vida máx</span></div><div class="kname">${nm}</div><div class="kdesc">${ds}</div><div class="krep">Si aceptas, los dioses ya no te harán ofrendas</div></div></div>`}
+  if(o.t==='ofr')return`<div class="kcard shine" data-i="${i}" style="--kc:#ffe7a8;--rc:#ffe7a8;--d:.21s"><div class="kin"><div class="kbg">供</div><div class="ktop"><span class="kico">⛩</span><span class="ktag">OFRENDA DIVINA</span></div><div class="kname">Bendición mayor</div><div class="kdesc">Sube 1 nivel 2 de tus bendiciones gratis</div></div></div>`;
   return`<div class="kcard skip" data-i="${i}" style="--kc:#666;--rc:#666;--d:.3s"><div class="kin"><div class="kname">Seguir</div></div></div>`}).join('')}</div></div>`;sfx('charge')}
 function kgPickOni(i,c){const o=KONI[i],G=RUN.kg;if(!o)return;G.done.oni=wave;
- if(o.t==='oni'){G.oniTaken=true;G.hpPen=(G.hpPen||0)+25;if(o.sp)G.shinpo[o.sp]=1;else{const set=o.hg,have=(KS.sets&&KS.sets[set])||0,ids=KAMON_IDS.filter(k=>KAMON[k].set===set);for(let n=have;n<3;n++){const id=pick(ids);G.kam[id]=(G.kam[id]||0)+1}}refreshSM();kgSynFX(o.sp?{col:'#d1242c',ico:'👹',kan:'鬼',name:SHINPO[o.sp][0],desc:SHINPO[o.sp][1]}:{col:HENGE[o.hg].c,ico:'変',kan:HENGE[o.hg].k,name:'HENGE · '+HENGE[o.hg].n,desc:HENGE[o.hg].d});sfx('boom')}
- else if(o.t==='ofr'){const L=kgBlessList().filter(b=>(b.c.lv||1)<4);for(let n=0;n<2&&L.length;n++){const b=L.splice((Math.random()*L.length)|0,1)[0];b.c.lv=(b.c.lv||1)+1}refreshSM();kgSynFX({col:'#ffe7a8',ico:'⛩',kan:'供',name:'Ofrenda del kami',desc:'2 bendiciones suben de nivel'})}
+ if(o.t==='oni'){G.oniTaken=true;G.hpPen=(G.hpPen||0)+25;if(o.sp)G.shinpo[o.sp]=1;else{const set=o.hg,have=(KS.sets&&KS.sets[set])||0,ids=KAMON_IDS.filter(k=>KAMON[k].set===set);for(let n=have;n<3;n++){const id=pick(ids);G.kam[id]=(G.kam[id]||0)+1}}refreshSM();kgSynFX(o.sp?{col:'#d1242c',ico:'👹',kan:'鬼',name:SHINPO[o.sp][0],desc:SHINPO[o.sp][1]}:{col:HENGE[o.hg].c,ico:'変',kan:HENGE[o.hg].k,name:'TRANSFORMACIÓN · '+HENGE[o.hg].n,desc:HENGE[o.hg].d});sfx('boom')}
+ else if(o.t==='ofr'){const L=kgBlessList().filter(b=>(b.c.lv||1)<4);for(let n=0;n<2&&L.length;n++){const b=L.splice((Math.random()*L.length)|0,1)[0];b.c.lv=(b.c.lv||1)+1}refreshSM();kgSynFX({col:'#ffe7a8',ico:'⛩',kan:'供',name:'Ofrenda divina',desc:'2 bendiciones suben de nivel'})}
  if(o.t!=='skip'){kgBurst(c,o.t==='oni'?'#d1242c':'#ffe7a8');setTimeout(()=>kgEndQueue(),1800)}else kgEndQueue()}
 // tienda del tanuki (tras cada jefe)
 const KGH={};
@@ -5310,18 +5310,18 @@ function amjHooked(S){P.grap=null;if(!S.alive)return;S.zip=null;S.hurtT=0;kgArc(
 // ---------- tienda del tanuki: 4 objetos que rotan, con unidades limitadas ----------
 const SHOP={stock:[1,1,2,2,3,3],up:.35,gen:.15,omikiP:.35,
  items:{
-  omiki:{i:'🍶',n:'Omiki',c:45,lim:1,d:L=>L.length?'Sube '+L[0].n+' a Nv '+((L[0].c.lv||1)+1):'Nada que subir',ok:L=>L.length>0,fx:L=>{L[0].c.lv=(L[0].c.lv||1)+1}},
-  heal:{i:'🍙',n:'Onigiri',c:30,lim:1,d:()=>'Cura 30 % de vida',ok:()=>P.hp<P.hpMax,fx:()=>{P.hp=Math.min(P.hpMax,P.hp+P.hpMax*.3)}},
-  kamon:{i:'🎴',n:'Kamon',c:50,lim:1,d:()=>'Uno al azar para tu Henge',fx:()=>kgAddKamon(pick(KAMON_IDS))},
-  kamonP:{i:'🎯',n:'Kamon dirigido',c:70,lim:1,d:()=>'Uno del juego que más tienes',fx:()=>{const sets=KS.sets||{},best=Object.keys(HENGE).filter(h=>!KS.hg[h]).sort((a,b)=>(sets[b]||0)-(sets[a]||0))[0],L=KAMON_IDS.filter(id=>KAMON[id].set===best);kgAddKamon(pick(L.length?L:KAMON_IDS))}},
+  omiki:{i:'🍶',n:'Mejora',c:45,lim:1,d:L=>L.length?'Sube '+L[0].n+' a Nv '+((L[0].c.lv||1)+1):'Nada que subir',ok:L=>L.length>0,fx:L=>{L[0].c.lv=(L[0].c.lv||1)+1}},
+  heal:{i:'🍙',n:'Bola de arroz',c:30,lim:1,d:()=>'Cura 30 % de vida',ok:()=>P.hp<P.hpMax,fx:()=>{P.hp=Math.min(P.hpMax,P.hp+P.hpMax*.3)}},
+  kamon:{i:'🎴',n:'Emblema',c:50,lim:1,d:()=>'Uno al azar: 3 iguales te transforman',fx:()=>kgAddKamon(pick(KAMON_IDS))},
+  kamonP:{i:'🎯',n:'Emblema a medida',c:70,lim:1,d:()=>'Uno del juego que más tienes',fx:()=>{const sets=KS.sets||{},best=Object.keys(HENGE).filter(h=>!KS.hg[h]).sort((a,b)=>(sets[b]||0)-(sets[a]||0))[0],L=KAMON_IDS.filter(id=>KAMON[id].set===best);kgAddKamon(pick(L.length?L:KAMON_IDS))}},
   vida:{i:'❤',n:'Amuleto',c:55,lim:1,d:()=>'+15 de vida máxima',fx:()=>{RUN.kg.hpB=(RUN.kg.hpB||0)+15;refreshSM();P.hp+=15}},
   dano:{i:'⚔',n:'Talismán',c:60,lim:1,d:()=>'+10 % de daño',fx:()=>{RUN.kg.dmgB=(RUN.kg.dmgB||0)+.1;refreshSM()}},
   dados:{i:'🎲',n:'Dados',c:25,lim:1,d:()=>'+2 cambios de cartas gratis',fx:()=>{RUN.kg.rr+=2}},
   ban:{i:'🚫',n:'Sello',c:20,lim:1,d:()=>'+1 destierro',fx:()=>{RUN.kg.ban++}},
-  sake:{i:'避',n:'Omamori',c:40,lim:1,d:()=>'Esquiva perfecta: −0,3 s de recarga',fx:()=>{RUN.kg.pdB=(RUN.kg.pdB||0)+.3}},
+  sake:{i:'避',n:'Amuleto de esquiva',c:40,lim:1,d:()=>'Esquiva perfecta: −0,3 s de recarga',fx:()=>{RUN.kg.pdB=(RUN.kg.pdB||0)+.3}},
   arenisca:{i:'荒',n:'Arenisca',c:15,lim:1,d:()=>'Piedra de afilar (hasta Buena)',fx:()=>{const S=RUN.kg.stones||(RUN.kg.stones={});S.arenisca=(S.arenisca||0)+1}},
-  kamistone:{i:'神',n:'Piedra de los kami',c:35,lim:1,d:()=>'50 % sube el afilado · 50 % lo baja',fx:()=>{const S=RUN.kg.stones||(RUN.kg.stones={});S.kami=(S.kami||0)+1}},
-  toishi:{i:'砥',n:'Toishi tradicional',c:40,lim:1,d:()=>'Piedra de afilar (hasta Letal, 2 % Divina)',fx:()=>{const S=RUN.kg.stones||(RUN.kg.stones={});S.toishi=(S.toishi||0)+1}},
+  kamistone:{i:'神',n:'Piedra de los dioses',c:35,lim:1,d:()=>'50 % sube el afilado · 50 % lo baja',fx:()=>{const S=RUN.kg.stones||(RUN.kg.stones={});S.kami=(S.kami||0)+1}},
+  toishi:{i:'砥',n:'Piedra fina',c:40,lim:1,d:()=>'Piedra de afilar (hasta Letal, 2 % Divina)',fx:()=>{const S=RUN.kg.stones||(RUN.kg.stones={});S.toishi=(S.toishi||0)+1}},
   extrana:{i:'妖',n:'Piedra extraña',c:30,lim:1,d:()=>'Afilada con efecto o Terrorífica',fx:()=>{const S=RUN.kg.stones||(RUN.kg.stones={});S.extrana=(S.extrana||0)+1}}}};
 function shopRoll(){const G=RUN.kg;if(G.shopW===wave&&G.shopL)return;G.shopW=wave;G.shopGen=Math.random()<SHOP.gen;
  let ids=Object.keys(SHOP.items).filter(k=>k!=='omiki');ids=ids.sort(()=>Math.random()-.5).slice(0,Math.random()<SHOP.omikiP?3:4);if(ids.length<4)ids.push('omiki');G.shopL=ids.sort(()=>Math.random()-.5);G.shopB={};G.shopS={}}
@@ -5339,7 +5339,7 @@ KGH.sGo=()=>{RUN.kg.done.shop=wave;kgEndQueue()};
 // ---------- flujo de fin de oleada ----------
 function kgEndQueue(){const G=RUN.kg,d=G.done,w=wave;
  if(d.tick!==w){d.tick=w;if(G.pact&&G.pact.left>0){G.pact.left--;if(G.pact.left===0){G.boons[G.pact.b]=1;setTimeout(()=>banner('💀 Pacto cumplido: '+BOON[G.pact.b][0]),400)}}
-  if(w%5===0){G.rr++;if(G.boons.omiki){const L=kgBlessList().filter(b=>(b.c.lv||1)<4);if(L.length){const b=pick(L);b.c.lv++;banner('🍶 Omiki del pacto: '+b.n)}}}refreshSM()}
+  if(w%5===0){G.rr++;if(G.boons.omiki){const L=kgBlessList().filter(b=>(b.c.lv||1)<4);if(L.length){const b=pick(L);b.c.lv++;banner('🍶 Mejora del pacto: '+b.n)}}}refreshSM()}
  saveRun();
  if(d.cards!==w)return kgOfferScreen('wave');
  if(d.afi!==w&&RUN.wpn.some(Boolean))return fjForge(); // menú de las armas: cada oleada
@@ -5359,16 +5359,16 @@ const MT={key:'stickronin_meta',gold:{zombie:.2,mini:.05,yokai:3,oni:4,drip:2,ch
  (no dojo, Cacería ni horda; el Asedio sí desde el 10 dic 2026). Estado en RUN.kg: dogu {id:nivel}, chN cofres dados, chK bajas acumuladas, chQ cofres por abrir
  (1 = dorado; viaja en la partida guardada y se vuelven a poner al continuar), hgI transformaciones por objetos. Árbol: rama 宝 Tesoro. */
 const DOGU={
- tsuba:{k:'鍔',n:'Tsuba',ico:'⚔',c:'#e0453a',d:'+8 % de daño',st:{dmg:.08}},
- do:{k:'胴',n:'Dō',ico:'🛡',c:'#9aa0aa',d:'−5 % de daño recibido',st:{def:.05}},
- waraji:{k:'鞋',n:'Waraji',ico:'👣',c:'#d9b26a',d:'+5 % de movimiento',st:{mov:.05}},
- uchiwa:{k:'扇',n:'Uchiwa',ico:'🪭',c:'#8fd6c0',d:'+8 % de empuje y de daño del especial',st:{kb:.08,spc:.08}},
- magatama:{k:'玉',n:'Magatama',ico:'🟢',c:'#4ee07a',d:'+4 % de crítico',st:{crit:.04}},
- maneki:{k:'猫',n:'Maneki-neko',ico:'🐱',c:'#ffd23a',d:'+12 % de oro y cofres un 5 % antes',st:{gold:.12,chest:.05}},
- hyotan:{k:'瓢',n:'Hyōtan',ico:'🍶',c:'#7ad0ff',d:'Recuperas 0,3 de vida por segundo',st:{reg:.3}},
- koro:{k:'炉',n:'Kōro',ico:'🪔',c:'#ffb347',d:'+6 % de recarga y carga',st:{cd:.06}},
- taiko:{k:'鼓',n:'Taiko',ico:'🥁',c:'#c8102e',d:'+6 % de velocidad de ataque',st:{spd:.06}},
- juzu:{k:'珠',n:'Juzu',ico:'📿',c:'#b48cff',d:'+6 % de alcance',st:{rng:.06}}};
+ tsuba:{k:'鍔',n:'Guardamano',ico:'⚔',c:'#e0453a',d:'+8 % de daño',st:{dmg:.08}},
+ do:{k:'胴',n:'Coraza',ico:'🛡',c:'#9aa0aa',d:'−5 % de daño recibido',st:{def:.05}},
+ waraji:{k:'鞋',n:'Sandalias',ico:'👣',c:'#d9b26a',d:'+5 % de movimiento',st:{mov:.05}},
+ uchiwa:{k:'扇',n:'Abanico',ico:'🪭',c:'#8fd6c0',d:'+8 % de empuje y de daño del especial',st:{kb:.08,spc:.08}},
+ magatama:{k:'玉',n:'Colgante de jade',ico:'🟢',c:'#4ee07a',d:'+4 % de crítico',st:{crit:.04}},
+ maneki:{k:'猫',n:'Gato de la suerte',ico:'🐱',c:'#ffd23a',d:'+12 % de oro y cofres un 5 % antes',st:{gold:.12,chest:.05}},
+ hyotan:{k:'瓢',n:'Calabaza',ico:'🍶',c:'#7ad0ff',d:'Recuperas 0,3 de vida por segundo',st:{reg:.3}},
+ koro:{k:'炉',n:'Incensario',ico:'🪔',c:'#ffb347',d:'+6 % de recarga y carga',st:{cd:.06}},
+ taiko:{k:'鼓',n:'Tambor',ico:'🥁',c:'#c8102e',d:'+6 % de velocidad de ataque',st:{spd:.06}},
+ juzu:{k:'珠',n:'Collar de cuentas',ico:'📿',c:'#b48cff',d:'+6 % de alcance',st:{rng:.06}}};
 const DOGU_IDS=Object.keys(DOGU);
 const DGREC={oni:['tsuba','do'],tengu:['waraji','uchiwa'],kitsune:['magatama','maneki'],ryu:['hyotan','koro'],shinobi:['taiko','juzu']};
 const CH={need:n=>Math.round(30*1.25**n),slots:6,lvMax:5,recLv:3,max:3,reach:1.3,bossN:3};
@@ -5434,7 +5434,7 @@ function chFxLoop(seq){const cv=seq.cv;if(!cv||!KGO||KGO.dataset.mode!=='chest')
    else{ctx.fillRect(-p.r,-p.r*.45,p.r*2,p.r*.9)}ctx.restore()}
   seq.raf=requestAnimationFrame(step)};
  seq.raf=requestAnimationFrame(step)}
-function chCardHTML(r){if(r.t==='hg'){const H=HENGE[r.s];return`<div class="chc hg" style="--kc:${H.c}"><i>変</i><b>HENGE · ${H.k} ${H.n}<u>¡JACKPOT!</u></b><span>${H.d}</span></div>`}
+function chCardHTML(r){if(r.t==='hg'){const H=HENGE[r.s];return`<div class="chc hg" style="--kc:${H.c}"><i>変</i><b>${H.k} ${H.n}<u>¡PREMIO GORDO!</u></b><span>${H.d}</span></div>`}
  if(r.t==='oro')return`<div class="chc" style="--kc:#ffd23a"><i>🪙</i><b>Todo al máximo</b><span>+5 魂 · +25 de vida · +20 oro</span></div>`;
  const O=DOGU[r.id],pips=Array.from({length:CH.lvMax},(_,k)=>k<r.lv?`<s class="${k===r.lv-1?'new':''}">●</s>`:'<s>○</s>').join('');
  return`<div class="chc" style="--kc:${O.c}"><i>${O.ico}</i><b>${O.k} ${O.n}<u>${r.lv===1?'NUEVO':'Nv '+r.lv}</u></b><span>${O.d}${r.lv>1?' · ×'+r.lv:''}</span><em>${pips}</em></div>`}
@@ -5442,7 +5442,7 @@ function chRender(gold){chStopSeq();const G=RUN.kg,D=G.dogu||{},lv=chRecLv(),has
  const gotIds=new Set(CHR.filter(r=>r.t==='dg').map(r=>r.id));
  const rec=Object.keys(DGREC).map(s=>{const[a,b]=DGREC[s],H=HENGE[s],hot=gotIds.has(a)||gotIds.has(b);return`<div class="chr${KS.hg[s]?' on':hot?' hot':''}" style="--kc:${H.c}"><b>${H.k}</b><span>${DOGU[a].ico}<sub>${Math.min(lv,D[a]|0)}/${lv}</sub> ${DOGU[b].ico}<sub>${Math.min(lv,D[b]|0)}/${lv}</sub></span></div>`}).join('');
  const inv=DOGU_IDS.filter(k=>D[k]).map(k=>`<span class="${gotIds.has(k)?'hi':''}" style="--kc:${DOGU[k].c}">${DOGU[k].ico}<sub>${D[k]}</sub></span>`).join('');
- const tierTxt=hasHg?'★ 変 TRANSFORMACIÓN HENGE ★':CHR.length>=3?'★★★ COFRE DORADO ×'+CHR.length+' ★★★':multi?'★★ DOBLE TESORO ★★':gold?'★ COFRE DORADO ★':'箱 TESORO OBTENIDO';
+ const tierTxt=hasHg?'★ 変 TRANSFORMACIÓN ★':CHR.length>=3?'★★★ COFRE DORADO ×'+CHR.length+' ★★★':multi?'★★ DOBLE TESORO ★★':gold?'★ COFRE DORADO ★':'箱 TESORO OBTENIDO';
  const slots=CHR.map((r,i)=>`<div class="chslot${r.t==='hg'?' hg':''}" data-chs="${i}"></div>`).join('');
  KGO.innerHTML=`<div class="krays" style="--kc:${hasHg?'#ff2a4a':gold?'#ffd23a':'#c8102e'}"></div><canvas class="chfx"></canvas><div class="chflash"></div><div class="kwrap chwrap"><div class="chstage"><div class="chbox build${gold?' gold':''}${hasHg?' henge':''}"><div class="chlid"></div><div class="chbody">${gold?'金':'箱'}</div></div><div class="chtier${hasHg?' hg':''}">${tierTxt}</div></div><div class="chres">${slots}</div><div class="chinv">${inv}<small>${Object.keys(D).filter(k=>D[k]).length}/${CH.slots+(MTS.slot||0)}</small></div><div class="chrecs">${rec}</div><button data-k="chGo" class="kgo wait" type="button">Toca para abrir rápido ▶</button></div>`;
  const rm=matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,flashOn=!(KGFX&&KGFX.flash===false)&&!rm;
@@ -5505,7 +5505,7 @@ KGH.chGo=()=>{if(!KGO||KGO.dataset.mode!=='chest')return;
  Estadísticas de siempre en META.s; logros en LGS/LG (META.lg los cumplidos, dan 印). Nodos en MTN: b rama, r fila, c columna (0-2), mx niveles,
  v valor por nivel (MTS[id] = v·nivel), cost {g,t,r,s,h} (×MTGROW por nivel comprado), req nodos previos, lg [estadística, meta] obligatoria.
  Bestiario: los enemigos con nodo (MTU_E) solo salen en la partida normal si los has desbloqueado; cada uno suma MTBG de oro. */
-const MTRES={g:{i:'🪙',n:'Oro',c:'#ffd23a'},t:{i:'角',n:'Tsuno',c:'#ff7a4a'},r:{i:'霊',n:'Rei',c:'#7ad0ff'},s:{i:'桜',n:'Sakura',c:'#ffb7c5'},h:{i:'印',n:'Hanko',c:'#e2c275'}};
+const MTRES={g:{i:'🪙',n:'Oro',c:'#ffd23a'},t:{i:'角',n:'Cuernos',c:'#ff7a4a'},r:{i:'霊',n:'Esencia',c:'#7ad0ff'},s:{i:'桜',n:'Pétalos',c:'#ffb7c5'},h:{i:'印',n:'Medallas',c:'#e2c275'}};
 const MTB=[{id:'f',k:'力',n:'Fuerza',c:'#ff5a4a'},{id:'v',k:'命',n:'Vida',c:'#4ee07a'},{id:'l',k:'運',n:'Fortuna',c:'#ffd23a'},{id:'t',k:'宝',n:'Tesoro',c:'#b48cff'},
  {id:'k',k:'鍛',n:'Forja',c:'#ff9a3c'},{id:'b',k:'鬼',n:'Bestiario',c:'#e0303a'},{id:'c',k:'道',n:'Camino',c:'#7ad0ff'}];
 const MTGROW=1.55;
@@ -5534,7 +5534,7 @@ const MTN=[
  N_('l',0,1,'gold','銭','Codicia','+8 % de oro',10,.08,{g:30}),
  N_('l',1,0,'rr','賽','Dados','+1 cambio de cartas gratis',3,1,{g:50},['gold']),
  N_('l',1,2,'ban','封','Sellos','+1 destierro',3,1,{g:80},['gold']),
- N_('l',2,0,'st','研','Piedras','Empiezas con 1 toishi más',3,1,{g:120},['rr']),
+ N_('l',2,0,'st','研','Piedras','Empiezas con 1 piedra fina más',3,1,{g:120},['rr']),
  N_('l',2,1,'tama0','供','Ofrenda','Empiezas con 15 魂 más',5,15,{g:70},['gold']),
  N_('l',2,2,'shop','狸','Regateo','La tienda del tanuki un 6 % más barata',3,.06,{r:10},['ban']),
  N_('l',3,1,'c4','札','Cuarta carta','Siempre eliges entre 4',1,1,{g:400},['tama0']),
@@ -5553,16 +5553,16 @@ const MTN=[
  N_('k',2,0,'afi','刃','Afilado','Tus armas empiezan Buenas',1,1,{g:300,t:8},['fuse']),
  N_('k',2,1,'mena','鉱','Minero','+1 mena en cada oleada',2,1,{g:150,t:4},['steel']),
  N_('k',2,2,'drop','福','Buena estrella','+8 % de botín de armas y piedras',3,.08,{r:8,t:4},['sell']),
- N_('k',3,1,'kst','神','Piedra de los kami','Empiezas con 1 piedra de los kami',2,1,{r:15,h:3},['mena'],['wmax',15]),
- N_('b',0,0,'bnure','濡','Nure-onna','Desbloquea a la mujer serpiente (oleada 4+): escupe veneno · +3 % de oro',1,1,{g:80}),
- N_('b',0,2,'bkura','海','Kurage-hi','Desbloquea las medusas de fuego (oleada 5+): gotas tóxicas · +3 % de oro',1,1,{g:80}),
+ N_('k',3,1,'kst','神','Piedra de los dioses','Empiezas con 1 piedra de los dioses',2,1,{r:15,h:3},['mena'],['wmax',15]),
+ N_('b',0,0,'bnure','濡','Mujer serpiente','Desbloquea a la mujer serpiente (oleada 4+): escupe veneno · +3 % de oro',1,1,{g:80}),
+ N_('b',0,2,'bkura','海','Medusas de fuego','Desbloquea las medusas de fuego (oleada 5+): gotas tóxicas · +3 % de oro',1,1,{g:80}),
  N_('b',1,0,'braid','襲','Incursiones','Desbloquea las incursiones de onis de colores (oleada 4+) · +5 % de oro',1,1,{g:200},['bnure'],['koni',5]),
  N_('b',1,2,'bvar','異','Variantes','Desbloquea las variantes de minijefes (oleada 3+): más duros, +1 霊 · +4 % de oro',1,1,{g:150,r:3},['bkura']),
- N_('b',2,0,'bchamp','王','Campeones','Desbloquea los campeones tatari 祟 · +6 % de oro',1,1,{g:300,t:5},['braid']),
- N_('b',2,2,'bamj','邪','Amanojaku','Desbloquea al arquero de las azoteas (oleada 3+) · +4 % de oro',1,1,{g:250,r:5},['bvar'],['wmax',5]),
- N_('b',3,0,'bbaku','爆','Bakudan-zombi','NUEVO: zombi naranja que estalla al morir (oleada 5+) · +5 % de oro',1,1,{t:8,r:8},['bchamp'],['kills',1000]),
- N_('b',3,2,'bkyo','狂','Kyō-zombi','NUEVO: zombi granate que se enfurece a media vida (oleada 9+) · +5 % de oro',1,1,{t:10,r:10},['bamj'],['wmax',15]),
- N_('b',4,1,'bmaster','覇','Cazador de yokai','+10 % de 角 霊 桜',3,.1,{t:15,r:15,h:4},['bbaku','bkyo']),
+ N_('b',2,0,'bchamp','王','Campeones','Desbloquea los campeones malditos 祟 · +6 % de oro',1,1,{g:300,t:5},['braid']),
+ N_('b',2,2,'bamj','邪','Arquero de tejados','Desbloquea al arquero de las azoteas (oleada 3+) · +4 % de oro',1,1,{g:250,r:5},['bvar'],['wmax',5]),
+ N_('b',3,0,'bbaku','爆','Zombi bomba','NUEVO: zombi naranja que estalla al morir (oleada 5+) · +5 % de oro',1,1,{t:8,r:8},['bchamp'],['kills',1000]),
+ N_('b',3,2,'bkyo','狂','Zombi furioso','NUEVO: zombi granate que se enfurece a media vida (oleada 9+) · +5 % de oro',1,1,{t:10,r:10},['bamj'],['wmax',15]),
+ N_('b',4,1,'bmaster','覇','Cazador de monstruos','+10 % de 角 霊 桜',3,.1,{t:15,r:15,h:4},['bbaku','bkyo']),
  N_('c',0,1,'sw5','5','Salida: oleada 5','Puedes empezar en la oleada 5 (con bendiciones y 魂 de las que te saltas)',1,1,{g:300,h:3},[],['wmax',10]),
  N_('c',1,0,'nan1','風','Reto del viento','Reto 難: zombis +25 % de velocidad · todo el botín ×1,3',1,1,{r:5,h:3},[],['wmax',10]),
  N_('c',1,1,'sw10','10','Salida: oleada 10','Puedes empezar en la oleada 10',1,1,{g:800,t:10,h:6},['sw5'],['wmax',15]),
@@ -5575,11 +5575,11 @@ const MTREQ=[0,0,1,2,3];/* nivel de prestigio 威 que pide cada fila */
 const MTBG={bnure:.03,bkura:.03,braid:.05,bvar:.04,bchamp:.06,bamj:.04,bbaku:.05,bkyo:.05};/* oro extra por enemigo desbloqueado */
 const MT_OLDB=['bnure','bkura','braid','bvar','bchamp','bamj'];/* partidas guardadas de antes del árbol v2: ya los tenían */
 /* logros: estadística → [icono, nombre, metas, 印 de cada meta] */
-const LGS={kills:['⚔','Bajas',[250,1000,5000,20000,75000],[1,2,3,5,8]],ky:['霊','Yokai abatidos',[25,150,600],[1,3,5]],koni:['角','Onis abatidos',[5,50,300],[1,3,5]],
+const LGS={kills:['⚔','Bajas',[250,1000,5000,20000,75000],[1,2,3,5,8]],ky:['霊','Monstruos abatidos',[25,150,600],[1,3,5]],koni:['角','Onis abatidos',[5,50,300],[1,3,5]],
  kooni:['鬼','Ō-oni vencidos',[1,5,20],[2,4,8]],kkar:['迦','Karura vencidos',[1,5,20],[2,4,8]],kchamp:['王','Campeones abatidos',[10,100,400],[1,3,5]],
  wmax:['波','Oleada más alta',[5,10,15,20,25,30,40],[1,2,3,5,6,8,12]],wmaxF:['桜','Oleada en el bosque',[5,10,20],[3,5,10]],waves:['巡','Oleadas superadas',[25,100,400],[1,3,6]],
  nohit:['無','Oleadas sin recibir daño',[3,20,60],[2,4,8]],pd:['避','Esquivas perfectas',[25,200,1000],[1,3,6]],exec:['殺','Ejecuciones 殺',[1,10,50],[2,4,8]],
- chests:['箱','Cofres abiertos',[10,75,300],[1,3,6]],secr:['秘','Secretos de la ciudad',[1,4,12],[2,4,6]],henge:['変','Transformaciones',[1,10],[2,5]],fus:['合','Fusiones de kami',[1,10],[2,5]],
+ chests:['箱','Cofres abiertos',[10,75,300],[1,3,6]],secr:['秘','Secretos de la ciudad',[1,4,12],[2,4,6]],henge:['変','Transformaciones',[1,10],[2,5]],fus:['合','Fusiones de dioses',[1,10],[2,5]],
  runs:['旅','Partidas',[3,15,50],[1,2,4]],wpu:['🔓','Armas desbloqueadas',[6,9,12],[2,4,8]],gold:['🪙','Oro ganado en total',[2000,20000,100000],[1,3,6]]};
 const LG=[];for(const s in LGS){const[ico,n,G,H]=LGS[s];G.forEach((g,i)=>LG.push({id:s+i,s,ico,n,g,h:H[i]}))}
 const MT0={};for(const N of MTN)MT0[N.id]=0;
@@ -5619,7 +5619,7 @@ function mtKill(e){const g=MT.gold,boss=e.kind==='ooni'||e.kind==='karura'||e.ki
  if(boss){mtRes('t',8);if(forOn())mtRes('s',3)}else if(e.kind==='oni')mtRes('t',e.drip?.5:1);else if(e.kind)mtRes('r',e.flyer?.3:e.kind==='kurage'?.5:1+(e.var&&e.var!=='mini'&&YV[e.kind]&&e.var!==YV[e.kind].def?1:0));
  if(e.champ)mtRes('t',.5);if(e.zt==='bakudan'||e.zt==='kyo')mtRes('r',.25);
  if(!mtRec())return;mtSt('kills');if(boss)mtSt(e.kind==='ooni'?'kooni':e.kind==='omukade'?'komu':'kkar');else if(e.kind==='oni')mtSt('koni');else if(e.kind)mtSt('ky');if(e.champ)mtSt('kchamp');lgCheck()}
-function mtWave(){if(!kgOn())return;mtGold(MT.gold.wave(wave));if(forOn()||presOn())mtRes('s',1+Math.floor(wave/5));if(mtRec()){mtSt('waves');mtMax(MAP===1?'wmaxF':'wmax',wave);if(RUN.hitW!==wave)mtSt('nohit');lgCheck()}if(wave>=BOSS2&&MAP===0&&!TRAIN&&!SIEGE.on&&!horde300&&!META.p20){META.p20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'威',kan:'威',name:'¡MAPAS DESBLOQUEADOS!',desc:'🌸 Bosque de sakura y 威 mapa de prestigio, en la armería'}),900)}}
+function mtWave(){if(!kgOn())return;mtGold(MT.gold.wave(wave));if(forOn()||presOn())mtRes('s',1+Math.floor(wave/5));if(mtRec()){mtSt('waves');mtMax(MAP===1?'wmaxF':'wmax',wave);if(RUN.hitW!==wave)mtSt('nohit');lgCheck()}if(wave>=BOSS2&&MAP===0&&!TRAIN&&!SIEGE.on&&!horde300&&!META.p20){META.p20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'威',kan:'威',name:'¡MAPAS DESBLOQUEADOS!',desc:'🌸 Bosque de cerezos y 威 mapa de prestigio, en la armería'}),900)}}
 /* pasa a la cuenta el oro de la partida que aún no se había contado; RUN.goldBk viaja en la partida guardada, así que continuar no lo duplica */
 function mtBank(){if(WPU.dirty)wpSave();if(!RUN||!kgReal()||horde300)return;const d=(RUN.gold||0)-(RUN.goldBk||0);let ch=0;if(d>0){RUN.goldBk=RUN.gold;META.gold+=d;META.total+=d;ch=1}
  const R=RUN.res,B=RUN.resBk||(RUN.resBk={t:0,r:0,s:0});if(R)for(const k in R){const x=R[k]-(B[k]||0);if(x>0){B[k]=R[k];META.r[k]=(META.r[k]||0)+x;ch=1}}if(ch){mtSave();mtCalc();lgCheck()}}
@@ -5648,7 +5648,7 @@ function mtRender(anim){const sc0=KGO.querySelector('.mtsc'),st0=!anim&&sc0&&KGO
  const tabs=MTB.map((B,i)=>{const c=MTN.filter(N=>N.b===B.id&&mtBuyable(N)).length;return`<button data-k="mtTab" data-i="${i}" class="mttab${MTTAB===i?' on':''}" style="--kc:${B.c}"><b>${B.k}</b><small>${B.n}</small>${c?`<em>${c}</em>`:''}</button>`}).join('')
   +`<button data-k="mtTab" data-i="7" class="mttab${MTTAB===7?' on':''}" style="--kc:#e2c275"><b>印</b><small>Logros</small><em class="lg">${LG.filter(L=>META.lg[L.id]).length}/${LG.length}</em></button>`;
  let body,det='<div class="mtdet mtem">Toca una habilidad</div>';
- if(MTTAB===7){body=lgList();det='<div class="mtdet mtem">Cada logro da 印 hanko: la moneda de los nodos más fuertes</div>'}
+ if(MTTAB===7){body=lgList();det='<div class="mtdet mtem">Cada logro da 印 medallas: la moneda de las mejoras más fuertes</div>'}
  else{const B=MTB[MTTAB],L=MTN.filter(N=>N.b===B.id),rows=1+Math.max(...L.map(N=>N.r)),xy=N=>[(N.c+.5)*100,(rows-1-N.r)*100+50],Hh=rows*100+40;
   /* ramas con corteza: del tronco (abajo) a la fila 0 y de cada habilidad a la siguiente; con savia del color de la rama si está abierta */
   const E=L.flatMap(N=>{const[x2,y2]=xy(N);return(N.req.length?N.req:[null]).map(id=>{const Q=id&&mtNode(id),[x1,y1]=Q?xy(Q):[150,Hh],m=(y1+y2)/2,s=((N.r*3+N.c*5)%2?1:-1)*(Q?17:7);return{d:`M${x1} ${y1}C${x1+s} ${m+12} ${x2-s*1.6} ${m+4} ${x2} ${y2}`,w:Q?Math.max(5,11-N.r*1.6):15,on:Q?META.t[id]|0:1}})});
@@ -5695,11 +5695,11 @@ function kgArmeria(){try{KARM=JSON.parse(localStorage.getItem('stickronin_arm')|
 function kgRenderArm(){const A=KARM,skc={'Fácil':'#7dc48d','Media':'#e2c275','Difícil':'#e86a62'};
  const tile=t=>{const i=A.w.indexOf(t),K=KAI[t];if(!wpOK(t))return`<button class="kwt lock${A.tip===t?' tip':''}" data-k="alk" data-t="${t}">${wIcon(t,'#8f8679',44)}<b>${TYPE_N[t]}</b><em>🔒</em><span class="wpb"><s style="width:${wpKills(t)/wpNeed(t)*100}%"></s><small>${wpKills(t)}/${wpNeed(t)}</small></span></button>`;return`<button class="kwt${i>=0?' s'+i:''}" data-k="aw" data-t="${t}">${wIcon(t,i>=0?'#e2c275':'#c8102e',44)}<b>${TYPE_N[t]}</b><i style="color:${skc[K.sk]}">${K.sk}</i>${i>=0?`<u>${'①②'[i]}</u>`:''}</button>`};
  const styRow=j=>{const t=A.w[j],R=RYU[t],un=!!RYUM.u[t],cur=A.sty[t]||null,K=KAI[t];return`<div class="kas${A.sel===j?' act':''}" data-k="asel" data-j="${j}"><div class="kah">${'①②'[j]} ${wIcon(t,'#e2c275',30)} <b>${TYPE_N[t]}</b><span>会 ×${String(K.m).replace('.',',')}: ${K.d}</span></div>
-  <div class="kar"><button data-k="asty" data-j="${j}" data-v="" class="${!cur?'on':''}">基 Kihon</button><button data-k="asty" data-j="${j}" data-v="${R[0]}" class="${cur===R[0]?'on':''}" ${un?'':'disabled'}>${un?`流 ${R[1]} · Nv ${ryuLevel(R[0])}`:`🔒 ${R[1]}`}</button></div>
+  <div class="kar"><button data-k="asty" data-j="${j}" data-v="" class="${!cur?'on':''}">基 Básico</button><button data-k="asty" data-j="${j}" data-v="${R[0]}" class="${cur===R[0]?'on':''}" ${un?'':'disabled'}>${un?`流 ${R[1]} · Nv ${ryuLevel(R[0])}`:`🔒 ${R[1]}`}</button></div>
   <div class="kad">${un?R[2]+(RYU_UP[R[0]]&&cur===R[0]?'<span class="kup">'+RYU_UP[R[0]].map((x,i)=>`<i class="${ryuLevel(R[0])>=i+2?'on':''}">Nv ${i+2} · ${x}</i>`).join('')+'</span>':''):'Reto: vence a un jefe con la '+TYPE_N[t]+' en la mano'}</div></div>`};
  KGO.innerHTML=`<div class="krays" style="--kc:#c8102e"></div><div class="kwrap anim"><div class="khead"><div class="kbar"><button data-k="armBack" class="kb" type="button">← Menú</button><span class="kwave" style="text-align:center">Toca una ranura y elige arma</span><button data-k="armSet" class="kb" type="button">Ajustes</button></div><div class="ktitle">ARMERÍA</div></div>
  ${styRow(0)}${styRow(1)}${Object.keys(TYPE_N).every(wpOK)?'':`<div class="wphow${A.tip?' on':''}"><span>🔒</span><span>▶</span><span><small>${A.tip?'Coge '+TYPE_N[A.tip]+' del suelo':'Cógela del suelo'}</small></span><span>▶</span><span><small>${A.tip?'×'+wpNeed(A.tip)+' bajas':'Consigue bajas'}</small></span><span>▶</span><span>🔓</span></div>`}<div class="kgrid">${Object.keys(TYPE_N).map(tile).join('')}</div>
- ${SIEGE.on?'':`<div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de sakura · supera la oleada '+BOSS2+' en la ciudad':KARM.map?'Mapa: Bosque de sakura 難':'Mapa: Ciudad de la montaña'}${mapOK()?' · cambiar':''}</button></div>`}
+ ${SIEGE.on?'':`<div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de cerezos · supera la oleada '+BOSS2+' en la ciudad':KARM.map?'Mapa: Bosque de cerezos 難':'Mapa: Ciudad de la montaña'}${mapOK()?' · cambiar':''}</button></div>`}
  ${SIEGE.on?'':mtSwRow()}<div class="mtrow"><button data-k="mtOpen" data-v="arm" class="kb">Árbol · ${Math.floor(META.gold)} 🪙${MTN.some(mtBuyable)?' <b style="color:var(--red-hi)">●</b>':''}</button>${SIEGE.on?'':`<button data-k="mtPres" class="kb${KARM.pres&&presOK()?' act':''}" ${presOK()?'':'disabled'}>${presOK()?'威 Prestigio: '+(KARM.pres?'SÍ':'NO'):'Prestigio · supera la oleada '+BOSS2+' en la ciudad'}</button>`}</div>
  <button data-k="ago" class="kgo">${SIEGE.on?'🏯 EMPEZAR EL ASEDIO':'ENTRAR EN COMBATE'}</button></div>`}
 KGH.armBack=()=>goMenu();
@@ -5725,14 +5725,14 @@ function kgHudUpd(){const el=$('kgHud');if(!el)return;if(!KS.on||!RUN||!RUN.kg){
  const h=`<span class="kt">魂 ${RUN.tama}</span>${KSLOT.map(([s,k])=>{const c=G.slots[s];return`<i style="--kc:${c?c.fus?FUS[c.fus].c:KAMI[c.ka].c:'#555'}" class="${c?'on':''}">${c?c.fus?FUS[c.fus].ico:KAMI[c.ka].ico:k}</i>`}).join('')}${hk?`<span class="kh">⛩${KAMI[hk.ka].ico}</span>`:''}${G.pact&&G.pact.left>0?`<span class="kp">💀${G.pact.left}</span>`:''}${Object.keys(KS.hg).map(s=>`<span class="kg" style="--hc:${HENGE[s].c}">${HENGE[s].k}</span>`).join('')}${DOGU_IDS.filter(id=>(G.dogu||{})[id]).map(id=>`<span class="kd" style="--hc:${DOGU[id].c}">${DOGU[id].ico}<sub>${G.dogu[id]}</sub></span>`).join('')}${chOn()?`<span class="kx">箱${Math.min(90,Math.floor((G.chK||0)/CH.need(G.chN|0)*10)*10)}%</span>`:''}`;
  if(h!==kgHudK){kgHudK=h;el.innerHTML=h}}
 // ---------- códice (menú ℹ Info) ----------
-function kgCodex(){const kami=KAMI_IDS.map(k=>{const K=KAMI[k];return`<div class="cx" style="--kc:${K.c}"><b>${K.ico} ${K.k} ${K.n}</b><span>${K.st?K.st+': '+kgTxt(K.sd,1):K.sd}</span><small>Pasiva ${K.pas[1]}: ${K.pas[2]} · ★ ${SHINPO[k][0]}: ${SHINPO[k][1]}</small></div>`}).join('');
+function kgCodex(){const kami=KAMI_IDS.map(k=>{const K=KAMI[k];return`<div class="cx" style="--kc:${K.c}"><b>${K.k} ${K.n}</b><span>${K.st?K.st+': '+kgTxt(K.sd,1):K.sd}</span><small>Pasiva ${K.pas[1]}: ${K.pas[2]} · ★ ${SHINPO[k][0]}: ${SHINPO[k][1]}</small></div>`}).join('');
  const duo=Object.values(DUO).map(D=>`<div class="cx" style="--kc:${KAMI[D.a].c}"><b>${KAMI[D.a].ico}${KAMI[D.b].ico} ${D.k} ${D.n}</b><span>${D.d}</span></div>`).join('');
  const hg=Object.keys(HENGE).map(s=>`<div class="cx" style="--kc:${HENGE[s].c}"><b>${HENGE[s].k} ${HENGE[s].n}</b><span>${HENGE[s].d}</span><small>${KAMON_IDS.filter(k=>KAMON[k].set===s).map(k=>KAMON[k].ico+' '+KAMON[k].n).join(' · ')}</small></div>`).join('');
  const ta=Object.keys(TATARI).map(t=>`<div class="cx" style="--kc:${TATARI[t].c}"><b>${TATARI[t].k} ${t==='o'?'Ō':t[0].toUpperCase()+t.slice(1)}</b><span>${TATARI[t].d}</span></div>`).join('');
  const ar=Object.keys(TYPE_N).map(t=>`<div class="cx"><b>${TYPE_N[t]} · ${KAI[t].sk}</b><span>会 ×${String(KAI[t].m).replace('.',',')}: ${KAI[t].d}</span><small>⚒ ${TSUCHI[t].map(h=>h[1]+': '+h[2]).join(' · ')}<br>流 ${RYU[t][1]}: ${RYU[t][2]}</small></div>`).join('');
- const fj=`<div class="cx"><b>福 Rareza</b><span>${FJ.rarN.map((n,i)=>`<b style="color:${FJ.rarC[i]}">${n}</b> ×${String(FJ.rarM[i]).replace('.',',')}`).join(' · ')}</span><small>La rareza sube el daño y además la velocidad de ataque, la carga y la recarga del especial (+6/12/20 %). En la ofuda también sube los talismanes por toque (1·1·3 → 1·1·4 → 1·2·4 → 2·2·5), su alcance y su explosión (+15/30/50 %). Las armas iguales llenan la barra de fusión; las de otro tipo se cambian, se venden o se funden en acero; el botón bajo el de cambiar arma elige qué pasa con las del suelo: ✋ Manual (las iguales se fusionan y el resto pregunta), 魂 Auto-venta (se vende todo lo que pisas) o ⛓ Auto-forja (las iguales se fusionan y el resto se hace acero). El arma que acabas de soltar sigue igual, con su afilado, y durante esa oleada siempre te pregunta. Las sueltan zombis, arañas, yokai, minijefes, onis y jefes.</small></div>`+`<div class="cx"><b>研 Afilado</b><span>${FJ.afi.map(a=>(a.k?a.k+' ':'')+a.n).join(' · ')}</span><small>Terrorífica: una estadística +60 % y otra −30 %. Divina: +50 % de daño y +20 % a todo.</small></div>`+Object.keys(FJ.st).map(k=>`<div class="cx" style="--kc:${FJ.st[k].c}"><b>${FJ.st[k].k} ${FJ.st[k].n}</b><span>${FJ.st[k].d}</span></div>`).join('')+`<div class="cx"><b>⛏ Menas</b><span>Rocas con vetas incrustadas en las paredes de las terrazas, sin marca: hay que buscarlas. Cada oleada salen 2-3 más y se quedan hasta que las rompes (3 golpes, dash o disparo). Dentro puede haber piedra de afilar, tama, acero, oro… o nada. Las piedras también las dan los minijefes.</span></div>`;
- const dg=`<div class="cx" style="--kc:#ffd23a"><b>箱 Cofres</b><span>Matar llena la barra 箱 del marcador; al llenarse aparece un cofre en el suelo (marca roja 箱). Pisarlo lo abre: un objeto 具 nuevo o uno que ya tienes sube de nivel (1-5, como mucho ${CH.slots} distintos). Los jefes dejan un cofre dorado con 3.</span><small>変 Transformación: dos objetos de la misma pareja a nivel ${CH.recLv} → Henge, igual que con 3 kamon.</small></div>`+DOGU_IDS.map(id=>{const O=DOGU[id],s=chSet(id),o=DGREC[s].find(q=>q!==id);return`<div class="cx" style="--kc:${O.c}"><b>${O.ico} ${O.k} ${O.n}</b><span>${O.d} por nivel</span><small>Pareja: ${DOGU[o].ico} ${DOGU[o].n} → ${HENGE[s].k} ${HENGE[s].n}</small></div>`}).join('');
- return`<h3>⛩ Los 8 kami</h3>${kami}<h3>結 Musubi (dúos)</h3>${duo}<h3>変 Henge</h3>${hg}<h3>箱 Cofres y objetos 具</h3>${dg}<h3>祟 Campeones</h3>${ta}<h3>⚔ Armas</h3>${ar}<h3>鍛 Forja</h3>${fj}${fusBook()}`}
+ const fj=`<div class="cx"><b>福 Rareza</b><span>${FJ.rarN.map((n,i)=>`<b style="color:${FJ.rarC[i]}">${n}</b> ×${String(FJ.rarM[i]).replace('.',',')}`).join(' · ')}</span><small>La rareza sube el daño y además la velocidad de ataque, la carga y la recarga del especial (+6/12/20 %). En la ofuda también sube los talismanes por toque (1·1·3 → 1·1·4 → 1·2·4 → 2·2·5), su alcance y su explosión (+15/30/50 %). Las armas iguales llenan la barra de fusión; las de otro tipo se cambian, se venden o se funden en acero; el botón bajo el de cambiar arma elige qué pasa con las del suelo: ✋ Manual (las iguales se fusionan y el resto pregunta), 魂 Auto-venta (se vende todo lo que pisas) o ⛓ Auto-forja (las iguales se fusionan y el resto se hace acero). El arma que acabas de soltar sigue igual, con su afilado, y durante esa oleada siempre te pregunta. Las sueltan zombis, arañas, monstruos, minijefes, onis y jefes.</small></div>`+`<div class="cx"><b>研 Afilado</b><span>${FJ.afi.map(a=>(a.k?a.k+' ':'')+a.n).join(' · ')}</span><small>Terrorífica: una estadística +60 % y otra −30 %. Divina: +50 % de daño y +20 % a todo.</small></div>`+Object.keys(FJ.st).map(k=>`<div class="cx" style="--kc:${FJ.st[k].c}"><b>${FJ.st[k].k} ${FJ.st[k].n}</b><span>${FJ.st[k].d}</span></div>`).join('')+`<div class="cx"><b>⛏ Menas</b><span>Rocas con vetas incrustadas en las paredes de las terrazas, sin marca: hay que buscarlas. Cada oleada salen 2-3 más y se quedan hasta que las rompes (3 golpes, dash o disparo). Dentro puede haber piedra de afilar, almas, acero, oro… o nada. Las piedras también las dan los minijefes.</span></div>`;
+ const dg=`<div class="cx" style="--kc:#ffd23a"><b>箱 Cofres</b><span>Matar llena la barra 箱 del marcador; al llenarse aparece un cofre en el suelo (marca roja 箱). Pisarlo lo abre: un objeto 具 nuevo o uno que ya tienes sube de nivel (1-5, como mucho ${CH.slots} distintos). Los jefes dejan un cofre dorado con 3.</span><small>変 Transformación: dos objetos de la misma pareja a nivel ${CH.recLv} → te transformas, igual que con 3 emblemas.</small></div>`+DOGU_IDS.map(id=>{const O=DOGU[id],s=chSet(id),o=DGREC[s].find(q=>q!==id);return`<div class="cx" style="--kc:${O.c}"><b>${O.ico} ${O.k} ${O.n}</b><span>${O.d} por nivel</span><small>Pareja: ${DOGU[o].ico} ${DOGU[o].n} → ${HENGE[s].k} ${HENGE[s].n}</small></div>`}).join('');
+ return`<h3>⛩ Los 8 dioses</h3>${kami}<h3>結 Dúos</h3>${duo}<h3>変 Transformaciones</h3>${hg}<h3>箱 Cofres y objetos 具</h3>${dg}<h3>祟 Campeones</h3>${ta}<h3>⚔ Armas</h3>${ar}<h3>鍛 Forja</h3>${fj}${fusBook()}`}
 
 function kgShowCodex(){let d=$('kgCodex');if(!d){d=document.createElement('div');d.id='kgCodex';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target.closest('button'))d.style.display='none'})}d.innerHTML='<div class="cx-in"><div class="cx-hd"><b>CÓDICE</b><button type="button">← Volver</button></div>'+kgCodex()+'</div>';d.style.display='block';d.scrollTop=0}
 
@@ -5746,7 +5746,7 @@ const FJ={
  rarN:['Común','Rara','Épica','Legendaria'],rarC:['#cfc6b8','#4aa3ff','#b65cff','#ffb020'],rarM:[1,1.15,1.3,1.5],
  rarRoll:w=>{const r=Math.random(),L=w>=8?Math.min(.08,.006*w):0,E=Math.min(.22,.02+.015*w),Ra=Math.min(.45,.15+.03*w);return r<L?3:r<L+E?2:r<L+E+Ra?1:0},
  afi:[{k:'鈍',n:'Mala',d:-.15},{k:'',n:'Normal',d:0},{k:'良',n:'Buena',d:.1},{k:'鋭',n:'Afilada',d:.2},{k:'必',n:'Letal',d:.35},{k:'魔',n:'Terrorífica',d:0},{k:'聖',n:'Divina',d:.5}],
- st:{arenisca:{k:'荒',n:'Arenisca',c:'#b8a68a',cap:2,p:.7,d:'Hasta Buena'},toishi:{k:'砥',n:'Toishi tradicional',c:'#9fc1e0',cap:4,p:.5,div:.02,d:'Hasta Letal · 2 % Divina'},extrana:{k:'妖',n:'Piedra extraña',c:'#b65cff',d:'Afilada con efecto (bueno o malo) o Terrorífica'},kami:{k:'神',n:'Piedra de los kami',c:'#ffd23a',d:'50 % sube un nivel · 50 % lo baja'}},
+ st:{arenisca:{k:'荒',n:'Arenisca',c:'#b8a68a',cap:2,p:.7,d:'Hasta Buena'},toishi:{k:'砥',n:'Piedra fina',c:'#9fc1e0',cap:4,p:.5,div:.02,d:'Hasta Letal · 2 % Divina'},extrana:{k:'妖',n:'Piedra extraña',c:'#b65cff',d:'Afilada con efecto (bueno o malo) o Terrorífica'},kami:{k:'神',n:'Piedra de los dioses',c:'#ffd23a',d:'50 % sube un nivel · 50 % lo baja'}},
  stW:{arenisca:6,toishi:3,extrana:1,kami:1.5},save:.25,pity:.1,
  terr:{up:.6,down:.3,stats:[['dmg','daño'],['spd','velocidad'],['rng','alcance'],['cd','recarga del especial'],['chg','carga'],['mov','movimiento']]},
  odd:{vamp:{n:'Vampírica',g:1,d:'cada golpe cura 1 (1 cada 0,25 s)'},ligera:{n:'Ligera',g:1,d:'+15 % de velocidad de ataque'},fragil:{n:'Frágil',g:0,d:'recibes +20 % de daño'},pesada:{n:'Pesada',g:0,d:'−12 % de movimiento'}},
@@ -5843,7 +5843,7 @@ function menaSpawn(){if(!kgOn()||!kgReal())return;
   if(S.wall)g.rotation.y=Math.atan2(S.wall[0],S.wall[1]);g.position.set(x,y+S.h,z);scene.add(g);MENAS.push({x,y,z,st,hp:mn.hits,g,hitId:-1,pulse:0,wall:S.wall})}}
 /* botín al romper una mena: piedra 45 %, tama 20 %, acero 15 %, oro 10 %, vacía 10 % */
 function menaLoot(M){const r=Math.random();if(r<.45){fjDropStone(M.x+(M.wall?M.wall[0]*.9:0),M.y,M.z+(M.wall?M.wall[1]*.9:0),M.st);return}
- if(r<.65){const n=2+((Math.random()*3)|0);kgTama(n);banner('🔮 +'+n+' tama')}else if(r<.8){RUN.kg.steel=(RUN.kg.steel||0)+1;banner('⛓ +1 acero')}else if(r<.9){mtGold(8);banner('🪙 oro')}else{banner('⛏ vacía…');dust([M.x,M.y+.5,M.z],8,1.5,true)}}
+ if(r<.65){const n=2+((Math.random()*3)|0);kgTama(n);banner('🔮 +'+n+' almas')}else if(r<.8){RUN.kg.steel=(RUN.kg.steel||0)+1;banner('⛓ +1 acero')}else if(r<.9){mtGold(8);banner('🪙 oro')}else{banner('⛏ vacía…');dust([M.x,M.y+.5,M.z],8,1.5,true)}}
 function menaHit(M){M.hp--;M.pulse=.15;sparks([M.x,M.y+.6,M.z],[0,1,0],10,[1,.9,.6]);sfx('block');shake=Math.max(shake,.06);
  if(M.hp<=0){M.dead=1;scene.remove(M.g);dust([M.x,M.y,M.z],10,2.5,true);ring([M.x,M.y,M.z],1.4,.3);sparks([M.x,M.y+.6,M.z],[0,1,0],20,FJ.st[M.st].c==='#b65cff'?[.7,.4,1]:[.9,.85,.7]);sfx('blunt');menaLoot(M)}}
 function menaStep(){if(!MENAS.length)return;const a=P.atk;
@@ -5937,8 +5937,8 @@ function fjBindDrag(){const tray=KGO&&KGO.querySelector('.fjtray');if(!tray)retu
 function fjSharpen(st,it){const T=FJ.st[st],a=it.afi??1;let msg,ok=true;
  if(st==='kami'){// escalera sin Terrorífica: Mala, Normal, Buena, Afilada, Letal, Divina (Terrorífica cuenta como Afilada)
   const L=[0,1,2,3,4,6],cur=a===5?3:a,i=L.indexOf(cur);
-  if(cur===6)return'Ya es divina: los kami no la tocan';
-  if(Math.random()<.5){it.afi=L[i+1];msg='⬆ 神 '+(FJ.afi[it.afi].k?FJ.afi[it.afi].k+' ':'')+FJ.afi[it.afi].n}else if(i>0){it.afi=L[i-1];ok=false;msg='⬇ Los kami la castigan: '+FJ.afi[it.afi].n}else{ok=false;msg='Los kami no la castigan más (ya es mala)'}
+  if(cur===6)return'Ya es divina: los dioses no la tocan';
+  if(Math.random()<.5){it.afi=L[i+1];msg='⬆ 神 '+(FJ.afi[it.afi].k?FJ.afi[it.afi].k+' ':'')+FJ.afi[it.afi].n}else if(i>0){it.afi=L[i-1];ok=false;msg='⬇ Los dioses la castigan: '+FJ.afi[it.afi].n}else{ok=false;msg='Los dioses no la castigan más (ya es mala)'}
   it.tx=null;if(it.afi!==3)it.odd=null}
  else if(st==='extrana'){if(Math.random()<.5){it.afi=3;it.tx=null;const ks=Object.keys(FJ.odd);it.odd=pick(ks);msg=(FJ.odd[it.odd].g?'✨ ':'☠ ')+'Afilada · '+FJ.odd[it.odd].n+': '+FJ.odd[it.odd].d}
   else{it.afi=5;it.odd=null;const L=FJ.terr.stats.map(x=>x[0]),up=pick(L);let dn=pick(L);while(dn===up)dn=pick(L);it.tx={up,dn};msg='魔 ¡TERRORÍFICA! doble filo'}}
@@ -6244,9 +6244,9 @@ function renderDojo(){const T=TRAIN,W=RUN.wpn[T.slot];
  let h=`<div class="dh"><b>DOJO</b><button data-d="exit" class="secb" type="button">← Menú</button><button data-d="close" type="button">Entrenar ▶</button></div>`;
  h+=`<div class="sec">Arma en ranura ${T.slot+1}: ${W.name}</div><div class="row"><button data-d="slot" data-v="0" class="${T.slot===0?'on':''}">Ranura ① ${TYPE_N[RUN.wpn[0].type]}</button><button data-d="slot" data-v="1" class="${T.slot===1?'on':''}">Ranura ② ${TYPE_N[RUN.wpn[1].type]}</button></div>`;
  h+=`<div class="sec">Elegir arma</div><div class="gr">${TYPES.map(t=>`<button class="wb${W.type===t?' on':''}" data-d="wpn" data-v="${t}"><span>${TYPE_I[t]}</span>${TYPE_N[t]}</button>`).join('')}</div><div class="sec" style="text-transform:none;opacity:.85">${WDESC[W.type]}</div>`;
- {const R=RYU[W.type],c=RUN.sty&&RUN.sty[W.type],lv=T.styLv||1;h+=`<div class="sec">Estilo (aquí puedes probarlo aunque no lo tengas)</div><div class="row"><button data-d="sty" data-v="" class="${c?'':'on'}">基 Kihon</button><button data-d="sty" data-v="${R[0]}" class="${c?'on':''}">流 ${R[1]}</button>${c?`<button data-d="slv">Nivel ${lv} ▸</button>`:''}</div>${c?`<div class="sec" style="text-transform:none;opacity:.85">${R[2]}${RYU_UP[c]?' · '+RYU_UP[c].slice(0,lv-1).map((x,i)=>'Nv '+(i+2)+': '+x).join(' · '):''}</div>`:''}`}
- h+=`<div class="sec">Hacer aparecer</div><div class="gr">${[['zombie',1,'Zombie'],['zombie',10,'10 zombies'],['zombie',50,'50 zombies'],['mini',5,'5 minis'],['spider',1,'Araña'],['oni',1,'鬼 Oni'],['kappa',1,'河 Kappa'],['kasa',1,'傘 Kasa'],['rokuro',1,'首'],['tengu',1,'狗 Tengu'],['amanojaku',1,'邪 Amanojaku'],['nureonna',1,'濡 Nure-onna'],['kurage',3,'海 Medusas'],['karasu',4,'烏 Cuervos'],['ittan',1,'綿 Ittan-momen'],['zt:bakudan',3,'爆 Bakudan'],['zt:kyo',3,'狂 Kyō'],['omukade',1,'百 Ōmukade'],['okami',3,'狼 Lobos']].map(([k,n,l])=>`<button data-d="sp" data-v="${k}" data-n="${n}">${l}</button>`).join('')}</div>`;
- h+=`<div class="sec">Dar kamon (3 del mismo juego = Henge)</div><div class="gr">${KAMON_IDS.map(id=>`<button data-d="km" data-v="${id}"><span>${KAMON[id].ico}</span>${KAMON[id].n}${RUN.kg.kam[id]?' ×'+RUN.kg.kam[id]:''}</button>`).join('')}</div>`;
+ {const R=RYU[W.type],c=RUN.sty&&RUN.sty[W.type],lv=T.styLv||1;h+=`<div class="sec">Estilo (aquí puedes probarlo aunque no lo tengas)</div><div class="row"><button data-d="sty" data-v="" class="${c?'':'on'}">基 Básico</button><button data-d="sty" data-v="${R[0]}" class="${c?'on':''}">流 ${R[1]}</button>${c?`<button data-d="slv">Nivel ${lv} ▸</button>`:''}</div>${c?`<div class="sec" style="text-transform:none;opacity:.85">${R[2]}${RYU_UP[c]?' · '+RYU_UP[c].slice(0,lv-1).map((x,i)=>'Nv '+(i+2)+': '+x).join(' · '):''}</div>`:''}`}
+ h+=`<div class="sec">Hacer aparecer</div><div class="gr">${[['zombie',1,'Zombie'],['zombie',10,'10 zombies'],['zombie',50,'50 zombies'],['mini',5,'5 minis'],['spider',1,'Araña'],['oni',1,'鬼 Oni'],['kappa',1,'河 Kappa'],['kasa',1,'傘 Kasa'],['rokuro',1,'首 Cuello largo'],['tengu',1,'狗 Tengu'],['amanojaku',1,'邪 Arquero de tejados'],['nureonna',1,'濡 Mujer serpiente'],['kurage',3,'海 Medusas'],['karasu',4,'烏 Cuervos'],['ittan',1,'綿 Ittan-momen'],['zt:bakudan',3,'爆 Zombi bomba'],['zt:kyo',3,'狂 Zombi furioso'],['omukade',1,'百 Ōmukade'],['okami',3,'狼 Lobos']].map(([k,n,l])=>`<button data-d="sp" data-v="${k}" data-n="${n}">${l}</button>`).join('')}</div>`;
+ h+=`<div class="sec">Dar emblemas (3 del mismo juego = transformación)</div><div class="gr">${KAMON_IDS.map(id=>`<button data-d="km" data-v="${id}"><span>${KAMON[id].ico}</span>${KAMON[id].n}${RUN.kg.kam[id]?' ×'+RUN.kg.kam[id]:''}</button>`).join('')}</div>`;
  h+=`<div class="sec">Opciones</div><div class="row"><button data-d="god" class="${T.god?'on':''}">Invencible</button><button data-d="freeze" class="${T.freeze?'on':''}">Enemigos quietos</button></div><div class="row" style="margin-top:6px"><button data-d="clear">Borrar enemigos</button><button data-d="forge">⛩ Probar bendiciones</button><button data-d="chest">金 Probar cofre</button>${T.mp?'':`<button data-d="map">${MAP?'🏯 Ir a la ciudad':'🌸 Ir al bosque (prueba)'}</button>`}<button data-d="exit">Salir al menú</button></div>`;
  $('dojo').innerHTML=`<div class="fin">${h}</div>`}
 function openDojo(){state='dojo';hudShow(false);renderDojo();$('dojo').style.display='block'}
@@ -6469,22 +6469,22 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Especial y dash (un solo botón):</b> si el especial está listo, sale el especial; si está recargando, el botón hace <b>DASH</b>. Los 3 puntos de encima son el especial (rojo) y 2 cargas de dash (blancas), que vuelven de una en una (~1,25 s). Una esquiva perfecta 避 te devuelve una carga.</p>
    <p><b>Avisos 危:</b> antes de un ataque fuerte, los onis y los jefes muestran 危 encima y marcan en rojo la zona del golpe en el suelo. Cuando la zona se llena, llega el golpe: sal con un dash (si lo haces justo, esquiva perfecta).</p>
    <p><b>Postura 幹 y 殺:</b> Ō-oni, Karura y Ōmukade tienen una barra amarilla bajo la vida. Se llena con tus golpes (más por la espalda y mucho con la esquiva perfecta). Llena, el jefe queda aturdido con 殺 encima: tu siguiente golpe le quita casi una quinta parte de la vida.</p>
-   <p><b>Cofres 箱:</b> al matar se llena la barra 箱 del marcador; entonces aparece un cofre (marca 箱). Pisarlo te da un objeto 具 o sube uno tuyo (hasta nivel 5, 6 distintos). Dos objetos de la misma pareja a nivel 3 te transforman (Henge). Los jefes dejan un cofre dorado con 3.</p>
-   <p><b>Árbol del rōnin:</b> 7 ramas con 60 habilidades que se quedan para siempre. Se pagan con 🪙 oro, 角 cuernos (onis y jefes), 霊 esencia (yokai), 桜 pétalos (bosque y prestigio) y 印 sellos, que dan los logros (pestaña 印). Algunas piden además un logro. En 鬼 Bestiario desbloqueas enemigos (más oro; puedes apagarlos); en 道 Camino, empezar en la oleada 5, 10, 15 o 20 y los retos 難 (más difícil, más botín). Ambos se eligen en la armería.</p>
+   <p><b>Cofres 箱:</b> al matar se llena la barra 箱 del marcador; entonces aparece un cofre (marca 箱). Pisarlo te da un objeto 具 o sube uno tuyo (hasta nivel 5, 6 distintos). Dos objetos de la misma pareja a nivel 3 te transforman. Los jefes dejan un cofre dorado con 3.</p>
+   <p><b>Árbol del rōnin:</b> 7 ramas con 60 habilidades que se quedan para siempre. Se pagan con 🪙 oro, 角 cuernos (onis y jefes), 霊 esencia (monstruos), 桜 pétalos (bosque y prestigio) y 印 medallas, que dan los logros (pestaña 印). Algunas piden además un logro. En 鬼 Bestiario desbloqueas enemigos (más oro; puedes apagarlos); en 道 Camino, empezar en la oleada 5, 10, 15 o 20 y los retos 難 (más difícil, más botín). Ambos se eligen en la armería.</p>
    <p><b>En el aire:</b> ⚔ ejecuta el golpe en caída (con ofuda te teletransportas al suelo con onda). Salta sobre las cabezas y vuelve a saltar para pisotearlos. Los trozos cortados se levantan como mini zombis: acaba con todos.</p>
    <p><b>Voladores (tengu, cuervos e ittan-momen):</b> engánchalos con el gancho para colgarte en vuelo; ataca para rematarlos, pulsa <b>SALTO</b> para soltarte o <b>GANCHO</b> para saltar al siguiente. Encadenar bajas aéreas cura y reduce recarga.</p>
    <h3>Armería, bendiciones y forja</h3>
    <p><b>Armería (2 armas):</b> empiezas con Katana, Nitō, Yumi y Tanegashima; las otras 8 se desbloquean recogiéndolas del suelo y sumando bajas (Kanabō 200, Naginata 300, Kama 400, Shuriken 500, Tekkō 600, Ofuda 700, Ōdachi 800, Kusarigama 1000). Vence a un jefe con un arma para abrir su estilo 流. Si el móvil va justo, baja la calidad o apaga <b>Modelos 3D</b> en <b>Ajustes → Gráficos</b> (donde también tienes los shaders Sumi-e, sonido y controles).</p>
-   <p><b>Bendiciones 護:</b> cada oleada aparece un santuario (dos cada 3 oleadas) que ofrece 1 de 3 cartas por botón, incluyendo esquiva perfecta 避 (cámara lenta, siguiente golpe ×2 y una carga de dash de vuelta). 2 kami abren dúos 結; 3 del mismo, su legendaria ★. Los <b>Kamon 鬼</b> (3 del mismo juego) activan transformación Henge, y la <b>tama 魂</b> se gasta en la tienda del tanuki, en cambios de cartas o curación.</p>
-   <p><b>Ciudad de la montaña:</b> pueblo abajo, terraza de la torre a 4 m, castillo a 8 m, colina de la pagoda al otro lado del barranco (puentes cubiertos) y santuario de los torii, rodeado por una valla de tablas y bambú con el bosque detrás. Sube por las escalinatas o con el gancho; los zombis trepan por las rocas y las esquinas de las casas. Hay 4 secretos 秘 (rombo rojo): el primero de cada sitio en cada partida da un cofre dorado, oro y un sello 印.</p>
+   <p><b>Bendiciones 護:</b> cada oleada aparece un santuario (dos cada 3 oleadas) que ofrece 1 de 3 cartas por botón, incluyendo esquiva perfecta 避 (cámara lenta, siguiente golpe ×2 y una carga de dash de vuelta). 2 dioses abren dúos 結; 3 bendiciones del mismo, su legendaria ★. Los <b>emblemas 鬼</b> (3 del mismo juego) te transforman, y las <b>almas 魂</b> se gastan en la tienda del tanuki, en cambios de cartas o curación.</p>
+   <p><b>Ciudad de la montaña:</b> pueblo abajo, terraza de la torre a 4 m, castillo a 8 m, colina de la pagoda al otro lado del barranco (puentes cubiertos) y santuario de los arcos rojos, rodeado por una valla de tablas y bambú con el bosque detrás. Sube por las escalinatas o con el gancho; los zombis trepan por las rocas y las esquinas de las casas. Hay 4 secretos 秘 (rombo rojo): el primero de cada sitio en cada partida da un cofre dorado, oro y una medalla 印.</p>
    <h3>Enemigos, jefes y progresión</h3>
-   <p><b>Yokai y campeones:</b> aparecen arañas, onis de colores, variantes yokai desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. El Amanojaku huye con gancho (tráelo con el tuyo), la Nure-onna escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte). Desde la oleada 6 cazan manadas de lobos 狼: te rodean y saltan a morder de uno en uno; el aviso 危 en línea marca su salto, apártate de lado.</p>
-   <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni, Karura y el ciempiés <b>Ōmukade 百</b>, que trepa las terrazas para alcanzarte y se estrella contra la pared si esquivas su embestida) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de sakura</b> y el mapa de prestigio.</p>
+   <p><b>Monstruos y campeones:</b> aparecen arañas, onis de colores, variantes de minijefes desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. El arquero de tejados huye con gancho (tráelo con el tuyo), la mujer serpiente escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte). Desde la oleada 6 cazan manadas de lobos 狼: te rodean y saltan a morder de uno en uno; el aviso 危 en línea marca su salto, apártate de lado.</p>
+   <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni, Karura y el ciempiés gigante <b>Ōmukade 百</b>, que trepa las terrazas para alcanzarte y se estrella contra la pared si esquivas su embestida) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de cerezos</b> y el mapa de prestigio.</p>
    <h3>Multijugador y versión</h3>
    <p><b>Salas (hasta 4):</b> crea una sala o entra con código de 4 letras. En <b>Cacería</b> (todos contra todos, 10 bajas o 5 min) el parry frontal bloquea y lanza al rival; los disparos se desvían atacando salvo los cargados. En <b>Asedio</b> cooperáis contra oleadas y jefes en la Ciudad de la montaña, con la misma progresión que el modo normal (forja, cofres, tienda y oro para el árbol). El juego pasa a modo ligero desde la oleada 5 o con hordas grandes para mantener fluidez en móvil.</p>
    <p><b>🥽 Mesa AR 卓 (Meta Quest 3):</b> abre el juego en el Quest Browser y pulsa «🥽 Mesa AR». La primera vez te pide escanear la habitación. Después dibuja tu zona con el gatillo apretado, sobre la mesa, la cama o el suelo: cuanto más grande, más mapa ves. Muévete alrededor: «adelante» es siempre hacia donde miras. Menús: apunta con el láser y gatillo (o pellizca), o tócalos con el dedo o la punta del mando · cartas (bendiciones, martillos, pactos): flotan a tu alrededor, 👊 dales un puñetazo · forja 鍛: coge la piedra con el gatillo y frótala contra la hoja; el acero es un martillo, golpea el arma (o lleva la piedra con el láser y suelta) · tienda: coge lo que quieras y échalo al hatillo · cofre: levanta la tapa · árbol: entero delante de ti, apunta a un dibujo para ver qué es y tócalo · arma en el suelo: sale una tarjeta a tu derecha, tócala sin parar la partida · stick derecho: girar y zoom · clic del stick derecho: seguir al rōnin · clic del izquierdo: recolocar · stick izquierdo: mover (adelante = hacia donde miras) · gatillo derecho atacar · A saltar · B especial/dash · gatillo izquierdo gancho · X arma · Y pausa (recolocar, seguir al rōnin, salir).</p>
    <p><b>Controles de teclado:</b> ${['u','l','d','r'].map(k).join('')} mover · ${k('jump')} saltar · ${k('atk')} atacar · ${k('dash')} especial / dash · ${k('hook')} gancho · ${k('swap')} arma · ${k('menu')} pausa · compatible con mando.${best?` · <b>Tu récord: ${best} bajas</b>`:''}</p>
-   <div style="margin-top:10px"><button class="edl" style="width:100%" type="button" onpointerdown="event.stopPropagation()" onclick="kgShowCodex()">Abrir Códice (kami, dúos, Henge, campeones y armas)</button></div>
+   <div style="margin-top:10px"><button class="edl" style="width:100%" type="button" onpointerdown="event.stopPropagation()" onclick="kgShowCodex()">Abrir Códice (dioses, dúos, transformaciones, campeones y armas)</button></div>
   </div>
   <button class="edl primary" id="bBack" type="button" style="min-width:160px">← Volver</button>
  </div>`}
@@ -6592,10 +6592,10 @@ function mpInfo(){const o=$('ov');o.style.display='flex';
  <div><b>Conectarse</b><span>Uno pulsa «Crear sala» y los demás escriben su código. Vale en la misma wifi o desde casas distintas. Solo en la versión de GitHub.</span></div>
  <div><b>Sala libre</b><span>Al entrar no hay daño: moveos y esperad a todos.</span></div>
  <div><b>Cacería</b><span>El anfitrión la empieza. Todos contra todos; gana el primero a 10 bajas o el que más tenga a los 5 min. Reapareces a los 3 s.</span></div>
- <div><b>Armas</b><span>Empezáis con katana. Salen armas por el mapa: al empezar y cada vez que reapareces puedes coger una: pasa por encima y pulsa el botón que aparece sobre el especial (✖ la quita). Mientras sigas vivo te quedas con ella. Cada una trae bendiciones de los kami: cuanto más avanza la partida, más bendiciones y de más nivel.</span></div>
+ <div><b>Armas</b><span>Empezáis con katana. Salen armas por el mapa: al empezar y cada vez que reapareces puedes coger una: pasa por encima y pulsa el botón que aparece sobre el especial (✖ la quita). Mientras sigas vivo te quedas con ella. Cada una trae bendiciones de los dioses: cuanto más avanza la partida, más bendiciones y de más nivel.</span></div>
  <div><b>Parry</b><span>Ataca justo cuando te golpean, de frente: bloqueas y lanzas volando al otro. Luego 1 s de recarga. No machaques: si pulsas seguido casi no sirve y, si fallas, esperas medio segundo.</span></div>
  <div><b>Disparos</b><span>Apuntan con un poco de retraso: muévete para esquivarlos o atácalos para desviarlos. Los cargados no se desvían.</span></div>
- <div><b>Asedio (3 bots)</b><span>Tú y 3 compañeros IA contra oleadas de zombis duros (4 golpes, pegan fuerte), yokai y arañas. En la Ciudad de la montaña, con la misma progresión que el modo normal: eliges tus 2 armas y estilo en la armería, y hay bendiciones, forja con piedras, menas, cofres 箱, martillos, trato del oni, tienda y oro 🪙 para el árbol (también cuentan las bajas para desbloquear armas y los logros). Tus bendiciones no afectan a los compañeros IA. Cada 3 oleadas sale un jefe, por turnos (迦 Karura, 鬼 Ō-oni y 百 Ōmukade). Para levantar a un caído, quédate encima de su cuerpo 1,5 s. Si caéis todos, se acaba.</span></div>
+ <div><b>Asedio (3 bots)</b><span>Tú y 3 compañeros IA contra oleadas de zombis duros (4 golpes, pegan fuerte), monstruos y arañas. En la Ciudad de la montaña, con la misma progresión que el modo normal: eliges tus 2 armas y estilo en la armería, y hay bendiciones, forja con piedras, menas, cofres 箱, martillos, trato del oni, tienda y oro 🪙 para el árbol (también cuentan las bajas para desbloquear armas y los logros). Tus bendiciones no afectan a los compañeros IA. Cada 3 oleadas sale un jefe, por turnos (迦 Karura, 鬼 Ō-oni y 百 Ōmukade). Para levantar a un caído, quédate encima de su cuerpo 1,5 s. Si caéis todos, se acaba.</span></div>
  </div>
  <button class="edl primary" data-mp="open" type="button" style="min-width:160px">← Volver</button></div>`}
 function mpAct(a){if(a==='siege'){siegeStart();return}if(a==='siegeExit'){goMenu();return}if(a==='open'){mpScreen();return}if(a==='info'){mpInfo();return}if(a==='hunt'){mpStartHunt();return}if(a==='endhunt'){mpEnd();return}if(a==='free'){const m={t:'free'};mpSend('all',m);mpDeliver(m);return}if(a==='leave'){goMenu();return}if(a==='back'){mpLeave(true);showTitle();return}
@@ -7291,7 +7291,7 @@ function arDesc(e){const D=e.dataset,k=D.k||'',cl=c=>e.classList.contains(c),q=c
  if(D.d==='wpn')return{kind:'tile',r:'w',per:6,type:D.v,ic:cl('on')?'#e2c275':'#de2441',label:TYPE_N[D.v],on:cl('on')};
  if(D.d==='slot'){const t=RUN.wpn[+D.v].type;return{kind:'btn',r:'slot',type:t,ic:'#e2c275',label:'①②'[+D.v]+' '+TYPE_N[t],on:cl('on')}}
  if(k==='asel'){const j=+D.j,t=KARM.w[j];return{kind:'btn',r:RYUM.u[t]?'sty'+j:'slot',type:t,ic:'#e2c275',label:'①②'[j]+' '+TYPE_N[t],on:KARM.sel===j}}
- if(k==='asty'){const t=KARM.w[+D.j];return{kind:'btn',r:'sty'+D.j,ico:D.v?'流':'基',ic:'#e2c275',label:D.v?RYU[t][1]+' '+ryuLevel(RYU[t][0]):'Kihon',on:cl('on')}}
+ if(k==='asty'){const t=KARM.w[+D.j];return{kind:'btn',r:'sty'+D.j,ico:D.v?'流':'基',ic:'#e2c275',label:D.v?RYU[t][1]+' '+ryuLevel(RYU[t][0]):'Básico',on:cl('on')}}
  if(k==='mapT')return{kind:'btn',r:'arm',svg:KARM.map?'bosque':'ciudad',label:KARM.map?'Bosque':'Ciudad',on:!!KARM.map};
  if(k==='mtPres')return{kind:'btn',r:'arm',svg:'prestigio',ic:'#e2c275',label:'威',tog:!!KARM.pres};
  if(k==='mtOpen')return{kind:'btn',r:'arm',svg:'tree',label:Math.floor(META.gold)+' 🪙'};
@@ -7321,11 +7321,11 @@ function arShop(root){const G=RUN.kg,L=kgBlessList().filter(b=>(b.c.lv||1)<4),el
 /* cofre 箱: levantas la tapa y salen los objetos; abajo, las parejas que te transforman */
 const ARDG={tsuba:'⚔ +8 %',do:'🛡 +5 %',waraji:'👣 +5 %',uchiwa:'💨 +8 %',magatama:'💥 +4 %',maneki:'🪙 +12 %',hyotan:'❤ +0,3/s',koro:'⏳ −6 %',taiko:'⚡ +6 %',juzu:'↔ +6 %'};
 function arChest(root){const D=RUN.kg.dogu||{},lv=chRecLv(),S=CHSEQ,open=!S||S.done,gold=!!(S&&S.gold),b=root.querySelector('[data-k=chGo]'),hg=CHR.some(r=>r.t==='hg'),el=[open?null:b],items=[{kind:'chest',key:'chest',gold,open,off:open,col:hg?'#ff2a4a':'#ffd23a'}];
- if(open){const got=CHR.map(r=>r.id);for(const r of CHR){el.push(null);items.push(r.t==='hg'?{kind:'loot',ico:HENGE[r.s].k,ic:HENGE[r.s].c,name:HENGE[r.s].n,fx:'変 ¡Henge!',col:HENGE[r.s].c}:r.t==='oro'?{kind:'loot',ico:'🪙',name:'Al máximo',fx:'魂 5 · ❤ 25 · 🪙 20',col:'#ffd23a'}:{kind:'loot',ico:DOGU[r.id].ico,name:DOGU[r.id].n,fx:ARDG[r.id],lv:r.lv,max:CH.lvMax,col:DOGU[r.id].c})}
+ if(open){const got=CHR.map(r=>r.id);for(const r of CHR){el.push(null);items.push(r.t==='hg'?{kind:'loot',ico:HENGE[r.s].k,ic:HENGE[r.s].c,name:HENGE[r.s].n,fx:'変 ¡Te transformas!',col:HENGE[r.s].c}:r.t==='oro'?{kind:'loot',ico:'🪙',name:'Al máximo',fx:'魂 5 · ❤ 25 · 🪙 20',col:'#ffd23a'}:{kind:'loot',ico:DOGU[r.id].ico,name:DOGU[r.id].n,fx:ARDG[r.id],lv:r.lv,max:CH.lvMax,col:DOGU[r.id].c})}
   const hot=s=>(KS.hg[s]?-9:0)+DGREC[s].reduce((a,k)=>a+(got.includes(k)?5:0)+Math.min(lv,D[k]|0),0);
   for(const s of Object.keys(DGREC).sort((a,b)=>hot(b)-hot(a)).slice(0,3)){const[a,c]=DGREC[s].map(k=>({ico:DOGU[k].ico,n:Math.min(lv,D[k]|0),of:lv}));el.push(null);items.push({kind:'pair',a,b:c,k:HENGE[s].k,col:HENGE[s].c,done:!!KS.hg[s]})}
   el.push(b);items.push({kind:'btn',svg:'play',label:'Seguir',primary:true})}
- return{el,m:{chest:true,title:hg?'Henge 変':gold?'Cofre dorado 金':'Cofre 箱',sub:open?'':'⬆ Levanta la tapa',col:hg?'#ff2a4a':gold?'#c9962a':'#8a1526',foot:'',items,sel:-1}}}
+ return{el,m:{chest:true,title:hg?'Transformación 変':gold?'Cofre dorado 金':'Cofre 箱',sub:open?'':'⬆ Levanta la tapa',col:hg?'#ff2a4a':gold?'#c9962a':'#8a1526',foot:'',items,sel:-1}}}
 /* pantallas normales: los elementos del DOM con su dibujo, más algún dato que no es un botón (el = null) */
 const ARGU=[['mando','Mover','Stick izq.'],['katanas','Atacar','Gatillo der.'],['⤴','Saltar','A'],['💨','Especial','B'],['🪝','Gancho','Gatillo izq.'],['⇄','Arma','X'],['⏸','Pausa','Y'],['otra','Girar','Stick der.']];
 /* el árbol del rōnin entero (60 dibujos en 7 ramas): apuntar enseña qué es; elegido, se sube con el botón rojo o tocándolo otra vez */

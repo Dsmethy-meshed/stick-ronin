@@ -35,6 +35,18 @@ describe('la interfaz no enseña kanji: cada uno es un dibujo', () => {
     for (const c of page.match(K) || []) if (!have.has(c)) miss.add(c);
     expect([...miss]).toEqual([]);
   });
+  it('los términos del juego van en español (armas, dioses y jefes conservan su nombre)', () => {
+    const bad = /\b(Shinpō|SHINPŌ|Kihon|Henge|HENGE|Omiki|OMIKI|Kamon|kamon|kami|KAMI|toishi|Toishi|Musubi|MUSUBI|tatari|yokai|Yokai|Shinigami)\b| tama\b/, out = [];
+    (function w(n) {
+      if (!n || typeof n !== 'object') return;
+      if (Array.isArray(n)) return n.forEach(w);
+      const v = n.type === 'Literal' && typeof n.value === 'string' ? n.value : n.type === 'TemplateElement' ? n.value.raw : '';
+      const u = v.replace(/<[^>]*>|^[^<]*">/g, ' ');
+      if (/[^\w-]/.test(v.trim()) || /^[A-Z]/.test(v)) if (bad.test(u)) out.push(u.match(new RegExp('.{0,30}(?:' + bad.source + ')'))[0]);
+      for (const k in n) if (k !== 'start' && k !== 'end') w(n[k]);
+    })(parseAst(js));
+    expect(out).toEqual([]);
+  });
   it('la fuente publicada está al día con los dibujos', () => {
     const g = glyphs('assets/fonts/sr-dibujos.ttf');
     expect([...have].filter((c) => !g.has(c))).toEqual([]);

@@ -27,7 +27,7 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 - **Construido:** interfaz sin kanji (155 dibujos, fuente `assets/fonts/sr-dibujos.ttf` hecha con `tools/iconos`), árbol del rōnin dibujado como un árbol (móvil, PC y Mesa AR), cartas con el dibujo grande; en AR, tienda y cofre con las manos, vida y gancho recolocados y límite del mapa.
 - **Probado:** Vitest 156/156, `verify-xr.mjs` (emulador) y `verify-all.mjs`. **No** en el Quest ni en un Android real.
-- **No tocado:** números de equilibrio, `roadmap.html` y las palabras japonesas en letras latinas (Shinpō, Kihon, Henge).
+- **No tocado:** números de equilibrio, `roadmap.html` y las palabras japonesas en letras latinas (resuelto a las 23:55: todos los términos están en español; equivalencias en `CLAUDE.md`. La hoja de equilibrio aún usa los nombres antiguos).
 - **Aviso:** un kanji en un texto del juego es el código de un dibujo. Si añades uno nuevo, dibújalo en `tools/iconos/dibujos.py` (lo comprueba `tests/unit/dibujos.test.js`).
 - **Siguiente:** Daniel dice qué dibujos no se entienden y cómo se ve el árbol en las gafas.
 

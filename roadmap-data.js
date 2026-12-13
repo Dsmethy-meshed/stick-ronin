@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-13 23:30",
-    updatedBy: "Claude Code — Árbol dibujado, interfaz sin kanji y tienda/cofres en la Mesa AR",
+    updatedAt: "2026-12-13 23:55",
+    updatedBy: "Claude Code — Textos del juego en español",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -181,6 +181,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-13 23:55",
+      agent: "Claude Code",
+      phase: "F1 · Combate más claro",
+      done: "Términos japoneses en español en todas las pantallas: estados, dúos, legendarias, martillos, estilos, emblemas, objetos, recursos, zombis y guía. Una prueba avisa si vuelve alguno. Vitest 157/157, verify-xr y verify-all OK.",
+      notDone: "No cambian números ni claves guardadas. Armas, dioses y jefes conservan su nombre. La hoja de equilibrio sigue con los nombres antiguos.",
+      next: "Daniel dice si algún nombre no le convence.",
+    },
     {
       date: "2026-12-13 23:30",
       agent: "Claude Code",

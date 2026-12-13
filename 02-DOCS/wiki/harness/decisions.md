@@ -40,5 +40,6 @@
 - Mesa AR: lo que se dibuja depende de la ventana de la mesa, nunca de la cabeza. Así no hay popping.
 - Mesa AR: el borde va en `THREE.ShaderChunk` y solo actúa en AR; el juego normal no cambia.
 - La interfaz no lleva kanji: cada símbolo es un dibujo que se entiende sin leer (Daniel).
+- Los términos del juego van en español; armas, dioses y jefes conservan su nombre (Daniel).
 - El árbol del rōnin se dibuja como un árbol; en la Mesa AR sale entero de una vez (Daniel).
 - Mesa AR: las cartas se eligen a puñetazos o con el láser, que elige al soltar el gatillo (Daniel).
