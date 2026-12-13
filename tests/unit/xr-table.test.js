@@ -16,7 +16,8 @@ import {
   followCenter,
   clipPlanes,
   zoomScale,
-  snapTurn,
+  smoothTurn,
+  liftRange,
 } from '../../src/engine/xr-table.js';
 
 const close = (a, b, e = 1e-9) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 6));
@@ -158,14 +159,30 @@ describe('agarrar, girar, escalar y seguir', () => {
     expect(Math.hypot(c2[0], c2[2])).toBeLessThan(Math.hypot(10, 10)); // fijo: vuelve al centro del mapa
   });
 
-  it('zoom con el stick y giro por pasos', () => {
+  it('zoom con el stick y giro continuo', () => {
     expect(zoomScale(1 / 45, 0.1, 1 / 60)).toBe(1 / 45); // zona muerta
     expect(zoomScale(1 / 45, -1, 1 / 60)).toBeGreaterThan(1 / 45); // stick arriba = acercar
     expect(zoomScale(1 / 45, -1, 100)).toBe(ARM_DEFAULTS.maxScale);
-    const a = snapTurn(0.9, true, 0.5);
-    expect(a.d).toBe(-0.5);
-    expect(snapTurn(0.9, a.armed, 0.5).d).toBe(0); // hay que soltar el stick
-    expect(snapTurn(0.1, false, 0.5).armed).toBe(true);
+    const run = (rx, ry, n, v = 0) => {
+      for (let i = 0; i < n; i++) v = smoothTurn(v, rx, ry, 1 / 72);
+      return v;
+    };
+    expect(run(0.15, 0, 60)).toBe(0); // zona muerta
+    expect(run(1, 0, 72)).toBeCloseTo(-ARM_DEFAULTS.turn, 2); // a tope, velocidad constante mientras se mantiene
+    expect(Math.abs(run(0.5, 0, 72))).toBeLessThan(ARM_DEFAULTS.turn * 0.4); // poco stick, giro fino
+    expect(run(-1, 0, 72)).toBeGreaterThan(0);
+    expect(run(0, 0, 72, 2)).toBe(0); // al soltar se para del todo
+    expect(run(0.4, 0.9, 72)).toBe(0); // haciendo zoom, el mapa no se tuerce
+  });
+});
+
+describe('altura del mapa', () => {
+  it('desde la cama se sube hasta 1,5 m y nunca baja del suelo', () => {
+    expect(liftRange(0.5).max).toBeCloseTo(1);
+    expect(liftRange(0.5).min).toBeCloseTo(-0.3);
+    expect(liftRange(0).min).toBeCloseTo(0);
+    expect(liftRange(0.1).min).toBeCloseTo(-0.08);
+    expect(liftRange(1.6)).toEqual({ min: -0.3, max: 0 });
   });
 });
 

@@ -177,13 +177,35 @@ try {
   }
   st = await page.evaluate(() => ({ stage: XRS.stage, m: XRS.dbg().menu }));
   st.stage === 'confirm' ? ok('arrastrar con el gatillo dibuja la zona y pide confirmar') : fail('no se confirmó la zona: ' + JSON.stringify(st));
+  // altura: un toque sube 5 cm, mantener sigue subiendo, y el stick derecho también
+  const H0 = await page.evaluate(() => ({ surf: XRS.surf, to: XRS.liftTo, up: XRS.acts.indexOf('up'), dn: XRS.acts.indexOf('down') }));
+  await aimMenu(H0.up);
+  await frames(5);
+  await press('right', 'trigger', 2);
+  const H1 = await page.evaluate(() => XRS.liftTo);
+  await page.evaluate(() => window.__xrd.controllers.right.updateButtonValue('trigger', 1));
+  await page.waitForFunction((v) => XRS.liftTo > v + 0.14, H1, { timeout: 30000 }).catch(() => {});
+  await page.evaluate(() => window.__xrd.controllers.right.updateButtonValue('trigger', 0));
+  await frames(20);
+  const H2 = await page.evaluate(() => ({ to: XRS.liftTo, l: XRS.lift, y: XRS.rig.getObjectByName('XR_ZONE').position.y - XRS.surf }));
+  Math.abs(H1 - H0.to - 0.05) < 1e-6 && H2.to > H1 + 0.14 && Math.abs(H2.y - H2.to) < 0.02 ? ok('altura: un toque +5 cm, manteniendo sube hasta +' + Math.round(H2.to * 100) + ' cm y la zona flota ahí') : fail('altura al confirmar: ' + JSON.stringify({ H0, H1, H2 }));
+  await page.evaluate(() => window.__xrd.controllers.right.updateAxes('thumbstick', 0, 1));
+  await frames(6);
+  await page.evaluate(() => window.__xrd.controllers.right.updateAxes('thumbstick', 0, 0));
+  const H3 = await page.evaluate(() => XRS.liftTo);
+  H3 < H2.to ? ok('stick derecho abajo: el mapa baja') : fail('el stick no cambia la altura: ' + H3);
+  await frames(30);
   await aimMenu(0);
   await frames(5);
   await page.screenshot({ path: path.join(shotsDir, 'xr-01c-confirmar.png') });
   await press('right', 'trigger');
   await frames(4);
   st = await page.evaluate(() => ({ placing: XRS.placing, pos: XRS.board.pos, zone: XRS.zone, clip: XRS.dbg().clip, menu: XRS.rig.getObjectByName('XR_MENU').visible }));
-  !st.placing && st.clip === 7 && Math.abs(st.zone.w - 0.9) < 0.12 && Math.abs(st.zone.d - 0.75) < 0.12 ? ok('el mapa ocupa la zona elegida: ' + (st.zone.w * 100).toFixed(0) + '×' + (st.zone.d * 100).toFixed(0) + ' cm') : fail('no se colocó: ' + JSON.stringify(st));
+  !st.placing && st.clip === 10 && Math.abs(st.zone.w - 0.9) < 0.12 && Math.abs(st.zone.d - 0.75) < 0.12 ? ok('el mapa ocupa la zona elegida: ' + (st.zone.w * 100).toFixed(0) + '×' + (st.zone.d * 100).toFixed(0) + ' cm') : fail('no se colocó: ' + JSON.stringify(st));
+  {
+    const q = await page.evaluate(() => ({ d: XRS.board.pos[1] - XRS.cfg.baseDepth * XRS.board.scale - XRS.surf, to: XRS.liftTo }));
+    Math.abs(q.d - q.to) < 0.02 && q.to > 0.05 ? ok('el mapa se monta a esa altura: ' + Math.round(q.d * 100) + ' cm sobre la superficie') : fail('altura del mapa: ' + JSON.stringify(q));
+  }
   st.menu ? ok('menú 3D visible delante de ti, al alcance de la mano') : fail('no se ve el menú 3D en AR');
   if (process.env.XR_DEBUG) console.log('[menu]', JSON.stringify(await page.evaluate(() => XRS.dbgMenu())));
   await page.waitForTimeout(500);
@@ -558,6 +580,63 @@ try {
     await frames(10);
   }
 
+  /* giro continuo con el stick derecho: avanza en cada fotograma, la zona de la mesa no se mueve y no hace zoom */
+  {
+    await page.evaluate(() => XRS.dbgAt(0, 8));
+    await frames(5);
+    const R0 = await page.evaluate(() => ({ y: XRS.board.yaw, z: { ...XRS.zone }, s: XRS.board.scale }));
+    await page.evaluate(() => window.__xrd.controllers.right.updateAxes('thumbstick', 0.9, 0.1));
+    const L = [];
+    for (let i = 0; i < 6; i++) { await frames(2); L.push(await page.evaluate(() => XRS.board.yaw)); }
+    await page.screenshot({ path: path.join(shotsDir, 'xr-14-girado.png') });
+    await page.evaluate(() => window.__xrd.controllers.right.updateAxes('thumbstick', 0, 0));
+    await frames(60);
+    const A = await page.evaluate(() => ({ y: XRS.board.yaw, z: { ...XRS.zone }, s: XRS.board.scale, sm: XRS.rig.children.length }));
+    await frames(5);
+    const B = await page.evaluate(() => ({ y: XRS.board.yaw, c: XRS.board.center, P: XRS.dbg().P, sees: XRS.sees(XRS.dbg().P[0], XRS.dbg().P[1], 0) }));
+    const st = L.map((v, i) => { const d = v - (i ? L[i - 1] : R0.y); return Math.atan2(Math.sin(d), Math.cos(d)); });
+    st.every((d) => d < -0.001 && d > -1.2) && B.y === A.y && JSON.stringify(A.z) === JSON.stringify(R0.z) && A.s === R0.s && B.sees ? ok('stick derecho: giro continuo (' + st.map((d) => Math.round((d * 180) / Math.PI) + '°').join(' ') + '), se para al soltar y la zona no cambia') : fail('giro: ' + JSON.stringify({ st, R0, A, B }));
+  }
+  /* ver al rōnin a través de lo que lo tapa: se busca un sitio con un edificio entre las gafas y él */
+  {
+    let S = null;
+    const spots = [];
+    for (let x = -30; x <= 30; x += 4) for (let z = -30; z <= 30; z += 4) spots.push([x, z]);
+    for (const [x, z] of spots) {
+      await page.evaluate(([x, z]) => XRS.dbgAt(x, z), [x, z]);
+      await page.evaluate(() => { const d = window.__xrd, b = XRS.board.pos; d.position.set(b[0], b[1] + 0.35, b[2] + 0.7); d.quaternion.set(-0.22, 0, 0, 0.975); });
+      await frames(3);
+      S = await page.evaluate(() => XRS.dbgSee());
+      if (S.occ) break;
+    }
+    await frames(90);
+    S = await page.evaluate(() => XRS.dbgSee());
+    await page.screenshot({ path: path.join(shotsDir, 'xr-15-ver.png') });
+    const on = S;
+    // de cerca y con un edificio o una terraza por medio
+    const sc = await page.evaluate(() => { const v = XRS.board.scale; XRS.setScale(XRS.range.max); return v; });
+    let nb = 0;
+    for (const [x, z] of spots) {
+      if (Math.hypot(x, z) > 24) continue;
+      await page.evaluate(([x, z]) => XRS.dbgAt(x, z), [x, z]);
+      await frames(3);
+      if (!(await page.evaluate(() => XRS.dbgSee().occ))) continue;
+      await frames(80);
+      await page.screenshot({ path: path.join(shotsDir, `xr-15-cerca${nb}.png`), clip: { x: 340, y: 160, width: 600, height: 400 } });
+      if (++nb > 5) break;
+    }
+    await page.evaluate((v) => XRS.setScale(v), sc);
+    await frames(10);
+    await page.evaluate(() => XRS.dbgSee(false));
+    await frames(90);
+    const off = await page.evaluate(() => XRS.dbgSee());
+    await page.screenshot({ path: path.join(shotsDir, 'xr-15-sin.png') });
+    await page.evaluate(() => XRS.dbgSee(true));
+    on.occ && on.r > 2.8 && off.r < 0.1 ? ok('algo tapa al rōnin: se abre un hueco de ' + on.r.toFixed(1) + ' m; con el interruptor apagado, nada') : fail('ver a través: ' + JSON.stringify({ on, off }));
+    await pose();
+    await frames(5);
+  }
+
   // atacar con el gatillo derecho, temblor sin mover la cabeza
   await press('right', 'trigger', 4);
   await page.waitForTimeout(400);
@@ -612,7 +691,13 @@ try {
     for (const [nm, k] of [['lejos', 0], ['medio', 0.5], ['cerca', 1]]) {
       await page.evaluate((v) => XRS.setScale(v), R.min + (R.max - R.min) * k);
       await head(0, -0.8);
-      await frames(90);
+      // al cambiar el zoom, el centro del mapa se recoloca poco a poco: se mide cuando ya está quieto
+      for (let i = 0, c0 = ''; i < 40; i++) {
+        await frames(30);
+        const c1 = await page.evaluate(() => XRS.board.center.map((v) => v.toFixed(3)).join());
+        if (c1 === c0) break;
+        c0 = c1;
+      }
       const a = await list();
       let diff = 0, min = a.n;
       for (const [y, p] of [[0.5, -0.8], [1.2, -0.6], [2.4, -0.2], [Math.PI, 0], [-1.6, -0.5], [0, 0.6]]) {

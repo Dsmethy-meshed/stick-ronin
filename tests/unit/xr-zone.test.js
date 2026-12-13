@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ARM_DEFAULTS, roomStep, inPoly, polyYaw, fitZone, dragZone, zoneCorners, zoomRange, inWindow, followCenter, keepIn, edgeMargin, EDGE_DEF, clipPlanes, shardCenters, punchStep } from '../../src/engine/xr-table.js';
+import { ARM_DEFAULTS, roomStep, inPoly, polyYaw, fitZone, dragZone, zoneCorners, zoomRange, inWindow, followCenter, keepIn, edgeMargin, turnedHalf, SEE_DEF, EDGE_DEF, clipPlanes, shardCenters, punchStep } from '../../src/engine/xr-table.js';
 
 const rect = (cx, cz, w, d, a) => zoneCorners({ x: cx, z: cz, yaw: a, w, d });
 
@@ -85,6 +85,46 @@ describe('ventana rectangular', () => {
       expect(inWindow(c, h, x, z)).toBe(v);
     }
     expect(inWindow(c, h, 16, -4, 1.5)).toBe(true);
+  });
+});
+
+describe('mapa girado dentro de la zona', () => {
+  const h = [12, 7];
+  it('la ventana y los planos siguen diciendo lo mismo con cualquier giro', () => {
+    for (const rot of [0.3, 0.8, -1.2, 2.9]) {
+      const c = [3, 0, -4],
+        pl = clipPlanes(c, h, -3, c, rot).slice(0, 4);
+      for (let i = 0; i < 200; i++) {
+        const x = 3 + Math.sin(i * 1.7) * 16,
+          z = -4 + Math.cos(i * 2.9) * 16;
+        expect(inWindow(c, h, x, z, 0, rot)).toBe(pl.every((q) => q.n[0] * x + q.n[2] * z + q.c >= 0));
+      }
+    }
+  });
+  it('a un cuarto de vuelta, ancho y fondo se cambian', () => {
+    const e = turnedHalf(h, Math.PI / 2);
+    expect(e[0]).toBeCloseTo(7);
+    expect(e[1]).toBeCloseTo(12);
+    expect(inWindow([0, 0, 0], h, 0, 11, 0, Math.PI / 2)).toBe(true);
+    expect(inWindow([0, 0, 0], h, 11, 0, 0, Math.PI / 2)).toBe(false);
+  });
+  it('en la esquina del mapa y girando, el rōnin nunca entra en el borde', () => {
+    const b = 39,
+      t = [b, 0, b],
+      m = edgeMargin(h);
+    let c = [0, 0, 0];
+    for (let i = 0; i < 1500; i++) {
+      const rot = i * 0.01;
+      c = keepIn(followCenter(c, t, 1 / 72, 2.2, turnedHalf(h, rot), b, true, m), t, h, b, rot);
+      expect(inWindow(c, [h[0] - m + 1e-6, h[1] - m + 1e-6], t[0], t[2], 0, rot)).toBe(true);
+    }
+  });
+  it('los planos 7-9 llevan los pies, la escala y el radio del hueco', () => {
+    const pl = clipPlanes([0, 0, 0], h, -3, [1, 5, 2], 0.4, 2.5);
+    expect(pl.length).toBe(10);
+    expect(pl[7].c).toBeCloseTo(-5 - SEE_DEF.feet);
+    expect(pl[8].c - pl[7].c).toBeCloseTo(1);
+    expect(pl[9].c - pl[7].c).toBeCloseTo(2.5);
   });
 });
 

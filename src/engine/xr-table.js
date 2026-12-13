@@ -34,7 +34,9 @@ export const ARM_DEFAULTS = {
   fb: 0.9, // framebufferScaleFactor
   hudH: 0.16, // altura del marcador sobre el suelo del mapa (m reales)
   zoomSpeed: 0.9, // zoom con el stick derecho (×/s)
-  snap: Math.PI / 2, // giro del mapa con el stick derecho: cuartos de vuelta, la zona de la mesa no se mueve
+  turn: 2.1, // giro del mapa con el stick derecho a tope (rad/s): continuo, la zona de la mesa no se mueve
+  liftStep: 0.05, // altura del mapa: cada toque de «Subir» o «Bajar» (m reales)
+  liftSpeed: 0.35, // y con el stick derecho al confirmar la zona (m/s)
   grow: 1.6, // s que tarda el mapa en montarse desde el centro
   shakeK: 0.35, // temblor: mueve el tablero (nunca la cabeza)
 };
@@ -262,46 +264,66 @@ export const edgeMargin = (half) => 2 * Math.min(...pair(half)) * EDGE_DEF.out;
 export const EDGE_DEF = { band: 0.1, round: 0.15, out: 0.15, near: 0.16, far: 0.34, thin: 0.3 };
 
 /** El rōnin nunca entra en el borde deshecho: si se acerca, el mapa se mueve al momento (también con el tablero fijo). */
-export function keepIn(center, target, half, bound) {
+export function keepIn(center, target, half, bound, rot = 0) {
   const h = pair(half),
     m = edgeMargin(half),
-    keep = Math.min(...h) * 0.5,
-    c = center.slice();
-  for (const [a, i] of [
-    [0, 0],
-    [2, 1],
-  ]) {
-    const l = Math.max(0, bound + m - h[i]),
-      d = h[i] - keep;
-    c[a] = clamp(clamp(c[a], target[a] - d, target[a] + d), -l, l);
-  }
-  return c;
+    e = turnedHalf(h, rot);
+  // en los ejes de la ventana (el mapa puede estar girado): el rōnin, a `keep` metros del borde como poco
+  const near = (c, keep) => {
+    const w = toYaw([c[0] - target[0], c[2] - target[2]], rot),
+      g = fromYaw([clamp(w[0], keep - h[0], h[0] - keep), clamp(w[1], keep - h[1], h[1] - keep)], rot);
+    return [target[0] + g[0], c[1], target[2] + g[1]];
+  };
+  const c = near(center, Math.min(...h) * 0.5),
+    lx = Math.max(0, bound + m - e[0]),
+    lz = Math.max(0, bound + m - e[1]);
+  return near([clamp(c[0], -lx, lx), c[1], clamp(c[2], -lz, lz)], m); // verlo manda sobre no asomarse fuera del mapa
+}
+
+/** Medio lado de la ventana en los ejes del mapa cuando está girado `rot` (a un cuarto de vuelta se cambian). */
+export function turnedHalf(half, rot = 0) {
+  const [hx, hz] = pair(half),
+    n = Math.sin(rot) ** 2;
+  return [hx + (hz - hx) * n, hz + (hx - hz) * n];
 }
 
 /**
  * Planos de recorte del diorama en coordenadas de juego: 4 paredes verticales alrededor de la
  * ventana y un suelo bajo la peana. Formato three.js Plane: normal·p + constant ≥ 0 se ve.
  * El orden importa: el borde deshecho (EDGE_GLSL) lee de aquí las distancias a cada lado.
+ * rot = giro de la zona de la mesa respecto al mapa. see = radio del hueco por el que se ve al rōnin (m de juego; 0 = cerrado).
  */
-export function clipPlanes(center, half, floorY, who = center) {
+export function clipPlanes(center, half, floorY, who = center, rot = 0, see = 0) {
   const [cx, , cz] = center,
-    [hx, hz] = pair(half);
+    [hx, hz] = pair(half),
+    u = fromYaw([1, 0], rot),
+    v = fromYaw([0, 1], rot),
+    cu = u[0] * cx + u[1] * cz,
+    cv = v[0] * cx + v[1] * cz,
+    fy = -(who[1] || 0) - SEE_DEF.feet;
   return [
-    { n: [1, 0, 0], c: -(cx - hx) },
-    { n: [-1, 0, 0], c: cx + hx },
-    { n: [0, 0, 1], c: -(cz - hz) },
-    { n: [0, 0, -1], c: cz + hz },
+    { n: [u[0], 0, u[1]], c: hx - cu },
+    { n: [-u[0], 0, -u[1]], c: hx + cu },
+    { n: [v[0], 0, v[1]], c: hz - cv },
+    { n: [-v[0], 0, -v[1]], c: hz + cv },
     { n: [0, 1, 0], c: -floorY },
     // estos dos no recortan: le dicen al sombreador dónde está el rōnin
     { n: [1, 0, 0], c: -who[0] },
     { n: [0, 0, 1], c: -who[2] },
+    // y estos tres, a qué altura tiene los pies, cuánto mide un metro de juego y el radio del hueco
+    { n: [0, 1, 0], c: fy },
+    { n: [0, 1, 0], c: fy + 1 },
+    { n: [0, 1, 0], c: fy + see },
   ];
 }
+/** Hueco hacia el rōnin: nada por debajo de `feet` m sobre sus pies se deshace (el suelo se queda); `chest` = su centro desde ahí. */
+export const SEE_DEF = { feet: 0.35, chest: 1.1 };
 
 /** ¿Toca la ventana un círculo (x, z, radio) del juego? Decide qué se dibuja en AR: nunca la mirada. */
-export function inWindow(center, half, x, z, r = 0) {
-  const [hx, hz] = pair(half);
-  return Math.abs(x - center[0]) <= hx + r && Math.abs(z - center[2]) <= hz + r;
+export function inWindow(center, half, x, z, r = 0, rot = 0) {
+  const [hx, hz] = pair(half),
+    w = toYaw([x - center[0], z - center[2]], rot);
+  return Math.abs(w[0]) <= hx + r && Math.abs(w[1]) <= hz + r;
 }
 
 /* ---- sala y zona de juego ---- */
@@ -461,7 +483,9 @@ export function zoomRange(Z, bound, cfg = ARM_DEFAULTS) {
  * fuera de AR el sombreador que se compila es el de siempre. Cerca del rōnin el borde se estrecha: lo que pisas se ve.
  *   SR_SHARD: la malla trae el centro de cada pedazo (atributo arC) → los pedazos se encogen, giran y se separan.
  *   SR_TILE:  sin ese atributo → losas que se encogen, recortadas por píxel.
- *   nada:     personajes y efectos → se deshacen en grano de tinta. */
+ *   nada:     personajes y efectos → se deshacen en grano de tinta.
+ * El mismo efecto abre un hueco en lo que queda entre tus ojos y el rōnin (cada ojo, el suyo): solo el escenario, por delante
+ * de él y por encima de sus pies. Los datos van en los planos 7-9 de clipPlanes. */
 export const EDGE_GLSL = `
 vec2 srEdge(vec3 p){
   vec4 d=vec4(clippingPlanes[0].w-dot(p,clippingPlanes[0].xyz),clippingPlanes[1].w-dot(p,clippingPlanes[1].xyz),clippingPlanes[2].w-dot(p,clippingPlanes[2].xyz),clippingPlanes[3].w-dot(p,clippingPlanes[3].xyz));
@@ -472,7 +496,17 @@ vec2 srEdge(vec3 p){
   float e=min(min(m.x,m.y),r-length(q));
   vec2 t=vec2(d.x-d.y,d.z-d.w)/S*3.1;
   e-=B*.5*(.5+.5*sin(t.x*2.3+1.4*sin(t.y*1.9))*sin(t.y*2.7+1.1*sin(t.x*1.6)+1.));
-  return vec2(e/B,B);}
+  vec2 R=vec2(e/B,B);
+#if NUM_CLIPPING_PLANES > 9 && ( defined( SR_SHARD ) || defined( SR_TILE ) )
+  float M=clippingPlanes[8].w-clippingPlanes[7].w,sr=clippingPlanes[9].w-clippingPlanes[7].w;
+  if(sr>.05*M){
+    vec3 v=-p,c=clippingPlanes[7].xyz*(${SEE_DEF.chest.toFixed(2)}*M-clippingPlanes[7].w)-clippingPlanes[5].w*clippingPlanes[5].xyz-clippingPlanes[6].w*clippingPlanes[6].xyz;
+    float D=length(c),al=dot(v,c)/D;
+    if(al>1e-4&&al<D){
+      float k=1.-smoothstep(.25*M,.8*M,D-al)*smoothstep(0.,.5*M,clippingPlanes[7].w-dot(p,clippingPlanes[7].xyz))*(1.-clamp((length(v*(D/al)-c)/sr-.62)/.3,-1.,1.));
+      if(k<R.x)R=vec2(k,min(B,.35*sr));}}
+#endif
+  return R;}
 float srH(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}
 `;
 
@@ -586,11 +620,20 @@ export function zoomScale(scale, stickY, dt, cfg = ARM_DEFAULTS) {
   return clamp(scale * Math.exp(-stickY * cfg.zoomSpeed * dt), cfg.minScale, cfg.maxScale);
 }
 
-/** Giro por pasos con el stick: devuelve {d, armed}. */
-export function snapTurn(rx, armed, step) {
-  if (armed && Math.abs(rx) > 0.7) return { d: rx > 0 ? -step : step, armed: false };
-  if (Math.abs(rx) < 0.3) return { d: 0, armed: true };
-  return { d: 0, armed };
+/**
+ * Giro continuo con el stick: velocidad (rad/s) que sigue al dedo, con zona muerta, curva suave y arranque sin tirones.
+ * Manda el eje que más se mueve: al hacer zoom, el mapa no se tuerce.
+ */
+export function smoothTurn(v, rx, ry, dt, cfg = ARM_DEFAULTS) {
+  const a = Math.abs(rx),
+    to = a < 0.2 || Math.abs(ry) > a ? 0 : -Math.sign(rx) * Math.pow((a - 0.2) / 0.8, 1.5) * cfg.turn;
+  const n = v + (to - v) * (1 - Math.exp(-14 * dt));
+  return to === 0 && Math.abs(n) < 0.06 ? 0 : n;
+}
+
+/** Cuánto se puede subir o bajar el mapa sobre una superficie que está a `y` m del suelo: de casi el suelo a 1,5 m. */
+export function liftRange(y) {
+  return { min: Math.min(0, Math.max(-0.3, 0.02 - y)), max: Math.max(0, 1.5 - y) };
 }
 
 /* ------------------------------------------------------------------ */
@@ -1124,7 +1167,11 @@ export function createTable(opts) {
     lastHit: null,
     err: '',
     stage: 'off', // 'room' (escanear) → 'aim' (elegir zona) → 'confirm' → 'play'
-    zone: { w: cfg.size, d: cfg.size },
+    zone: { w: cfg.size, d: cfg.size, yaw: 0 },
+    rot: 0, // giro de la zona respecto al mapa
+    surf: 0.75, // altura de la superficie donde se dibujó la zona
+    lift: 0, // cuánto flota el mapa sobre ella (se acerca a liftTo)
+    liftTo: 0,
     grow: 0,
     half: [0, 0],
   };
@@ -1177,10 +1224,18 @@ export function createTable(opts) {
   const zBars = [0, 1, 2, 3].map(() => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), colMat(0xc8102e, 0.95)));
   zFill.renderOrder = 30;
   for (const b of zBars) b.renderOrder = 31;
-  ret.add(zFill, ...zBars);
-  function showZone(Z, y, ok) {
+  const zLegs = [0, 1, 2, 3].map(() => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), colMat(0xc8102e, 0.6)));
+  for (const b of zLegs) b.renderOrder = 30;
+  ret.add(zFill, ...zBars, ...zLegs);
+  /* lift: la zona flota y cuatro patas la unen a la superficie, como una mesa */
+  function showZone(Z, y, ok, lift = 0) {
     ret.visible = true;
-    ret.position.set(Z.x, y + 0.004, Z.z);
+    ret.position.set(Z.x, y + lift + 0.004, Z.z);
+    zLegs.forEach((b, i) => {
+      b.visible = Math.abs(lift) > 0.01;
+      b.position.set(((i & 1 ? 1 : -1) * Z.w) / 2, -lift / 2, ((i & 2 ? 1 : -1) * Z.d) / 2);
+      b.scale.set(0.008, Math.max(0.001, Math.abs(lift)), 0.008);
+    });
     ret.rotation.set(0, Z.yaw, 0);
     zFill.scale.set(Z.w, 1, Z.d);
     const t = 0.007;
@@ -2095,7 +2150,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     viewerSpace = null,
     anchor = null,
     grab = null,
-    snapArm = true,
+    turnV = 0,
     prevB = {},
     lastT = 0;
 
@@ -2183,6 +2238,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       const s = e.inputSource,
         d = MN.down.get(s);
       if (BN.held && BN.held.s === s) BN.rq.add(s);
+      if (MN.rep && MN.rep.s === s) MN.rep = null;
       MN.down.delete(s);
       if (d && MN.open && d.i >= 0 && d.i === s._lzHit && d.sp < 0.8) MN.sel.push(s);
     });
@@ -2261,6 +2317,32 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       } catch (_) {}
     anchor = null;
   };
+
+  /* ---- altura del mapa: sobre la superficie donde se dibujó la zona. Se recuerda para esa misma superficie ---- */
+  const LK = 'stickronin_xr_h';
+  let liftSave = 0;
+  function setSurf(y) {
+    T.surf = y;
+    let q = null;
+    try {
+      q = JSON.parse(localStorage.getItem(LK));
+    } catch (_) {}
+    const r = liftRange(y);
+    T.lift = T.liftTo = q && Math.abs(q.y - y) < 0.15 && Number.isFinite(q.h) ? clamp(q.h, r.min, r.max) : 0;
+  }
+  T.liftBy = function (d) {
+    const r = liftRange(T.surf);
+    T.liftTo = clamp(T.liftTo + d, r.min, r.max);
+    clearTimeout(liftSave);
+    liftSave = setTimeout(() => {
+      try {
+        localStorage.setItem(LK, JSON.stringify({ y: +T.surf.toFixed(3), h: +T.liftTo.toFixed(3) }));
+      } catch (_) {}
+    }, 300);
+    return T.liftTo;
+  };
+  /** altura del mapa sobre el suelo de la habitación, en cm */
+  T.heightCm = () => Math.round((T.surf + T.liftTo) * 100);
 
   T.toggleFollow = function () {
     const cur = followOn(T.followMode, Math.min(...halfNow()), hooks.bound());
@@ -2370,6 +2452,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
         ZN.p0 = null;
         if (ZN.Z && ZN.drag) {
           T.stage = 'confirm';
+          setSurf(ZN.y);
           T.pulse(40, 0.7);
         } else T.short = true; // un toque o una zona diminuta: hay que dibujarla
       }
@@ -2454,6 +2537,9 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       }
       items.push({ kind: 'tile', svg: 'otra', label: 'Otra vez', h: 0.14, r: 'z' });
       T.acts.push('again');
+      // al final, para no mover los otros: subir y bajar el mapa (también con el stick derecho)
+      items.push({ kind: 'tile', svg: 'subir', label: 'Subir', h: 0.1, r: 'h', rep: 1 }, { kind: 'tile', svg: 'bajar', label: 'Bajar', h: 0.1, r: 'h', rep: 1 });
+      T.acts.push('up', 'down');
       return { title: '卓 Zona de juego', sub: zoneTxt(Z), high: 1, sel: -1, foot: '', items };
     }
     return {
@@ -2470,7 +2556,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     const r = zoomRange(Z, hooks.bound(), cfg),
       k = clamp(cfg.scale, r.min, r.max),
       a = Math.min(1, (Z.w * Z.d) / k / k / (4 * hooks.bound() * hooks.bound()));
-    return Math.round(Z.w * 100) + ' × ' + Math.round(Z.d * 100) + ' cm · ves el ' + Math.round(a * 100) + ' % del mapa';
+    return Math.round(Z.w * 100) + ' × ' + Math.round(Z.d * 100) + ' cm · ves el ' + Math.round(a * 100) + ' % del mapa' + (T.stage === 'confirm' ? ' · a ' + T.heightCm() + ' cm del suelo' : '');
   }
   function stagePress(i) {
     const a = (T.acts || [])[i];
@@ -2479,15 +2565,17 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     else if (a === 'all') {
       ZN.Z = fitZone(ZN.poly, ZN.yaw) || ZN.Z;
       ZN.poly = null;
-    } else T.replace();
+    } else if (a === 'up' || a === 'down') T.liftBy(a === 'up' ? cfg.liftStep : -cfg.liftStep);
+    else T.replace();
   }
   function startPlay(xf, ref) {
     const Z = ZN.Z;
-    T.zone = { w: Z.w, d: Z.d };
+    T.zone = { w: Z.w, d: Z.d, yaw: Z.yaw };
+    turnV = 0;
     T.range = zoomRange(T.zone, hooks.bound(), cfg);
     T.board.scale = clamp(cfg.scale, T.range.min, T.range.max);
     T.board.yaw = Z.yaw;
-    T.board.pos = [Z.x, ZN.y + cfg.baseDepth * T.board.scale, Z.z];
+    T.board.pos = [Z.x, T.surf + T.lift + cfg.baseDepth * T.board.scale, Z.z];
     T.placing = false;
     T.placedOnce = true;
     T.stage = 'play';
@@ -2555,7 +2643,9 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
         }
       } else if (T.stage === 'aim') aimStep(xf, ref, srcs, head, headF);
       else if (T.stage === 'confirm') {
-        showZone(ZN.Z, ZN.y, true);
+        if (Math.abs(bi.ry) > 0.25) T.liftBy(-bi.ry * cfg.liftSpeed * dt);
+        easeLift(dt);
+        showZone(ZN.Z, T.surf, true, T.lift);
         if (T._go) {
           T._go = false;
           startPlay(xf, ref);
@@ -2568,9 +2658,12 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
         const p = xf.getPose(anchor.anchorSpace, ref);
         if (p) {
           const a = pose3(p);
-          T.board.pos = [a[0], a[1] + cfg.baseDepth * T.board.scale, a[2]];
+          T.surf = a[1];
+          T.board.pos[0] = a[0];
+          T.board.pos[2] = a[2];
         }
       }
+      easeLift(dt);
     }
 
     /* sin agarre: con los gatillos laterales era incómodo (Daniel, 10 dic 2026).
@@ -2583,27 +2676,21 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       MN.sel.length = 0;
     }
 
-    /* stick derecho: girar por pasos y zoom; clics: recolocar y seguir (no con el menú abierto) */
+    /* stick derecho: a los lados gira el mapa sin saltos y arriba/abajo hace zoom; clics: recolocar y seguir (no con el menú abierto) */
     if (!T.placing && (!MN.open || MN.m.live)) {
-      const sn = snapTurn(bi.rx, snapArm, cfg.snap);
-      snapArm = sn.armed;
-      if (sn.d) {
-        // gira el mapa un cuarto de vuelta: la zona de la mesa es la misma, cambian ancho y fondo
-        T.board.yaw += sn.d;
-        T.zone = { w: T.zone.d, d: T.zone.w };
-      }
+      turnV = smoothTurn(turnV, bi.rx, bi.ry, dt, cfg);
+      // gira el mapa dentro de la zona: el rectángulo de la mesa no se mueve
+      if (turnV) T.board.yaw = Math.atan2(Math.sin(T.board.yaw + turnV * dt), Math.cos(T.board.yaw + turnV * dt));
       T.range = zoomRange(T.zone, hooks.bound(), cfg); // el mapa puede haber cambiado
-      const ns = clamp(zoomScale(T.board.scale, bi.ry, dt, cfg), T.range.min, T.range.max);
-      if (ns !== T.board.scale) {
-        T.board.pos[1] += cfg.baseDepth * (ns - T.board.scale); // la peana sigue apoyada en la mesa
-        T.board.scale = ns;
-      }
+      T.board.scale = clamp(zoomScale(T.board.scale, Math.abs(bi.ry) >= Math.abs(bi.rx) ? bi.ry : 0, dt, cfg), T.range.min, T.range.max);
       if (bi.stickR && !prevB.stickR) hooks.onToast && hooks.onToast(T.toggleFollow() ? '卓 Seguir al rōnin' : '卓 Tablero fijo');
       if (bi.stickL && !prevB.stickL) {
         T.replace();
         hooks.onToast && hooks.onToast('卓 Dibuja otra vez tu zona');
       }
-    }
+    } else turnV = 0;
+    if (!T.placing) T.board.pos[1] = T.surf + T.lift + cfg.baseDepth * T.board.scale; // la peana, apoyada a esa altura
+    T.rot = T.zone.yaw - T.board.yaw;
     prevB = bi;
 
     /* seguir al rōnin */
@@ -2611,8 +2698,8 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     const half = halfNow();
     const fon = followOn(T.followMode, Math.min(...half), bound);
     const who = hooks.focus();
-    T.board.center = followCenter(T.board.center, T.held ? T.board.center : fon || T.followMode !== false ? who : T.board.center, dt, cfg.followK, half, bound, fon || T.followMode === false, edgeMargin(half));
-    if (!T.held && !T.placing) T.board.center = keepIn(T.board.center, who, half, bound);
+    T.board.center = followCenter(T.board.center, T.held ? T.board.center : fon || T.followMode !== false ? who : T.board.center, dt, cfg.followK, turnedHalf(half, T.rot), bound, fon || T.followMode === false, edgeMargin(half));
+    if (!T.held && !T.placing) T.board.center = keepIn(T.board.center, who, half, bound, T.rot);
 
     /* temblor: mueve un poco el tablero, nunca la cabeza (mareo) */
     const sk = (hooks.shake ? hooks.shake() : 0) * cfg.shakeK * T.board.scale;
@@ -2629,7 +2716,8 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       bd = cfg.baseDepth,
       ge = 1 - Math.pow(1 - T.grow, 3);
     T.half = [half[0] * ge, half[1] * ge];
-    const pl = clipPlanes(c, T.half, -bd - 0.2, who);
+    const see = hooks.see && !T.placing ? hooks.see() : null;
+    const pl = clipPlanes(c, T.half, -bd - 0.2, see ? see.p : who, T.rot, see ? see.r : 0);
     if (!T.planes) T.planes = Array.from({ length: pl.length }, () => new THREE.Plane());
     renderer.clippingPlanes = T.planes;
     for (let i = 0; i < pl.length; i++) {
@@ -2641,7 +2729,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       const y0 = B.pos[1] - bd * B.scale + 0.002,
         hh = bd * B.scale;
       SMOKE.position.set(B.pos[0], y0, B.pos[2]);
-      SMOKE.rotation.set(0, B.yaw, 0);
+      SMOKE.rotation.set(0, T.zone.yaw, 0);
       for (const m of SMOKE.children) m.position.y = m.userData.h * hh;
       smU.uT.value = (t / 1000) % 1000;
       smU.uH.value.set(Math.max(0.01, (T.zone.w / 2) * ge), Math.max(0.01, (T.zone.d / 2) * ge));
@@ -2669,13 +2757,17 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     if (FX.list.length) fxStep(dt);
   };
 
+  function easeLift(dt) {
+    T.lift += (T.liftTo - T.lift) * (1 - Math.exp(-12 * dt));
+  }
+
   function cloneB(b) {
     return { pos: b.pos.slice(), yaw: b.yaw, scale: b.scale, center: b.center.slice() };
   }
 
   function makeAnchor(xf, ref, hit) {
     try {
-      const y = T.board.pos[1] - cfg.baseDepth * T.board.scale;
+      const y = T.surf;
       const s = Math.sin(T.board.yaw / 2),
         c = Math.cos(T.board.yaw / 2);
       let pr = null;
@@ -2708,7 +2800,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     dx /= l;
     dz /= l;
     // del centro de la zona a su borde, en esa dirección
-    const ld = toYaw([dx, dz], b.yaw),
+    const ld = toYaw([dx, dz], T.zone.yaw),
       halfR = Math.min(T.zone.w / 2 / Math.max(1e-3, Math.abs(ld[0])), T.zone.d / 2 / Math.max(1e-3, Math.abs(ld[1])));
     const k = 1 - Math.exp(-6 * dt);
     /* marcador: en el borde de enfrente y en alto. Se ve sin bajar la vista y no tapa la partida */
@@ -2781,6 +2873,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
   const pickable = (i) => MN.m && MN.m.items[i] && !{ info: 1, leaf: 1, bag: 1, loot: 1, pair: 1 }[MN.m.items[i].kind] && !MN.m.items[i].off;
   // en el banco, el roce de la mano solo pulsa botones: las piedras se cogen y la hoja se trabaja
   const pokable = (i) => pickable(i) && !((MN.lay.bench || MN.lay.shop) && (GRAB[MN.m.items[i].kind] || MN.m.items[i].kind === 'blade'));
+  const repOf = (i) => !!(MN.m && MN.m.items && MN.m.items[i] && MN.m.items[i].rep);
   function menuStep(xf, ref, srcs, head, bi, dt, rdt) {
     if (!MN.lay) return;
     const P = pp(),
@@ -2920,7 +3013,19 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     }
     for (const s of MN.sel.splice(0)) {
       const i = s._lzHit;
-      if (i != null && i >= 0 && pickable(i)) press(i, s, 'laser');
+      if (i != null && i >= 0 && pickable(i)) {
+        press(i, s, 'laser');
+        MN.rep = repOf(i) ? { i, s, t: performance.now() + 350 } : null;
+        if (!MN.lay) return;
+      }
+    }
+    // casillas `rep` (subir, bajar): mantener el gatillo repite
+    const rp = MN.rep;
+    if (rp && rp.s._lzHit === rp.i && repOf(rp.i) && performance.now() > rp.t) {
+      rp.t = performance.now() + 130;
+      buzz(rp.s, 0.2, 12);
+      if (T.placing) stagePress(rp.i);
+      else hooks.menuPress && hooks.menuPress(rp.i, 'hold', 0);
     }
     // desplazar: borde apuntado o stick derecho
     let sv = edge * 0.28;
@@ -2978,7 +3083,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     return { p: [P[0] + c[0], P[1] + c[1], P[2] + c[2]], n, vis: r.vis };
   };
   /** ¿Se dibuja algo del juego en (x, z) con ese radio? Solo depende de la ventana de la mesa. */
-  T.sees = (x, z, r) => inWindow(T.board.center, T.half, x, z, r);
+  T.sees = (x, z, r) => inWindow(T.board.center, T.half, x, z, r, T.rot);
   /* para las pruebas: la cámara común, la escala y parar el seguimiento del rōnin */
   T.xrCam = () => renderer.xr.getCamera();
   T.setScale = (v) => {
@@ -3175,6 +3280,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     if (!m) {
       MN.g.visible = MN.arc.visible = false;
       MN.key = '';
+      MN.rep = null;
       MN.fist.clear();
       MN.down.clear();
       MN.m = null;
@@ -4091,7 +4197,9 @@ export const SRXR = {
   installEdge,
   shardCenters,
   zoomScale,
-  snapTurn,
+  smoothTurn,
+  liftRange,
+  turnedHalf,
   MENU_DEF,
   menuLayout,
   scrollToShow,

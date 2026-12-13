@@ -23,7 +23,15 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ---
 
-## 0. Último relevo (13 dic 2026 · 23:30)
+## 0. Último relevo (13 dic 2026 · 23:59)
+
+- **Construido (Mesa AR):** altura del mapa ajustable al confirmar la zona y en la pausa, el escenario que tapa al rōnin se deshace como el borde, y giro continuo con el stick derecho.
+- **Probado:** Vitest 162/162, `verify-xr.mjs` (emulador) y `verify-all.mjs`. **No** en el Quest real.
+- **No tocado:** equilibrio, menús de móvil y PC (la ventana de la pantalla funciona igual).
+- **Aviso:** en AR el mapa puede estar girado respecto a la zona (`XRS.rot`). Para saber qué se ve, usa `XRS.sees`.
+- **Siguiente:** Daniel prueba desde la silla: altura, velocidad de giro y tamaño del hueco.
+
+### Relevo anterior (13 dic 2026 · 23:30)
 
 - **Construido:** interfaz sin kanji (155 dibujos, fuente `assets/fonts/sr-dibujos.ttf` hecha con `tools/iconos`), árbol del rōnin dibujado como un árbol (móvil, PC y Mesa AR), cartas con el dibujo grande; en AR, tienda y cofre con las manos, vida y gancho recolocados y límite del mapa.
 - **Probado:** Vitest 156/156, `verify-xr.mjs` (emulador) y `verify-all.mjs`. **No** en el Quest ni en un Android real.

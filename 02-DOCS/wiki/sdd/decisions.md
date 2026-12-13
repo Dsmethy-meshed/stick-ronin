@@ -14,3 +14,8 @@
 - En AR, qué se dibuja depende de la ventana del tablero y nunca de hacia dónde mira la cabeza: el descarte por mirada es la causa del popping y sobre una mesa ahorra poco.
 - Popping y «al alejar el zoom desaparece el escenario» son el mismo fallo (plano cercano de la cámara unión de three r172): a 1/110 se borrarían 299 de 306 piezas.
 - El borde se hace en dos pasos, humo y después piezas, midiendo fps en el Quest antes.
+
+## 2026-12-13 · mesa-ar: altura, hueco y giro
+- Al girar, la zona dibujada se queda quieta en la mesa y gira el mapa dentro: con giro continuo, mover el rectángulo lo sacaría de la mesa.
+- El hueco hacia el rōnin reutiliza el sombreador del borde y viaja en tres planos de recorte más, así funciona en los dos ojos sin tocar los materiales.
+- La altura se guarda junto a la de la superficie: lo que subes en la cama no se aplica a la mesa.

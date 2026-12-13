@@ -28,7 +28,8 @@ timestamp: 2026-12-10T22:30:00+01:00
   | `labelK` | 1,7 | Tamaño de las etiquetas |
   | `fb` | 0,9 | `framebufferScaleFactor` |
   | `hudH` | 0,02 m | Altura del marcador; va por fuera del borde, del lado en el que estás |
-  | `snap` | 90° | Giro del mapa por cuartos de vuelta (la zona no gira) |
+  | `turn` | 2,1 rad/s | Giro continuo del mapa con el stick a tope (la zona no gira) |
+  | `liftStep` / `liftSpeed` | 5 cm / 0,35 m/s | Altura del mapa: cada toque y con el stick |
   | `shakeK` | 0,35 | Cuánto mueve el temblor el tablero |
 
   Se pueden cambiar en la URL con `?arscale=60`, `?arfb=0.8` y `?ardepth=1`.
@@ -131,7 +132,7 @@ Usadas mientras faltaba el PDF; siguen valiendo como guía de comodidad en el Qu
 
 - [x] Botón 🥽 solo si se puede (o `?ar=1`), entrar en `immersive-ar` con passthrough — Playwright + IWER
 - [x] Retícula, hit-test, gatillo para colocar y ancla — Playwright + IWER (sala `living_room`)
-- [x] Tablero escalado, recortado, con peana; mover, girar, zoom y seguir al rōnin — Vitest (`grabSolve`, `followCenter`, `clipPlanes`, `zoomScale`, `snapTurn`)
+- [x] Tablero escalado, recortado, con peana; mover, girar, zoom y seguir al rōnin — Vitest (`grabSolve`, `followCenter`, `clipPlanes`, `zoomScale`, `smoothTurn`)
 - [x] Mandos del Quest → mismas entradas que el mando; Bluetooth sigue igual — Vitest (`xrToPad`) + Playwright (menú → armería → carta → jugar)
 - [x] Adelante relativo a la cabeza — Vitest + Playwright (anda 1,9 m con 0° de desvío)
 - [x] HUD y menús en la mesa — Playwright (panel visible, capturas `xr-0*.png`)
@@ -249,6 +250,17 @@ Daniel: «en VR hay que evitar leer lo máximo posible», «el árbol tiene que 
 - [x] **Pulsaciones solas:** un panel nuevo que se abre encima de la mano no se pulsa hasta apartarla más de 3 cm (`pokeStep`, `MN.shownAt`).
 - Evidencia: Vitest 156/156, `verify-xr.mjs` tres veces seguidas sin fallos y `verify-all.mjs`. La prueba de los kanji falla si se cuela uno sin dibujo (comprobado). No ejecutado: gafas reales, Android real, linter (el proyecto no tiene). Volver atrás: revertir el commit. Capturas `xr-09*` a `xr-14*`.
 - **Falta en el Quest:** tamaño de los dibujos del árbol y si el panel queda cómodo a 1 m.
+
+## Altura, ver al rōnin y giro continuo (13 dic 2026)
+
+Daniel: «ahora mismo no puedo jugar desde una silla enfrente de la cama», «un efecto igual que el de las periferias que permite ver a mi personaje a través de las cosas» y «haz que el giro sea continuo».
+
+- [x] **Altura** (`setSurf`, `T.liftBy`, `liftRange`): al confirmar la zona, «Subir» y «Bajar» (5 cm por toque, mantener repite) o stick derecho arriba/abajo. La zona flota con cuatro patas, como una mesa, y el panel dice a cuántos cm del suelo queda. De casi el suelo a 1,5 m. Igual en la pausa, con el mapa a la vista. Se recuerda para una superficie de la misma altura (±15 cm).
+- [x] **Ver al rōnin** (`arSee`, `SEE_DEF`, planos 7-9 de `clipPlanes`, `srEdge`): el escenario entre cada ojo y él se deshace con el efecto del borde. El suelo que pisa y los personajes no. Siempre hay un hueco pequeño (copas y aleros no tienen caja de colisión) que crece cuando algo lo tapa. Usa el interruptor y el tamaño de «Ver al rōnin cuando algo lo tapa».
+- [x] **Giro continuo** (`smoothTurn`, `turn` 2,1 rad/s): sigue al dedo, con zona muerta. Manda el eje que más se mueve, así el zoom no tuerce el mapa. La zona no se mueve: gira el mapa dentro (`T.rot`, `turnedHalf`, `keepIn`).
+- Evidencia: Vitest 162/162, `verify-xr.mjs` y `verify-all.mjs` sin fallos. Capturas `xr-01c`, `xr-14-girado`, `xr-15-*`. No ejecutado: gafas reales, Android real, linter (el proyecto no tiene). Volver atrás: revertir el commit.
+- **Límite conocido:** si el rōnin está más alto que tus ojos (castillo con mucho zoom), ves las terrazas desde abajo y les falta la tapa. Pasaba antes; se arregla bajando el mapa o alejando el zoom.
+- **Falta en el Quest:** velocidad del giro (`turn`), tamaño del hueco y fps.
 
 ## Siguiente paso
 

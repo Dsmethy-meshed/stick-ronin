@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-13 23:55",
-    updatedBy: "Claude Code — Textos del juego en español",
+    updatedAt: "2026-12-13 23:59",
+    updatedBy: "Claude Code — Mesa AR: altura, ver al rōnin y giro continuo",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -181,6 +181,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-13 23:59",
+      agent: "Claude Code",
+      phase: "F2 · f2-8 Mesa AR 卓 (Meta Quest 3)",
+      done: "Altura del mapa ajustable (al confirmar la zona y en la pausa, se recuerda), lo que queda entre las gafas y el rōnin se deshace como el borde del mapa, y giro continuo con el stick derecho sin mover la zona. Vitest 162/162, verify-xr y verify-all OK.",
+      notDone: "Sin probar en el Quest real.",
+      next: "Daniel prueba desde la silla: altura, velocidad de giro y tamaño del hueco.",
+    },
     {
       date: "2026-12-13 23:55",
       agent: "Claude Code",
