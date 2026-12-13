@@ -220,6 +220,22 @@ Evidencia (emulador IWER, no las gafas):
 - Capturas en `tests/e2e/shots/`: `xr-01b-zona`, `xr-05-zoom-*`, `xr-06-borde`, `xr-07-bosque`.
 - **Sin probar en las gafas:** escaneo real, fps, popping con la cabeza de verdad y rendimiento del humo.
 
+## Forja en la mano y arma del suelo (13 dic 2026)
+
+Daniel: «implementa también el sistema de mejora en la partida […] buena y simple e interactiva igual que las demás».
+
+**Antes:** la forja salía como una lista de botones, sin ver el arma ni el resultado. La tarjeta del arma del suelo (`#fjPick`) no se veía en AR y no se podía usar.
+
+- [x] **Banco de forja** (`benchLayout`, `BENCH_DEF`, `benchStep`, `drawBench`): el arma grande, 4 piedras en 3D con su cantidad, el martillo (acero), juntar piedras, tus 2 armas y «Seguir». El banco mide siempre lo mismo.
+- [x] **Piedra:** se coge con el gatillo (o pellizco) y se frota 32 cm contra la hoja (`rubStep`): chispas, vibración que crece y barra dorada. Gasta una; para otra hay que apartarla. También vale soltarla encima, arrastrarla con el láser, o elegirla con un toque corto y tocar la hoja (así va el stick con A).
+- [x] **Martillo:** cada golpe en el arma gasta 1 acero (`hammerStep`). Apoyarlo despacio no cuenta.
+- [x] **Resultado:** el kanji del filo cae sobre el arma como un sello, con chispas de su color; si falla, sello gris y vibración floja.
+- [x] **Rozar** piedras u hoja con la mano no gasta nada (`pokable`). La primera vez, una piedra fantasma enseña el gesto (`stickronin_fjxr`); el cartel `FJT` de la pantalla no sale en AR.
+- [x] **Arma del suelo** (`arPick`, `pickLayout`, menú `live`): tarjeta a tu derecha con ▲/▼ de daño y Coger · 魂 · ⛓ · ✖. Se toca con el mando o el dedo; la partida no para, sin láser y el gatillo sigue atacando.
+- Las reglas son las del juego: `arForge` llama a `fjDo` y `KGH.fjT`. Aquí no hay números nuevos de equilibrio.
+- Evidencia: `tests/unit/xr-forge.test.js` (9) y `verify-xr.mjs` (coger, frotar una sola vez, martillo ×2, láser, toque corto, juntar, cambiar de arma, seguir, arma del suelo). Capturas `xr-08*.png`.
+- **Falta en el Quest:** si el banco queda a buena altura y si 32 cm de roce es cómodo (`RUB_DEF.len`).
+
 ## Siguiente paso
 
 Daniel lo prueba en las Quest 3 con el enlace de `dev`: comodidad del tamaño, si el rōnin se ve bien, fps en la oleada 10 y si quiere `depth-sensing`.

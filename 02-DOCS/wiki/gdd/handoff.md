@@ -105,6 +105,12 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-13 18:40 · Claude Code
+- **Hecho:** forja en la mano en la Mesa AR (piedra que se frota, martillo, sello del resultado) y tarjeta del arma del suelo, que en AR no existía. Detalle en `02-DOCS/wiki/ftd/mesa-ar-quest.md`.
+- **Probado:** Vitest 148/148, `verify-xr.mjs` y `verify-all.mjs` sin fallos (emulador).
+- **No tocado:** reglas y números de la forja, la forja de móvil y PC, tienda y cofres (en AR siguen con el panel de siempre).
+- **Siguiente:** Daniel la prueba en el Quest: altura del banco, cuánto hay que frotar y fps.
+
 ### 2026-12-13 17:30 · Claude Code
 - **Hecho:** `tools/servidor-quest.py`: el juego por HTTPS en la WiFi de casa, para cuando el operador bloquea githack (días de fútbol). Carga probada en Chrome desde la IP local. El juego no cambia.
 - **No probado:** desde el Quest.

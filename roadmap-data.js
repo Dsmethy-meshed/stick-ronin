@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.7 publicada + dash con cargas, avisos 危, postura 忍殺, cofres 箱 y dificultad nueva en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-13 16:30",
-    updatedBy: "Claude Code — Mesa AR 卓: zona dibujada, sin popping, borde de humo y piezas",
+    updatedAt: "2026-12-13 18:40",
+    updatedBy: "Claude Code — Mesa AR 卓: forja en la mano y arma del suelo",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
@@ -181,6 +181,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-13 18:40",
+      agent: "Claude Code",
+      phase: "F2 · f2-8 Mesa AR 卓 (Meta Quest 3)",
+      done: "Forja 鍛 en 3D: coges la piedra con el gatillo y la frotas contra la hoja, el acero es un martillo y el kanji cae como un sello; láser y stick siguen valiendo. El arma del suelo, que en AR no se podía coger, sale en una tarjeta a tu derecha sin parar la partida. Vitest 148/148, verify-xr y verify-all OK.",
+      notDone: "Sin probar en el Quest real: altura del banco y cuánto hay que frotar. Los números de la forja no cambian.",
+      next: "Daniel prueba la forja en el Quest y dice si el gesto es cómodo, y los fps en la ciudad y en el bosque.",
+    },
     {
       date: "2026-12-13 17:30",
       agent: "Claude Code",

@@ -304,7 +304,8 @@ try {
   // mover: el stick izquierdo hacia delante = hacia donde mira la cabeza
   const p0 = await page.evaluate(() => [...XRS.dbg().P, XRS.camYaw]);
   await page.evaluate(() => window.__xrd.controllers.left.updateAxes('thumbstick', 0, -1));
-  await frames(40);
+  await page.waitForTimeout(900); // por tiempo, no por fotogramas
+  await frames(4);
   await page.evaluate(() => window.__xrd.controllers.left.updateAxes('thumbstick', 0, 0));
   const p1 = await page.evaluate(() => XRS.dbg().P);
   const mv = [p1[0] - p0[0], p1[1] - p0[1]];
@@ -331,6 +332,123 @@ try {
       res.push(r[0] * want[0] + r[1] * want[1] > 0.98 && (hud[0] * -want[0] + hud[1] * -want[1]) / hl > 0.95);
     }
     res.every(Boolean) ? ok('jugable desde los 4 lados de la mesa: adelante es siempre hacia donde miras y el marcador te sigue') : fail('lados: ' + res.join());
+    await pose();
+    await frames(10);
+  }
+
+  /* mejora en la partida: arma del suelo (sin parar el juego) y banco de forja (piedra frotada, martillo, láser y stick) */
+  {
+    const run = () => page.evaluate(() => XRS.dbgRun());
+    const items = () => page.evaluate(() => (XRS.menuLay() ? XRS.drawn().map((d) => ({ ...d })) : []));
+    /* mando derecho con la punta en el punto i del panel, a `n` metros por delante y `x` metros a la derecha, mirando al panel */
+    const hand = (i, n, x = 0) =>
+      page.evaluate(([i, n, x]) => {
+        const m = XRS.menuPoint(i), c = window.__xrd.controllers.right; if (!m) return; const d = m.n.map((v) => -v), l = Math.hypot(m.n[0], m.n[2]);
+        const r = [m.n[2] / l, 0, -m.n[0] / l], q = [d[1], -d[0], 0, 1 - d[2]], k = Math.hypot(...q);
+        c.quaternion.set(q[0] / k, q[1] / k, q[2] / k, q[3] / k);
+        c.position.set(...m.p.map((v, a) => v + m.n[a] * (n + 0.012) + r[a] * x));
+      }, [i, n, x]);
+    const trig = (v) => page.evaluate((v) => window.__xrd.controllers.right.updateButtonValue('trigger', v), v);
+    const look = async () => {
+      await frames(25);
+      await page.evaluate(() => { const i = XRS.drawn().findIndex((d) => d.kind === 'blade' || d.kind === 'info'), m = XRS.menuPoint(i), d = window.__xrd, h = d.position; const v = [m.p[0] - h.x, m.p[1] - 0.05 - h.y, m.p[2] - h.z], y = Math.atan2(-v[0], -v[2]), x = Math.atan2(v[1], Math.hypot(v[0], v[2])); d.quaternion.set(Math.cos(y / 2) * Math.sin(x / 2), Math.sin(y / 2) * Math.cos(x / 2), -Math.sin(y / 2) * Math.sin(x / 2), Math.cos(y / 2) * Math.cos(x / 2)); });
+      await frames(6);
+    };
+
+    // 1. arma a tus pies
+    const r0 = await run(), other = ['maza', 'kama', 'tekko'].find((t) => !r0.wpn.some((w) => w && w.t === t));
+    await page.evaluate((t) => XRS.dbgForge({ floor: t }), other);
+    await page.waitForFunction(() => XRS.menuLay() && XRS.menuLay().live, null, { timeout: 8000 }).catch(() => {});
+    await look();
+    const tk = await page.evaluate(() => XRS.dbg().tick);
+    await frames(8);
+    await page.screenshot({ path: path.join(shotsDir, 'xr-08a-arma-suelo.png') });
+    const L = await items(), eq = L.findIndex((d) => /Coger/.test(d.label || ''));
+    const live = await page.evaluate(() => ({ tick: XRS.dbg().tick, st: XRS.dbg().state, live: !!(XRS.menuLay() && XRS.menuLay().live) }));
+    if (eq < 0 || !live.live) fail('la tarjeta del arma del suelo no sale en AR: ' + JSON.stringify({ L, live, near: (await run()).near }));
+    else {
+      live.st === 'play' && live.tick > tk ? ok('arma a tus pies: sale su tarjeta y la partida sigue') : fail('la tarjeta del suelo para la partida');
+      await hand(eq, 0.1); await frames(4); await trig(1); await frames(3); await trig(0); await frames(3);
+      (await run()).wpn[r0.w].t === r0.wpn[r0.w].t ? ok('con esa tarjeta el gatillo sigue siendo atacar, no elige') : fail('el gatillo eligió el arma del suelo');
+      await hand(eq, 0.02); await frames(3); await hand(eq, -0.01); await frames(4); await hand(eq, 0.12); await frames(6);
+      const r1 = await run();
+      r1.wpn[r1.w].t === other ? ok('tocar «Coger» cambia el arma (' + r0.wpn[r0.w].t + ' → ' + other + ')') : fail('tocar no cambió el arma: ' + JSON.stringify(r1.wpn));
+    }
+
+    // 2. forja
+    await pose();
+    await page.evaluate(() => XRS.dbgForge({ stones: { arenisca: 12, toishi: 2, extrana: 1, kami: 0 }, steel: 3 }));
+    await page.waitForFunction(() => XRS.menuLay() && XRS.menuLay().bench, null, { timeout: 8000 }).catch(() => {});
+    await look();
+    let I = await items();
+    const at = (f) => I.findIndex(f), B = at((d) => d.kind === 'blade'), A = at((d) => d.key === 'arenisca'), S = at((d) => d.kind === 'steel');
+    if (B < 0 || A < 0 || S < 0) fail('no sale el banco de forja: ' + JSON.stringify(I));
+    else {
+      ok('banco de forja delante de ti: ' + I.map((d) => d.kind).join(' · '));
+      await hand(B, 0.5, 0.35); await frames(20);
+      await page.screenshot({ path: path.join(shotsDir, 'xr-08b-forja.png') });
+      // piedra apagada (0 kami): no se coge
+      await hand(at((d) => d.key === 'kami'), 0.02); await frames(3); await trig(1); await frames(3);
+      (await page.evaluate(() => XRS.forgeHeld())) === null ? ok('una piedra que no tienes no se coge') : fail('cogió una piedra sin tener');
+      await trig(0); await frames(3);
+      // rozar una piedra con la mano no la usa ni la elige
+      const q0 = await run();
+      await hand(A, 0.04); await frames(3); await hand(A, -0.01); await frames(3); await hand(A, 0.02); await frames(3);
+      (await run()).sel === null ? ok('rozar una piedra no la elige') : fail('un roce eligió la piedra');
+      // coger con el gatillo y frotar hasta que se gaste UNA
+      await trig(1); await frames(3);
+      const h = await page.evaluate(() => XRS.forgeHeld());
+      h && h.key === 'arenisca' && h.mode === 'hand' ? ok('piedra en la mano con el gatillo') : fail('no se coge la piedra: ' + JSON.stringify(h));
+      let shot = false;
+      for (let i = 0; i < 24; i++) {
+        await hand(B, 0.01, -0.12 + 0.07 * (i % 2 ? 1 : -1)); await frames(2);
+        const k = await page.evaluate(() => (XRS.forgeHeld() || {}).rub);
+        if (!shot && k > 0.4) { shot = true; await page.screenshot({ path: path.join(shotsDir, 'xr-08c-frotar.png') }); }
+        if (await page.evaluate(() => !!XRS.lastForge)) break;
+      }
+      await frames(6);
+      await page.screenshot({ path: path.join(shotsDir, 'xr-08d-sello.png') });
+      for (let i = 0; i < 10; i++) { await hand(B, 0.01, -0.12 + 0.07 * (i % 2 ? 1 : -1)); await frames(2); }
+      const q1 = await run();
+      const f = await page.evaluate(() => XRS.lastForge);
+      f && f.how === 'hand' && q0.stones.arenisca - q1.stones.arenisca <= 1 ? ok('frotar afila una vez (areniscas ' + q0.stones.arenisca + ' → ' + q1.stones.arenisca + ', filo ' + q0.wpn[q0.fw].afi + ' → ' + q1.wpn[q1.fw].afi + '); seguir frotando no gasta más') : fail('frotar: ' + JSON.stringify({ f, q0, q1 }));
+      await trig(0); await frames(3);
+      (await page.evaluate(() => XRS.forgeHeld())) === null && (await run()).stones.arenisca === q1.stones.arenisca ? ok('soltarla después no gasta otra') : fail('soltar gastó otra piedra');
+      // martillo: dos golpes, dos aceros
+      await hand(S, 0.02); await frames(3); await trig(1); await frames(3);
+      const sw = async () => { for (const z of [0.25, 0.2, 0.14, 0.09]) { await hand(B, z, -0.1); await frames(1); } await frames(2); };
+      await page.evaluate(() => { XRS.lastForge = null; });
+      await sw(); await page.screenshot({ path: path.join(shotsDir, 'xr-08e-martillo.png') }); await sw();
+      await hand(B, 0.3); await frames(2); await trig(0); await frames(3);
+      const q2 = await run(), up = (w) => w.rar + w.fp;
+      q1.steel - q2.steel === 2 && up(q2.wpn[q2.fw]) > up(q1.wpn[q1.fw]) ? ok('martillo: cada golpe gasta 1 acero y sube la rareza (' + up(q1.wpn[q1.fw]).toFixed(2) + ' → ' + up(q2.wpn[q2.fw]).toFixed(2) + ')') : fail('martillo: ' + JSON.stringify({ q1, q2 }));
+      // láser: gatillo sobre la piedra, arrastrar y soltar encima de la hoja
+      await page.evaluate(() => { XRS.lastForge = null; });
+      await aim(A); await frames(4); await trig(1); await frames(4); await aim(B); await frames(4); await trig(0); await frames(5);
+      const f3 = await page.evaluate(() => XRS.lastForge);
+      f3 && f3.how === 'laser' && f3.key === 'arenisca' ? ok('con el láser: coger la piedra, llevarla a la hoja y soltar también afila') : fail('láser en la forja: ' + JSON.stringify(f3));
+      // toque corto con el láser: elige; otro en la hoja: afila
+      await aim(A); await frames(4); await press('right', 'trigger', 2); await frames(4);
+      const sel = (await run()).sel;
+      await aim(B); await frames(4); const a0 = await page.evaluate(() => XRS.dbg().tick); void a0; await press('right', 'trigger', 2); await frames(5);
+      const lp = await page.evaluate(() => XRS.lastPress);
+      sel === 'arenisca' && lp.i === B ? ok('o toque corto en la piedra y otro en la hoja') : fail('toque corto: ' + JSON.stringify({ sel, lp }));
+      // juntar, con el dedo o la punta del mando
+      I = await items();
+      const q4 = await run(), M = at((d) => d.kind === 'merge');
+      await hand(M, 0.05); await frames(3); await hand(M, -0.01); await frames(3); await hand(M, 0.1); await page.waitForTimeout(700); await frames(5);
+      const q5 = await run();
+      M >= 0 && q4.stones.arenisca - q5.stones.arenisca === 4 && q5.stones.toishi === q4.stones.toishi + 1 ? ok('juntar 4 areniscas tocando el botón da 1 tradicional') : fail('juntar: ' + JSON.stringify({ M, q4: q4.stones, q5: q5.stones }));
+      // cambiar de arma y seguir
+      I = await items();
+      const tb = at((d) => d.kind === 'tab' && !d.sel);
+      if (tb >= 0) { await hand(tb, 0.05); await frames(3); await hand(tb, -0.01); await frames(3); await hand(tb, 0.1); await frames(4); (await run()).fw !== q5.fw ? ok('tocar la otra arma la pone en el banco') : fail('la pestaña del arma no cambia'); }
+      I = await items();
+      const go = at((d) => d.kind === 'btn');
+      await hand(go, 0.05); await frames(3); await hand(go, -0.01); await frames(3); await hand(go, 0.2); await page.waitForTimeout(400); await frames(6);
+      const e = await page.evaluate(() => ({ st: XRS.dbg().state, bench: !!(XRS.menuLay() && XRS.menuLay().bench), kgo: XRS.dbg().kgo }));
+      !e.bench ? ok('«Seguir» sale de la forja (' + (e.kgo || e.st) + ')') : fail('no sale de la forja: ' + JSON.stringify(e));
+    }
     await pose();
     await frames(10);
   }

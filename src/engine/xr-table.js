@@ -832,6 +832,104 @@ export function punchStep(st, p, dt, hw, hh, o = PUNCH_DEF) {
   return out;
 }
 
+/* ---- banco de forja: coges la piedra y la frotas contra la hoja; el acero es un martillo ---- */
+
+export const BENCH_DEF = {
+  W: 0.56,
+  pad: 0.018,
+  gap: 0.01,
+  head: 0.09,
+  foot: 0.036,
+  tab: 0.046, // fila de armas y «Seguir»
+  blade: 0.19,
+  stone: 0.108,
+  merge: 0.042, // su hueco se reserva siempre: el banco no cambia de alto
+  dist: 0.46,
+  drop: 0.32,
+};
+/* arma del suelo, sin parar la partida: pequeña, a tu derecha y solo con la mano */
+export const PICK_DEF = { W: 0.34, pad: 0.016, gap: 0.009, head: 0.07, foot: 0.03, info: 0.1, btn: 0.06, dist: 0.44, drop: 0.36, side: 0.62 };
+
+const rowRects = (rects, ix, x, y, w, h, gap) => {
+  const cw = (w - gap * (ix.length - 1)) / Math.max(1, ix.length);
+  ix.forEach((i, k) => (rects[i] = { x: x + k * (cw + gap), y, w: cw, h, cy: 0, vis: true }));
+};
+const flatLay = (o, H, rects) => ({ W: o.W, H, rects, total: 0, viewH: 0, scroll: 0, maxScroll: 0, top: H / 2 - o.head });
+
+/** items: tab · btn (Seguir) · blade · stone/steel · merge. Cada tipo tiene su fila fija. */
+export function benchLayout(items, o = BENCH_DEF) {
+  const of = (...k) => items.map((d, i) => (d && k.includes(d.kind) ? i : -1)).filter((i) => i >= 0);
+  const H = o.head + o.tab + o.blade + o.stone + o.merge + 3 * o.gap + o.foot + o.pad,
+    rects = new Array(items.length).fill(null),
+    iw = o.W - 2 * o.pad,
+    x = -iw / 2,
+    go = 0.15;
+  let y = H / 2 - o.head - o.tab;
+  rowRects(rects, of('tab'), x, y, iw - go - 2 * o.gap, o.tab, o.gap);
+  rowRects(rects, of('btn'), x + iw - go, y, go, o.tab, o.gap);
+  y -= o.gap + o.blade;
+  rowRects(rects, of('blade'), x, y, iw, o.blade, o.gap);
+  y -= o.gap + o.stone;
+  rowRects(rects, of('stone', 'steel'), x, y, iw, o.stone, o.gap);
+  y -= o.gap + o.merge;
+  rowRects(rects, of('merge'), x, y, iw, o.merge, o.gap);
+  return { ...flatLay(o, H, rects), bench: true };
+}
+
+/** Tarjeta del arma del suelo: el arma arriba y los botones en una fila. */
+export function pickLayout(items, o = PICK_DEF) {
+  const H = o.head + o.info + o.gap + o.btn + o.foot + o.pad,
+    rects = new Array(items.length).fill(null),
+    iw = o.W - 2 * o.pad,
+    ix = items.map((_, i) => i);
+  rowRects(rects, ix.filter((i) => items[i].kind === 'info'), -iw / 2, H / 2 - o.head - o.info, iw, o.info, o.gap);
+  rowRects(rects, ix.filter((i) => items[i].kind !== 'info'), -iw / 2, H / 2 - o.head - o.info - o.gap - o.btn, iw, o.btn, o.gap);
+  return { ...flatLay(o, H, rects), live: true };
+}
+
+const onRect = (r, p, m = 0) => !!r && p[0] >= r.x - m && p[0] <= r.x + r.w + m && p[1] >= r.y - m && p[1] <= r.y + r.h + m;
+export const RUB_DEF = { len: 0.32, z: 0.07 }; // 32 cm de roce, hasta a 7 cm de la hoja
+
+/**
+ * Frotar la piedra: p en local del banco, r = hoja. k sube con el recorrido; al llegar a 1 se gasta UNA piedra
+ * y hay que apartarla para empezar otra (seguir frotando sin querer no gasta más).
+ */
+export function rubStep(st, p, r, o = RUB_DEF) {
+  const on = onRect(r, p, 0.01) && Math.abs(p[2]) < o.z,
+    out = { on, d: 0, k: 0, done: false };
+  if (!on) {
+    st.p = null;
+    st.lock = false;
+    st.l = (st.l || 0) * 0.94; // apartarla un instante no lo pierde todo
+  } else {
+    if (st.p && !st.lock) {
+      const d = Math.hypot(p[0] - st.p[0], p[1] - st.p[1]);
+      if (d < 0.25) st.l = (st.l || 0) + (out.d = d); // un salto del seguimiento no frota
+      if (st.l >= o.len) {
+        out.done = st.lock = true;
+        st.l = 0;
+      }
+    }
+    st.p = p.slice();
+  }
+  out.k = out.done ? 1 : Math.min(1, (st.l || 0) / o.len);
+  return out;
+}
+
+/** Martillo: golpea al llegar a la hoja desde delante con algo de velocidad. Hay que levantarlo para volver a dar. */
+export function hammerStep(st, p, r, dt, o = { speed: 0.35, up: 0.05, at: 0.012 }) {
+  const z = p[2],
+    v = st.z == null || !(dt > 0) ? 0 : (st.z - z) / dt;
+  st.v = Math.max(v, (st.v || 0) * Math.exp(-dt / 0.06));
+  st.z = z;
+  if (z > o.up) st.armed = true;
+  if (st.armed && z <= o.at && onRect(r, p, 0.02)) {
+    st.armed = false;
+    if (st.v >= o.speed && st.v < 14) return st.v;
+  }
+  return 0;
+}
+
 /** Pose del menú: delante de la cabeza, hacia el tablero, al alcance de la mano. */
 export function menuPose(head, board, o = MENU_DEF) {
   let dx = board[0] - head[0],
@@ -840,6 +938,14 @@ export function menuPose(head, board, o = MENU_DEF) {
   dx /= l;
   dz /= l;
   const pos = [head[0] + dx * o.dist, head[1] - o.drop, head[2] + dz * o.dist];
+  if (o.side) {
+    // a un lado: no tapa la mesa
+    const r = rotY([dx, 0, dz], -o.side);
+    dx = r[0];
+    dz = r[2];
+    pos[0] = head[0] + dx * o.dist;
+    pos[2] = head[2] + dz * o.dist;
+  }
   const yaw = Math.atan2(-dx, -dz); // la cara (+z local) mira a la cabeza
   const pitch = -Math.atan2(o.drop, o.dist) * 0.85;
   return { pos, yaw, pitch };
@@ -1173,9 +1279,338 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
       fxAdd(m, 0.45 + Math.random() * 0.3, u, [Math.random() * 18 - 9, Math.random() * 18 - 9, 6], { grav: 3.5 });
     }
   }
+  /* ---- banco de forja ---- */
+  const BN = { held: null, gq: new Set(), rq: new Set(), rocks: {}, anim: 0, jolt: 0, rub: 0, buzzT: 0, hintT: 0, icons: new Map(), iv: 0 };
+  /* material con luz fija en 3 tonos y borde de tinta: no depende de las luces del juego ni de los planos de recorte */
+  function litMat(hex) {
+    const m = new THREE.ShaderMaterial({
+      uniforms: { color: { value: new THREE.Color(hex) }, opacity: { value: 1 } },
+      vertexShader: 'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `uniform vec3 color;uniform float opacity;varying vec3 vN;void main(){vec3 n=normalize(vN);float l=dot(n,normalize(vec3(-.4,.8,.5)));
+vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12,.3,n.z));gl_FragColor=vec4(c,opacity);
+#include <colorspace_fragment>
+}`,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    });
+    return m;
+  }
+  let rockG = null;
+  function rockGeo() {
+    if (rockG) return rockG;
+    const g = new THREE.IcosahedronGeometry(1, 1),
+      a = g.attributes.position;
+    for (let i = 0; i < a.count; i++) {
+      const x = a.getX(i),
+        y = a.getY(i),
+        z = a.getZ(i),
+        k = 1 + 0.13 * Math.sin(x * 5.1 + y * 3.7) * Math.cos(z * 4.3 - y * 2.9);
+      a.setXYZ(i, x * k * 1.3, y * k * 0.72, z * k * 0.8);
+    }
+    g.computeVertexNormals(); // sin índices: caras planas
+    return (rockG = g);
+  }
+  function rock(hex, ro) {
+    const m = new THREE.Mesh(rockGeo(), litMat(hex));
+    m.renderOrder = ro;
+    m.scale.setScalar(0.021);
+    return m;
+  }
+  function hammer(ro) {
+    const g = new THREE.Group(),
+      h = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0075, 0.15, 8).rotateX(Math.PI / 2).translate(0, 0, 0.07), litMat(0x8a5a34)),
+      b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.062, 0.03), litMat(0x9fb3c8));
+    h.renderOrder = ro;
+    b.renderOrder = ro + 1;
+    g.add(h, b);
+    g.mats = [h.material, b.material];
+    return g;
+  }
+  BN.tool = new THREE.Group(); // lo que llevas en la mano
+  BN.tool.visible = false;
+  BN.hRock = rock(0xffffff, 50);
+  BN.hHam = hammer(50);
+  BN.tool.add(BN.hRock, BN.hHam);
+  BN.ghost = rock(0xffffff, 49); // enseña el gesto la primera vez
+  BN.ghost.visible = false;
+  BN.weap = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), uiMat(null));
+  BN.weap.renderOrder = 44;
+  BN.weap.visible = false;
+  BN.bar = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0), colMat(0xffd23a, 1));
+  BN.bar.renderOrder = 45;
+  BN.bar.visible = false;
+  MN.g.add(BN.tool, BN.ghost, BN.weap, BN.bar);
+
+  /* icono del arma (SVG del juego) como imagen; al cargar se repinta la tarjeta */
+  function icon(type, col) {
+    const k = type + col;
+    let im = BN.icons.get(k);
+    if (!im) {
+      im = new Image();
+      im.onload = () => {
+        im.ok = true;
+        BN.iv++;
+      };
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(hooks.icon(type, col).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+      BN.icons.set(k, im);
+    }
+    return im.ok ? im : null;
+  }
+  const DIAG = { katana: 1, odachi: 1, maza: 1, naginata: 1, tanegashima: 1 }; // dibujos en diagonal: se tumban sobre el banco
+  const toReal = (l) => {
+    const a = qrot(pq(), l),
+      b = pp();
+    return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  };
+  /* chispas desde un punto del banco */
+  function sparks(l, n, cols, k) {
+    const at = toReal(l),
+      q = pq();
+    for (let j = 0; j < n && FX.list.length < 90; j++) {
+      const m = new THREE.Mesh(triG, colMat(cols[j % cols.length], 1));
+      m.material.side = THREE.DoubleSide;
+      const a = Math.random() * 6.283,
+        v = (0.25 + Math.random()) * k;
+      m.position.set(...at);
+      m.quaternion.set(...q);
+      m.scale.setScalar(0.005 + Math.random() * 0.011 * k);
+      fxAdd(m, 0.3 + Math.random() * 0.35, qrot(q, [Math.cos(a) * v, Math.abs(Math.sin(a)) * v + 0.2, 0.3 + Math.random() * 0.5 * k]), [Math.random() * 18 - 9, Math.random() * 18 - 9, 5], { grav: 3.2, ro: 52 });
+    }
+  }
+  /* resultado: el kanji cae sobre la hoja como un sello */
+  const ANI = {
+    up: ['#ffd23a', '#fff3cf', '#c8102e'],
+    div: ['#ffd23a', '#ffffff', '#ffe9a0'],
+    terr: ['#b65cff', '#3a1456', '#e0283c'],
+    rar: ['#ffb020', '#ffffff', '#c8102e'],
+    steel: ['#ffb45a', '#fff0c8', '#9fb3c8'],
+    down: ['#5b6b7a', '#2a2a2e', '#8fa0b0'],
+    fail: ['#6f6a64', '#3a3632', '#9a948c'],
+  };
+  function result(a, r) {
+    const cols = ANI[a.t] || ANI.up,
+      big = a.t === 'div' || a.t === 'rar' || a.t === 'terr',
+      bad = a.t === 'fail' || a.t === 'down',
+      c = [r.x + 0.17, r.y + r.h / 2, 0.035];
+    BN.jolt = 1;
+    sparks(c, big ? 44 : bad ? 10 : 24, cols, big ? 1.5 : bad ? 0.5 : 1);
+    if (a.k) {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 256;
+      const x = cv.getContext('2d');
+      x.fillStyle = bad ? '#3a3632' : '#c8102e';
+      rr(x, 10, 10, 236, 236, 26);
+      x.fill();
+      x.strokeStyle = '#f7f0e2';
+      x.lineWidth = 8;
+      rr(x, 26, 26, 204, 204, 16);
+      x.stroke();
+      x.fillStyle = '#f7f0e2';
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.font = `900 ${a.k.length > 1 ? 92 : 150}px ${SERIF}`;
+      x.fillText(a.k, 128, 136);
+      const tex = new THREE.CanvasTexture(cv);
+      if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+      const m = new THREE.Mesh(quadG, uiMat(tex));
+      m.position.set(...toReal([c[0], c[1], 0.06]));
+      m.quaternion.set(...pq());
+      m.rotateZ(-0.12);
+      m.scale.setScalar(big ? 0.34 : 0.26);
+      fxAdd(m, big ? 1.5 : 1.1, [0, 0, 0], [0, 0, 0], { grow: -0.58, tex, ro: 54 });
+    }
+    buzz(BN.last, bad ? 0.35 : 1, bad ? 40 : big ? 180 : 90);
+  }
+  const bladeRect = () => MN.lay.rects[MN.m.items.findIndex((d) => d.kind === 'blade')];
+  const GRAB = { stone: 1, steel: 1 };
+  function drop() {
+    BN.held = null;
+    BN.tool.visible = false;
+    BN.rub = 0;
+  }
+  function useTool(H) {
+    H.used = true;
+    BN.last = H.s;
+    T.lastForge = { kind: H.kind, key: H.key, how: H.mode };
+    hooks.forge && hooks.forge(H.kind, H.key);
+  }
+  /* una mano en el banco. tip, o, d reales; hit = láser sobre el panel (local) */
+  function benchStep(s, tip, d, q, hit, dt) {
+    const lay = MN.lay,
+      items = MN.m.items;
+    if (BN.gq.delete(s)) {
+      let i = -1,
+        mode = 'hand';
+      const lt = tip && toPanel(tip, pp(), pq());
+      if (lt && Math.abs(lt[2]) < 0.08) i = pickRect(lay.rects, lt[0], lt[1], 0.008);
+      if (i < 0) {
+        i = s._lzHit == null ? -1 : s._lzHit;
+        mode = 'laser';
+      }
+      const it = items[i];
+      if (it && GRAB[it.kind]) {
+        if (!it.off && !BN.held) {
+          BN.held = { s, i, key: it.key, kind: it.kind, mode, t: 0, st: {}, l0: null, mv: 0 };
+          BN.hRock.visible = it.kind === 'stone';
+          BN.hHam.visible = it.kind === 'steel';
+          BN.hRock.material.uniforms.color.value.set(it.col || '#b8a68a');
+          buzz(s, 0.5, 25);
+        }
+      } else if (i >= 0) {
+        s._lzHit = i;
+        MN.sel.push(s);
+      }
+    }
+    const H = BN.held;
+    if (!H || H.s !== s) {
+      BN.rq.delete(s);
+      return;
+    }
+    H.t += dt;
+    const ham = H.kind === 'steel',
+      hand = H.mode === 'hand';
+    const l = hand ? tip && toPanel(ham ? [tip[0] + d[0] * 0.1, tip[1] + d[1] * 0.1, tip[2] + d[2] * 0.1] : tip, pp(), pq()) : hit ? [hit.x, hit.y, 0.02] : null;
+    if (l) H.l = l;
+    if (!H.l) return;
+    if (!H.l0) H.l0 = H.l.slice();
+    H.mv = Math.max(H.mv, Math.hypot(H.l[0] - H.l0[0], H.l[1] - H.l0[1], H.l[2] - H.l0[2]));
+    const b = bladeRect(),
+      over = onRect(b, H.l, 0.01) && Math.abs(H.l[2]) < 0.12;
+    if (!over) H.used = false;
+    BN.tool.visible = true;
+    BN.tool.position.set(H.l[0], H.l[1], Math.max(H.l[2], 0.012));
+    if (hand) BN.tool.quaternion.copy(MN.g.quaternion).invert().multiply(hq.set(...q));
+    else BN.tool.rotation.set(ham ? 0.9 : 0.3, 0, ham ? -0.5 : 0);
+    if (!ham) {
+      const r = rubStep(H.st, H.l, b);
+      BN.rub = r.k;
+      if (r.d > 0.0015) {
+        BN.buzzT += dt;
+        if (BN.buzzT > 0.05) {
+          BN.buzzT = 0;
+          buzz(s, 0.2 + 0.4 * r.k, 25);
+          sparks([H.l[0], H.l[1], 0.03], 2, ANI.steel, 0.5 + r.k * 0.5);
+          hooks.forgeRub && hooks.forgeRub(r.k);
+        }
+      }
+      if (r.done) useTool(H);
+    } else if (hand) {
+      const v = hammerStep(H.st, H.l, b, dt);
+      if (v) {
+        sparks([H.l[0], H.l[1], 0.03], 14, ANI.steel, clamp(v, 0.7, 1.6));
+        useTool(H);
+      }
+    }
+    if (BN.rq.delete(s)) {
+      const used = H.used;
+      drop();
+      // soltar encima de la hoja también vale; un toque corto elige la piedra (y luego se toca la hoja)
+      if (over && !used && (!ham || !hand)) useTool(H);
+      else if (H.t < 0.45 && H.mv < 0.03) {
+        const i = MN.m.items.findIndex((x) => x.kind === H.kind && x.key === H.key);
+        if (i >= 0) press(i, s, 'laser');
+      }
+    }
+  }
+  const hq = new THREE.Quaternion();
+  /* piedras, arma, barra de afilado y resultado */
+  function drawBench(m, lay, t) {
+    const on = !!lay.bench;
+    for (const k in BN.rocks) BN.rocks[k].visible = false;
+    BN.ghost.visible = BN.weap.visible = BN.bar.visible = false;
+    if (!on) {
+      if (BN.held) drop();
+      BN.gq.clear();
+      BN.rq.clear();
+      return;
+    }
+    const H = BN.held;
+    if (H && !m.items.some((d) => d.kind === H.kind && d.key === H.key && !d.off)) drop(); // se acabó
+    let first = null;
+    const b = bladeRect();
+    m.items.forEach((d, i) => {
+      const r = lay.rects[i];
+      if (!r || !GRAB[d.kind]) return;
+      const key = d.kind + (d.key || '');
+      let K = BN.rocks[key];
+      if (!K) {
+        K = BN.rocks[key] = d.kind === 'steel' ? hammer(43) : rock(d.col, 43);
+        K.mats = K.mats || [K.material];
+        K.base = d.kind === 'steel' ? 0.5 : 0.021;
+        MN.g.add(K);
+      }
+      const held = BN.held && BN.held.kind === d.kind && BN.held.key === d.key;
+      if (K.n != null && d.n > K.n) K.pop = 1; // ha llegado una más
+      K.n = d.n;
+      K.pop = Math.max(0, (K.pop || 0) - 0.03);
+      const h = MN.items[i].lift;
+      K.visible = !(held && d.n <= 1);
+      K.position.set(r.x + r.w / 2, r.y + r.h * 0.66, 0.02 + 0.02 * h);
+      if (d.kind === 'steel') {
+        K.rotation.set(0.3, -1.25, 0.35);
+        K.position.x += 0.022;
+      }
+      else K.rotation.set(0.35, 0.5 * Math.sin(t * 0.9 + i) + 0.4, 0.08);
+      K.scale.setScalar(K.base * (1 + 0.2 * h + 0.7 * Math.sin(K.pop * 3.14)) * (d.sel ? 1.12 : 1));
+      for (const q of K.mats) q.uniforms.opacity.value = d.off ? 0.16 : 1;
+      if (!first && !d.off && d.kind === 'stone') first = { d, K };
+    });
+    // el arma, por delante de su tarjeta: se sacude al trabajarla
+    const w = b && m.items.find((d) => d.kind === 'blade');
+    if (w) {
+      const im = icon(w.type, w.rc);
+      if (im) {
+        if (BN.wk !== w.type + w.rc) {
+          BN.wk = w.type + w.rc;
+          const cv = document.createElement('canvas');
+          cv.width = cv.height = 512;
+          const x = cv.getContext('2d');
+          x.shadowColor = w.rc;
+          x.shadowBlur = 18;
+          x.drawImage(im, 16, 16, 480, 480);
+          const M = BN.weap.material.uniforms.map;
+          if (M.value) M.value.dispose();
+          M.value = new THREE.CanvasTexture(cv);
+          if (THREE.SRGBColorSpace) M.value.colorSpace = THREE.SRGBColorSpace;
+          M.value.anisotropy = 4;
+        }
+        BN.jolt = Math.max(0, BN.jolt - 0.05);
+        const j = BN.jolt * BN.jolt,
+          sh = j + (BN.held && BN.rub > 0 ? 0.12 : 0);
+        BN.weap.visible = true;
+        BN.weap.position.set(b.x + 0.17 + (Math.random() - 0.5) * 0.012 * sh, b.y + b.h / 2 + (Math.random() - 0.5) * 0.012 * sh, 0.022 - 0.014 * j);
+        BN.weap.rotation.set(0, 0.1 * Math.sin(t * 0.7), DIAG[w.type] ? -Math.PI / 4 : 0);
+        BN.weap.scale.setScalar((DIAG[w.type] ? 0.235 : 0.155) * (1 + 0.06 * j));
+      }
+      if (BN.held && BN.rub > 0.01) {
+        BN.bar.visible = true;
+        BN.bar.position.set(b.x + 0.012, b.y + 0.014, 0.024);
+        BN.bar.scale.set((b.w - 0.024) * BN.rub, 0.007, 1);
+      }
+    }
+    // la primera vez, una piedra fantasma enseña el gesto
+    if (m.hint && first && b && !BN.held) {
+      const k = (t % 2.6) / 2.6,
+        e = clamp((k - 0.1) / 0.35, 0, 1),
+        ez = e * e * (3 - 2 * e),
+        F = first.K.position,
+        rub = k > 0.45 ? Math.sin((k - 0.45) * 22) * 0.07 : 0;
+      BN.ghost.visible = true;
+      BN.ghost.material.uniforms.color.value.set(first.d.col);
+      BN.ghost.material.uniforms.opacity.value = 0.6 * (1 - clamp((k - 0.85) / 0.15, 0, 1));
+      BN.ghost.position.set(F.x + (b.x + 0.17 + rub - F.x) * ez, F.y + (b.y + b.h / 2 + rub * 0.3 - F.y) * ez, 0.04 + 0.04 * Math.sin(ez * 3.14));
+    }
+    if (m.anim && m.anim.id !== BN.anim) {
+      BN.anim = m.anim.id;
+      if (b) result(m.anim, b);
+    }
+  }
   T.punchFx = () => FX.list.length;
+  T.forgeHeld = () => BN.held && { kind: BN.held.kind, key: BN.held.key, mode: BN.held.mode, rub: BN.rub };
   T.menuLay = () => MN.lay;
   T.menuHover = () => MN.hover;
+  T.drawn = () => (MN.m ? MN.m.items : []);
 
   /* láser de cada mano: trazo de tinta fino con punta roja */
   const LZ = {};
@@ -1353,12 +1788,14 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
       if (!MN.open || !MN.lay) return;
       const s = e.inputSource;
       if (MN.lay.arc) MN.down.set(s, { i: s._lzHit, sp: 0 });
-      else MN.sel.push(s);
+      else if (MN.lay.bench) BN.gq.add(s);
+      else if (!MN.lay.live) MN.sel.push(s);
     });
     session.addEventListener('selectend', (e) => {
       if (T.stage === 'aim' && ZN.p0) ZN.up = true;
       const s = e.inputSource,
         d = MN.down.get(s);
+      if (BN.held && BN.held.s === s) BN.rq.add(s);
       MN.down.delete(s);
       if (d && MN.open && d.i >= 0 && d.i === s._lzHit && d.sp < 0.8) MN.sel.push(s);
     });
@@ -1412,6 +1849,7 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
     renderer.setClearAlpha(T.save.clear);
     T.labels.begin();
     T.labels.end();
+    drop();
     ret.visible = HUD.mesh.visible = MN.g.visible = MN.arc.visible = false;
     fxClear();
     MN.open = false;
@@ -1758,7 +2196,7 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
     }
 
     /* stick derecho: girar por pasos y zoom; clics: recolocar y seguir (no con el menú abierto) */
-    if (!T.placing && !MN.open) {
+    if (!T.placing && (!MN.open || MN.m.live)) {
       const sn = snapTurn(bi.rx, snapArm, cfg.snap);
       snapArm = sn.armed;
       if (sn.d) {
@@ -1830,7 +2268,7 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
     if (T.needRelease && !bi.trig) T.needRelease = false;
     if (T.menuHold && !anyTrigger(srcs)) T.menuHold = false;
     T.vpad = T.placing || T.needRelease ? null : xrToPad(srcs);
-    if (T.vpad && (MN.open || T.menuHold)) {
+    if (T.vpad && ((MN.open && !MN.m.live) || T.menuHold)) {
       // en los menús los gatillos son del láser: solo A acepta y B vuelve (con el stick)
       T.vpad.buttons[2] = { pressed: false, value: 0 };
       T.vpad.buttons[5] = { pressed: false, value: 0 };
@@ -1901,7 +2339,7 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
         const arc = MN.lay && MN.lay.arc;
         // encima mismo del tablero no hay «hacia el tablero»: entonces, hacia donde miras
         const to = headF && Math.hypot(dx * l, dz * l) < 0.3 ? [head[0] + headF[0], 0, head[2] + headF[2]] : b.pos;
-        MN.pose = menuPose(head, to, MN.m && MN.m.high ? { ...MENU_DEF, dist: 0.85, drop: -0.04 } : arc ? TRAY_DEF : MENU_DEF);
+        MN.pose = menuPose(head, to, MN.m && MN.m.high ? { ...MENU_DEF, dist: 0.85, drop: -0.04 } : arc ? TRAY_DEF : MN.mode === 'bench' ? BENCH_DEF : MN.mode === 'live' ? PICK_DEF : MENU_DEF);
         MN.arcTo = { pos: [head[0], head[1] - ARC_DEF.drop, head[2]], yaw: MN.pose.yaw };
         if (!MN.g.userData.ok) {
           MN.g.position.set(...MN.pose.pos);
@@ -1935,7 +2373,9 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
   /* ---- interacción con el menú: láser (gatillo o pellizco), toque con el dedo o la punta del mando ---- */
   const pq = () => [MN.g.quaternion.x, MN.g.quaternion.y, MN.g.quaternion.z, MN.g.quaternion.w];
   const pp = () => [MN.g.position.x, MN.g.position.y, MN.g.position.z];
-  const pickable = (i) => MN.m && MN.m.items[i] && MN.m.items[i].kind !== 'info';
+  const pickable = (i) => MN.m && MN.m.items[i] && MN.m.items[i].kind !== 'info' && !MN.m.items[i].off;
+  // en el banco, el roce de la mano solo pulsa botones: las piedras se cogen y la hoja se trabaja
+  const pokable = (i) => pickable(i) && !(MN.lay.bench && (GRAB[MN.m.items[i].kind] || MN.m.items[i].kind === 'blade'));
   function menuStep(xf, ref, srcs, head, bi, dt, rdt) {
     if (!MN.lay) return;
     const P = pp(),
@@ -2015,7 +2455,14 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
           hovSrc = s;
         }
         T.lastPoke = { h, x: +lt[0].toFixed(3), y: +lt[1].toFixed(3), z: +lt[2].toFixed(3), i, ok, armed: st.armed };
-        if (pokeStep(st, lt[2], ok)) press(i, s, 'poke');
+        const holding = BN.held && BN.held.s === s;
+        if (pokeStep(st, lt[2], ok && pokable(i) && !holding)) press(i, s, 'poke');
+        if (!MN.lay) return;
+      }
+      if (lay.live) {
+        // la partida sigue: aquí no hay láser, que el gatillo es para atacar
+        Lz.g.visible = false;
+        continue;
       }
       // láser
       let hit = tray ? rayPanel(o, d, P, Q) : null,
@@ -2052,7 +2499,9 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
         Lz.dot.material.color.setHex(i >= 0 && pickable(i) ? 0xc8102e : 0x1a1512);
         s._lzHit = i;
       } else s._lzHit = -1;
+      if (lay.bench) benchStep(s, tip, d, q, hit, rdt);
     }
+    if (BN.held && !Array.from(srcs).includes(BN.held.s)) drop();
     for (const k in LZ) if (!seen[k]) LZ[k].g.visible = false;
     // gatillo o pellizco: pulsa lo que apunta ese láser
     MN.push = push;
@@ -2098,7 +2547,8 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
       MN.down.clear();
       T.lastPunch = { i, how, v: +v.toFixed(2) };
     } else buzz(s, 0.7, 35);
-    T.menuHold = true; // el gatillo que pulsa no ataca al volver al juego
+    T.lastPress = { i, how };
+    if (!MN.lay.live) T.menuHold = true; // el gatillo que pulsa no ataca al volver al juego
     if (T.placing) return stagePress(i);
     hooks.menuPress && hooks.menuPress(i, how, hit ? hit.v : 0);
   }
@@ -2272,6 +2722,8 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
       MN.anchorHead = null;
       MN.g.userData.ok = 0;
       for (const it of MN.items) it.mesh.visible = false;
+      MN.mode = '';
+      drawBench(null, {}, 0);
       return;
     }
     const keyNew = m.title + '|' + m.items.length + '|' + m.items.map((d) => d.kind + (d.name || d.label || '')).join('¦');
@@ -2288,11 +2740,12 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
     }
     MN.m = m;
     // el desplazamiento solo sigue al foco cuando lo mueve el stick (menuNav): el juego enfoca solo botones de abajo
-    const wasArc = !!(MN.lay && MN.lay.arc);
-    const lay = (MN.lay = arcMenu(m.items, MN.scroll));
+    const lay = (MN.lay = m.bench ? benchLayout(m.items) : m.live ? pickLayout(m.items) : arcMenu(m.items, MN.scroll)),
+      mode = lay.arc ? 'arc' : lay.bench ? 'bench' : lay.live ? 'live' : 'menu';
     MN.scroll = lay.scroll;
-    if (wasArc !== !!lay.arc) {
-      // de panel a cartas (o al revés): se coloca de nuevo delante de ti
+    if (MN.mode !== mode) {
+      // de panel a cartas, a la forja…: se coloca de nuevo delante de ti
+      MN.mode = mode;
       MN.anchorHead = null;
       MN.g.userData.ok = 0;
     }
@@ -2319,7 +2772,7 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
       const hov = i === MN.hover,
         foc = i === m.sel;
       const st = (hov ? 'h' : '') + (foc ? 'f' : '') + (it.flash > 0.5 ? 'p' : '');
-      const sig = st + JSON.stringify(d) + r.w.toFixed(3) + r.h.toFixed(3);
+      const sig = st + (d.type ? BN.iv : '') + JSON.stringify(d) + r.w.toFixed(3) + r.h.toFixed(3);
       if (sig !== it.sig) {
         it.sig = sig;
         drawItem(it, d, r.w, r.h, hov, foc, it.flash > 0.5);
@@ -2347,8 +2800,10 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
       it.mesh.position.set(r.x + r.w / 2, r.y + r.h / 2, 0.003 + 0.016 * it.lift);
       it.mesh.scale.set(r.w * k, r.h * k, 1);
       // la carta apuntada se inclina un poco hacia ti
+      if (d.kind === 'blade') it.mesh.scale.set(r.w, r.h, 1);
       it.mesh.rotation.set(d.kind === 'card' ? -0.12 * it.lift : 0, d.kind === 'card' ? Math.sin(t * 2 + i) * 0.02 * it.lift : 0, 0);
     }
+    drawBench(m, lay, t);
   };
   const easeBack = (x) => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
 
@@ -2492,7 +2947,7 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
     // ayuda
     x.fillStyle = '#6a5a4c';
     x.font = '600 25px ' + SANS;
-    x.fillText(fit(x, m.foot || '☝ Toca con la mano · 🎯 apunta y gatillo · stick + A', W - 80), W / 2, Hh - 34);
+    x.fillText(fit(x, m.foot || '☝ Toca con la mano · 🎯 apunta y gatillo · stick + A', W - 80), W / 2, Hh - (m.bench || m.live ? 46 : 34));
     B.tex.needsUpdate = true;
     void PX;
   }
@@ -2512,10 +2967,128 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
     }
   }
 
+  /* tarjetas de la forja */
+  const ink = (x, W, H, on, bg, br) => {
+    x.fillStyle = bg;
+    rr(x, 4, 4, W - 8, H - 8, Math.min(20, H * 0.2));
+    x.fill();
+    x.strokeStyle = on ? '#e0283c' : br;
+    x.lineWidth = on ? 8 : 4;
+    x.stroke();
+  };
+  const txt = (x, s, X, Y, f, c, al, w) => {
+    x.font = f;
+    x.fillStyle = c;
+    x.textAlign = al || 'left';
+    x.textBaseline = 'middle';
+    x.fillText(w ? fit(x, s, w) : s, X, Y);
+  };
+  const DRAW = {
+    blade(x, d, W, H, on) {
+      ink(x, W, H, on, '#15110f', d.rc);
+      const g = x.createRadialGradient(W * 0.32, H / 2, 10, W * 0.32, H / 2, W * 0.34);
+      g.addColorStop(0, mix(d.rc, '#15110f', 0.42));
+      g.addColorStop(1, 'rgba(21,17,15,0)');
+      x.fillStyle = g;
+      x.fillRect(12, 12, W * 0.66, H - 24);
+      if (d.afi) {
+        x.globalAlpha = 0.16;
+        txt(x, d.afi, W * 0.32, H * 0.54, `900 ${Math.round(H * (d.afi.length > 1 ? 0.5 : 0.8))}px ${SERIF}`, '#f2ebdf', 'center');
+        x.globalAlpha = 1;
+      }
+      const X = W * 0.645,
+        w = W - X - 26;
+      txt(x, d.name, X, H * 0.15, `900 ${Math.round(H * 0.115)}px ${SERIF}`, '#f7f0e2', 'left', w);
+      txt(x, '★'.repeat(d.rar) + ' ' + d.rarN, X, H * 0.285, `800 ${Math.round(H * 0.08)}px ${SANS}`, d.rc, 'left', w);
+      txt(x, d.afiN, X, H * 0.43, `800 ${Math.round(H * 0.095)}px ${SANS}`, '#f2ebdf', 'left', w * 0.5);
+      txt(x, '×' + d.mul, W - 26, H * 0.43, `900 ${Math.round(H * 0.15)}px ${SANS}`, '#ffd23a', 'right');
+      // barra hacia la siguiente rareza
+      const by = H * 0.55,
+        bh = H * 0.11;
+      x.fillStyle = '#2c2522';
+      rr(x, X, by, w, bh, bh / 2);
+      x.fill();
+      x.fillStyle = d.nc || d.rc;
+      rr(x, X, by, Math.max(bh, w * (d.next ? d.fp : 1)), bh, bh / 2);
+      if (!d.next || d.fp > 0) x.fill();
+      txt(x, d.next ? '⛓ ' + Math.round(d.fp * 100) + ' % → ' + d.next : '★★★', X + w / 2, by + bh / 2 + 1, `800 ${Math.round(H * 0.066)}px ${SANS}`, '#fff', 'center', w - 10);
+      if (d.ex) {
+        x.font = `600 ${Math.round(H * 0.068)}px ${SANS}`;
+        x.fillStyle = 'rgba(232,224,210,.85)';
+        x.textAlign = 'left';
+        x.textBaseline = 'middle';
+        wrap(x, d.ex, X, H * 0.75, w, H * 0.085, 3);
+      }
+    },
+    stone(x, d, W, H, on) {
+      x.globalAlpha = d.off ? 0.5 : 1;
+      ink(x, W, H, on || d.sel, d.sel ? '#fff8e6' : '#f7f1e6', '#16110e');
+      x.fillStyle = d.col;
+      x.globalAlpha *= 0.28;
+      x.beginPath();
+      x.ellipse(W / 2, H * 0.36, W * 0.36, H * 0.22, 0, 0, 7);
+      x.fill();
+      x.globalAlpha = d.off ? 0.5 : 1;
+      wrapC(x, d.name, W / 2, H * 0.72, W - 20, H * 0.12, `700 ${Math.round(H * 0.105)}px ${SANS}`, '#3a2f28');
+      // cuántas tienes
+      x.fillStyle = d.off ? '#8a8078' : '#c8102e';
+      x.beginPath();
+      x.arc(W - 30, 30, 23, 0, 7);
+      x.fill();
+      txt(x, String(d.n), W - 30, 32, `900 28px ${SANS}`, '#fff', 'center');
+      if (d.k) txt(x, d.k, 14, 30, `900 ${Math.round(H * 0.13)}px ${SERIF}`, '#16110e', 'left');
+      x.globalAlpha = 1;
+    },
+    tab(x, d, W, H, on) {
+      ink(x, W, H, on, d.sel ? '#16110e' : '#f7f1e6', d.rc);
+      const im = icon(d.type, d.rc);
+      if (im) x.drawImage(im, 14, H * 0.12, H * 0.76, H * 0.76);
+      txt(x, d.name, H + 14, H / 2 + 1, `800 ${Math.round(H * 0.36)}px ${SANS}`, d.sel ? '#f7f0e2' : '#16110e', 'left', W - H - 30);
+    },
+    merge(x, d, W, H, on) {
+      ink(x, W, H, on, on ? '#16110e' : '#efe6d6', '#16110e');
+      const r = H * 0.27,
+        f = `900 ${Math.round(H * 0.24)}px ${SERIF}`;
+      let X = 22 + r;
+      const dot = (c, k) => {
+        x.fillStyle = c;
+        x.beginPath();
+        x.arc(X, H / 2, r, 0, 7);
+        x.fill();
+        txt(x, k, X, H / 2 + 1, f, '#12100e', 'center');
+      };
+      for (let i = 0; i < d.n; i++, X += r * 1.25) dot(d.ca, d.ka[0]);
+      X += r * 0.5;
+      txt(x, '→', X, H / 2, `900 ${Math.round(H * 0.44)}px ${SANS}`, on ? '#f7f0e2' : '#c8102e', 'center');
+      X += r * 1.8;
+      dot(d.cb, d.kb[0]);
+      txt(x, 'Juntar', X + r + 12, H / 2 + 1, `800 ${Math.round(H * 0.34)}px ${SANS}`, on ? '#f7f0e2' : '#16110e', 'left', W - X - r - 24);
+    },
+  };
+  DRAW.steel = DRAW.stone;
+  /* arma del suelo: solo informa; el que pesa es ▲ o ▼ */
+  const floorCard = (x, d, W, H) => {
+    ink(x, W, H, false, '#15110f', d.rc);
+    const im = icon(d.type, d.rc);
+    if (im) x.drawImage(im, 16, 12, H - 24, H - 24);
+    const X = H + 8,
+      w = W - X - 24;
+    txt(x, '★'.repeat(d.rar) + ' ' + d.rarN, X, H * 0.24, `800 ${Math.round(H * 0.15)}px ${SANS}`, d.rc, 'left', w);
+    txt(x, (d.better ? '▲' : '▼') + ' ×' + d.mul, X, H * 0.54, `900 ${Math.round(H * 0.27)}px ${SANS}`, d.better ? '#7bd88f' : '#e0737f', 'left', w);
+    txt(x, d.cur, X, H * 0.82, `600 ${Math.round(H * 0.125)}px ${SANS}`, 'rgba(232,224,210,.85)', 'left', w);
+  };
+  function wrapC(x, s, X, Y, w, lh, f, c) {
+    x.font = f;
+    x.fillStyle = c;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    wrap(x, s, X, Y, w, lh, 2);
+  }
+
   /* una tarjeta o botón */
   function drawItem(it, d, w, h, hov, foc, pressed) {
     const ppm = d.kind === 'card' ? 2800 : 2000,
-      cw = Math.min(768, Math.round(w * ppm)),
+      cw = Math.min(d.kind === 'blade' ? 1024 : 768, Math.round(w * ppm)),
       ch = Math.max(16, Math.round((cw * h) / w));
     if (it.cv.width !== cw || it.cv.height !== ch) {
       it.cv.width = cw;
@@ -2528,7 +3101,9 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
       u = W / (w * 1000); // px por mm
     x.clearRect(0, 0, W, H);
     const on = hov || foc;
-    if (d.kind === 'card') {
+    if (d.kind === 'info' && d.type) floorCard(x, d, W, H);
+    else if (DRAW[d.kind]) DRAW[d.kind](x, d, W, H, on);
+    else if (d.kind === 'card') {
       const kc = d.col || '#c8102e';
       const g = x.createLinearGradient(0, 0, W * 0.4, H);
       g.addColorStop(0, mix(kc, '#1d1916', 0.22));
@@ -2624,7 +3199,7 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
         x.lineWidth = on ? 7 : 4;
         x.stroke();
       }
-      if (on && !info) {
+      if (on && !info && !d.big) {
         // pincelada roja a la izquierda
         x.fillStyle = '#c8102e';
         rr(x, 10, H * 0.18, 12, H * 0.64, 6);
@@ -2635,6 +3210,15 @@ A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A
       x.textAlign = info ? 'left' : 'center';
       const fs = Math.round(H * (info ? 0.36 : 0.42));
       x.font = `${prim || on ? 800 : 650} ${fs}px ${SANS}`;
+      if (d.big) {
+        // símbolo grande y una palabra debajo
+        x.font = `900 ${Math.round(H * 0.42)}px ${SERIF}`;
+        x.fillText(d.big, W / 2, H * (d.label ? 0.36 : 0.52));
+        x.font = `800 ${Math.round(H * 0.2)}px ${SANS}`;
+        x.fillText(fit(x, d.label, W - 16), W / 2, H * 0.76);
+        it.tex.needsUpdate = true;
+        return;
+      }
       const txt = (d.ico ? d.ico + ' ' : '') + (d.label || d.name || '');
       if (x.measureText(txt).width > W - 60 && !info) {
         x.font = `${prim || on ? 800 : 650} ${Math.round(fs * 0.8)}px ${SANS}`;
@@ -2747,6 +3331,12 @@ export const SRXR = {
   gridNav,
   pokeStep,
   menuPose,
+  BENCH_DEF,
+  PICK_DEF,
+  benchLayout,
+  pickLayout,
+  rubStep,
+  hammerStep,
   createTable,
 };
 
