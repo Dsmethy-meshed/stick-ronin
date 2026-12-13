@@ -105,6 +105,11 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ## 4. Registro de relevos (más reciente arriba)
 
+### 2026-12-13 17:30 · Claude Code
+- **Hecho:** `tools/servidor-quest.py`: el juego por HTTPS en la WiFi de casa, para cuando el operador bloquea githack (días de fútbol). Carga probada en Chrome desde la IP local. El juego no cambia.
+- **No probado:** desde el Quest.
+- **Siguiente:** Daniel prueba la Mesa AR en el Quest y dice los fps en la ciudad y en el bosque.
+
 ### 2026-12-13 16:30 · Claude Code
 - **Hecho:** Mesa AR 卓: escaneo de la habitación, zona de juego dibujada a mano (`dragZone`, `zoomRange`), jugar desde cualquier lado (`headDir`), sin popping (`XRS.sees`, `arTown`), borde en piezas y humo (`installEdge`, `XR_SMOKE`).
 - **Probado:** Vitest 139/139, `verify-xr.mjs` y `verify-all.mjs` en el emulador.

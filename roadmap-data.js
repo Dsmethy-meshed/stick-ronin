@@ -182,6 +182,14 @@ window.ROADMAP_DATA = {
 
   agentLog: [
     {
+      date: "2026-12-13 17:30",
+      agent: "Claude Code",
+      phase: "F2 · f2-8 Mesa AR 卓 (Meta Quest 3)",
+      done: "El enlace de githack no abre los días de fútbol (bloqueo de Cloudflare). `tools/servidor-quest.py` sirve el juego por HTTPS en la WiFi de casa. Probado en Chrome desde la IP local: carga sin errores.",
+      notDone: "Sin probar desde el Quest. El juego no cambia.",
+      next: "Daniel prueba la Mesa AR en el Quest y dice los fps en la ciudad y en el bosque.",
+    },
+    {
       date: "2026-12-13 16:30",
       agent: "Claude Code",
       phase: "F2 · f2-8 Mesa AR 卓 (Meta Quest 3)",

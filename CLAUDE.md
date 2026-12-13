@@ -311,6 +311,7 @@ Sustituyó a la forja vieja (bolsa, huecos, metal). Desde el 28 nov 2026 hay una
   - Están escritas pensando en Three.js moderno; el juego usa **r128**, así que hay que comprobar que la API exista en r128 antes de usar lo que proponen.
 - **MCP `threejs-escena`** (`.mcp.json` → `tools/threejs-devtools.mjs`, envuelve `threejs-devtools-mcp`): inspecciona la escena en vivo. Necesita el servidor local en el puerto 8000. No abre nada al arrancar: abre una pestaña solo al usar una herramienta con el juego en marcha, como mucho una cada 10 min entre todas las sesiones. No volver a poner el `npx` directo: abría una pestaña por sesión (12 dic 2026).
 - **Servidor local:** configuración `juego-local` en `.claude/launch.json` (puerto 8000).
+- **Quest o móvil sin githack** (los días de fútbol el operador bloquea Cloudflare y githack no abre): `python tools/servidor-quest.py` sirve el juego por HTTPS en la WiFi de casa, `https://IP-del-PC:8443/?ardebug=1` (certificado propio: aceptar el aviso; solo sirve los archivos del juego).
 
 ## Cómo probar
 - Servidor local: `python -m http.server 8000` en la carpeta (o `juego-local` desde el panel del navegador) y abrir `index.html` (o `?bc=1` para multijugador en dos pestañas).

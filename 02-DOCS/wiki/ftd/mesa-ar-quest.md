@@ -223,3 +223,7 @@ Evidencia (emulador IWER, no las gafas):
 ## Siguiente paso
 
 Daniel lo prueba en las Quest 3 con el enlace de `dev`: comodidad del tamaño, si el rōnin se ve bien, fps en la oleada 10 y si quiere `depth-sensing`.
+
+## Probar sin githack
+
+Los días de fútbol el operador bloquea Cloudflare y el enlace de `dev` no abre. Con el PC y el Quest en la misma red: `python tools/servidor-quest.py` y abrir en el Quest la dirección que escribe (`https://IP-del-PC:8443/?ardebug=1`). WebXR exige HTTPS, así que usa un certificado propio (guardado en `~/.stickronin-quest`) y el navegador avisa la primera vez.
