@@ -209,6 +209,14 @@ window.ROADMAP_DATA = {
 
   agentLog: [
     {
+      date: "2026-12-14 20:50",
+      agent: "Claude Code",
+      phase: "C2 · 2.ª Campaña",
+      done: "c2-1 (fallos críticos) y c2-6 (objetivos dentro de la oleada) en dev, con prueba en el juego real (tests/e2e/verify-c2.mjs).",
+      notDone: "Sin probar en Android. c2-2, c2-3, c2-4, c2-7 y c2-10 están en ramas feat/c2-*, sin unir.",
+      next: "Unir las ramas feat/c2-* en dev y seguir con el despertar de armas (c2-5).",
+    },
+    {
       date: "2026-12-14 19:05",
       agent: "Antigravity (Gemini)",
       phase: "C2 · 2.ª Campaña por venir (Auditoría 5h en dev)",

@@ -236,6 +236,15 @@ Sustituyó a la forja vieja (bolsa, huecos, metal). Desde el 28 nov 2026 hay una
 - **Cartel de la forja (1 dic 2026, `FJT`, `fjTip*`, localStorage `stickronin_fjtip`):** la primera vez que se abre 研 AFILAR, 4 pasos animados sobre los botones de verdad (arrastrar y afilar, juntar, templar, seguir) con muy poco texto; se pasa tocando. Mide cuando acaban las animaciones de entrada. Las pruebas que toquen la forja deben poner antes `stickronin_fjtip=1`.
 - La armería solo se abre en una partida normal de verdad: `startGame()` la lanza en un microtask y comprueba `!TRAIN`, así que el dojo, la sala MP y la prueba de yokai no la ven (el asedio la abre él mismo desde `siegeStart`).
 
+### Campaña 2 (desde el 14 dic 2026; plan y reparto en `02-DOCS/wiki/planes/campana2-ejecucion.md`)
+- **Jefes:** única lista `BOSSK`/`isBoss(S)`. Todo lo que sea «solo jefes» o «jefes no» pregunta ahí; no volver a escribir `kind==='ooni'||…`.
+- **Apariciones:** los monstruos de tierra salen con `ykSpot` (suelo libre, `floorAt`), nunca con `groundAt(x,30,z)`, que los dejaba en tejados y copas. Zombis en alto, solo donde diga `roofOK`.
+- **Fin de oleada:** `wStuck` (números en `STK`) recoloca cerca de ti a quien bloquea la oleada y no avanza; `wSlide` (`SLD`) rodea las casas por la esquina más corta; con la cola vacía no entran monstruos nuevos (`fill`).
+- **Veneno:** respeta `SM.def`, nunca baja de 1 de vida y el dash quita `PSN.shake` 0,8 s.
+- **Salida alta (`mtSkip`):** trae los martillos (`G.hamQ`) y objetos de lo saltado (`mtSkipGift`) y no entra en el ranking.
+- **Objetivos (`OBJ`, `OB`, `objStep`, `objDraw`):** como mucho uno por oleada, no en las de jefe: campana maldita (3 golpes → campeones → cofre), círculo sagrado (8 s dentro → sube una bendición) y zorro de los tejados (gancho → oro y recursos).
+- Prueba en el juego real: `node tests/e2e/verify-c2.mjs`.
+
 ### Multijugador (`NET`)
 - PeerJS con el anfitrión como relevo.
 - **Cacería (PvP):**
