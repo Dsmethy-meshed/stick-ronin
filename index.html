@@ -624,14 +624,16 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/sumie-post.js?v=20261213a"></script>
 <script src="engine/vfx-effekseer.js?v=20261210b"></script>
 <script src="engine/xr-table.js?v=20261213t"></script>
+<script src="engine/puerto.js?v=20261214a"></script>
 <script>
 {
 'use strict';
 const $=id=>document.getElementById(id);
 const DT=1/60,G=24,D2R=Math.PI/180;let BOUND=39;/* medio lado del mapa (39 la ciudad, 28 el bosque); cambia con setMap */const WB=v=>v+BOUND-19.5;
 /* dentro del mapa jugable: en la ciudad, dentro de la valla del borde natural (TOWN.R); en el bosque, el cuadrado */
-function mapIn(x,z,m){m=m||0;if(MAP!==0||!TOWN.R)return Math.abs(x)<BOUND-m&&Math.abs(z)<BOUND-m;return Math.hypot(x,z)<tRad(TOWN.R,Math.atan2(z,x))-m}
-function mapPull(x,z,m){if(mapIn(x,z,m))return[x,z];if(MAP!==0||!TOWN.R)return[clamp(x,-BOUND+m,BOUND-m),clamp(z,-BOUND+m,BOUND-m)];const a=Math.atan2(z,x),r=Math.max(0,tRad(TOWN.R,a)-m);return[Math.cos(a)*r,Math.sin(a)*r]}
+const mapR=()=>MAP===0?TOWN.R:MAP===2&&PTO.L?PTO.L.R:null;/* borde natural por ángulo: ciudad y puerto */
+function mapIn(x,z,m){m=m||0;const R=mapR();if(!R)return Math.abs(x)<BOUND-m&&Math.abs(z)<BOUND-m;return Math.hypot(x,z)<tRad(R,Math.atan2(z,x))-m}
+function mapPull(x,z,m){if(mapIn(x,z,m))return[x,z];const R=mapR();if(!R)return[clamp(x,-BOUND+m,BOUND-m),clamp(z,-BOUND+m,BOUND-m)];const a=Math.atan2(z,x),r=Math.max(0,tRad(R,a)-m);return[Math.cos(a)*r,Math.sin(a)*r]}
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,pick=a=>a[(Math.random()*a.length)|0];
 const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,eOut4=t=>1-Math.pow(1-t,4),eOut2=t=>1-(1-t)*(1-t);
 const add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul3=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],lerp3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
@@ -1130,11 +1132,112 @@ function forestBuild(){
   const m=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uT,uC:{value:V(0,0,0)}},vertexShader:'attribute vec4 seed;attribute vec3 pc;uniform float uT;uniform vec3 uC;varying vec3 vC;void main(){float w=seed.w;vec3 p=seed.xyz;p.y-=uT*(.7+w*.9);p.x+=uT*(.5+w*.5)+sin(uT*(.8+w)+w*40.)*.9;p.z+=cos(uT*(.7+w)+w*25.)*.8;vec3 o=uC-vec3(20.,9.,20.);p=o+mod(p-o,vec3(40.,22.,40.));float a=uT*(1.5+w*3.)+w*30.;vec3 q=position*(.8+w*.9);q=vec3(q.x*cos(a),q.y*cos(a*.7+w*9.),q.x*sin(a)+q.y*sin(a*.7+w*9.));vC=pc*(.86+.18*sin(a));gl_Position=p.y<.03&&max(abs(p.x),abs(p.z))<29.?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p+q,1.);}',fragmentShader:'varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.);}'});
   const M=new THREE.Mesh(g,m);M.frustumCulled=false;G0.add(M);G0.userData.pet=m}
  G0.visible=false;scene.add(G0);Object.assign(G0.userData,{uP,uE});FOREST=G0;MAP_BOX[1]=[GROUND].concat(L)}
+/* ===== PUERTO FANTASMA (mapa 2, 14 dic 2026, Campaña 2, c2-7) =====
+ El trazado (piezas, cajas, borde, columnas, marea) sale de engine/puerto.js (SRPUERTO, puro y con pruebas); aquí solo el dibujo y los enganches.
+ Las piezas son GLB de models/puerto (instancias por pieza y por celda); se descargan la primera vez que se entra. El borde es la orilla:
+ no hay muros invisibles, ptoStep devuelve dentro a quien la cruza. El agua es un plano con sombreador propio (sin reflejos). */
+let PUERTO=null;
+const PTO={v:'20261214a',L:null,lvl:SRPUERTO.TIDE.low,wait:0,w:-1,demo:false,said:false,ready:false,inst:[],vy:0,
+ /* paleta: con tinta y sin ella */
+ ink:{fog:0xb9bcc0,hemi:0xf2f5fa,hg:0x858a96,sun:0xf4f6ff,hi:.95,si:.8},raw:{fog:0x7f8fa6,hemi:0xcfdcf2,hg:0x4a5066,sun:0xdfe8ff,hi:.95,si:.75},near:20,far:74,
+ sand:0xc3bcae,sand2:0xa79f92,wetS:0x7f7a73,slab:0xb4b1ab,slab2:0x8f8d8a,joint:0x5d5853,red:0xc8102e},
+ PTU={lv:{value:0},k:{value:0},t:{value:0},m:{value:null}};
+const ptoWet=y=>MAP===2&&SRPUERTO.wet(PTO.lvl,y),ptoSlow=o=>MAP===2&&SRPUERTO.wet(PTO.lvl,o.y)?SRPUERTO.TIDE.slow:1;
+/* monstruos: cada uno mueve a su manera, así que se les quita la parte del paso que frena el agua */
+function ptoDrag(S,x,z){const k=ptoSlow(S);if(k===1)return;S.x=x+(S.x-x)*k;S.z=z+(S.z-z)*k}
+function ptoLook(hemi){const q=KGFX.ink?PTO.ink:PTO.raw;scene.fog.color.setHex(q.fog);BGC.setHex(q.fog);scene.fog.near=PTO.near;scene.fog.far=PTO.far;hemi.color.setHex(q.hemi);hemi.groundColor.setHex(q.hg);hemi.intensity=q.hi;sun.color.setHex(q.sun);sun.intensity=q.si;sunDisc.visible=false}
+/* material de piezas y suelo: tinta + línea de agua roja cuando hay marea */
+function ptoMat(o){const m=sumi(new THREE.MeshLambertMaterial({vertexColors:true}),o),ob=m.onBeforeCompile,key=m.customProgramCacheKey();
+ m.onBeforeCompile=function(sh,q){ob.call(this,sh,q);sh.uniforms.pLv=PTU.lv;sh.uniforms.pK=PTU.k;
+  sh.fragmentShader='uniform float pLv,pK;\n'+sh.fragmentShader.replace('#include <fog_fragment>','if(pK>.01){float w=vSW.y-pLv+(sQ>.5?(sN(vec3(vSW.x*2.1,3.,vSW.z*2.1))-.5)*.16:0.);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.36,.02,.05),pK*.85*smoothstep(.2,.1,w)*smoothstep(-.6,-.02,w));}\n#include <fog_fragment>')};
+ m.customProgramCacheKey=()=>key+'|pto';return m}
+function ptoBuild(){const L=PTO.L=SRPUERTO.build(),G0=new THREE.Group(),rnd=(i=>()=>{i=i*16807%2147483647;return i/2147483647})(77),rr=(a,b)=>a+rnd()*(b-a),C=h=>new THREE.Color(h);G0.name='PUERTO';G0.visible=false;scene.add(G0);PUERTO=G0;
+ MAP_BOX[2]=[GROUND].concat(L.boxes);
+ /* --- suelo: arena que baja al mar; mojada junto a la orilla, con la marca de algas de la última marea --- */
+ const pos=[],cl=[],ix=[],A=C(PTO.sand),B2=C(PTO.sand2),W=C(PTO.wetS),q=C(0),n2=(x,z)=>Math.sin(x*.71+z*.37)+Math.sin(x*.23-z*.81+1.7)+.6*Math.sin(x*1.9+z*1.3);
+ const S=42,st=1,N=S*2/st;for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const x=-S+i*st,z=-S+j*st,h=L.terrain(x,z),d=Math.hypot(x,z)-L.rad(Math.atan2(z,x)),v=n2(x,z);
+  pos.push(x,h-.012,z);q.copy(A).lerp(B2,clamp(.35+.22*v,0,1)).lerp(W,clamp((d+3.4+.5*v)/3,0,1));if(Math.abs(d+2.3+.55*v)<.45)q.multiplyScalar(.62);cl.push(q.r,q.g,q.b)}
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;(i+j)%2?ix.push(a,c,b,b,c,d):ix.push(a,c,d,a,d,b)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.setIndex(ix);g.computeVertexNormals();
+ const gm=new THREE.Mesh(g,ptoMat({rim:0,wash:.18,dry:.4,stain:.8}));gm.receiveShadow=true;G0.add(gm);
+ /* --- plaza de losas: hiladas que se rompen hacia la arena y una rosa de piedra en el centro --- */
+ {const p=[],c=[],tri=(a,b,d,k)=>{p.push(...a,...b,...d);for(let i=0;i<3;i++)c.push(k.r,k.g,k.b)},quad=(a,b,d,e,k)=>{tri(a,b,d,k);tri(a,d,e,k)};
+  const slab=(Q,y,k)=>{const T=Q.map(v=>[v[0],y,v[1]]),D=C(PTO.joint),m=[0,0];for(const v of Q){m[0]+=v[0]/Q.length;m[1]+=v[1]/Q.length}for(let i=1;i<Q.length-1;i++)tri(T[0],T[i],T[i+1],k);
+   for(let i=0;i<Q.length;i++){const a=T[i],b=T[(i+1)%Q.length],o=1.05;quad(a,[m[0]+(a[0]-m[0])*o,-.02,m[1]+(a[2]-m[1])*o],[m[0]+(b[0]-m[0])*o,-.02,m[1]+(b[2]-m[1])*o],b,D)}};
+  const S1=C(PTO.slab),S2=C(PTO.slab2),col=()=>S1.clone().lerp(S2,rnd()*rnd()).multiplyScalar(rr(.93,1.05));
+  for(let z=-9.1;z<9.3;){const h=rr(.95,1.35);for(let x=-11+rr(0,.8);x<11.2;){const w=rr(1.1,2.2),cx=x+w/2,cz=z+h/2,d=Math.hypot(cx*.86,cz);
+    if(d>3.15&&rnd()>clamp((d-6.2)/4.2+.03,0,.93)){const j=()=>rr(-.05,.05),e=.045;slab([[x+e+j(),z+e+j()],[x+e+j(),z+h-e+j()],[x+w-e+j(),z+h-e+j()],[x+w-e+j(),z+e+j()]],rr(.012,.04),col())}x+=w}z+=h}
+  const R=[[0,.55,6],[.62,1.5,9],[1.57,2.25,14],[2.32,3.0,18]];R.forEach(([a,b,n],k)=>{for(let i=0;i<n;i++){const g0=.035/Math.max(.6,(a+b)/2),u=i/n*6.2832+g0+k*.21,v=(i+1)/n*6.2832-g0+k*.21,P0=(r,t)=>[Math.sin(t)*r,Math.cos(t)*r],kk=k===2?C(PTO.red).lerp(S2,.25+rnd()*.3):col();
+    slab(a?[P0(a,u),P0(b,u),P0(b,(u+v)/2),P0(b,v),P0(a,v)]:[[0,0],P0(b,u),P0(b,v)],k===2?.03:.022,kk)}});
+  const q2=new THREE.BufferGeometry();q2.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q2.setAttribute('color',new THREE.Float32BufferAttribute(c,3));q2.computeVertexNormals();const M=new THREE.Mesh(q2,ptoMat({rim:0,wash:.25,dry:.4,stain:.35}));M.receiveShadow=true;G0.add(M)}
+ /* --- cofas de los mástiles: disco de tablas con aro --- */
+ {const D=new THREE.CylinderGeometry(1.06,.92,.2,10).toNonIndexed(),T=new THREE.TorusGeometry(1.02,.06,5,14).rotateX(Math.PI/2).toNonIndexed(),paint=(g,f)=>{const n=g.attributes.position.count,c=new Float32Array(n*3);for(let i=0;i<n;i++){const k=f(g.attributes.normal.getY(i));c[i*3]=k.r;c[i*3+1]=k.g;c[i*3+2]=k.b}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g};
+  const w1=C(0x7a6a5c),w2=C(0x2e2623),mt=ptoMat({rim:.3,cut:1}),m4=new THREE.Matrix4();for(const[g,dy]of[[paint(D,y=>y>.5?w1:w2),-.1],[paint(T,()=>C(0x8a1422)),.22]]){const I=new THREE.InstancedMesh(g,mt,L.masts.length);L.masts.forEach((q,i)=>I.setMatrixAt(i,m4.makeTranslation(q.x,q.y+dy,q.z)));I.castShadow=I.receiveShadow=true;G0.add(I)}}
+ /* --- faroles: luz cálida y halo --- */
+ {const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gd=x.createRadialGradient(32,32,2,32,32,32);gd.addColorStop(0,'rgba(255,214,140,.8)');gd.addColorStop(.4,'rgba(255,176,96,.25)');gd.addColorStop(1,'rgba(255,150,80,0)');x.fillStyle=gd;x.fillRect(0,0,64,64);
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(L.lamps.flat(),3));const pt=new THREE.Points(pg,new THREE.PointsMaterial({map:new THREE.CanvasTexture(cv),size:3.6,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));pt.frustumCulled=false;G0.add(pt)}
+ ptoSea(G0,L);
+ /* --- cajas provisionales hasta que llegan los modelos --- */
+ {const p=[],c=[],K=C(0x5a5258),bx=(b)=>{const g=new THREE.BoxGeometry(b.x1-b.x0,b.y1-b.y0,b.z1-b.z0).toNonIndexed().translate((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2);p.push(...g.attributes.position.array);for(let i=0;i<g.attributes.position.count;i++)c.push(K.r,K.g,K.b)};for(const b of L.boxes)if(!b.nest)bx(b);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();PTO.fb=new THREE.Mesh(g,ptoMat({rim:.3,cut:1}));PTO.fb.castShadow=PTO.fb.receiveShadow=true;G0.add(PTO.fb)}
+ ptoLoad(G0,L)}
+/* la madera pisable se aclara por arriba (tabla lavada por el mar): los zombis en tinta tienen que leerse encima; el resto, un punto más claro */
+function ptoTone(n,g){const wd=/^(muelle|rampa|barco|plancha|barca)/.test(n),c=g.getAttribute('color'),y=g.getAttribute('normal'),T=new THREE.Color(0x9c9082);for(let i=0;i<c.count;i++){let a=c.getX(i),b=c.getY(i),d=c.getZ(i);const red=a>.2&&b<a*.3,up=wd&&!red?clamp((y.getY(i)-.55)*3,0,1)*.72:0,l=red?1:1.45;a=lerp(a*l,T.r,up);b=lerp(b*l,T.g,up);d=lerp(d*l,T.b,up);const k=up>.3?.86+.28*Math.abs(Math.sin((i/3|0)*7.31)):1;c.setXYZ(i,a*k,b*k,d*k)}return g}
+/* piezas: una malla con instancias por pieza y por celda de ~22 m */
+function ptoLoad(G0,L){if(!THREE.GLTFLoader)return;const by={};for(const p of L.P)(by[p.n]=by[p.n]||[]).push(p);const names=Object.keys(by);let left=names.length,bad=0;const mat=ptoMat({rim:.3,cut:1}),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
+ const cell=p=>p.sea?9+(p.x>0?1:0)+(p.z>0?2:0):clamp(Math.floor((p.x+33)/22),0,2)+3*clamp(Math.floor((p.z+33)/22),0,2),end=()=>{if(--left)return;if(bad){for(const I of PTO.inst)G0.remove(I);PTO.inst.length=0;return}PTO.fb.visible=false;PTO.ready=true;if(typeof inkScan==='function')inkScan()};
+ for(const n of names)new THREE.GLTFLoader().load('models/puerto/'+n+'.glb?v='+PTO.v,gl=>{safeRun(()=>{const base=ptoTone(n,townGeo(gl)),cs={};for(const p of by[n])(cs[cell(p)]=cs[cell(p)]||[]).push(p);
+  for(const A of Object.values(cs)){const I=new THREE.InstancedMesh(base,mat,A.length);A.forEach((p,i)=>{if(p.m){const[a,c,Lv,w]=p.m,Z=new THREE.Vector3(c[0]-a[0],c[1]-a[1],c[2]-a[2]),X=Y.clone().cross(Z).normalize().multiplyScalar(w||1);Z.multiplyScalar(1/Lv);M4.makeBasis(X,Y,Z).setPosition((a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2)}
+     else{Q.setFromAxisAngle(Y,p.r*Math.PI/2+p.ry);M4.compose(new THREE.Vector3(p.x,p.y,p.z),Q,new THREE.Vector3(p.s,p.s,p.s))}I.setMatrixAt(i,M4);p.I=I;p.i=i;if(p.brk)p.M=M4.clone()});
+   I.castShadow=!A[0].sea&&!/noray|concha|coral|red/.test(n);I.receiveShadow=true;I.computeBoundingSphere();G0.add(I);PTO.inst.push(I)}},'puerto');end()},undefined,()=>{bad++;end()})}
+/* mar: plano barato. Un mapa de 128² guarda la profundidad del fondo y lo cerca que hay algo (espuma en la orilla, cascos y pilotes) */
+function ptoSea(G0,L){const n=128,S=48,D=new Uint8Array(n*n*4),low=L.boxes.filter(b=>b.y0<.5&&!b.gang);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=-S+(i+.5)*2*S/n,z=-S+(j+.5)*2*S/n;let d=3;for(const b of low){const q=Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.z0-z,0,z-b.z1));if(q<d)d=q}
+   for(const p of L.P)if(p.sea||p.n==='torii_mar'){const q=Math.max(0,Math.hypot(p.x-x,p.z-z)-(p.n==='barco'?3.2:p.n==='mastil'?.5:1.6));if(q<d)d=q}const k=(j*n+i)*4;D[k]=clamp((L.terrain(x,z)+2.6)/2.6,0,1)*255;D[k+1]=d/3*255;D[k+3]=255}
+ const T=new THREE.DataTexture(D,n,n,THREE.RGBAFormat);T.magFilter=T.minFilter=THREE.LinearFilter;T.needsUpdate=true;PTU.m.value=T;
+ const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false});m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{pLv:PTU.lv,pK:PTU.k,pT:PTU.t,pM:PTU.m,pOn:INKS.u.on,pQ:SUMI_U.q});
+  sh.vertexShader='varying vec2 vP;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvP=(modelMatrix*vec4(transformed,1.)).xz;');
+  sh.fragmentShader='varying vec2 vP;uniform float pLv,pK,pT,pOn,pQ;uniform sampler2D pM;'+SUMI_N+'\n'+sh.fragmentShader.replace('#include <color_fragment>',
+   'vec4 tx=texture2D(pM,(vP+48.)/96.);float far=smoothstep(44.,47.5,max(abs(vP.x),abs(vP.y))),h=mix(tx.r*2.6-2.6,-2.6,far),nr=mix(tx.g*3.,3.,far),dp=pLv-h;'+
+   'float n1=sN(vec3(vP*.32,pT*.12)),n2=pQ>.5?sN(vec3(vP*1.3+n1*2.,pT*.2)):n1;'+
+   'vec3 sh0=mix(vec3(.60,.63,.67),vec3(.63,.28,.25),pK),dk=mix(pOn>.5?vec3(.20,.22,.26):vec3(.13,.20,.30),vec3(.30,.035,.06),pK);vec3 c=mix(sh0,dk,smoothstep(.15,1.9,dp+(n1-.5)*.7));'+
+   /* pinceladas de oleaje: curvas de nivel del ruido, alargadas hacia el horizonte, con hueco de pincel seco */
+   'float wv=fract(vP.y*.42+n1*2.4+pT*.10),ln=smoothstep(.13,.02,abs(wv-.5))*smoothstep(.42,.62,n2)*smoothstep(.5,1.4,dp);c=mix(c,mix(vec3(.80,.82,.83),vec3(.86,.45,.40),pK),ln*.75);'+
+   'float ik=smoothstep(.07,.01,abs(fract(vP.y*.42+n1*2.4+pT*.10+.16)-.5))*smoothstep(.5,.66,n2);c=mix(c,dk*.45,ik*.6*smoothstep(.4,1.2,dp));'+
+   /* espuma: dos líneas que van y vienen en la orilla y un cerco alrededor de lo que toca el agua */
+   'float br=.07*sin(pT*.9+n1*9.),f1=smoothstep(.06,.02,abs(dp-.08-br)),f2=smoothstep(.07,.02,abs(dp-.34-br*1.6))*step(.42,n2),f3=smoothstep(.1,.03,abs(nr-.16-.09*n2-br*.5))*step(.3,n2);float fo=max(max(f1,f2*.8),f3*step(.02,dp));c=mix(c,mix(vec3(.95,.94,.91),vec3(.97,.88,.82),pK),fo*.92);'+
+   /* luna en el agua, en el camino de los torii */
+   'vec2 mq=(vP-vec2(1.6,38.))*vec2(1.,.62);float md=length(mq)+(n2-.5)*1.1,mo=(1.-smoothstep(3.6,3.9,md))*step(.33,fract(vP.y*.9+n1*1.7+pT*.07));c=mix(c,vec3(.97,.96,.91),mo*.85*(1.-pK*.35));'+
+   'float al=clamp(.5+dp*.55,0.,.97);al=mix(al,clamp(.46+dp*.36,0.,.97),pK);al*=smoothstep(0.,.05,dp);diffuseColor=vec4(c,max(al,fo*.9*step(0.,dp)));')};
+ m.customProgramCacheKey=()=>'ptosea';const M=new THREE.Mesh(new THREE.PlaneGeometry(260,260,1,1).rotateX(-Math.PI/2),m);M.renderOrder=-1;M.position.y=PTO.lvl;G0.add(M);PTO.sea=M}
+/* cada fotograma: nivel, tinte y tiempo del agua (también en los menús) */
+function ptoDraw(){if(!PTO.sea)return;const T=SRPUERTO.TIDE;PTO.sea.position.y=PTO.lvl;PTU.lv.value=PTO.lvl;PTU.k.value=clamp((PTO.lvl-T.low)/(T.high-T.low)*1.3,0,1);PTU.t.value=performance.now()/1000%3600;SUMI_U.q.value=quality>0?1:0}
+/* al entrar o salir del mapa: marea baja y plancha entera */
+function ptoReset(){PTO.lvl=SRPUERTO.TIDE.low;PTO.wait=0;PTO.w=-1;PTO.demo=false;PTO.said=false;for(const p of PTO.L.planks)ptoMend(p)}
+function ptoMend(p){p.cr=0;const b=p.own[0];b.off=0;if(MAP===2&&!BOXES.includes(b)){BOXES.push(b);BGN=-1;PHYS.invalidate()}if(p.I&&p.M){p.I.setMatrixAt(p.i,p.M);p.I.instanceMatrix.needsUpdate=true}}
+function ptoBreak(p){const b=p.own[0],i=BOXES.indexOf(b);if(i<0)return;BOXES.splice(i,1);BGN=-1;PHYS.invalidate();b.off=1;p.cr=0;if(p.I){p.I.setMatrixAt(p.i,new THREE.Matrix4().makeScale(0,0,0));p.I.instanceMatrix.needsUpdate=true}
+ for(let k=0;k<4;k++)debris([lerp(b.x0,b.x1,(k+.5)/4),b.y1-.2,(b.z0+b.z1)/2],4);dust([p.x,.1,p.z],10,2,true);sfx('boom');shake=Math.max(shake,.18)}
+/* paso de juego: marea, orilla y plancha. Lo llama updatePlayer; con el rōnin muerto la marea se queda como está */
+function ptoStep(){const L=PTO.L,T=SRPUERTO.TIDE,K=SRPUERTO.PLANK,dojo=TRAIN&&!SIEGE.on;
+ if(PTO.w!==wave){PTO.w=wave;PTO.wait=2.6;PTO.said=false;for(const p of L.planks)ptoMend(p)}
+ const want=dojo?PTO.demo:SRPUERTO.tideWave(wave)&&waveBreak<=0;if(want&&PTO.wait>0&&!dojo)PTO.wait-=DT;const up=want&&(dojo||PTO.wait<=0);
+ if(up&&!PTO.said){PTO.said=true;banner('🌊 MAREA CARMESÍ · ¡A los muelles!');sfx('charge');kgVib([60,40,60]);shake=Math.max(shake,.12)}if(!want)PTO.said=false;
+ PTO.lvl=SRPUERTO.tideStep(PTO.lvl,up,DT);
+ if(!P.dead){if(!mapIn(P.x,P.z,.25)){const q=mapPull(P.x,P.z,.25);P.x=q[0];P.z=q[1]}if(ptoWet(P.y)&&P.onGround&&tick%9===0&&Math.hypot(P.vx,P.vz)>1.5)ring([P.x,PTO.lvl,P.z],.75,.35)}
+ for(const e of zs)if(e.alive&&!mapIn(e.x,e.z,.3)&&!FLYK[e.kind]){const q=mapPull(e.x,e.z,.35);e.x=q[0];e.z=q[1]}
+ for(const p of L.planks){const b=p.own[0];if(b.off)continue;const on=e=>e.x>b.x0&&e.x<b.x1&&e.z>b.z0-.3&&e.z<b.z1+.3&&Math.abs(e.y-b.y1)<.5;
+  if(p.cr>0){p.cr-=DT;if(p.cr<=0)ptoBreak(p);continue}
+  let n=0,hv=0;for(const e of zs)if(e.alive&&on(e)){n++;if(e.r>=K.heavy)hv=1}if(hv||n>=K.many||on(P)&&P.onGround&&PTO.vy<-K.land){p.cr=K.creak;dust([p.x,b.y1,p.z],8,1.4);sfx('block');shake=Math.max(shake,.08)}}
+ PTO.vy=P.vy}
 /* luces, niebla y cielo propios del bosque; al volver, los del estilo que tengas */
-function mapLook(){const hemi=scene.children.find(o=>o.isHemisphereLight);if(MAP===1){const ik=!!KGFX.ink;scene.fog.color.setHex(ik?0xe4d8dc:0xe6cfe4);scene.fog.near=24;scene.fog.far=78;BGC.setHex(ik?0xe4d8dc:0xe6cfe4);hemi.color.setHex(0xffeef6);hemi.groundColor.setHex(0x8a6f9a);hemi.intensity=1;sun.color.setHex(0xffdcc0);sun.intensity=.82;sunDisc.visible=false}else sunDisc.visible=true}
-function setMap(id){id=id?1:0;if(id===1&&!FOREST){forestBuild();if(typeof inkScan==='function')inkScan()}if(id===MAP)return;MAP=id;BOXES.length=0;BOXES.push(...MAP_BOX[id]);BGN=-1;PHYS.invalidate();BOUND=id?FOR.bound:TOWN.bound;const e=BOUND+1.5;GROUND.x0=GROUND.z0=-e;GROUND.x1=GROUND.z1=e;
- for(const o of MAP0)o.visible=!id;if(FOREST)FOREST.visible=!!id;inkApply();hookPoints();decN=decI=0;decGeo.setDrawRange(0,0);hookTarget=null}
-function mapStep(){townStep();if(MAP!==1||!FOREST)return;sumiHull();FOREST.userData.pet.uniforms.uT.value=performance.now()/1000;/* los pétalos siguen cayendo en los menús */FOREST.userData.sky.position.copy(camera.position);FOREST.userData.pet.uniforms.uC.value.set(camTX,camTY,camTZ);FOREST.userData.uE.value.copy(camera.position);if(P)FOREST.userData.uP.value.set(P.x,P.y+1,P.z)}
+function mapLook(){const hemi=scene.children.find(o=>o.isHemisphereLight);if(MAP===1){const ik=!!KGFX.ink;scene.fog.color.setHex(ik?0xe4d8dc:0xe6cfe4);scene.fog.near=24;scene.fog.far=78;BGC.setHex(ik?0xe4d8dc:0xe6cfe4);hemi.color.setHex(0xffeef6);hemi.groundColor.setHex(0x8a6f9a);hemi.intensity=1;sun.color.setHex(0xffdcc0);sun.intensity=.82;sunDisc.visible=false}else if(MAP===2)ptoLook(hemi);else sunDisc.visible=true}
+/* 0 ciudad de la montaña · 1 bosque de cerezos · 2 puerto fantasma. Acepta también true/false de partidas y pruebas antiguas */
+const MAPN=['Ciudad de la montaña','Bosque de cerezos','Puerto Fantasma'];
+function setMap(id){id=id===true?1:id===1||id===2?id:0;if(id===1&&!FOREST){forestBuild();if(typeof inkScan==='function')inkScan()}
+ if(id===2&&!PUERTO){ptoBuild();if(typeof inkScan==='function')inkScan()}
+ if(id===MAP)return;MAP=id;BOXES.length=0;BOXES.push(...MAP_BOX[id]);BGN=-1;PHYS.invalidate();BOUND=id===2?PTO.L.bound:id?FOR.bound:TOWN.bound;if(PUERTO)ptoReset();const e=BOUND+1.5;GROUND.x0=GROUND.z0=-e;GROUND.x1=GROUND.z1=e;
+ for(const o of MAP0)o.visible=!id;if(FOREST)FOREST.visible=id===1;if(PUERTO)PUERTO.visible=id===2;
+ inkApply();hookPoints();decN=decI=0;decGeo.setDrawRange(0,0);hookTarget=null}
+function mapStep(){townStep();if(MAP===2)ptoDraw();if(MAP!==1||!FOREST)return;sumiHull();FOREST.userData.pet.uniforms.uT.value=performance.now()/1000;/* los pétalos siguen cayendo en los menús */FOREST.userData.sky.position.copy(camera.position);FOREST.userData.pet.uniforms.uC.value.set(camTX,camTY,camTZ);FOREST.userData.uE.value.copy(camera.position);if(P)FOREST.userData.uP.value.set(P.x,P.y+1,P.z)}
 function segHitsBox(a,b,bx){let t0=0,t1=1;for(const[ai,bi,lo,hi]of[[a[0],b[0],bx.x0,bx.x1],[a[1],b[1],bx.y0,bx.y1],[a[2],b[2],bx.z0,bx.z1]]){const d=bi-ai;if(Math.abs(d)<1e-9){if(ai<lo||ai>hi)return false;continue}let u0=(lo-ai)/d,u1=(hi-ai)/d;if(u0>u1){const t=u0;u0=u1;u1=t}t0=Math.max(t0,u0);t1=Math.min(t1,u1);if(t0>t1)return false}return true}
 /* ventana 窓: abre el hueco si alguna caja corta la línea cámara→rōnin (cabeza, pecho o pies) y lo cierra con muelle cuando no */
 /* cuánto está abierta (CUT.k): la usan la pantalla (cutStep) y la Mesa AR (arSee) */
@@ -2822,6 +2925,7 @@ function updatePlayer(){
  if(!P.wall)P.wallRun=null;
  if(P.onGround&&!P.onHead&&Math.abs(P.x)<20&&Math.abs(P.z)<20)P.safe=[P.x,P.y,P.z];
  if(P.y<-6||Math.abs(P.x)>40||Math.abs(P.z)>40){const S=P.safe||[0,0,-2];P.x=S[0];P.y=S[1]+.05;P.z=S[2];P.vx=P.vz=P.vy=0;P.wall=null;P.grap=null;P.throwK=null;P.vault=null;P.atk=null;P.charge=null;P.dashT=0;P.inv=Math.max(P.inv,1.5);P.onGround=true;banner('¡De vuelta!');dust([P.x,P.y,P.z],10,2)}
+ if(MAP===2)ptoStep();
  if(MAP===0&&tick%20===0){for(const z of zs)if(z.alive&&!mapIn(z.x,z.z,-.6)){const q=mapPull(z.x,z.z,1.5);z.x=q[0];z.z=q[1];z.y=groundAt(z.x,30,z.z);z.vy=0}
   if(!P.fly&&!mapIn(P.x,P.z,-.4)){const q=mapPull(P.x,P.z,1);P.x=q[0];P.z=q[1];P.vx=P.vz=0}}
  for(const z of zs)if(z.alive&&z.y<-8){z.x=clamp(z.x,-WB(18),WB(18));z.z=clamp(z.z,-WB(18),WB(18));z.y=groundAt(z.x,30,z.z);z.vy=0}
@@ -2994,15 +3098,17 @@ function addZombie(x,y,z,mini){ZID++;
  if(MAP===1)zs[zs.length-1].speed*=mini?FORZ.mini:FORZ.spd;/* en el bosque corren más */
 }
 /* tejados donde puede salir un zombi: terrazas y primera planta, dentro del mapa (los de la pagoda no tienen bajada) */
-function roofOK(b){if(MAP!==0)return true;if(b.edge)return false;if(b.ter)return!b.cave;const x=(b.x0+b.x1)/2,z=(b.z0+b.z1)/2;return mapIn(x,z,3.5)&&b.y1-tH(x,z)<5.3}
+function roofOK(b){if(MAP===2)return!!b.roof;if(MAP!==0)return true;if(b.edge)return false;if(b.ter)return!b.cave;const x=(b.x0+b.x1)/2,z=(b.z0+b.z1)/2;return mapIn(x,z,3.5)&&b.y1-tH(x,z)<5.3}
 function spawnZombie(){
  for(let k=0;k<24;k++){
   let x,z,y=0;
   if(P.y>2.5&&Math.random()<.6){const c=BOXES.filter(b=>b!==GROUND&&Math.abs(b.y1-P.y)<2.6&&b.x1-b.x0>1&&roofOK(b));if(c.length){const b=pick(c);x=rand(b.x0+.3,b.x1-.3);z=rand(b.z0+.3,b.z1-.3);y=b.y1}}
   if(x===undefined){const a=rand(0,6.28),d=rand(8,13);x=clamp(P.x+Math.sin(a)*d,-WB(18.5),WB(18.5));z=clamp(P.z+Math.cos(a)*d,-WB(18.5),WB(18.5));y=Math.max(0,groundAt(x,P.y+2.5,z))}
+  if(MAP===2&&y<9)y=PTO.L.height(x,z,Math.max(y,P.y+2.5));/* puerto: playa, muelle o cubierta; nunca encima de una caja o un farol */
   if(Math.hypot(x-P.x,z-P.z)<4.5||!mapIn(x,z,1.2))continue;if(boxAt(x-.26,y+.05,z-.26,x+.26,y+1.8,z+.26))continue;
   addZombie(x,y,z,false);return;
  }
+ if(MAP===2){const q=PTO.L.safe.filter(q=>Math.hypot(q[0]-P.x,q[1]-P.z)>5);const[x,z]=pick(q);addZombie(x,0,z,false);return}
  addZombie(18,0,18,false);
 }
 const GRID=new Map(),ABOVE=new Map();let ZID=0;
@@ -3139,7 +3245,7 @@ function resolvePair(a,b){
 /* ===== ZOMBIS DEL BOSQUE (30 nov 2026): más rápidos y te siguen a cualquier altura. Van al árbol, islote o pilar que les acerca a ti, trepan por él (e.wc) y, al llegar a tu altura, se lanzan. Arriba no se caen solos de los puentes. */
 const FORZ={spd:1.85,mini:1.35,climb:[4.4,7.5],need:1.5,leap:6,pick:18};
 /* columna por la que le conviene subir */
-function forPick(e){let b=null,bs=1e9;for(const c of(MAP===1?FOR.cols:TOWN.cols)){if(c.top<P.y-1.2||(c.y0||0)>e.y+1)continue;const dp=Math.hypot(P.x-c.x,P.z-c.z)-c.r,de=Math.hypot(e.x-c.x,e.z-c.z)-c.r,k=Math.max(0,dp-2)*2.2+de+(c.H||dp<2?0:8)+Math.sin(e.seed+c.x)*1.5;if(k<bs){bs=k;b=c}}return b}
+function forPick(e){let b=null,bs=1e9;for(const c of(MAP===1?FOR.cols:MAP===2?PTO.L.cols:TOWN.cols)){if(c.top<P.y-1.2||(c.y0||0)>e.y+1)continue;const dp=Math.hypot(P.x-c.x,P.z-c.z)-c.r,de=Math.hypot(e.x-c.x,e.z-c.z)-c.r,k=Math.max(0,dp-2)*2.2+de+(c.H||dp<2?0:8)+Math.sin(e.seed+c.x)*1.5;if(k<bs){bs=k;b=c}}return b}
 function forLeap(e,tx,ty,tz){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz)||1,T=clamp(d/7,.32,1.05);e.wc=null;e.vx=dx/T;e.vz=dz/T;e.vy=Math.max(2,(ty+.5-e.y)/T+.5*G*T);e.leapT=T+.35;e.onGround=e.grounded=false;e.y+=.02}
 /* true = este paso ya está movido (trepando) */
 function forZ(e){
@@ -3210,7 +3316,7 @@ function updateZombies(){
   if(e.hitN&&e.hitN[1]===0){const n=e.hitN,dn=wx*n[0]+wz*n[2];if(dn<0){wx-=n[0]*dn*1.2;wz-=n[2]*dn*1.2}}
   if(e.slT>time||e.hitN&&e.hitN[1]===0){const q=wSlide(e,wx,wz);wx=q[0];wz=q[1]}
   const wl=Math.hypot(wx,wz)||1;e.dirX=wx/wl;e.dirZ=wz/wl;
-  const crowd=nn>3?.8:1,surge=dxz>12?1.35:1;e.spdNow=e.speed*crowd*surge*(e.slowK??1)*(e.dcy>time?.25:1)*(e.starT>time?.45:1);
+  const crowd=nn>3?.8:1,surge=dxz>12?1.35:1;e.spdNow=e.speed*crowd*surge*(e.slowK??1)*ptoSlow(e)*(e.dcy>time?.25:1)*(e.starT>time?.45:1);
   }
   forEdge(e);
   const sp0=Math.hypot(e.vx,e.vz);
@@ -3239,11 +3345,11 @@ function updateZombies(){
    const sp=Math.hypot(e.vx,e.vz);if(sp<1.2){const a=Math.random()*6.28;e.vx+=Math.sin(a)*1.6;e.vz+=Math.cos(a)*1.6}
    continue;
   }
-  if(e.hitN&&e.hitN[1]===0&&wasG&&!e.climbing&&e.hopCd<=0&&want>0){const h=e.hitBox.y1-e.y;if(h>.1&&h<1.7*e.s+.3&&(MAP!==0||mapIn(e.x-e.hitN[0]*1.4,e.z-e.hitN[2]*1.4,.3))){e.vy=Math.sqrt(2*G*(h+.3));e.overT=.45;e.overDir=[-e.hitN[0],-e.hitN[2]];e.hopCd=.6}}
+  if(e.hitN&&e.hitN[1]===0&&wasG&&!e.climbing&&e.hopCd<=0&&want>0){const h=e.hitBox.y1-e.y;if(h>.1&&h<1.7*e.s+.3&&(MAP===1||mapIn(e.x-e.hitN[0]*1.4,e.z-e.hitN[2]*1.4,.3))){e.vy=Math.sqrt(2*G*(h+.3));e.overT=.45;e.overDir=[-e.hitN[0],-e.hitN[2]];e.hopCd=.6}}
   e.walkT+=(Math.hypot(e.vx,e.vz)*2.2*e.gait/e.s+(e.climbing?7:0)+(e.scr||0)*5*e.gait)*DT;
   const reach=e.mini?.75:1.15;
   if(e.atkWind>0){e.atkWind-=DT;if(e.atkWind<=0){e.atkAnim=.25;sfx('whoosh');if(!P.dead&&dxz<reach&&e.y<P.y+1.6&&(e.y+e.h*.85>P.y||headVuln&&e.y+e.h>P.y-1.3))hurtPlayer((e.mini?5:12)*(SIEGE.on?Z_DMG:1),e)}}
-  else if(!P.dead&&e.atkCd<=0&&dxz<reach-.2&&e.y<P.y+1.5&&(e.y+e.h*.83>P.y||headVuln&&e.y+e.h>P.y-1.3)){e.atkWind=e.mini?.25:.35;e.atkCd=(e.mini?.9:1.3)*(MAP===1?FORH.cd:1);tell(e)}
+  else if(!P.dead&&e.atkCd<=0&&dxz<reach-.2&&e.y<P.y+1.5&&(e.y+e.h*.83>P.y||headVuln&&e.y+e.h>P.y-1.3)){e.atkWind=e.mini?.25:.35;e.atkCd=(e.mini?.9:1.3)*MH().cd;tell(e)}
   else if(e.lunger&&e.lungeCd<=0&&!P.dead&&e.grounded&&!e.standingOn&&!(e.stun>0)&&dxz>2.6&&dxz<6.5&&Math.abs(e.y-P.y)<1.6&&frags.length<MAX_FALL-2&&lungeN<4){e.lungeW=.5;e.lungeCd=rand(4,8);lungeN++;tell(e)}
  }
  for(const e of live){e.standingOn=null;e.prevBlocked=e.blocked;e.blocked=null}
@@ -3509,6 +3615,7 @@ function spawnSpider(){
  const S={spider:true,alive:true,x,y,z,vx:0,vy:0,vz:0,r:.35,h:.55,s:.6,mini:false,iaiT:0,inRag:null,spawnT:0,stun:0,grounded:true,mass:0,
   yaw:Math.atan2(P.x-x,P.z-z),up:[0,1,0],mode:'ground',wallN:null,webCd:2,bite:0,pounce:2,web:null,t:0,legs:[]};
  for(let i=0;i<8;i++){const side=i<4?-1:1,j=i%4;S.legs.push({side,j,grp:(j+(side>0?1:0))%2,foot:[x,y,z],from:[x,y,z],to:[x,y,z],st:1})}
+ if(MAP===2){const q=ykSpot(...mapPull(x,z,1.5),.5);S.x=q[0];S.z=q[1];S.y=q[2];for(const l of S.legs)l.foot=[...q.slice(0,1),q[2],q[1]]}
  zs.push(S);banner('¡ARAÑA!');sfx('charge');
 }
 function spFrame(S){// adelante, derecha y arriba del cuerpo según la superficie
@@ -3629,7 +3736,7 @@ function evBoss(){return zs.some(z=>z.alive&&isBoss(z))}
 function evReady(){return time-EV.last>=EV.gap&&!evBoss()}
 // jefes en el modo normal: cada 5 oleadas (5 Ō-oni, 10 Karura, 15 Ōmukade…)
 const BOSS2=20;/* en la 20 (y cada 20) salen dos jefes a la vez; superarla desbloquea el mapa de prestigio */
-function spBoss(){bossDone=true;const one=kk=>{const S=spawnYokai(kk);if(kk==='karura')Object.assign(S,{gustCd:KAR.gustCd,diveCd:KAR.diveCd,snCd:KAR.snCd,pitch:0,ph:0,flees:0});return S},two=wave%BOSS2===0||forOn()&&wave>=FORH.two,kk=['ooni','karura','omukade'][((Math.round(wave/5)-1)%3+3)%3];
+function spBoss(){bossDone=true;const one=kk=>{const S=spawnYokai(kk);if(kk==='karura')Object.assign(S,{gustCd:KAR.gustCd,diveCd:KAR.diveCd,snCd:KAR.snCd,pitch:0,ph:0,flees:0});return S},two=wave%BOSS2===0||forOn()&&wave>=MH().two,kk=['ooni','karura','omukade'][((Math.round(wave/5)-1)%3+3)%3];
  if(two){const A=one('ooni'),B=one('karura');const a=Math.atan2(A.x-P.x,A.z-P.z)+Math.PI;B.x=clamp(P.x+Math.sin(a)*13,-WB(18),WB(18));B.z=clamp(P.z+Math.cos(a)*13,-WB(18),WB(18));{const q=ykSpot(B.x,B.z,1);B.x=q[0];B.z=q[1];B.y=q[2]}B.snCd+=4;B.diveCd+=3}else one(kk);banner(two?'👹🦅 ¡DOS JEFES!':kk==='ooni'?'👹 JEFE · 鬼 Ō-ONI':kk==='karura'?'🦅 JEFE · 迦 KARURA':'🪱 JEFE · 百 ŌMUKADE');shake=Math.max(shake,.5)}
 /* suelo de verdad: el terreno, sin tejados, copas ni aleros (de ahí no sabían bajar y la oleada no acababa) */
 function floorAt(x,z){return MAP===0&&TOWN.T?tH(x,z):0}
@@ -4091,8 +4198,10 @@ function updateYokai(){
   S.t+=DT;S.hurtT-=DT;S.atkCd-=DT;
   if(S.iaiT>0){S.iaiT-=DT;if(S.iaiT<=0){S.iaiT=0;S.hurtT=0;yokaiHit(S,{vel:[0,3,0]},2)}if(!S.alive)continue}
   if(S.stun>0){S.stun=0;S.hurtT=0;yokaiHit(S,{vel:[S.vx,Math.max(S.vy,3),S.vz],blunt:1},S.kind==='oni'?2:1);if(!S.alive)continue}
+  const wx=S.x,wz=S.z;
   const dh=Math.hypot(P.x-S.x,P.z-S.z);if(S.poT>time)bpoStun(S);else if(S.snag&&P.fly&&P.fly.S===S)flyCarry(S);else{if(S.po)bpoRest(S);S.snag=0;YK[S.kind].update(S,dh);if(!FLYK[S.kind]||S.kind==='tengu')ykClimb(S)}
   S.x=clamp(S.x,-WB(20),WB(20));S.z=clamp(S.z,-WB(20),WB(20));if(S.y<-6){S.x=0;S.z=0;S.y=groundAt(0,30,0)}
+  if(MAP===2)ptoDrag(S,wx,wz);
   YK[S.kind].pose(S);
   if(S.climbT>0&&S.J){const k=Math.sin(S.t*14),F=[Math.sin(S.yaw),0,Math.cos(S.yaw)];for(const[i,s2]of[[5,1],[7,-1]]){const j=S.J[i];if(j){j[1]=S.y+S.h*(1.05+.12*k*s2);j[0]=S.x+F[0]*.35;j[2]=S.z+F[2]*.35}}}
  }
@@ -4127,7 +4236,7 @@ function updateWaves(){
  if(fw()>=3&&!P.dead&&fill){yokaiT-=DT;if(yokaiT<=0){if(!evReady())yokaiT=2;else{yokaiT=rand(16,28);if(zs.filter(z=>z.kind).length<3){ykWaveSpawn();EV.last=time}}}}
  // incursión oni: desde la oleada 4 puede caer de golpe un grupo de onis de colores (hasta 10)
  oniDrip();flyDrip();
- if(!horde300&&mtU('braid')&&wave>=(forOn()?3:4)&&fw()<ONID.from&&wave%5!==0&&!P.dead&&wave!==raidW){raidT-=DT;if(raidT<=0&&!evReady())raidT=2;else if(raidT<=0){raidW=wave;if(Math.random()<EV.raidP(wave)&&(EV.last=time))oniRaid(Math.min(10,2+Math.floor(fw()*.55+wave*.15)))}}
+ if(!horde300&&mtU('braid')&&wave>=(forOn()?MH().raid:4)&&fw()<ONID.from&&wave%5!==0&&!P.dead&&wave!==raidW){raidT-=DT;if(raidT<=0&&!evReady())raidT=2;else if(raidT<=0){raidW=wave;if(Math.random()<EV.raidP(wave)&&(EV.last=time))oniRaid(Math.min(10,2+Math.floor(fw()*.55+wave*.15)))}}
  if(wave>=2&&!P.dead&&fill){spiderT-=DT;if(spiderT<=0){spiderT=rand(25,45);if(zs.filter(z=>z.spider).length<2)spawnSpider()}}
  waveSpawnT-=DT;const bigs=zs.filter(z=>!z.mini&&!z.spider).length;
  if(waveQueue>0&&waveSpawnT<=0&&bigs<Math.min(maxAlive(wave),ALIVE_CAP())&&zs.length<zCap()){const burst=waveQueue>60?4:waveQueue>20?2:1;for(let i=0;i<burst&&waveQueue>0;i++){spawnZombie();waveQueue--}waveSpawnT=waveQueue>40?rand(.05,.15):rand(.3,.9)}
@@ -4633,7 +4742,8 @@ function kgMark(e){if(!stOK(e))return;kgSt(e).mk=8}
 function kgCharm(e,t,ally){if(!stOK(e)||isBoss(e))return;const k=kgSt(e);k.ch=Math.max(k.ch,t||4);if(!e.kind&&!e.spider&&(ally||Math.random()<.15))k.al=Math.max(k.al,ally?t:4)}
 function kgKnock(e,d,mul){if(e.kind||e.spider||!stOK(e)||!e.alive)return;const dx=e.x-P.x,dz=e.z-P.z,l=Math.hypot(dx,dz)||1,f=6*(mul||1)*KS.kb;launchZombie(e,[dx/l*f,4,dz/l*f]);const k=kgSt(e);k.kb=.7;k.kbD=Math.max(.3,d||.5)}
 function kgBolt(from,n,dmg,skip){const hit=skip||new Set();let f=from;n+=KS.pas.raiun?3:0;let c=0;
- for(let i=0;i<n;i++){const t=nearestAlive(f[0],f[2],6.5,hit);if(!t)break;hit.add(t);c++;const to=[t.x,t.y+1.1*(t.s||1),t.z];kgArc(f,to,KFX.sh,.25,.06);
+ let pw=1;/* puerto: el rayo corre por el agua de la marea */
+ for(let i=0;i<n;i++){const t=nearestAlive(f[0],f[2],6.5*pw,hit);if(!t)break;hit.add(t);c++;if(pw===1&&ptoWet(t.y)){pw=SRPUERTO.TIDE.bolt.r;n+=SRPUERTO.TIDE.bolt.n;ring([t.x,PTO.lvl,t.z],3,.4)}const to=[t.x,t.y+1.1*(t.s||1),t.z];kgArc(f,to,KFX.sh,.25,.06);
   let d=dmg;if(KS.duo.hyorai&&t.ks&&t.ks.frz>0){d*=3;kgShatter(t)}kgShock(t);if(KS.duo.raika)kgBurn(t,2,dmg);if(KS.duo.gekko)kgMark(t);
   kgDeal(t,d,{col:KAMI.raijin.c,vel:[(t.x-f[0])*2,4,(t.z-f[2])*2]});if(KS.sp.raijin){ring([t.x,t.y,t.z],2,.25);kgAoe(to,2,dmg*.5,t,{col:KAMI.raijin.c})}f=to}
  if(c){sfx('parry');if(!goreLite())sparks(f,[0,1,0],5,[1,.95,.5])}return c}
@@ -4811,7 +4921,7 @@ function kgProjHit(p,z){if(!KS.on)return false;
  return false}
 
 // ---------- muertes, aparición, IA nueva, daño recibido ----------
-function kgTama(n){if(!RUN||!n)return;RUN.tamaF=(RUN.tamaF||0)+n*(KS.tamaK||1)*(forOn()?FORH.tama:1);const w=Math.floor(RUN.tamaF);if(w>0){RUN.tama+=w;RUN.tamaF-=w;kgHudUpd()}}
+function kgTama(n){if(!RUN||!n)return;RUN.tamaF=(RUN.tamaF||0)+n*(KS.tamaK||1)*(forOn()?MH().tama:1);const w=Math.floor(RUN.tamaF);if(w>0){RUN.tama+=w;RUN.tamaF-=w;kgHudUpd()}}
 function kgOnKill(e,hit){if(!KS.on)return;mtKill(e);if(e.zt==='bakudan')mtBaku(e);wpKill();styKill(e,hit);chestKill(e);const G=RUN.kg,c=[e.x,(e.y||0)+1,e.z];
  kgTama(isBoss(e)?KG.tama.boss:e.kind==='oni'?(e.drip?ONID.tama:KG.tama.oni):e.flyer?FLY_.tama:e.kind?KG.tama.yokai:Math.random()<KG.tama.zombie?1:0);
  if(e.stun>0&&!e.kind&&e.brk!==undefined){}
@@ -4858,7 +4968,7 @@ function kgOmikiSmall(){const L=kgBlessList();if(!L.length)return;const b=pick(L
 function kgSpawnZ(e){if(!KS.on)return;const w=Math.max(1,wave);if(!horde300&&e.speed)e.speed*=lateK(w,'spd')*(RUN.nan&1&&!TRAIN?1.25:1);e.hp=e.maxHp=KG.zhp(w)*presHp()*(e.mini?.5:1)*(SIEGE.on?KG.siegeHp:1);if(e.mini||horde300)return;
  const G=RUN.kg,curse=G.pact&&G.pact.left>0?G.pact.c:null;
  if(w>=3&&G.tanW!==w&&Math.random()<.025){G.tanW=w;e.zt='tanuki';e.col=new THREE.Color('#8a6a48');e.speed=4.6;e.life=14;e.s*=.8;e.h*=.8;e.r*=.85;e.hp=e.maxHp*=.8;return}
- for(const t in ZTYPE){const Z=ZTYPE[t];if(Z.u&&!mtU(Z.u))continue;if(fw()>=Z.w&&Math.random()<Z.p*(forOn()?1.6:1)){if(t==='sohei'&&zs.filter(z=>z.alive&&z.zt==='sohei').length>=2)continue;e.zt=t;e.col=new THREE.Color(Z.c);
+ for(const t in ZTYPE){const Z=ZTYPE[t];if(Z.u&&!mtU(Z.u))continue;if(fw()>=Z.w&&Math.random()<Z.p*(forOn()?MH().zt:1)){if(t==='sohei'&&zs.filter(z=>z.alive&&z.zt==='sohei').length>=2)continue;e.zt=t;e.col=new THREE.Color(Z.c);
   if(t==='yoroi'){e.yr=e.yrMax=KG.arm.yoroi*(1+KG.ykHp*(w-1));e.speed*=.85}if(t==='yumi'){e.arT=rand(1,2.5)}if(t==='kagami'){e.glow=false;e.glT=rand(1,2)}break}}
  if(mtU('bchamp')&&Math.random()<champP(w)*(curse==='champ'?2:1)){const pool=Object.keys(TATARI).filter(k=>fw()>=TATARI[k].w&&(k!=='o'||Math.random()<.3)&&(k!=='niji'||Math.random()<.2));kgChamp(e,pick(pool))}
  if(curse==='fast')e.speed*=1.3}
@@ -4887,13 +4997,13 @@ function kgZAI(e){
 function kgAlly(e){const t=nearestAlive(e.x,e.z,8,new Set([e]));e.allyCd=(e.allyCd||0)-DT;
  if(t){const dx=t.x-e.x,dz=t.z-e.z,d=Math.hypot(dx,dz)||1;if(d>.9){e.vx=dx/d*e.speed*1.3;e.vz=dz/d*e.speed*1.3}else{e.vx*=.5;e.vz*=.5;if(e.allyCd<=0){e.allyCd=.6;e.atkAnim=.3;kgDeal(t,.8*SM.dmg,{col:KAMI.benzai.c});if(KS.duo.mirai)kgShock(t)}}e.yaw=Math.atan2(dx,dz)}else{e.vx*=.8;e.vz*=.8}
  e.vy-=G*DT;moveBody(e);e.walkT+=DT*4;return true}
-function kgHurtMod(dmg,from){if(!KS.on)return dmg;if(from&&from.ks&&from.ks.al>0)return 0;if(from&&from.ks&&from.ks.ch>0)dmg*=KS.pas.kokoro?.48:.6;dmg*=(SM.def||1)*(1+KG.edmg*Math.max(0,wave-1))*lateK(Math.max(1,wave),'dmg')*(forOn()?FORH.dmg:1);P.streak=0;RUN.kg.hurtBoss=true;return Math.max(1,Math.round(dmg))}
+function kgHurtMod(dmg,from){if(!KS.on)return dmg;if(from&&from.ks&&from.ks.al>0)return 0;if(from&&from.ks&&from.ks.ch>0)dmg*=KS.pas.kokoro?.48:.6;dmg*=(SM.def||1)*(1+KG.edmg*Math.max(0,wave-1))*lateK(Math.max(1,wave),'dmg')*(forOn()?MH().dmg:1);P.streak=0;RUN.kg.hurtBoss=true;return Math.max(1,Math.round(dmg))}
 // ---------- oleadas: hokora, maldiciones ----------
 function kgWaveStart(){if(!KS.on||horde300)return;const G=RUN.kg;P.mtSh=mtOn()&&kgReal()&&MTS.shield?1:0;
  if(G.pact&&G.pact.left>0&&G.pact.c==='horde')waveQueue=Math.round(waveQueue*1.5);
  const two=wave%3===0,owned=KAMI_IDS.filter(kgHas),pk=()=>owned.length&&Math.random()<.25?pick(owned):pick(KAMI_IDS);
  let a=pk(),b=pk();while(b===a)b=pick(KAMI_IDS);
- const pos=()=>{const ang=Math.random()*6.283,r=rand(5,9);const x=clamp(P.x+Math.cos(ang)*r,-WB(14),WB(14)),z=clamp(P.z+Math.sin(ang)*r,-WB(14),WB(14));return{x,z,y:groundAt(x,30,z)}};
+ const pos=()=>{const ang=Math.random()*6.283,r=rand(5,9);const x=clamp(P.x+Math.cos(ang)*r,-WB(14),WB(14)),z=clamp(P.z+Math.sin(ang)*r,-WB(14),WB(14));if(MAP===2){const q=ykSpot(...mapPull(x,z,2),.9);return{x:q[0],z:q[1],y:q[2]}}return{x,z,y:groundAt(x,30,z)}};
  G.hok=two?[Object.assign({ka:a},pos()),Object.assign({ka:b},pos())]:[Object.assign({ka:a},pos())];G.hokSel=0;
  banner(two?'⛩ Dos santuarios: toca el que quieras':'⛩ '+KAMI[a].ico+' '+KAMI[a].n+' bendecirá esta oleada');kgHudUpd();setTimeout(menaSpawn,1600)}
 function kgHokStep(){const G=RUN.kg;if(!G||!G.hok||G.hok.length<2)return;for(let i=0;i<G.hok.length;i++){const h=G.hok[i];if(i!==G.hokSel&&Math.hypot(P.x-h.x,P.z-h.z)<1.6&&Math.abs(P.y-h.y)<2){G.hokSel=i;banner('⛩ '+KAMI[h.ka].ico+' '+KAMI[h.ka].n+' elegido');sfx('ready');ring([h.x,h.y,h.z],1.5,.4);kgHudUpd()}}}
@@ -5333,7 +5443,7 @@ function psDraw(){const c=KFX.ps,c2=KFX.ps2;
 function ykWaveSpawn(){const L=YK_KINDS.slice();if(fw()>=4&&mtU('bnure'))L.push('nureonna','nureonna');if(fw()>=5&&mtU('bkura'))L.push('kurage');if(fw()>=OKM.from)L.push('okami','okami');const k=pick(L);
  if(k==='okami'){const n=OKM.pack(fw()),a=Math.random()*6.283,o=Math.random()*6.283;for(let i=0;i<n;i++){const S=spawnYokai('okami',a+i*.4,{quiet:i>0});S.orb=o+i*6.283/n}banner(YK_NAME.okami)}
  else if(k==='kurage'){const n=wave>=9?3:2,a=Math.random()*6.283;for(let i=0;i<n;i++)spawnYokai('kurage',a+i*.45,{quiet:i>0})}else spawnYokai(k)}
-function amjRoofs(){return BOXES.filter(b=>b.y1>=AMJ.roofMin&&b.y1<12&&(b.x1-b.x0)>1.1&&(b.z1-b.z0)>1.1&&Math.abs((b.x0+b.x1)/2)<WB(18)&&Math.abs((b.z0+b.z1)/2)<WB(18))}
+function amjRoofs(){return BOXES.filter(b=>(MAP!==2||b.roof)&&b.y1>=AMJ.roofMin&&b.y1<12&&(b.x1-b.x0)>1.1&&(b.z1-b.z0)>1.1&&Math.abs((b.x0+b.x1)/2)<WB(18)&&Math.abs((b.z0+b.z1)/2)<WB(18))}
 function amjSpot(far,not){const R=amjRoofs();let best=null,bs=-1e9;for(let i=0;i<16&&R.length;i++){const b=pick(R);if(b===not)continue;const x=rand(b.x0+.35,b.x1-.35),z=rand(b.z0+.35,b.z1-.35),d=Math.hypot(x-P.x,z-P.z);if(d<6||d>21)continue;
   const s=(far?d:-Math.abs(d-12))+(losIgn([x,b.y1+1.2,z],[P.x,P.y+1.2,P.z],b)?100:0);if(s>bs){bs=s;best={x,z,y:b.y1,b}}}return best}
 function spawnAmanojaku(){const p=amjSpot(false);if(!p)return null;const S=spawnYokai('amanojaku',0,{quiet:true});S.x=p.x;S.z=p.z;S.y=p.y;S.roof=p.b;S.st='aim';S.atkCd=rand(1.2,2);S.zipCd=1;dust([S.x,S.y,S.z],6,1.5);return S}
@@ -5673,7 +5783,7 @@ const LGS={kills:['⚔','Bajas',[250,1000,5000,20000,75000],[1,2,3,5,8]],ky:['�
 const LG=[];for(const s in LGS){const[ico,n,G,H]=LGS[s];G.forEach((g,i)=>LG.push({id:s+i,s,ico,n,g,h:H[i]}))}
 const MT0={};for(const N of MTN)MT0[N.id]=0;
 let META={gold:0,total:0,t:{},r:{t:0,r:0,s:0,h:0},s:{},lg:{},off:{},v:2};
-try{const q=JSON.parse(localStorage.getItem(MT.key)||'null'),o=x=>x&&typeof x==='object'?x:{};if(q&&typeof q==='object'){META={gold:+q.gold||0,total:+q.total||0,p20:q.p20?1:0,t:o(q.t),r:Object.assign({t:0,r:0,s:0,h:0},o(q.r)),s:o(q.s),lg:o(q.lg),off:o(q.off),v:2};
+try{const q=JSON.parse(localStorage.getItem(MT.key)||'null'),o=x=>x&&typeof x==='object'?x:{};if(q&&typeof q==='object'){META={gold:+q.gold||0,total:+q.total||0,p20:q.p20?1:0,f20:q.f20||o(q.s).wmaxF>=20?1:0,t:o(q.t),r:Object.assign({t:0,r:0,s:0,h:0},o(q.r)),s:o(q.s),lg:o(q.lg),off:o(q.off),v:2};
  if(!q.v&&META.total>0){for(const k of MT_OLDB)META.t[k]=1;if(META.p20)META.s.wmax=Math.max(META.s.wmax|0,20)}}}catch(_){}
 let MTS={...MT0},mtRun={bank:0},MTSEL=null,MTFROM='title',MTTAB=0;
 function mtLv(){let n=0;while(n<999&&META.total>=MT.lvNeed(n+1))n++;return n}
@@ -5697,18 +5807,23 @@ function lgNext(){const L=LGQ[0];if(!L)return;let el=document.getElementById('lg
 setTimeout(()=>{try{lgCheck(true)}catch(_){}},0);/* logros que ya se cumplían (oro total, armas, oleada 20) */
 function mtFmt(n){n=Math.floor(n);return n>=1e5?Math.round(n/1e3)+'k':n>=1e4?(n/1e3).toFixed(1).replace('.',',')+'k':String(n)}
 /* bosque: los enemigos son como si fueras FORH.ahead oleadas por delante (variantes, campeones, incursiones), con más vida, más daño y ataques más seguidos; a cambio, más oro y tama */
-const FORH={hp:2.6,dmg:1.6,cd:.7,ahead:8,champ:2.2,champCap:.5,gold:2.5,tama:1.5,two:10};
-const forOn=()=>MAP===1&&!TRAIN&&!SIEGE.on&&!horde300&&kgOn(),fw=()=>wave+(forOn()?FORH.ahead:0);
-const presOK=()=>!!META.p20,presOn=()=>!!(RUN&&RUN.pres&&!TRAIN&&!SIEGE.on&&!horde300),presHp=()=>(presOn()?MT.pres.hp:1)*(forOn()?FORH.hp:1)*(RUN&&!TRAIN&&RUN.nan&2?1.5:1);
-const champP=w=>{const c=KG.champ(w+(forOn()?FORH.ahead:0)),k=(presOn()?MT.pres.champ:1)*(forOn()?FORH.champ:1);return k>1?Math.min(forOn()?FORH.champCap:MT.pres.cap,c*k):c};
-function mtGold(n){if(!RUN||!kgReal()||horde300||!n)return;RUN.gold=(RUN.gold||0)+n*(1+MTS.gold+(KS.gold||0))*(presOn()?MT.pres.gold:1)*(forOn()?FORH.gold:1)*nanMul()}
+const FORH={hp:2.6,dmg:1.6,cd:.7,ahead:8,champ:2.2,champCap:.5,gold:2.5,tama:1.5,two:10,raid:3,zt:1.6};
+/* puerto fantasma: más suave que el bosque (allí ya aprietan la marea y el agua) */
+const PTOH={hp:1.8,dmg:1.35,cd:.85,ahead:5,champ:1.6,champCap:.45,gold:1.9,tama:1.3,two:15,raid:4,zt:1.3},MAPH0={cd:1};
+function MH(){return MAP===1?FORH:MAP===2?PTOH:MAPH0}
+const forOn=()=>MAP>0&&!TRAIN&&!SIEGE.on&&!horde300&&kgOn(),fw=()=>wave+(forOn()?MH().ahead:0);
+const presOK=()=>!!META.p20,presOn=()=>!!(RUN&&RUN.pres&&!TRAIN&&!SIEGE.on&&!horde300),presHp=()=>(presOn()?MT.pres.hp:1)*(forOn()?MH().hp:1)*(RUN&&!TRAIN&&RUN.nan&2?1.5:1);
+const champP=w=>{const c=KG.champ(w+(forOn()?MH().ahead:0)),k=(presOn()?MT.pres.champ:1)*(forOn()?MH().champ:1);return k>1?Math.min(forOn()?MH().champCap:MT.pres.cap,c*k):c};
+function mtGold(n){if(!RUN||!kgReal()||horde300||!n)return;RUN.gold=(RUN.gold||0)+n*(1+MTS.gold+(KS.gold||0))*(presOn()?MT.pres.gold:1)*(forOn()?MH().gold:1)*nanMul()}
 function mtResMul(){return(1+MTS.harv+MTS.bmaster)*nanMul()*(presOn()?1.5:1)*(forOn()?1.5:1)}
 function mtRes(k,n){if(!RUN||!kgReal()||horde300||!n)return;const R=RUN.res||(RUN.res={t:0,r:0,s:0});R[k]=(R[k]||0)+n*mtResMul()}
 function mtKill(e){const g=MT.gold,boss=isBoss(e);mtGold(boss?g.boss:e.kind==='oni'?(e.drip?g.drip:g.oni):e.flyer?FLY_.gold:e.kind?g.yokai:e.mini?g.mini:g.zombie);if(e.champ)mtGold(g.champ);
  if(boss){mtRes('t',8);if(forOn())mtRes('s',3)}else if(e.kind==='oni')mtRes('t',e.drip?.5:1);else if(e.kind)mtRes('r',e.flyer?.3:e.kind==='kurage'?.5:1+(e.var&&e.var!=='mini'&&YV[e.kind]&&e.var!==YV[e.kind].def?1:0));
  if(e.champ)mtRes('t',.5);if(e.zt==='bakudan'||e.zt==='kyo')mtRes('r',.25);
  if(!mtRec())return;mtSt('kills');if(boss)mtSt(e.kind==='ooni'?'kooni':e.kind==='omukade'?'komu':'kkar');else if(e.kind==='oni')mtSt('koni');else if(e.kind)mtSt('ky');if(e.champ)mtSt('kchamp');lgCheck()}
-function mtWave(){if(!kgOn())return;mtGold(MT.gold.wave(wave));if(forOn()||presOn())mtRes('s',1+Math.floor(wave/5));if(mtRec()){mtSt('waves');mtMax(MAP===1?'wmaxF':'wmax',wave);if(RUN.hitW!==wave)mtSt('nohit');lgCheck()}if(wave>=BOSS2&&MAP===0&&!TRAIN&&!SIEGE.on&&!horde300&&!META.p20){META.p20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'威',kan:'威',name:'¡MAPAS DESBLOQUEADOS!',desc:'🌸 Bosque de cerezos y 威 mapa de prestigio, en la armería'}),900)}}
+/* superar la oleada 20 del bosque abre el puerto (META.f20); quien ya lo hizo antes lo tiene por su récord wmaxF */
+function mtWave(){if(!kgOn())return;if(wave>=BOSS2&&MAP===1&&forOn()&&!META.f20){META.f20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'波',kan:'波',name:'¡PUERTO FANTASMA!',desc:'Mapa nuevo en la armería'}),900)}
+ mtGold(MT.gold.wave(wave));if(forOn()||presOn())mtRes('s',1+Math.floor(wave/5));if(mtRec()){mtSt('waves');mtMax(['wmax','wmaxF','wmaxP'][MAP],wave);if(RUN.hitW!==wave)mtSt('nohit');lgCheck()}if(wave>=BOSS2&&MAP===0&&!TRAIN&&!SIEGE.on&&!horde300&&!META.p20){META.p20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'威',kan:'威',name:'¡MAPAS DESBLOQUEADOS!',desc:'🌸 Bosque de cerezos y 威 mapa de prestigio, en la armería'}),900)}}
 /* pasa a la cuenta el oro de la partida que aún no se había contado; RUN.goldBk viaja en la partida guardada, así que continuar no lo duplica */
 function mtBank(){if(WPU.dirty)wpSave();if(!RUN||!kgReal()||horde300)return;const d=(RUN.gold||0)-(RUN.goldBk||0);let ch=0;if(d>0){RUN.goldBk=RUN.gold;META.gold+=d;META.total+=d;ch=1}
  const R=RUN.res,B=RUN.resBk||(RUN.resBk={t:0,r:0,s:0});if(R)for(const k in R){const x=R[k]-(B[k]||0);if(x>0){B[k]=R[k];META.r[k]=(META.r[k]||0)+x;ch=1}}if(ch){mtSave();mtCalc();lgCheck()}}
@@ -5791,7 +5906,7 @@ function kgRenderArm(){const A=KARM,skc={'Fácil':'#7dc48d','Media':'#e2c275','D
   <div class="kad">${un?R[2]+(RYU_UP[R[0]]&&cur===R[0]?'<span class="kup">'+RYU_UP[R[0]].map((x,i)=>`<i class="${ryuLevel(R[0])>=i+2?'on':''}">Nv ${i+2} · ${x}</i>`).join('')+'</span>':''):'Reto: vence a un jefe con la '+TYPE_N[t]+' en la mano'}</div></div>`};
  KGO.innerHTML=`<div class="krays" style="--kc:#c8102e"></div><div class="kwrap anim"><div class="khead"><div class="kbar"><button data-k="armBack" class="kb" type="button">← Menú</button><span class="kwave" style="text-align:center">Toca una ranura y elige arma</span><button data-k="armSet" class="kb" type="button">Ajustes</button></div><div class="ktitle">ARMERÍA</div></div>
  ${styRow(0)}${styRow(1)}${Object.keys(TYPE_N).every(wpOK)?'':`<div class="wphow${A.tip?' on':''}"><span>🔒</span><span>▶</span><span><small>${A.tip?'Coge '+TYPE_N[A.tip]+' del suelo':'Cógela del suelo'}</small></span><span>▶</span><span><small>${A.tip?'×'+wpNeed(A.tip)+' bajas':'Consigue bajas'}</small></span><span>▶</span><span>🔓</span></div>`}<div class="kgrid">${Object.keys(TYPE_N).map(tile).join('')}</div>
- ${SIEGE.on?'':`<div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de cerezos · supera la oleada '+BOSS2+' en la ciudad':KARM.map?'Mapa: Bosque de cerezos 難':'Mapa: Ciudad de la montaña'}${mapOK()?' · cambiar':''}</button></div>`}
+ ${SIEGE.on?'':`<div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de cerezos · supera la oleada '+BOSS2+' en la ciudad':'Mapa: '+MAPN[mapOK(KARM.map)?KARM.map|0:0]+(KARM.map?' 難':'')}${mapOK()?' · cambiar':''}${mapOK()&&!mapOK(2)?'<br><small>🔒 Puerto Fantasma · oleada '+BOSS2+' en el bosque</small>':''}</button></div>`}
  ${SIEGE.on?'':mtSwRow()}<div class="mtrow"><button data-k="mtOpen" data-v="arm" class="kb">Árbol · ${Math.floor(META.gold)} 🪙${MTN.some(mtBuyable)?' <b style="color:var(--red-hi)">●</b>':''}</button>${SIEGE.on?'':`<button data-k="mtPres" class="kb${KARM.pres&&presOK()?' act':''}" ${presOK()?'':'disabled'}>${presOK()?'威 Prestigio: '+(KARM.pres?'SÍ':'NO'):'Prestigio · supera la oleada '+BOSS2+' en la ciudad'}</button>`}</div>
  <button data-k="ago" class="kgo">${SIEGE.on?'🏯 EMPEZAR EL ASEDIO':'ENTRAR EN COMBATE'}</button></div>`}
 KGH.armBack=()=>goMenu();
@@ -5802,15 +5917,15 @@ KGH.aw=b=>{KARM.tip=null;const t=b.dataset.t,A=KARM,o=A.w.indexOf(t);if(o>=0&&o!
 KGH.asel=b=>{KARM.sel=+b.dataset.j;kgRenderArm()};
 KGH.asty=b=>{const t=KARM.w[+b.dataset.j];KARM.sty[t]=b.dataset.v||null;sfx('swish');kgRenderArm()};
 KGH.ago=()=>{const A=KARM;try{localStorage.setItem('stickronin_arm',JSON.stringify({w:A.w,sty:A.sty,pres:A.pres,map:A.map,sw:A.sw,nan:A.nan}))}catch(_){}const sg=SIEGE.on;RUN.sw=!sg&&mtSwOpts().includes(A.sw)?A.sw:1;RUN.nan=sg?0:(A.nan|0)&mtNanMask();
- RUN.wpn=A.w.map(t=>genWeapon(t));RUN.sty={};for(const t of A.w)if(A.sty[t]&&RYUM.u[t])RUN.sty[t]=A.sty[t];RUN.pres=!sg&&A.pres&&presOK()?1:0;wIdx=0;RUN.map=!sg&&A.map&&mapOK()?1:0;setMap(RUN.map);if(RUN.map){P.x=0;P.y=0;P.z=2}mtStart();refreshSM();updWUI();sfx('ready');inkSlash('#e2c275');if(sg)banner('🏯 ASEDIO · '+TYPE_N[RUN.wpn[0].type].toUpperCase());kgOfferScreen('start')};
-const mapOK=()=>!!META.p20;/* el bosque (y el prestigio) se abren al superar la oleada 20 en las azoteas, también en pruebas (dev); para mirarlo sin ganarlo queda el dojo */
+ RUN.wpn=A.w.map(t=>genWeapon(t));RUN.sty={};for(const t of A.w)if(A.sty[t]&&RYUM.u[t])RUN.sty[t]=A.sty[t];RUN.pres=!sg&&A.pres&&presOK()?1:0;wIdx=0;RUN.map=!sg&&A.map&&mapOK()&&mapOK(+A.map)?+A.map:0;setMap(RUN.map);if(RUN.map){P.x=0;P.y=0;P.z=2}mtStart();refreshSM();updWUI();sfx('ready');inkSlash('#e2c275');if(sg)banner('🏯 ASEDIO · '+TYPE_N[RUN.wpn[0].type].toUpperCase());kgOfferScreen('start')};
+const mapOK=id=>id===2?!!META.f20:!!META.p20;/* el bosque (y el prestigio) se abren al superar la oleada 20 en las azoteas, también en pruebas (dev); para mirarlo sin ganarlo queda el dojo */
 function mtSwOpts(){return[1,5,10,15,20].filter(w=>w===1||(META.t['sw'+w]|0))}
 function mtNanMask(){let m=0;[1,2,3].forEach(i=>{if(META.t['nan'+i]|0)m|=1<<(i-1)});return m}
 function mtSwRow(){const o=mtSwOpts(),mk=mtNanMask(),A=KARM;if(!o.includes(A.sw))A.sw=1;A.nan=(A.nan|0)&mk;if(o.length<2&&!mk)return'';const NN=['Viento','Hierro','Sangre'];
  return`<div class="mtsw">${o.length>1?`<div class="mtswr"><b>道 Empezar en</b><div class="mtseg">${o.map(w=>`<button data-k="swT" data-v="${w}" class="${A.sw===w?'on':''}" aria-pressed="${A.sw===w}">${w===1?'1':w}</button>`).join('')}</div></div>`:''}${mk?`<div class="mtswr"><b>難 Retos</b><div class="mtseg">${[1,2,3].filter(i=>mk&(1<<(i-1))).map(i=>{const N=mtNode('nan'+i),on=!!(A.nan&(1<<(i-1)));return`<button data-k="nanT" data-i="${i}" class="nan${on?' on':''}" aria-pressed="${on}">${N.ico} ${NN[i-1]}</button>`}).join('')}</div>${A.nan?`<span class="mtnan">Botín ×${nanMulOf(A.nan).toFixed(1).replace('.',',')}</span>`:''}</div>`:''}</div>`}
 KGH.swT=b=>{const o=mtSwOpts(),v=+b.dataset.v;if(!o.includes(v))return;KARM.sw=v;sfx('swish');kgRenderArm()};
 KGH.nanT=b=>{const i=+b.dataset.i;KARM.nan=(KARM.nan|0)^(1<<(i-1));sfx(KARM.nan&(1<<(i-1))?'boom':'swish');kgRenderArm()};
-KGH.mapT=()=>{if(!mapOK())return;KARM.map=KARM.map?0:1;sfx('swish');kgRenderArm()};
+KGH.mapT=()=>{if(!mapOK())return;let m=((KARM.map|0)+1)%3;while(m&&!mapOK(m))m=(m+1)%3;KARM.map=m;sfx('swish');kgRenderArm()};
 // ---------- marcador en pantalla ----------
 let kgHudK='';
 function kgHudUpd(){const el=$('kgHud');if(!el)return;if(!KS.on||!RUN||!RUN.kg){if(kgHudK){el.innerHTML='';kgHudK=''}return}const G=RUN.kg,hk=G.hok&&G.hok[G.hokSel];
@@ -6320,16 +6435,18 @@ function savedRun(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));if(!(
 function saveRun(){if(TRAIN||horde300||!RUN)return;mtBank();try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,wave,hp:P.hp,kills,wIdx,UID,RUN,t:Date.now()}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function continueRun(){const d=savedRun();if(!d)return startGame();KGskip=1;startGame();KGskip=0;mtRun={bank:0};zs.length=0;miniQueue.length=0;waveQueue=0;
- RUN=d.RUN;setMap(RUN.map&&mapOK()?1:0);if(RUN.map&&mapOK()){P.x=0;P.z=2}if(RUN.kg&&RUN.kg.fus)for(const id in RUN.kg.fus)if(FUS[id]&&!Object.values(RUN.kg.slots||{}).some(c=>c.fus===id))fusMerge(id);/* fusiones de antes: se unen en una ranura */
+ RUN=d.RUN;setMap(RUN.map&&mapOK(+RUN.map)?+RUN.map:0);if(MAP){P.x=0;P.z=2}if(RUN.kg&&RUN.kg.fus)for(const id in RUN.kg.fus)if(FUS[id]&&!Object.values(RUN.kg.slots||{}).some(c=>c.fus===id))fusMerge(id);/* fusiones de antes: se unen en una ranura */
  wave=d.wave;P.hp=d.hp;kills=d.kills||0;wIdx=d.wIdx||0;UID=Math.max(UID,d.UID||1);RUN.chestW=wave;refreshSM();updWUI();openForge()}
 /* ================= DOJO (entrenamiento) ================= */
 var TRAIN=null;
 function startDojo(){startGame();zs.length=0;miniQueue.length=0;TRAIN={god:true,freeze:false,slot:0};wave=1;waveQueue=0;waveBreak=0;banner('DOJO');hudShow(true);openDojo()}
 function dojoSpawn(kind,n){
  for(let i=0;i<n;i++){const a=Math.random()*6.283,d=rand(5,8),x=clamp(P.x+Math.sin(a)*d,-WB(19),WB(19)),z=clamp(P.z+Math.cos(a)*d,-WB(19),WB(19));
-  if(kind==='zombie'||kind==='mini'||kind.startsWith('zt:')){addZombie(x,groundAt(x,30,z),z,kind==='mini');const e=zs[zs.length-1];if(kind.startsWith('zt:')){const t=kind.slice(3);e.zt=t;e.col=new THREE.Color(ZTYPE[t].c)}if(TRAIN.freeze){e.spd0=e.speed;e.speed=0}}
+  if(MAP===2&&(kind==='zombie'||kind==='mini'||kind.startsWith('zt:'))){const q=ykSpot(...mapPull(x,z,1.5),.4);addZombie(q[0],q[2],q[1],kind==='mini');if(kind.startsWith('zt:')){const e=zs[zs.length-1],t=kind.slice(3);e.zt=t;e.col=new THREE.Color(ZTYPE[t].c)}if(TRAIN.freeze){const e=zs[zs.length-1];e.spd0=e.speed;e.speed=0}}
+  else if(kind==='zombie'||kind==='mini'||kind.startsWith('zt:')){addZombie(x,groundAt(x,30,z),z,kind==='mini');const e=zs[zs.length-1];if(kind.startsWith('zt:')){const t=kind.slice(3);e.zt=t;e.col=new THREE.Color(ZTYPE[t].c)}if(TRAIN.freeze){e.spd0=e.speed;e.speed=0}}
   else if(kind==='amanojaku'){spawnAmanojaku()}
- else if(kind==='spider'){spawnSpider();const S=zs[zs.length-1];S.x=x;S.z=z;S.y=groundAt(x,30,z)}
+ else if(kind==='spider'){spawnSpider();if(MAP===2)continue;const S=zs[zs.length-1];S.x=x;S.z=z;S.y=groundAt(x,30,z)}
+  else if(MAP===2)spawnYokai(kind,a);
   else{const S=spawnYokai(kind,a);S.x=x;S.z=z;S.y=groundAt(x,30,z)+(kind==='tengu'||kind==='karasu'||kind==='ittan'?4:kind==='kurage'?3:0)}}
 }
 function dojoFreeze(on){TRAIN.freeze=on;for(const e of zs){if(e.kind||e.spider){e.atkCd=on?1e9:1;continue}if(on){if(e.spd0===undefined)e.spd0=e.speed;e.speed=0;e.atkCd=1e9}else{if(e.spd0!==undefined)e.speed=e.spd0;e.atkCd=1}}}
@@ -6340,7 +6457,7 @@ function renderDojo(){const T=TRAIN,W=RUN.wpn[T.slot];
  {const R=RYU[W.type],c=RUN.sty&&RUN.sty[W.type],lv=T.styLv||1;h+=`<div class="sec">Estilo (aquí puedes probarlo aunque no lo tengas)</div><div class="row"><button data-d="sty" data-v="" class="${c?'':'on'}">基 Básico</button><button data-d="sty" data-v="${R[0]}" class="${c?'on':''}">流 ${R[1]}</button>${c?`<button data-d="slv">Nivel ${lv} ▸</button>`:''}</div>${c?`<div class="sec" style="text-transform:none;opacity:.85">${R[2]}${RYU_UP[c]?' · '+RYU_UP[c].slice(0,lv-1).map((x,i)=>'Nv '+(i+2)+': '+x).join(' · '):''}</div>`:''}`}
  h+=`<div class="sec">Hacer aparecer</div><div class="gr">${[['zombie',1,'Zombie'],['zombie',10,'10 zombies'],['zombie',50,'50 zombies'],['mini',5,'5 minis'],['spider',1,'Araña'],['oni',1,'鬼 Oni'],['kappa',1,'河 Kappa'],['kasa',1,'傘 Kasa'],['rokuro',1,'首 Cuello largo'],['tengu',1,'狗 Tengu'],['amanojaku',1,'邪 Arquero de tejados'],['nureonna',1,'濡 Mujer serpiente'],['kurage',3,'海 Medusas'],['karasu',4,'烏 Cuervos'],['ittan',1,'綿 Ittan-momen'],['zt:bakudan',3,'爆 Zombi bomba'],['zt:kyo',3,'狂 Zombi furioso'],['omukade',1,'百 Ōmukade'],['okami',3,'狼 Lobos']].map(([k,n,l])=>`<button data-d="sp" data-v="${k}" data-n="${n}">${l}</button>`).join('')}</div>`;
  h+=`<div class="sec">Dar emblemas (3 del mismo juego = transformación)</div><div class="gr">${KAMON_IDS.map(id=>`<button data-d="km" data-v="${id}"><span>${KAMON[id].ico}</span>${KAMON[id].n}${RUN.kg.kam[id]?' ×'+RUN.kg.kam[id]:''}</button>`).join('')}</div>`;
- h+=`<div class="sec">Opciones</div><div class="row"><button data-d="god" class="${T.god?'on':''}">Invencible</button><button data-d="freeze" class="${T.freeze?'on':''}">Enemigos quietos</button></div><div class="row" style="margin-top:6px"><button data-d="clear">Borrar enemigos</button><button data-d="forge">⛩ Probar bendiciones</button><button data-d="chest">金 Probar cofre</button>${T.mp?'':`<button data-d="map">${MAP?'🏯 Ir a la ciudad':'🌸 Ir al bosque (prueba)'}</button>`}<button data-d="exit">Salir al menú</button></div>`;
+ h+=`<div class="sec">Opciones</div><div class="row"><button data-d="god" class="${T.god?'on':''}">Invencible</button><button data-d="freeze" class="${T.freeze?'on':''}">Enemigos quietos</button></div><div class="row" style="margin-top:6px"><button data-d="clear">Borrar enemigos</button><button data-d="forge">⛩ Probar bendiciones</button><button data-d="chest">金 Probar cofre</button>${T.mp?'':`<button data-d="map">${['🌸 Ir al bosque (prueba)','⚓ Ir al puerto (prueba)','🏯 Ir a la ciudad'][MAP]}</button>${MAP===2?`<button data-d="tide" class="${PTO.demo?'on':''}">🌊 Marea carmesí</button>`:''}`}<button data-d="exit">Salir al menú</button></div>`;
  $('dojo').innerHTML=`<div class="fin">${h}</div>`}
 function openDojo(){state='dojo';hudShow(false);renderDojo();$('dojo').style.display='block'}
 function closeDojo(){$('dojo').style.display='none';state='play';hudShow(true);refreshSM();updWUI()}
@@ -6355,7 +6472,8 @@ function dojoAct(e){const el=e.target.closest('[data-d]');if(!el)return;const T=
  else if(a==='god')T.god=!T.god;
  else if(a==='freeze')dojoFreeze(!T.freeze);
  else if(a==='clear'){zs.length=0;miniQueue.length=0;delayedMinis.length=0;CORPSES.length=0;frags.length=0}
- else if(a==='map'){zs.length=0;CORPSES.length=0;frags.length=0;setMap(MAP?0:1);P.x=0;P.y=0;P.z=MAP?2:-2;P.vx=P.vy=P.vz=0;P.fly=null;P.grap=null}
+ else if(a==='map'){zs.length=0;CORPSES.length=0;frags.length=0;setMap((MAP+1)%3);P.x=0;P.y=0;P.z=MAP?2:-2;P.vx=P.vy=P.vz=0;P.fly=null;P.grap=null}
+ else if(a==='tide'){PTO.demo=!PTO.demo;return closeDojo()}
  else if(a==='forge'){$('dojo').style.display='none';hudShow(true);return openForge()}
  else if(a==='chest'){$('dojo').style.display='none';if(RUN&&RUN.kg){CHR=[];for(let k=0;k<3;k++){const r=chRoll(RUN.kg);chApply(RUN.kg,r);CHR.push(r)}refreshSM();state='forge';hudShow(false);kgOverlay('cho').dataset.mode='chest';chRender(true)}return}
  else if(a==='exit'){$('dojo').style.display='none';TRAIN=null;state='title';zs.length=0;showTitle();hudShow(false);return}
@@ -6563,7 +6681,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Avisos 危:</b> antes de un ataque fuerte, los onis y los jefes muestran 危 encima y marcan en rojo la zona del golpe en el suelo. Cuando la zona se llena, llega el golpe: sal con un dash (si lo haces justo, esquiva perfecta).</p>
    <p><b>Postura 幹 y 殺:</b> Ō-oni, Karura y Ōmukade tienen una barra amarilla bajo la vida. Se llena con tus golpes (más por la espalda y mucho con la esquiva perfecta). Llena, el jefe queda aturdido con 殺 encima: tu siguiente golpe le quita casi una quinta parte de la vida.</p>
    <p><b>Cofres 箱:</b> al matar se llena la barra 箱 del marcador; entonces aparece un cofre (marca 箱). Pisarlo te da un objeto 具 o sube uno tuyo (hasta nivel 5, 6 distintos). Dos objetos de la misma pareja a nivel 3 te transforman. Los jefes dejan un cofre dorado con 3.</p>
-   <p><b>Árbol del rōnin:</b> 7 ramas con 60 habilidades que se quedan para siempre. Se pagan con 🪙 oro, 角 cuernos (onis y jefes), 霊 esencia (monstruos), 桜 pétalos (bosque y prestigio) y 印 medallas, que dan los logros (pestaña 印). Algunas piden además un logro. En 鬼 Bestiario desbloqueas enemigos (más oro; puedes apagarlos); en 道 Camino, empezar en la oleada 5, 10, 15 o 20 y los retos 難 (más difícil, más botín). Ambos se eligen en la armería.</p>
+   <p><b>Árbol del rōnin:</b> 7 ramas con 60 habilidades que se quedan para siempre. Se pagan con 🪙 oro, 角 cuernos (onis y jefes), 霊 esencia (monstruos), 桜 pétalos (bosque, puerto y prestigio) y 印 medallas, que dan los logros (pestaña 印). Algunas piden además un logro. En 鬼 Bestiario desbloqueas enemigos (más oro; puedes apagarlos); en 道 Camino, empezar en la oleada 5, 10, 15 o 20 y los retos 難 (más difícil, más botín). Ambos se eligen en la armería.</p>
    <p><b>En el aire:</b> ⚔ ejecuta el golpe en caída (con ofuda te teletransportas al suelo con onda). Salta sobre las cabezas y vuelve a saltar para pisotearlos. Los trozos cortados se levantan como mini zombis: acaba con todos.</p>
    <p><b>Voladores (tengu, cuervos e ittan-momen):</b> engánchalos con el gancho para colgarte en vuelo; ataca para rematarlos, pulsa <b>SALTO</b> para soltarte o <b>GANCHO</b> para saltar al siguiente. Encadenar bajas aéreas cura y reduce recarga.</p>
    <p><b>Objetivos:</b> en algunas oleadas aparece uno. <b>Campana maldita:</b> 3 golpes despiertan campeones; véncelos y deja un cofre. <b>Círculo sagrado:</b> pelea dentro hasta llenarlo y sube una bendición. <b>Zorro dorado:</b> corre por los tejados; alcánzalo con el gancho.</p>
@@ -6571,6 +6689,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Armería (2 armas):</b> empiezas con Katana, Nitō, Yumi y Tanegashima; las otras 8 se desbloquean recogiéndolas del suelo y sumando bajas (Kanabō 200, Naginata 300, Kama 400, Shuriken 500, Tekkō 600, Ofuda 700, Ōdachi 800, Kusarigama 1000). Vence a un jefe con un arma para abrir su estilo 流. Si el móvil va justo, baja la calidad o apaga <b>Modelos 3D</b> en <b>Ajustes → Gráficos</b> (donde también tienes los shaders Sumi-e, sonido y controles).</p>
    <p><b>Bendiciones 護:</b> cada oleada aparece un santuario (dos cada 3 oleadas) que ofrece 1 de 3 cartas por botón, incluyendo esquiva perfecta 避 (cámara lenta, siguiente golpe ×2 y una carga de dash de vuelta). 2 dioses abren dúos 結; 3 bendiciones del mismo, su legendaria ★. Los <b>emblemas 鬼</b> (3 del mismo juego) te transforman, y las <b>almas 魂</b> se gastan en la tienda del tanuki, en cambios de cartas o curación.</p>
    <p><b>Ciudad de la montaña:</b> pueblo abajo, terraza de la torre a 4 m, castillo a 8 m, colina de la pagoda al otro lado del barranco (puentes cubiertos) y santuario de los arcos rojos, rodeado por una valla de tablas y bambú con el bosque detrás. Sube por las escalinatas o con el gancho; los zombis trepan por las rocas y las esquinas de las casas. Hay 4 secretos 秘 (rombo rojo): el primero de cada sitio en cada partida da un cofre dorado, oro y una medalla 印.</p>
+   <p><b>Puerto Fantasma:</b> se abre al superar la oleada 20 del bosque. Playa en el centro, muelles a los lados y dos barcos encallados con mástiles para dar la vuelta con el gancho. Cada 5 oleadas sube la <b>marea carmesí 波</b>: en el agua todos van un 20 % más lentos y los rayos saltan más lejos; los muelles y las cubiertas quedan secos. La plancha entre los barcos se rompe con mucho peso.</p>
    <h3>Enemigos, jefes y progresión</h3>
    <p><b>Monstruos y campeones:</b> aparecen arañas, onis de colores, variantes de minijefes desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. El arquero de tejados huye con gancho (tráelo con el tuyo), la mujer serpiente escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte). Desde la oleada 6 cazan manadas de lobos 狼: te rodean y saltan a morder de uno en uno; el aviso 危 en línea marca su salto, apártate de lado.</p>
    <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni, Karura y el ciempiés gigante <b>Ōmukade 百</b>, que trepa las terrazas para alcanzarte y se estrella contra la pared si esquivas su embestida) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de cerezos</b> y el mapa de prestigio.</p>
@@ -6814,7 +6933,7 @@ function hbTick(dt){if(P.dead){P.pvBn=P.pvSlowT=P.pvWd=P.pvCh=P.pvSh=P.pvMk=0;P.
  if(P.pvWd>0){P.pvWd-=dt;if(P.pvWd<=0){P.hp-=P.pvWdD;ring([P.x,P.y,P.z],1.1,.3);spray([P.x,P.y+1.1,P.z],[0,1,0],14,5,.8);sfx('blunt');dmgFlash=.4}}
  if(P.pvCh>0)P.pvCh-=dt;if(P.pvSh>0)P.pvSh-=dt;if(P.pvMk>0)P.pvMk-=dt;
  if(P.hp<=0&&mpHunt())mpDie(NET.lastBy)}
-const hbSlow=()=>P?(P.pvSlowT>0?(P.pvSlowK??1):1)*(P.psT>0?PSN.slow:1):1;
+const hbSlow=()=>P?ptoSlow(P)*(P.pvSlowT>0?(P.pvSlowK??1):1)*(P.psT>0?PSN.slow:1):1;
 // lo que se ve: estados en ti y en los demás, y el brillo del arma
 function hbFx(){return{bn:P.pvBn>0?3:0,fr:P.pvSlowT>0?3:0,frz:P.pvSlowT>0&&(P.pvSlowK??1)<.5?1:0,sh:P.pvSh>0?1:0,wd:P.pvWd>0?P.pvWd:0,mk:P.pvMk>0?1:0,ch:P.pvCh>0?1:0}}
 function hbDraw(){if(!mpHunt())return;
@@ -7313,9 +7432,9 @@ function arEnter(){const S=ARS;S.on=true;S.bg=scene.background;S.fn=scene.fog.ne
 function arHide(){const S=ARS;S.hMap=MAP;
  scene.traverse(o=>{if(o.isPoints&&o.material&&o.material.isPointsMaterial&&o.material.sizeAttenuation){if(!S.pts.includes(o)){o.userData.arSz=o.material.size;S.pts.push(o)}}if(o.isSprite)arSpr(o)});
  /* cielo, mar de nubes, cascadas y pétalos del bosque: son sombreadores propios que no se recortan y flotarían por la habitación */
- for(const g of[FOREST,TOWN.g])if(g)g.traverse(o=>{if(o.isMesh&&o.visible&&o.material&&o.material.isShaderMaterial&&(o.frustumCulled===false||o.position.y<-2)){o.visible=false;S.hid.push(o)}});
+ for(const g of[FOREST,PUERTO,TOWN.g])if(g)g.traverse(o=>{if(o.isMesh&&o.visible&&o.material&&o.material.isShaderMaterial&&(o.frustumCulled===false||o.position.y<-2)){o.visible=false;S.hid.push(o)}});
  /* siluetas del horizonte (~95 mallas que se recortaban enteras: medio coste de dibujo) y la caja lisa de debajo del suelo, que taparía los pedazos del borde */
- for(const c of scene.children)if(c.visible&&c!==FOREST&&c!==TOWN.g&&c!==XRS.rig)c.traverse(o=>{if(!o.isMesh||!o.visible||!o.frustumCulled||!o.geometry)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const b=g.boundingSphere;if(!b)return;o.updateWorldMatrix(true,false);const q=b.clone().applyMatrix4(o.matrixWorld);if(Math.hypot(q.center.x,q.center.z)-q.radius>BOUND+3||(MAP===0&&g.type==='BoxGeometry'&&q.radius>40)){o.visible=false;S.hid.push(o)}});}
+ for(const c of scene.children)if(c.visible&&c!==FOREST&&c!==PUERTO&&c!==TOWN.g&&c!==XRS.rig)c.traverse(o=>{if(!o.isMesh||!o.visible||!o.frustumCulled||!o.geometry)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const b=g.boundingSphere;if(!b)return;o.updateWorldMatrix(true,false);const q=b.clone().applyMatrix4(o.matrixWorld);if(Math.hypot(q.center.x,q.center.z)-q.radius>BOUND+3||(MAP===0&&g.type==='BoxGeometry'&&q.radius>40)){o.visible=false;S.hid.push(o)}});}
 /* escenario en AR: qué se dibuja depende de la ventana de la mesa, no de la mirada (popping), y el borde se rompe en pedazos.
  Ciudad: una sola malla con instancias por pieza (solo las que tocan la ventana) en vez de una por celda de 27 m: menos llamadas. El resto: capa 0 fuera de la ventana */
 const arCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -7329,7 +7448,7 @@ function arTown(){const S=ARS,by={},M=new THREE.Matrix4();S.town=[];const sh=!ar
   S.town.push({I,L:L.map(p=>{const m=new THREE.Matrix4();p.I.getMatrixAt(p.i,m);const c=b.center.clone().applyMatrix4(m);return{m,x:c.x,z:c.z,r:b.radius*m.getMaxScaleOnAxis()}})})}
  const m0=TOWN.inst[0]&&TOWN.inst[0].material;if(m0)arDef(m0,sh?'SR_SHARD':'SR_TILE');for(const I of TOWN.inst)I.visible=false}
 function arScene(){const S=ARS;if(S.hMap!==MAP)arHide();if(MAP===0&&TOWN.ready&&!S.town)arTown();
- const G=MAP===1?FOREST:TOWN.g;if(!G)return;if(MAP===1)G.name='BOSQUE';
+ const G=MAP===1?FOREST:MAP===2?PUERTO:TOWN.g;if(!G)return;if(MAP===1)G.name='BOSQUE';
  if(S.mapG!==G||S.mapN!==G.children.length){S.mapG=G;S.mapN=G.children.length;S.k='';if(S.geo)for(const q of S.geo)q.o.layers.mask=1;S.geo=[];const mine=new Set((S.town||[]).map(t=>t.I)),sh=!arCalm();
   G.traverse(o=>{if(!o.isMesh||mine.has(o)||TOWN.inst.includes(o))return;const m=o.material;if(m&&m.isMeshLambertMaterial){/* suelo y terrazas (triángulos pequeños, sin índices): pedazos; lo demás, losas */
      if(sh&&G===TOWN.g&&!o.isInstancedMesh&&!o.geometry.index&&o.geometry.getAttribute('position').count>3000&&o!==TOWN.fb&&arShard(o.geometry,1))arDef(m,'SR_SHARD');else arDef(m,'SR_TILE')}
@@ -7341,7 +7460,7 @@ function arScene(){const S=ARS;if(S.hMap!==MAP)arHide();if(MAP===0&&TOWN.ready&&
  if(S.town&&MAP===0)for(const t of S.town){let n=0;for(const p of t.L)if(XRS.sees(p.x,p.z,p.r+1.2))t.I.setMatrixAt(n++,p.m);t.I.count=n;t.I.visible=n>0;t.I.instanceMatrix.needsUpdate=true}}
 function arSceneOff(){const S=ARS;pMat.uniforms.uWin.value.set(0,0,1e6,1e6);if(S.geo)for(const q of S.geo)q.o.layers.mask=1;if(S.town){for(const t of S.town){TOWN.g.remove(t.I);t.I.dispose()}for(const I of TOWN.inst)I.visible=true}S.town=S.geo=S.mapG=null;S.k=''}
 function arExit(){const S=ARS;if(!S.on)return;S.on=false;arSceneOff();scene.background=S.bg||BGC;scene.fog.near=S.fn;scene.fog.far=S.ff;
- for(const o of S.hid)o.visible=true;for(const o of MAP0)o.visible=MAP===0;if(FOREST)FOREST.visible=MAP===1;for(const o of S.pts)o.material.size=o.userData.arSz;S.hid=[];S.pts=[];
+ for(const o of S.hid)o.visible=true;for(const o of MAP0)o.visible=MAP===0;if(FOREST)FOREST.visible=MAP===1;if(PUERTO)PUERTO.visible=MAP===2;for(const o of S.pts)o.material.size=o.userData.arSz;S.hid=[];S.pts=[];
  if(window.SUMIE&&SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(!!KGFX.smBtn);
  quality=S.q;sun.castShadow=S.cast;applyQuality();mapLook();last=performance.now();requestAnimationFrame(frame);
  if(state==='play')hudShow(true);banner('🥽 Fuera de la mesa')}
@@ -7379,6 +7498,7 @@ const ARI={play:'<path d="M7 4.5 19.5 12 7 19.5z" fill="C"/>',katanas:'<path d="
  casa:'<path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10"/><path d="M8.500 13v-1.500H10M15.500 13v-1.500H14M8.500 16v1.500H10M15.500 16v1.500H14"/>',ojo:'<path d="M2.500 12C6.500 5.500 17.500 5.500 21.500 12 17.500 18.500 6.500 18.500 2.500 12z"/><circle cx="12" cy="12" r="3" fill="C"/>',
  rank:'<path d="M3 21h18M4.500 21v-7h5v7M9.500 21V8h5v13M14.500 21v-10h5v10" fill="C" fill-opacity=".25"/><path d="M12 2.200l.8 1.700 1.900.2-1.400 1.300.4 1.800-1.700-.9-1.700.9.4-1.800-1.400-1.300 1.900-.2z" fill="C"/>',
  bosque:'<path d="M12 21v-9M12 16l-4-3M12 14l4-3"/><circle cx="12" cy="6" r="3.500" fill="#f2a7bd" stroke="#f2a7bd"/><circle cx="6.500" cy="10.500" r="3" fill="#f2a7bd" stroke="#f2a7bd"/><circle cx="17.500" cy="9" r="3" fill="#f2a7bd" stroke="#f2a7bd"/>',ciudad:'<path d="M2.500 10Q8 9 12 4q4 5 9.500 6M5 10v4h14v-4M3 16.500Q8 16 8 14M21 16.500Q16 16 16 14M6 17v4h12v-4M11 21v-3h2v3" fill="C" fill-opacity=".2"/>',
+ puerto:'<path d="M3 14h18l-3 5H6z" fill="C" fill-opacity=".35"/><path d="M12 14V3M6 6h12M7 6c-.500 2 .500 4 0 6h10c.500-2-.500-4 0-6"/><path d="M2 21.500q2.500-1.500 5 0t5 0 5 0 5 0" stroke="#c8102e"/>',
  prestigio:'<path d="M3 18h18L19.500 8l-4.500 4-3-7-3 7L4.500 8z" fill="C" fill-opacity=".35"/>',bolsa:'<path d="M8 8C4 11 3 21 7 21h10c4 0 3-10-1-13z" fill="#8a1526" stroke="#e2c275"/><path d="M7.500 8h9M9 8C8 5 6.500 4.500 7 3l3 1.500L12 3l2 1.500L17 3c.5 1.500-1 2-2 5" stroke="#e2c275"/><circle cx="12" cy="14.500" r="2.600" fill="#e2c275" stroke="none"/>',
  son:'<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="C" fill-opacity=".35"/><path d="M15 9c1.800 1.800 1.800 4.200 0 6M17.500 6.500c3.400 3.400 3.400 7.600 0 11"/>',pad:'<path d="M6.500 8h11c5 0 5 10 1.500 10-2 0-2-3-4-3H9c-2 0-2 3-4 3C1.500 18 1.500 8 6.500 8z"/><path d="M7 11.500h3M8.500 10v3"/><circle cx="16" cy="11.500" r="1" fill="C"/>',
  mando:'<circle cx="12" cy="7" r="4.500"/><path d="M9.500 11l-1 8c-.2 2.500 6.500 2.500 7 0l-1-8" fill="C" fill-opacity=".25"/>'};
@@ -7397,7 +7517,7 @@ function arDesc(e){const D=e.dataset,k=D.k||'',cl=c=>e.classList.contains(c),q=c
  if(D.d==='slot'){const t=RUN.wpn[+D.v].type;return{kind:'btn',r:'slot',type:t,ic:'#e2c275',label:'①②'[+D.v]+' '+TYPE_N[t],on:cl('on')}}
  if(k==='asel'){const j=+D.j,t=KARM.w[j];return{kind:'btn',r:RYUM.u[t]?'sty'+j:'slot',type:t,ic:'#e2c275',label:'①②'[j]+' '+TYPE_N[t],on:KARM.sel===j}}
  if(k==='asty'){const t=KARM.w[+D.j];return{kind:'btn',r:'sty'+D.j,ico:D.v?'流':'基',ic:'#e2c275',label:D.v?RYU[t][1]+' '+ryuLevel(RYU[t][0]):'Básico',on:cl('on')}}
- if(k==='mapT')return{kind:'btn',r:'arm',svg:KARM.map?'bosque':'ciudad',label:KARM.map?'Bosque':'Ciudad',on:!!KARM.map};
+ if(k==='mapT')return{kind:'btn',r:'arm',svg:['ciudad','bosque','puerto'][KARM.map|0],label:['Ciudad','Bosque','Puerto'][KARM.map|0],on:!!KARM.map};
  if(k==='mtPres')return{kind:'btn',r:'arm',svg:'prestigio',ic:'#e2c275',label:'威',tog:!!KARM.pres};
  if(k==='mtOpen')return{kind:'btn',r:'arm',svg:'tree',label:Math.floor(META.gold)+' 🪙'};
  if(k==='swT')return{kind:'btn',r:'sw',label:'波 '+D.v,on:cl('on')};if(k==='nanT')return{kind:'btn',r:'nan',ico:mtNode('nan'+D.i).ico,label:'難',tog:cl('on')};
