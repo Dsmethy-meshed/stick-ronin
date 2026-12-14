@@ -22,19 +22,20 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.8 publicada en main (13 dic 2026): todo lo que había en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-13 23:59",
-    updatedBy: "Claude Code — v1.8 publicada",
+    updatedAt: "2026-12-14 19:05",
+    updatedBy: "Antigravity (Gemini) — Auditoría 5h y Plan «2.ª Campaña por venir»",
     activePhaseId: "f1-combate",
     summary:
-      "Survivor hack-and-slash de oleadas. En dev: LANZAR = especial o una de 2 cargas de dash; esquiva perfecta 避 devuelve carga; avisos 危 con zona roja en los ataques fuertes; postura 体幹 en Ō-oni y Karura con ejecución 忍殺; cofres 箱 cada X bajas con objetos pasivos 道具 que, en parejas, transforman (Henge); 4.ª rama 宝 Tesoro en el árbol; y curva más dura desde la oleada 10. Falta que Daniel lo pruebe en Android."
+      "Survivor hack-and-slash de oleadas (v1.8 publicada en main; pruebas y plan nuevo en dev). Completada auditoría autónoma multi-agente de 5h sobre dev (>100 partidas reales en Chrome headless + 20.000 simulaciones Monte-Carlo): catalogados 20 bugs/hallazgos (B-01..B-20) y diseñada la nueva fase C2 «2.ª Campaña por venir» (rebalanceo empírico, mejoras visuales Sumi-e, 3 nuevos biomas, Contratos de Calamidad 災 y Altar Kintsugi)."
   },
 
   handoff: {
     whereWeLeftOff:
-      "Implementados y verificados en local (41/41 tests Vitest + Chrome Playwright E2E + capturas visuales): (1) f2-7 Locomoción procedural de enemigos (engine/procedural-locomotion.js con Foot-IK analítico de 2 huesos, Foot Locking sin patinaje, muelles de lean/bank/bob/hit-react y brazos reactivos + SRCrowd ampliado de 2 a 6 marchas procedurales en GPU); (2) f2-3 Jefe nuevo Ōmukade 大百足 (engine/worm-boss.js: cadena Verlet de 18 segmentos con restricciones de distancia y ángulo máximo, deslizamiento suave por obstáculos con SRPhysics, 36 patas IK en onda metacrónica, renderizado InstancedMesh Sumi-e, avisos 危, postura BPO y ejecución 忍殺 con corte de segmentos de cola). Disponible en oleada 15 y en el Dojo.",
+      "Completada auditoría empírica multi-agente de 5h sobre dev (006c01c, base v1.8, sin tocar main ni modificar index.html): creado bot autónomo tests/e2e/playtest-bot.mjs, ejecutadas >100 partidas reales + 20.000 simulaciones Monte-Carlo cubriendo las 12 armas, 8 dioses Kago, 12 estilos Ryū Nv 5, 5 bandas del Árbol v2, 4 saltos 道, Bosque+Prestigio+難×3, Asedio, desbloqueo del suelo, Guardar→page.reload()→Continuar, auditoría táctil 412×915 y FPS móvil CPU×4. Documentados 20 bugs/hallazgos (B-01..B-20) en 02-DOCS/raw/worklog/2026-12-14-playtest-5h-campana2.md y cerrado el Plan Maestro «2.ª Campaña por venir» en 02-DOCS/wiki/planes/segunda-campana.md + fase C2 en roadmap-data.js.",
     nextExactStep:
-      "1) Daniel prueba en Android (https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html): dash con cargas, avisos 危, postura de jefes, cofres y dificultad pasada la oleada 10. 2) Ajustar números según su prueba (CH.need, BPO, KG.late). 3) f1-3: revisar el HUD táctil. 4) f1-6: terminar el game feel por niveles. 5) Actualizar la hoja de equilibrio (cargas del dash, KG.late, cofres).",
+      "1) Daniel revisa el Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y pestaña C2 en roadmap.html) y decide si arrancamos por c2-1 (parche crítico de bugs B-01..B-20 en dev: Ōmukade, kgPickOni, softlock de Onis en cerezos B-14 y auto-salto de valla B-13). 2) Prueba de Daniel en Android + Quest 3 de v1.8. 3) Implementar c2-2/c2-3 (rebalanceo de armas, WPU, Forja, Cofres y Kami) y c2-4 (evolución visual Sumi-e de armas/estelas/Henge).",
     builtNow: [
+    { date: "2026-12-14", agent: "Antigravity (Gemini)", summary: "Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js)." },
     { date: "2026-12-10", agent: "Claude Code", summary: "Mesa AR 卓 (Meta Quest 3): el mapa como diorama sobre tu mesa en realidad mixta (WebXR immersive-ar), jugado con los mandos del Quest; HUD y menús en la mesa; engine/xr-table.js (SRXR)." },
     { date: "2026-12-10", agent: "Claude Code", summary: "Lobo 狼 (okami) como enemigo: manadas de 2-3 desde la oleada 6 que te rodean y saltan a morder de uno en uno con aviso 危; modelo ZMW, pose procedural con agazapado, salto y mordisco (IK con polos), muerte de lado con ceniza y botón en el dojo." },
     { date: "2026-12-10", agent: "Claude Code", summary: "Hero VFX 墨: SRVFX sobre EffekseerForWebGL 1.80.8 (local, MIT), 10 efectos Sumi-e (ejemplos CC0 recoloreados) en 忍殺, 体幹, 避, Raijin, especiales, Henge, cofres, remates 危 y muertes de jefe; dentro del destino de SUMIE." },
@@ -177,10 +178,52 @@ window.ROADMAP_DATA = {
         { id: "f3-3", title: "Gore y partículas según presupuesto", tag: "Rendimiento", status: "pending", owner: "Por asignar", notes: "Ajustar SRGore y goreLite con datos de Android." },
         { id: "f3-4", title: "Valorar dividir index.html en módulos", tag: "Código", status: "pending", owner: "Por asignar", notes: "Solo si ayuda a cargar más rápido en móvil." }
       ]
+    },
+    {
+      id: "c2-segunda-campana",
+      code: "C2",
+      title: "2.ª Campaña por venir",
+      subtitle: "Continuación post-v1.8: rebalanceo empírico, evolución visual del rōnin/armas, 3 nuevos biomas con reglas vivas, Contratos de Calamidad y sumidero post-árbol.",
+      status: "pending",
+      gate: "Auditoría multi-agente de 5h sobre dev completada + Daniel valida la hoja de ruta de contenido, progresión y mejoras visuales.",
+      metrics: [
+        "0 bugs críticos de progresión/jefes (Ōmukade equiparado al 100 % con Ō-oni/Karura, bloqueo de reentrada en kgPickOni y anti-atasco de fin de oleada)",
+        "Brecha de oro/min entre armas iniciales reducida de 15× a <2× sin perder identidad; desbloqueo de armas sin bloqueo por azar puro del suelo",
+        "Progresión visual legible sin texto: armas, estelas Sumi-e y silueta del rōnin mutan con rareza, afilado, Henge y despertar 真打 Shin'uchi",
+        "3 nuevos biomas de oleadas con mecánicas espaciales + Contratos de Calamidad 災 (1-10) + Altar Kintsugi para excedentes del Árbol v2 (0 botones táctiles nuevos)"
+      ],
+      tasks: [
+        { id: "c2-1", title: "Parche de integridad post-v1.8 (Ōmukade, kgPickOni, Bosque B-14 y anti-atascos)", tag: "Bugs / Core", status: "pending", owner: "Por asignar", notes: "Corregir B-01..B-20 verificados en dev: Ōmukade (+20 魂, desbloqueo Ryū, logro komu 印, Matajefes, armadura/fases e inmunidad a ejecuciones «jefes no»), bloqueo done='1' en kgPickOni (evita salto de oleadas), spawnYokai en suelo en Bosque (arregla 50 % softlock de Onis a 16-20 m en cerezos), mapPull en updateZombies (evita auto-salto de valla 1,1 m), tope de spawns secundarios con waveQueue=0, caída de enemigos en tejados, #fjPick cerrado en openForge y veneno no letal con contrajuego por dash." },
+        { id: "c2-2", title: "Rebalanceo de armas, estilos Ryū, Forja, Cofres y desbloqueo híbrido WPU", tag: "Equilibrio", status: "pending", owner: "Por asignar", notes: "Rescatar Nitō (0.75→0.92) y Tekkō (1.0→1.12), suavizar SHOTSLOW de Tanegashima (0.35→0.52), acotar Ofuda (×7.5→×3.2), arreglar 5 estilos Ryū regresivos (Fūma, Kusari-kama, Oni-no-te, Abe, Niten), Pity Kintsugi en Piedra de los dioses (evita 44,9 % degradación de Letal), acero sin penalización por oleada, curva híbrida CH.need + tope de 2 Henge activos (evita clones 5/5 en Ol. 14), bajar hyotan (0.3→0.18) y peso ×3 + compra de planos en WPU (baja P99 de 6,11 h a 1,68 h)." },
+        { id: "c2-3", title: "Reforma de Bendiciones Kago, Santuarios Hokora, Dados y Fusiones", tag: "Progresión", status: "pending", owner: "Por asignar", notes: "Siempre 2 santuarios en suelo accesible; pulsar 🎲 Dados rota también el Kami oferente; habilitar a Inari desde oleada 1; dar utilidad anti-jefe a Fūjin (+65 % daño a inmunes al empuje), Benzaiten (Discordia: +20 % postura) y Raijin (rebote 1v1); equilibrar curación de fusiones chibana/ketsugetsu/kekkyo." },
+        { id: "c2-4", title: "Evolución visual Sumi-e de armas, estelas, Henge y tarjetas de mejora", tag: "Visual / UX", status: "pending", owner: "Por asignar", notes: "Uniforms uRarity/uAfi en estela trMat (trazo kasure + chispas kintsugi + halo Divino/humo Terrorífico), vetas doradas en mallas WT, adornos 3D ligeros en kgDrawPlayer por cada Henge (cuernos Oni, alas Tengu, colas Zorro, orbes Dragón, sombra Ninja) y chips visuales en cartas #kgo («−1 golpe por zombi» y ruta a Fusión)." },
+        { id: "c2-5", title: "Despertar de Armas (真打 Shin'uchi — evoluciones supremas intra-partida)", tag: "Contenido", status: "pending", owner: "Por asignar", notes: "12 evoluciones aspiracionales en oleadas 12-16 al combinar Arma Legendaria + 2 Martillos Tsuchi / Estilo Ryū, mutando nombre, aspecto y golpe final del combo sin añadir botones." },
+        { id: "c2-6", title: "Micro-objetivos vivos dentro de la oleada (Campanas, Sellos y Mensajeros)", tag: "Gameplay", status: "pending", owner: "Por asignar", notes: "Romper el kiting pasivo sin botones nuevos: Campanas Malditas 鐘 (escolta de campeones → cofre carmesí), Círculos de Purificación 祓 (mantener zona 12 s → Omiki en vivo) y Kitsune/Tanuki de tejados (premia gancho y parkour)." },
+        { id: "c2-7", title: "Bioma 3: Puerto Fantasma de Dan-no-ura + Jefe Umibōzu", tag: "Mapas / Jefes", status: "pending", owner: "Por asignar", notes: "Muelles, barcos encallados y mástiles con gancho; Marea Carmesí cada 5 oleadas que electrifica/ralentiza cota 0; cangrejos Heikegani y coloso marino con postura en tentáculos/manos." },
+        { id: "c2-8", title: "Bioma 4: Fragua Volcánica del Monte Hiei + Jefe Shuten-dōji", tag: "Mapas / Jefes", status: "pending", owner: "Por asignar", notes: "Canales de escoria incandescente (empujar enemigos dentro los incinera), menas volcánicas explosivas de doble acero y rey Oni de 2 fases." },
+        { id: "c2-9", title: "Bioma 5 Final: Eclipse del Santuario Roto + Hidra Yamata-no-Orochi", tag: "Endgame", status: "pending", owner: "Por asignar", notes: "Clima cambiante cada 5 oleadas gobernado por un Kami corrupto y jefe final multicabeza en oleada 25 reutilizando y ampliando engine/worm-boss.js." },
+        { id: "c2-10", title: "Contratos de Calamidad 災 (1-10), Altar Kintsugi post-Árbol y Ranking separado", tag: "Meta / Economía", status: "pending", owner: "Por asignar", notes: "Sustituir inflación plana por contratos modulares con sellos por arma, abrir sumidero infinito para los +72 印 y excedentes de 🪙/角/霊/桜 (templado maestro, cosméticos de tinta y amuleto Omamori de Kami inicial) y separar en el ranking Camino Puro (Ol. 1) de Salidas 道." }
+      ]
     }
   ],
 
   agentLog: [
+    {
+      date: "2026-12-14 19:05",
+      agent: "Antigravity (Gemini)",
+      phase: "C2 · 2.ª Campaña por venir (Auditoría 5h en dev)",
+      done: "Completada auditoría autónoma multi-agente de 5 horas sobre dev (base v1.8 / 006c01c, sin tocar main ni index.html): creado bot Playwright tests/e2e/playtest-bot.mjs, >100 partidas reales + 20.000 simulaciones Monte-Carlo sobre las 12 armas, 8 dioses, 12 estilos Ryū Nv 5, 5 bandas del Árbol v2, 4 saltos 道, Bosque+Prestigio+難×3, Asedio, desbloqueo WPU, Guardar→page.reload()→Continuar, auditoría táctil 412×915 y FPS móvil CPU×4 (Ciudad 19,6 FPS vs Bosque 9,1 FPS). Catalogados 20 bugs/hallazgos (B-01..B-20) y redactado el Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md) e integrada la fase C2 (c2-1..c2-10) en roadmap-data.js, roadmap.md y handoff.md.",
+      notDone: "No se tocó index.html ni main (esta fase era exclusivamente de auditoría, playtesting y planificación). Pendiente que Daniel apruebe el orden de ataque empezando por el parche c2-1.",
+      next: "Daniel revisa 02-DOCS/wiki/planes/segunda-campana.md y roadmap.html (fase C2) y decide si aplicamos c2-1 (bugs críticos B-01..B-20) y c2-4 (mejoras visuales Sumi-e) en dev.",
+      files: [
+        "tests/e2e/playtest-bot.mjs",
+        "02-DOCS/raw/worklog/2026-12-14-playtest-5h-campana2.md",
+        "02-DOCS/wiki/planes/segunda-campana.md",
+        "roadmap-data.js",
+        "02-DOCS/wiki/gdd/roadmap.md",
+        "02-DOCS/wiki/gdd/handoff.md"
+      ]
+    },
     {
       date: "2026-12-13 23:59",
       agent: "Claude Code",

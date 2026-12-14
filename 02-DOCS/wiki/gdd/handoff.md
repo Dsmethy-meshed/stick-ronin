@@ -23,7 +23,15 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ---
 
-## 0. Último relevo (13 dic 2026 · 23:59)
+## 0. Último relevo (14 dic 2026 · 19:05)
+
+- **Auditoría autónoma multi-agente de 5 h sobre `dev` (`006c01c`, base `v1.8`, sin tocar `main` ni `index.html`):**
+  - Creado bot de playtesting real en Chrome headless [tests/e2e/playtest-bot.mjs](../../../tests/e2e/playtest-bot.mjs) y ejecutadas **>100 partidas reales + 20.000 simulaciones Monte-Carlo** cubriendo las 12 armas, 8 dioses Kago, 12 estilos `Ryū` Nv 5, 5 bandas del Árbol v2, 4 saltos `道`, Bosque + Prestigio + `難×3`, Asedio, desbloqueo del suelo `WPU`, `Guardar → page.reload() → Continuar`, auditoría táctil `412×915` y FPS móvil `CPU ×4` (Ciudad `19,6 FPS` vs Bosque `9,1 FPS`).
+  - Documentados **20 bugs/hallazgos verificados (`B-01..B-20`)** en `02-DOCS/raw/worklog/2026-12-14-playtest-5h-campana2.md`, redactado el **Plan Maestro «2.ª Campaña por venir»** en `02-DOCS/wiki/planes/segunda-campana.md` y añadida la fase **`C2 · 2.ª Campaña por venir` (`c2-1..c2-10`)** en `roadmap-data.js` y `02-DOCS/wiki/gdd/roadmap.md`.
+- **No tocado:** `index.html`, módulos del motor y rama `main` (v1.8 intacta).
+- **Siguiente:** Daniel revisa `02-DOCS/wiki/planes/segunda-campana.md` y la nueva fase `C2` en `roadmap.html`, y aprueba empezar por el parche crítico `c2-1` en `dev`.
+
+### Relevo anterior (13 dic 2026 · 23:59)
 
 - **Publicado:** v1.8 en `main`, aprobada por Daniel.
 - **Construido (Mesa AR):** altura del mapa ajustable al confirmar la zona y en la pausa, el escenario que tapa al rōnin se deshace como el borde, y giro continuo con el stick derecho.
