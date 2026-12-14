@@ -3087,6 +3087,7 @@ function killZombie(e,hit){
  if(e.rp){mpHitProxy(e,hit);return}
  if(e.spider){killSpider(e,hit);return}
  if(!e.alive)return;
+ if(KS.on&&KS.sty==='oninote'&&hit&&hit.vel)hit.vel=oniCapVel(hit.vel);
  if(kgOn()){if(kgZHit(e,hit)){if(window.SRLoco&&hit&&hit.vel)SRLoco.applyHitImpulse(e,hit.vel[0],hit.vel[2],1);return}}else if(e.shp>1){if(time-(e.shT??-9)<.2)return;e.shT=time;e.shp--;const v=hit.vel||[0,1,0],c=[e.x,e.y+e.h*.6,e.z];e.vx+=v[0]*.25;e.vz+=v[2]*.25;if(window.SRLoco)SRLoco.applyHitImpulse(e,v[0],v[2],1);e.atkWind=0;spray(c,v,8,4,.6);sparks(c,v,5,[1,.9,.7]);if(!hit.quiet)sfx(hit.blunt?'blunt':'slice');hitstop=Math.max(hitstop,.03);return} /* asedio: zombis duros */
  e.alive=false;kills++;combo++;comboT=2.4;comboPop=1;onKill(e,hit);
  const gb=GORE_B.current;
@@ -4138,7 +4139,7 @@ function wIcon(type,col,sz){return`<svg viewBox="0 0 64 64" width="${sz||46}" he
 const TYPE_I={katana:'刀',maza:'棒',nito:'双',odachi:'太',naginata:'薙',tekko:'拳',kusarigama:'鎖',ofuda:'符',kama:'鎌',tanegashima:'銃',yumi:'弓',shuriken:'星'};
 const WDESC={katana:'Equilibrada. Combo rápido de 3 tajos; el último gira y barre. Mantener: desenvaine. Especial: lanzar y teletransporte.',maza:'Pesada y lenta. Mantener: golpe al suelo. Especial: embestida que lanza.',
  nito:'Dos katanas, muy ágil. Mantener: modo demonio (corres más rápido cortando todo lo que tocas). Especial: doble paso en zigzag.',odachi:'Enorme, barridos larguísimos. Combo: tajo der→izq, izq→der y diagonal final. Mantener: tajo vertical imparable (te golpean menos mientras cargas). Especial: lanza la espada hacia arriba y te teletransportas a ella para reposicionarte. En el aire a más de 3 m, atacar = picado con onda enorme (puedes usar el gancho durante la caída).',
- naginata:'Barridos amplios a media distancia. Mantener: giro sobre el asta. Especial: salto con pértiga que acaba en barrido.',tekko:'Puños de hierro, cuerpo a cuerpo puro. Combo: directo, cruzado, gancho y uppercut que lanza al enemigo por los aires (y en el aire recibe crítico). Mantener: puñetazo al suelo. Especial: AGARRE, coges un zombi y lo lanzas contra los demás.',
+ naginata:'Barridos amplios a media distancia. Mantener: giro sobre el asta. Especial: salto con pértiga que acaba en barrido.',tekko:'Puños de hierro, cuerpo a cuerpo puro. Combo: directo, cruzado, gancho y uppercut que lanza al enemigo por los aires (y en el aire recibe crítico). Mantener: puñetazo al suelo. Especial: AGARRE, coges un zombi y lo lanzas contra los demás. En el uppercut y el agarre recibes un 25 % menos de daño de los jefes.',
  kusarigama:'Arcos rápidos y largos con la cadena. Mantener: torbellino de 3 s a tu alrededor (arco corto, largo, corto, largo…), luego vuelve a empezar. Especial: la hoz va sola al enemigo más fuerte que ves, te arrastra hasta él y al llegar sales despedido hacia arriba con una onda que lo golpea; sin nadie a la vista, hacia donde apuntas (mantenlo para lanzarla más lejos, la que más llega de todas).',ofuda:'Talismanes mágicos: lanzas ofudas que buscan al enemigo y estallan (llevan tu bendición de ataque). En el aire, a pie: lanzas un talismán al suelo, te teletransportas a él y sueltas una onda (más grande cuanto más alto estabas); disparar en el aire, solo subido en la grulla. Persiguen al enemigo también hacia arriba y hacia abajo. Toque en combo: 1, 1 y 3 en abanico; la rareza y el afilado suben cuántos lanzas, su alcance, su explosión y la cadencia. Mantener: cargas y al soltar estallas a tu alrededor y sales despedido hacia arriba. Especial: GRULLA, montas un pájaro de papel que vuela libre y rápido (2 s; 3 Rara, 4,5 Épica y sin límite Legendaria); montado, solo tu primer combo aplica los efectos de las bendiciones; pulsa el especial otra vez para saltar y la grulla se lanza al enemigo más cercano y explota.',
  kama:'Dos hoces muy rápidas; el 4.º golpe es un torbellino. Mantener: lanzar las hoces. Especial: aparecer a su espalda.',tanegashima:'Mosquete pesado: apunta solo al más cercano (diana roja); la bala atraviesa y estalla. Saltar: disparas al suelo y sales despedido, hasta 3 veces en el aire, con daño en área abajo (lleva tu bendición de ataque). Mantener: apuntar. Especial: mantenlo para ver la guía (arrastra el dedo para apuntar) y suelta: descarga de perdigones que te lanza hacia atrás.',
  yumi:'Apunta solo al enemigo más cercano (marca roja) y puedes disparar corriendo hacia atrás. Toque: ráfaga de 3 flechas (recarga 0,4 s). Mantener: flecha gigante que atraviesa toda la línea (tarda en cargar). Especial: bomba de humo y saltas; flotando apuntas un círculo en el suelo (stick para moverlo, mantén para apuntar más), disparas una flecha explosiva ahí y sales despedido con una voltereta; luego flotas. En el aire: disparar te mantiene flotando; a la 3ª flecha caes clavando el gancho con onda de choque.',shuriken:'Shuriken que rebotan, muy ágil. Toque en combo: 1 shuriken, luego 2 seguidos y luego 5 de golpe en abanico (tras ese, espera un poco más). Mantener: METRALLETA, ráfaga continua de shurikens (unos 8 por segundo) sin dejar de correr; a los 3 s se recalienta un momento; al soltar tras 1 s, abanico de cuchillos. Es la única arma que dispara corriendo casi a toda velocidad. Especial: bomba de humo y desapareces.'};
@@ -4272,7 +4273,7 @@ const KG={
  cap:90                                  // cuerpos vivos como mucho (rendimiento móvil)
 };
 // daño base cuerpo a cuerpo de cada arma (unidades internas)
-const WBASE={katana:1.2,maza:2.4,nito:.75,odachi:1.4,naginata:1,tekko:1,kusarigama:.9,ofuda:1,kama:.95,tanegashima:1,yumi:1,shuriken:1};
+const WBASE={katana:1.2,maza:2.4,nito:.92,odachi:1.4,naginata:1,tekko:1.12,kusarigama:.9,ofuda:1,kama:.95,tanegashima:1,yumi:1,shuriken:1};
 // Kaishin 会心: crítico condicional de cada arma (suelo/techo de habilidad)
 const KAI={katana:{m:2,d:'3.er golpe del combo',sk:'Fácil'},maza:{m:2.5,d:'Cargado completo o enemigo aturdido',sk:'Fácil'},naginata:{m:1.8,d:'Barrido que alcanza a 3 o más',sk:'Fácil'},shuriken:{m:2,d:'Enemigo herido o quemado',sk:'Fácil'},
  tekko:{m:2.5,d:'Enemigo en el aire (tras el uppercut)',sk:'Media'},nito:{m:2.5,d:'Tras 8 golpes seguidos sin recibir daño',sk:'Media'},yumi:{m:2.5,d:'Flecha tensada o 2+ flechas clavadas',sk:'Media'},kama:{m:3,d:'Por la espalda',sk:'Media'},
@@ -4339,11 +4340,11 @@ const TSUCHI={
 // Ryū 流: estilos de cada arma (Kihon = el de siempre). Se desbloquean con un reto y suben por maestría (bajas)
 const RYU={
  katana:['muramasa','Filo sangriento','Combo de 4. Las bajas llenan la Sed: llena, el giro lanza un corte de sangre. +40 % de daño, −20 de vida'],maza:['oninote','Mano de oni','Combo de 3 con mazazo al suelo. Cargado de 2 niveles: el 2.º suelta 3 ondas. Los golpeados salen volando'],
- naginata:['tomoe','Remolinos','Combo de 4 con doble giro. Cada giro deja un remolino y el giro cargado te deja correr'],shuriken:['fuma','Shuriken gigante','Shuriken gigante que vuelve. Pulsa otra vez y se queda girando en el sitio'],
- tekko:['te','Puños veloces','Combo de 6, cada vez más rápido. Tras el uppercut, SALTO te sube con el enemigo y sigues pegando. El 5.º seguido hace ×3'],nito:['niten','Cruz doble','Combo de 5 con corte en cruz. Cada golpe alcanza también a otro enemigo cercano'],
- yumi:['heki','Tiro perfecto','Una flecha potente que atraviesa. Tiro perfecto: suelta justo al brillar y hace ×2. Sin teledirigidas'],kama:['kusarikama','Hoz con cadena','Combo: tajo, tajo, hoz con cadena que arrastra y giro. Los arrastrados quedan de espaldas (crítico ×3). +20 % de alcance'],
+ naginata:['tomoe','Remolinos','Combo de 4 con doble giro. Cada giro deja un remolino y el giro cargado te deja correr'],shuriken:['fuma','Shuriken gigante','Shuriken gigante que vuelve (más grande y con ×3,4 de daño). Pulsa otra vez y se queda girando en el sitio'],
+ tekko:['te','Puños veloces','Combo de 6, cada vez más rápido. Tras el uppercut, SALTO te sube con el enemigo y sigues pegando. El 5.º seguido hace ×3'],nito:['niten','Cruz doble','Combo de 5 con corte en cruz en el 3.er golpe. Cada golpe alcanza también a otro enemigo cercano'],
+ yumi:['heki','Tiro perfecto','Una flecha potente que atraviesa. Tiro perfecto: suelta justo al brillar y hace ×2. Sin teledirigidas'],kama:['kusarikama','Hoz con cadena','Combo: tajo, tajo, hoz con cadena que arrastra y giro. Los arrastrados quedan de espaldas (crítico ×3) y aturdidos 1,2 s; tú no recibes daño un instante. +20 % de alcance'],
  odachi:['nodachi','Golpe paciente','Espera un instante antes del 3.er golpe y pega ×1,7. Cargado de 2 niveles. Alcance +30 %, carga −20 %'],kusarigama:['gyokko','Gran torbellino','4.º golpe que junta enemigos. Te mueves durante el torbellino y el gancho rebota entre 3'],
- ofuda:['abe','Sello de estrella','Los talismanes se quedan pegados y el cargado los explota todos a la vez (se repite 3 veces). 4.º toque: sello de estrella'],tanegashima:['teppotai','Escuadrón','Cada 3.er disparo, 2 tiradores disparan contigo. El especial también los invoca']};
+ ofuda:['abe','Sello de estrella','Los talismanes se quedan pegados (y un 35 % del estallido sale al pegarse) y el cargado los explota todos a la vez (se repite 3 veces). 4.º toque: sello de estrella'],tanegashima:['teppotai','Escuadrón','Cada 3.er disparo, 2 tiradores disparan contigo. El especial también los invoca']};
 /* mejoras por nivel de los estilos rehechos */
 const RYU_UP={kusarikama:['+10 % de daño','La hoz llega más lejos y arrastra monstruos pequeños','+10 % de daño','La hoz engancha a 3'],muramasa:['+10 % de daño','El corte de sangre te cura','+10 % de daño','Si el desenvaine mata, encadena 2 más'],oninote:['+10 % de daño','Cargas andando más rápido','+10 % de daño','Los que salen volando explotan'],tomoe:['+10 % de daño','Remolinos más grandes','+10 % de daño','El remolino te sigue'],te:['+10 % de daño','El 5.º golpe aturde alrededor','+10 % de daño','El remate aéreo suelta una onda'],niten:['+10 % de daño','El modo demonio alcanza más','+10 % de daño','Alcanza a 2 enemigos más'],nodachi:['+10 % de daño','El golpe esperado lanza una ola','+10 % de daño','El cargado rompe la armadura'],gyokko:['+10 % de daño','El gancho rebota entre 4','+10 % de daño','El torbellino arrastra'],heki:['+10 % de daño','Más margen para el tiro perfecto','+10 % de daño','El tiro perfecto atraviesa muros'],teppotai:['+10 % de daño','Los tiradores duran más','+10 % de daño','4 tiradores'],fuma:['+10 % de daño','Gira en el sitio más tiempo','+10 % de daño','Manteniendo, orbita a tu alrededor'],abe:['+10 % de daño','Más daño cuantos más talismanes pegados','+10 % de daño','La estrella dura 5 s y frena']};
 const RYU_LV=[0,100,300,700,1500]; // bajas para cada nivel de maestría
@@ -4759,7 +4760,7 @@ function kgSwing(step,W){P.lastStep=step;if(!KS.on)return;const F=[Math.sin(P.ya
 // proyectiles del jugador: martillos y estilos que los cambian
 function kgProjMod(p){if(!KS.on||!p.direct)return true;const W=weapon().id;
  if(p.k==='shur'&&W==='shuriken'){if(KS.ham.chidori)p.bounce=(p.bounce||0)+3;
-  if(KS.sty==='fuma'){if(!P.strm&&!p.big){if(fumaG()||time-(P.fumaT??-9)<.25)return false;P.fumaT=time;p.fuma=1;p.R=1.1;p.dmg=(p.dmg||1)*STY.fuma.dmg;p.ret=1;p.outD=9;p.life=2;p.pierce=99;p.bounce=0;p.big=1}}}
+  if(KS.sty==='fuma'){if(!P.strm&&!p.big){if(fumaG()||time-(P.fumaT??-9)<.25)return false;P.fumaT=time;p.fuma=1;p.R=STY.fuma.R;p.dmg=(p.dmg||1)*STY.fuma.dmg;p.ret=1;p.outD=9;p.life=2;p.pierce=99;p.bounce=0;p.big=1}}}
  if(p.k==='arrow'){p.arrow=1;if(KS.sty==='heki'){p.home=0}}
  if(p.k==='kama'&&W==='kama'){if(KS.ham.kaeshigama)p.twice=1;if(KS.sty==='kusarikama')p.pull=1}
  if(p.k==='bullet'&&p.big&&KS.ham.ozutsu)p.boomR=3;
@@ -4771,7 +4772,7 @@ function kgProjHit(p,z){if(!KS.on)return false;
  if(p.direct&&(z.champ==='kagami'||(z.niji&&z.niji.includes('kagami'))||(z.zt==='kagami'&&z.glow))){
   const a=Math.atan2(P.x-z.x,P.z-z.z);EP.push({x:z.x,y:z.y+1.2,z:z.z,vx:Math.sin(a)*16,vz:Math.cos(a)*16,t:1.5,dmg:8});sparks([z.x,z.y+1.2,z.z],[0,1,0],8,[.9,.95,1]);sfx('block');p.life=0;return true}
  if(p.arrow&&p.big&&KS.ham.yasame&&!p.split){p.split=1;for(let i=0;i<6;i++){const a=i/6*6.283;addProj({k:'arrow',x:z.x,y:z.y+1.1,z:z.z,vx:Math.sin(a)*30,vy:0,vz:Math.cos(a)*30,life:.35,pierce:1,direct:true,dmg:1.5,R:.45,bounce:0,arrow:1})}}
- if(p.boomR&&KS.sty==='abe'&&p.k==='ofuda'){abeStick(z,p.boomR);p.boomR=0}
+ if(p.boomR&&KS.sty==='abe'&&p.k==='ofuda'){abeStick(z,p.boomR);p.boomR*=STY.abe.now;p.boomD=(p.boomD||2)*STY.abe.now}/* 35 % del estallido sale al pegar el sello */
  if(p.boomR){fireBoom({x:z.x,y:z.y+1.1,z:z.z,rad:.01});ring([z.x,z.y,z.z],p.boomR,.35);kgAoe([z.x,z.y,z.z],p.boomR,(p.boomD||2)*SM.dmg,z,{col:'#ffb34a'});p.boomR=0}
  if(p.pull){const g=z;DELAY.push({t:0,fn:()=>{if(g.alive){styPull(g,1.25);styTurn(g)}}})}
  return false}
@@ -4853,7 +4854,11 @@ function kgZAI(e){
 function kgAlly(e){const t=nearestAlive(e.x,e.z,8,new Set([e]));e.allyCd=(e.allyCd||0)-DT;
  if(t){const dx=t.x-e.x,dz=t.z-e.z,d=Math.hypot(dx,dz)||1;if(d>.9){e.vx=dx/d*e.speed*1.3;e.vz=dz/d*e.speed*1.3}else{e.vx*=.5;e.vz*=.5;if(e.allyCd<=0){e.allyCd=.6;e.atkAnim=.3;kgDeal(t,.8*SM.dmg,{col:KAMI.benzai.c});if(KS.duo.mirai)kgShock(t)}}e.yaw=Math.atan2(dx,dz)}else{e.vx*=.8;e.vz*=.8}
  e.vy-=G*DT;moveBody(e);e.walkT+=DT*4;return true}
-function kgHurtMod(dmg,from){if(!KS.on)return dmg;if(from&&from.ks&&from.ks.al>0)return 0;if(from&&from.ks&&from.ks.ch>0)dmg*=KS.pas.kokoro?.48:.6;dmg*=(SM.def||1)*(1+KG.edmg*Math.max(0,wave-1))*lateK(Math.max(1,wave),'dmg')*(forOn()?FORH.dmg:1);P.streak=0;RUN.kg.hurtBoss=true;return Math.max(1,Math.round(dmg))}
+const TEKGUARD={boss:.75,kinds:['ooni','karura','omukade']};
+function tekkoGuard(from){/* Tekkō: durante el uppercut y el agarre, −25 % de daño de los barridos de jefe */
+ if(!from||!TEKGUARD.kinds.includes(from.kind)||weapon().id!=='tekko')return 1;
+ return P.grabZ||P.atk&&P.atk.type==='p4'?TEKGUARD.boss:1}
+function kgHurtMod(dmg,from){if(!KS.on)return dmg;if(from&&from.ks&&from.ks.al>0)return 0;if(from&&from.ks&&from.ks.ch>0)dmg*=KS.pas.kokoro?.48:.6;dmg*=tekkoGuard(from)*(SM.def||1)*(1+KG.edmg*Math.max(0,wave-1))*lateK(Math.max(1,wave),'dmg')*(forOn()?FORH.dmg:1);P.streak=0;RUN.kg.hurtBoss=true;return Math.max(1,Math.round(dmg))}
 // ---------- oleadas: hokora, maldiciones ----------
 function kgWaveStart(){if(!KS.on||horde300)return;const G=RUN.kg;P.mtSh=mtOn()&&kgReal()&&MTS.shield?1:0;
  if(G.pact&&G.pact.left>0&&G.pact.c==='horde')waveQueue=Math.round(waveQueue*1.5);
@@ -5139,18 +5144,18 @@ function kgSynFX(I){hvfx('henge',P.x,groundAt(P.x,P.y+.5,P.z)+.06,P.z,{scale:I.i
 function kgHengeFX(set){const H=HENGE[set];mtSt('henge');lgCheck();kgSynFX({col:H.c,ico:'変',kan:H.k,name:'TRANSFORMACIÓN · '+H.n,desc:H.d});ring([P.x,P.y,P.z],4,.5);kgNear([P.x,P.y,P.z],4,e=>kgKnock(e,.5,2));shake=Math.max(shake,.4);sfx('boom')}
 /* ===== ESTILOS 流 (30 nov 2026, diseño en 02-DOCS/wiki/sdd/specs/estilos-ryu.md): cada estilo es otra versión del arma. Nv 2 y 4: +10 % de daño */
 const STY={lvDmg:.1,
- kusarikama:{rng:1.2,seq:['c1','c2','ck','c4'],reach:5.2,reach3:1.25,dmg:1.1,turn:.6,n5:3,at:.14},
+ kusarikama:{stun:1.2,inv:.25,rng:1.2,seq:['c1','c2','ck','c4'],reach:5.2,reach3:1.25,dmg:1.1,turn:.6,n5:3,at:.14},
  muramasa:{seq:['k1','k2','k1','k3'],need:8,slash:1.5,heal:1,healMax:8,n5:2,win:.9},
- oninote:{seq:['m1','m2','m3'],t2:1.8,wave:1.1,r0:2.4,r1:1.9,walk:1.8,boom:.7},
+ oninote:{vyMax:4,seq:['m1','m2','m3'],t2:1.8,wave:1.1,r0:2.4,r1:1.9,walk:1.8,boom:.7},
  tomoe:{seq:['n1','n2','n3','n3'],r:1.9,r3:.8,t:1.5,run:5.6},
  te:{seq:['p1','p2','p3','p1','p2','p4'],spd:.06,win:.9,air:1.3,hits:4,hd:.85,end:2.2,r3:2,r5:2.6,d5:1.4},
- niten:{seq:['d1','d2','d3','d1','d4'],cross:.9,r:2.1,k:.6,reach3:2.3},
+ niten:{seq:['d1','d2','d3','d1','d4'],crossAt:2,cross:.9,r:2.1,k:.6,reach3:2.3},
  nodachi:{seq:['o1','o2','o3'],keep:1.2,wait:.2,mul:1.7,t2:1.9,L2:1.35,d2:1.5},
  gyokko:{seq:['ku1','ku2','ku3','ku2'],pull:4.4,move:6,drag:9},
  heki:{dmg:1.9,pierce:3,t:1.5,win:.22,win3:.38,perf:2},
  teppotai:{every:3,t:.65,t3:1.5,d:.9,d5:.55},
- fuma:{dmg:2.2,heldK:.5,hold:1.5,hold3:2.8,tick:.25,orb:1.9,orbD:.8,orbT:.22},
- abe:{max:8,t:4,dmg:.55,det:1.25,lv3:.08,R:1.5,star:{r:2.3,t:1.6,t5:5,dmg:.4,hit:.9}}};
+ fuma:{dmg:3.4,R:1.4,heldK:.7,hold:1.5,hold3:2.8,tick:.25,orb:1.9,orbD:.8,orbT:.22},
+ abe:{now:.35,max:8,t:4,dmg:.55,det:1.25,lv3:.08,R:1.5,star:{r:2.3,t:1.6,t5:5,dmg:.4,hit:.9}}};
 const STYW={};/* estilo → arma */
 const stySeq=w=>KS.on&&KS.sty&&STYW[KS.sty]===w&&STY[KS.sty]&&STY[KS.sty].seq||null;
 const styLv=n=>KS.styLv>=n;
@@ -5161,7 +5166,7 @@ function stySwing(key,i){if(!KS.on||!KS.sty)return;const F=[Math.sin(P.yaw),Math
  case'muramasa':if(key==='k3'&&(P.sed||0)>=STY.muramasa.need){P.sed=0;DELAY.push({t:.22/sp,fn:()=>{if(!live())return;launchSlash(.95);const s=slashes[slashes.length-1];if(s){s.sed=1;s.pd=STY.muramasa.slash}kgNum([P.x,P.y+2.3,P.z],'血',2.2,'#ff3048')}})}break;
  case'te':{const k=1+STY.te.spd*Math.max(0,i);SM.spd*=k/(SM.teK||1);SM.teK=k;break}
  case'tomoe':if(key==='n3')DELAY.push({t:.24/sp,fn:()=>{if(!live())return;const r=STY.tomoe.r+(styLv(3)?STY.tomoe.r3:0);for(const z of ZN)if(z.tomoe)z.t=Math.min(z.t,.3);kgZone('whirl',P.x+F[0]*.8,P.z+F[1]*.8,r,STY.tomoe.t,1,{tomoe:1,fol:styLv(5)?1:0,y:P.y})}});break;
- case'niten':if(i===3)DELAY.push({t:.08/sp,fn:()=>{if(!live())return;const c=[P.x+F[0]*1.1,P.y,P.z+F[1]*1.1];for(const s of[-1,1])flashLine([c[0]-1.3*s*F[1],c[1]+.6,c[2]+1.3*s*F[0]],[c[0]+1.3*s*F[1],c[1]+1.7,c[2]-1.3*s*F[0]],.2);kgAoe(c,STY.niten.r,STY.niten.cross*SM.dmg,null,{col:'#ffffff'});sfx('spin')}});break;
+ case'niten':if(i===STY.niten.crossAt)DELAY.push({t:.08/sp,fn:()=>{if(!live())return;const c=[P.x+F[0]*1.1,P.y,P.z+F[1]*1.1];for(const s of[-1,1])flashLine([c[0]-1.3*s*F[1],c[1]+.6,c[2]+1.3*s*F[0]],[c[0]+1.3*s*F[1],c[1]+1.7,c[2]-1.3*s*F[0]],.2);kgAoe(c,STY.niten.r,STY.niten.cross*SM.dmg,null,{col:'#ffffff'});sfx('spin')}});break;
  case'nodachi':P.odW=0;if(key==='o3'&&P.gap0>STY.nodachi.wait){P.odW=time+1.2;sfx('ready');ring([P.x,P.y,P.z],1.6,.3);kgNum([P.x,P.y+2.3,P.z],'待',1.9,'#ffd98a');if(styLv(3))DELAY.push({t:.3/sp,fn:()=>{if(live()){launchSlash(.55);const s=slashes[slashes.length-1];if(s)s.pd=1.1}}})}break;
  case'gyokko':if(i===3)DELAY.push({t:.12/sp,fn:()=>{if(!live())return;sfx('hook');let n=0;for(const e of zs){if(n>=8||!e.alive||e.iaiT>0)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d>STY.gyokko.pull*(SM.rng||1)||d<1||Math.abs(e.y-P.y)>2||Math.abs(angDiff(P.yaw,Math.atan2(dx,dz)))>1.2)continue;if(styPull(e,1.4)){n++;flashLine([P.x,P.y+1.1,P.z],[e.x,e.y+1,e.z],.12)}}}});break;}}
 /* al matar */
@@ -5192,12 +5197,14 @@ function styDraw(){if(P.orbT>time&&!P.dead)for(let i=0;i<2;i++){const a=time*9+i
 function styTurn(e){if(!e.alive||e.kind==='ooni'||e.kind==='karura')return;e.turnT=time+STY.kusarikama.turn;if(!e.kind){e.parried=Math.max(e.parried||0,STY.kusarikama.turn*.7);e.atkWind=0}else e.atkCd=Math.max(e.atkCd||0,1.4);e.yaw=Math.atan2(e.x-P.x,e.z-P.z)}
 /* yokai pequeños: solo se arrastran desde el nivel 3 */
 const STY_SM={okami:1,kappa:1,kasa:1,rokuro:1,tengu:1,karasu:1,ittan:1,nureonna:1,kurage:1};
+/* Oni-no-te: los golpeados salen volando, pero no tan alto como para caer sobre los tejados */
+function oniCapVel(v){return v[1]>STY.oninote.vyMax?[v[0],STY.oninote.vyMax,v[2]]:v}
 function styPull(e,stop){if(!e.alive||e.kind&&!(styLv(3)&&STY_SM[e.kind]))return false;const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz)||1,L=Math.max(0,d-stop);if(e.kind){e.x+=dx/d*L;e.z+=dz/d*L;e.y=Math.min(e.y,P.y+.6)}else{e.vy=3;e.onGround=e.grounded=false;const v=Math.min(26,L/.25);e.vx=dx/d*v;e.vz=dz/d*v;e.stun=0;e.standingOn=null;e.pullT=.25}return true}
 /* 3.er golpe de Kusari-gama: hoz con cadena que arrastra a los que tienes delante */
 function styThrow(){if(!KS.on)return;const K=STY.kusarikama;DELAY.push({t:K.at/(SM.spd||1),fn:()=>{if(state!=='play'||P.dead)return;const R=K.reach*(SM.rng||1)*(styLv(3)?K.reach3:1),n=styLv(5)?K.n5:1,L=[];
  for(const e of zs){if(!e.alive||e.iaiT>0)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d>R+(e.r||.3)||Math.abs(e.y-P.y)>2.4)continue;const a=Math.abs(angDiff(P.yaw,Math.atan2(dx,dz)));if(a>.8&&d>1.2)continue;L.push([a*2+d*.35,e])}L.sort((a,b)=>a[0]-b[0]);const hit=L.slice(0,n).map(q=>q[1]);sfx('hook');sfx('swish');
  if(!hit.length){addProj({k:'chainfx',x:P.x+Math.sin(P.yaw)*R,y:P.y+1.1,z:P.z+Math.cos(P.yaw)*R,vx:0,vy:0,vz:0,life:.14,direct:true});return}
- for(const e of hit){addProj({k:'chainfx',x:e.x,y:e.y+1,z:e.z,vx:0,vy:0,vz:0,life:.2,direct:true});flashLine([P.x,P.y+1.1,P.z],[e.x,e.y+1,e.z],.16);const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz)||1;e.shT=-9;procKill(e,[dx/d*2,2,dz/d*2],false,true,K.dmg);if(e.alive){styPull(e,1.25);styTurn(e)}}hitstop=Math.max(hitstop,.04);shake=Math.max(shake,.1)}})}
+ for(const e of hit){addProj({k:'chainfx',x:e.x,y:e.y+1,z:e.z,vx:0,vy:0,vz:0,life:.2,direct:true});flashLine([P.x,P.y+1.1,P.z],[e.x,e.y+1,e.z],.16);const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz)||1;e.shT=-9;procKill(e,[dx/d*2,2,dz/d*2],false,true,K.dmg);if(e.alive){styPull(e,1.25);styTurn(e);P.inv=Math.max(P.inv,K.inv);DELAY.push({t:.25,fn:()=>{if(e.alive)e.stun=Math.max(e.stun||0,K.stun)}})}}hitstop=Math.max(hitstop,.04);shake=Math.max(shake,.1)}})}
 /* Abe-ryū: talismanes pegados que explotan todos con el cargado, o solos a los 4 s */
 let SEALS=[];
 function abeStick(e,R){let s=SEALS.find(q=>q.e===e);if(!s){s={e,n:0,t:0,R:0};SEALS.push(s)}s.n=Math.min(STY.abe.max,s.n+1);s.t=STY.abe.t;s.R=Math.max(s.R,R);s.x=e.x;s.y=e.y;s.z=e.z;sfx('block')}
@@ -5760,8 +5767,8 @@ const FJ={
  sell:r=>Math.round((4+6*r)*(1+(mtOn()?MTS.sell:0))),steelOf:r=>1+r, // vender: tama; fundir: acero
  steelGain:(r,w)=>.22/((1+r)*(1+.1*Math.max(0,w-1)))}; // acero: poco progreso de rareza, y menos cuanto más rara el arma y más avanzada la partida
 /* ofuda: la rareza también sube alcance, explosión, talismanes por toque y cadencia; el afilado, alcance, explosión y cadencia (y +1 talismán en el 3.er toque desde Letal) */
-const OFU={rng:[1,1.15,1.3,1.5],boom:[1,1.15,1.3,1.5],cad:[1,1,1.05,1.1],n:[[1,1,3],[1,1,4],[1,2,4],[2,2,5]],extra:.7,v:15,life:.9,turn:9,seek:14};
-function ofuSt(it){const o=kgOn()&&it&&it.type==='ofuda',r=o?it.rar||0:0,a=o?it.afi??1:1,d=FJ.afi[a].d;return{rng:OFU.rng[r]*(1+d*.5),boom:OFU.boom[r]*(1+d*.5),cad:OFU.cad[r]*(1+d*.3),n:OFU.n[r].map((x,i)=>x+(i===2&&(a===4||a===6)?1:0))}}
+const OFU={rng:[1,1.15,1.3,1.5],boom:[1,1.05,1.1,1.12],cad:[1,1,1.02,1.03],n:[[1,1,3],[1,1,3],[1,2,3],[2,2,3]],afiB:.25,afiC:.15,rarM:[1,1.15,1.3,1.5],extra:.7,v:15,life:.9,turn:9,seek:14};
+function ofuSt(it){const o=kgOn()&&it&&it.type==='ofuda',r=o?it.rar||0:0,a=o?it.afi??1:1,d=FJ.afi[a].d;return{rng:OFU.rng[r]*(1+d*.5),boom:OFU.boom[r]*(1+d*OFU.afiB),cad:OFU.cad[r]*(1+d*OFU.afiC),n:OFU.n[r].map((x,i)=>x+(i===2&&(a===4||a===6)?1:0))}}
 function ofuCur(){return ofuSt(RUN&&RUN.wpn&&RUN.wpn[wIdx])}
 function ofuChips(it){if(!it||it.type!=='ofuda')return'';const q=ofuSt(it),p=x=>(x<1?'−':'+')+Math.round(Math.abs(x-1)*100)+' %';return`<div class="fjrs ofu"><span>札 ${q.n.join('·')}</span><span>◎ Alcance ${p(q.rng)}</span><span>✺ Explosión ${p(q.boom)}</span><span>⚡ Cadencia ${p(q.cad)}</span></div>`}
 /* objetivo en 3D, sin límite de altura: delante de donde miras; sin joystick o en el aire, cualquiera */
@@ -5962,7 +5969,7 @@ KGH.fjT=b=>{const it=RUN.wpn[FJW];if(!it||!(RUN.kg.steel>0)||(it.rar||0)>=3)retu
 KGH.fjGo=()=>{fjTipEnd(false);RUN.kg.done.afi=wave;FJANIM=null;kgEndQueue()};
 // ===== SHURIKEN metralleta: mantener = ráfaga continua corriendo al 95 %; se recalienta a los 3 s =====
 const STRM={rate:.125,hotRate:.26,dmg:.45,heat:3,cool:1,run:.95,fanAt:1};
-const SHOTSLOW={shuriken:.95,yumi:.6,tanegashima:.35,ofuda:.7}; // velocidad al disparar con toque (solo el shuriken dispara corriendo)
+const SHOTSLOW={shuriken:.95,yumi:.6,tanegashima:.52,ofuda:.7}; // velocidad al disparar con toque (solo el shuriken dispara corriendo)
 const SHR_HOT=new THREE.Color(0xc8102e);
 function shurStream(W,C,md){if(KS.on&&KS.sty==='fuma'&&styLv(5)){fumaOrb(C);return}P.strm=1;try{shurStream0(W,C,md)}finally{P.strm=0}}
 function shurStream0(W,C,md){C.nt=(C.nt||0)-DT;if(!(P.shHotT>0))P.shHeat=(P.shHeat||0)+DT;
