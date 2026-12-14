@@ -61,6 +61,16 @@ ok(r.every(([S, h, d]) => h === S / 5 && d >= 1), 'B-15 la salida alta trae sus 
 await p.waitForTimeout(2500);
 r = await ev(`state='play';zs.length=0;LOOT.push({x:P.x,y:P.y,z:P.z,item:{uid:1,kind:'arma',type:'kama',rar:1},t:9});fjNear(LOOT[LOOT.length-1]);const a=!!FJN;RUN.kg.done={};openForge();return{a,b:!!FJN}`);
 ok(r.a && !r.b, 'B-16 la tarjeta del arma se cierra al acabar la oleada', r);
+/* c2-6: objetivos */
+await ev(`kgHide();state='play';waveBreak=0;zs.length=0;wave=6;obW=6;obT=0;waveQueue=9;waveSpawnT=1e9;raidT=yokaiT=spiderT=1e9;P.x=0;P.z=-2;P.y=0;P.psT=0;LOOT.length=0;RUN.wpn[0]=RUN.wpn[0]||genWeapon('katana')`);
+r = await ev(`const c0=CHESTS.length+(RUN.kg.chQ||[]).length,ok=obStart('bell');const g=OB&&OB.g&&OB.g.parent===scene;obBellHit();obBellHit();obBellHit();const n=OB.L.length,ch=OB.L.every(e=>e.champ);for(const e of OB.L)e.alive=false;objStep();return{ok,g,n,ch,end:OB===null,c:CHESTS.length+(RUN.kg.chQ||[]).length-c0}`);
+ok(r.ok && r.g && r.n >= 2 && r.ch && r.end && r.c >= 1, 'c2-6 campana: campeones y cofre', r);
+r = await ev(`zs.length=0;RUN.kg.slots.kiri={ka:'raijin',lv:1};refreshSM();const ok=obStart('ring');P.x=OB.x;P.z=OB.z;P.y=OB.y;const l0=kgBlessList().reduce((a,b)=>a+(b.c.lv||1),0);let k=0;for(;k<60*12&&OB;k++){objStep()}return{ok,s:k/60,up:kgBlessList().reduce((a,b)=>a+(b.c.lv||1),0)-l0}`);
+ok(r.ok && r.s > 7.5 && r.s < 8.6 && r.up === 1, 'c2-6 círculo: 8 s dentro suben una bendición', r);
+r = await ev(`zs.length=0;const ok=obStart('fox'),g0=RUN.gold||0;const y=ok&&OB.S.y;amjHooked(OB.S);objStep();return{ok,y,g:(RUN.gold||0)-g0,end:OB===null}`);
+ok(r.ok && r.y > 2 && r.g > 30 && r.end, 'c2-6 zorro: en el tejado y da oro con el gancho', r);
+await ev(`zs.length=0;P.x=0;P.z=-2;P.y=0;obStart('bell');OB.t=99;P.x=OB.x+Math.sin(OB.g.rotation.y)*3;P.z=OB.z+Math.cos(OB.g.rotation.y)*3;state='play'`); await p.waitForTimeout(900); if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/campana.png' });
+await ev(`obStart('ring');OB.fill=5;P.x=OB.x;P.z=OB.z;P.y=OB.y`); await p.waitForTimeout(900); if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/circulo.png' });
 const errs = await p.evaluate(() => window.__errs || {});
 ok(!(errs.n || errs.length), 'sin errores en el juego', errs);
 await b.close(); srv.close();

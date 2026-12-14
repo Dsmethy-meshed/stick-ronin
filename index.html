@@ -2331,7 +2331,7 @@ function slam(p,k,blunt){
  for(const r of rags){if(r.keep)continue;const q=r.pts[3],dx=q.x-p[0],dz=q.z-p[2],dd=Math.hypot(dx,dz);if(dd>R*1.3)continue;const f=(1-dd/(R*1.3))*(blunt?1:.5);for(const pt of r.pts)addVel(pt,[dx/(dd||1)*6*f,8*f,dz/(dd||1)*6*f]);r.life=Math.min(r.life,4)}
 }
 // al superar una oleada desaparecen arañas y yokai que queden (y lo que vaya volando), para que no te peguen en el descanso ni mientras eliges bendición
-function clearWaveLeftovers(){for(const z of zs)if(z.alive&&z.spider){z.alive=false;smoke([z.x,z.y+.6,z.z],6);dust([z.x,z.y,z.z],6,2)}zs=zs.filter(z=>z.alive);
+function clearWaveLeftovers(){if(OB&&OB.k==='fox')obClear();for(const z of zs)if(z.alive&&z.spider){z.alive=false;smoke([z.x,z.y+.6,z.z],6);dust([z.x,z.y,z.z],6,2)}zs=zs.filter(z=>z.alive);
  if(typeof ROCKS!=='undefined')ROCKS.length=0;P.trap=null;P.inv=Math.max(P.inv,3.2)}
 function hurtPlayer(dmg,from){
  if(P.fly&&from&&(from===P.fly.S||!from.kind&&from.alive))return;/* colgado: ni el que te lleva ni los zombis del suelo */
@@ -5433,7 +5433,58 @@ function chestStep(){if(!RUN||!RUN.kg)return;{const rg=KS.on?(KS.reg||0)+(mtOn()
  if(!chOn())return;const Q=RUN.kg.chQ||[];if(CHESTS.length<Q.length&&Math.random()<.05){const ng=CHESTS.filter(c=>c.gold).length;chestSpawn(null,null,Q.filter(v=>v).length>ng,true)}
  for(const C of CHESTS){C.t+=DT;const h=C.t%2.2;C.g.position.y=C.y+(h<.5?.14*Math.sin(h/.5*Math.PI):0);C.g.rotation.z=h<.5?.06*Math.sin(h*40):0;
   if(!P.dead&&Math.hypot(P.x-C.x,P.z-C.z)<CH.reach&&Math.abs(P.y-C.y)<1.4){chestOpen(C);break}}}
-function chDraw(){if(!CHESTS.length)return;if(!CHC)CHC=[kcol('#ff5a4a'),kcol('#ffd23a')];
+/* ================= OBJETIVOS DENTRO DE LA OLEADA (14 dic 2026, Campaña 2, c2-6) =================
+   Uno por oleada como mucho, sin botones: campana maldita (3 golpes → campeones → cofre dorado), círculo sagrado
+   (pelea dentro hasta llenarlo → sube una bendición o cura) y zorro de los tejados (alcánzalo con el gancho → oro y recursos). */
+const OBJ={from:2,p:.7,at:[6,14],dist:[7,12],
+ bell:{hits:3,n:w=>Math.min(6,2+Math.floor(w/5)),life:60,gold:w=>w>=8},
+ ring:{r:2.7,need:8,life:26,drain:.35,heal:25},
+ fox:{life:22,gold:w=>30+6*w,res:2}};
+let OB=null,obW=0,obT=0,obG=null;
+const obOn=()=>KS.on&&kgReal()&&!horde300&&state==='play'&&!P.dead;
+function obClear(){if(OB&&OB.g)scene.remove(OB.g);if(OB&&OB.S&&OB.S.alive&&OB.k==='fox'){OB.S.alive=false;smoke([OB.S.x,OB.S.y+.6,OB.S.z],8)}OB=null}
+/* sitio despejado a ras de suelo y a tu altura */
+function obSpot(r){for(let k=0;k<50;k++){const a=Math.random()*6.283,d=rand(...OBJ.dist),q=mapPull(P.x+Math.sin(a)*d,P.z+Math.cos(a)*d,r+1),x=q[0],z=q[1],y=floorAt(x,z);
+  if(Math.abs(y-P.y)>2.5&&k<35||Math.hypot(x-P.x,z-P.z)<4.5||boxAt(x-r,y+.1,z-r,x+r,y+2.4,z+r))continue;
+  if([[r,0],[-r,0],[0,r],[0,-r]].some(([u,v])=>Math.abs(floorAt(x+u,z+v)-y)>.2))continue;return{x,y,z}}return null}
+function obMesh(){if(obG)return obG;const G=obG=new THREE.Group(),ink=new THREE.MeshLambertMaterial({color:0x2b2624}),red=new THREE.MeshLambertMaterial({color:0xc8102e}),br=new THREE.MeshLambertMaterial({color:0x6d6a5c,side:THREE.DoubleSide});
+ const box=(w,h,d,x,y,z,m,rz)=>{const M=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);M.position.set(x,y,z);M.rotation.z=rz||0;M.castShadow=true;G.add(M)};
+ for(const k of[-1,1]){box(.16,2.5,.16,k*.95,1.25,0,ink,k*.06);box(.5,.14,.5,k*1.02,.07,0,ink)}box(2.5,.18,.22,0,2.45,0,ink);box(1.9,.1,.12,0,2.1,0,red);
+ const b=new THREE.Mesh(new THREE.LatheGeometry([[0,.95],[.2,.93],[.34,.8],[.4,.5],[.44,.15],[.53,0],[.46,.02]].map(q=>new THREE.Vector2(q[0],q[1])),14),br);b.position.y=-1.05;b.castShadow=true;
+ const P0=new THREE.Group();P0.position.y=2.1;P0.add(b);const rope=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.2,5),red);rope.position.y=-.06;P0.add(rope);G.add(P0);G.userData.bell=P0;if(typeof inkScan==='function')setTimeout(inkScan,0);return G}
+function obStart(k){obClear();if(k==='fox'){const S=spawnAmanojaku();if(!S)return false;S.vcol=kcol('#ffd23a');S.vname='';S.mens=1;OB={k,S,t:OBJ.fox.life};banner('🦊 ¡Un zorro dorado en los tejados! Alcánzalo con el gancho')}
+ else{const q=obSpot(k==='bell'?1.3:OBJ.ring.r*.75);if(!q)return false;OB={k,...q,t:OBJ[k].life,hp:OBJ.bell.hits,fill:0,sw:0,hid:-1};
+  if(k==='bell'){const g=obMesh();g.position.set(q.x,q.y,q.z);g.rotation.y=Math.atan2(P.x-q.x,P.z-q.z);scene.add(g);OB.g=g;banner('🔔 Campana maldita: golpéala si te atreves')}
+  else banner('⛩ Círculo sagrado: pelea dentro hasta llenarlo')}
+ sfx('ready');EV.last=time;return true}
+function obBellHit(){OB.hp--;OB.sw=1;sparks([OB.x,OB.y+1.6,OB.z],[0,1,0],12,[1,.85,.4]);ring([OB.x,OB.y,OB.z],2+(OBJ.bell.hits-OB.hp)*1.2,.5);sfx('parry');shake=Math.max(shake,.15);kgVib([40],true);
+ if(OB.hp>0)return;OB.L=[];OB.t=90;const n=OBJ.bell.n(wave);for(let i=0;i<n;i++){const a=i/n*6.283+.4,q=mapPull(OB.x+Math.sin(a)*3.4,OB.z+Math.cos(a)*3.4,1.5),s=ykSpot(q[0],q[1],.4),e=addZombie(s[0],s[2],s[1],false)||zs[zs.length-1];if(!e.champ)kgChamp(e,pick(Object.keys(TATARI).filter(t=>t!=='niji')));OB.L.push(e);smoke([e.x,e.y+.6,e.z],5)}
+ banner('🔔 ¡Despiertan '+n+' campeones!');sfx('charge');sfx('boom')}
+function obWin(){const c=[OB.x,OB.y,OB.z],o=OB;
+ if(o.k==='bell'){const q=ykSpot(o.x,o.z+1.2,.5);chestSpawn(q[0],q[1],OBJ.bell.gold(wave),false,q[2]);if(wave>=5)fjDropStone(q[0]+.9,q[2],q[1],'toishi');banner('🔔 ¡Silencio! Un cofre para ti')}
+ else if(o.k==='ring'){const L=kgBlessList().filter(b=>(b.c.lv||1)<4);if(L.length){const b=pick(L);b.c.lv=(b.c.lv||1)+1;refreshSM();banner('⛩ '+b.n+' sube a nivel '+b.c.lv)}else{banner('⛩ +'+OBJ.ring.heal+' vida')}if(!kgNoHeal())P.hp=Math.min(P.hpMax,P.hp+(L.length?8:OBJ.ring.heal));ring(c,OBJ.ring.r,.6)}
+ else{mtGold(OBJ.fox.gold(wave));mtRes('t',OBJ.fox.res);mtRes('r',OBJ.fox.res);kgTama(6);banner('🦊 ¡Zorro atrapado! Oro y recursos')}
+ sfx('iai');kgVib([30,40,80],true);slowT=Math.max(slowT,.25);obClear()}
+function objStep(){if(!KS.on)return;if(OB&&(P.dead||waveBreak>0&&OB.k!=='ring'||TRAIN&&!SIEGE.on))return obClear();
+ if(!obOn())return;
+ if(obW!==wave){obW=wave;if(OB)obClear();obT=wave>=OBJ.from&&wave%5!==0&&Math.random()<OBJ.p?rand(...OBJ.at):0}
+ if(obT>0&&!OB){obT-=DT;if(obT<=0&&(waveQueue>0||zs.length>3)){const L=['bell','ring','ring'];if(wave>=3)L.push('fox','fox');if(!obStart(pick(L)))obT=3}}
+ if(!OB)return;OB.t-=DT;
+ if(OB.k==='bell'){OB.sw=Math.max(0,OB.sw-DT*.7);OB.g.userData.bell.rotation.x=Math.sin(time*11)*.35*OB.sw;
+  if(OB.L){if(OB.L.every(e=>!e.alive))return obWin()}
+  else{const a=P.atk,d=Math.hypot(P.x-OB.x,P.z-OB.z),near=Math.abs(P.y-OB.y)<1.8;
+   if(near&&a&&d<2.5&&OB.hid!==a.id&&(a.kf||a.t>=(a.def?a.def.wind:0))){OB.hid=a.id;obBellHit()}
+   else for(const pj of PROJ)if(pj.life>0&&Math.hypot(pj.x-OB.x,pj.z-OB.z)<.8&&Math.abs(pj.y-OB.y-1.4)<1.2){pj.life=0;obBellHit();break}
+   if(OB&&!OB.L&&OB.t<=0){smoke([OB.x,OB.y+1,OB.z],8);obClear()}}}
+ else if(OB.k==='ring'){const inn=Math.hypot(P.x-OB.x,P.z-OB.z)<OBJ.ring.r&&Math.abs(P.y-OB.y)<1.6;OB.fill=clamp(OB.fill+(inn?DT:-DT*OBJ.ring.drain),0,OBJ.ring.need);if(OB.fill>=OBJ.ring.need)return obWin();if(OB.t<=0&&!inn)obClear()}
+ else{const S=OB.S;if(!S.alive)return obWin();S.atkCd=9;if(OB.t<=0){banner('🦊 El zorro se escapó');obClear()}}}
+/* dibujo con los lotes sin luz: el círculo se llena como un trazo de tinta roja; una columna marca la campana y el zorro */
+function objDraw(){if(!OB)return;const c=kcol('#ffd23a'),rd=kcol('#e0182f'),ink=kcol('#3a3230');
+ if(OB.k==='ring'){const R=OBJ.ring.r,f=OB.fill/OBJ.ring.need,n=40;for(let i=0;i<n;i++){const a=i/n*6.283,b=(i+1)/n*6.283,on=i/n<f,w=(on?.13:.05)*(1+.35*Math.sin(i*2.7)),y=OB.y+.07;gl([OB.x+Math.sin(a)*R,y,OB.z+Math.cos(a)*R],[OB.x+Math.sin(b)*R,y,OB.z+Math.cos(b)*R],w,on?rd:ink)}
+  if(OB.t<6&&Math.sin(time*12)>0||f>0)for(let i=0;i<5;i++){const a=time*.9+i*1.257;gp([OB.x+Math.sin(a)*R,OB.y+.2+.15*Math.sin(time*3+i),OB.z+Math.cos(a)*R],.07,f>0?rd:ink)}}
+ else if(OB.k==='bell'){if(!OB.L)gl([OB.x,OB.y+2.7,OB.z],[OB.x,OB.y+6.5,OB.z],.05+.02*Math.sin(time*5),rd)}
+ else{const S=OB.S;gl([S.x,S.y+2.1,S.z],[S.x,S.y+6,S.z],.05+.02*Math.sin(time*5),c);gp([S.x,S.y+1.95,S.z],.12,c)}}
+function chDraw(){objDraw();if(!CHESTS.length)return;if(!CHC)CHC=[kcol('#ff5a4a'),kcol('#ffd23a')];
  for(const C of CHESTS){const c=CHC[C.gold?1:0];gl([C.x,C.y+.7,C.z],[C.x,C.y+5.5,C.z],.06+.02*Math.sin(time*5+C.x),c);gp([C.x,C.y+.75+.1*Math.sin(time*3),C.z],.16,c)}}
 /* qué sale: primero una transformación si ya tienes la pareja; si no, un objeto (60 % subir uno tuyo, con preferencia por los que ya tienen pareja) */
 function chRoll(G){const D=G.dogu||(G.dogu={}),I=G.hgI||(G.hgI={}),lv=chRecLv();
@@ -5858,7 +5909,7 @@ function fjPickWeapon(item){const i=RUN.wpn.findIndex((w,j)=>w&&w.type===item.ty
  refreshSM();updWUI()}
 // menas: rocas con vetas en las paredes de las terrazas que se acumulan entre oleadas; 3 golpes y botín variado (menaLoot)
 const MENAS=[];
-function fjReset(){chReset();for(const M of MENAS)scene.remove(M.g);MENAS.length=0;fjNear(null);FJNskip=null;THROWN.length=0;BIRD=null;craneG.visible=false;EV.last=time-EV.gap+EV.start}
+function fjReset(){chReset();obClear();obW=0;for(const M of MENAS)scene.remove(M.g);MENAS.length=0;fjNear(null);FJNskip=null;THROWN.length=0;BIRD=null;craneG.visible=false;EV.last=time-EV.gap+EV.start}
 const MENA_G=new THREE.DodecahedronGeometry(.5,0),MENA_M={};
 /* (9 dic 2026, Daniel) las menas salen incrustadas en las paredes de las terrazas (en el bosque, que no tiene, en el suelo como antes),
   sin baliza ni marca en pantalla: hay que encontrarlas. No se borran al acabar la oleada: cada oleada añaden 2-3 más (tope MENA_MAX)
@@ -6318,7 +6369,7 @@ function step(){
  input.jumpP=input.atkP=input.dashP=input.hookP=false;
  if(state!=='title'){
   if(SIEGE.on){siegeAI();siegeStep()}else{updateZombies();updateSpiders();updateYokai();bossFx()}updateFalls();mpProxyPush('proj');updateSlashes();updateProj();mpProxyPop();kgStep();if(state==='play')updateLoot();for(const r of rags)updateRag(r);rags=rags.filter(r=>!r.dead&&(r.keep||r.convert||r.life<8));
-  if(state==='play'){updateWaves();perilStep();chestStep()}
+  if(state==='play'){updateWaves();perilStep();chestStep();objStep()}
   comboT-=DT;if(comboT<=0)combo=0;if(state==='dead')deadT+=DT;
  }
  bannerT=Math.max(0,bannerT-DT);
@@ -6515,6 +6566,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Árbol del rōnin:</b> 7 ramas con 60 habilidades que se quedan para siempre. Se pagan con 🪙 oro, 角 cuernos (onis y jefes), 霊 esencia (monstruos), 桜 pétalos (bosque y prestigio) y 印 medallas, que dan los logros (pestaña 印). Algunas piden además un logro. En 鬼 Bestiario desbloqueas enemigos (más oro; puedes apagarlos); en 道 Camino, empezar en la oleada 5, 10, 15 o 20 y los retos 難 (más difícil, más botín). Ambos se eligen en la armería.</p>
    <p><b>En el aire:</b> ⚔ ejecuta el golpe en caída (con ofuda te teletransportas al suelo con onda). Salta sobre las cabezas y vuelve a saltar para pisotearlos. Los trozos cortados se levantan como mini zombis: acaba con todos.</p>
    <p><b>Voladores (tengu, cuervos e ittan-momen):</b> engánchalos con el gancho para colgarte en vuelo; ataca para rematarlos, pulsa <b>SALTO</b> para soltarte o <b>GANCHO</b> para saltar al siguiente. Encadenar bajas aéreas cura y reduce recarga.</p>
+   <p><b>Objetivos:</b> en algunas oleadas aparece uno. <b>Campana maldita:</b> 3 golpes despiertan campeones; véncelos y deja un cofre. <b>Círculo sagrado:</b> pelea dentro hasta llenarlo y sube una bendición. <b>Zorro dorado:</b> corre por los tejados; alcánzalo con el gancho.</p>
    <h3>Armería, bendiciones y forja</h3>
    <p><b>Armería (2 armas):</b> empiezas con Katana, Nitō, Yumi y Tanegashima; las otras 8 se desbloquean recogiéndolas del suelo y sumando bajas (Kanabō 200, Naginata 300, Kama 400, Shuriken 500, Tekkō 600, Ofuda 700, Ōdachi 800, Kusarigama 1000). Vence a un jefe con un arma para abrir su estilo 流. Si el móvil va justo, baja la calidad o apaga <b>Modelos 3D</b> en <b>Ajustes → Gráficos</b> (donde también tienes los shaders Sumi-e, sonido y controles).</p>
    <p><b>Bendiciones 護:</b> cada oleada aparece un santuario (dos cada 3 oleadas) que ofrece 1 de 3 cartas por botón, incluyendo esquiva perfecta 避 (cámara lenta, siguiente golpe ×2 y una carga de dash de vuelta). 2 dioses abren dúos 結; 3 bendiciones del mismo, su legendaria ★. Los <b>emblemas 鬼</b> (3 del mismo juego) te transforman, y las <b>almas 魂</b> se gastan en la tienda del tanuki, en cambios de cartas o curación.</p>
