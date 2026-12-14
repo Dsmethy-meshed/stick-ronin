@@ -8,18 +8,20 @@ _c=importlib.util.module_from_spec(_s);_s.loader.exec_module(_c)
 Kit=_c.Kit;C=_c.C;f=_c.f
 SCULTA=os.environ.get('SCULTA','node C:/Users/eleme/AppData/Local/Temp/claude/sculta/pkg/package/bin/sculta.mjs')
 # paleta común (sRGB 0-1): tinta, papel hueso, rojo bermellón; cada kit añade las suyas
-C.update(sal=(.82,.8,.74),cuerda=(.62,.55,.42),vela=(.86,.82,.72),vela2=(.74,.7,.62),hierro=(.2,.2,.22),hueso=(.88,.85,.76),
+C.update(tabla=(.3,.23,.19),tabla2=(.4,.31,.25),mojada=(.14,.11,.1),musgo=(.2,.27,.23),percebe=(.55,.54,.5),sal=(.82,.8,.74),cuerda=(.62,.55,.42),vela=(.86,.82,.72),vela2=(.74,.7,.62),hierro=(.2,.2,.22),hueso=(.88,.85,.76),
          mar=(.16,.17,.2),alga=(.2,.26,.24),madera3=(.17,.13,.11),gris=(.34,.34,.37),gris2=(.46,.46,.49),
          brasa=(1.0,.22,.06),basalto=(.21,.21,.24),basalto2=(.29,.29,.33),ceniza=(.5,.48,.46),carbon=(.07,.07,.08),escoria=(.45,.12,.08))
 class K(Kit):
     def __init__(s):
-        super().__init__();s.cols=[];s.hooks=[];s.hang=False;s.glow=None
+        super().__init__();s.cols=[];s.hooks=[];s.zones=[];s.hang=False;s.glow=None
     # caja de colisión en coordenadas del juego (x0,y0,z0,x1,y1,z1); st=se sube andando, hook=punto de gancho, ng=sin gancho
     def col(s,x0,y0,z0,x1,y1,z1,st=0,hook=0):
         d={'b':[round(x0,3),round(y0,3),round(z0,3),round(x1,3),round(y1,3),round(z1,3)]}
         if st:d['st']=1
         if hook:d['hook']=1
         s.cols.append(d)
+    # zona de suelo con efecto (p. ej. canal de escoria): t = tipo, y = altura de la superficie
+    def zone(s,t,x0,y0,z0,x1,y1,z1):s.zones.append({'t':t,'b':[round(v,3) for v in(x0,y0,z0,x1,y1,z1)]})
     def hk(s,x,y,z):s.hooks.append([round(x,3),round(y,3),round(z,3)])
     # caja girada: yaw sobre la vertical, pitch (inclinación hacia delante: sube hacia +z) y roll (sobre z); grados
     def rbox(s,w,h,d,x,y,z,yaw=0,pitch=0,roll=0,col='madera'):
@@ -92,6 +94,7 @@ def run(P,META,kit,argv,glow=None):
                 c['b'][i]=lo;c['b'][i+3]=hi
         e={'size':[round(mx[0]-mn[0],2),round(mx[1]-mn[1],2),round(mx[2]-mn[2],2)],'tris':tris,'boxes':k.cols}
         if k.hooks:e['hooks']=k.hooks
+        if k.zones:e['zones']=k.zones
         if k.hang or m.get('hang'):e['hang']=1
         if m.get('desc'):e['desc']=m['desc']
         e['bbox']=[[round(v,3) for v in mn],[round(v,3) for v in mx]]
