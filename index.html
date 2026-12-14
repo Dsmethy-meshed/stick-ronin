@@ -1526,17 +1526,28 @@ trGeo.setAttribute('position',new THREE.BufferAttribute(trPos,3).setUsage(THREE.
 trGeo.setAttribute('alpha',new THREE.BufferAttribute(trA,1).setUsage(THREE.DynamicDrawUsage));
 trGeo.setAttribute('trv',new THREE.BufferAttribute(trV,2).setUsage(THREE.DynamicDrawUsage)); // x: 0 mano → 1 filo; y: a lo largo del corte
 // estela de pincel 墨 (28 nov 2026): cuerpo de tinta con fibras que se seca y rompe al envejecer + filo de color (rojo, o el del kami de 斬)
-const trMat=new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(1,1,1)},uE:{value:new THREE.Color(1,1,1)},uBl:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
+/* la estela crece con el arma (2.ª Campaña, c2-4; los pone wpLook al cambiar de arma o forjar): uRarity 0-3 y uAfi 0-6 (FJ.afi); uT solo mueve el latido de la Terrorífica.
+   Épica y legendaria: borde de cerdas secas; legendaria: motas y vetas de oro (kintsugi); Terrorífica: filo interior negro-violeta que late; Divina: filo interior blanco cálido y ribete de oro */
+const TRW={rar:[1,1,1.15,1.35],in:.6,k:1}; // ancho por rareza: lo que crece va un 60 % hacia la mano y un 40 % hacia fuera (el alcance real no cambia)
+const TR_FX=[
+ 'float bd=smoothstep(mix(.42,.34,uBl),mix(.6,.5,uBl),vT.x)*(1.-smoothstep(.76,.86,vT.x));', // banda justo por dentro del filo
+ 'if(uRarity>1.5){float hb=n(vec2(vT.x*46.,vT.y*.4)),gap=smoothstep(.34,.6,hb+(1.-vT.x)*1.1-age*.35);a*=mix(1.,gap,smoothstep(.72,.9,vT.x)*.85);a=max(a,smoothstep(.66,.9,n(vec2(vT.x*13.,vT.y*2.3)+7.))*smoothstep(.0,.18,vT.x)*vA*(uRarity-1.)*.28);}',
+ 'if(uAfi>4.5&&uAfi<5.5){float pu=.55+.45*sin(uT*11.+vT.y*.5);col=mix(col,mix(vec3(.05,.0,.1),vec3(.42,.0,1.),pu*smoothstep(.3,.6,fib)),bd);a=max(a,bd*min(1.,vA*1.5)*(.8+.2*pu));}',
+ 'if(uAfi>5.5){float rm=smoothstep(.88,.94,vT.x);col=mix(col,vec3(1.,.97,.88),bd);col=mix(col,vec3(1.,.85,.0),rm);a=max(a,max(bd*.95,rm)*min(1.,vA*1.3)*smoothstep(age-.35,age+.15,fib));}',
+ 'if(uRarity>2.5){float kv=abs(n(vec2(vT.x*5.5,vT.y*.55)+3.)-.5),kg=(1.-smoothstep(.018,.05,kv))*smoothstep(.08,.3,vT.x),fl=step(.93,h(floor(vec2(vT.x*15.,vT.y*2.4))))*smoothstep(.12,.3,vT.x);float g=max(kg,fl)*min(1.,vA*1.6);col=mix(col,vec3(1.,.85,.0),g);a=max(a,g);}'].join('');
+const trMat=new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(1,1,1)},uE:{value:new THREE.Color(1,1,1)},uBl:{value:0},uRarity:{value:0},uAfi:{value:1},uT:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
  vertexShader:'attribute float alpha;attribute vec2 trv;varying float vA;varying vec2 vT;void main(){vA=alpha;vT=trv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
- fragmentShader:'uniform vec3 uC;uniform vec3 uE;uniform float uBl;varying float vA;varying vec2 vT;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}void main(){float age=pow(1.0-clamp(vA/0.85,0.0,1.0),1.7);float fib=n(vec2(vT.x*mix(34.0,14.0,uBl),vT.y*0.7));float brk=n(vec2(vT.x*5.0+3.1,vT.y*2.6));float dry=smoothstep(age*1.05-0.12,age*1.05+0.1,fib*0.65+brk*0.35);float body=smoothstep(0.0,0.3,vT.x)*(0.75+0.25*fib);float edge=smoothstep(mix(0.8,0.7,uBl),0.97,vT.x)*(1.0-smoothstep(0.985,1.0,vT.x)*0.5);float a=min(1.0,vA*1.35)*body*dry;a=max(a,edge*min(1.0,vA*1.25)*smoothstep(age-0.2,age+0.25,fib));vec3 col=mix(uC,uE,edge);gl_FragColor=vec4(col,clamp(a,0.0,1.0));}'});
+ fragmentShader:'uniform vec3 uC;uniform vec3 uE;uniform float uBl,uRarity,uAfi,uT;varying float vA;varying vec2 vT;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}void main(){float age=pow(1.0-clamp(vA/0.85,0.0,1.0),1.7);float fib=n(vec2(vT.x*mix(34.0,14.0,uBl),vT.y*0.7));float brk=n(vec2(vT.x*5.0+3.1,vT.y*2.6));float dry=smoothstep(age*1.05-0.12,age*1.05+0.1,fib*0.65+brk*0.35);float body=smoothstep(0.0,0.3,vT.x)*(0.75+0.25*fib);float edge=smoothstep(mix(0.8,0.7,uBl),0.97,vT.x)*(1.0-smoothstep(0.985,1.0,vT.x)*0.5);float a=min(1.0,vA*1.35)*body*dry;a=max(a,edge*min(1.0,vA*1.25)*smoothstep(age-0.2,age+0.25,fib));vec3 col=mix(uC,uE,edge);'+TR_FX+'gl_FragColor=vec4(col,clamp(a,0.0,1.0));}'});
 const trMesh=new THREE.Mesh(trGeo,trMat);trMesh.frustumCulled=false;scene.add(trMesh);
 let trail=[],trailId=0;const TR_LIFE=.21;
 function writeTrail(){
  trail=trail.filter(s=>time-s.t<TR_LIFE);let v=0;
+ const wK=TRW.k-1,wI=-wK*TRW.in,wO=1+wK*(1-TRW.in),wP=(s,k)=>[s.a[0]+(s.b[0]-s.a[0])*k,s.a[1]+(s.b[1]-s.a[1])*k,s.a[2]+(s.b[2]-s.a[2])*k];
  for(let i=1;i<trail.length&&v<TRM*6;i++){
   const s0=trail[i-1],s1=trail[i];if(s0.id!==s1.id)continue;
   const a0=1-(time-s0.t)/TR_LIFE,a1=1-(time-s1.t)/TR_LIFE,w=s0.w;
   const quad=[[s0.a,a0*.85*w,0,i-1],[s0.b,a0*.85*w,1,i-1],[s1.b,a1*.85*w,1,i],[s0.a,a0*.85*w,0,i-1],[s1.b,a1*.85*w,1,i],[s1.a,a1*.85*w,0,i]];
+  if(wK>0){const i0=wP(s0,wI),o0=wP(s0,wO),i1=wP(s1,wI),o1=wP(s1,wO);quad[0][0]=quad[3][0]=i0;quad[1][0]=o0;quad[2][0]=quad[4][0]=o1;quad[5][0]=i1}
   for(const[p,al,tx,ty]of quad){trPos[v*3]=p[0];trPos[v*3+1]=p[1];trPos[v*3+2]=p[2];trA[v]=al;trV[v*2]=tx;trV[v*2+1]=ty+s0.id*7.3;v++}
  }
  trGeo.setDrawRange(0,v);trGeo.attributes.position.needsUpdate=true;trGeo.attributes.alpha.needsUpdate=true;trGeo.attributes.trv.needsUpdate=true;
@@ -1590,6 +1601,28 @@ const pin=new THREE.Mesh(new THREE.ConeGeometry(.16,.32,4),new THREE.MeshBasicMa
 const mB=new THREE.Matrix4(),vX=new THREE.Vector3(),vY=new THREE.Vector3(),vZ=new THREE.Vector3();
 function placeWeapon(g,hand,dir,side){vY.set(dir[0],dir[1],dir[2]).normalize();vX.set(side[0],side[1],side[2]);vZ.crossVectors(vX,vY);if(vZ.lengthSq()<1e-6)vZ.set(0,0,1);vZ.normalize();vX.crossVectors(vY,vZ).normalize();mB.makeBasis(vX,vY,vZ);g.quaternion.setFromRotationMatrix(mB);g.position.set(hand[0],hand[1],hand[2])}
 
+/* ===== ASPECTO DEL ARMA EQUIPADA (2.ª Campaña, c2-4) =====
+   wpLook() viste solo el arma de la mano según su rareza y afilado; se llama desde fjApply y no hace nada si el arma no ha cambiado (0 por fotograma, 0 llamadas de dibujo más).
+   Los materiales de WT[t].g NUNCA se tocan: se sustituyen por copias propias y wpBare() los devuelve, porque las mallas se clonan para el suelo, los bots y los demás jugadores (wpClone).
+   WLK: vetas de oro (kintsugi) que suben desde la guarda con la rareza, cuánto engorda la hoja (solo a la vista) y tinte por afilado [color, mezcla, brillo propio, contorno] */
+const WLK={vein:[0,.28,.62,1],fat:[1,1.1,1.3,1.6],rim:['#000000','#4a5a66','#6b5616','#c9a52a'],
+ afi:[['#4b3a2c',.65,0,null],null,['#ffffff',.2,.05,null],['#ffffff',.35,.12,null],['#ffd9cf',.4,.16,'#c8102e'],['#0b0410',.92,0,'#7a2bff'],['#fff6df',.75,.5,'#ffc21f']]};
+const WLKm=new Map(),WLKc=new Map();let WLKg=[],WLKk='';
+/* vetas y contorno en el propio material: posición del objeto (no hacen falta UV) y ángulo con la cámara; vale para Lambert y Standard */
+function wpFxMat(m0,o){const m=m0.clone(),U={wkV:{value:o.vein},wkR:{value:new THREE.Color(o.rim)},wkS:{value:new THREE.Vector3().copy(o.scale)},wkY:{value:new THREE.Vector2(o.y0,o.y1)}};
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wkP;').replace('#include <begin_vertex>','#include <begin_vertex>\nwkP=position;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 wkP;uniform float wkV;uniform vec3 wkR,wkS;uniform vec2 wkY;float wkh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float wkn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(wkh(i),wkh(i+vec3(1,0,0)),f.x),mix(wkh(i+vec3(0,1,0)),wkh(i+vec3(1,1,0)),f.x),f.y),mix(mix(wkh(i+vec3(0,0,1)),wkh(i+vec3(1,0,1)),f.x),mix(wkh(i+vec3(0,1,1)),wkh(i+vec3(1,1,1)),f.x),f.y),f.z);}')
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float y=clamp((wkP.y-wkY.x)/max(wkY.y-wkY.x,.001),0.,1.);vec3 q=wkP*wkS+vec3(3.7);float v=1.-smoothstep(.03,.085,abs(wkn(q*vec3(16.,11.,16.))-.5));v*=step(y,wkV*1.02)*step(.01,wkV);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.85,.0),v);totalEmissiveRadiance+=vec3(1.,.85,.0)*v*.6;float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));totalEmissiveRadiance+=wkR*(.25+.75*fr*fr);}')};
+ m.customProgramCacheKey=()=>'wpFx';INKS.patch(m);return m}
+function wpBare(){for(const[o,q]of WLKm){o.material=q.m;o.scale.copy(q.s)}WLKm.clear();WLKk=''}
+/* copia de un arma tal como sale de fábrica (suelo, bots, otros jugadores), aunque la lleves puesta y mejorada */
+function wpClone(src){const on=WLKm.size>0;if(on)wpBare();const c=src.clone(true);if(on)wpLook();return c}
+function wpLook(){const it=RUN&&RUN.wpn&&RUN.wpn[wIdx],kg=!!it&&kgOn(),r=kg?it.rar||0:0,a=kg?it.afi??1:1,W=weapon(),k=W.id+r+a;
+ if(k===WLKk)return;wpBare();WLKk=k;TRW.k=TRW.rar[r];trMat.uniforms.uRarity.value=r;trMat.uniforms.uAfi.value=a;if(!r&&a===1)return;
+ const A=WLK.afi[a];for(const g of[W.g,W.g2])if(g)g.traverse(o=>{if(!o.isMesh||o.material.isMeshBasicMaterial||g.userData.saya&&(o===g.userData.saya||o.parent===g.userData.saya))return;
+  const m0=o.material,metal=!!m0.isMeshStandardMaterial,ck=m0.uuid+o.uuid+r+a;WLKm.set(o,{m:m0,s:o.scale.clone()});let m=WLKc.get(ck);
+  if(!m){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;m=wpFxMat(m0,{vein:WLK.vein[r],rim:A&&A[3]||WLK.rim[r],scale:o.scale,y0:b.min.y,y1:b.max.y});if(A){m.color.lerp(new THREE.Color(A[0]),metal?A[1]:A[1]*.35);if(metal){m.emissive.lerp(new THREE.Color(A[0]),A[2]);if(a===5){m.metalness=.3;m.emissive.set(0)}}}WLKc.set(ck,m)}
+  o.material=m;if(metal&&!W.blunt)o.scale.set(WLK.fat[r],1+(WLK.fat[r]-1)*.08,WLK.fat[r])})}
 const ATK={
  katana:{seq:['k1','k2','k3'],
   k1:{wind:.16,strike:.07,hold:.08,rec:.24,tilt:0,a0:155,a1:-45,reach:1.65,lunge:2.6,push:5,cut:'line',hs:.055,sh:.08},
@@ -4150,7 +4183,7 @@ function refreshSM(){
  for(const k of['dmg','spd','rng','chg','cd','spc','par','mov'])SM[k]=1;SM.def=1;
  EF={};
 
- if(P)kgCalc();fjApply();kgHudUpd();
+ if(P)kgCalc();fjApply();wpLook();kgHudUpd();
 }
 // ---- muertes: botín y efectos ----
 function onKill(e,hit){
@@ -6413,7 +6446,8 @@ function draw(){
  // indicador del gancho
  if(state==='play'&&hookTarget&&!P.grap&&!P.dead){const g=hookTarget;hookInd.visible=true;hookInd.position.set(g.x,g.y+.45,g.z);const c=XRS.on?XRS.headG():[camera.position.x,camera.position.y,camera.position.z];hookInd.lookAt(c[0],c[1],c[2]);const s=1+Math.sin(time*6)*.1;hookInd.scale.setScalar(s*(XRS.on?/* en la mesa: ~1,7 cm a un brazo de distancia, sea cual sea el zoom */.024*clamp(Math.hypot(g.x-c[0],g.y-c[1],g.z-c[2])*XRS.board.scale/.7,.6,2)/XRS.board.scale:Math.max(.8,Math.hypot(g.x-c[0],g.z-c[2])/9)))}else hookInd.visible=false;
  if(zmpOn)ZMP.end();poolEnd();flushDecals();
- {const U=trMat.uniforms,ink=!!KGFX.ink,sk=KS.slot&&KS.slot.kiri;U.uC.value.set(ink?(W.blunt?0x2a221c:0x111015):(W.blunt?0xffd2a8:0xf4f1ea));U.uE.value.set(sk?fusTint(sk):ink?0xc8102e:(W.blunt?0xffb060:0x9fe3ff));U.uBl.value=W.blunt?1:0}writeTrail();writeParts();
+ {const U=trMat.uniforms,ink=!!KGFX.ink,sk=KS.slot&&KS.slot.kiri;U.uC.value.set(ink?(W.blunt?0x2a221c:0x111015):(W.blunt?0xffd2a8:0xf4f1ea));U.uE.value.set(sk?fusTint(sk):ink?0xc8102e:(W.blunt?0xffb060:0x9fe3ff));U.uBl.value=W.blunt?1:0}
+ trMat.uniforms.uT.value=time;writeTrail();writeParts();
 }
 /* HUD */
 const hpBox=$('hp'),hpI=hpBox.firstElementChild,hpGhost=hpBox.lastElementChild,killsEl=$('kills'),comboEl=$('combo'),waveEl=$('wave'),banEl=$('banner'),hookB=$('bHook');
@@ -6557,7 +6591,7 @@ function mpTick(rdt){if(!NET.on||!NET.joined)return;mpMatchTick(rdt);mpPickTick(
  const now=performance.now();for(const k in NET.peers){const p=NET.peers[k];if(NET.host&&p.seen&&now-p.seen>8000)mpDrop(k)}
  mpTags()}
 // --- dibujar a los demás ---
-function mpWeaponMesh(p,id,two){p.meshes=p.meshes||{};const key=id+(two?'2':'');let m=p.meshes[key];if(!m){const src=two?WT[id].g2:WT[id].g;if(!src)return null;m=src.clone(true);scene.add(m);p.meshes[key]=m}return m}
+function mpWeaponMesh(p,id,two){p.meshes=p.meshes||{};const key=id+(two?'2':'');let m=p.meshes[key];if(!m){const src=two?WT[id].g2:WT[id].g;if(!src)return null;m=wpClone(src);scene.add(m);p.meshes[key]=m}return m}
 const TR_COL={bullet:new THREE.Color(0xffd04a),arrow:new THREE.Color(0xf3e6c8)};
 function mpDraw(dt){if(!NET.on)return;mpPickDraw(dt);hbDraw();
  if(NET.tr&&NET.tr.length){for(const t of NET.tr){t.l-=dt;t.x+=t.vx*dt;t.y+=t.vy*dt;t.z+=t.vz*dt;const k=t.k==='bullet'?.05:.035;limb([t.x,t.y,t.z],[t.x-t.vx*k,t.y-t.vy*k,t.z-t.vz*k],t.k==='bullet'?.035:.025,TR_COL[t.k]||COL.rope);if(pointBox(t.x,t.y,t.z))t.l=0}NET.tr=NET.tr.filter(t=>t.l>0)}const a=1-Math.exp(-dt*18);
@@ -6738,7 +6772,7 @@ function mpPickSpawn(){if(!NET.host)return;if(Object.keys(NET.picks).length>=PIC
  const y=groundAt(x,30,z),item=Object.assign(genWeapon(pick(types)),{bl:huntBless()}),m={t:'wspawn',id:'w'+(UID++)+'_'+((Math.random()*1e4)|0),x:r2(x),y:r2(y),z:r2(z),item};
  mpSend('all',m);mpDeliver(m)}
 function mpPickAdd(m){if(NET.picks[m.id])return;const it=m.item,col=new THREE.Color(it.bl&&it.bl[0]?KAMI[it.bl[0].ka].c:'#ffd04a');
- const g=WT[it.type].g.clone(true);g.visible=true;scene.add(g);
+ const g=wpClone(WT[it.type].g);g.visible=true;scene.add(g);
  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.06,.25,3.2,8,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));beam.position.set(m.x,m.y+1.6,m.z);scene.add(beam);
  NET.picks[m.id]={id:m.id,x:m.x,y:m.y,z:m.z,item:it,g,beam,t:Math.random()*6};ring([m.x,m.y+.05,m.z],1.2,.5)}
 function mpPickRemove(id){const q=NET.picks[id];if(!q)return;scene.remove(q.g);scene.remove(q.beam);q.beam.geometry.dispose();delete NET.picks[id];if(NET.pickNear===id)mpPickUI(null)}
