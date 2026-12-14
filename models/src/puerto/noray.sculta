@@ -1,0 +1,7 @@
+p1 = cyl(0.300,0.160,segs=8) | align(x,center,0.000) | align(y,center,0.000) | align(z,min,0.000) | color(0.430,0.420,0.400)
+p2 = cyl(0.200,0.800,segs=8) | align(x,center,0.000) | align(y,center,0.000) | align(z,min,0.160) | color(0.170,0.130,0.110)
+p3 = cyl(0.300,0.160,segs=8) | align(x,center,0.000) | align(y,center,0.000) | align(z,min,0.960) | color(0.200,0.200,0.220)
+p4 = cyl(0.260,0.080,segs=10) | align(x,center,0.000) | align(y,center,0.000) | align(z,min,0.300) | color(0.620,0.550,0.420)
+p5 = cyl(0.260,0.080,segs=10) | align(x,center,0.000) | align(y,center,0.000) | align(z,min,0.420) | color(0.620,0.550,0.420)
+p6 = cyl(0.260,0.080,segs=10) | align(x,center,0.000) | align(y,center,0.000) | align(z,min,0.540) | color(0.620,0.550,0.420)
+p7 = tube([(0.100,-0.280,0.340),(0.600,-0.700,0.040),(1.200,-0.400,0.050),(1.600,-0.900,0.040)], r=0.050) | color(0.620,0.550,0.420)
