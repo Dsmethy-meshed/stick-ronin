@@ -182,6 +182,14 @@ window.ROADMAP_DATA = {
 
   agentLog: [
     {
+      date: "2026-12-14 09:00",
+      agent: "Claude Code",
+      phase: "Publicación",
+      done: "v1.8.1: el estilo tinta viene encendido por defecto en la web oficial, también para quien ya tenía ajustes guardados.",
+      notDone: "El protagonista 3D y los números de daño siguen apagados por defecto en la web oficial (decisión de Daniel).",
+      next: "Daniel prueba la Mesa AR en el Quest.",
+    },
+    {
       date: "2026-12-13 23:59",
       agent: "Claude Code",
       phase: "Publicación",
