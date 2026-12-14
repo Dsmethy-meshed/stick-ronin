@@ -14,10 +14,10 @@ timestamp: 2026-12-10T22:00:00+01:00
 ---
 
 ## Ahora mismo · Campaña 2 en marcha (14 dic 2026, Claude Code)
-- **En `dev`:** c2-1 (fallos de la auditoría) y c2-6 (objetivos dentro de la oleada). Prueba: `node tests/e2e/verify-c2.mjs`.
-- **En ramas, sin unir:** `feat/c2-equilibrio` (c2-2, c2-3), `feat/c2-visual` (c2-4), `feat/c2-piezas` (modelos de Puerto y Fragua), `feat/c2-criaturas` (cangrejo, coloso marino y rey oni), `feat/c2-puerto` (mapa, c2-7) y `feat/c2-contratos` (c2-10). Cada una tiene su worktree en `.worktrees/c2-*`.
+- **En `dev`:** c2-1 (fallos de la auditoría), c2-2 y c2-3 (equilibrio y dioses; sin partidas largas de comprobación) y c2-6 (objetivos dentro de la oleada). También los modelos de Puerto y Fragua (43 piezas), aún sin usar en el juego; flojas: `mena_volcanica` (rehacer), `craneo_oni` y `puerta_oni`. Prueba: `node tests/e2e/verify-c2.mjs`.
+- **En ramas, sin unir:** `feat/c2-visual` (c2-4), `feat/c2-criaturas` (cangrejo, coloso marino y rey oni), `feat/c2-puerto` (mapa, c2-7) y `feat/c2-contratos` (c2-10). Cada una tiene su worktree en `.worktrees/c2-*`.
 - **No empezado:** c2-5 (despertar de armas), jefes nuevos dentro del juego, Fragua (c2-8) y Eclipse (c2-9) como mapas.
-- **Siguiente paso:** unir las ramas en este orden: equilibrio, visual, piezas, criaturas, contratos, puerto; pasar todas las pruebas y subir a `dev`.
+- **Siguiente paso:** unir las ramas en este orden: visual, criaturas, contratos, puerto; pasar todas las pruebas y subir a `dev`.
 - **No se hizo a propósito:** encender el protagonista 3D en la web oficial (B-20); Daniel dijo que no.
 
 ## ⚠️ DIRECCIÓN ACTUAL (8 dic 2026)
@@ -30,9 +30,36 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ---
 
+## 0. Último relevo (14 dic 2026 · 19:05)
+
+- **Auditoría autónoma multi-agente de 5 h sobre `dev` (`006c01c`, base `v1.8`, sin tocar `main` ni `index.html`):**
+  - Creado bot de playtesting real en Chrome headless [tests/e2e/playtest-bot.mjs](../../../tests/e2e/playtest-bot.mjs) y ejecutadas **>100 partidas reales + 20.000 simulaciones Monte-Carlo** cubriendo las 12 armas, 8 dioses Kago, 12 estilos `Ryū` Nv 5, 5 bandas del Árbol v2, 4 saltos `道`, Bosque + Prestigio + `難×3`, Asedio, desbloqueo del suelo `WPU`, `Guardar → page.reload() → Continuar`, auditoría táctil `412×915` y FPS móvil `CPU ×4` (Ciudad `19,6 FPS` vs Bosque `9,1 FPS`).
+  - Documentados **20 bugs/hallazgos verificados (`B-01..B-20`)** en `02-DOCS/raw/worklog/2026-12-14-playtest-5h-campana2.md`, redactado el **Plan Maestro «2.ª Campaña por venir»** en `02-DOCS/wiki/planes/segunda-campana.md` y añadida la fase **`C2 · 2.ª Campaña por venir` (`c2-1..c2-10`)** en `roadmap-data.js` y `02-DOCS/wiki/gdd/roadmap.md`.
+- **No tocado:** `index.html`, módulos del motor y rama `main` (v1.8 intacta).
+- **Siguiente:** Daniel revisa `02-DOCS/wiki/planes/segunda-campana.md` y la nueva fase `C2` en `roadmap.html`, y aprueba empezar por el parche crítico `c2-1` en `dev`.
+
+### Relevo anterior (13 dic 2026 · 23:59)
+
+- **Publicado:** v1.8 en `main`, aprobada por Daniel, y v1.8.1 (14 dic): estilo tinta encendido por defecto en la web oficial; el protagonista 3D sigue apagado allí.
+- **Construido (Mesa AR):** altura del mapa ajustable al confirmar la zona y en la pausa, el escenario que tapa al rōnin se deshace como el borde, y giro continuo con el stick derecho.
+- **Probado:** Vitest 162/162, `verify-xr.mjs` (emulador) y `verify-all.mjs`. **No** en el Quest real.
+- **No tocado:** equilibrio, menús de móvil y PC (la ventana de la pantalla funciona igual).
+- **Aviso:** en AR el mapa puede estar girado respecto a la zona (`XRS.rot`). Para saber qué se ve, usa `XRS.sees`.
+- **Siguiente:** Daniel prueba desde la silla: altura, velocidad de giro y tamaño del hueco.
+
+### Relevo anterior (13 dic 2026 · 23:30)
+
+- **Construido:** interfaz sin kanji (155 dibujos, fuente `assets/fonts/sr-dibujos.ttf` hecha con `tools/iconos`), árbol del rōnin dibujado como un árbol (móvil, PC y Mesa AR), cartas con el dibujo grande; en AR, tienda y cofre con las manos, vida y gancho recolocados y límite del mapa.
+- **Probado:** Vitest 156/156, `verify-xr.mjs` (emulador) y `verify-all.mjs`. **No** en el Quest ni en un Android real.
+- **No tocado:** números de equilibrio, `roadmap.html` y las palabras japonesas en letras latinas (resuelto a las 23:55: todos los términos están en español; equivalencias en `CLAUDE.md`. La hoja de equilibrio aún usa los nombres antiguos).
+- **Aviso:** un kanji en un texto del juego es el código de un dibujo. Si añades uno nuevo, dibújalo en `tools/iconos/dibujos.py` (lo comprueba `tests/unit/dibujos.test.js`).
+- **Siguiente:** Daniel dice qué dibujos no se entienden y cómo se ve el árbol en las gafas.
+
+---
+
 ## 1. Foto actual (8 dic 2026 · 23:15)
 
-- **Publicado en `main`:** v1.7.
+- **Publicado en `main`:** v1.8.1 (14 dic 2026), con todo lo que había en `dev`. Lo de abajo ya está publicado.
 - **En `dev`:** dash con cargas y Modo Historia retirado (4245302), avisos 危 (241be52), dificultad desde la oleada 10 (8c17c29), cofres 箱 y objetos 道具 (3451ed9), postura 体幹 y ejecución 忍殺 en jefes (617d47d), árbol del rōnin v2 (ver registro de relevos).
 - **Fase activa:** F1 · Combate más claro. Ver [roadmap.md](roadmap.md).
 
@@ -106,10 +133,59 @@ timestamp: 2026-12-10T22:00:00+01:00
 3. **F1-3:** revisar el HUD táctil. **F1-6:** terminar el game feel por niveles.
 4. Actualizar la hoja de equilibrio.
 5. Árbol v2: ¿se entiende? ¿los costes van a buen ritmo? ¿la salida en la oleada 10 compensa?
+6. **Mesa AR 卓:** Daniel abre el enlace de dev en el Quest Browser de sus Quest 3 → 🥽 Mesa AR. ¿Tamaño cómodo? ¿Se ve al rōnin? ¿Va fluido en la oleada 10?
 
 ---
 
 ## 4. Registro de relevos (más reciente arriba)
+
+### 2026-12-13 18:40 · Claude Code
+- **Hecho:** forja en la mano en la Mesa AR (piedra que se frota, martillo, sello del resultado) y tarjeta del arma del suelo, que en AR no existía. Detalle en `02-DOCS/wiki/ftd/mesa-ar-quest.md`.
+- **Probado:** Vitest 148/148, `verify-xr.mjs` y `verify-all.mjs` sin fallos (emulador).
+- **No tocado:** reglas y números de la forja, la forja de móvil y PC, tienda y cofres (en AR siguen con el panel de siempre).
+- **Siguiente:** Daniel la prueba en el Quest: altura del banco, cuánto hay que frotar y fps.
+
+### 2026-12-13 17:30 · Claude Code
+- **Hecho:** `tools/servidor-quest.py`: el juego por HTTPS en la WiFi de casa, para cuando el operador bloquea githack (días de fútbol). Carga probada en Chrome desde la IP local. El juego no cambia.
+- **No probado:** desde el Quest.
+- **Siguiente:** Daniel prueba la Mesa AR en el Quest y dice los fps en la ciudad y en el bosque.
+
+### 2026-12-13 16:30 · Claude Code
+- **Hecho:** Mesa AR 卓: escaneo de la habitación, zona de juego dibujada a mano (`dragZone`, `zoomRange`), jugar desde cualquier lado (`headDir`), sin popping (`XRS.sees`, `arTown`), borde en piezas y humo (`installEdge`, `XR_SMOKE`).
+- **Probado:** Vitest 139/139, `verify-xr.mjs` y `verify-all.mjs` en el emulador.
+- **No probado:** nada de esto en el Quest real (fps, escaneo, popping).
+- **Aviso:** los sombreadores del borde van en `THREE.ShaderChunk` y solo actúan con más de 4 planos de recorte. Un mapa u objeto nuevo en AR debe pasar por `XRS.sees` o `arTown`.
+- **Siguiente:** Daniel prueba con `?ardebug=1` y da los fps en la ciudad y en el bosque. Detalle en `02-DOCS/wiki/ftd/mesa-ar-quest.md`.
+
+### 2026-12-13 12:00 · Claude Code
+- **Hecho:** Mesa AR 卓: cartas en arco a tu alrededor y elección de un puñetazo (`arcMenu`, `punchStep`, `burst` en `src/engine/xr-table.js`); láser al soltar el gatillo.
+- **No tocado:** escaneo de la habitación, zoom, popping y borde del mapa (pedidos por Daniel el 13 dic; plan en `02-DOCS/wiki/sdd/plans/mesa-ar-inmersion.md`).
+- **Siguiente:** visto bueno de Daniel al plan; probar el puñetazo en el Quest.
+
+### 2026-12-11 12:00 · Claude Code
+- **Hecho:** Mesa AR 卓, tras la prueba de Daniel en el Quest 3.
+  - Menú 3D estilo tinta (`T.drawMenu` en `src/engine/xr-table.js`): láser + gatillo/pellizco, toque con la yema o la punta del mando, stick un hueco (`gridNav`).
+  - Sin agarre lateral: recolocar y seguir al rōnin en la pausa (`#bArPlace`, `#bArFol`) y en los clics de stick.
+  - Popping: `T.preRender` rehace la cámara unión de los ojos (`cameraAutoUpdate=false`); `arWarm` precompila sombreadores.
+  - Interfaz con `ShaderMaterial` (no la recortan los `clippingPlanes`); el fondo del panel rehace su textura al cambiar de alto.
+  - Pruebas: Vitest 118/118 (`tests/unit/xr-menu.test.js` nuevo), `verify-xr.mjs` con láser y toque, `verify-all.mjs` OK.
+- **No tocado:** combate en AR, rendimiento, `main`.
+- **Siguiente:** que Daniel lo pruebe en el Quest (manos, vibración, distancia del panel, popping). Detalle en `02-DOCS/wiki/ftd/mesa-ar-quest.md`.
+
+### 2026-12-10 23:00 · Claude Code
+- **Hecho:** Mesa AR 卓 para Meta Quest 3 (realidad mixta con passthrough).
+  - `src/engine/xr-table.js` → `engine/xr-table.js` (`SRXR`) y bloque XR en `index.html` (`ARM`, `XRS`, `arEnter`/`arExit`, `arCamera`, `arPanels`).
+  - El mundo no se escala: la cámara cuelga de un rig con la inversa del tablero.
+  - Mandos del Quest → mando virtual `xr-quest` (mismo `pollPad`, sin tocar el perfil Bluetooth).
+  - HUD y menús en paneles sobre la mesa.
+  - De paso: las cartas `.kcard` ya se eligen con mando, y `FS.tap` no gasta el gesto del botón 🥽.
+  - Detalle en `02-DOCS/wiki/ftd/mesa-ar-quest.md`.
+- **Probado:**
+  - Vitest 101/101 (20 nuevos).
+  - `npm run test:xr` (Chrome + IWER + sala sintética): entrar, colocar, menú, armería, carta, andar, salir; 0 errores.
+  - `verify-all.mjs`: la versión normal sigue igual.
+- **No tocado / sin probar:** el Quest 3 de verdad (fps en la oleada 10), `depth-sensing`, manos sin mando.
+- **Siguiente:** que Daniel lo pruebe en el Quest Browser con el enlace de dev.
 
 ### 2026-12-10 22:30 · Claude Code
 - **Hecho:** el lobo 狼 (`okami`) ya es enemigo, a petición de Daniel.
