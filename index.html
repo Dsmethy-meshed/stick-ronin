@@ -4369,8 +4369,8 @@ const ZTYPE={yoroi:{n:'Zombi acorazado',w:4,p:.08,c:'#6d737c'},yumi:{n:'Zombi ar
 // ---------- estado de la partida ----------
 let KS={slot:{},st:{},pas:{},duo:{},sp:{},ham:{},hg:{},kam:{},sty:null,styLv:1,pr:{},critCh:0,air:0,kb:1,tamaK:1,on:false};
 let ZN=[],EP=[],CLONES=[],TUR=[],KNUM=[],KST=new Set();
-// interruptores de efectos; los números de daño vienen encendidos en pruebas (dev) y apagados por defecto en la web oficial (github.io)
-const KGFX=(()=>{let o={full:true,shake:true,flash:true,vib:true,model:true,pmodel:!/github\.io$/.test(location.hostname),ink:!/github\.io$/.test(location.hostname),num:!/github\.io$/.test(location.hostname),qual:'auto',smBtn:false,win:true,winR:1.75,sil:true,silA:1};try{const r=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r){o.shake=false;o.flash=false}Object.assign(o,JSON.parse(localStorage.getItem('stickronin_fx')||'{}'))}catch(_){}return o})();
+// interruptores de efectos; los números de daño y el protagonista 3D vienen encendidos en pruebas (dev) y apagados por defecto en la web oficial (github.io)
+const KGFX=(()=>{let o={full:true,shake:true,flash:true,vib:true,model:true,pmodel:!/github\.io$/.test(location.hostname),ink:true,inkV:1,num:!/github\.io$/.test(location.hostname),qual:'auto',smBtn:false,win:true,winR:1.75,sil:true,silA:1};try{const r=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r){o.shake=false;o.flash=false}const s=JSON.parse(localStorage.getItem('stickronin_fx')||'{}');if(!s.inkV)delete s.ink;/* 14 dic 2026: la tinta se enciende una vez para todos; si luego la apagas, se respeta */Object.assign(o,s)}catch(_){}return o})();
 const KAUD_DEF={muted:false,volume:.92,combat:1,move:1,reverb:.5,pitchVar:true};
 const KAUD=(()=>{const o={...KAUD_DEF};try{Object.assign(o,JSON.parse(localStorage.getItem('stickronin_audio')||'{}'))}catch(_){}return o})();
 function kgAudSave(){try{localStorage.setItem('stickronin_audio',JSON.stringify(KAUD))}catch(_){}}
@@ -7077,7 +7077,7 @@ addEventListener('beforeunload',()=>{try{mpLeave(true)}catch(_){}});
 
 /* ================= VERSIÓN Y AVISO DE ACTUALIZACIÓN =================
    Sube GAME_VER (y version.json en GitHub) cada vez que se publica. El juego compara con version.json y avisa si hay una nueva. */
-const GAME_VER='1.8',GAME_DATE='13 dic 2026',GAME_NOTES='Ciudad de la montaña, un mapa nuevo cuatro veces más grande; árbol del rōnin con 60 habilidades y 58 logros; cofres con objetos que te transforman; el ciempiés Ōmukade y lobos en manada; avisos de peligro y golpe final a los jefes; dash con 2 cargas; interfaz con dibujos y todo en español; y Mesa AR para jugar sobre tu mesa con las Meta Quest 3';
+const GAME_VER='1.8.1',GAME_DATE='14 dic 2026',GAME_NOTES='El estilo tinta viene encendido para todos (se puede apagar en Ajustes, Gráficos). Ciudad de la montaña, un mapa nuevo cuatro veces más grande; árbol del rōnin con 60 habilidades y 58 logros; cofres con objetos que te transforman; el ciempiés Ōmukade y lobos en manada; avisos de peligro y golpe final a los jefes; dash con 2 cargas; interfaz con dibujos y todo en español; y Mesa AR para jugar sobre tu mesa con las Meta Quest 3';
 window.GAME_VER_TAG=GAME_VER;
 let verRemote=null;
 function verTag(){return`<div class="vtag">v${GAME_VER} · ${GAME_DATE}${verRemote&&verRemote.v!==GAME_VER?` · <b data-vup="1">🔄 hay v${esc(verRemote.v)}</b>`:''}</div>`}

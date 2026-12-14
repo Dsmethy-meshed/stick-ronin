@@ -33,7 +33,7 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ### Relevo anterior (13 dic 2026 · 23:59)
 
-- **Publicado:** v1.8 en `main`, aprobada por Daniel.
+- **Publicado:** v1.8 en `main`, aprobada por Daniel, y v1.8.1 (14 dic): estilo tinta encendido por defecto en la web oficial; el protagonista 3D sigue apagado allí.
 - **Construido (Mesa AR):** altura del mapa ajustable al confirmar la zona y en la pausa, el escenario que tapa al rōnin se deshace como el borde, y giro continuo con el stick derecho.
 - **Probado:** Vitest 162/162, `verify-xr.mjs` (emulador) y `verify-all.mjs`. **No** en el Quest real.
 - **No tocado:** equilibrio, menús de móvil y PC (la ventana de la pantalla funciona igual).
@@ -52,7 +52,7 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ## 1. Foto actual (8 dic 2026 · 23:15)
 
-- **Publicado en `main`:** v1.8 (13 dic 2026), con todo lo que había en `dev`. Lo de abajo ya está publicado.
+- **Publicado en `main`:** v1.8.1 (14 dic 2026), con todo lo que había en `dev`. Lo de abajo ya está publicado.
 - **En `dev`:** dash con cargas y Modo Historia retirado (4245302), avisos 危 (241be52), dificultad desde la oleada 10 (8c17c29), cofres 箱 y objetos 道具 (3451ed9), postura 体幹 y ejecución 忍殺 en jefes (617d47d), árbol del rōnin v2 (ver registro de relevos).
 - **Fase activa:** F1 · Combate más claro. Ver [roadmap.md](roadmap.md).
 
