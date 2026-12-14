@@ -14,10 +14,10 @@ timestamp: 2026-12-10T22:00:00+01:00
 ---
 
 ## Ahora mismo · Campaña 2 en marcha (14 dic 2026, Claude Code)
-- **En `dev`:** c2-1 (fallos de la auditoría) y c2-6 (objetivos dentro de la oleada). Prueba: `node tests/e2e/verify-c2.mjs`.
-- **En ramas, sin unir:** `feat/c2-equilibrio` (c2-2, c2-3), `feat/c2-visual` (c2-4), `feat/c2-piezas` (modelos de Puerto y Fragua), `feat/c2-criaturas` (cangrejo, coloso marino y rey oni), `feat/c2-puerto` (mapa, c2-7) y `feat/c2-contratos` (c2-10). Cada una tiene su worktree en `.worktrees/c2-*`.
+- **En `dev`:** c2-1 (fallos de la auditoría), c2-2 y c2-3 (equilibrio y dioses; sin partidas largas de comprobación) y c2-6 (objetivos dentro de la oleada). Prueba: `node tests/e2e/verify-c2.mjs`.
+- **En ramas, sin unir:** `feat/c2-visual` (c2-4), `feat/c2-piezas` (modelos de Puerto y Fragua), `feat/c2-criaturas` (cangrejo, coloso marino y rey oni), `feat/c2-puerto` (mapa, c2-7) y `feat/c2-contratos` (c2-10). Cada una tiene su worktree en `.worktrees/c2-*`.
 - **No empezado:** c2-5 (despertar de armas), jefes nuevos dentro del juego, Fragua (c2-8) y Eclipse (c2-9) como mapas.
-- **Siguiente paso:** unir las ramas en este orden: equilibrio, visual, piezas, criaturas, contratos, puerto; pasar todas las pruebas y subir a `dev`.
+- **Siguiente paso:** unir las ramas en este orden: visual, piezas, criaturas, contratos, puerto; pasar todas las pruebas y subir a `dev`.
 - **No se hizo a propósito:** encender el protagonista 3D en la web oficial (B-20); Daniel dijo que no.
 
 ## ⚠️ DIRECCIÓN ACTUAL (8 dic 2026)

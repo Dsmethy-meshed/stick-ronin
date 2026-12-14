@@ -243,6 +243,8 @@ Sustituyó a la forja vieja (bolsa, huecos, metal). Desde el 28 nov 2026 hay una
 - **Veneno:** respeta `SM.def`, nunca baja de 1 de vida y el dash quita `PSN.shake` 0,8 s.
 - **Salida alta (`mtSkip`):** trae los martillos (`G.hamQ`) y objetos de lo saltado (`mtSkipGift`) y no entra en el ranking.
 - **Objetivos (`OBJ`, `OB`, `objStep`, `objDraw`):** como mucho uno por oleada, no en las de jefe: campana maldita (3 golpes → campeones → cofre), círculo sagrado (8 s dentro → sube una bendición) y zorro de los tejados (gancho → oro y recursos).
+- **Equilibrio (c2-2):** `WBASE` nitō 0,92 y tekkō 1,12 (`tekkoGuard`: −25 % de jefes en uppercut y agarre); `SHOTSLOW.tanegashima` 0,52; `OFU` rebajado (×3,35 como mucho); estilos `STY.kusarikama.stun/inv`, `STY.abe.now`, `STY.niten.crossAt`, `STY.oninote.vyMax`, `STY.fuma`. Forja: `FJ.kp` (la piedra de los dioses no baja; la 3.ª sube segura), acero sin penalización por oleada. `CH.need` = 30+18n+4n^1,65. `HGCAP`: 2 transformaciones; la 3.ª mejora la principal. `WPU.need` 100-450 y compra en la armería (`WPU.buy`, `wpBuy`); las bloqueadas pesan ×3 en el suelo (`WPU.floorW`). Estos números mandan sobre los de apartados anteriores.
+- **Dioses (c2-3):** siempre 2 santuarios a ras de suelo (`hokSpot`); el dado cambia también de dios (`kgRerollKami`); Inari sale desde la oleada 1 (`INARI`); contra jefes, tabla `ABOSS`; curación de fusiones `fusHeal`. Pruebas: `npm run test:c2`.
 - Prueba en el juego real: `node tests/e2e/verify-c2.mjs`.
 
 ### Multijugador (`NET`)
