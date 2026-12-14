@@ -4,6 +4,7 @@
 # El sentido de las caras da igual: prep_rig.py las orienta hacia fuera pieza a pieza (por eso cada pieza debe ser casi cerrada).
 import json
 import math
+import subprocess
 
 add = lambda a, b: [a[i] + b[i] for i in range(3)]
 sub = lambda a, b: [a[i] - b[i] for i in range(3)]
@@ -127,3 +128,9 @@ def guarda_rig(f, J, SEG, **k):
     json.dump(rig, open(f, 'w'), separators=(',', ':'))
     print(f, len(N), 'puntos', len(SEG), 'tramos')
     return rig['RJ']
+
+
+def esqueleto_js(f, nombre):
+    """lee NAMES, RJ, SEGS y ROOT del módulo de pose (una sola fuente para el modelo y el juego); SEGS: [a, b, padre o null, giro o null]"""
+    r = subprocess.run(['node', '-e', f"require({json.dumps(f)});const A=globalThis.{nombre};console.log(JSON.stringify({{RJ:A.RJ,segs:A.SEGS,names:A.NAMES,root:A.ROOT}}))"], capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)
