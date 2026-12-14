@@ -426,6 +426,14 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 .kcard .kdesc{font:500 13.5px/1.4 var(--f-ui);color:var(--washi-dim)}
 .kcard .krep{margin-top:6px;font:600 11px var(--f-ui);color:#eb9b8e}
 .kcard .khint{margin-top:7px;font:800 12px var(--f-ui);color:var(--gold-hi)}
+.kcard .kchips{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:7px}
+/* pantallas bajas: las fichas suben al hueco de la derecha (sin el nombre) y la carta no crece */
+@media (max-height:620px){.kcard .kchips{position:absolute;right:11px;top:11px;margin:0;flex-direction:column;align-items:flex-end;gap:5px;z-index:1}.kcard.chip .ktop{padding-right:116px}.kcard .kstep b{font-size:0}.kcard .kstep b::first-letter{font-size:17px}}
+.kcard .khits{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 6px;border-radius:5px 8px 6px 9px;background:var(--red);color:#fff;font:800 13px/1.2 var(--f-ui);font-variant-numeric:tabular-nums;white-space:nowrap}.kcard .khits svg{display:block;flex:none}.kcard .khits b{font-size:15px;opacity:.8}.kcard .khits b.n{font-size:18px;opacity:1}.kcard .khits s{text-decoration:none;opacity:.85}
+.kcard .kstep{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;max-width:100%;box-sizing:border-box;border-radius:8px 5px 9px 6px;background:rgba(226,194,117,.14);border:1px solid var(--gold-hi);color:var(--gold-hi);font:800 12px/1.2 var(--f-ui);vertical-align:bottom}.kcard .kstep i{position:relative;font-style:normal;font-size:17px;line-height:1;padding:1px 5px 1px 0}.kcard .kstep i u{position:absolute;right:0;bottom:-3px;font:800 10px/1 var(--f-ui);text-decoration:none;color:#fff;background:var(--sumi);border-radius:3px;padding:0 2px}.kcard .kstep s{text-decoration:none;opacity:.8}.kcard .kstep b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* «a un paso»: marco de pincel dorado que late (va dentro de la carta: ofudaIn deja puesto un clip-path; dos trazos con esquinas desiguales; sin filtros, solo cambia la opacidad) */
+.kcard.near::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;border:solid #ffd23a;border-width:4px 3px 6px 4px;border-radius:17px 13px 19px 14px/13px 18px 14px 20px;box-shadow:inset 0 0 18px rgba(255,210,58,.5);-webkit-mask:linear-gradient(100deg,#000 0 38%,rgba(0,0,0,.35) 41%,#000 45% 81%,rgba(0,0,0,.2) 84%,#000 87%);mask:linear-gradient(100deg,#000 0 38%,rgba(0,0,0,.35) 41%,#000 45% 81%,rgba(0,0,0,.2) 84%,#000 87%);animation:nearPulse 1.5s ease-in-out infinite}.kcard.near .kin{border-color:transparent}@keyframes nearPulse{0%,100%{opacity:.6}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.kcard.near::before{animation:none;opacity:1}}
 .kcard.fus .kin{background:linear-gradient(160deg,color-mix(in srgb,var(--kc) 22%,#1f180e),var(--sumi) 76%)!important;border-color:var(--gold-hi)}.kcard.fus .ktag{color:var(--gold-hi)}.fusb.no{opacity:.45;filter:grayscale(1)}.fusp{color:var(--washi-dim);font-size:12px;margin:2px 0 8px}
 .kcard.duo .kin{background:linear-gradient(145deg,color-mix(in srgb,var(--kc) 20%,var(--sumi-2)),color-mix(in srgb,var(--kc2) 20%,var(--sumi)));border-color:var(--gold)}
 .kcard.sp .kin{border-color:var(--gold-hi)}
@@ -5155,10 +5163,36 @@ function kgCardHints(o){const G=RUN.kg,h=[];const ka=o.ka;
  if((o.t==='slot'||o.t==='pas')&&ka){const n=kgCount(ka)+(o.t==='slot'&&G.slots[o.s]&&G.slots[o.s].ka===ka?0:1);if(!G.shinpo[ka])h.push(`${KAMI[ka].ico} ${Math.min(3,n)}/3 → ★ LEGENDARIA`);
   if(!kgHas(ka))for(const id in DUO){const D=DUO[id];if(G.duo[id])continue;const p=D.a===ka?D.b:D.b===ka?D.a:null;if(p&&kgHas(p)){h.push(`✦ ¡Abre un DÚO ${KAMI[D.a].ico}${KAMI[D.b].ico} ${D.k}!`);break}}}
  return h}
-function kgCardHTML(o,i){const I=kgCardInfo(o),H=kgCardHints(o),rc=I.r>=0?I.col:I.r===-1?'#ffd23a':I.r===-2?'#ffb020':I.r===-3?'#f3e3b5':'#7a3cff';
- return`<div class="kcard${I.duo?' duo':''}${I.fus?' fus':''}${I.r===-2?' sp':''}${I.pact?' pact':''}${H.some(x=>x[0]==='✦')?' opens':''}" data-i="${i}" style="--kc:${I.col};--kc2:${I.col2||I.col};--rc:${rc};--d:${(i*.09+.12).toFixed(2)}s">
+/* ===== LECTURA RÁPIDA DE LAS CARTAS (2.ª Campaña, c2-4): «3 → 2 golpes» y «te deja a un paso» =====
+   CDV.shot: daño base de un disparo del botón de ataque (los golpes cuerpo a cuerpo salen de WBASE); tests/unit/c2-visual.test.js comprueba que coincide con el que se dispara */
+const CDV={shot:{tanegashima:3,yumi:1.2,ofuda:1.2,shuriken:1.3}};
+/* golpes para matar: hp de vida con d de daño cada uno */
+function cdHits(hp,d){return d>0?Math.max(1,Math.ceil(hp/d-1e-6)):Infinity}
+/* niveles que faltan para que dos dioses a y b, en las ranuras S, se puedan fusionar (los dos a nivel lv y sin fusionar); 0 = la carta dorada sale en la próxima elección */
+function cdFusGap(S,a,b,lv){const m=k=>{let x=0;for(const s in S){const c=S[s];if(c.ka===k&&!c.fus)x=Math.max(x,c.lv||1)}return x};return Math.max(0,lv-m(a))+Math.max(0,lv-m(b))}
+/* bendiciones de un dios k entre ranuras y pasivas (3 = su legendaria puede salir) */
+function cdCount(S,pas,k){let n=pas&&pas[k]?1:0;for(const s in S)if(S[s].ka===k||S[s].kb===k)n++;return n}
+/* ¿qué queda a un paso si las ranuras pasan de S0 a S1? Solo si lo consigue esta carta: {fus:id} (a falta de la carta dorada), {sp:dios} o null */
+function cdStep(S0,S1,p0,p1,F,got,lv,sp){for(const id in F)if(!got[id]&&cdFusGap(S1,F[id].a,F[id].b,lv)===0&&cdFusGap(S0,F[id].a,F[id].b,lv)>0)return{fus:id};
+ const K={};for(const s in S1){K[S1[s].ka]=1;if(S1[s].kb)K[S1[s].kb]=1}for(const k in p1)K[k]=1;for(const k in K)if(!sp[k]&&cdCount(S1,p1,k)>=3&&cdCount(S0,p0,k)<3)return{sp:k};return null}
+/* la partida como quedaría al coger la carta, en una copia: no guarda nada ni cuenta logros. null = la carta no cambia ranuras ni daño */
+function cdAfter(o){const G=RUN.kg,S={};for(const s in G.slots)S[s]=Object.assign({},G.slots[s]);const N=Object.assign({},G,{slots:S,pas:Object.assign({},G.pas),ofr:Object.assign({},G.ofr),fus:Object.assign({},G.fus)});
+ if(o.t==='slot')S[o.s]={ka:o.ka,lv:1};else if(o.t==='pas')N.pas[o.ka]={ka:o.ka,lv:1};else if(o.t==='ofr')N.ofr[o.id]=(N.ofr[o.id]||0)+1;
+ else if(o.t==='omiki'){const c=o.ref.s==='pas'?null:S[o.ref.s];if(!c)return null;if((c.lv||1)>=4)c.bon=(c.bon||0)+KG.kiw;else c.lv=(c.lv||1)+1}
+ else if(o.t==='fus'){const p=fusPlan(o.id);if(!p)return null;const a=S[p.keep],b=S[p.free];S[p.keep]={ka:FUS[o.id].a,kb:FUS[o.id].b,fus:o.id,lv:Math.max(a.lv||1,b.lv||1),bon:Math.max(a.bon||0,b.bon||0)};delete S[p.free];N.fus[o.id]=1}
+ else return null;return N}
+/* daño de un golpe normal del arma de la mano a un zombi corriente, sin críticos ni azar: usa la cuenta de verdad (kgCalc y kgHitDmg) con la partida G y lo deja todo como estaba */
+function cdDmg(G){const G0=RUN.kg,P0=P,W=weapon();try{RUN.kg=G;P=Object.assign({},P0,{onGround:true,streak:0,atk:null,lastStep:-1,chimaT:0,pdBuff:0,odW:-9,iaiX:0,sinceDash:9,hasteT:0});refreshSM();KS.critCh=0;
+  return kgHitDmg({x:P.x+2.4,y:P.y,z:P.z,yaw:Math.atan2(-1,0),ks:null,stun:0},{src:'kiri'},CDV.shot[W.id]||WBASE[W.id]||1)}finally{RUN.kg=G0;P=P0;refreshSM()}}
+/* los golpes se cuentan contra el zombi que viene: entre oleadas, el de la siguiente; con el orbe, el de esta */
+function cdRead(o){const G=RUN.kg,out={};try{const N=cdAfter(o);if(!N)return out;const st=cdStep(G.slots,N.slots,G.pas||{},N.pas,FUS,G.fus||{},FUSN.lv,G.shinpo||{});if(st)out.step=st;
+  if(o.t==='fus'||o.t==='ofr'&&o.id==='dmg'||(o.t==='slot'?o.s:o.t==='omiki'?o.ref.s:'')==='kiri'){const w=Math.max(1,wave+(KOFFK==='wave'?1:0)),hp=KG.zhp(w)*presHp()*(SIEGE.on?KG.siegeHp:1),a=cdHits(hp,cdDmg(G)),b=cdHits(hp,cdDmg(N));if(b<a)out.hits=[a,b]}}catch(e){safeRun(()=>{throw e},'cartas')}return out}
+function cdStepHTML(t,S){if(t.fus){const F=FUS[t.fus],lv=k=>{let x=1;for(const s in S)if(S[s].ka===k&&!S[s].fus)x=Math.max(x,S[s].lv||1);return x},g=k=>`<i style="--gc:${KAMI[k].c}">${KAMI[k].ico}<u>${lv(k)}</u></i>`;return`<div class="kstep">${g(F.a)}<s>+</s>${g(F.b)}<s>→</s><b>${FUSB[t.fus]?F.ico+' '+F.n:'合 Fusión'}</b></div>`}
+ const K=KAMI[t.sp];return`<div class="kstep">${`<i style="--gc:${K.c}">${K.ico}</i>`.repeat(3)}<s>→</s><b>★ Legendaria</b></div>`}
+function kgCardHTML(o,i){const I=kgCardInfo(o),Q=cdRead(o),H=kgCardHints(o).filter(x=>!(Q.step&&Q.step.sp&&x.includes('LEGENDARIA'))),rc=I.r>=0?I.col:I.r===-1?'#ffd23a':I.r===-2?'#ffb020':I.r===-3?'#f3e3b5':'#7a3cff';
+ return`<div class="kcard${I.duo?' duo':''}${I.fus?' fus':''}${I.r===-2?' sp':''}${I.pact?' pact':''}${H.some(x=>x[0]==='✦')?' opens':''}${Q.step?' near':''}${Q.hits||Q.step?' chip':''}" data-i="${i}" style="--kc:${I.col};--kc2:${I.col2||I.col};--rc:${rc};--d:${(i*.09+.12).toFixed(2)}s">
   <div class="kin"><div class="kbg">${I.kan}</div><div class="ktop"><span class="kico">${I.ico}${I.ico2?`<u>${I.ico2}</u>`:''}</span><span class="ktag">${I.tag}</span></div>
-  <div class="kname">${I.name}</div><div class="kdesc">${I.desc}</div>${I.rep?`<div class="krep">reemplaza: ${I.rep}</div>`:''}${H.map(x=>`<div class="khint">${x}</div>`).join('')}</div></div>`}
+  <div class="kname">${I.name}</div><div class="kdesc">${I.desc}</div>${Q.hits||Q.step?'<div class="kchips">':''}${Q.hits?`<div class="khits">${wIcon(weapon().id,'#fff',18)}<b>${Q.hits[0]}</b><s>→</s><b class="n">${Q.hits[1]}</b> ${Q.hits[1]===1?'golpe':'golpes'}</div>`:''}${Q.step?cdStepHTML(Q.step,cdAfter(o).slots):''}${Q.hits||Q.step?'</div>':''}${I.rep?`<div class="krep">reemplaza: ${I.rep}</div>`:''}${H.map(x=>`<div class="khint">${x}</div>`).join('')}</div></div>`}
 // ---------- pantallas ----------
 let KGO=null;
 function kgOverlay(cls){if(!KGO){KGO=document.createElement('div');KGO.id='kgo';document.body.appendChild(KGO);
