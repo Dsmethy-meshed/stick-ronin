@@ -4083,7 +4083,7 @@ const BPO={hit:.04,back:.075,proj:.015,pd:.25,rest:2.5,decay:.12,stun:3.2,exec:.
 const BOSSK={ooni:1,karura:1,omukade:1};
 function isBoss(S){return!!S&&BOSSK[S.kind]===1}
 function bpoOn(S){return isBoss(S)}
-function bpoAdd(S,v){if(!bpoOn(S)||!S.alive||S.poT>time||time<(S.poCd||0))return;S.po=Math.min(1,(S.po||0)+v);S.poH=time;
+function bpoAdd(S,v){if(S.disT>time)v*=ABOSS.discord.post;if(!bpoOn(S)||!S.alive||S.poT>time||time<(S.poCd||0))return;S.po=Math.min(1,(S.po||0)+v);S.poH=time;
  if(S.po>=1&&!(S.st==='hold'||S.st==='carry'||S.st==='grab'||P.ride===S||SIEGE.held&&SIEGE.held.boss===S))bpoBreak(S)}
 /* Calabaza: microcuración activa al romper la postura de un jefe o abatir un campeón (hyo = vida por nivel) */
 function hyoHeal(){const h=KS.on&&KS.hyo||0;if(h>0&&!P.dead)P.hp=Math.min(P.hpMax,P.hp+h)}
@@ -4103,7 +4103,7 @@ function updateYokai(){
   S.t+=DT;S.hurtT-=DT;S.atkCd-=DT;
   if(S.iaiT>0){S.iaiT-=DT;if(S.iaiT<=0){S.iaiT=0;S.hurtT=0;yokaiHit(S,{vel:[0,3,0]},2)}if(!S.alive)continue}
   if(S.stun>0){S.stun=0;S.hurtT=0;yokaiHit(S,{vel:[S.vx,Math.max(S.vy,3),S.vz],blunt:1},S.kind==='oni'?2:1);if(!S.alive)continue}
-  const dh=Math.hypot(P.x-S.x,P.z-S.z);if(S.poT>time)bpoStun(S);else if(S.snag&&P.fly&&P.fly.S===S)flyCarry(S);else{if(S.po)bpoRest(S);S.snag=0;YK[S.kind].update(S,dh);if(!FLYK[S.kind]||S.kind==='tengu')ykClimb(S)}
+  const dh=Math.hypot(P.x-S.x,P.z-S.z);if(S.poT>time)bpoStun(S);else if(S.snag&&P.fly&&P.fly.S===S)flyCarry(S);else{if(S.po)bpoRest(S);S.snag=0;if(!(S.disT>time&&(S.disK=(S.disK||0)+1)%5===0/* Discordia: 1 de cada 5 pasos no actúa (−20 %) */))YK[S.kind].update(S,dh);if(!FLYK[S.kind]||S.kind==='tengu')ykClimb(S)}
   S.x=clamp(S.x,-WB(20),WB(20));S.z=clamp(S.z,-WB(20),WB(20));if(S.y<-6){S.x=0;S.z=0;S.y=groundAt(0,30,0)}
   YK[S.kind].pose(S);
   if(S.climbT>0&&S.J){const k=Math.sin(S.t*14),F=[Math.sin(S.yaw),0,Math.cos(S.yaw)];for(const[i,s2]of[[5,1],[7,-1]]){const j=S.J[i];if(j){j[1]=S.y+S.h*(1.05+.12*k*s2);j[0]=S.x+F[0]*.35;j[2]=S.z+F[2]*.35}}}
@@ -4347,7 +4347,7 @@ const KAMI={
   s:{kiri:['Golpe encantador','Golpes +{50}% y encantan'],tame:['Danza','El cargado encanta en 3 m'],waza:['Canción','Los enemigos cercanos pelean por ti 3 s'],hashiri:['Pétalos','El dash deja pétalos que encantan'],kaeshi:['Seducción','La esquiva perfecta pone al atacante de tu lado 6 s']},
   pas:['kokoro','Corazón','−20 % de daño recibido de encantados']},
  inari:{n:'Inari',k:'狐',ico:'🦊',c:'#ffe7a8',st:null,sd:'Velocidad, dash y almas',
-  s:{kiri:['Zarpa rápida','Velocidad de ataque +{30}%'],tame:['Paciencia','Carga un {40}% más rápida'],waza:['Astucia','Recarga del especial −{35}% y suelta 3 fuegos de zorro'],hashiri:['Doble paso','Un dash de cada dos sin recarga'],kaeshi:['Ojo de zorro','Ventana de esquiva perfecta +{50}%']},
+  s:{kiri:['Zarpa rápida','Velocidad de ataque +{25}% y cada 4.º golpe lanza un fuego de zorro'],tame:['Paciencia','Carga un {40}% más rápida'],waza:['Astucia','Recarga del especial −{35}% y suelta 3 fuegos de zorro'],hashiri:['Doble paso','Un dash de cada dos sin recarga'],kaeshi:['Ojo de zorro','Ventana de esquiva perfecta +{50}%']},
   pas:['megumi','Favor del zorro','+50 % de almas']}
 };
 const KAMI_IDS=Object.keys(KAMI);
@@ -4555,7 +4555,7 @@ function kgCalc(){
  if(K.sty){mult*=1+STY.lvDmg*((K.styLv>=2)+(K.styLv>=4));if(K.sty==='kusarikama')SM.rng*=STY.kusarikama.rng;SM.teK=1;if(K.sty!=='muramasa')P.sed=0}
  if(K.sty==='nodachi'){SM.rng*=1.3;SM.chg*=.8}
  const I=s=>kgIn(s,'inari');
- SM.spd*=1+.3*I('kiri');SM.chg*=1+.4*I('tame');SM.cd/=Math.max(.35,1-.35*I('waza'));SM.par*=1+.5*I('kaeshi');
+ SM.spd*=1+INARI.spd*I('kiri');SM.chg*=1+.4*I('tame');SM.cd/=Math.max(.35,1-.35*I('waza'));SM.par*=1+.5*I('kaeshi');
  if(K.pas.megumi)K.tamaK*=1.5;
  if(P.hasteT>time){SM.spd*=1.25;SM.mov*=1.25}
  SM.spd*=1+ofr('spd');SM.cd*=1+ofr('cd');SM.chg*=1+ofr('chg');K.critCh+=ofr('crit');def+=ofr('def');hp+=ofr('hp');
@@ -4580,6 +4580,8 @@ function kaiOK(w,e,hit,src){const d=Math.hypot(e.x-P.x,e.z-P.z);switch(w){
  case'ofuda':return!!(e.ks&&(e.ks.sh>0||e.ks.bn>0||e.ks.fr>0||e.ks.wd>0||e.ks.mk>0||e.ks.ch>0));
  case'tanegashima':return d<2.2}return false}
 // daño final de un golpe del jugador (sin armadura)
+/* Tsukuyomi: al gastar una marca lunar, media luna cortante hacia delante */
+function moonCut(e,d){const M=ABOSS.moon,a=Math.atan2(e.x-P.x,e.z-P.z),fx=Math.sin(a),fz=Math.cos(a);ring([e.x,e.y+.1,e.z],M.r,.25);kgNear([e.x,e.y,e.z],M.r,z=>{if(z!==e&&(z.x-e.x)*fx+(z.z-e.z)*fz>=-.2)kgDeal(z,d*M.k,{col:KAMI.tsuku.c,quiet:true})})}
 function kgHitDmg(e,hit,base){
  const src=hit.src||(hit.src=kgSrc(hit)),W=weapon().id;let d=base*(src==='proc'?1:SM.dmg),crit=0;
  if(src==='proc'){if(e.ks&&e.ks.frz>0)d*=KS.pas.hyoketsu?2.5:2;hit.crit=0;return d}
@@ -4587,7 +4589,7 @@ function kgHitDmg(e,hit,base){
  if(KS.pas.chimatsuri&&P.chimaT>0){d*=2;P.chimaT=0}
  if(KS.sty==='te'&&W==='tekko'&&src==='kiri'&&((P.streak||0)+1)%5===0)d*=3;
  if(kaiOK(W,e,hit,src))crit=KAI[W].m;
- if(e.ks&&e.ks.mk>0){crit=Math.max(crit,KS.pas.mangetsu?4:3);e.ks.mk=0}
+ if(e.ks&&e.ks.mk>0){crit=Math.max(crit,KS.pas.mangetsu?4:3);e.ks.mk=0;moonCut(e,d)}
  if(src==='tame'&&P.tameFull&&kgIn('tame','tsuku'))crit=Math.max(crit,2);
  if(KS.duo.shinsoku&&P.sinceDash<1.2&&!P.shinsoku){crit=Math.max(crit,2);P.shinsoku=1}
  if(KS.hg.shinobi&&kgBehind(e))crit=Math.max(crit,2);
@@ -4642,19 +4644,29 @@ const stOK=e=>!(e.yr>0);
 function kgShock(e,t){if(!stOK(e))return;kgSt(e).sh=Math.max(e.ks.sh,t||4)}
 function kgBurn(e,n,p){if(!stOK(e))return;const k=kgSt(e);k.bn=Math.min(5,k.bn+n);k.bnT=4;k.bnP=Math.max(k.bnP,p||1)}
 function kgFrost(e,n){if(!stOK(e))return;const k=kgSt(e);k.fr+=n;k.frT=3;if(k.fr>=5){k.fr=0;kgFreeze(e,1.5)}}
-function kgFreeze(e,t){if(!stOK(e))return;const k=kgSt(e);k.frz=Math.max(k.frz,t);if(!e.kind){e.stun=Math.max(e.stun,t);e.vx*=.2;e.vz*=.2}sparks([e.x,e.y+1,e.z],[0,1,0],6,[.8,.95,1])}
+function kgFreeze(e,t){if(!stOK(e)||(e.frzIcd||0)>time)return;const k=kgSt(e);k.frz=Math.max(k.frz,t);if(!e.kind){e.stun=Math.max(e.stun,t);e.vx*=.2;e.vz*=.2}sparks([e.x,e.y+1,e.z],[0,1,0],6,[.8,.95,1])}
 function kgWound(e,acc,p){const k=kgSt(e);if(!(k.wd>0)){k.wd=1.2;k.wdA=0;k.wdP=p||1}k.wdA+=acc||0}
 function kgMark(e){if(!stOK(e))return;kgSt(e).mk=8}
-function kgCharm(e,t,ally){if(!stOK(e)||isBoss(e))return;const k=kgSt(e);k.ch=Math.max(k.ch,t||4);if(!e.kind&&!e.spider&&(ally||Math.random()<.15))k.al=Math.max(k.al,ally?t:4)}
+function kgCharm(e,t,ally){if(isBoss(e)){if(e.alive)e.disT=Math.max(e.disT||0,time+Math.max(t||0,ABOSS.discord.t));return}/* jefes: Discordia en vez de encanto */
+ if(!stOK(e))return;const k=kgSt(e);k.ch=Math.max(k.ch,t||4);if(!e.kind&&!e.spider&&(ally||Math.random()<.15))k.al=Math.max(k.al,ally?t:4)}
+/* anti-jefe de los kami (2.ª Campaña): números en una tabla */
+const ABOSS={fujin:.65,discord:{spd:.2,post:1.2,t:4},rai:.45,hachi:.12,yukiIcd:3.5,kagu:.15,moon:{r:2.2,k:.35},fusHeal:{every:8,hp:2,cap:6}};
+/* Fūjin: lo que no se deja empujar (jefes, yokai, armadura) recibe en su lugar un golpe de vacío */
+function fujinPush(e,d,mul){if(!e.alive)return;if(e.kind||e.spider||!stOK(e)){kgDeal(e,Math.max(.3,d||.5)*ABOSS.fujin,{col:KAMI.fujin.c,quiet:true});return}kgKnock(e,d,mul)}
+/* Inari en ataque: +25 % de velocidad y cada 4.º golpe lanza un fuego de zorro al enemigo */
+const INARI={spd:.25,every:4,v:9};
+function inariHit(e){P.inN=(P.inN||0)+1;if(P.inN%INARI.every)return;const dx=e.x-P.x,dz=e.z-P.z,l=Math.hypot(dx,dz)||1;addProj({k:'fire',x:P.x,y:P.y+1.3,z:P.z,vx:dx/l*INARI.v,vy:2,vz:dz/l*INARI.v,life:2.5,rad:1.2});sfx('ready')}
 function kgKnock(e,d,mul){if(e.kind||e.spider||!stOK(e)||!e.alive)return;const dx=e.x-P.x,dz=e.z-P.z,l=Math.hypot(dx,dz)||1,f=6*(mul||1)*KS.kb;launchZombie(e,[dx/l*f,4,dz/l*f]);const k=kgSt(e);k.kb=.7;k.kbD=Math.max(.3,d||.5)}
-function kgBolt(from,n,dmg,skip){const hit=skip||new Set();let f=from;n+=KS.pas.raiun?3:0;let c=0;
- for(let i=0;i<n;i++){const t=nearestAlive(f[0],f[2],6.5,hit);if(!t)break;hit.add(t);c++;const to=[t.x,t.y+1.1*(t.s||1),t.z];kgArc(f,to,KFX.sh,.25,.06);
+function kgBolt(from,n,dmg,skip){const hit=skip||new Set();let f=from;n+=KS.pas.raiun?3:0;let c=0,t0=null;
+ for(let i=0;i<n;i++){const t=nearestAlive(f[0],f[2],6.5,hit);if(!t)break;hit.add(t);c++;if(c===1)t0=t;const to=[t.x,t.y+1.1*(t.s||1),t.z];kgArc(f,to,KFX.sh,.25,.06);
   let d=dmg;if(KS.duo.hyorai&&t.ks&&t.ks.frz>0){d*=3;kgShatter(t)}kgShock(t);if(KS.duo.raika)kgBurn(t,2,dmg);if(KS.duo.gekko)kgMark(t);
   kgDeal(t,d,{col:KAMI.raijin.c,vel:[(t.x-f[0])*2,4,(t.z-f[2])*2]});if(KS.sp.raijin){ring([t.x,t.y,t.z],2,.25);kgAoe(to,2,dmg*.5,t,{col:KAMI.raijin.c})}f=to}
+ if(c===1&&t0&&t0.alive&&isBoss(t0)&&n>1){kgArc([t0.x,t0.y+2,t0.z],[t0.x,t0.y+1,t0.z],KFX.sh,.2,.06);kgDeal(t0,dmg*ABOSS.rai,{col:KAMI.raijin.c,quiet:true})}/* sobrecarga focalizada: sin 2.º objetivo, rebota en el jefe */
  if(c){sfx('parry');if(!goreLite())sparks(f,[0,1,0],5,[1,.95,.5])}return c}
 function kgShatter(e){for(let i=0;i<6;i++){const a=i/6*6.283;addProj({k:'kunai',x:e.x,y:e.y+1,z:e.z,vx:Math.sin(a)*16,vy:0,vz:Math.cos(a)*16,life:.35,pierce:1,direct:true,dmg:.5,R:.45,bounce:0})}sfx('block')}
 function kgWoundPop(e){const k=e.ks,cap=(KS.sp.hachi||KS.duo.tosho&&k.frz>0)?1e9:10;let d=2*k.wdP+.3*Math.min(k.wdA,cap),crit=0;
  if(KS.duo.tsukikizu&&k.mk>0){d*=3;crit=3;k.mk=0;const s=new Set([e]);for(let i=0;i<3;i++){const t=nearestAlive(e.x,e.z,5,s);if(!t)break;s.add(t);kgWound(t,0,k.wdP);flashLine([e.x,e.y+1,e.z],[t.x,t.y+1,t.z],.2)}}
+ if(e.maxHp&&isBoss(e))d=Math.min(d,e.maxHp*ABOSS.hachi);/* tope por detonación contra jefes */
  k.wd=0;k.wdA=0;ring([e.x,e.y+.1,e.z],1.1,.3);if(!goreLite())spray([e.x,e.y+1.1,e.z],[0,1,0],14,5,.8);sfx('blunt');kgDeal(e,d,{wound:1,crit,col:KAMI.hachi.c})}
 // cada paso: estados, zonas, clones, flechas enemigas, auras
 function kgStep(){amjTick();psTick();
@@ -4669,14 +4681,14 @@ function kgStep(){amjTick();psTick();
   if(k.sh>0){k.sh-=DT;act=1}
   if(k.bn>0){act=1;k.bnK-=DT;if(k.bnK<=0){k.bnK=.5;kgDeal(e,.2*k.bn*k.bnP,{col:KAMI.kagu.c});if(!goreLite())addP({k:'s',x:e.x,y:e.y+1.2,z:e.z,vx:0,vy:1.5,vz:0,life:.3,max:.3,size:.12,c:[1,.5,.15]})}if(!KS.sp.kagu){k.bnT-=DT;if(k.bnT<=0)k.bn=0}}
   if(k.fr>0){act=1;k.frT-=DT;if(k.frT<=0){k.fr--;k.frT=1.5}}e.slowK=k.frz>0?.05:1-.15*Math.min(5,k.fr);
-  if(k.frz>0){act=1;k.frz-=DT;if(e.kind&&!isBoss(e)){e.vx*=.6;e.vz*=.6;e.atkCd=Math.max(e.atkCd||0,.3)}}
+  if(k.frz>0){act=1;k.frz-=DT;if(k.frz<=0)e.frzIcd=time+ABOSS.yukiIcd;if(e.kind&&!isBoss(e)){e.vx*=.6;e.vz*=.6;e.atkCd=Math.max(e.atkCd||0,.3)}}
   if(KS.sp.yuki&&(k.fr>0||k.frz>0)&&e.maxHp&&e.hp>0&&e.hp<=.15*e.maxHp){k.fr=0;k.frz=0;kgShatter(e);kgNear([e.x,e.y,e.z],2.5,z=>{if(z!==e)kgFreeze(z,1.2)});kgDeal(e,e.hp+1,{col:KAMI.yuki.c});continue}
   if(k.wd>0){act=1;k.wd-=DT;if(k.wd<=0)kgWoundPop(e)}
   if(k.mk>0){act=1;k.mk-=DT}
   if(k.ch>0){act=1;k.ch-=DT}
   if(k.al>0){act=1;k.al-=DT;if(k.al<=0&&KS.sp.benzai){ring([e.x,e.y,e.z],2,.3);kgAoe([e.x,e.y,e.z],2.2,1.2,e,{col:KAMI.benzai.c});kgNear([e.x,e.y,e.z],2.5,z=>kgCharm(z,3))}}
   if(k.kb>0&&e.alive){act=1;k.kb-=DT;const s=new Set([e]),o=nearestAlive(e.x,e.z,.85,s);if(o&&!o.kind){const dm=k.kbD*(KS.pas.arashi?2:1);k.kb=0;kgDeal(o,dm,{col:KAMI.fujin.c});kgDeal(e,dm,{col:KAMI.fujin.c});if(o.alive)o.stun=Math.max(o.stun,.5);
-   if(KS.duo.hitatsu&&k.bn>0)kgBurn(o,k.bn,k.bnP);if(KS.duo.fubuki&&k.frz>0)kgFreeze(o,1.5);if(KS.duo.hanaarashi)kgCharm(o,4);if(KS.sp.fujin&&o.alive)kgKnock(o,dm*.7,.8);sparks([o.x,o.y+1,o.z],[0,1,0],6,[.6,1,.8]);sfx('blunt')}}
+   if(KS.duo.hitatsu&&k.bn>0)kgBurn(o,k.bn,k.bnP);if(KS.duo.fubuki&&k.frz>0)kgFreeze(o,1.5);if(KS.duo.hanaarashi)kgCharm(o,4);if(KS.sp.fujin&&o.alive)fujinPush(o,dm*.7,.8);sparks([o.x,o.y+1,o.z],[0,1,0],6,[.6,1,.8]);sfx('blunt')}}
   if(!act){e.slowK=1;KST.delete(e)}}
  // zonas
  for(const z of ZN){z.t-=DT;z.tk-=DT;if(z.fol){z.x=P.x;z.z=P.z;z.y=P.y}if(z.dx){z.x+=z.dx*DT;z.z+=z.dz*DT}
@@ -4721,7 +4733,7 @@ function kgOnHit(e,hit,d){
  if(src==='kiri'||src==='tame'){P.streak=(P.streak||0)+1;
   if(src==='kiri')for(const s of kgS('kiri')){switch(s.ka){
    case'raijin':kgShock(e);if(time-(P.boltT??-9)>.3){P.boltT=time;kgBolt([e.x,e.y+1.1,e.z],3,.8*s.v,new Set([e]))}break;
-   case'fujin':if(e.alive)kgKnock(e,d,2);break;case'kagu':kgBurn(e,1,s.v);break;case'yuki':kgFrost(e,2);break;
+   case'fujin':fujinPush(e,d,2);break;case'inari':inariHit(e);break;case'kagu':kgBurn(e,1,s.v);break;case'yuki':kgFrost(e,2);break;
    case'hachi':kgWound(e,0,s.v);break;case'tsuku':if(P.lastStep===2)kgMark(e);break;case'benzai':kgCharm(e,4);break}}
   const tv=kgIn('tame','hachi');if(src==='tame'&&tv)kgWound(e,d,tv*2)}
  if(src==='kiri'||src==='tame'){
@@ -4908,15 +4920,18 @@ const TEKGUARD={boss:.75,kinds:['ooni','karura','omukade']};
 function tekkoGuard(from){/* Tekkō: durante el uppercut y el agarre, −25 % de daño de los barridos de jefe */
  if(!from||!TEKGUARD.kinds.includes(from.kind)||weapon().id!=='tekko')return 1;
  return P.grabZ||P.atk&&P.atk.type==='p4'?TEKGUARD.boss:1}
-function kgHurtMod(dmg,from){if(!KS.on)return dmg;if(from&&from.ks&&from.ks.al>0)return 0;if(from&&from.ks&&from.ks.ch>0)dmg*=KS.pas.kokoro?.48:.6;dmg*=tekkoGuard(from)*(SM.def||1)*(1+KG.edmg*Math.max(0,wave-1))*lateK(Math.max(1,wave),'dmg')*(forOn()?FORH.dmg:1);P.streak=0;RUN.kg.hurtBoss=true;return Math.max(1,Math.round(dmg))}
+function kgHurtMod(dmg,from){if(!KS.on)return dmg;if(from&&from.ks&&from.ks.bn>=5&&Math.random()<ABOSS.kagu)return 0;/* humo cegador: con 5 pilas de quemadura falla el 15 % */if(from&&from.ks&&from.ks.al>0)return 0;if(from&&from.ks&&from.ks.ch>0)dmg*=KS.pas.kokoro?.48:.6;dmg*=tekkoGuard(from)*(SM.def||1)*(1+KG.edmg*Math.max(0,wave-1))*lateK(Math.max(1,wave),'dmg')*(forOn()?FORH.dmg:1);P.streak=0;RUN.kg.hurtBoss=true;return Math.max(1,Math.round(dmg))}
 // ---------- oleadas: hokora, maldiciones ----------
+/* santuario en suelo transitable (no en tejados): prueba posiciones hasta dar con una a ras de suelo y lejos de la otra */
+const HOKS={yMax:1,tries:60,apart:4};
+function hokSpot(used){let best=null;for(let i=0;i<HOKS.tries;i++){const ang=Math.random()*6.283,r=rand(5,9+i*.15),x=clamp(P.x+Math.cos(ang)*r,-WB(14),WB(14)),z=clamp(P.z+Math.sin(ang)*r,-WB(14),WB(14));if(pointBox(x,.5,z))continue;const y=groundAt(x,HOKS.yMax,z);if(pointBox(x,y+.5,z))continue;const q={x,z,y};if(used.some(u=>Math.hypot(u.x-x,u.z-z)<HOKS.apart))continue;if(y<HOKS.yMax)return q;if(!best||y<best.y)best=q}return best||{x:P.x+2,z:P.z,y:groundAt(P.x+2,P.y+1,P.z)}}
 function kgWaveStart(){if(!KS.on||horde300)return;const G=RUN.kg;P.mtSh=mtOn()&&kgReal()&&MTS.shield?1:0;
  if(G.pact&&G.pact.left>0&&G.pact.c==='horde')waveQueue=Math.round(waveQueue*1.5);
- const two=wave%3===0,owned=KAMI_IDS.filter(kgHas),pk=()=>owned.length&&Math.random()<.25?pick(owned):pick(KAMI_IDS);
+ const owned=KAMI_IDS.filter(kgHas),pk=()=>owned.length&&Math.random()<.25?pick(owned):pick(KAMI_IDS);
  let a=pk(),b=pk();if(G.om&&KAMI[G.om]){a=G.om;G.om=null}while(b===a)b=pick(KAMI_IDS);
- const pos=()=>{const ang=Math.random()*6.283,r=rand(5,9);const x=clamp(P.x+Math.cos(ang)*r,-WB(14),WB(14)),z=clamp(P.z+Math.sin(ang)*r,-WB(14),WB(14));return{x,z,y:groundAt(x,30,z)}};
- G.hok=two?[Object.assign({ka:a},pos()),Object.assign({ka:b},pos())]:[Object.assign({ka:a},pos())];G.hokSel=0;
- banner(two?'⛩ Dos santuarios: toca el que quieras':'⛩ '+KAMI[a].ico+' '+KAMI[a].n+' bendecirá esta oleada');kgHudUpd();setTimeout(menaSpawn,1600)}
+ const used=[],pos=()=>{const p=hokSpot(used);used.push(p);return p};
+ G.hok=[Object.assign({ka:a},pos()),Object.assign({ka:b},pos())];G.hokSel=0;/* siempre 2 santuarios */
+ banner('⛩ Dos santuarios: pisa el que quieras');kgHudUpd();setTimeout(menaSpawn,1600)}
 function kgHokStep(){const G=RUN.kg;if(!G||!G.hok||G.hok.length<2)return;for(let i=0;i<G.hok.length;i++){const h=G.hok[i];if(i!==G.hokSel&&Math.hypot(P.x-h.x,P.z-h.z)<1.6&&Math.abs(P.y-h.y)<2){G.hokSel=i;banner('⛩ '+KAMI[h.ka].ico+' '+KAMI[h.ka].n+' elegido');sfx('ready');ring([h.x,h.y,h.z],1.5,.4);kgHudUpd()}}}
 function kgNoHeal(){const G=RUN&&RUN.kg;return KS.on&&G&&(G.pact&&G.pact.left>0&&G.pact.c==='noheal'||!TRAIN&&!!(RUN.nan&4))}
 // ---------- dibujo ----------
@@ -5023,7 +5038,7 @@ const FUS={
  gokuen:{a:'kagu',b:'fujin',k:'炎風',n:'Fuego del infierno',ico:'🔥',c:'#ff3d00',d:'Remolinos de fuego que corren y prenden a todos',move:4.5,zt:2,touch:(e,v)=>kgBurn(e,2,v)},
  niebla:{a:'kagu',b:'yuki',k:'炎雪',n:'Niebla',ico:'🌫',c:'#b9d3d8',d:'Vapor hirviente: los que están dentro no pueden atacar',zt:2.6,touch:(e,v)=>{e.atkWind=0;e.atkCd=Math.max(e.atkCd||0,1.2)}},
  hyo:{a:'raijin',b:'yuki',k:'雷雪',n:'Granizo',ico:'🌨',c:'#7ab8ff',d:'Lluvia de granizo: escarcha, rayo y destroza la armadura',zt:1.4,touch:(e,v)=>{if(e.yr>0){e.yr-=1.5*v;if(e.yr<=0){e.yr=0;kgBreak(e)}}kgFrost(e,1);kgShock(e)}},
- ketsugetsu:{a:'hachi',b:'tsuku',k:'武月',n:'Luna de sangre',ico:'🩸',c:'#d4004e',d:'Marca y hiere a la vez; cada golpe te cura 1',zt:1.2,heal:1,touch:(e,v)=>{kgWound(e,.6*v,v);kgMark(e)}},
+ ketsugetsu:{a:'hachi',b:'tsuku',k:'武月',n:'Luna de sangre',ico:'🩸',c:'#d4004e',d:'Marca y hiere a la vez; cada 8 golpes te curan 2',zt:1.2,heal:1,touch:(e,v)=>{kgWound(e,.6*v,v);kgMark(e)}},
  kyubi:{a:'inari',b:'benzai',k:'狐弁',n:'Nueve colas',ico:'🦊',c:'#ffb3e6',d:'Encanta enemigos para que luchen por ti y suelta fuegos de zorro',zt:1.6,fox:1,touch:(e,v)=>kgCharm(e,3*v,Math.random()<.25)},
  plasma:{a:'raijin',b:'kagu',k:'雷炎',n:'Plasma',ico:'☄',c:'#ff8cff',d:'Todo lo que toca explota y salta al siguiente',boom:1.5,zt:1,touch:(e,v)=>{kgBurn(e,1,v);kgShock(e)}},
  ventisca:{a:'fujin',b:'yuki',k:'風雪',n:'Ventisca',ico:'❄',c:'#e8fbff',d:'Viento helado que empuja y congela en pocos segundos',push:4,move:2.5,zt:2,touch:(e,v)=>kgFrost(e,2)},
@@ -5039,11 +5054,11 @@ const FUS={
  kokuen:{a:'kagu',b:'tsuku',k:'炎月',n:'Llama negra',ico:'🖤',c:'#8a3cff',d:'Remata a los que tienen menos del 20 % de vida (jefes no)',exec:.2,zt:1.8,touch:(e,v)=>kgBurn(e,1,v)},
  hanabi:{a:'kagu',b:'benzai',k:'炎弁',n:'Fuegos artificiales',ico:'🎆',c:'#ff7ab0',d:'Explosiones de colores que encantan',boom:1.9,zt:1.2,touch:(e,v)=>kgCharm(e,2)},
  kogitsune:{a:'kagu',b:'inari',k:'炎狐',n:'Zorro de fuego',ico:'🦊',c:'#ff9a3a',d:'Suelta fuegos de zorro y prende',fox:1,zt:1.6,touch:(e,v)=>kgBurn(e,2,v)},
- kekkyo:{a:'yuki',b:'hachi',k:'雪武',n:'Hielo de sangre',ico:'🧊',c:'#ff8fa8',d:'Escarcha y hiere; cada golpe te cura 1',heal:1,zt:1.6,touch:(e,v)=>{kgFrost(e,1);kgWound(e,.4*v,v)}},
+ kekkyo:{a:'yuki',b:'hachi',k:'雪武',n:'Hielo de sangre',ico:'🧊',c:'#ff8fa8',d:'Escarcha y hiere; cada 8 golpes te curan 2',heal:1,zt:1.6,touch:(e,v)=>{kgFrost(e,1);kgWound(e,.4*v,v)}},
  hyogetsu:{a:'yuki',b:'tsuku',k:'雪月',n:'Luna helada',ico:'🌕',c:'#c8dcff',d:'Congela y marca',zt:1.8,touch:(e,v)=>{kgFrost(e,2);kgMark(e)}},
  setsuka:{a:'yuki',b:'benzai',k:'雪弁',n:'Flor de nieve',ico:'🌼',c:'#f0d8ff',d:'Escarcha, encanta y frena',zt:2.2,touch:(e,v)=>{kgFrost(e,1);kgCharm(e,3)}},
  byakko:{a:'yuki',b:'inari',k:'雪狐',n:'Zorro blanco',ico:'🦊',c:'#e8f4ff',d:'Fuegos de zorro que congelan',fox:1,zt:1.6,touch:(e,v)=>kgFrost(e,2)},
- chibana:{a:'hachi',b:'benzai',k:'武弁',n:'Flor de sangre',ico:'🌺',c:'#ff4a7a',d:'Hiere y encanta; cada golpe te cura 1',heal:1,zt:1.6,touch:(e,v)=>{kgWound(e,.4*v,v);kgCharm(e,3)}},
+ chibana:{a:'hachi',b:'benzai',k:'武弁',n:'Flor de sangre',ico:'🌺',c:'#ff4a7a',d:'Hiere y encanta; cada 8 golpes te curan 2',heal:1,zt:1.6,touch:(e,v)=>{kgWound(e,.4*v,v);kgCharm(e,3)}},
  gunko:{a:'hachi',b:'inari',k:'武狐',n:'Botín de guerra',ico:'💰',c:'#ffcf5a',d:'Hiere y saca 魂 y oro a los que tocas',loot:1,zt:1.4,touch:(e,v)=>kgWound(e,.5*v,v)},
  yume:{a:'tsuku',b:'benzai',k:'月弁',n:'Sueño',ico:'💤',c:'#b0a0ff',d:'Duerme a los que toca',stun:1.6,zt:1.8,touch:(e,v)=>kgCharm(e,2)},
  maboroshi:{a:'tsuku',b:'inari',k:'月狐',n:'Espejismo',ico:'👥',c:'#cfd6ff',d:'Aparecen dobles tuyos que pelean',clone:1,zt:1.4,touch:(e,v)=>kgMark(e)}};
@@ -5071,10 +5086,12 @@ function fusHurt(f,e,amt){if(!e.alive)return;f.F.touch(e,f.v);const c=[e.x,e.y+1
  if(F.boom){ring([e.x,e.y,e.z],f.F.boom,.2);kgAoe(c,f.F.boom,amt*.15*f.v,e,{col:f.F.c})}}
 function fusMove(f,e,x,z){if(e.kind||e.spider||!e.alive)return;const dx=x-e.x,dz=z-e.z,l=Math.hypot(dx,dz)||1;if(f.F.pull&&l>.5){e.vx+=dx/l*f.F.pull*.5;e.vz+=dz/l*f.F.pull*.5}if(f.F.push){e.vx-=dx/l*f.F.push*.6;e.vz-=dz/l*f.F.push*.6}}
 function fusFox(n){for(let i=0;i<n;i++){const a=P.yaw+(i-(n-1)/2)*.6;addProj({k:'fire',x:P.x,y:P.y+1.3,z:P.z,vx:Math.sin(a)*4,vy:2,vz:Math.cos(a)*4,life:2.5,rad:1.2})}}
+/* fusiones vampíricas: +2 de vida cada 8 golpes, como mucho 6 por segundo */
+function fusHeal(){const H=ABOSS.fusHeal;P.fhN=(P.fhN||0)+1;if(P.fhN<H.every)return;P.fhN=0;const w=Math.floor(time);if(P.fhW!==w){P.fhW=w;P.fhS=0}if(P.fhS+H.hp>H.cap)return;P.fhS+=H.hp;P.hp=Math.min(P.hpMax,P.hp+H.hp)}
 /* golpe normal */
 function fusHit(e){const f=fusOf('kiri');if(!f)return;if(time-(f.F.t0??-9)<FUSN.hitCd)return;f.F.t0=time;const c=[e.x,e.y+1,e.z];kgWave([e.x,e.y,e.z],1.5,f.F.c,.28);
  const L=[];kgNear(c,1.5,q=>{if(q!==e)L.push(q)});if(e.alive)fusHurt(f,e,FUSN.hit);for(const q of L)fusHurt(f,q,FUSN.hit*.7);
- if(f.F.heal)P.hp=Math.min(P.hpMax,P.hp+f.F.heal);if(f.F.fox&&Math.random()<.3)fusFox(1);if(f.F.haste)P.hasteT=time+2;if(f.F.clone&&Math.random()<.35&&CLONES.length<3)CLONES.push({x:e.x-Math.sin(P.yaw)*.8,z:e.z-Math.cos(P.yaw)*.8,yaw:P.yaw,t:2,cd:.15,J:P.J.map(l=>l.slice())});
+ if(f.F.heal)fusHeal();if(f.F.fox&&Math.random()<.3)fusFox(1);if(f.F.haste)P.hasteT=time+2;if(f.F.clone&&Math.random()<.35&&CLONES.length<3)CLONES.push({x:e.x-Math.sin(P.yaw)*.8,z:e.z-Math.cos(P.yaw)*.8,yaw:P.yaw,t:2,cd:.15,J:P.J.map(l=>l.slice())});
  if(f.F.move){const a=P.yaw+rand(-.3,.3);fusZone(f,e.x,e.z,1.1,1.2,{dx:Math.sin(a)*f.F.move,dz:Math.cos(a)*f.F.move,m:.6})}}
 /* cargado (tame), especial (waza) y esquiva perfecta (kaeshi) */
 function fusCast(slot){const f=fusOf(slot);if(!f)return;const F=f.F,c=[P.x,P.y,P.z];
@@ -5099,7 +5116,7 @@ const OFR={dmg:{i:'⚔',n:'Filo',d:'+6 % de daño',v:.06},hp:{i:'❤',n:'Vigor',
 const ofr=k=>((RUN.kg.ofr||{})[k]||0)*OFR[k].v;
 const kgId=o=>o.t+':'+(o.ka||o.id||'')+':'+(o.s||'');
 function kgPool(kind){const G=RUN.kg,out=[];
- if(kind==='start'){for(const ka of KAMI_IDS.filter(k=>k!=='inari'))out.push({t:'slot',ka,s:'kiri',w:1});return out}
+ if(kind==='start'){for(const ka of KAMI_IDS)out.push({t:'slot',ka,s:'kiri',w:1});return out}
  const ka=kind==='orb'&&KORB?KORB:(G.hok&&G.hok[G.hokSel]&&G.hok[G.hokSel].ka)||pick(KAMI_IDS);
  for(const[s]of KSLOT)if(!G.slots[s])out.push({t:'slot',ka,s,w:1.2});// los reemplazos van aparte (kgSwaps): no ofrecer la que ya tienes en esa ranura (cogerla te bajaba a nivel 1)
  const K=KAMI[ka];if(!G.pas[ka]&&(K.st?Object.values(G.slots).some(c=>c.ka===ka||c.kb===ka):Object.values(G.slots).some(c=>c.ka==='inari'||c.kb==='inari')))out.push({t:'pas',ka,w:1.3});
@@ -5172,7 +5189,10 @@ function kgClick(e){const b=e.target.closest('[data-k]');if(b){const k=b.dataset
  const c=e.target.closest('.kcard');if(!c||KGO.classList.contains('lock')||KGO.dataset.done==='1')return;const i=+c.dataset.i;
  if(KGO.dataset.mode==='cards'){if(KGO.dataset.ban==='1')return kgBanish(i);return kgPick(i,c)}
  if(KGO.dataset.mode==='tsuchi')return kgPickHam(i,c);if(KGO.dataset.mode==='oni')return kgPickOni(i,c)}
-function kgReroll(){const G=RUN.kg;if(G.rr>0)G.rr--;else{const c=KG.reroll(G.rrN);if(RUN.tama<c){sfx('hurt');return}RUN.tama-=c;G.rrN++}KOFF.o=kgMakeOffer(KOFFK);sfx('swish');kgRenderOffer(true)}
+/* 🎲 también cambia el dios que ofrece (el del santuario elegido), mejor uno que abra un dúo o una fusión */
+function kgRerollKami(G){if(KOFFK!=='wave'||!G.hok||!G.hok[G.hokSel])return;const cur=G.hok[G.hokSel].ka,w=KAMI_IDS.filter(k=>k!==cur).map(k=>[k,1+(kamiOpens(k)?3:0)]);let r=Math.random()*w.reduce((a,b)=>a+b[1],0);for(const[k,x]of w){r-=x;if(r<=0){G.hok[G.hokSel].ka=k;return}}}
+function kamiOpens(k){const G=RUN.kg;for(const id in DUO){const D=DUO[id];if(!G.duo[id]&&(D.a===k&&kgHas(D.b)||D.b===k&&kgHas(D.a)))return true}for(const id of FUS_IDS){const F=FUS[id];if(!(G.fus||{})[id]&&(F.a===k&&kgHas(F.b)||F.b===k&&kgHas(F.a)))return true}return false}
+function kgReroll(){const G=RUN.kg;if(G.rr>0)G.rr--;else{const c=KG.reroll(G.rrN);if(RUN.tama<c){sfx('hurt');return}RUN.tama-=c;G.rrN++}kgRerollKami(G);KOFF.o=kgMakeOffer(KOFFK);sfx('swish');kgRenderOffer(true)}
 function kgBanish(i){const G=RUN.kg;if(G.ban<=0)return;const o=KOFF.o[i];if(o.t==='pact')return;G.ban--;G.banned.push(kgId(o));const nw=kgDraw(kgPool(KOFFK),1,KOFF.o)[0];if(nw)KOFF.o[i]=nw;else KOFF.o.splice(i,1);KGO.dataset.ban='0';sfx('block');kgRenderOffer(false)}
 function kgApply(o){const G=RUN.kg;
  if(o.t==='slot')G.slots[o.s]={ka:o.ka,lv:1};
