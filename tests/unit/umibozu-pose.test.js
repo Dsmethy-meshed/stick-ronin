@@ -11,22 +11,25 @@ const C0 = { x: 0, y: 0, z: 0, yaw: 0, s: 1 };
 const run = (secs, o, cb, st, ctx) => { st = st || U.state(); for (let i = 0; i < Math.round(secs * 60); i++) { const t = i * DT; U.step(st, DT, typeof ctx === 'function' ? ctx(t) : ctx || C0, typeof o === 'function' ? o(t) : o); cb && cb(st, t); } return st; };
 const LEN = U.SEGS.map(([a, b]) => d(U.RJ[a], U.RJ[b]));
 const TG = { i: [-2.4, 1.2, 6.2], d: [2.6, 1.2, 6] };
+// comprobación ligera: el expect de vitest, por cada punto y fotograma, es lentísimo (NaN también falla)
+const si = (c, v, m) => { if (!c) throw new Error(`${v} no cumple ${m}`); };
+const num = v => ({ toBe: m => si(v === m, v, '= ' + m), toBeLessThan: m => si(v < m, v, '< ' + m), toBeGreaterThan: m => si(v > m, v, '> ' + m), toBeLessThanOrEqual: m => si(v <= m, v, '<= ' + m), toBeGreaterThanOrEqual: m => si(v >= m, v, '>= ' + m) });
 function check(st) {
   const J = st.J;
-  for (const p of [...J, ...st.W, ...st.hits.map(h => h.p)]) for (const c of p) expect(Number.isFinite(c)).toBe(true);
-  U.SEGS.forEach(([a, b], i) => expect(Math.abs(d(J[a], J[b]) - LEN[i])).toBeLessThan(1e-6));
+  for (const p of [...J, ...st.W, ...st.hits.map(h => h.p)]) for (const c of p) num(Number.isFinite(c)).toBe(true);
+  U.SEGS.forEach(([a, b], i) => num(Math.abs(d(J[a], J[b]) - LEN[i])).toBeLessThan(1e-6));
   const sh = sub(J[I.hombro_d], J[I.hombro_i]).map(x => x / 5); // eje de los hombros
   for (const s of ['i', 'd']) {
     const j = n => J[I[n + '_' + s]], x = U.SX[s], b = bend(j('hombro'), j('codo'), j('muneca')), a = ang(j('hombro'), j('codo'), j('muneca'));
-    expect(a).toBeGreaterThanOrEqual(U.LIM.min - 1e-6); expect(a).toBeLessThanOrEqual(U.LIM.max + 1e-6);
+    num(a).toBeGreaterThanOrEqual(U.LIM.min - 1e-6); num(a).toBeLessThanOrEqual(U.LIM.max + 1e-6);
     const n = Math.hypot(...b);
-    expect((b[1] * U.POLE[1] + x * dot(b, [sh[0], 0, sh[2]]) - b[2] * .35) / n).toBeGreaterThan(0.05); // codo afuera, arriba y atrás, nunca hacia el pecho ni colgando hacia dentro
-    expect(x * dot(b, [sh[0], 0, sh[2]])).toBeGreaterThan(-.35);
+    num((b[1] * U.POLE[1] + x * dot(b, [sh[0], 0, sh[2]]) - b[2] * .35) / n).toBeGreaterThan(0.05); // codo afuera, arriba y atrás, nunca hacia el pecho ni colgando hacia dentro
+    num(x * dot(b, [sh[0], 0, sh[2]])).toBeGreaterThan(-.35);
     // mano: marco ortogonal; los dedos solo se doblan hacia la palma
     const dr = sub(j('dorso'), j('muneca')), dd = sub(j('palma'), j('muneca')).map(q => q / 1.5);
-    expect(Math.abs(dot(dr, dd))).toBeLessThan(1e-6); expect(Math.abs(Math.hypot(...dr) - 1)).toBeLessThan(1e-6);
+    num(Math.abs(dot(dr, dd))).toBeLessThan(1e-6); num(Math.abs(Math.hypot(...dr) - 1)).toBeLessThan(1e-6);
     const f1 = sub(j('medio'), j('palma')), f2 = sub(j('punta'), j('medio'));
-    expect(dot(f1, dr)).toBeLessThanOrEqual(1e-9); expect(dot(f2, dr)).toBeLessThanOrEqual(dot(f1, dr) + 1e-9); expect(dot(f2, dd)).toBeGreaterThan(0);
+    num(dot(f1, dr)).toBeLessThanOrEqual(1e-9); num(dot(f2, dr)).toBeLessThanOrEqual(dot(f1, dr) + 1e-9); num(dot(f2, dd)).toBeGreaterThan(0);
   }
 }
 

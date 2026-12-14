@@ -15,24 +15,27 @@ const run = (secs, vel, o, cb, st) => {
   return st;
 };
 const LEN = K.SEGS.map(([a, b]) => d(K.RJ[a], K.RJ[b]));
+// comprobación ligera: el expect de vitest, por cada punto y fotograma, es lentísimo (NaN también falla)
+const si = (c, v, m) => { if (!c) throw new Error(`${v} no cumple ${m}`); };
+const num = v => ({ toBe: m => si(v === m, v, '= ' + m), toBeLessThan: m => si(v < m, v, '< ' + m), toBeGreaterThan: m => si(v > m, v, '> ' + m), toBeLessThanOrEqual: m => si(v <= m, v, '<= ' + m), toBeGreaterThanOrEqual: m => si(v >= m, v, '>= ' + m) });
 function check(st) {
   const J = st.J;
-  for (const p of J) for (const c of p) expect(Number.isFinite(c)).toBe(true);
-  K.SEGS.forEach(([a, b], i) => expect(Math.abs(d(J[a], J[b]) - LEN[i])).toBeLessThan(1e-6));
-  expect(Math.abs(d(J[0], J[2]) - .5)).toBeLessThan(1e-6);
+  for (const p of J) for (const c of p) num(Number.isFinite(c)).toBe(true);
+  K.SEGS.forEach(([a, b], i) => num(Math.abs(d(J[a], J[b]) - LEN[i])).toBeLessThan(1e-6));
+  num(Math.abs(d(J[0], J[2]) - .5)).toBeLessThan(1e-6);
   const up = sub(J[I.lomo], J[I.vientre]), fr = sub(J[I.frente], J[I.vientre]).map(x => x / .5), n = up.map(x => x / .42);
-  expect(Math.abs(dot(up, fr))).toBeLessThan(1e-6);
+  num(Math.abs(dot(up, fr))).toBeLessThan(1e-6);
   const rt = [n[1] * fr[2] - n[2] * fr[1], n[2] * fr[0] - n[0] * fr[2], n[0] * fr[1] - n[1] * fr[0]]; // derecha del caparazón
   for (const L of K.LEGS) {
     const [r, m, e] = L.i.map(i => J[i]), b = bend(r, m, e), a = ang(r, m, e);
-    expect(a).toBeGreaterThanOrEqual(K.LIM.min - 1e-6); expect(a).toBeLessThanOrEqual(K.LIM.max + 1e-6);
-    expect(dot(b, n) + L.sx * dot(b, rt)).toBeGreaterThan(0.02); // rodilla arriba y afuera respecto al caparazón, nunca hacia dentro
-    expect(e[1]).toBeGreaterThan(st.p.d.x > .02 && st.p.d.x < .98 ? -.03 : -1e-6); // al volcar, 2 cm como mucho durante el giro
+    num(a).toBeGreaterThanOrEqual(K.LIM.min - 1e-6); num(a).toBeLessThanOrEqual(K.LIM.max + 1e-6);
+    num(dot(b, n) + L.sx * dot(b, rt)).toBeGreaterThan(0.02); // rodilla arriba y afuera respecto al caparazón, nunca hacia dentro
+    num(e[1]).toBeGreaterThan(st.p.d.x > .02 && st.p.d.x < .98 ? -.03 : -1e-6); // al volcar, 2 cm como mucho durante el giro
   }
   for (const [s, sx] of [['i', -1], ['d', 1]]) {
     const r = J[I['hombro_' + s]], m = J[I['codo_' + s]], e = J[I['muneca_' + s]], b = bend(r, m, e), a = ang(r, m, e);
-    expect(a).toBeGreaterThanOrEqual(K.LIM.min - 1e-6); expect(a).toBeLessThanOrEqual(K.LIM.max + 1e-6);
-    expect(sx * dot(b, rt) + .5 * dot(b, n)).toBeGreaterThan(0.01); // codo afuera
+    num(a).toBeGreaterThanOrEqual(K.LIM.min - 1e-6); num(a).toBeLessThanOrEqual(K.LIM.max + 1e-6);
+    num(sx * dot(b, rt) + .5 * dot(b, n)).toBeGreaterThan(0.01); // codo afuera
   }
 }
 

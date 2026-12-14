@@ -52,15 +52,15 @@ function step(st,dt,ctx,o){
   let vx=0,vz=0;if(st.last&&dt>1e-5){const a=(X-st.last[0])/dt,b=(Z-st.last[1])/dt;vx=clamp(a*cy-b*sy,-6,6);vz=clamp(a*sy+b*cy,-6,6)}st.last=[X,Z];
   // --- qué quiere cada brazo (en local)
   const plan={},A=st.arms;let tw=0,le=0;
-  for(const s of['i','d']){const a=A[s],q=o[s]||NO,x=SX[s],sl=C01(q.slam),sw=C01(q.sweep),pin=!!q.pinned&&!!q.target;let P=IDLE(x,t),D=[x*.12,-.1,1],V=[0,1,0],c=.35,w=4.5,act=0,hit=false;
+  for(const s of['i','d']){const a=A[s],q=o[s]||NO,x=SX[s],sl=C01(q.slam),sw=C01(q.sweep),pin=!!q.pinned&&!!q.target;let P=IDLE(x,t),D=[x*.12,-.1,1],V=[0,1,0],c=.35,w=4.5,act=0,hit=false,grip=0;
     if(br>0){P=mix3(P,[x*3.7,deck-.1,4.9],br);c=mix(c,.15,br)}
-    if(q.target&&(sl>0||pin)){const T=toL(q.target),e=pin&&sl<=0?1:sl,hz=nrm([T[0]-x*2.2,0,Math.max(.5,T[2]-.2)]),r=ease(e/.45),f=C01((e-.5)/.16),g=f*f;act=Math.max(r,f);
+    if(q.target&&(sl>0||pin)){const T=toL(q.target),e=pin&&sl<=0?1:sl,hz=nrm([T[0]-x*2.2,0,Math.max(.5,T[2]-.2)]),r=ease(e/.45),f=C01((e-.5)/.16),g=f*f;act=Math.max(r,f);grip=g;
       P=mix3(mix3(P,[x*2.7+.2*T[0],8.4,1.4+.2*T[2]],r),T,g);D=mix3(mix3(D,[x*.1,.8,.6],r),hz,f);V=mix3(mix3(V,[0,.6,-.8],r),[0,1,0],f);c=mix(mix(c,.1,r),.85,f);w=sl<=0?14:f>0?34:9;hit=e>=.66}
     else if(sw>0){const a0=q.a0==null?1.4:q.a0,a1=q.a1==null?-.6:q.a1,R=q.r||7,y=(q.y==null?deck:q.y)+.70,u=ease((sw-.35)/.40),th=mix(a0,a1,u),b=sw<.3?ease(sw/.3):sw<.8?1:1-ease((sw-.8)/.2),li=1-ease((sw-.10)/.22);act=b;
       const rad=[x*Math.sin(th),0,Math.cos(th)],mo=[-x*Math.cos(th),0,Math.sin(th)];
       P=mix3(P,add(mul(rad,R),[0,y+2.4*li,-.8*li]),b);D=mix3(D,[rad[0],-.10+.3*li,rad[2]],b);V=mix3(V,[-mo[0],.45,-mo[2]],b);c=mix(c,.25,b);w=sw>.2&&sw<.8?24:9}
     const go=sl>0||pin||sw>0;if(go){const f=act*(1-.6*br);tw+=clamp(Math.atan2(P[0],Math.max(1.2,P[2])),-1.1,1.1)*(sw>0&&sl<=0?.6:.42)*f;le=Math.max(le,clamp((Math.hypot(P[0]-x*2.5,P[1]+.8-4.5,P[2]-.9)-5.9)/6,0,.42)*f)}
-    if(up<1||sk>0){const off=-DEEP*(1-ease(up))-DEEP*ease(sk);if(!go)P=add(P,[0,off*.95+4.5*Math.sin(Math.PI*Math.min(1,sk*1.15))*(1-sk),0])}
+    if(up<1||sk>0){const off=-DEEP*(1-ease(up))-DEEP*ease(sk);P=add(P,[0,off*.95+4.5*Math.sin(Math.PI*Math.min(1,sk*1.15))*(1-sk)].map(v=>v*(1-grip)).concat(0))}
     plan[s]={P,D,V,c,w,hit,pin,T:q.target}}
   // --- tronco, cuello y cabeza: cadena de largo fijo con muelles pesados
   tw=spr(M.tw,clamp(tw,-.75,.75),6,dt);le=spr(M.le,le,6,dt);const ro=spr(M.ro,-vx*.035,2.6,dt),lz=spr(M.vz,-vz*.03,2.6,dt);
