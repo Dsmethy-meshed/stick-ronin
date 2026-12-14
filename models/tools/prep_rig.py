@@ -7,7 +7,7 @@
 #   place: {rotz:grados, height:m, ground:true} giro y escala que se aplican a la malla antes de nada (Tripo: 1 m de alto mirando a -Y)
 #   extra: [{"glb":"otra.glb","seg":i}] mallas extra (p. ej. el kanabō) pegadas al 100 % a un tramo
 #   center, K, smin, smax, enc, up: se copian al _rig.json (ver zmodel.js)
-#   up: {"i": p} el punto p fija el giro del tramo i sobre sí mismo (caparazones, garras, cabezas, manos)
+#   up: {"i": p} el punto p (o [p, q]: la flecha de q a p) fija el giro del tramo i sobre sí mismo · ink: grosor del contorno (1 = normal; jefes gigantes, más)
 # malla.json (piezas.py): piezas hechas por código que ya traen su color de paleta y sus tramos ('paint' no hace falta)
 # Pesos: un hueso por tramo y pesos automáticos de Blender (calor); si el calor falla en algún vértice, el tramo más cercano.
 # Cada vértice guarda en su color (índice del tramo A / enc, índice del tramo B / enc, peso de A), como prep_tripo.py.
@@ -231,7 +231,7 @@ try:bpy.ops.export_scene.gltf(**kw,export_vertex_color='ACTIVE')
 except TypeError:bpy.ops.export_scene.gltf(**kw,export_colors=True)
 out={'RJ':RJ,'root':ROOT,'segs':SEGS,'enc':ENC,'tris':sum(len(p.vertices)-2 for p in me.polygons)}
 if TEX:out['tex']=1
-for k in('center','K','smin','smax','names','pal','up'):
+for k in('center','K','smin','smax','names','pal','up','ink'):
     if k in R:out[k]=R[k]
 json.dump(out,open(out_json,'w'))
 print('OK',out_glb,'vertices',len(me.vertices),'tris',out['tris'],'sin pesos de calor',miss,'extra',len(ex_vert))

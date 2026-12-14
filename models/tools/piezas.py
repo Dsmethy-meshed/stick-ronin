@@ -117,11 +117,11 @@ class Modelo:
 
 
 def guarda_rig(f, J, SEG, **k):
-    """J: {nombre: punto}; SEG: [(a, b[, tercer punto que fija el giro])]; escribe el rigdef de prep_rig.py"""
+    """J: {nombre: punto}; SEG: [(a, b[, punto que fija el giro, o (punta, origen) de una flecha])]; escribe el rigdef de prep_rig.py"""
     N = list(J)
     I = {n: i for i, n in enumerate(N)}
     rig = {'RJ': [[round(t, 5) for t in J[n]] for n in N], 'segs': [[I[s[0]], I[s[1]]] for s in SEG], 'names': [s[0] + '>' + s[1] for s in SEG], 'joints': N,
-           'up': {str(i): I[s[2]] for i, s in enumerate(SEG) if len(s) > 2}, 'center': 0, 'K': 1, 'smin': .6, 'smax': 1.6, 'enc': 63,
+           'up': {str(i): [I[t] for t in s[2]] if isinstance(s[2], tuple) else I[s[2]] for i, s in enumerate(SEG) if len(s) > 2}, 'center': 0, 'K': 1, 'smin': .6, 'smax': 1.6, 'enc': 63,
            'place': {'ground': False}, 'weights': 'dist', 'blend': .05}
     rig.update(k)
     json.dump(rig, open(f, 'w'), separators=(',', ':'))
