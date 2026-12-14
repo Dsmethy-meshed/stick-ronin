@@ -1,0 +1,6 @@
+p1 = cyl(0.420,0.950,segs=10) | align(x,center,0.000) | align(y,center,0.000) | align(z,min,0.000) | color(0.300,0.230,0.190)
+p2 = cyl(0.440,0.070,segs=10) | align(x,center,0.000) | align(y,center,0.000) | align(z,min,0.120) | color(0.200,0.200,0.220)
+p3 = cyl(0.440,0.070,segs=10) | align(x,center,0.000) | align(y,center,0.000) | align(z,min,0.750) | color(0.200,0.200,0.220)
+p4 = cyl(0.430,0.060,segs=10) | align(x,center,0.000) | align(y,center,0.000) | align(z,min,0.890) | color(0.400,0.310,0.250)
+p5 = cone(0.750,0.050,0.550,segs=7) | align(x,center,0.820) | align(y,center,-0.350) | align(z,min,0.000) | color(0.820,0.800,0.740)
+p6 = revolve([(0.001,-1),(.78,-.62),(1,0),(.78,.62),(0.001,1)],segs=5) | scale(0.200,0.200,0.100) | align(x,center,0.400) | align(y,center,-0.550) | align(z,center,0.100) | color(0.820,0.800,0.740)
