@@ -56,7 +56,7 @@ const NOHOOK = /^(red|farol_mar|noray|ancla|concha|coral|barril_sal|cajas_pescad
 function build(seed = SEED) {
   const R0 = rng(seed);
   const rr = (a, b) => a + R0() * (b - a);
-  const L = { bound: BOUND, seed, P: [], boxes: [], cols: [], masts: [], planks: [], lamps: [], safe: [], R: [], clear: 9.2 };
+  const L = { bound: BOUND, seed, P: [], boxes: [], cols: [], masts: [], veils: [], planks: [], lamps: [], safe: [], R: [], clear: 9.2 };
 
   const box = (x0, x1, z0, z1, y0, y1, f = {}) => {
     const b = { x0, x1, z0, z1, y0, y1, fix: 1, ...f };
@@ -114,6 +114,9 @@ function build(seed = SEED) {
     const c = box(x - 1, x + 1, z - 1, z + 1, y + 8, y + 8.2, { nest: 1, walk: 1 });
     L.masts.push({ x, y: y + 8.2, z, base: y });
     climb(x, z, 0.3, y + 8.2, c, y);
+    /* la vela rota no choca con nadie, pero tapa: la ventana de tinta la tiene en cuenta */
+    const [w, d] = r & 1 ? [0.3, 2.7] : [2.7, 0.3];
+    L.veils.push({ x0: x - w, x1: x + w, z0: z - d, z1: z + d, y0: y + 4.2, y1: y + 7.6 });
   };
 
   /* ---------- norte: los dos barcos, proa con proa, y la plancha que se rompe ---------- */

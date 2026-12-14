@@ -1139,7 +1139,7 @@ function forestBuild(){
 let PUERTO=null;
 const PTO={v:'20261214a',L:null,lvl:SRPUERTO.TIDE.low,wait:0,w:-1,demo:false,said:false,ready:false,inst:[],vy:0,
  /* paleta: con tinta y sin ella */
- ink:{fog:0xb9bcc0,hemi:0xf2f5fa,hg:0x858a96,sun:0xf4f6ff,hi:.95,si:.8},raw:{fog:0x7f8fa6,hemi:0xcfdcf2,hg:0x4a5066,sun:0xdfe8ff,hi:.95,si:.75},near:20,far:74,
+ ink:{fog:0xb9bcc0,hemi:0xf2f5fa,hg:0x858a96,sun:0xf4f6ff,hi:.95,si:.8},raw:{fog:0x7f8fa6,hemi:0xcfdcf2,hg:0x3c4256,sun:0xdfe8ff,hi:.62,si:.5},near:20,far:74,
  sand:0xc3bcae,sand2:0xa79f92,wetS:0x7f7a73,slab:0xb4b1ab,slab2:0x8f8d8a,joint:0x5d5853,red:0xc8102e},
  PTU={lv:{value:0},k:{value:0},t:{value:0},m:{value:null}};
 const ptoWet=y=>MAP===2&&SRPUERTO.wet(PTO.lvl,y),ptoSlow=o=>MAP===2&&SRPUERTO.wet(PTO.lvl,o.y)?SRPUERTO.TIDE.slow:1;
@@ -1149,7 +1149,7 @@ function ptoLook(hemi){const q=KGFX.ink?PTO.ink:PTO.raw;scene.fog.color.setHex(q
 /* material de piezas y suelo: tinta + línea de agua roja cuando hay marea */
 function ptoMat(o){const m=sumi(new THREE.MeshLambertMaterial({vertexColors:true}),o),ob=m.onBeforeCompile,key=m.customProgramCacheKey();
  m.onBeforeCompile=function(sh,q){ob.call(this,sh,q);sh.uniforms.pLv=PTU.lv;sh.uniforms.pK=PTU.k;
-  sh.fragmentShader='uniform float pLv,pK;\n'+sh.fragmentShader.replace('#include <fog_fragment>','if(pK>.01){float w=vSW.y-pLv+(sQ>.5?(sN(vec3(vSW.x*2.1,3.,vSW.z*2.1))-.5)*.16:0.);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.36,.02,.05),pK*.85*smoothstep(.2,.1,w)*smoothstep(-.6,-.02,w));}\n#include <fog_fragment>')};
+  sh.fragmentShader='uniform float pLv,pK;\n'+sh.fragmentShader.replace('#include <fog_fragment>','if(pK>.01){float w=vSW.y-pLv+(sQ>.5?(sN(vec3(vSW.x*2.1,3.,vSW.z*2.1))-.5)*.16:0.);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.36,.02,.05),pK*.9*smoothstep(.16,.09,w)*smoothstep(-.2,-.02,w));}\n#include <fog_fragment>')};
  m.customProgramCacheKey=()=>key+'|pto';return m}
 function ptoBuild(){const L=PTO.L=SRPUERTO.build(),G0=new THREE.Group(),rnd=(i=>()=>{i=i*16807%2147483647;return i/2147483647})(77),rr=(a,b)=>a+rnd()*(b-a),C=h=>new THREE.Color(h);G0.name='PUERTO';G0.visible=false;scene.add(G0);PUERTO=G0;
  MAP_BOX[2]=[GROUND].concat(L.boxes);
@@ -1176,6 +1176,8 @@ function ptoBuild(){const L=PTO.L=SRPUERTO.build(),G0=new THREE.Group(),rnd=(i=>
  /* --- faroles: luz cálida y halo --- */
  {const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gd=x.createRadialGradient(32,32,2,32,32,32);gd.addColorStop(0,'rgba(255,214,140,.8)');gd.addColorStop(.4,'rgba(255,176,96,.25)');gd.addColorStop(1,'rgba(255,150,80,0)');x.fillStyle=gd;x.fillRect(0,0,64,64);
   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(L.lamps.flat(),3));const pt=new THREE.Points(pg,new THREE.PointsMaterial({map:new THREE.CanvasTexture(cv),size:3.6,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));pt.frustumCulled=false;G0.add(pt)}
+ /* fondo lejano: sin él, el postproceso toma el mar de más allá de la arena por cielo y dibuja un borde recto */
+ {const M=new THREE.Mesh(new THREE.PlaneGeometry(300,300).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x3a3f48}));M.position.y=-2.75;G0.add(M)}
  ptoSea(G0,L);
  /* --- cajas provisionales hasta que llegan los modelos --- */
  {const p=[],c=[],K=C(0x5a5258),bx=(b)=>{const g=new THREE.BoxGeometry(b.x1-b.x0,b.y1-b.y0,b.z1-b.z0).toNonIndexed().translate((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2);p.push(...g.attributes.position.array);for(let i=0;i<g.attributes.position.count;i++)c.push(K.r,K.g,K.b)};for(const b of L.boxes)if(!b.nest)bx(b);
@@ -1199,15 +1201,15 @@ function ptoSea(G0,L){const n=128,S=48,D=new Uint8Array(n*n*4),low=L.boxes.filte
   sh.fragmentShader='varying vec2 vP;uniform float pLv,pK,pT,pOn,pQ;uniform sampler2D pM;'+SUMI_N+'\n'+sh.fragmentShader.replace('#include <color_fragment>',
    'vec4 tx=texture2D(pM,(vP+48.)/96.);float far=smoothstep(44.,47.5,max(abs(vP.x),abs(vP.y))),h=mix(tx.r*2.6-2.6,-2.6,far),nr=mix(tx.g*3.,3.,far),dp=pLv-h;'+
    'float n1=sN(vec3(vP*.32,pT*.12)),n2=pQ>.5?sN(vec3(vP*1.3+n1*2.,pT*.2)):n1;'+
-   'vec3 sh0=mix(vec3(.60,.63,.67),vec3(.63,.28,.25),pK),dk=mix(pOn>.5?vec3(.20,.22,.26):vec3(.13,.20,.30),vec3(.30,.035,.06),pK);vec3 c=mix(sh0,dk,smoothstep(.15,1.9,dp+(n1-.5)*.7));'+
+   'vec3 sh0=mix(vec3(.60,.63,.67),vec3(.76,.46,.43),pK),dk=mix(pOn>.5?vec3(.20,.22,.26):vec3(.13,.20,.30),vec3(.34,.06,.08),pK);vec3 c=mix(sh0,dk,smoothstep(.15,1.9,dp+(n1-.5)*.7));'+
    /* pinceladas de oleaje: curvas de nivel del ruido, alargadas hacia el horizonte, con hueco de pincel seco */
-   'float wv=fract(vP.y*.42+n1*2.4+pT*.10),ln=smoothstep(.13,.02,abs(wv-.5))*smoothstep(.42,.62,n2)*smoothstep(.5,1.4,dp);c=mix(c,mix(vec3(.80,.82,.83),vec3(.86,.45,.40),pK),ln*.75);'+
-   'float ik=smoothstep(.07,.01,abs(fract(vP.y*.42+n1*2.4+pT*.10+.16)-.5))*smoothstep(.5,.66,n2);c=mix(c,dk*.45,ik*.6*smoothstep(.4,1.2,dp));'+
+   'float wv=fract(vP.y*.42+n1*2.4+pT*.10),ln=smoothstep(.13,.02,abs(wv-.5))*smoothstep(.42,.62,n2)*mix(smoothstep(.5,1.4,dp),smoothstep(.2,.45,dp),pK);c=mix(c,mix(vec3(.80,.82,.83),mix(vec3(.62,.10,.13),vec3(.95,.80,.74),smoothstep(.8,1.8,dp)),pK),ln*.8);'+
+   'float ik=smoothstep(.07,.01,abs(fract(vP.y*.42+n1*2.4+pT*.10+.16)-.5))*smoothstep(.5,.66,n2);c=mix(c,mix(dk*.45,vec3(.97,.92,.86),pK*(1.-smoothstep(.8,1.8,dp))),ik*.6*mix(smoothstep(.4,1.2,dp),smoothstep(.2,.45,dp),pK));'+
    /* espuma: dos líneas que van y vienen en la orilla y un cerco alrededor de lo que toca el agua */
    'float br=.07*sin(pT*.9+n1*9.),f1=smoothstep(.06,.02,abs(dp-.08-br)),f2=smoothstep(.07,.02,abs(dp-.34-br*1.6))*step(.42,n2),f3=smoothstep(.1,.03,abs(nr-.16-.09*n2-br*.5))*step(.3,n2);float fo=max(max(f1,f2*.8),f3*step(.02,dp));c=mix(c,mix(vec3(.95,.94,.91),vec3(.97,.88,.82),pK),fo*.92);'+
    /* luna en el agua, en el camino de los torii */
    'vec2 mq=(vP-vec2(1.6,38.))*vec2(1.,.62);float md=length(mq)+(n2-.5)*1.1,mo=(1.-smoothstep(3.6,3.9,md))*step(.33,fract(vP.y*.9+n1*1.7+pT*.07));c=mix(c,vec3(.97,.96,.91),mo*.85*(1.-pK*.35));'+
-   'float al=clamp(.5+dp*.55,0.,.97);al=mix(al,clamp(.46+dp*.36,0.,.97),pK);al*=smoothstep(0.,.05,dp);diffuseColor=vec4(c,max(al,fo*.9*step(0.,dp)));')};
+   'float al=clamp(.5+dp*.55,0.,.97);al=mix(al,clamp(.36+dp*.34+(ln+ik)*.35,0.,.97),pK);al*=smoothstep(0.,.05,dp);diffuseColor=vec4(c,max(al,fo*.9*step(0.,dp)));')};
  m.customProgramCacheKey=()=>'ptosea';const M=new THREE.Mesh(new THREE.PlaneGeometry(260,260,1,1).rotateX(-Math.PI/2),m);M.renderOrder=-1;M.position.y=PTO.lvl;G0.add(M);PTO.sea=M}
 /* cada fotograma: nivel, tinte y tiempo del agua (también en los menús) */
 function ptoDraw(){if(!PTO.sea)return;const T=SRPUERTO.TIDE;PTO.sea.position.y=PTO.lvl;PTU.lv.value=PTO.lvl;PTU.k.value=clamp((PTO.lvl-T.low)/(T.high-T.low)*1.3,0,1);PTU.t.value=performance.now()/1000%3600;SUMI_U.q.value=quality>0?1:0}
@@ -1241,7 +1243,7 @@ function mapStep(){townStep();if(MAP===2)ptoDraw();if(MAP!==1||!FOREST)return;su
 function segHitsBox(a,b,bx){let t0=0,t1=1;for(const[ai,bi,lo,hi]of[[a[0],b[0],bx.x0,bx.x1],[a[1],b[1],bx.y0,bx.y1],[a[2],b[2],bx.z0,bx.z1]]){const d=bi-ai;if(Math.abs(d)<1e-9){if(ai<lo||ai>hi)return false;continue}let u0=(lo-ai)/d,u1=(hi-ai)/d;if(u0>u1){const t=u0;u0=u1;u1=t}t0=Math.max(t0,u0);t1=Math.min(t1,u1);if(t0>t1)return false}return true}
 /* ventana 窓: abre el hueco si alguna caja corta la línea cámara→rōnin (cabeza, pecho o pies) y lo cierra con muelle cuando no */
 /* cuánto está abierta (CUT.k): la usan la pantalla (cutStep) y la Mesa AR (arSee) */
-function cutK(c,pts){const sx=P.skx||0,sz=P.skz||0,occ=!!KGFX.win&&pts.some(q=>!losClear(c,[q[0]+sx,q[1],q[2]+sz]));CUT.R=+KGFX.winR||1.75;
+function cutK(c,pts){const sx=P.skx||0,sz=P.skz||0,occ=!!KGFX.win&&(pts.some(q=>!losClear(c,[q[0]+sx,q[1],q[2]+sz]))||MAP===2&&pts.some(q=>PTO.L.veils.some(b=>segHitsBox(c,q,b))));CUT.R=+KGFX.winR||1.75;
  /* muelle con rebote al abrir (se pasa un poco y vuelve) y cierre suave; al abrirse, el borde arde como papel (CUT.e baja en ~1 s) */
  if(occ&&!CUT.was&&CUT.k<.3)CUT.e=1;CUT.was=occ;CUT.e*=.955;
  if(occ){CUT.v+=(1-CUT.k)*.075;CUT.v*=.77;CUT.k+=CUT.v}else{CUT.v=0;CUT.k+=(0-CUT.k)*.1}if(CUT.k<.005){CUT.k=0;CUT.v=0}return occ}
