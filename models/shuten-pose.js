@@ -74,7 +74,9 @@ function rig(st,dt,J,yaw,s,o){
   {const a=C01(spr(K.jw,C01(o.jaw==null?st.jaw||0:o.jaw),26,dt))*.75,v=sub(R(22),R(21)),cc=Math.cos(a),ss=Math.sin(a);W[21]=h(R(21));W[22]=add(W[21],mul(dirAt(H0,H,[v[0],v[1]*cc-v[2]*ss,v[1]*ss+v[2]*cc]),s))}
   const md=dirAt(H0,H,[0,0,1]),mp=h(MOUTH);st.mouth.p=mp;st.mouth.d=md;
   // calabaza: a la espalda (marco del tronco) o en la mano izquierda; al beber, la boca de la calabaza va a la suya
-  {const g=ease(Math.max(spr(K.g,C01(o.gourd),9,dt),0)),k=Math.max(g,ease(st.drink*2.2)),b0=t(R(19)),b1=t(R(20)),hand=J[5],dr=ease(C01(st.drink*1.6-.3)),rt=T.r;
+  {const g=ease(Math.max(spr(K.g,C01(o.gourd),9,dt),0)),k0=Math.max(g,ease(st.drink*2.2)),dr0=ease(C01(st.drink*1.6-.3)),b0=t(R(19)),b1=t(R(20)),hand=J[5],rt=T.r;
+   /* cortar «beber» a medias no da tirones: las dos mezclas siguen a su objetivo con muelle */
+   const k=C01(spr(K.gk||(K.gk=S0(k0)),k0,12,dt)),dr=C01(spr(K.gr||(K.gr=S0(dr0)),dr0,12,dt));
    const up=nrm(add([0,1,0],mul(F,.25))),toM=nrm(sub(mp,hand)),dBack=nrm(sub(b1,b0)),mid0=mix3(b0,b1,.55);
    let dv=nrm(mix3(up,toM,dr));if(len(mix3(up,toM,dr))<.15)dv=rt;                       // nunca pasa por el giro de 180° exacto
    let dd=mix3(dBack,dv,k);if(len(dd)<.1)dd=T.u;dd=st.gd=swing(st.gd,nrm(dd),12*dt);
