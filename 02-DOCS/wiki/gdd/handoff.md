@@ -13,11 +13,12 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ---
 
-## Ahora mismo · Campaña 2 en marcha (14 dic 2026, Claude Code)
+## Ahora mismo · Campaña 2 en marcha (15 dic 2026, Claude Code)
 - **En `dev`:** c2-1 (fallos de la auditoría), c2-2 y c2-3 (equilibrio y dioses; sin partidas largas de comprobación) y c2-6 (objetivos dentro de la oleada), y c2-10 (sellos de calamidad, sello dorado y altar), los modelos del cangrejo, el coloso marino y el rey oni (sin usar aún), c2-7 (mapa del Puerto Fantasma con marea, cangrejo acorazado y jefe Umibōzu) y c2-4 (el poder se ve en arma, estela, rōnin y cartas; el adorno del shinobi apenas se ve). También los modelos de Puerto y Fragua (43 piezas), aún sin usar en el juego; flojas: `mena_volcanica` (rehacer), `craneo_oni` y `puerta_oni`. Prueba: `node tests/e2e/verify-c2.mjs`.
-- **No empezado:** c2-5 (despertar de armas), jefes nuevos dentro del juego, Fragua (c2-8) y Eclipse (c2-9) como mapas.
-- **Siguiente paso:** despertar de armas (c2-5); luego el rey oni y la Fragua (c2-8).
-- **Avisos:** `verify-contratos.mjs` falló 1 de 4 veces (intermitente, sin investigar); las rayas rojas de la marea pueden ser demasiado fuertes; el adorno del shinobi apenas se ve; el torii del norte tapa al Umibōzu y su ola casi no se ve con la cámara cerca; `npm run test:e2e` da 403 cuando se agota la API pública de GitHub (60 por hora), no es del código.
+- **También en `dev` (15 dic):** c2-5 (despertar de armas, 12 evoluciones) y c2-8 (Fragua volcánica, mapa 3, con escoria y menas volcánicas, y el jefe Shuten-dōji con dos fases).
+- **No empezado:** Eclipse (c2-9, mapa final con Yamata-no-Orochi). Monjes herreros de la Fragua sin hacer.
+- **Siguiente paso:** Eclipse (c2-9); antes, que Daniel pruebe en el móvil la Fragua, el Puerto y el despertar.
+- **Avisos:** los 12 efectos del despertar no se han mirado uno a uno en combate; fps de la Fragua sin medir; `verify-contratos.mjs` falló 1 de 4 veces (intermitente, sin investigar); las rayas rojas de la marea pueden ser demasiado fuertes; el adorno del shinobi apenas se ve; el torii del norte tapa al Umibōzu y su ola casi no se ve con la cámara cerca; `npm run test:e2e` da 403 cuando se agota la API pública de GitHub (60 por hora), no es del código.
 - **No se hizo a propósito:** encender el protagonista 3D en la web oficial (B-20); Daniel dijo que no.
 
 ## ⚠️ DIRECCIÓN ACTUAL (8 dic 2026)
