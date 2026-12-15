@@ -212,9 +212,9 @@ window.ROADMAP_DATA = {
       date: "2026-12-15 08:00",
       agent: "Claude Code",
       phase: "C2 · 2.ª Campaña",
-      done: "Unidas en dev: c2-10 (calamidad, sello dorado, altar), c2-4 (poder visible), modelos de cangrejo, coloso y rey oni, y c2-7 (Puerto Fantasma con marea). Pruebas en verde.",
-      notDone: "Sin probar en Android ni Quest. verify-contratos falla 1 de 4 veces. Criaturas sin meter en el juego; c2-5, c2-8 y c2-9 sin empezar.",
-      next: "Cangrejo y coloso como enemigo y jefe del Puerto; despertar de armas (c2-5).",
+      done: "Cangrejo acorazado y jefe Umibōzu en el Puerto. Unidas en dev: c2-10 (calamidad, sello dorado, altar), c2-4 (poder visible), modelos de cangrejo, coloso y rey oni, y c2-7 (Puerto Fantasma con marea). Pruebas en verde.",
+      notDone: "Sin probar en Android ni Quest. verify-contratos falla 1 de 4 veces. Rey oni sin meter en el juego; c2-5, c2-8 y c2-9 sin empezar.",
+      next: "Despertar de armas (c2-5); rey oni y Fragua (c2-8).",
     },
     {
       date: "2026-12-14 20:50",
