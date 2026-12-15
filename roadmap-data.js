@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.8 publicada en main (13 dic 2026): todo lo que había en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-15 17:30",
-    updatedBy: "Claude Code — C2: despertar de armas y Fragua con Shuten-dōji",
+    updatedAt: "2026-12-15 19:45",
+    updatedBy: "Claude Code — C2 completa en dev: Eclipse y Yamata-no-Orochi",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas (v1.8 publicada en main; pruebas y plan nuevo en dev). Completada auditoría autónoma multi-agente de 5h sobre dev (>100 partidas reales en Chrome headless + 20.000 simulaciones Monte-Carlo): catalogados 20 bugs/hallazgos (B-01..B-20) y diseñada la nueva fase C2 «2.ª Campaña por venir» (rebalanceo empírico, mejoras visuales Sumi-e, 3 nuevos biomas, Contratos de Calamidad 災 y Altar Kintsugi)."
@@ -31,9 +31,9 @@ window.ROADMAP_DATA = {
 
   handoff: {
     whereWeLeftOff:
-      "Campaña 2 en dev: c2-1 a c2-8 y c2-10 hechas (fallos, equilibrio, dioses, poder visible, despertar de armas, objetivos, Puerto Fantasma con cangrejo y Umibōzu, Fragua volcánica con Shuten-dōji, calamidad y altar). main sigue en v1.8.1.",
+      "Campaña 2 completa en dev (c2-1 a c2-10): fallos, equilibrio, dioses, poder visible, despertar de armas, objetivos, Puerto Fantasma (cangrejo, Umibōzu), Fragua volcánica (Shuten-dōji), Eclipse (clima, Yamata-no-Orochi), calamidad y altar. main sigue en v1.8.1.",
     nextExactStep:
-      "1) Daniel prueba en el móvil Puerto, Fragua y despertar (dojo o enlace de dev). 2) Eclipse del santuario roto (c2-9) con Yamata-no-Orochi. 3) Publicar en main como v1.9 solo cuando Daniel lo apruebe.",
+      "1) Daniel prueba en el móvil Puerto, Fragua, Eclipse y despertar (dojo o enlace de dev). 2) Pulir lo que diga. 3) Publicar en main como v1.9 solo cuando Daniel lo apruebe.",
     builtNow: [
     { date: "2026-12-15", agent: "Claude Code", summary: "Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde." },
     { date: "2026-12-14", agent: "Antigravity (Gemini)", summary: "Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js)." },
@@ -202,13 +202,21 @@ window.ROADMAP_DATA = {
         { id: "c2-6", title: "Micro-objetivos vivos dentro de la oleada (Campanas, Sellos y Mensajeros)", tag: "Gameplay", status: "done", owner: "Claude Code", notes: "Romper el kiting pasivo sin botones nuevos: Campanas Malditas 鐘 (escolta de campeones → cofre carmesí), Círculos de Purificación 祓 (mantener zona 12 s → Omiki en vivo) y Kitsune/Tanuki de tejados (premia gancho y parkour)." },
         { id: "c2-7", title: "Bioma 3: Puerto Fantasma de Dan-no-ura + Jefe Umibōzu", tag: "Mapas / Jefes", status: "done", owner: "Claude Code", notes: "Muelles, barcos encallados y mástiles con gancho; Marea Carmesí cada 5 oleadas que electrifica/ralentiza cota 0; cangrejos Heikegani y coloso marino con postura en tentáculos/manos." },
         { id: "c2-8", title: "Bioma 4: Fragua Volcánica del Monte Hiei + Jefe Shuten-dōji", tag: "Mapas / Jefes", status: "done", owner: "Claude Code", notes: "Canales de escoria incandescente (empujar enemigos dentro los incinera), menas volcánicas explosivas de doble acero y rey Oni de 2 fases." },
-        { id: "c2-9", title: "Bioma 5 Final: Eclipse del Santuario Roto + Hidra Yamata-no-Orochi", tag: "Endgame", status: "pending", owner: "Por asignar", notes: "Clima cambiante cada 5 oleadas gobernado por un Kami corrupto y jefe final multicabeza en oleada 25 reutilizando y ampliando engine/worm-boss.js." },
+        { id: "c2-9", title: "Bioma 5 Final: Eclipse del Santuario Roto + Hidra Yamata-no-Orochi", tag: "Endgame", status: "done", owner: "Claude Code", notes: "Clima cambiante cada 5 oleadas gobernado por un Kami corrupto y jefe final multicabeza en oleada 25 reutilizando y ampliando engine/worm-boss.js." },
         { id: "c2-10", title: "Contratos de Calamidad 災 (1-10), Altar Kintsugi post-Árbol y Ranking separado", tag: "Meta / Economía", status: "done", owner: "Claude Code", notes: "Sustituir inflación plana por contratos modulares con sellos por arma, abrir sumidero infinito para los +72 印 y excedentes de 🪙/角/霊/桜 (templado maestro, cosméticos de tinta y amuleto Omamori de Kami inicial) y separar en el ranking Camino Puro (Ol. 1) de Salidas 道." }
       ]
     }
   ],
 
   agentLog: [
+    {
+      date: "2026-12-15 19:45",
+      agent: "Claude Code",
+      phase: "C2 · 2.ª Campaña",
+      done: "c2-9: Eclipse del santuario roto (mapa 4; se abre con la oleada 20 en Bosque, Puerto y Fragua), clima de dioses corruptos cada 5 oleadas (tormenta, ventisca, pétalos) y jefe final Yamata-no-Orochi (hidra de 8 cabezas cortables). Vitest 393/393 y pruebas del juego real en verde. Campaña 2 completa en dev.",
+      notDone: "Sin probar en Android ni Quest. Orochi sin modelo GLB. Monjes herreros sin hacer. Hoja de equilibrio sin actualizar. verify-fragua intermitente (1 de 4).",
+      next: "Daniel prueba en el móvil; luego v1.9 en main con su aprobación.",
+    },
     {
       date: "2026-12-15 17:30",
       agent: "Claude Code",
