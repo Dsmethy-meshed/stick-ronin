@@ -175,12 +175,10 @@ function build(seed = SEED) {
   put('basalto_medio', 21.4, 0, -19.6);
   put('basalto_bajo', 23.8, 0, -18.6);
   put('basalto_medio', -22.6, 0, -9.4, 2);
-  put('mena_volcanica', -13, 0, -17.2, 1, 1, { nh: 1 });
-  put('mena_volcanica', 12.6, 0, 16.6, 3, 1.1, { nh: 1 });
 
   /* ---------- brillo: dónde brilla la escoria (el dibujo pone halos) ---------- */
-  for (const z of L.zones) L.glows.push([(z.x0 + z.x1) / 2, z.y1 + 0.2, (z.z0 + z.z1) / 2, Math.max(z.x1 - z.x0, z.z1 - z.z0)]);
-  for (const p of L.P) if (p.n === 'horno') L.glows.push([p.x + rot(0, 2.4, p.r)[0], 1.5, p.z + rot(0, 2.4, p.r)[1], 3]);
+  for (const z of L.zones) L.glows.push([(z.x0 + z.x1) / 2, z.y1 + 0.2, (z.z0 + z.z1) / 2, Math.max(z.x1 - z.x0, z.z1 - z.z0), z.x1 - z.x0 > z.z1 - z.z0 ? 1 : 0]);
+  for (const p of L.P) if (p.n === 'horno') L.glows.push([p.x + rot(0, 2.4, p.r)[0], 1.5, p.z + rot(0, 2.4, p.r)[1], 0, 0]);
 
   /* ---------- borde: superelipse con entrantes, que se aparta de lo importante ---------- */
   const prot = L.boxes.filter((b) => !b.nest);
