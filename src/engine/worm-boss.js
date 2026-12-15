@@ -1301,7 +1301,7 @@ export function hydraIdleTarget(H, i, time) {
   const sw = Math.sin(time * 0.7 + h.seed);
   const r = (5.0 + 1.1 * Math.sin(time * 0.53 + h.seed * 1.3)) * s;
   const ang = Math.atan2(an.out[0], an.out[2]) + 0.22 * sw;
-  return [H.x + Math.sin(ang) * (r + HYDRA.anchorR * s), H.y + (3.0 + 0.8 * Math.sin(time * 0.9 + h.seed * 2.1)) * s, H.z + Math.cos(ang) * (r + HYDRA.anchorR * s)];
+  return [H.x + Math.sin(ang) * (r + HYDRA.anchorR * s), H.y + (2.3 + 0.6 * Math.sin(time * 0.9 + h.seed * 2.1)) * s, H.z + Math.cos(ang) * (r + HYDRA.anchorR * s)];
 }
 /** Objetivo con el cuello sin fuerzas (aturdido o muerto): la cabeza descansa en el suelo alrededor del cuerpo. */
 export function hydraLimpTarget(H, i, groundY = 0) {

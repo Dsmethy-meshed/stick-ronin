@@ -96,7 +96,7 @@ ok(r.c === 0 && r.f === 1 && r.saved === 1, 'la oleada 20 del bosque abre el pue
 r = await ev(`META.f20=0;startDojo();setMap(0);openDojo();const m=[];const btn=d=>({target:{closest:()=>({dataset:{d}})}});for(let i=0;i<4;i++){dojoAct(btn('map'));m.push(MAP)}
  while(MAP!==2)dojoAct(btn('map'));openDojo();dojoAct(btn('tide'));for(let i=0;i<60*5;i++){P.hp=P.hpMax;step()}const lv=PTO.lvl;openDojo();dojoAct(btn('tide'));for(let i=0;i<60*5;i++)step();
  const lv2=PTO.lvl;TRAIN=null;META.f20=1;return{m,lv:+lv.toFixed(2),lv2:+lv2.toFixed(2)}`);
-ok(r.m.join() === '1,2,3,0' && r.lv > .45 && r.lv2 < 0, 'el dojo enseña los cuatro mapas y sube la marea', r);
+ok(r.m.join() === '1,2,3,4' && r.lv > .45 && r.lv2 < 0, 'el dojo enseña los mapas (cinco con el eclipse) y sube la marea', r);
 await ev(`startGame()`); await p.waitForTimeout(400);
 await ev(`kgHide();RUN.kg=RUN.kg||{};refreshSM();state='play';wave=1`);
 

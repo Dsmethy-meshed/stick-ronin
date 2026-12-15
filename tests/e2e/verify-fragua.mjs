@@ -130,7 +130,7 @@ ok(r.boss && r.alive === 0, 'spBoss saca a Shuten en la fragua y la oleada puede
 
 /* 5 · desbloqueo, ciclo de mapas y dojo */
 r = await ev(`const m=MH();return{h:m.hp,po:PTOH.hp,mn:MAPN.length,ok0:mapOK(3)}`);
-ok(r.h > r.po && r.mn === 4, 'dificultad propia FRAH por encima de PTOH', r);
+ok(r.h > r.po && r.mn === 5, 'dificultad propia FRAH por encima de PTOH', r);
 r = await ev(`clearSave();setMap(2);META.pt20=0;META.f20=1;mtSave();zs.length=0;state='play';wave=20;__calm();forOn&&0;mtWave&&mtWave();const a=!!META.pt20;const s=JSON.parse(localStorage.getItem(MT.key));return{a,s:s.pt20}`);
 ok(r.a === true && r.s === 1, 'superar la oleada 20 en el puerto abre la fragua y se guarda en META', r);
 r = await ev(`const o=JSON.parse(localStorage.getItem(MT.key));delete o.pt20;localStorage.setItem(MT.key,JSON.stringify(o));return 1`);
@@ -141,7 +141,7 @@ await ev(`META.f20=1;META.p20=1;META.pt20=1;mtSave();startGame()`); await p.wait
 r = await ev(`kgHide();state='play';const o=[];KARM.map=0;for(let i=0;i<5;i++){KGH.mapT&&KGH.mapT();o.push(KARM.map|0)}return o.join(',')`);
 ok(/^1,2,3,0,1$/.test(r), 'el botón de mapa de la armería recorre los cuatro', r);
 r = await ev(`kgHide();startDojo();setMap(0);openDojo();const m=[];const btn=d=>({target:{closest:()=>({dataset:{d}})}});for(let i=0;i<4;i++){dojoAct(btn('map'));m.push(MAP)}return m.join()`);
-ok(r === '1,2,3,0', 'el dojo recorre los cuatro mapas', r);
+ok(r === '1,2,3,4', 'el dojo recorre los mapas (con el eclipse como quinto)', r);
 r = await ev(`META.pt20=0;setMap(3);zs.length=0;dojoSpawn('shuten',1);const B=zs.find(z=>z.kind==='shuten');const t=!!B&&B.alive;zs.length=0;return t`);
 ok(r === true, 'el dojo saca a Shuten-dōji en la fragua', r);
 
