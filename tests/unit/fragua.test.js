@@ -80,7 +80,7 @@ describe('Fragua volcánica: trazado', () => {
     for (const [n, x, z, y] of [['terraza norte', 3, 16.5, 2.4], ['terraza norte oeste', -7, 17, 2.4], ['terraza este', 24, 0, 2.4], ['puente este 1', 17.5, -12, 1.0], ['puente este 2', 17.5, 1.4, 1.0], ['puente oeste 1', -17.5, 10, 1.0], ['puente oeste 2', -17.5, -1.5, 1.0], ['puente sur', -9, -10.5, 1.0]]) {
       expect(can(x, z, y), n).toBe(true);
     }
-    for (const [n, x, z] of [['este lejos', 24, -12], ['oeste lejos', -22, -4], ['oeste norte', -22, 18]]) expect(can(x, z, 0), n).toBe(true);
+    for (const [n, x, z] of [['este lejos', 24, -12], ['oeste lejos', -22, -4], ['oeste norte', -23.5, 13]]) expect(can(x, z, 0), n).toBe(true);
   });
   it('a ras de suelo no hay ningún hueco cerrado fuera de los canales', () => {
     const bad = [];
