@@ -1337,12 +1337,12 @@ function fraSear(){const q=FRA.L.slag(P.x,P.y,P.z,-.05);if(!q)return;if(FRA.pT>0
  P.inv=0;hurtPlayer(FRA.pd,null);if(P.dead)return;P.onGround=false;P.vy=7.5;P.knockT=.45;P.kv=[nx*8,nz*8];fraFlame(P.x,P.y,P.z);
  if(!FRA.said){FRA.said=true;banner('🔥 ¡LA ESCORIA QUEMA! · empuja a los enemigos dentro')}}
 /* un enemigo en escoria: los normales mueren al momento (cuenta como baja); los jefes reciben un buen mordisco */
-function fraBurn(e){if(isBoss(e)){if(time<(e.slT||0))return;e.slT=time+FRA.bossGap;fraFlame(e.x,e.y,e.z);kgDeal(e,e.maxHp*FRA.bossPct,{vel:[0,3,0],col:'#ff7a1a'});return}
+function fraBurn(e){if(isBoss(e)){if(time<(e.slT||0))return;e.slT=time+FRA.bossGap;fraFlame(e.x,e.y,e.z);kgDeal(e,e.maxHp*FRA.bossPct,{vel:[0,3,0],col:'#ff7a1a',wound:1});return}
  fraFlame(e.x,e.y,e.z);e.yr=0;e.slagged=1;kgDeal(e,1e7,{vel:[rand(-1,1)*2,6,rand(-1,1)*2],col:'#ff7a1a'});if(e.alive&&!e.kind)procKill(e,[0,6,0],false,true,1e6)}
 function fraStep(){const L=FRA.L,dojo=TRAIN&&!SIEGE.on;FRA.pT-=DT;FRA.fT-=DT;
  if(!P.dead){if(!mapIn(P.x,P.z,.25)){const q=mapPull(P.x,P.z,.25);P.x=q[0];P.z=q[1]}if(P.dashT<=0&&!P.fly&&!P.ride&&!P.carried)fraSear()}
  for(const e of zs){if(!e.alive)continue;if(!e.sea&&!mapIn(e.x,e.z,.3)&&!FLYK[e.kind]){const q=mapPull(e.x,e.z,.35);e.x=q[0];e.z=q[1]}
-  if(e.iaiT>0||e.inRag||FLYK[e.kind]||e.spawnT>0||e.kind==='umite'||e.rp)continue;if(L.slag(e.x,e.y,e.z,-.1))fraBurn(e)}
+  if(e.iaiT>0||e.inRag||FLYK[e.kind]||e.spawnT>0||e.kind==='umite'||e.rp)continue;if(L.slag(e.x,isBoss(e)&&e.y<.9?0:e.y,e.z,-.1))fraBurn(e)}
  /* charcos de fuego del sake (los deja Shuten): queman al rōnin que se queda dentro */
  for(let i=FIRP.length-1;i>=0;i--){const F=FIRP[i];F.t-=DT;if(F.t<=0){FIRP.splice(i,1);continue}
   if(!P.dead&&P.dashT<=0&&FRA.fT<=0&&Math.hypot(P.x-F.x,P.z-F.z)<F.r&&P.y<F.y+.9){FRA.fT=FRA.pool.gap;P.inv=0;hurtPlayer(FRA.pool.dmg,null)}}}
@@ -6439,7 +6439,7 @@ function mtSwRow(){const o=mtSwOpts(),mk=mtNanMask(),A=KARM,om=META.alt.om&&KAMI
  return`<div class="mtsw">${o.length>1?`<div class="mtswr"><b>道 Empezar en</b><div class="mtseg">${o.map(w=>`<button data-k="swT" data-v="${w}" class="${A.sw===w?'on':''}" aria-pressed="${A.sw===w}">${w===1?'1':w}</button>`).join('')}</div></div>`:''}${mk?calRow(mk,A):''}${om?`<div class="mtswr"><b>護 Omamori</b><span class="mtnan" style="color:${om.c}">${om.ico} ${om.n} bendice el primer santuario</span></div>`:''}</div>`}
 KGH.swT=b=>{const o=mtSwOpts(),v=+b.dataset.v;if(!o.includes(v))return;KARM.sw=v;sfx('swish');kgRenderArm()};
 KGH.calT=b=>{const k=+b.dataset.b,A=KARM;A.ctip=k;if(mtNanMask()&k){A.nan=(A.nan|0)^k;sfx(A.nan&k?'boom':'swish')}else{sfx('block');kgVib(15)}kgRenderArm()};
-KGH.mapT=()=>{if(!mapOK())return;let m=((KARM.map|0)+1)%4;while(m&&!mapOK(m))m=(m+1)%3;KARM.map=m;sfx('swish');kgRenderArm()};
+KGH.mapT=()=>{if(!mapOK())return;let m=((KARM.map|0)+1)%4;while(m&&!mapOK(m))m=(m+1)%4;KARM.map=m;sfx('swish');kgRenderArm()};
 // ---------- marcador en pantalla ----------
 let kgHudK='';
 function kgHudUpd(){const el=$('kgHud');if(!el)return;if(!KS.on||!RUN||!RUN.kg){if(kgHudK){el.innerHTML='';kgHudK=''}return}const G=RUN.kg,hk=G.hok&&G.hok[G.hokSel];
