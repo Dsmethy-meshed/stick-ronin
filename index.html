@@ -6222,7 +6222,7 @@ const OBJ={from:2,p:.7,at:[6,14],dist:[7,12],
  ring:{r:2.7,need:8,life:26,drain:.35,heal:25},
  fox:{life:22,gold:w=>30+6*w,res:2}};
 let OB=null,obW=0,obT=0,obG=null;
-const obOn=()=>KS.on&&kgReal()&&!horde300&&state==='play'&&!P.dead;
+const obOn=()=>KS.on&&(kgReal()||!!(TRAIN&&TRAIN.ob))&&!horde300&&state==='play'&&!P.dead;
 function obClear(){if(OB&&OB.g)scene.remove(OB.g);if(OB&&OB.S&&OB.S.alive&&OB.k==='fox'){OB.S.alive=false;smoke([OB.S.x,OB.S.y+.6,OB.S.z],8)}OB=null}
 /* sitio despejado a ras de suelo y a tu altura */
 function obSpot(r){for(let k=0;k<50;k++){const a=Math.random()*6.283,d=rand(...OBJ.dist),q=mapPull(P.x+Math.sin(a)*d,P.z+Math.cos(a)*d,r+1),x=q[0],z=q[1],y=floorAt(x,z);
@@ -6246,7 +6246,7 @@ function obWin(){const c=[OB.x,OB.y,OB.z],o=OB;
  else if(o.k==='ring'){const L=kgBlessList().filter(b=>(b.c.lv||1)<4);if(L.length){const b=pick(L);b.c.lv=(b.c.lv||1)+1;refreshSM();banner('⛩ '+b.n+' sube a nivel '+b.c.lv)}else{banner('⛩ +'+OBJ.ring.heal+' vida')}if(!kgNoHeal())P.hp=Math.min(P.hpMax,P.hp+(L.length?8:OBJ.ring.heal));ring(c,OBJ.ring.r,.6)}
  else{mtGold(OBJ.fox.gold(wave));mtRes('t',OBJ.fox.res);mtRes('r',OBJ.fox.res);kgTama(6);banner('🦊 ¡Zorro atrapado! Oro y recursos')}
  sfx('iai');kgVib([30,40,80],true);slowT=Math.max(slowT,.25);obClear()}
-function objStep(){if(!KS.on)return;if(OB&&(P.dead||waveBreak>0&&OB.k!=='ring'||TRAIN&&!SIEGE.on))return obClear();
+function objStep(){if(!KS.on)return;if(OB&&(P.dead||waveBreak>0&&OB.k!=='ring'||TRAIN&&!SIEGE.on&&!TRAIN.ob))return obClear();
  if(!obOn())return;
  if(obW!==wave){obW=wave;if(OB)obClear();obT=wave>=OBJ.from&&wave%5!==0&&Math.random()<OBJ.p?rand(...OBJ.at):0}
  if(obT>0&&!OB){obT-=DT;if(obT<=0&&(waveQueue>0||zs.length>3)){const L=['bell','ring','ring'];if(wave>=3)L.push('fox','fox');if(!obStart(pick(L)))obT=3}}
@@ -7204,6 +7204,8 @@ function dojoSpawn(kind,n){
   else if(MAP>=2||kind==='umibozu'||kind==='shuten'||kind==='orochi')spawnYokai(kind,a);
   else{const S=spawnYokai(kind,a);S.x=x;S.z=z;S.y=groundAt(x,30,z)+(kind==='tengu'||kind==='karasu'||kind==='ittan'?4:kind==='kurage'?3:0)}}
 }
+/* despertar en el dojo (c2-5): sube el arma a Legendaria y la despierta, o la duerme si ya lo estaba */
+function dojoShin(){const T=TRAIN,it=RUN.wpn[T.slot],G=RUN.kg,S=SHIN.w[it.type];if(!S)return;G.shin=G.shin||{};if(G.shin[it.type]===it.uid){delete G.shin[it.type];return}it.rar=Math.max(it.rar||0,SHIN.rar);G.shin[it.type]=it.uid;wIdx=T.slot;refreshSM();kgSynFX({col:SHIN.gold,col2:SHIN.red,ico:'✦',kan:S.kan,name:S.n,desc:S.d})}
 function dojoFreeze(on){TRAIN.freeze=on;for(const e of zs){if(e.kind||e.spider){e.atkCd=on?1e9:1;continue}if(on){if(e.spd0===undefined)e.spd0=e.speed;e.speed=0;e.atkCd=1e9}else{if(e.spd0!==undefined)e.speed=e.spd0;e.atkCd=1}}}
 function renderDojo(){const T=TRAIN,W=RUN.wpn[T.slot];
  let h=`<div class="dh"><b>DOJO</b><button data-d="exit" class="secb" type="button">← Menú</button><button data-d="close" type="button">Entrenar ▶</button></div>`;
@@ -7211,6 +7213,8 @@ function renderDojo(){const T=TRAIN,W=RUN.wpn[T.slot];
  h+=`<div class="sec">Elegir arma</div><div class="gr">${TYPES.map(t=>`<button class="wb${W.type===t?' on':''}" data-d="wpn" data-v="${t}"><span>${TYPE_I[t]}</span>${TYPE_N[t]}</button>`).join('')}</div><div class="sec" style="text-transform:none;opacity:.85">${WDESC[W.type]}</div>`;
  {const R=RYU[W.type],c=RUN.sty&&RUN.sty[W.type],lv=T.styLv||1;h+=`<div class="sec">Estilo (aquí puedes probarlo aunque no lo tengas)</div><div class="row"><button data-d="sty" data-v="" class="${c?'':'on'}">基 Básico</button><button data-d="sty" data-v="${R[0]}" class="${c?'on':''}">流 ${R[1]}</button>${c?`<button data-d="slv">Nivel ${lv} ▸</button>`:''}</div>${c?`<div class="sec" style="text-transform:none;opacity:.85">${R[2]}${RYU_UP[c]?' · '+RYU_UP[c].slice(0,lv-1).map((x,i)=>'Nv '+(i+2)+': '+x).join(' · '):''}</div>`:''}`}
  h+=`<div class="sec">Hacer aparecer</div><div class="gr">${[['zombie',1,'Zombie'],['zombie',10,'10 zombies'],['zombie',50,'50 zombies'],['mini',5,'5 minis'],['spider',1,'Araña'],['oni',1,'鬼 Oni'],['kappa',1,'河 Kappa'],['kasa',1,'傘 Kasa'],['rokuro',1,'首 Cuello largo'],['tengu',1,'狗 Tengu'],['amanojaku',1,'邪 Arquero de tejados'],['nureonna',1,'濡 Mujer serpiente'],['kurage',3,'海 Medusas'],['karasu',4,'烏 Cuervos'],['ittan',1,'綿 Ittan-momen'],['zt:bakudan',3,'爆 Zombi bomba'],['zt:kyo',3,'狂 Zombi furioso'],['omukade',1,'百 Ōmukade'],['okami',3,'狼 Lobos'],['heikegani',3,'鎧 Cangrejos'],['umibozu',1,'海 Umibōzu'],['shuten',1,'炎 Shuten-dōji'],['orochi',1,'龍 Orochi']].map(([k,n,l])=>`<button data-d="sp" data-v="${k}" data-n="${n}">${l}</button>`).join('')}</div>`;
+ {const it=W,sh=RUN.kg.shin&&RUN.kg.shin[it.type]===it.uid,S=SHIN.w[it.type];h+=`<div class="sec">Poder del arma</div><div class="row"><button data-d="rar" style="color:${FJ.rarC[it.rar||0]}">Rareza: ${FJ.rarN[it.rar||0]} ▸</button><button data-d="afi">Afilado: ${FJ.afi[it.afi??1].n} ▸</button><button data-d="shin" class="${sh?'on':''}">✦ ${sh?S.n+' (quitar)':'Despertar el arma'}</button></div>`}
+ h+=`<div class="sec">Objetivos de la oleada</div><div class="row"><button data-d="ob" data-v="bell">🔔 Campana maldita</button><button data-d="ob" data-v="ring">⛩ Círculo sagrado</button><button data-d="ob" data-v="fox">🦊 Zorro dorado</button></div>`;
  h+=`<div class="sec">Dar emblemas (3 del mismo juego = transformación)</div><div class="gr">${KAMON_IDS.map(id=>`<button data-d="km" data-v="${id}"><span>${KAMON[id].ico}</span>${KAMON[id].n}${RUN.kg.kam[id]?' ×'+RUN.kg.kam[id]:''}</button>`).join('')}</div>`;
  h+=`<div class="sec">Opciones</div><div class="row"><button data-d="god" class="${T.god?'on':''}">Invencible</button><button data-d="freeze" class="${T.freeze?'on':''}">Enemigos quietos</button></div><div class="row" style="margin-top:6px"><button data-d="clear">Borrar enemigos</button><button data-d="forge">⛩ Probar bendiciones</button><button data-d="chest">金 Probar cofre</button>${T.mp?'':`<button data-d="map">${['🌸 Ir al bosque (prueba)','⚓ Ir al puerto (prueba)','🔥 Ir a la fragua (prueba)','月 Ir al eclipse (prueba)','🏯 Ir a la ciudad'][MAP]}</button>${MAP===4?`<button data-d="clima" class="${ECL.w?'on':''}">${ECL.w?ECLW[ECL.w.k].ico+' '+['Tormenta','Ventisca','Pétalos'][ECLW.order.indexOf(ECL.w.k)]+' · cambiar':'☁ Clima: ninguno'}</button>`:''}${MAP===2?`<button data-d="tide" class="${PTO.demo?'on':''}">🌊 Marea carmesí</button>`:''}`}<button data-d="exit">Salir al menú</button></div>`;
  $('dojo').innerHTML=`<div class="fin">${h}</div>`}
@@ -7228,6 +7232,10 @@ function dojoAct(e){const el=e.target.closest('[data-d]');if(!el)return;const T=
  else if(a==='freeze')dojoFreeze(!T.freeze);
  else if(a==='clear'){zs.length=0;miniQueue.length=0;delayedMinis.length=0;CORPSES.length=0;frags.length=0}
  else if(a==='map'){zs.length=0;CORPSES.length=0;frags.length=0;setMap((MAP+1)%5);P.x=0;P.y=0;P.z=MAP?2:-2;P.vx=P.vy=P.vz=0;P.fly=null;P.grap=null}
+ else if(a==='rar'){const it=RUN.wpn[T.slot];it.rar=((it.rar||0)+1)%4;if(RUN.kg.shin&&RUN.kg.shin[it.type]===it.uid&&it.rar<SHIN.rar)delete RUN.kg.shin[it.type]}
+ else if(a==='afi'){const it=RUN.wpn[T.slot];it.afi=((it.afi??1)+1)%7;if(it.afi===5)it.afi=6;delete it.tx}
+ else if(a==='shin')dojoShin();
+ else if(a==='ob'){T.ob=1;obW=wave;obT=0;$('dojo').style.display='none';state='play';hudShow(true);if(!obStart(v))banner('No hay sitio aquí: muévete un poco');return}
  else if(a==='tide'){PTO.demo=!PTO.demo;return closeDojo()}
  else if(a==='clima'){const i=ECL.w?ECLW.order.indexOf(ECL.w.k):-1;eclWeather(i+1>=ECLW.order.length?null:ECLW.order[i+1]);return closeDojo()}
  else if(a==='forge'){$('dojo').style.display='none';hudShow(true);return openForge()}

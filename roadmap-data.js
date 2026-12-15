@@ -22,7 +22,7 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.8 publicada en main (13 dic 2026): todo lo que había en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-15 19:45",
+    updatedAt: "2026-12-15 20:10",
     updatedBy: "Claude Code — C2 completa en dev: Eclipse y Yamata-no-Orochi",
     activePhaseId: "f1-combate",
     summary:
@@ -209,6 +209,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-15 20:10",
+      agent: "Claude Code",
+      phase: "C2 · 2.ª Campaña",
+      done: "Dojo con todo lo de la Campaña 2: rareza, afilado y despertar del arma, y los tres objetivos (campana, círculo, zorro), además de mapas, marea, clima y monstruos que ya estaban. Prueba tests/e2e/verify-dojo-c2.mjs.",
+      notDone: "Sin probar en Android ni Quest.",
+      next: "Daniel prueba la Campaña 2 desde el dojo en el móvil.",
+    },
     {
       date: "2026-12-15 19:45",
       agent: "Claude Code",
