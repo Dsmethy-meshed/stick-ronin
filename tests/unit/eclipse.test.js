@@ -88,7 +88,7 @@ describe('Eclipse del santuario roto: trazado', () => {
       return o.y;
     };
     expect(go({ x: 4.4, y: 0, z: 8, vx: 0, vy: 0, vz: 0, r: 0.3, h: 1.75 }, 4.4, 15.9)).toBeCloseTo(TOP, 1);
-    expect(go({ x: 14, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 0.3, h: 1.75 }, 22, 0)).toBeCloseTo(TOP, 1);
+    expect(go({ x: 14, y: 0, z: -2.6, vx: 0, vy: 0, vz: 0, r: 0.3, h: 1.75 }, 22, -2.6)).toBeCloseTo(TOP, 1);
   });
   it('sitios seguros de aparición: libres, dentro y alcanzables', () => {
     expect(L.safe.length).toBeGreaterThan(200);
