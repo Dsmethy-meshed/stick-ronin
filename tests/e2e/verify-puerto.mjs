@@ -88,6 +88,18 @@ ok(r.every((q) => q.map === q.m && q.bx && q.town && q.forest && q.pto && q.pl &
 r = await ev(`META.p20=1;META.f20=0;KARM.map=0;const s=[];for(let i=0;i<3;i++){KGH.mapT();s.push(KARM.map)}META.f20=1;const t=[];for(let i=0;i<3;i++){KGH.mapT();t.push(KARM.map)}kgHide();state='play';return{s,t}`);
 ok(r.s.join() === '1,0,1' && r.t.join() === '2,0,1', 'el botón del mapa recorre los mapas abiertos', r);
 
+/* desbloqueo: superar la oleada 20 en el bosque lo abre; en la ciudad no */
+r = await ev(`META.f20=0;setMap(0);wave=20;mtWave();const c=META.f20|0;setMap(1);wave=20;mtWave();const f=META.f20|0;const s=JSON.parse(localStorage.getItem(MT.key));setMap(0);wave=1;return{c,f,saved:s.f20|0}`);
+ok(r.c === 0 && r.f === 1 && r.saved === 1, 'la oleada 20 del bosque abre el puerto y se guarda', r);
+
+/* dojo: deja mirar los tres mapas sin ganarlos y subir la marea a mano */
+r = await ev(`META.f20=0;startDojo();setMap(0);openDojo();const m=[];const btn=d=>({target:{closest:()=>({dataset:{d}})}});for(let i=0;i<3;i++){dojoAct(btn('map'));m.push(MAP)}
+ while(MAP!==2)dojoAct(btn('map'));openDojo();dojoAct(btn('tide'));for(let i=0;i<60*5;i++){P.hp=P.hpMax;step()}const lv=PTO.lvl;openDojo();dojoAct(btn('tide'));for(let i=0;i<60*5;i++)step();
+ const lv2=PTO.lvl;TRAIN=null;META.f20=1;return{m,lv:+lv.toFixed(2),lv2:+lv2.toFixed(2)}`);
+ok(r.m.join() === '1,2,0' && r.lv > .45 && r.lv2 < 0, 'el dojo enseña los tres mapas y sube la marea', r);
+await ev(`startGame()`); await p.waitForTimeout(400);
+await ev(`kgHide();RUN.kg=RUN.kg||{};refreshSM();state='play';wave=1`);
+
 if (SHOTS) {
   fs.mkdirSync(SHOTS, { recursive: true });
   const shot = async (n, js, w = 900) => { await ev(js); await p.waitForTimeout(w); await p.screenshot({ path: path.join(SHOTS, n) }); };
