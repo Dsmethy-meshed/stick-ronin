@@ -199,7 +199,7 @@ window.ROADMAP_DATA = {
         { id: "c2-4", title: "Evolución visual Sumi-e de armas, estelas, Henge y tarjetas de mejora", tag: "Visual / UX", status: "done", owner: "Claude Code", notes: "Uniforms uRarity/uAfi en estela trMat (trazo kasure + chispas kintsugi + halo Divino/humo Terrorífico), vetas doradas en mallas WT, adornos 3D ligeros en kgDrawPlayer por cada Henge (cuernos Oni, alas Tengu, colas Zorro, orbes Dragón, sombra Ninja) y chips visuales en cartas #kgo («−1 golpe por zombi» y ruta a Fusión)." },
         { id: "c2-5", title: "Despertar de Armas (真打 Shin'uchi — evoluciones supremas intra-partida)", tag: "Contenido", status: "pending", owner: "Por asignar", notes: "12 evoluciones aspiracionales en oleadas 12-16 al combinar Arma Legendaria + 2 Martillos Tsuchi / Estilo Ryū, mutando nombre, aspecto y golpe final del combo sin añadir botones." },
         { id: "c2-6", title: "Micro-objetivos vivos dentro de la oleada (Campanas, Sellos y Mensajeros)", tag: "Gameplay", status: "done", owner: "Claude Code", notes: "Romper el kiting pasivo sin botones nuevos: Campanas Malditas 鐘 (escolta de campeones → cofre carmesí), Círculos de Purificación 祓 (mantener zona 12 s → Omiki en vivo) y Kitsune/Tanuki de tejados (premia gancho y parkour)." },
-        { id: "c2-7", title: "Bioma 3: Puerto Fantasma de Dan-no-ura + Jefe Umibōzu", tag: "Mapas / Jefes", status: "pending", owner: "Por asignar", notes: "Muelles, barcos encallados y mástiles con gancho; Marea Carmesí cada 5 oleadas que electrifica/ralentiza cota 0; cangrejos Heikegani y coloso marino con postura en tentáculos/manos." },
+        { id: "c2-7", title: "Bioma 3: Puerto Fantasma de Dan-no-ura + Jefe Umibōzu", tag: "Mapas / Jefes", status: "done", owner: "Claude Code", notes: "Muelles, barcos encallados y mástiles con gancho; Marea Carmesí cada 5 oleadas que electrifica/ralentiza cota 0; cangrejos Heikegani y coloso marino con postura en tentáculos/manos." },
         { id: "c2-8", title: "Bioma 4: Fragua Volcánica del Monte Hiei + Jefe Shuten-dōji", tag: "Mapas / Jefes", status: "pending", owner: "Por asignar", notes: "Canales de escoria incandescente (empujar enemigos dentro los incinera), menas volcánicas explosivas de doble acero y rey Oni de 2 fases." },
         { id: "c2-9", title: "Bioma 5 Final: Eclipse del Santuario Roto + Hidra Yamata-no-Orochi", tag: "Endgame", status: "pending", owner: "Por asignar", notes: "Clima cambiante cada 5 oleadas gobernado por un Kami corrupto y jefe final multicabeza en oleada 25 reutilizando y ampliando engine/worm-boss.js." },
         { id: "c2-10", title: "Contratos de Calamidad 災 (1-10), Altar Kintsugi post-Árbol y Ranking separado", tag: "Meta / Economía", status: "done", owner: "Claude Code", notes: "Sustituir inflación plana por contratos modulares con sellos por arma, abrir sumidero infinito para los +72 印 y excedentes de 🪙/角/霊/桜 (templado maestro, cosméticos de tinta y amuleto Omamori de Kami inicial) y separar en el ranking Camino Puro (Ol. 1) de Salidas 道." }
@@ -208,6 +208,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-15 08:00",
+      agent: "Claude Code",
+      phase: "C2 · 2.ª Campaña",
+      done: "Unidas en dev: c2-10 (calamidad, sello dorado, altar), c2-4 (poder visible), modelos de cangrejo, coloso y rey oni, y c2-7 (Puerto Fantasma con marea). Pruebas en verde.",
+      notDone: "Sin probar en Android ni Quest. verify-contratos falla 1 de 4 veces. Criaturas sin meter en el juego; c2-5, c2-8 y c2-9 sin empezar.",
+      next: "Cangrejo y coloso como enemigo y jefe del Puerto; despertar de armas (c2-5).",
+    },
     {
       date: "2026-12-14 20:50",
       agent: "Claude Code",
