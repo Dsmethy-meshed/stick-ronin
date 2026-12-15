@@ -6,7 +6,9 @@
 #   root: {"a-b":[x,y,z]} raíces de los tramos con padre; names: nombre de cada tramo (solo para leerlo)
 #   place: {rotz:grados, height:m, ground:true} giro y escala que se aplican a la malla antes de nada (Tripo: 1 m de alto mirando a -Y)
 #   extra: [{"glb":"otra.glb","seg":i}] mallas extra (p. ej. el kanabō) pegadas al 100 % a un tramo
-#   center, K, smin, smax, enc: se copian al _rig.json (ver zmodel.js)
+#   center, K, smin, smax, enc, up: se copian al _rig.json (ver zmodel.js)
+#   up: {"i": p} el punto p (o [p, q]: la flecha de q a p) fija el giro del tramo i sobre sí mismo · ink: grosor del contorno (1 = normal; jefes gigantes, más)
+# malla.json (piezas.py): piezas hechas por código que ya traen su color de paleta y sus tramos ('paint' no hace falta)
 # Pesos: un hueso por tramo y pesos automáticos de Blender (calor); si el calor falla en algún vértice, el tramo más cercano.
 # Cada vértice guarda en su color (índice del tramo A / enc, índice del tramo B / enc, peso de A), como prep_tripo.py.
 import bpy,sys,json,math,mathutils
@@ -15,7 +17,22 @@ a=sys.argv[sys.argv.index('--')+1:]
 src,rdef,out_glb,out_json=a[0],a[1],a[2],a[3];target=int(a[4]) if len(a)>4 else 0
 R=json.load(open(rdef,encoding='utf8'));ENC=R.get('enc',63)
 bpy.ops.wm.read_factory_settings(use_empty=True)
+PALV={};ALW={};WMAN={}
+def imp_piezas(f):
+    import bmesh
+    V=[];F=[]
+    for p in json.load(open(f,encoding='utf8'))['piezas']:
+        n0=len(V);bm=bmesh.new();vs=[bm.verts.new((q[0],-q[2],q[1])) for q in p['v']];bm.verts.index_update()
+        for c in p['f']:bm.faces.new([vs[i] for i in c])
+        bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+        V+=[tuple(v.co) for v in vs];F+=[[n0+v.index for v in c.verts] for c in bm.faces];bm.free()
+        for i in range(len(vs)):
+            PALV[n0+i]=p['pal']
+            if p.get('w'):WMAN[n0+i]=p['w'][i]
+            elif p.get('allow'):ALW[n0+i]=p['allow']
+    m=bpy.data.meshes.new('piezas');m.from_pydata(V,[],F);m.update();o=bpy.data.objects.new('piezas',m);bpy.context.collection.objects.link(o);return o
 def imp(f):
+    if f.lower().endswith('.json'):return imp_piezas(f)
     before=set(bpy.data.objects)
     if f.lower().endswith('.fbx'):bpy.ops.import_scene.fbx(filepath=f)
     else:bpy.ops.import_scene.gltf(filepath=f)
@@ -89,7 +106,6 @@ else:
 # 'paint': reparte las CARAS en colores de la paleta 'pal' (va en el canal alfa) y, con 'allow', limita sus tramos. Regla: {pal, y:[..], z:[..], ax:[|x|], whole}
 # whole: se mira el centro de la pieza suelta entera en vez del de la cara. Gana la primera regla que encaja. Los bordes entre colores se cortan.
 import bmesh
-PALV={};ALW={}
 if R.get('paint'):
     bm=bmesh.new();bm.from_mesh(mesh.data);bm.verts.ensure_lookup_table()
     w=bm.copy();bmesh.ops.remove_doubles(w,verts=w.verts,dist=1e-5);w.verts.ensure_lookup_table();cen={};seen=set()
@@ -169,6 +185,7 @@ use_dist=R.get('weights')=='dist' or heat_ok<.5*len(me.vertices)
 print('pesos:', 'distancia' if use_dist else 'calor', 'calor en',heat_ok,'de',len(me.vertices))
 miss=0
 for v in me.vertices:
+    if v.index in WMAN:ia,ib,wa=WMAN[v.index];ca.data[v.index].color=(ia/ENC,ib/ENC,wa,1.0);continue
     if use_dist and not (v.index in ex_vert and ex_vert[v.index] is not None):
         ia,ib,wa=dist_w(v.co,allowed(v));ca.data[v.index].color=(ia/ENC,ib/ENC,wa,1.0);continue
     if v.index in ex_vert and ex_vert[v.index] is not None:ca.data[v.index].color=(ex_vert[v.index]/ENC,ex_vert[v.index]/ENC,1.0,1.0);continue
@@ -214,7 +231,7 @@ try:bpy.ops.export_scene.gltf(**kw,export_vertex_color='ACTIVE')
 except TypeError:bpy.ops.export_scene.gltf(**kw,export_colors=True)
 out={'RJ':RJ,'root':ROOT,'segs':SEGS,'enc':ENC,'tris':sum(len(p.vertices)-2 for p in me.polygons)}
 if TEX:out['tex']=1
-for k in('center','K','smin','smax','names','pal'):
+for k in('center','K','smin','smax','names','pal','up','ink'):
     if k in R:out[k]=R[k]
 json.dump(out,open(out_json,'w'))
 print('OK',out_glb,'vertices',len(me.vertices),'tris',out['tris'],'sin pesos de calor',miss,'extra',len(ex_vert))

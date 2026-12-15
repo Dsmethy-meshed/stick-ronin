@@ -30,7 +30,7 @@ const IU=()=>window.INKS?INKS.u:(IU.d||(IU.d={on:{value:0},wModel:{value:.028},o
    primero las del dispositivo (localStorage 'stickronin_mfix_<nombre>'), si no, models/<nombre>_fix.json (si el _rig.json dice hasFix) */
 const FIXKEY=n=>'stickronin_mfix_'+n;
 // versión de los archivos de modelos: SÚBELA (aquí y en el ?v= de las etiquetas <script> de las páginas) cada vez que cambien los modelos o este archivo
-const AV='20261210z',vq=u=>u+'?v='+AV;
+const AV='20261215a',vq=u=>u+'?v='+AV;
 async function loadFix(name,url,rig){let f=null;try{f=JSON.parse(localStorage.getItem(FIXKEY(name))||'null')}catch(_){}
  if(!f&&rig.hasFix){try{const r=await fetch(vq(url.replace(/\.glb$/,'_fix.json')));if(r.ok)f=await r.json()}catch(_){}}return f}
 function mk(cfg){
@@ -50,9 +50,15 @@ async function readGeo(url){
   for(let i=0;i<n;i++){seg[i*3]=Math.round(C.getX(i)/nd*ENC);seg[i*3+1]=Math.round(C.getY(i)/nd*ENC);seg[i*3+2]=C.getZ(i)/nd}
   const palI=C.itemSize===4?Array.from({length:n},(_,i)=>Math.round(C.getW(i)/nd*63)):null;
   return {g,seg,n,src,palI}}
-// paleta por piezas (rig.pal: '#color' o null = color del cuerpo): atributo zmPal = color y cuánto tapa al del cuerpo
-function setPal(g,rig,palI){if(!rig.pal)return;const a=new Float32Array(g.getAttribute('position').count*4),c=rig.pal.map(h=>h?new THREE.Color(h):null);
+// paleta por piezas (rig.pal: '#color', [r,g,b] (más de 1 = brilla también en sombra) o null = color del cuerpo): atributo zmPal = color y cuánto tapa al del cuerpo
+function setPal(g,rig,palI){if(!rig.pal)return;const a=new Float32Array(g.getAttribute('position').count*4),c=rig.pal.map(h=>h?new THREE.Color(...[].concat(h)):null);
   for(let i=0;i<a.length/4;i++){const q=c[palI?palI[i]:0];if(q){a[i*4]=q.r;a[i*4+1]=q.g;a[i*4+2]=q.b;a[i*4+3]=1}}g.setAttribute('zmPal',new THREE.BufferAttribute(a,4))}
+// modelos facetados por código (rig con 'up'): el contorno usa la misma geometría con la normal media de cada esquina; con la de cada cara se abre en las aristas
+function softGeo(g){const o=new THREE.BufferGeometry(),p=g.getAttribute('position'),n=g.getAttribute('normal'),m=new Map(),a=new Float32Array(p.count*3);
+ const K=i=>Math.round(p.getX(i)*2e3)+','+Math.round(p.getY(i)*2e3)+','+Math.round(p.getZ(i)*2e3);
+ for(let i=0;i<p.count;i++){const k=K(i);let q=m.get(k);if(!q)m.set(k,q=[0,0,0]);q[0]+=n.getX(i);q[1]+=n.getY(i);q[2]+=n.getZ(i)}
+ for(let i=0;i<p.count;i++){const q=m.get(K(i)),l=Math.hypot(q[0],q[1],q[2]);if(l>1e-3){a[i*3]=q[0]/l;a[i*3+1]=q[1]/l;a[i*3+2]=q[2]/l}else{a[i*3]=n.getX(i);a[i*3+1]=n.getY(i);a[i*3+2]=n.getZ(i)}}
+ for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);o.setAttribute('normal',new THREE.BufferAttribute(a,3));o.setIndex(g.index);return o}
 // una parte (LOD): InstancedMesh + contorno de tinta sobre la geometría g, con el material compartido; zmBody dice la fila de cada instancia
 function mkPart(g,scene){
   const body=new THREE.InstancedBufferAttribute(new Float32Array(ZM.cap),1);body.setUsage(THREE.DynamicDrawUsage);g.setAttribute('zmBody',body);
@@ -60,7 +66,7 @@ function mkPart(g,scene){
   const dis=new THREE.InstancedBufferAttribute(new Float32Array(ZM.cap),1);dis.setUsage(THREE.DynamicDrawUsage);g.setAttribute('zmDis',dis);
   const I=new THREE.Matrix4(),mesh=new THREE.InstancedMesh(g,ZM.mat,ZM.cap);mesh.frustumCulled=false;for(let i=0;i<ZM.cap;i++)mesh.setMatrixAt(i,I);
   mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(ZM.cap*3),3);mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);mesh.count=0;scene.add(mesh);
-  const ol=new THREE.InstancedMesh(g,ZM.om,ZM.cap);ol.frustumCulled=false;for(let i=0;i<ZM.cap;i++)ol.setMatrixAt(i,I);ol.count=0;ol.visible=false;scene.add(ol);
+  const ol=new THREE.InstancedMesh(ZM.rig&&ZM.rig.up?softGeo(g):g,ZM.om,ZM.cap);ol.frustumCulled=false;for(let i=0;i<ZM.cap;i++)ol.setMatrixAt(i,I);ol.count=0;ol.visible=false;scene.add(ol);
   let xr=null;if(ZM.xm){xr=new THREE.InstancedMesh(g,ZM.xm,ZM.cap);xr.frustumCulled=false;for(let i=0;i<ZM.cap;i++)xr.setMatrixAt(i,I);xr.count=0;xr.visible=false;xr.renderOrder=20;scene.add(xr)}
   const P={g,mesh,outline:ol,xray:xr,body,dis,n:0};ZM.parts.push(P);return P}
 ZM.load=async function(url,scene,lods){
@@ -68,7 +74,7 @@ ZM.load=async function(url,scene,lods){
   await needGLTF();
   url=url.split('?')[0];const rig=await (await fetch(vq(url.replace(/\.glb$/,'_rig.json')))).json();
   if(rig.segs){SG=rig.segs;NSm=SG.length;TWm=NSm*4;NJ=rig.RJ.length;ENC=rig.enc||10;CEN=rig.center==null?3:rig.center;PQm=Array.from({length:NJ*NJ},()=>Q());
-   if(rig.K)ZM.K=rig.K;if(rig.smin)ZM.smin=rig.smin;if(rig.smax)ZM.smax=rig.smax;ZM.SEGS=SG;ZM.TW=TWm}
+   if(rig.K)ZM.K=rig.K;if(rig.smin)ZM.smin=rig.smin;if(rig.smax)ZM.smax=rig.smax;ZM.SEGS=SG;ZM.TW=TWm;ZM.ups=rig.up}
   const {g,seg,n,src,palI}=await readGeo(url);setPal(g,rig,palI);
   ZM.name=url.split('/').pop().replace(/\.glb$/,'');const fix=await loadFix(ZM.name,url,rig);ZM.fix=fix;
   if(fix&&fix.w&&fix.n&&fix.n!==n){console.warn('[zmodel] el modelo cambió: se ignoran los pesos pintados a mano de',url);fix.w=null}
@@ -108,10 +114,10 @@ ZM.load=async function(url,scene,lods){
   const odefs={};if(rig.rigid)odefs.ZM_RIGID='';else if(ZM.dqs)odefs.ZM_DQS='';
   if(Object.keys(odefs).length)om.defines=odefs;
   om.onBeforeCompile=sh=>{mat.onBeforeCompile(sh);sh.uniforms.zmOW=u.wModel;sh.uniforms.zmOC=u.outCol;
-   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float zmOW;').replace('#include <morphtarget_vertex>','if(zmHA>=.5)transformed+=objectNormal*zmOW*'+(1.96/ZM.K).toFixed(4)+';\n#include <morphtarget_vertex>');
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float zmOW;').replace('#include <morphtarget_vertex>','if(zmHA>=.5)transformed+=objectNormal*zmOW*'+((rig.ink||1)*1.96/ZM.K).toFixed(4)+';\n#include <morphtarget_vertex>');
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 zmOC;').replace('#include <fog_fragment>','gl_FragColor.rgb=zmD>.001?gl_FragColor.rgb:zmOC;\n#include <fog_fragment>')};
   if(rig.tex||rig.pal){om.polygonOffset=true;om.polygonOffsetFactor=2;om.polygonOffsetUnits=40} // jefes: el contorno se dibuja un poco más atrás para que no asome por las plumas finas
-  om.customProgramCacheKey=()=>key+'Out'+ZM.K;
+  om.customProgramCacheKey=()=>key+'Out'+ZM.K+(rig.ink||'');
   /* silueta a través de los muros (10 dic 2026, cfg.xray): la misma malla, solo donde algo la tapa (depthFunc Greater), en rojo tinta con borde brillante.
      La profundidad se adelanta 0,5 m para que el cuerpo no se vea «a través» de sí mismo (brazo detrás del torso) */
   if(cfg.xray){const xm=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,depthWrite:false,depthFunc:THREE.GreaterDepth});if(Object.keys(odefs).length)xm.defines=Object.assign({},odefs);
@@ -161,6 +167,10 @@ ZM.add=function(J,yaw,s,vis,col,dis,lod){if(!ZM.ready||ZM.n>=ZM.cap)return false
      _v.set(pl[3],pl[4],pl[5]).applyQuaternion(_q);_v.addScaledVector(_d,-_v.dot(_d));const vl=_v.length();
      if(vl>.02){_v.multiplyScalar(1/vl);_w.crossVectors(_v,_u);const ang=Math.atan2(_w.dot(_d),Math.max(-1,Math.min(1,_v.dot(_u))));
       const blend=Math.min(1,(bend-.025)/.12)*.88;_qt.setFromAxisAngle(_d,ang*blend);_q.premultiply(_qt)}}}}}
+  // 'up' del rig: un tercer punto (o la flecha entre dos, [punta, origen]) fija el giro del tramo sobre sí mismo (caparazones, garras, cabezas, manos)
+  const tw=ZM.ups&&ZM.ups[si];if(tw!=null){if(tw.length){const p=J[tw[0]],q=J[tw[1]];_u.set(p[0]-q[0],p[1]-q[1],p[2]-q[2]);_v.subVectors(RJ[tw[0]],RJ[tw[1]])}else{_u.set(J[tw][0]-anchor.x,J[tw][1]-anchor.y,J[tw][2]-anchor.z);_v.subVectors(RJ[tw],ra)}
+   _u.addScaledVector(_d,-_u.dot(_d));_v.applyQuaternion(_q);_v.addScaledVector(_d,-_v.dot(_d));
+   if(_u.lengthSq()>1e-8&&_v.lengthSq()>1e-8){_w.crossVectors(_v,_u);_qt.setFromAxisAngle(_d,Math.atan2(_w.dot(_d),_v.dot(_u)));_q.premultiply(_qt)}}
   const f=Math.min(ZM.smax,Math.max(ZM.smin,l1/(l0*k)));
   // matriz = T(anclaje) · estirado a lo largo del tramo · R · S(k) · T(-anclaje de reposo)
   _m.compose(_z,_q,_k.set(k,k,k));_t.makeTranslation(-ra.x,-ra.y,-ra.z);_m.multiply(_t);

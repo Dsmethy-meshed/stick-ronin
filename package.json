@@ -7,6 +7,7 @@
     "build:engine": "node scripts/build-engine.mjs",
     "test": "vitest run",
     "test:e2e": "node tests/e2e/verify-all.mjs",
+    "test:c2": "node tests/e2e/verify-c2-equilibrio.mjs",
     "test:xr": "node tests/e2e/verify-xr.mjs"
   },
   "devDependencies": {
