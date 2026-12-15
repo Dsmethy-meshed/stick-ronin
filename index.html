@@ -1416,7 +1416,7 @@ function eclDraw(){if(!ECL.sky)return;ECL.sky.visible=!!scene.background;ECU.t.v
   else if(w==='petal'){for(let i=0;i<2;i++)addP({k:'s',x:P.x+rand(-14,14),y:P.y+rand(7,11),z:P.z+rand(-14,14),vx:rand(-.6,.6),vy:-rand(1.4,2.4),vz:rand(-.6,.6),life:3.4,max:3.4,size:.13,c:i?[1,.92,.9]:[.9,.1,.2]})}}}
 function eclReset(){ECL.wv=-1;ECL.w=null;ECL.ice=0;ECL.said=0;ECL.fz=0}
 /* clima: k = 'storm' | 'ice' | 'petal' o null; en la partida lo elige la oleada, en el dojo el botón */
-function eclWeather(k){const W=k&&ECLW[k];ECL.w=W?{k,t:0,cd:1.4,m:[]}:null;if(W){banner(W.ico+' '+W.name);sfx('charge');shake=Math.max(shake,.25);negFlash(.25)}}
+function eclWeather(k){const W=k&&ECLW[k];ECL.wv=wave;ECL.w=W?{k,t:0,cd:1.4,m:[]}:null;if(W){banner(W.ico+' '+W.name);sfx('charge');shake=Math.max(shake,.25);negFlash(.12)}}
 function eclPick(){if(wave>0&&wave%ECLW.gap===0)eclWeather(ECLW.order[(wave/ECLW.gap-1)%ECLW.order.length]);else ECL.w=null}
 const eclIce=()=>MAP===4?1-ECL.ice*(1-ECLW.ice.slip):1,eclSlow=e=>MAP===4?1-ECL.ice*(1-ECLW.ice.zslow):1;
 /* un punto del campo para una marca: encima del rōnin, sobre un enemigo o suelto */
@@ -4611,7 +4611,7 @@ YK.omukade={
  con el elemento de la cabeza (fuego: charco; veneno: charco tóxico; hielo: zona que frena). Como mucho ORO.maxAtk cabezas a la vez. */
 const ORO={from:25,hp:110,s:1,r:2.7,h:3.3,spd:1.6,keep:5,leash:6.5,body:.25,head:1,headOpen:1.5,headHp:.075,sever:.04,execHeads:2,maxAtk:2,gap:[.9,1.7],cd:[1.2,3],
  bite:{wind:.9,rec:1.0,dmg:26,w:.95,knock:6,reach:7.2},
- spit:{wind:.8,fly:.55,r:2.1,dmg:14,iceR:2.4,iceT:5,fireT:6,gap:[4.5,8],min:4.4},
+ spit:{wind:.8,fly:.55,r:2.1,dmg:14,iceR:2.4,iceT:5,fireT:6,gap:[4.5,8],min:4,p:.5},
  el:['fire','poison','ice','fire','poison','ice','fire','poison'],col:{fire:0xff7a1a,poison:0x7cff5a,ice:0x8fe3ff},rgb:{fire:[1,.5,.12],poison:[.5,1,.35],ice:[.6,.9,1]}},
  ORD=[],ICEP=[];
 let ORR=null,ORO_F=0;
@@ -4673,7 +4673,7 @@ YK.orochi={
   const live=S.hd.filter(h=>!h.dead);let busy=0;for(const h of live){h.t+=DT;h.cd-=DT;oroHead(S,h,dh);if(h.st!=='idle')busy++}
   S.gCd-=DT;if(S.gCd<=0&&busy<U.maxAtk&&!P.dead&&live.length){
    const c=live.filter(h=>h.st==='idle'&&h.cd<=0).map(h=>{const a=SRWorm.hydraAnchor(Hd,h.i);return{h,d:Math.hypot(P.x-a.p[0],P.z-a.p[2])}}).filter(q=>q.d<U.bite.reach+.4).sort((a,b)=>a.d-b.d).slice(0,3);
-   if(c.length){const q=c[(Math.random()*c.length)|0],spit=q.d>U.spit.min&&Math.random()<.45;oroAttack(S,q.h,spit);S.gCd=rand(...U.gap)*Math.max(.55,1-.06*S.cut)}else S.gCd=.3}},
+   if(c.length){const q=c[(Math.random()*c.length)|0],spit=q.d>U.spit.min&&Math.random()<U.spit.p;oroAttack(S,q.h,spit);S.gCd=rand(...U.gap)*Math.max(.55,1-.06*S.cut)}else S.gCd=.3}},
  pose(S){const Hd=S.hydra;if(!Hd||!S.hd||!window.SRWorm)return;const lim=S.poT>time;
   if(lim)for(const h of S.hd)if(!h.dead&&h.st!=='idle'){h.st='idle';h.H.st='idle';h.t=0;h.tgt=null;h.face=null}
   const tips=[],faces=[],ks=[],jaws=[];for(const h of S.hd){if(h.dead)continue;tips[h.i]=h.tgt;faces[h.i]=h.face;ks[h.i]=h.k;jaws[h.i]=h.jaw}
