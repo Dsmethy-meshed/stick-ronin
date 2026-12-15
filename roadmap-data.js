@@ -22,8 +22,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.8 publicada en main (13 dic 2026): todo lo que había en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-14 19:05",
-    updatedBy: "Antigravity (Gemini) — Auditoría 5h y Plan «2.ª Campaña por venir»",
+    updatedAt: "2026-12-15 17:30",
+    updatedBy: "Claude Code — C2: despertar de armas y Fragua con Shuten-dōji",
     activePhaseId: "f1-combate",
     summary:
       "Survivor hack-and-slash de oleadas (v1.8 publicada en main; pruebas y plan nuevo en dev). Completada auditoría autónoma multi-agente de 5h sobre dev (>100 partidas reales en Chrome headless + 20.000 simulaciones Monte-Carlo): catalogados 20 bugs/hallazgos (B-01..B-20) y diseñada la nueva fase C2 «2.ª Campaña por venir» (rebalanceo empírico, mejoras visuales Sumi-e, 3 nuevos biomas, Contratos de Calamidad 災 y Altar Kintsugi)."
@@ -31,10 +31,11 @@ window.ROADMAP_DATA = {
 
   handoff: {
     whereWeLeftOff:
-      "Completada auditoría empírica multi-agente de 5h sobre dev (006c01c, base v1.8, sin tocar main ni modificar index.html): creado bot autónomo tests/e2e/playtest-bot.mjs, ejecutadas >100 partidas reales + 20.000 simulaciones Monte-Carlo cubriendo las 12 armas, 8 dioses Kago, 12 estilos Ryū Nv 5, 5 bandas del Árbol v2, 4 saltos 道, Bosque+Prestigio+難×3, Asedio, desbloqueo del suelo, Guardar→page.reload()→Continuar, auditoría táctil 412×915 y FPS móvil CPU×4. Documentados 20 bugs/hallazgos (B-01..B-20) en 02-DOCS/raw/worklog/2026-12-14-playtest-5h-campana2.md y cerrado el Plan Maestro «2.ª Campaña por venir» en 02-DOCS/wiki/planes/segunda-campana.md + fase C2 en roadmap-data.js.",
+      "Campaña 2 en dev: c2-1 a c2-8 y c2-10 hechas (fallos, equilibrio, dioses, poder visible, despertar de armas, objetivos, Puerto Fantasma con cangrejo y Umibōzu, Fragua volcánica con Shuten-dōji, calamidad y altar). main sigue en v1.8.1.",
     nextExactStep:
-      "1) Daniel revisa el Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y pestaña C2 en roadmap.html) y decide si arrancamos por c2-1 (parche crítico de bugs B-01..B-20 en dev: Ōmukade, kgPickOni, softlock de Onis en cerezos B-14 y auto-salto de valla B-13). 2) Prueba de Daniel en Android + Quest 3 de v1.8. 3) Implementar c2-2/c2-3 (rebalanceo de armas, WPU, Forja, Cofres y Kami) y c2-4 (evolución visual Sumi-e de armas/estelas/Henge).",
+      "1) Daniel prueba en el móvil Puerto, Fragua y despertar (dojo o enlace de dev). 2) Eclipse del santuario roto (c2-9) con Yamata-no-Orochi. 3) Publicar en main como v1.9 solo cuando Daniel lo apruebe.",
     builtNow: [
+    { date: "2026-12-15", agent: "Claude Code", summary: "Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde." },
     { date: "2026-12-14", agent: "Antigravity (Gemini)", summary: "Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js)." },
     { date: "2026-12-10", agent: "Claude Code", summary: "Mesa AR 卓 (Meta Quest 3): el mapa como diorama sobre tu mesa en realidad mixta (WebXR immersive-ar), jugado con los mandos del Quest; HUD y menús en la mesa; engine/xr-table.js (SRXR)." },
     { date: "2026-12-10", agent: "Claude Code", summary: "Lobo 狼 (okami) como enemigo: manadas de 2-3 desde la oleada 6 que te rodean y saltan a morder de uno en uno con aviso 危; modelo ZMW, pose procedural con agazapado, salto y mordisco (IK con polos), muerte de lado con ceniza y botón en el dojo." },
@@ -197,10 +198,10 @@ window.ROADMAP_DATA = {
         { id: "c2-2", title: "Rebalanceo de armas, estilos Ryū, Forja, Cofres y desbloqueo híbrido WPU", tag: "Equilibrio", status: "done", owner: "Claude Code", notes: "Rescatar Nitō (0.75→0.92) y Tekkō (1.0→1.12), suavizar SHOTSLOW de Tanegashima (0.35→0.52), acotar Ofuda (×7.5→×3.2), arreglar 5 estilos Ryū regresivos (Fūma, Kusari-kama, Oni-no-te, Abe, Niten), Pity Kintsugi en Piedra de los dioses (evita 44,9 % degradación de Letal), acero sin penalización por oleada, curva híbrida CH.need + tope de 2 Henge activos (evita clones 5/5 en Ol. 14), bajar hyotan (0.3→0.18) y peso ×3 + compra de planos en WPU (baja P99 de 6,11 h a 1,68 h)." },
         { id: "c2-3", title: "Reforma de Bendiciones Kago, Santuarios Hokora, Dados y Fusiones", tag: "Progresión", status: "done", owner: "Claude Code", notes: "Siempre 2 santuarios en suelo accesible; pulsar 🎲 Dados rota también el Kami oferente; habilitar a Inari desde oleada 1; dar utilidad anti-jefe a Fūjin (+65 % daño a inmunes al empuje), Benzaiten (Discordia: +20 % postura) y Raijin (rebote 1v1); equilibrar curación de fusiones chibana/ketsugetsu/kekkyo." },
         { id: "c2-4", title: "Evolución visual Sumi-e de armas, estelas, Henge y tarjetas de mejora", tag: "Visual / UX", status: "done", owner: "Claude Code", notes: "Uniforms uRarity/uAfi en estela trMat (trazo kasure + chispas kintsugi + halo Divino/humo Terrorífico), vetas doradas en mallas WT, adornos 3D ligeros en kgDrawPlayer por cada Henge (cuernos Oni, alas Tengu, colas Zorro, orbes Dragón, sombra Ninja) y chips visuales en cartas #kgo («−1 golpe por zombi» y ruta a Fusión)." },
-        { id: "c2-5", title: "Despertar de Armas (真打 Shin'uchi — evoluciones supremas intra-partida)", tag: "Contenido", status: "pending", owner: "Por asignar", notes: "12 evoluciones aspiracionales en oleadas 12-16 al combinar Arma Legendaria + 2 Martillos Tsuchi / Estilo Ryū, mutando nombre, aspecto y golpe final del combo sin añadir botones." },
+        { id: "c2-5", title: "Despertar de Armas (真打 Shin'uchi — evoluciones supremas intra-partida)", tag: "Contenido", status: "done", owner: "Claude Code", notes: "12 evoluciones aspiracionales en oleadas 12-16 al combinar Arma Legendaria + 2 Martillos Tsuchi / Estilo Ryū, mutando nombre, aspecto y golpe final del combo sin añadir botones." },
         { id: "c2-6", title: "Micro-objetivos vivos dentro de la oleada (Campanas, Sellos y Mensajeros)", tag: "Gameplay", status: "done", owner: "Claude Code", notes: "Romper el kiting pasivo sin botones nuevos: Campanas Malditas 鐘 (escolta de campeones → cofre carmesí), Círculos de Purificación 祓 (mantener zona 12 s → Omiki en vivo) y Kitsune/Tanuki de tejados (premia gancho y parkour)." },
         { id: "c2-7", title: "Bioma 3: Puerto Fantasma de Dan-no-ura + Jefe Umibōzu", tag: "Mapas / Jefes", status: "done", owner: "Claude Code", notes: "Muelles, barcos encallados y mástiles con gancho; Marea Carmesí cada 5 oleadas que electrifica/ralentiza cota 0; cangrejos Heikegani y coloso marino con postura en tentáculos/manos." },
-        { id: "c2-8", title: "Bioma 4: Fragua Volcánica del Monte Hiei + Jefe Shuten-dōji", tag: "Mapas / Jefes", status: "pending", owner: "Por asignar", notes: "Canales de escoria incandescente (empujar enemigos dentro los incinera), menas volcánicas explosivas de doble acero y rey Oni de 2 fases." },
+        { id: "c2-8", title: "Bioma 4: Fragua Volcánica del Monte Hiei + Jefe Shuten-dōji", tag: "Mapas / Jefes", status: "done", owner: "Claude Code", notes: "Canales de escoria incandescente (empujar enemigos dentro los incinera), menas volcánicas explosivas de doble acero y rey Oni de 2 fases." },
         { id: "c2-9", title: "Bioma 5 Final: Eclipse del Santuario Roto + Hidra Yamata-no-Orochi", tag: "Endgame", status: "pending", owner: "Por asignar", notes: "Clima cambiante cada 5 oleadas gobernado por un Kami corrupto y jefe final multicabeza en oleada 25 reutilizando y ampliando engine/worm-boss.js." },
         { id: "c2-10", title: "Contratos de Calamidad 災 (1-10), Altar Kintsugi post-Árbol y Ranking separado", tag: "Meta / Economía", status: "done", owner: "Claude Code", notes: "Sustituir inflación plana por contratos modulares con sellos por arma, abrir sumidero infinito para los +72 印 y excedentes de 🪙/角/霊/桜 (templado maestro, cosméticos de tinta y amuleto Omamori de Kami inicial) y separar en el ranking Camino Puro (Ol. 1) de Salidas 道." }
       ]
@@ -208,6 +209,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-15 17:30",
+      agent: "Claude Code",
+      phase: "C2 · 2.ª Campaña",
+      done: "c2-5 despertar de armas (12 evoluciones con golpe final propio) y c2-8 Fragua volcánica (mapa 3: escoria que mata, menas volcánicas) con el jefe Shuten-dōji de dos fases. Vitest 355/355 y pruebas del juego real (fragua, puerto, marinos, despertar, c2, contratos) en verde.",
+      notDone: "Sin probar en Android ni Quest. fps de la Fragua sin medir. Monjes herreros sin hacer. Eclipse (c2-9) sin empezar.",
+      next: "Eclipse del santuario roto (c2-9) con Yamata-no-Orochi.",
+    },
     {
       date: "2026-12-15 08:00",
       agent: "Claude Code",
