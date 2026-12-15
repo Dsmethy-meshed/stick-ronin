@@ -1192,6 +1192,645 @@ export function createRenderer({ THREE, scene, maxSegments = 22 } = {}) {
   return { root, sync, hide };
 }
 
+/* ------------------------------------------------------------------ */
+/* Hidra de ocho cabezas (Yamata-no-Orochi, c2-9)                      */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Cada cuello es una cadena de eslabones de LARGO FIJO anclada al cuerpo (como el cuerpo del Ōmukade, pero en el aire):
+ *  1. la cabeza es un punto con muelle y amortiguación (inercia) que persigue su objetivo, sin pasar del alcance del cuello;
+ *  2. de ahí sale una curva de Bézier cúbica (tangente de arranque hacia arriba y afuera, tangente de llegada = hacia donde mira la cabeza)
+ *     cuyo largo de arco se ajusta al largo del cuello: nunca se estira, se arquea en S cuando la cabeza está cerca;
+ *  3. los nodos siguen esa curva con retraso (más en la punta) y un pase desde el ancla recompone los eslabones: largo fijo,
+ *     ángulo máximo entre eslabones (nada de dobleces imposibles), nunca bajo el suelo y fuera del cuerpo.
+ */
+export const HYDRA = {
+  heads: 8,
+  links: 9,
+  link: 0.82, // largo de cada eslabón (m)
+  bodyR: 2.5,
+  anchorR: 1.55, // radio del anillo de anclajes alrededor del cuerpo
+  anchorY: 1.7,
+  maxBend: 0.62, // rad entre eslabones seguidos (~35°)
+  baseBend: 0.5, // el primer eslabón sale de la tangente del ancla
+  k: 46, // rigidez del muelle de la cabeza
+  zeta: 0.85, // amortiguación (1 = crítica)
+  minReach: 1.8,
+  maxReach: 0.985, // fracción del largo del cuello
+  lag: [30, 12], // seguimiento de los nodos: base y punta (1/s)
+};
+
+const v3 = {
+  len: (a) => Math.hypot(a[0], a[1], a[2]),
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  norm(a, f = [0, 1, 0]) {
+    const l = Math.hypot(a[0], a[1], a[2]);
+    return l < 1e-9 ? f.slice() : [a[0] / l, a[1] / l, a[2] / l];
+  },
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+};
+
+function bez(P0, P1, P2, P3, t) {
+  const u = 1 - t;
+  const a = u * u * u;
+  const b = 3 * u * u * t;
+  const c = 3 * u * t * t;
+  const d = t * t * t;
+  return [a * P0[0] + b * P1[0] + c * P2[0] + d * P3[0], a * P0[1] + b * P1[1] + c * P2[1] + d * P3[1], a * P0[2] + b * P1[2] + c * P2[2] + d * P3[2]];
+}
+const BZN = 20;
+function bezLen(P0, P1, P2, P3) {
+  let L = 0;
+  let o = P0;
+  for (let i = 1; i <= BZN; i++) {
+    const p = bez(P0, P1, P2, P3, i / BZN);
+    L += Math.hypot(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
+    o = p;
+  }
+  return L;
+}
+/** Gira `dir` hacia `prev` lo justo para que el ángulo entre los dos no pase de `max`. */
+function limitBend(dir, prev, max) {
+  const c = Math.max(-1, Math.min(1, v3.dot(dir, prev)));
+  const ang = Math.acos(c);
+  if (ang <= max) return dir;
+  const s = Math.sin(ang);
+  if (s < 1e-6) return dir; // opuestos exactos: no hay un lado mejor que otro, se queda (no ocurre con el muelle)
+  const t = max / ang;
+  const a = Math.sin((1 - t) * ang) / s;
+  const b = Math.sin(t * ang) / s;
+  return v3.norm([prev[0] * a + dir[0] * b, prev[1] * a + dir[1] * b, prev[2] * a + dir[2] * b], prev);
+}
+
+/** Estado de la hidra: cuerpo en (x,y,z) mirando a `yaw` y `heads` cuellos repartidos en un anillo. */
+export function createHydra({ x = 0, y = 0, z = 0, yaw = 0, heads = HYDRA.heads, links = HYDRA.links, link = HYDRA.link, scale = 1 } = {}) {
+  const H = { x, y, z, yaw, scale, links, link: link * scale, t: 0, bodyR: HYDRA.bodyR * scale, heads: [], reach: links * link * scale };
+  for (let i = 0; i < heads; i++) {
+    const a = (i / heads) * Math.PI * 2 + Math.PI / heads;
+    const h = { i, a, dead: false, cut: 0, fall: null, jaw: 0, k: HYDRA.k, tgt: null, face: null, limp: 0, nodes: [], tip: [0, 0, 0], vel: [0, 0, 0], dir: [0, 0, 1], seed: i * 1.7 + 0.3 };
+    for (let k = 0; k <= links; k++) h.nodes.push([x, y, z]);
+    H.heads.push(h);
+  }
+  placeHydra(H);
+  return H;
+}
+/** Anclaje del cuello i en el mundo y su tangente de salida (arriba y afuera). */
+export function hydraAnchor(H, i) {
+  const h = H.heads[i];
+  const a = h.a + H.yaw;
+  const r = HYDRA.anchorR * H.scale;
+  const ox = Math.sin(a);
+  const oz = Math.cos(a);
+  return { p: [H.x + ox * r, H.y + HYDRA.anchorY * H.scale, H.z + oz * r], d: v3.norm([ox * 0.55, 0.85, oz * 0.55]), out: [ox, 0, oz] };
+}
+/** Pone todos los cuellos en su reposo (cabeza a media altura, hacia fuera) sin animar. */
+function placeHydra(H) {
+  for (const h of H.heads) {
+    const an = hydraAnchor(H, h.i);
+    h.tip = [an.p[0] + an.out[0] * 4.4, H.y + 3.2 * H.scale, an.p[2] + an.out[2] * 4.4];
+    h.vel = [0, 0, 0];
+    h.dir = v3.norm([an.out[0], 0.1, an.out[2]]);
+    buildNeck(H, h, 1, true);
+  }
+}
+/** Objetivo de reposo de una cabeza: se mece en un arco delante de su ancla. */
+export function hydraIdleTarget(H, i, time) {
+  const h = H.heads[i];
+  const an = hydraAnchor(H, i);
+  const s = H.scale;
+  const sw = Math.sin(time * 0.7 + h.seed);
+  const r = (5.0 + 1.1 * Math.sin(time * 0.53 + h.seed * 1.3)) * s;
+  const ang = Math.atan2(an.out[0], an.out[2]) + 0.22 * sw;
+  return [H.x + Math.sin(ang) * (r + HYDRA.anchorR * s), H.y + (3.0 + 0.8 * Math.sin(time * 0.9 + h.seed * 2.1)) * s, H.z + Math.cos(ang) * (r + HYDRA.anchorR * s)];
+}
+/** Objetivo con el cuello sin fuerzas (aturdido o muerto): la cabeza descansa en el suelo alrededor del cuerpo. */
+export function hydraLimpTarget(H, i, groundY = 0) {
+  const an = hydraAnchor(H, i);
+  const s = H.scale;
+  return [H.x + an.out[0] * (4.3 + (i % 3) * 0.55) * s, groundY + 0.55 * s, H.z + an.out[2] * (4.3 + (i % 3) * 0.55) * s];
+}
+
+/** Recompone los nodos del cuello a partir de la curva ideal. `snap` = sin retraso. */
+function buildNeck(H, h, dt, snap, gFn) {
+  const n = H.links;
+  const L = H.reach;
+  const an = hydraAnchor(H, h.i);
+  const P0 = an.p;
+  const P3 = h.tip;
+  const d0 = an.d;
+  const d3 = h.face ? v3.norm(h.face, h.dir) : v3.norm(v3.sub(P3, P0), h.dir);
+  // asa de la Bézier para que el largo de arco sea el del cuello
+  const D = v3.len(v3.sub(P3, P0));
+  let lo = 0.02 * L;
+  let hi = 1.7 * L;
+  let s = lo;
+  if (bezLen(P0, [P0[0] + d0[0] * hi, P0[1] + d0[1] * hi, P0[2] + d0[2] * hi], [P3[0] - d3[0] * hi, P3[1] - d3[1] * hi, P3[2] - d3[2] * hi], P3) < L) s = hi;
+  else {
+    for (let it = 0; it < 14; it++) {
+      s = (lo + hi) / 2;
+      const l = bezLen(P0, [P0[0] + d0[0] * s, P0[1] + d0[1] * s, P0[2] + d0[2] * s], [P3[0] - d3[0] * s, P3[1] - d3[1] * s, P3[2] - d3[2] * s], P3);
+      if (l < L) lo = s;
+      else hi = s;
+    }
+  }
+  const P1 = [P0[0] + d0[0] * s, P0[1] + d0[1] * s, P0[2] + d0[2] * s];
+  const P2 = [P3[0] - d3[0] * s, P3[1] - d3[1] * s, P3[2] - d3[2] * s];
+  // muestras equiespaciadas por arco
+  const M = 48;
+  const pts = [P0];
+  const cum = [0];
+  for (let i = 1; i <= M; i++) {
+    const p = bez(P0, P1, P2, P3, i / M);
+    pts.push(p);
+    cum.push(cum[i - 1] + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1], p[2] - pts[i - 1][2]));
+  }
+  const total = cum[M];
+  const ideal = [P0];
+  let j = 1;
+  for (let k = 1; k <= n; k++) {
+    const want = (total * k) / n;
+    while (j < M && cum[j] < want) j++;
+    const f = (want - cum[j - 1]) / Math.max(1e-9, cum[j] - cum[j - 1]);
+    const a = pts[j - 1];
+    const b = pts[j];
+    ideal.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]);
+  }
+  // los nodos siguen la curva con retraso y un pase desde el ancla fija largo y ángulo
+  const N = h.nodes;
+  N[0] = P0.slice();
+  let prev = d0;
+  const ln = H.link;
+  const cx = H.x;
+  const cy = H.y + 1.4 * H.scale;
+  const cz = H.z;
+  const br = H.bodyR;
+  for (let k = 1; k <= n; k++) {
+    const u = (k - 1) / Math.max(1, n - 1);
+    const lam = HYDRA.lag[0] + (HYDRA.lag[1] - HYDRA.lag[0]) * u;
+    const f = snap ? 1 : Math.min(1, dt * lam);
+    const cur = N[k];
+    const q = [cur[0] + (ideal[k][0] - cur[0]) * f, cur[1] + (ideal[k][1] - cur[1]) * f, cur[2] + (ideal[k][2] - cur[2]) * f];
+    let dir = v3.norm(v3.sub(q, N[k - 1]), prev);
+    dir = limitBend(dir, prev, k === 1 ? HYDRA.baseBend : HYDRA.maxBend);
+    let p = [N[k - 1][0] + dir[0] * ln, N[k - 1][1] + dir[1] * ln, N[k - 1][2] + dir[2] * ln];
+    if (gFn) {
+      const g = gFn(p[0], p[2]) + 0.38 * H.scale;
+      if (p[1] < g) {
+        // sube el eslabón al suelo sin estirarlo: se levanta el rumbo y se reescribe el largo
+        const dy = g - N[k - 1][1];
+        const hy = Math.max(-0.98, Math.min(0.98, dy / ln));
+        const hz = Math.hypot(dir[0], dir[2]) || 1;
+        const sc = Math.sqrt(1 - hy * hy) / hz;
+        dir = limitBend([dir[0] * sc, hy, dir[2] * sc], prev, k === 1 ? HYDRA.baseBend : HYDRA.maxBend);
+        p = [N[k - 1][0] + dir[0] * ln, N[k - 1][1] + dir[1] * ln, N[k - 1][2] + dir[2] * ln];
+      }
+    }
+    if (k >= 2) {
+      // fuera del cuerpo (elipsoide aplastado)
+      const ex = p[0] - cx;
+      const ey = (p[1] - cy) * 1.5;
+      const ez = p[2] - cz;
+      const dd = Math.hypot(ex, ey, ez);
+      if (dd < br * 0.92 && dd > 1e-6) {
+        const kk = (br * 0.92) / dd;
+        const np = [cx + ex * kk, cy + (ey * kk) / 1.5, cz + ez * kk];
+        dir = limitBend(v3.norm(v3.sub(np, N[k - 1]), prev), prev, HYDRA.maxBend);
+        p = [N[k - 1][0] + dir[0] * ln, N[k - 1][1] + dir[1] * ln, N[k - 1][2] + dir[2] * ln];
+      }
+    }
+    N[k] = p;
+    prev = dir;
+  }
+  h.dir = prev;
+}
+
+/**
+ * Avanza la hidra un paso. opts: tips[i] = [x,y,z] objetivo de la cabeza i (si falta, reposo), faces[i] = hacia dónde mira,
+ * k[i] = rigidez, limp = todas sin fuerzas (aturdida o muerta), groundAtFn(x,z), groundY.
+ */
+export function stepHydra(H, dt, time, { tips = null, faces = null, ks = null, jaws = null, limp = false, groundAtFn = null, groundY = 0, pos = null } = {}) {
+  const d = Math.min(0.05, Math.max(0.001, dt));
+  H.t += d;
+  if (pos) {
+    H.x = pos[0];
+    H.y = pos[1];
+    H.z = pos[2];
+    if (pos[3] != null) H.yaw = pos[3];
+  }
+  for (const h of H.heads) {
+    if (h.fall) stepFall(H, h, d, groundAtFn, groundY);
+    if (h.dead && !h.cut) continue;
+    const an = hydraAnchor(H, h.i);
+    let T = tips && tips[h.i] ? tips[h.i] : limp || h.limp > 0 ? hydraLimpTarget(H, h.i, groundAtFn ? groundAtFn(H.x, H.z) : groundY) : hydraIdleTarget(H, h.i, time);
+    if (h.dead) T = [an.p[0] + an.out[0] * 1.3, an.p[1] + 1.1, an.p[2] + an.out[2] * 1.3]; // muñón
+    h.tgt = T;
+    h.face = faces && faces[h.i] ? faces[h.i] : null;
+    const reach = (h.dead ? H.link * h.cut : H.reach) * HYDRA.maxReach;
+    // clamp de alcance
+    let dx = T[0] - an.p[0];
+    let dy = T[1] - an.p[1];
+    let dz = T[2] - an.p[2];
+    let dl = Math.hypot(dx, dy, dz);
+    if (dl > reach) {
+      const k = reach / dl;
+      T = [an.p[0] + dx * k, an.p[1] + dy * k, an.p[2] + dz * k];
+    } else if (dl < HYDRA.minReach * H.scale && !h.dead) {
+      const k = (HYDRA.minReach * H.scale) / Math.max(dl, 1e-6);
+      T = [an.p[0] + dx * k, an.p[1] + dy * k, an.p[2] + dz * k];
+    }
+    // muelle amortiguado
+    const k = (ks && ks[h.i] != null ? ks[h.i] : h.k) * (limp || h.limp > 0 ? 0.18 : 1);
+    const c = 2 * Math.sqrt(k) * HYDRA.zeta;
+    for (let q = 0; q < 3; q++) {
+      h.vel[q] += ((T[q] - h.tip[q]) * k - h.vel[q] * c) * d;
+      h.tip[q] += h.vel[q] * d;
+    }
+    // el muelle no puede sacar la cabeza del alcance
+    dx = h.tip[0] - an.p[0];
+    dy = h.tip[1] - an.p[1];
+    dz = h.tip[2] - an.p[2];
+    dl = Math.hypot(dx, dy, dz);
+    if (dl > reach) {
+      const kk = reach / dl;
+      h.tip = [an.p[0] + dx * kk, an.p[1] + dy * kk, an.p[2] + dz * kk];
+      const vr = (h.vel[0] * dx + h.vel[1] * dy + h.vel[2] * dz) / dl;
+      if (vr > 0) for (let q = 0; q < 3; q++) h.vel[q] -= (vr * [dx, dy, dz][q]) / dl;
+    }
+    if (groundAtFn) {
+      const g = groundAtFn(h.tip[0], h.tip[2]) + 0.45 * H.scale;
+      if (h.tip[1] < g) {
+        h.tip[1] = g;
+        if (h.vel[1] < 0) h.vel[1] = 0;
+      }
+    }
+    if (jaws && jaws[h.i] != null) h.jaw += (jaws[h.i] - h.jaw) * Math.min(1, d * 14);
+    else h.jaw += ((limp ? 0.5 : 0.08 + 0.05 * Math.sin(time * 2 + h.seed)) - h.jaw) * Math.min(1, d * 6);
+    if (h.limp > 0) h.limp = Math.max(0, h.limp - d);
+    buildNeck(H, h, d, false, groundAtFn ? (x, z) => groundAtFn(x, z) : null);
+  }
+}
+function stepFall(H, h, d, gFn, groundY) {
+  const f = h.fall;
+  f.t += d;
+  f.v[1] -= 24 * d;
+  for (let q = 0; q < 3; q++) f.p[q] += f.v[q] * d;
+  const g = (gFn ? gFn(f.p[0], f.p[2]) : groundY) + 0.4;
+  if (f.p[1] < g) {
+    f.p[1] = g;
+    f.v[1] = Math.abs(f.v[1]) > 3 ? -f.v[1] * 0.3 : 0;
+    f.v[0] *= 0.7;
+    f.v[2] *= 0.7;
+  }
+  if (f.t > 3.2) h.fall = null;
+}
+/** Hacia dónde mira y a qué altura está la cabeza i (para el hit test y las pruebas). */
+export function hydraHead(H, i) {
+  const h = H.heads[i];
+  return { p: h.tip, dir: h.dir, jaw: h.jaw };
+}
+/** Largo real de cada eslabón de un cuello (todos deben dar `link`). */
+export function hydraLinks(H, i) {
+  const N = H.heads[i].nodes;
+  const out = [];
+  for (let k = 1; k < N.length; k++) out.push(Math.hypot(N[k][0] - N[k - 1][0], N[k][1] - N[k - 1][1], N[k][2] - N[k - 1][2]));
+  return out;
+}
+/** Ángulo (rad) entre eslabones seguidos de un cuello; el primero se mide contra la tangente del ancla. */
+export function hydraBends(H, i) {
+  const N = H.heads[i].nodes;
+  const an = hydraAnchor(H, i);
+  const out = [];
+  let prev = an.d;
+  for (let k = 1; k < N.length; k++) {
+    const d = v3.norm(v3.sub(N[k], N[k - 1]), prev);
+    out.push(Math.acos(Math.max(-1, Math.min(1, v3.dot(d, prev)))));
+    prev = d;
+  }
+  return out;
+}
+/** ¿Qué cabeza (o cuello) está en (px,py,pz)? Cabezas primero. */
+export function hitTestHydra(H, px, py, pz, radius = 0.9) {
+  let best = null;
+  let bd = 1e9;
+  for (const h of H.heads) {
+    if (h.dead && !h.fall) continue;
+    const p = h.dead ? h.fall.p : h.tip;
+    const d = Math.hypot(px - p[0], py - p[1], pz - p[2]);
+    const lim = 0.95 * H.scale + radius;
+    if (d < lim && d < bd) {
+      bd = d;
+      best = { head: h.i, part: 'head', dist: d };
+    }
+  }
+  if (best) return best;
+  for (const h of H.heads) {
+    if (h.dead) continue;
+    for (let k = 2; k < H.links; k++) {
+      const q = h.nodes[k];
+      const d = Math.hypot(px - q[0], py - q[1], pz - q[2]);
+      if (d < 0.5 * H.scale + radius && d < bd) {
+        bd = d;
+        best = { head: h.i, part: 'neck', dist: d };
+      }
+    }
+  }
+  return best;
+}
+/** Corta la cabeza i: el cuello queda en un muñón de 2 eslabones y la cabeza sale despedida. Devuelve la posición (para los efectos) o null. */
+export function severHead(H, i, vel = null) {
+  const h = H.heads[i];
+  if (!h || h.dead) return null;
+  h.dead = true;
+  h.cut = 2;
+  h.fall = { p: h.tip.slice(), v: vel ? vel.slice() : [h.vel[0] * 0.5, 4, h.vel[2] * 0.5], t: 0, dir: h.dir.slice() };
+  return { p: h.tip.slice(), stump: h.nodes[2].slice(), dir: h.dir.slice() };
+}
+export function hydraAlive(H) {
+  return H.heads.filter((h) => !h.dead).length;
+}
+/** Puntos de las bocas y los ojos de cada cabeza para las pruebas y los efectos (en el mundo). */
+export function hydraMouth(H, i) {
+  const h = H.heads[i];
+  const f = h.dir;
+  const s = H.scale;
+  return [h.tip[0] + f[0] * 0.95 * s, h.tip[1] + f[1] * 0.95 * s - 0.12 * s, h.tip[2] + f[2] * 0.95 * s];
+}
+
+function snakeHeadGeometry(THREE) {
+  const g = new THREE.SphereGeometry(1, 10, 6).toNonIndexed();
+  const P = g.attributes.position;
+  const col = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) {
+    let x = P.getX(i);
+    let y = P.getY(i);
+    let z = P.getZ(i);
+    const f = Math.max(0, z); // hocico: se afila hacia delante
+    x *= 0.78 * (1 - 0.42 * f);
+    y *= 0.5 * (1 - 0.3 * f);
+    z *= 1.45;
+    if (y > 0 && z > -0.2 && z < 0.7) y += 0.08 * (1 - Math.abs(x) / 0.8); // frente
+    P.setXYZ(i, x, y, z);
+    const c = y > 0.12 ? [0.075, 0.065, 0.075] : [0.3, 0.06, 0.07];
+    col[i * 3] = c[0];
+    col[i * 3 + 1] = c[1];
+    col[i * 3 + 2] = c[2];
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
+}
+function jawGeometry(THREE) {
+  const g = new THREE.SphereGeometry(1, 8, 5).toNonIndexed();
+  const P = g.attributes.position;
+  for (let i = 0; i < P.count; i++) {
+    let x = P.getX(i);
+    let y = P.getY(i);
+    let z = P.getZ(i);
+    const f = Math.max(0, z);
+    x *= 0.6 * (1 - 0.4 * f);
+    y *= 0.2;
+    z *= 1.2;
+    P.setXYZ(i, x, y, z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Renderizador Sumi-e de la hidra: cuerpo, plazas de cuello, cabezas, mandíbulas, ojos y colmillos en pocas llamadas de dibujo. */
+export function createHydraRenderer({ THREE, scene, maxHeads = HYDRA.heads, links = HYDRA.links } = {}) {
+  const root = new THREE.Group();
+  root.visible = false;
+  scene.add(root);
+  const C = (h) => new THREE.Color(h);
+  const mat4 = new THREE.Matrix4();
+  const vX = new THREE.Vector3();
+  const vY = new THREE.Vector3();
+  const vZ = new THREE.Vector3();
+  const colWhite = C(0xffffff);
+  const colHurt = new THREE.Color(1.7, 1.05, 1.05);
+  const colRidge = C(0xc8102e);
+  const colRidgeStun = C(0xe2c275);
+  const colPeril = C(0xff4a2a);
+  const outMat = new THREE.MeshBasicMaterial({ color: 0x0b090a, side: THREE.BackSide });
+
+  // cuerpo: elipsoide aplastado con el lomo negro y la barriga clara, más 9 pinchos rojos en el lomo
+  const bodyGeo = new THREE.SphereGeometry(1, 14, 9).toNonIndexed();
+  {
+    const P = bodyGeo.attributes.position;
+    const col = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) {
+      const y = P.getY(i);
+      const c = y > -0.1 ? [0.08, 0.07, 0.085] : [0.42, 0.34, 0.3];
+      col[i * 3] = c[0];
+      col[i * 3 + 1] = c[1];
+      col[i * 3 + 2] = c[2];
+    }
+    bodyGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    bodyGeo.computeVertexNormals();
+  }
+  const bodyMat = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true });
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  body.castShadow = true;
+  body.matrixAutoUpdate = false;
+  root.add(body);
+  const bodyOut = new THREE.Mesh(bodyGeo, outMat);
+  bodyOut.matrixAutoUpdate = false;
+  root.add(bodyOut);
+  const spikeGeo = new THREE.ConeGeometry(1, 1, 5, 1);
+  spikeGeo.translate(0, 0.5, 0);
+  const spikeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const spikes = new THREE.InstancedMesh(spikeGeo, spikeMat, 14);
+  spikes.frustumCulled = false;
+  spikes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  root.add(spikes);
+
+  // placas de cuello (reutilizan la placa del Ōmukade)
+  const nPl = maxHeads * links;
+  const plateGeo = plateGeometry(THREE);
+  const plateMat = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true });
+  const plates = new THREE.InstancedMesh(plateGeo, plateMat, nPl);
+  const platesOut = new THREE.InstancedMesh(plateGeo, outMat, nPl);
+  const ridges = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), nPl);
+  for (const m of [plates, platesOut, ridges]) {
+    m.frustumCulled = false;
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    root.add(m);
+  }
+  plates.castShadow = true;
+
+  // cabezas, mandíbulas, ojos y colmillos
+  const hGeo = snakeHeadGeometry(THREE);
+  const headMat = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true });
+  const heads = new THREE.InstancedMesh(hGeo, headMat, maxHeads);
+  const headsOut = new THREE.InstancedMesh(hGeo, outMat, maxHeads);
+  const jawMesh = new THREE.InstancedMesh(jawGeometry(THREE), new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), maxHeads);
+  const eyes = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff }), maxHeads * 2);
+  const fangGeo = new THREE.ConeGeometry(1, 1, 4, 1);
+  fangGeo.translate(0, -0.5, 0); // la punta hacia abajo
+  const fangs = new THREE.InstancedMesh(fangGeo, new THREE.MeshBasicMaterial({ color: 0xf2eee4 }), maxHeads * 2);
+  for (const m of [heads, headsOut, jawMesh, eyes, fangs]) {
+    m.frustumCulled = false;
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    root.add(m);
+  }
+  heads.castShadow = true;
+  const up = new THREE.Vector3(0, 1, 0);
+  const tmpF = new THREE.Vector3();
+  const tmpR = new THREE.Vector3();
+  const tmpU = new THREE.Vector3();
+  const tmpP = new THREE.Vector3();
+  const tmpQ = new THREE.Quaternion();
+  const sc = new THREE.Vector3();
+  /** matriz con base (F delante, U arriba aproximado) y escala (sx,sy,sz) en la posición p */
+  function frame(out, p, f, sx, sy, sz, rollUp = up) {
+    tmpF.set(f[0], f[1], f[2]).normalize();
+    tmpR.crossVectors(rollUp, tmpF);
+    if (tmpR.lengthSq() < 1e-6) tmpR.set(1, 0, 0);
+    tmpR.normalize();
+    tmpU.crossVectors(tmpF, tmpR);
+    vX.copy(tmpR).multiplyScalar(sx);
+    vY.copy(tmpU).multiplyScalar(sy);
+    vZ.copy(tmpF).multiplyScalar(sz);
+    out.makeBasis(vX, vY, vZ);
+    out.setPosition(p[0], p[1], p[2]);
+    return out;
+  }
+  function offs(p, f, u, fw, uu, rr) {
+    // punto a fw delante, uu arriba y rr a la derecha de una cabeza en p mirando a f
+    tmpF.set(f[0], f[1], f[2]).normalize();
+    tmpR.crossVectors(up, tmpF);
+    if (tmpR.lengthSq() < 1e-6) tmpR.set(1, 0, 0);
+    tmpR.normalize();
+    tmpU.crossVectors(tmpF, tmpR);
+    return [p[0] + tmpF.x * fw + tmpU.x * uu + tmpR.x * rr, p[1] + tmpF.y * fw + tmpU.y * uu + tmpR.y * rr, p[2] + tmpF.z * fw + tmpU.z * uu + tmpR.z * rr];
+  }
+  let np = 0;
+
+  /**
+   * hd: [{col: 0xrrggbb de los ojos y la boca, tel: bool (aviso)}] por cabeza. opts: hurt, stunned, ink, time, fade (0-1, encoge al morir).
+   */
+  function sync(H, hd = [], { hurt = false, stunned = false, ink = true, time = 0, fade = 0 } = {}) {
+    if (!H) {
+      root.visible = false;
+      return;
+    }
+    root.visible = true;
+    const s = H.scale * (1 - fade * 0.85);
+    // cuerpo
+    {
+      const by = H.y + 1.4 * H.scale;
+      const cy = Math.cos(H.yaw);
+      const sy = Math.sin(H.yaw);
+      mat4.makeBasis(vX.set(cy * 2.5 * s, 0, -sy * 2.5 * s), vY.set(0, 1.55 * s, 0), vZ.set(sy * 3.0 * s, 0, cy * 3.0 * s));
+      mat4.setPosition(H.x, by, H.z);
+      body.matrix.copy(mat4);
+      body.matrixWorldNeedsUpdate = true;
+      mat4.makeBasis(vX.set(cy * 2.5 * s * 1.05, 0, -sy * 2.5 * s * 1.05), vY.set(0, 1.55 * s * 1.08, 0), vZ.set(sy * 3.0 * s * 1.04, 0, cy * 3.0 * s * 1.04));
+      mat4.setPosition(H.x, by, H.z);
+      bodyOut.matrix.copy(mat4);
+      bodyOut.matrixWorldNeedsUpdate = true;
+      bodyOut.visible = !!ink;
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        const rx = Math.sin(a) * 2.3 * s;
+        const rz = Math.cos(a) * 2.8 * s;
+        const hh = (0.55 + 0.25 * Math.sin(i * 1.7)) * s;
+        const p = [H.x + rx * Math.cos(H.yaw) + rz * Math.sin(H.yaw), by + 1.2 * s, H.z - rx * Math.sin(H.yaw) + rz * Math.cos(H.yaw)];
+        mat4.compose(tmpP.set(p[0], p[1] - 0.15, p[2]), tmpQ.identity(), sc.set(0.3 * s, hh, 0.3 * s));
+        spikes.setMatrixAt(i, mat4);
+        spikes.setColorAt(i, stunned ? colRidgeStun : colRidge);
+      }
+      spikes.instanceMatrix.needsUpdate = true;
+      if (spikes.instanceColor) spikes.instanceColor.needsUpdate = true;
+    }
+    np = 0;
+    let nh = 0;
+    let ne = 0;
+    let nf = 0;
+    const plateCol = hurt ? colHurt : colWhite;
+    for (const h of H.heads) {
+      const info = hd[h.i] || {};
+      const nlink = h.dead ? h.cut : H.links;
+      // plazas del cuello: de la base (grande) a la punta (más fina)
+      for (let k = 1; k <= nlink; k++) {
+        const a = h.nodes[k - 1];
+        const b = h.nodes[Math.min(H.links, k)];
+        const c = h.nodes[Math.min(H.links, k + 1)];
+        const dirv = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        const u = (k - 1) / Math.max(1, H.links - 1);
+        const r = (0.62 - 0.26 * u) * s;
+        if (np < nPl) {
+          const wob = Math.sin(time * 2.4 + h.seed + k * 0.6) * 0.04 * s;
+          frame(mat4, [b[0], b[1] + wob, b[2]], dirv, r, r, r);
+          plates.setMatrixAt(np, mat4);
+          plates.setColorAt(np, plateCol);
+          frame(mat4, b, dirv, r * 1.07, r * 1.1, r * 1.05);
+          platesOut.setMatrixAt(np, mat4);
+          const ry = r * 0.62;
+          frame(mat4, [b[0], b[1] + ry, b[2]], dirv, r * 0.12, r * 0.14, r * 0.55);
+          ridges.setMatrixAt(np, mat4);
+          ridges.setColorAt(np, info.tel ? colPeril : stunned ? colRidgeStun : colRidge);
+          np++;
+        }
+      }
+      // cabeza (o la que cayó)
+      const live = !h.dead;
+      const fall = h.dead && h.fall;
+      if ((live || fall) && nh < maxHeads) {
+        const p = live ? h.tip : h.fall.p;
+        const f = live ? h.dir : h.fall.dir;
+        const hs = s * (fall ? Math.max(0.1, 1 - Math.max(0, h.fall.t - 2.2)) : 1);
+        const hw = 0.62 * hs;
+        const roll = live ? 0 : h.fall.t * 3;
+        const U = roll ? tmpU.set(Math.sin(roll), Math.cos(roll), 0) : up;
+        frame(mat4, p, f, hw, hw, hw, U);
+        heads.setMatrixAt(nh, mat4);
+        heads.setColorAt(nh, hurt || info.hit ? colHurt : colWhite);
+        frame(mat4, p, f, hw * 1.08, hw * 1.12, hw * 1.06, U);
+        headsOut.setMatrixAt(nh, mat4);
+        // mandíbula: gira hacia abajo con la boca abierta
+        const jw = live ? h.jaw : 0.6;
+        const jd = [f[0], f[1] - jw * 0.9, f[2]];
+        const jp = offs(p, f, up, 0.08 * hs, -0.3 * hs, 0);
+        frame(mat4, jp, jd, 0.62 * hs, 0.62 * hs, 0.62 * hs, U);
+        jawMesh.setMatrixAt(nh, mat4);
+        jawMesh.setColorAt(nh, info.tel ? colPeril : hurt ? colHurt : colRidge);
+        // ojos y colmillos
+        for (const sd of [-1, 1]) {
+          const ep = offs(p, f, up, 0.35 * hs, 0.28 * hs, sd * 0.42 * hs);
+          mat4.compose(tmpP.set(ep[0], ep[1], ep[2]), tmpQ.identity(), sc.set(0.14 * hs, 0.14 * hs, 0.14 * hs));
+          eyes.setMatrixAt(ne, mat4);
+          eyes.setColorAt(ne, C(info.col || 0xff2a2a));
+          ne++;
+          const fp = offs(p, f, up, 0.95 * hs, -0.12 * hs, sd * 0.22 * hs);
+          mat4.compose(tmpP.set(fp[0], fp[1], fp[2]), tmpQ.identity(), sc.set(0.07 * hs, 0.34 * hs, 0.07 * hs));
+          fangs.setMatrixAt(nf, mat4);
+          nf++;
+        }
+        nh++;
+      }
+    }
+    plates.count = np;
+    platesOut.count = np;
+    ridges.count = np;
+    platesOut.visible = !!ink;
+    heads.count = nh;
+    headsOut.count = nh;
+    headsOut.visible = !!ink;
+    jawMesh.count = nh;
+    eyes.count = ne;
+    fangs.count = nf;
+    for (const m of [plates, platesOut, ridges, heads, headsOut, jawMesh, eyes, fangs]) {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+  }
+  function hide() {
+    root.visible = false;
+  }
+  return { root, sync, hide, meshes: [body, bodyOut, spikes, plates, platesOut, ridges, heads, headsOut, jawMesh, eyes, fangs] };
+}
+
 if (typeof globalThis !== 'undefined') {
   globalThis.SRWorm = {
     createWorm,
@@ -1201,5 +1840,19 @@ if (typeof globalThis !== 'undefined') {
     severTail,
     wormExtras,
     createRenderer,
+    HYDRA,
+    createHydra,
+    stepHydra,
+    hydraAnchor,
+    hydraIdleTarget,
+    hydraLimpTarget,
+    hydraHead,
+    hydraLinks,
+    hydraBends,
+    hitTestHydra,
+    severHead,
+    hydraAlive,
+    hydraMouth,
+    createHydraRenderer,
   };
 }
