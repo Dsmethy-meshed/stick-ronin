@@ -634,7 +634,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/gpu-crowd.js?v=20261209a"></script>
 <script src="engine/procedural-locomotion.js?v=20261209a"></script>
 <script src="engine/player-ik.js?v=20261210a"></script>
-<script src="engine/worm-boss.js?v=20261209b"></script>
+<script src="engine/worm-boss.js?v=20261215a"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261207a"></script>
 <script src="models/zmodel.js?v=20261215a"></script>
@@ -647,14 +647,15 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/xr-table.js?v=20261213t"></script>
 <script src="engine/puerto.js?v=20261214a"></script>
 <script src="engine/fragua.js?v=20261215a"></script>
+<script src="engine/eclipse.js?v=20261215a"></script>
 <script>
 {
 'use strict';
 const $=id=>document.getElementById(id);
 const DT=1/60,G=24,D2R=Math.PI/180;let BOUND=39;/* medio lado del mapa (39 la ciudad, 28 el bosque); cambia con setMap */const WB=v=>v+BOUND-19.5;
 /* dentro del mapa jugable: en la ciudad, dentro de la valla del borde natural (TOWN.R); en el bosque, el cuadrado */
-const mapR=()=>MAP===0?TOWN.R:MAP===2&&PTO.L?PTO.L.R:MAP===3&&FRA.L?FRA.L.R:null;/* borde natural por ángulo: ciudad, puerto y fragua */
-const mapL=()=>MAP===2?PTO.L:MAP===3?FRA.L:null;/* trazado de los mapas con piezas (puerto, fragua) */
+const mapR=()=>MAP===0?TOWN.R:MAP===2&&PTO.L?PTO.L.R:MAP===3&&FRA.L?FRA.L.R:MAP===4&&ECL.L?ECL.L.R:null;/* borde natural por ángulo: ciudad, puerto y fragua */
+const mapL=()=>MAP===2?PTO.L:MAP===3?FRA.L:MAP===4?ECL.L:null;/* trazado de los mapas con piezas (puerto, fragua) */
 function mapIn(x,z,m){m=m||0;const R=mapR();if(!R)return Math.abs(x)<BOUND-m&&Math.abs(z)<BOUND-m;return Math.hypot(x,z)<tRad(R,Math.atan2(z,x))-m}
 function mapPull(x,z,m){if(mapIn(x,z,m))return[x,z];const R=mapR();if(!R)return[clamp(x,-BOUND+m,BOUND-m),clamp(z,-BOUND+m,BOUND-m)];const a=Math.atan2(z,x),r=Math.max(0,tRad(R,a)-m);return[Math.cos(a)*r,Math.sin(a)*r]}
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,pick=a=>a[(Math.random()*a.length)|0];
@@ -1357,17 +1358,106 @@ function menaVol(g){const rock=g.children[0];for(let i=1;i<g.children.length;i++
  else{rock.material=MENA_M.vr||(MENA_M.vr=new THREE.MeshLambertMaterial({color:0x2a2422,emissive:new THREE.Color(0x7a2406),flatShading:true}))}}
 function fraMenaBlast(M){const c=[M.x,M.y+.3,M.z],r=FRA.blast.r;ring(c,r,.5);ring(c,r*.55,.35);sparks(c,[0,1,0],30,[1,.5,.12]);dust(c,12,3,true);sfx('boom');shake=Math.max(shake,.25);
  kgAoe(c,r,Math.max(1,KG.zhp(Math.max(1,wave))*FRA.blast.k),null,{col:'#ff7a1a'})}
+/* ===== ECLIPSE DEL SANTUARIO ROTO (mapa 4, 15 dic 2026, Campaña 2, c2-9) =====
+ El trazado sale de engine/eclipse.js (SRECLIPSE, puro y con pruebas); aquí el dibujo, el cielo y el clima. Piezas: GLB de models/eclipse (instancias por pieza y celda).
+ Regla viva (ECLW): en las oleadas múltiplo de 5 un dios corrupto cambia el tiempo hasta que acabe la oleada, con aviso 危 o marcas en el suelo:
+ tormenta (círculos rojos que se llenan y caen rayos: dañan al rōnin y a los enemigos), ventisca (el suelo resbala y los enemigos van más lentos) y
+ lluvia de pétalos (marcas que estallan). El jefe es Yamata-no-Orochi (bloque ORO). Sin pantallas que bloqueen: solo aviso (banner) y marcas. */
+let ECLIPSE=null;
+const ECL={v:'20261215a',L:null,ready:false,inst:[],fb:null,sky:null,wv:-1,w:null,ice:0,said:0,fz:0,
+ ink:{fog:0xbdb3b3,hemi:0xf0e8e8,hg:0x6e5c62,sun:0xffc8b8,hi:.95,si:.55},raw:{fog:0x2b1c25,hemi:0xcdb7bf,hg:0x30222b,sun:0xff9288,hi:.55,si:.4},near:26,far:96,
+ col:{a:0xb8b0a8,b:0x938b84,c:0x6f6862,step:0xaaa299,red:0xc8102e}},
+ ECU={t:{value:0},ice:{value:0}},
+ ECLW={gap:5,order:['storm','ice','petal'],
+  storm:{ico:'雷',name:'¡TORMENTA!',gap:[1.1,1.9],warn:1.05,r:2.4,dmg:15,zk:1.1,aim:.45,max:4,col:'#ffe9a8'},
+  ice:{ico:'雪',name:'¡VENTISCA!',ramp:3,slip:.3,zslow:.7,snow:3},
+  petal:{ico:'桜',name:'¡LLUVIA DE PÉTALOS!',gap:[.5,.85],warn:1.55,r:2.1,dmg:12,zk:.9,max:7,aim:.4}};
+/* material de piezas y suelo: tinta + vetas rojas que brillan (color casi rojo puro del vértice) + escarcha de la ventisca */
+function eclMat(o){const m=sumi(new THREE.MeshLambertMaterial({vertexColors:true}),o),ob=m.onBeforeCompile,key=m.customProgramCacheKey();
+ m.onBeforeCompile=function(sh,q){ob.call(this,sh,q);sh.uniforms.eT=ECU.t;sh.uniforms.eI=ECU.ice;
+  sh.vertexShader='varying float vGl;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGl=smoothstep(.8,.95,color.r)*(1.-smoothstep(.04,.14,color.g))*(1.-smoothstep(.06,.16,color.b));');
+  sh.fragmentShader='varying float vGl;uniform float eT;uniform float eI;\n'+sh.fragmentShader.replace('#include <fog_fragment>','float ck=0.;'+(o.crack?'{float rd=abs(sin(vSW.x*.31+sin(vSW.z*.19)*2.)+sin(vSW.z*.37-vSW.x*.13));ck=smoothstep(.07,.02,rd)*smoothstep(8.,10.5,length(vSW.xz))*step(-.4,vSW.y);}':'')+'float gk=max(clamp(vGl*1.6,0.,1.),ck);if(gk>.02){gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.95,.05+.04*sin(eT*2.3+vGl*7.),.12)*(.9+.12*sin(eT*2.9)),gk);}\nif(eI>.01){gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.88,.94,1.),eI*.45);}\n#include <fog_fragment>')};
+ m.customProgramCacheKey=()=>key+'|ecl';return m}
+function eclLook(hemi){const q=KGFX.ink?ECL.ink:ECL.raw;scene.fog.color.setHex(q.fog);BGC.setHex(q.fog);scene.fog.near=ECL.near;scene.fog.far=ECL.far;hemi.color.setHex(q.hemi);hemi.groundColor.setHex(q.hg);hemi.intensity=q.hi;sun.color.setHex(q.sun);sun.intensity=q.si;sunDisc.visible=false}
+function eclBuild(){const L=ECL.L=SRECLIPSE.build(),G0=new THREE.Group(),C=h=>new THREE.Color(h);G0.name='ECLIPSE';G0.visible=false;scene.add(G0);ECLIPSE=G0;
+ MAP_BOX[4]=[GROUND].concat(L.boxes);
+ /* --- suelo: losas de piedra hueso con grietas rojas fuera del círculo; al borde cae a la bruma --- */
+ {const pos=[],cl=[],ix=[],A=C(ECL.col.a),B2=C(ECL.col.b),K=C(ECL.col.c),R2=C(ECL.col.red),q=C(0),n2=(x,z)=>Math.sin(x*.71+z*.37)+Math.sin(x*.23-z*.81+1.7)+.6*Math.sin(x*1.9+z*1.3);
+  const S=42,N=S*2;for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const x=-S+i,z=-S+j,h=L.terrain(x,z),d=Math.hypot(x,z)-L.rad(Math.atan2(z,x)),v=n2(x,z),tile=((Math.floor(x/2.8)+Math.floor(z/2.8))&1);
+   pos.push(x,h-.012,z);q.copy(A).lerp(B2,clamp(.5+.25*v+(tile?.12:-.08),0,1));if(d>-.8)q.lerp(K,clamp((d+.8)/1.4,0,1));if(d>-.45)q.lerp(R2,clamp((d+.45)/.6,0,1)*.6);cl.push(q.r,q.g,q.b)}
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;(i+j)%2?ix.push(a,c,b,b,c,d):ix.push(a,c,d,a,d,b)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.setIndex(ix);g.computeVertexNormals();
+  const gm=new THREE.Mesh(g,eclMat({rim:0,wash:.1,dry:.45,stain:.5,crack:1}));gm.receiveShadow=true;G0.add(gm)}
+ /* --- mar de nubes bajo la meseta: plano con sombreador propio (sin luces) --- */
+ {const M=new THREE.Mesh(new THREE.PlaneGeometry(320,320).rotateX(-Math.PI/2),new THREE.ShaderMaterial({uniforms:{t:ECU.t},vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'varying vec2 vP;uniform float t;void main(){float a=sin(vP.x*.09+t*.05)+sin(vP.y*.11-t*.04)+sin((vP.x+vP.y)*.06+t*.03)+.6*sin(length(vP)*.21-t*.1);float v=smoothstep(-1.,2.,a);vec3 c=mix(vec3(.62,.56,.6),vec3(.9,.86,.86),v);c=mix(c,vec3(.78,.18,.26),smoothstep(.55,1.,sin(length(vP)*.045-.6))*.2);gl_FragColor=vec4(c,1.);}'}));M.position.y=-5;M.renderOrder=-1;G0.add(M);ECL.sea=M}
+ /* --- escalones --- */
+ {const p=[],c=[],K=C(ECL.col.step),bx=(b,k)=>{const g=new THREE.BoxGeometry(b.x1-b.x0,b.y1-b.y0,b.z1-b.z0).toNonIndexed().translate((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2);p.push(...g.attributes.position.array);for(let i=0;i<g.attributes.position.count;i++)c.push(k.r,k.g,k.b)};
+  for(const b of L.steps)bx(b,K);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();
+  const M=new THREE.Mesh(g,eclMat({rim:.3,cut:1}));M.castShadow=M.receiveShadow=true;G0.add(M)}
+ /* --- cielo: sol negro con corona roja (un solo sprite que sigue a la cámara) --- */
+ {const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d'),g=x.createRadialGradient(128,128,34,128,128,128);g.addColorStop(0,'rgba(255,60,60,1)');g.addColorStop(.1,'rgba(235,24,44,.9)');g.addColorStop(.35,'rgba(200,16,46,.32)');g.addColorStop(1,'rgba(200,16,46,0)');x.fillStyle=g;x.fillRect(0,0,256,256);
+  x.fillStyle='#060405';x.beginPath();x.arc(128,128,34,0,6.2832);x.fill();
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,fog:false}));sp.scale.set(78,78,1);sp.renderOrder=-8;sp.frustumCulled=false;G0.add(sp);ECL.sky=sp}
+ /* --- cajas provisionales hasta que llegan los modelos --- */
+ {const p=[],c=[],K=C(0x8a827b),bx=(b)=>{const g=new THREE.BoxGeometry(b.x1-b.x0,b.y1-b.y0,b.z1-b.z0).toNonIndexed().translate((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2);p.push(...g.attributes.position.array);for(let i=0;i<g.attributes.position.count;i++)c.push(K.r,K.g,K.b)};for(const b of L.boxes)if(!b.stair)bx(b);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();ECL.fb=new THREE.Mesh(g,eclMat({rim:.3,cut:1}));ECL.fb.castShadow=ECL.fb.receiveShadow=true;G0.add(ECL.fb)}
+ eclLoad(G0,L)}
+function eclLoad(G0,L){if(!THREE.GLTFLoader)return;const by={};for(const p of L.P)(by[p.n]=by[p.n]||[]).push(p);const names=Object.keys(by);let left=names.length,bad=0;const mat=eclMat({rim:.3,cut:1}),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
+ const cell=p=>p.sea?9+(p.x>0?1:0)+(p.z>0?2:0):clamp(Math.floor((p.x+33)/22),0,2)+3*clamp(Math.floor((p.z+33)/22),0,2),end=()=>{if(--left)return;if(bad){for(const I of ECL.inst)G0.remove(I);ECL.inst.length=0;return}ECL.fb.visible=false;ECL.ready=true;if(typeof inkScan==='function')inkScan()};
+ for(const n of names)new THREE.GLTFLoader().load('models/eclipse/'+n+'.glb?v='+ECL.v,gl=>{safeRun(()=>{const base=townGeo(gl),cs={};for(const p of by[n])(cs[cell(p)]=cs[cell(p)]||[]).push(p);
+  for(const A of Object.values(cs)){const I=new THREE.InstancedMesh(base,mat,A.length);A.forEach((p,i)=>{Q.setFromAxisAngle(Y,p.r*Math.PI/2+p.ry);M4.compose(new THREE.Vector3(p.x,p.y,p.z),Q,new THREE.Vector3(p.s,p.s,p.s));I.setMatrixAt(i,M4)});
+   I.castShadow=!A[0].sea;I.receiveShadow=true;I.computeBoundingSphere();G0.add(I);ECL.inst.push(I)}},'eclipse');end()},undefined,()=>{bad++;end()})}
+/* cielo y clima visibles; lo llama mapStep */
+function eclDraw(){if(!ECL.sky)return;ECL.sky.visible=!!scene.background;ECU.t.value=performance.now()/1000%3600;ECU.ice.value=ECL.ice;SUMI_U.q.value=quality>0?1:0;
+ ECL.sky.position.set(camera.position.x-.4*115,camera.position.y+.52*115,camera.position.z-.75*115);
+ if((state==='play'||state==='dojo')&&quality>0&&ECL.w&&tick%3===0){const w=ECL.w.k;
+  if(w==='ice'){const n=ECLW.ice.snow;for(let i=0;i<n;i++)addP({k:'s',x:P.x+rand(-15,15),y:P.y+rand(6,10),z:P.z+rand(-15,15),vx:rand(.8,2.2),vy:-rand(3,5),vz:rand(-.4,.4),life:2.2,max:2.2,size:.09,c:[.92,.96,1]})}
+  else if(w==='petal'){for(let i=0;i<2;i++)addP({k:'s',x:P.x+rand(-14,14),y:P.y+rand(7,11),z:P.z+rand(-14,14),vx:rand(-.6,.6),vy:-rand(1.4,2.4),vz:rand(-.6,.6),life:3.4,max:3.4,size:.13,c:i?[1,.92,.9]:[.9,.1,.2]})}}}
+function eclReset(){ECL.wv=-1;ECL.w=null;ECL.ice=0;ECL.said=0;ECL.fz=0}
+/* clima: k = 'storm' | 'ice' | 'petal' o null; en la partida lo elige la oleada, en el dojo el botón */
+function eclWeather(k){const W=k&&ECLW[k];ECL.wv=wave;ECL.w=W?{k,t:0,cd:1.4,m:[]}:null;if(W){banner(W.ico+' '+W.name);sfx('charge');shake=Math.max(shake,.25);negFlash(.12)}}
+function eclPick(){if(wave>0&&wave%ECLW.gap===0)eclWeather(ECLW.order[(wave/ECLW.gap-1)%ECLW.order.length]);else ECL.w=null}
+const eclIce=()=>MAP===4?1-ECL.ice*(1-ECLW.ice.slip):1,eclSlow=e=>MAP===4?1-ECL.ice*(1-ECLW.ice.zslow):1;
+/* un punto del campo para una marca: encima del rōnin, sobre un enemigo o suelto */
+function eclMarkPos(W){const r=Math.random();let x,z;
+ if(r<W.aim&&!P.dead){x=P.x+rand(-2.4,2.4);z=P.z+rand(-2.4,2.4)}
+ else{const t=zs.filter(e=>e.alive&&!e.spider&&!e.sea);if(r<.8&&t.length){const e=t[(Math.random()*t.length)|0];x=e.x;z=e.z}else{const a=rand(0,6.283),d=Math.sqrt(Math.random())*(ECL.L.clear+4);x=Math.cos(a)*d;z=Math.sin(a)*d}}
+ if(!mapIn(x,z,1.5)){const q=mapPull(x,z,1.5);x=q[0];z=q[1]}return[x,z]}
+function eclStrike(m,W){const c=[m.x,m.y,m.z];kgArc([m.x+rand(-1.5,1.5),m.y+20,m.z+rand(-1.5,1.5)],[m.x,m.y+.15,m.z],kcol(W.col||'#ffe9a8'),.3,.1);ring(c,m.r,.4);ring(c,m.r*.5,.28);sparks([m.x,m.y+.4,m.z],[0,1,0],18,[1,.9,.5]);sfx('boom');shake=Math.max(shake,.3);hitstop=Math.max(hitstop,.03);
+ if(!P.dead&&Math.hypot(P.x-m.x,P.z-m.z)<m.r+.25&&P.y<m.y+1.6)hurtPlayer(W.dmg,null);kgAoe(c,m.r,Math.max(1,KG.zhp(Math.max(1,wave))*W.zk),null,{col:W.col||'#ffe9a8'})}
+function eclPetalBurst(m,W){const c=[m.x,m.y,m.z];ring(c,m.r,.45);ring(c,m.r*.55,.3);for(let i=0;i<22;i++)addP({k:'s',x:m.x,y:m.y+.3,z:m.z,vx:rand(-4,4),vy:rand(2,6),vz:rand(-4,4),life:.9,max:.9,size:.16,c:i%2?[1,.93,.9]:[.9,.1,.2]});sfx('boom');shake=Math.max(shake,.22);
+ if(!P.dead&&Math.hypot(P.x-m.x,P.z-m.z)<m.r+.25&&P.y<m.y+1.4)hurtPlayer(W.dmg,null);kgAoe(c,m.r,Math.max(1,KG.zhp(Math.max(1,wave))*W.zk),null,{col:'#e0283c'})}
+function eclStep(){const L=ECL.L;if(!L)return;
+ if(!P.dead&&!mapIn(P.x,P.z,.25)){const q=mapPull(P.x,P.z,.25);P.x=q[0];P.z=q[1]}
+ for(const e of zs){if(!e.alive||e.sea||FLYK[e.kind]||e.kind==='umite'||e.kind==='orohead')continue;if(!mapIn(e.x,e.z,.3)){const q=mapPull(e.x,e.z,.35);e.x=q[0];e.z=q[1]}}
+ if(!TRAIN&&ECL.wv!==wave){ECL.wv=wave;eclPick()}
+ oroStep();
+ for(let i=FIRP.length-1;i>=0;i--){const F=FIRP[i];F.t-=DT;if(F.t<=0){FIRP.splice(i,1);continue}if(!P.dead&&P.dashT<=0&&FRA.fT<=0&&Math.hypot(P.x-F.x,P.z-F.z)<F.r&&P.y<F.y+.9){FRA.fT=FRA.pool.gap;P.inv=0;hurtPlayer(FRA.pool.dmg,null)}}
+ FRA.fT-=DT;
+ const w=ECL.w;{const on=w&&w.k==='ice';ECL.ice=approach(ECL.ice,on?1:0,DT/ECLW.ice.ramp*(on?1:2))}if(ECL.ice<.002)ECL.ice=0;
+ if(!w||state!=='play'&&state!=='dojo')return;w.t+=DT;
+ const W=ECLW[w.k];if(w.k==='ice')return;
+ for(let i=w.m.length-1;i>=0;i--){const m=w.m[i];m.t+=DT;if(m.t>=m.dur){w.m.splice(i,1);if(w.k==='storm')eclStrike(m,W);else eclPetalBurst(m,W)}}
+ w.cd-=DT;if(w.cd<=0&&w.m.length<W.max&&!P.dead){w.cd=rand(...W.gap)*(w.k==='storm'?Math.max(.55,1-(wave-5)*.015):1);const[x,z]=eclMarkPos(W),y=groundAt(x,2.6,z),m={x,z,y,r:W.r,t:0,dur:W.warn};
+  if(w.k==='storm'){m.S={alive:true,x,y,z,s:1,yaw:0,st:'w',kind:'ecl'};peril(m.S,W.warn,{k:'circle',r:W.r,at:[x,z]})}w.m.push(m)}}
+/* marcas de los pétalos y rayos en espera (la tormenta usa los avisos 危 de peril) */
+function eclFxDraw(){const w=ECL.w;if(!w||w.k!=='petal'||!w.m.length)return;const c=kcol('#e0283c'),c2=kcol('#fff4ee');
+ for(const m of w.m){const k=Math.min(1,m.t/m.dur),y=m.y+.07,r=m.r;for(let i=0;i<20;i++){const a=i/20*6.283,b=(i+1)/20*6.283;gl([m.x+Math.cos(a)*r,y,m.z+Math.sin(a)*r],[m.x+Math.cos(b)*r,y,m.z+Math.sin(b)*r],.045,c)}
+  for(let p=0;p<5;p++){const a=p/5*6.283+time*.6,rr=r*.55*(.4+.6*k);gp([m.x+Math.cos(a)*rr,y+.05+.12*Math.sin(time*6+p),m.z+Math.sin(a)*rr],.16+.1*k,p%2?c2:c)}
+  gp([m.x,y+.08,m.z],.1+.2*k,c2)}}
 /* luces, niebla y cielo propios del bosque; al volver, los del estilo que tengas */
-function mapLook(){const hemi=scene.children.find(o=>o.isHemisphereLight);if(MAP===1){const ik=!!KGFX.ink;scene.fog.color.setHex(ik?0xe4d8dc:0xe6cfe4);scene.fog.near=24;scene.fog.far=78;BGC.setHex(ik?0xe4d8dc:0xe6cfe4);hemi.color.setHex(0xffeef6);hemi.groundColor.setHex(0x8a6f9a);hemi.intensity=1;sun.color.setHex(0xffdcc0);sun.intensity=.82;sunDisc.visible=false}else if(MAP===2)ptoLook(hemi);else if(MAP===3)fraLook(hemi);else sunDisc.visible=true}
+function mapLook(){const hemi=scene.children.find(o=>o.isHemisphereLight);if(MAP===1){const ik=!!KGFX.ink;scene.fog.color.setHex(ik?0xe4d8dc:0xe6cfe4);scene.fog.near=24;scene.fog.far=78;BGC.setHex(ik?0xe4d8dc:0xe6cfe4);hemi.color.setHex(0xffeef6);hemi.groundColor.setHex(0x8a6f9a);hemi.intensity=1;sun.color.setHex(0xffdcc0);sun.intensity=.82;sunDisc.visible=false}else if(MAP===2)ptoLook(hemi);else if(MAP===3)fraLook(hemi);else if(MAP===4)eclLook(hemi);else sunDisc.visible=true}
 /* 0 ciudad de la montaña · 1 bosque de cerezos · 2 puerto fantasma. Acepta también true/false de partidas y pruebas antiguas */
-const MAPN=['Ciudad de la montaña','Bosque de cerezos','Puerto Fantasma','Fragua volcánica'];
-function setMap(id){id=id===true?1:id===1||id===2||id===3?id:0;if(id===1&&!FOREST){forestBuild();if(typeof inkScan==='function')inkScan()}
+const MAPN=['Ciudad de la montaña','Bosque de cerezos','Puerto Fantasma','Fragua volcánica','Eclipse del santuario'];
+function setMap(id){id=id===true?1:id===1||id===2||id===3||id===4?id:0;if(id===1&&!FOREST){forestBuild();if(typeof inkScan==='function')inkScan()}
  if(id===2&&!PUERTO){ptoBuild();if(typeof inkScan==='function')inkScan()}
  if(id===3&&!FRAGUA){fraBuild();if(typeof inkScan==='function')inkScan()}
- if(id===MAP)return;MAP=id;BOXES.length=0;BOXES.push(...MAP_BOX[id]);BGN=-1;PHYS.invalidate();BOUND=id===2?PTO.L.bound:id===3?FRA.L.bound:id?FOR.bound:TOWN.bound;if(PUERTO)ptoReset();if(FRAGUA)fraReset();const e=BOUND+1.5;GROUND.x0=GROUND.z0=-e;GROUND.x1=GROUND.z1=e;
- for(const o of MAP0)o.visible=!id;if(FOREST)FOREST.visible=id===1;if(PUERTO)PUERTO.visible=id===2;if(FRAGUA)FRAGUA.visible=id===3;
+ if(id===4&&!ECLIPSE){eclBuild();if(typeof inkScan==='function')inkScan()}
+ if(id===MAP)return;MAP=id;BOXES.length=0;BOXES.push(...MAP_BOX[id]);BGN=-1;PHYS.invalidate();BOUND=id===2?PTO.L.bound:id===3?FRA.L.bound:id===4?ECL.L.bound:id?FOR.bound:TOWN.bound;if(PUERTO)ptoReset();if(FRAGUA)fraReset();if(ECLIPSE)eclReset();const e=BOUND+1.5;GROUND.x0=GROUND.z0=-e;GROUND.x1=GROUND.z1=e;
+ for(const o of MAP0)o.visible=!id;if(FOREST)FOREST.visible=id===1;if(PUERTO)PUERTO.visible=id===2;if(FRAGUA)FRAGUA.visible=id===3;if(ECLIPSE)ECLIPSE.visible=id===4;
  inkApply();hookPoints();decN=decI=0;decGeo.setDrawRange(0,0);hookTarget=null}
-function mapStep(){townStep();if(MAP===2)ptoDraw();if(MAP===3)fraDraw();if(MAP!==1||!FOREST)return;sumiHull();FOREST.userData.pet.uniforms.uT.value=performance.now()/1000;/* los pétalos siguen cayendo en los menús */FOREST.userData.sky.position.copy(camera.position);FOREST.userData.pet.uniforms.uC.value.set(camTX,camTY,camTZ);FOREST.userData.uE.value.copy(camera.position);if(P)FOREST.userData.uP.value.set(P.x,P.y+1,P.z)}
+function mapStep(){townStep();if(MAP===2)ptoDraw();if(MAP===3)fraDraw();if(MAP===4)eclDraw();if(MAP!==1||!FOREST)return;sumiHull();FOREST.userData.pet.uniforms.uT.value=performance.now()/1000;/* los pétalos siguen cayendo en los menús */FOREST.userData.sky.position.copy(camera.position);FOREST.userData.pet.uniforms.uC.value.set(camTX,camTY,camTZ);FOREST.userData.uE.value.copy(camera.position);if(P)FOREST.userData.uP.value.set(P.x,P.y+1,P.z)}
 function segHitsBox(a,b,bx){let t0=0,t1=1;for(const[ai,bi,lo,hi]of[[a[0],b[0],bx.x0,bx.x1],[a[1],b[1],bx.y0,bx.y1],[a[2],b[2],bx.z0,bx.z1]]){const d=bi-ai;if(Math.abs(d)<1e-9){if(ai<lo||ai>hi)return false;continue}let u0=(lo-ai)/d,u1=(hi-ai)/d;if(u0>u1){const t=u0;u0=u1;u1=t}t0=Math.max(t0,u0);t1=Math.min(t1,u1);if(t0>t1)return false}return true}
 /* ventana 窓: abre el hueco si alguna caja corta la línea cámara→rōnin (cabeza, pecho o pies) y lo cierra con muelle cuando no */
 /* cuánto está abierta (CUT.k): la usan la pantalla (cutStep) y la Mesa AR (arSee) */
@@ -2412,7 +2502,7 @@ function hookVault(g){
 }
 
 /* ================= JUGADOR ================= */
-function resetGame(){if(typeof WORM_R!=='undefined'&&WORM_R)WORM_R.hide();if(typeof ROCKS!=='undefined')ROCKS.length=0;if(typeof BPOOLS!=='undefined'){BPOOLS.length=0;FLY.length=0;CORPSES.length=0}if(typeof SIEGE!=='undefined'){SIEGE.held=null;SIEGE.grabReq=null;SIEGE.feathers.length=0;SIEGE.hits.length=0}
+function resetGame(){if(typeof ORR!=='undefined'&&ORR)ORR.hide();if(typeof ORD!=='undefined'){ORD.length=0;ICEP.length=0;ORO.shots=[]}if(typeof WORM_R!=='undefined'&&WORM_R)WORM_R.hide();if(typeof ROCKS!=='undefined')ROCKS.length=0;if(typeof BPOOLS!=='undefined'){BPOOLS.length=0;FLY.length=0;CORPSES.length=0}if(typeof SIEGE!=='undefined'){SIEGE.held=null;SIEGE.grabReq=null;SIEGE.feathers.length=0;SIEGE.hits.length=0}
  P={post:0,postT:0,parryT:0,parryAnim:0,guardBreak:0,trap:null,headT:undefined,headGrace:1,headOff:1,cameJump:false,throwK:null,dashHit:new Set(),peakY:undefined,vault:null,wallRun:null,x:0,y:0,z:-2,vx:0,vy:0,vz:0,r:.28,h:1.8,yaw:0,ryaw:0,heading:0,speed:0,skidT:0,skidTo:0,bank:0,hp:100,inv:0,onGround:true,onHead:null,wall:null,wallN:null,wallLeap:0,dashT:0,dashCd:0,dch:2,dchT:0,dashBuf:0,jumpBuf:0,atkBuf:0,hookBuf:0,coyote:0,wallLock:0,airDash:1,airAtk:0,kickT:0,lastKick:null,lastKickT:0,mantleT:0,mantleN:null,pushT:0,runPh:0,climbPh:0,land:0,leanF:0,atk:null,charge:null,grap:null,comboStep:0,comboGap:9,sinceDash:9,av:[0,0],amv:[0,0],atkFade:null,lastAtk:null,hadAtk:false,blade:0,dead:false,jumping:false,
   J:null,JV:null,bladeL:[.15,-.4,.9],onBack:false};
  const tp=targetPose();P.J=finishPose(...tp.raw);P.JV=P.J.map(()=>[0,0,0]);P.Jdraw=P.J;P.bladeL=tp.blade;
@@ -2977,13 +3067,13 @@ function updateLocomotion(md){
   const want=Math.atan2(md.x,md.z),diff=angDiff(P.heading,want);
   if(onG&&Math.abs(diff)>2.3&&P.speed>3.8&&!P.charge&&W.run!=='bow'){P.skidT=.3;P.skidTo=want;sfx('skid')}
   else{
-   const k=clamp(P.speed/W.spd,0,1),rate=lerp(11,3.4,k)*(onG?1:.45)*(W.turn||1);
+   const k=clamp(P.speed/W.spd,0,1),rate=lerp(11,3.4,k)*(onG?eclIce():.45)*(W.turn||1);
    P.heading=turnTo(P.heading,want,rate*DT);
-   const tp=Math.abs(diff)>1.2&&W.run!=='bow'?.55:1,target=maxS*md.m*tp,acc=(onG?(P.speed<target?14:20):5)*(W.acc||1);
+   const tp=Math.abs(diff)>1.2&&W.run!=='bow'?.55:1,target=maxS*md.m*tp,acc=(onG?(P.speed<target?14:20)*eclIce():5)*(W.acc||1);/* ventisca del Eclipse: el suelo resbala */
    P.speed=approach(P.speed,target,acc*DT);
    {const bt=W.run==='bow'&&(P.bowFace>0||P.charge)&&P.bowTgt&&P.bowTgt.alive;P.yaw=turnTo(P.yaw,bt?Math.atan2(P.bowTgt.x-P.x,P.bowTgt.z-P.z):P.heading,(bt?20:onG?14:8)*DT)}
   }
- }else P.speed=approach(P.speed,0,(onG?18:3)*DT);
+ }else P.speed=approach(P.speed,0,(onG?18*eclIce():3)*DT);
  const F=[Math.sin(P.heading),Math.cos(P.heading)],ovx=P.vx,ovz=P.vz;
  P.vx=F[0]*P.speed;P.vz=F[1]*P.speed;
  const angV=angDiff(prevH,P.heading)/DT;P.bank=lerp(P.bank,clamp(-angV*P.speed*.012,-.35,.35),.15);
@@ -3093,6 +3183,7 @@ function updatePlayer(){
  if(P.y<-6||Math.abs(P.x)>40||Math.abs(P.z)>40){const S=P.safe||[0,0,-2];P.x=S[0];P.y=S[1]+.05;P.z=S[2];P.vx=P.vz=P.vy=0;P.wall=null;P.grap=null;P.throwK=null;P.vault=null;P.atk=null;P.charge=null;P.dashT=0;P.inv=Math.max(P.inv,1.5);P.onGround=true;banner('¡De vuelta!');dust([P.x,P.y,P.z],10,2)}
  if(MAP===2)ptoStep();
  if(MAP===3)fraStep();
+ if(MAP===4)eclStep();
  if(MAP===0&&tick%20===0){for(const z of zs)if(z.alive&&!mapIn(z.x,z.z,-.6)){const q=mapPull(z.x,z.z,1.5);z.x=q[0];z.z=q[1];z.y=groundAt(z.x,30,z.z);z.vy=0}
   if(!P.fly&&!mapIn(P.x,P.z,-.4)){const q=mapPull(P.x,P.z,1);P.x=q[0];P.z=q[1];P.vx=P.vz=0}}
  for(const z of zs)if(z.alive&&z.y<-8){z.x=clamp(z.x,-WB(18),WB(18));z.z=clamp(z.z,-WB(18),WB(18));z.y=groundAt(z.x,30,z.z);z.vy=0}
@@ -3486,7 +3577,7 @@ function updateZombies(){
   if(e.hitN&&e.hitN[1]===0){const n=e.hitN,dn=wx*n[0]+wz*n[2];if(dn<0){wx-=n[0]*dn*1.2;wz-=n[2]*dn*1.2}}
   if(e.slT>time||e.hitN&&e.hitN[1]===0){const q=wSlide(e,wx,wz);wx=q[0];wz=q[1]}
   const wl=Math.hypot(wx,wz)||1;e.dirX=wx/wl;e.dirZ=wz/wl;
-  const crowd=nn>3?.8:1,surge=dxz>12?1.35:1;e.spdNow=e.speed*crowd*surge*(e.slowK??1)*ptoSlow(e)*(e.dcy>time?.25:1)*(e.starT>time?.45:1);
+  const crowd=nn>3?.8:1,surge=dxz>12?1.35:1;e.spdNow=e.speed*crowd*surge*(e.slowK??1)*ptoSlow(e)*eclSlow(e)*(e.dcy>time?.25:1)*(e.starT>time?.45:1);
   }
   forEdge(e);
   const sp0=Math.hypot(e.vx,e.vz);
@@ -3867,7 +3958,7 @@ function drawSpiders(){
 }
 /* ================= YOKAI (mitología japonesa) ================= */
 const YC=h=>new THREE.Color(h);
-const YCOL={shuten:YC(0x8d2a22),okami:YC(0xebe5d8),heike:YC(0x5b3b33),umi:YC(0x2b3038),ooniH2:YC(0xf0ebe0),amj:YC(0x5b3a8c),nure:YC(0x3f8a4a),nureB:YC(0xc9d97a),kurage:YC(0xe58fd6),oni:YC(0xb3261e),oniH:YC(0xe8dcc0),club:YC(0x2a1d14),kappa:YC(0x3f7a3a),shell:YC(0x26361f),dish:YC(0x9fd3e0),kasa:YC(0xa8322b),paper:YC(0xd9b26a),eye:YC(0xffffff),pupil:YC(0x111111),tongue:YC(0xd1242c),kimono:YC(0x5a3a78),face:YC(0xf3e6d8),hair:YC(0x0d0b0b),tengu:YC(0xc0392b),robe:YC(0x2f3d2c),wing:YC(0x151313),ooni:YC(0x2c3b6e),ooniH:YC(0xe0b23a),ooniEye:YC(0xfff07a),mane:YC(0xf1ece4),tigerY:YC(0xe09a1c),tigerB:YC(0x161210),iron:YC(0x34363a),karura:YC(0x4a1418),kface:YC(0xc0392b),kwing:YC(0x1d1416)};
+const YCOL={orochi:YC(0x2a2428),shuten:YC(0x8d2a22),okami:YC(0xebe5d8),heike:YC(0x5b3b33),umi:YC(0x2b3038),ooniH2:YC(0xf0ebe0),amj:YC(0x5b3a8c),nure:YC(0x3f8a4a),nureB:YC(0xc9d97a),kurage:YC(0xe58fd6),oni:YC(0xb3261e),oniH:YC(0xe8dcc0),club:YC(0x2a1d14),kappa:YC(0x3f7a3a),shell:YC(0x26361f),dish:YC(0x9fd3e0),kasa:YC(0xa8322b),paper:YC(0xd9b26a),eye:YC(0xffffff),pupil:YC(0x111111),tongue:YC(0xd1242c),kimono:YC(0x5a3a78),face:YC(0xf3e6d8),hair:YC(0x0d0b0b),tengu:YC(0xc0392b),robe:YC(0x2f3d2c),wing:YC(0x151313),ooni:YC(0x2c3b6e),ooniH:YC(0xe0b23a),ooniEye:YC(0xfff07a),mane:YC(0xf1ece4),tigerY:YC(0xe09a1c),tigerB:YC(0x161210),iron:YC(0x34363a),karura:YC(0x4a1418),kface:YC(0xc0392b),kwing:YC(0x1d1416)};
 const YK_KINDS=['oni','kappa','kasa','rokuro','tengu'];
 // onis de colores: todos cogen y lanzan zombis, pero cada color tiene su propio ataque
 // aka (rojo): mazazo · ao (azul): rápido, lanza 2 zombis seguidos · ki (amarillo): salta y suelta una onda (sáltala) · midori (verde): embiste en línea · kuro (negro): enorme y duro, mazazo más amplio
@@ -3891,7 +3982,7 @@ function ykOnDeath(S){if(S.kind==='kurage'){const gy=groundAt(S.x,S.y+1,S.z);psP
   if(SIEGE.on)for(const b of SIEGE.bots)if(!b.down&&Math.hypot(b.x-p[0],b.z-p[2])<Rr)siegeHurtBot(b,12,{x:p[0],z:p[2]});
   for(const z of zs)if(z.alive&&!z.spider&&!z.kind&&Math.hypot(z.x-p[0],z.z-p[2])<Rr)launchZombie(z,[(z.x-p[0])*3,7,(z.z-p[2])*3])}}
 function oniRaid(n){for(let i=0;i<n;i++){const S=spawnYokai('oni',i/n*Math.PI*2+rand(-.2,.2));S.raid=true;S.spawnT=0}banner('👹 ¡INCURSIÓN ONI! ×'+n);sfx('charge');shake=Math.max(shake,.4)}
-const YK_NAME={karasu:'烏 ¡CUERVOS!',ittan:'綿 ¡ITTAN-MOMEN!',nureonna:'濡 ¡MUJER SERPIENTE! · escupe veneno',kurage:'海 ¡MEDUSAS DE FUEGO! · venenosas',amanojaku:'邪 ¡ARQUERO DE TEJADOS!',oni:'鬼 ¡ONI!',kappa:'河 ¡KAPPA!',kasa:'傘 ¡KASA-OBAKE!',rokuro:'首 ¡ROKUROKUBI!',tengu:'狗 ¡TENGU!',ooni:'鬼 ¡Ō-ONI!',karura:'迦 ¡KARURA!',omukade:'百 ¡ŌMUKADE!',okami:'狼 ¡OKAMI! · manada de lobos',heikegani:'鎧 ¡CANGREJOS ACORAZADOS! · por detrás',umibozu:'海 ¡UMIBŌZU!',shuten:'炎 ¡SHUTEN-DŌJI! · rey de los oni'};
+const YK_NAME={orochi:'龍 ¡YAMATA-NO-OROCHI! · corta sus cabezas',karasu:'烏 ¡CUERVOS!',ittan:'綿 ¡ITTAN-MOMEN!',nureonna:'濡 ¡MUJER SERPIENTE! · escupe veneno',kurage:'海 ¡MEDUSAS DE FUEGO! · venenosas',amanojaku:'邪 ¡ARQUERO DE TEJADOS!',oni:'鬼 ¡ONI!',kappa:'河 ¡KAPPA!',kasa:'傘 ¡KASA-OBAKE!',rokuro:'首 ¡ROKUROKUBI!',tengu:'狗 ¡TENGU!',ooni:'鬼 ¡Ō-ONI!',karura:'迦 ¡KARURA!',omukade:'百 ¡ŌMUKADE!',okami:'狼 ¡OKAMI! · manada de lobos',heikegani:'鎧 ¡CANGREJOS ACORAZADOS! · por detrás',umibozu:'海 ¡UMIBŌZU!',shuten:'炎 ¡SHUTEN-DŌJI! · rey de los oni'};
 let yokaiT=12,raidT=10,raidW=0;
 // director de eventos: entre dos eventos grandes (incursión, Amanojaku, yokai) pasan al menos EV.gap s, y ninguno sale con el jefe vivo
 const EV={gap:14,last:-99,start:10,raidAt:[25,45],raidP:w=>Math.min(.7,.25+.05*w)};
@@ -3906,8 +3997,8 @@ function evBoss(){return zs.some(z=>z.alive&&isBoss(z))}
 function evReady(){return time-EV.last>=EV.gap&&!evBoss()}
 // jefes en el modo normal: cada 5 oleadas (5 Ō-oni, 10 Karura, 15 Ōmukade…)
 const BOSS2=20;/* en la 20 (y cada 20) salen dos jefes a la vez; superarla desbloquea el mapa de prestigio */
-function spBoss(){bossDone=true;const one=kk=>{const S=spawnYokai(kk);if(kk==='karura')Object.assign(S,{gustCd:KAR.gustCd,diveCd:KAR.diveCd,snCd:KAR.snCd,pitch:0,ph:0,flees:0});return S},two=wave%BOSS2===0||forOn()&&wave>=MH().two||wave===CALX.twoW&&calOn('doble'),kk=MAP===3&&forOn()?'shuten':MAP===2&&forOn()?'umibozu':['ooni','karura','omukade'][((Math.round(wave/5)-1)%3+3)%3];
- if(two&&kk==='shuten'){one('shuten');one('ooni')}else if(two&&kk==='umibozu'){one('umibozu');one('ooni')}else if(two){const A=one('ooni'),B=one('karura');const a=Math.atan2(A.x-P.x,A.z-P.z)+Math.PI;B.x=clamp(P.x+Math.sin(a)*13,-WB(18),WB(18));B.z=clamp(P.z+Math.cos(a)*13,-WB(18),WB(18));{const q=ykSpot(B.x,B.z,1);B.x=q[0];B.z=q[1];B.y=q[2]}B.snCd+=4;B.diveCd+=3}else one(kk);if(two&&wave%BOSS2===0&&calOn('doble'))one('omukade');calEscort();banner(two?'👹🦅 ¡DOS JEFES!':kk==='shuten'?'炎 JEFE · SHUTEN-DŌJI':kk==='umibozu'?'海 JEFE · UMIBŌZU':kk==='ooni'?'👹 JEFE · 鬼 Ō-ONI':kk==='karura'?'🦅 JEFE · 迦 KARURA':'🪱 JEFE · 百 ŌMUKADE');shake=Math.max(shake,.5)}
+function spBoss(){bossDone=true;const one=kk=>{const S=spawnYokai(kk);if(kk==='karura')Object.assign(S,{gustCd:KAR.gustCd,diveCd:KAR.diveCd,snCd:KAR.snCd,pitch:0,ph:0,flees:0});return S},two=wave%BOSS2===0||forOn()&&wave>=MH().two||wave===CALX.twoW&&calOn('doble'),kk=MAP===4&&forOn()&&wave>=ORO.from?'orochi':MAP===3&&forOn()?'shuten':MAP===2&&forOn()?'umibozu':['ooni','karura','omukade'][((Math.round(wave/5)-1)%3+3)%3];
+ if(kk==='orochi')one('orochi');else if(two&&kk==='shuten'){one('shuten');one('ooni')}else if(two&&kk==='umibozu'){one('umibozu');one('ooni')}else if(two){const A=one('ooni'),B=one('karura');const a=Math.atan2(A.x-P.x,A.z-P.z)+Math.PI;B.x=clamp(P.x+Math.sin(a)*13,-WB(18),WB(18));B.z=clamp(P.z+Math.cos(a)*13,-WB(18),WB(18));{const q=ykSpot(B.x,B.z,1);B.x=q[0];B.z=q[1];B.y=q[2]}B.snCd+=4;B.diveCd+=3}else one(kk);if(two&&wave%BOSS2===0&&calOn('doble'))one('omukade');calEscort();banner(kk==='orochi'?'龍 JEFE · YAMATA-NO-OROCHI':two?'👹🦅 ¡DOS JEFES!':kk==='shuten'?'炎 JEFE · SHUTEN-DŌJI':kk==='umibozu'?'海 JEFE · UMIBŌZU':kk==='ooni'?'👹 JEFE · 鬼 Ō-ONI':kk==='karura'?'🦅 JEFE · 迦 KARURA':'🪱 JEFE · 百 ŌMUKADE');shake=Math.max(shake,.5)}
 /* suelo de verdad: el terreno, sin tejados, copas ni aleros (de ahí no sabían bajar y la oleada no acababa) */
 function floorAt(x,z){return MAP===0&&TOWN.T?tH(x,z):0}
 /* sitio libre a ras de suelo, el más cercano a (x,z) */
@@ -3917,33 +4008,36 @@ function ykSpot(x,z,r){r=r||.5;for(let k=0;k<40;k++){const a=k*2.4,d=k*.28,X=x+M
 function spawnYokai(kind,ang,opt){
  const a=ang??Math.random()*Math.PI*2;let[x,z]=mapPull(clamp(P.x+Math.sin(a)*13,-WB(18),WB(18)),clamp(P.z+Math.cos(a)*13,-WB(18),WB(18)),1.5),y=0;
  if(FLYK[kind])y=groundAt(x,30,z)+4;else{const q=ykSpot(x,z,.6);x=q[0];z=q[1];y=q[2]}
- const D={nureonna:{s:1,r:.38,h:1.45,hp:3},kurage:{s:.85,r:.4,h:1.3,hp:1.2},karasu:{s:.7,r:.35,h:.7,hp:.9},ittan:{s:1,r:.42,h:1,hp:2.2},amanojaku:{s:.85,r:.3,h:1.5,hp:1.5},oni:{s:1.45,r:.55,h:2.5,hp:5},kappa:{s:.72,r:.3,h:1.1,hp:1},kasa:{s:1,r:.35,h:1.4,hp:1},rokuro:{s:1,r:.3,h:1.75,hp:2},tengu:{s:1,r:.32,h:1.7,hp:2},ooni:{s:2.3,r:1,h:4.3,hp:40},karura:{s:1.6,r:1.1,h:3,hp:KAR.hp},omukade:{s:1.15,r:.95,h:2.0,hp:55},okami:{s:1,r:.36,h:1.1,hp:1.4},heikegani:{s:.8,r:.7,h:.85,hp:2},umibozu:{s:UMI.s,r:2.2,h:3,hp:UMI.hp},shuten:{s:SHU.s,r:SHU.r,h:SHU.h,hp:SHU.hp}}[kind];
+ const D={nureonna:{s:1,r:.38,h:1.45,hp:3},kurage:{s:.85,r:.4,h:1.3,hp:1.2},karasu:{s:.7,r:.35,h:.7,hp:.9},ittan:{s:1,r:.42,h:1,hp:2.2},amanojaku:{s:.85,r:.3,h:1.5,hp:1.5},oni:{s:1.45,r:.55,h:2.5,hp:5},kappa:{s:.72,r:.3,h:1.1,hp:1},kasa:{s:1,r:.35,h:1.4,hp:1},rokuro:{s:1,r:.3,h:1.75,hp:2},tengu:{s:1,r:.32,h:1.7,hp:2},ooni:{s:2.3,r:1,h:4.3,hp:40},karura:{s:1.6,r:1.1,h:3,hp:KAR.hp},omukade:{s:1.15,r:.95,h:2.0,hp:55},okami:{s:1,r:.36,h:1.1,hp:1.4},heikegani:{s:.8,r:.7,h:.85,hp:2},umibozu:{s:UMI.s,r:2.2,h:3,hp:UMI.hp},shuten:{s:SHU.s,r:SHU.r,h:SHU.h,hp:SHU.hp},orochi:{s:ORO.s,r:ORO.r,h:ORO.h,hp:ORO.hp}}[kind];
  const S={spider:true,kind,alive:true,x,y,z,vx:0,vy:0,vz:0,...D,maxHp:D.hp,mini:false,iaiT:0,inRag:null,spawnT:0,stun:0,grounded:true,mass:0,
   yaw:Math.atan2(P.x-x,P.z-z),t:Math.random()*9,st:'walk',stT:0,atkCd:rand(1,2),hurtT:0,ph:0,orb:Math.random()*6.3,zig:1,J:null};
  if(kind==='umibozu')umiSpawn(S);
  if(kind==='shuten'){S.us=SHUTEN.state();S.club=[.15,.45,-.88];S.fz=0}
  if(kind==='omukade'&&window.SRWorm){S.worm=SRWorm.createWorm({x,y,z,yaw:S.yaw,segCount:18,segDist:.72,scale:1});S.lungeCd=4.2;S.whipCd=7.5}
  {const w=Math.max(1,wave),k=(BOSSK[kind]?1+.1*(w-1):1+.15*(w-1))*KG.ykExp**(w-1)*lateK(w,'hp');S.hp=S.maxHp=Math.round(D.hp*k*10)/10} /* yokai y jefes también se endurecen */
+ if(kind==='orochi')oroSpawn(S);
  if(kind==='oni')oniVariant(S);else if(opt&&opt.var==='mini'){S.var='mini';S.vname='';S.vcol=YV.kasa.v.ao.col;S.s=.6;S.r=.22;S.h=.85;S.hp=S.maxHp=1}else ykVariant(S,opt&&opt.var);
  if(kgOn())kgSpawnY(S);zs.push(S);if(!(opt&&opt.quiet)&&BOSSK[kind])banner(S.vname||YK_NAME[kind]);sfx('charge');dust([x,y,z],8,2);return S;
 }
 function yokaiHit(S,hit,dmg){
  if(S.umiB){umiFwd(S,hit,dmg);return}
+ if(S.oroB){oroFwd(S,hit,dmg);return}
  if(!S.alive||S.hurtT>0)return;let bk=1;
  if(S.kind==='umibozu')bk=UMI_F||(S.poT>time?1:UMI.body);
+ if(S.kind==='orochi')bk=ORO_F||(S.poT>time?1:ORO.body);
  if(S.kind==='heikegani'&&hkFront(S)){bk=HKG.front;sparks([S.x,S.y+.6,S.z],[0,1,0],5,[.9,.9,.9]);if(time-(S.dfT||-9)>.3){S.dfT=time;sfx('block')}}
  if(S.kind==='karura'&&mpCurProj){// a distancia: solo desde abajo o por la espalda; los disparos cargados siempre, pero flojos
   const pj=mpCurProj,ax=P.x-S.x,az=P.z-S.z,al=Math.hypot(ax,az)||1,back=(ax*Math.sin(S.yaw)+az*Math.cos(S.yaw))/al<-.35,below=S.y>P.y+1.6;
   if(pj.big||pj.k==='kunai')bk=.35;else if(!(back||below)){sparks([pj.x,pj.y,pj.z],[0,1,0],5,[.8,.8,.8]);if(time-(S.dfT||-9)>.3){S.dfT=time;sfx('parry')}pj.life=0;return}}if(S.kind==='omukade'&&S._wHit){bk=S._wHit.mult;S._wHit=null}if(S.kind==='ooni'){const A=SIEGE.atkFrom||P,ax=A.x-S.x,az=A.z-S.z,al=Math.hypot(ax,az)||1;if((ax*Math.sin(S.yaw)+az*Math.cos(S.yaw))/al<-.35){bk=2.5;sparks([S.x,S.y+S.h*.6,S.z],[0,1,0],12,[1,.85,.3]);if(time-(S.bkT||-9)>2){S.bkT=time;banner('¡POR LA ESPALDA! ×2,5')}}}S.hp-=kgOn()?kgYDmg(S,hit,dmg,bk):(dmg||1)*bk*(hit&&hit.proc?1:(SM.dmg||1));if(bpoOn(S)){if(S.poT>time&&!(hit&&hit.proc))bpoExec(S);else bpoAdd(S,(mpCurProj?BPO.proj:BPO.hit)*(bk>1?BPO.back/BPO.hit:1)*(hit&&hit.proc?.4:1))}if(kgOn())kgBossPhase(S);S.hurtT=S.kind==='karura'?.1:.28;
- const v=(hit&&hit.vel)||[0,2,0],c=[S.x,S.y+S.h*.55,S.z],heavy=S.kind==='karura'?.02:S.kind==='ooni'||S.kind==='shuten'?.04:S.kind==='oni'?.25:.6;if(S.kind==='ooni'&&S.st==='hold'&&SIEGE.held)SIEGE.mash+=1.5;
+ const v=(hit&&hit.vel)||[0,2,0],c=[S.x,S.y+S.h*.55,S.z],heavy=S.kind==='karura'?.02:S.kind==='ooni'||S.kind==='shuten'||S.kind==='orochi'?.04:S.kind==='oni'?.25:.6;if(S.kind==='ooni'&&S.st==='hold'&&SIEGE.held)SIEGE.mash+=1.5;
  if(S.hp>0){S.vx+=v[0]*heavy;S.vz+=v[2]*heavy;if(S.kind!=='tengu')S.vy=Math.max(S.vy,2*heavy);spray(c,v,10,4,.7);sparks(c,v,6,[1,.85,.5]);sfx(hit&&hit.blunt?'blunt':'slice');hitstop=Math.max(hitstop,.05);shake=Math.max(shake,.1);
   if(S.kind==='oni'&&(S.st==='wind'||S.st==='throw')&&dmg>=1){if(S.st==='throw'&&S.grab){const z=addZombie(S.x+1,S.y,S.z,S.grab.mini);S.grab=null}S.st='rec';S.stT=.5}return}
- S.alive=false;kills++;combo++;comboT=2.4;comboPop=1;if(S.kind==='umibozu')umiDie(S);if(S.kind==='shuten')shuDie(S);onKill(S,hit);if(isBoss(S))hvfx('boss',S.x,(S.y||0)+.2,S.z);
+ S.alive=false;kills++;combo++;comboT=2.4;comboPop=1;if(S.kind==='umibozu')umiDie(S);if(S.kind==='shuten')shuDie(S);if(S.kind==='orochi')oroDie(S);onKill(S,hit);if(isBoss(S))hvfx('boss',S.x,(S.y||0)+.2,S.z);
  spray(c,v,30,7,.9);sparks(c,v,10,[1,.6,.4]);debris(c,10);sfx(hit&&hit.blunt?'blunt':'slice');hitstop=Math.max(hitstop,.08);shake=Math.max(shake,.2);
  if(S.kind==='okami')okDie(S,v);else if(S.kind==='heikegani')hkDie(S,v);else if(S.kind==='shuten'){}else if(S.J&&rags.length<MAX_RAGS+4){const r=makeRag(S.J,[v[0]*.6,Math.max(3,v[1]),v[2]*.6],YK_BODY(S));r.hr=.15*S.s;if(S.kind==='oni'){r.oni=S.s;r.yaw=S.yaw}if(S.kind==='ooni'){r.ooni=S.s;r.yaw=S.yaw}if(S.kind==='kappa'||S.kind==='tengu'){r.ykm=S.kind;r.ykv=S.var;r.yks=S.s;r.yaw=S.yaw}rags.push(r)}
  else smoke(c,4);
  ykOnDeath(S);
- banner(S.kind==='shuten'?'炎 ¡SHUTEN-DŌJI DERROTADO!':S.kind==='umibozu'?'海 ¡UMIBŌZU DERROTADO!':S.kind==='omukade'?'🪱 ¡ŌMUKADE DERROTADO!':S.kind==='karura'?'🦅 ¡KARURA DERROTADO!':S.kind==='ooni'?'👹 ¡Ō-ONI DERROTADO!':S.kind==='oni'?'¡ONI ABATIDO!':'');
+ banner(S.kind==='orochi'?'龍 ¡YAMATA-NO-OROCHI DERROTADO!':S.kind==='shuten'?'炎 ¡SHUTEN-DŌJI DERROTADO!':S.kind==='umibozu'?'海 ¡UMIBŌZU DERROTADO!':S.kind==='omukade'?'🪱 ¡ŌMUKADE DERROTADO!':S.kind==='karura'?'🦅 ¡KARURA DERROTADO!':S.kind==='ooni'?'👹 ¡Ō-ONI DERROTADO!':S.kind==='oni'?'¡ONI ABATIDO!':'');
 }
 function YK_BODY(S){return S.kind==='shuten'?YCOL.shuten:S.kind==='karasu'?YCOL.pupil:S.kind==='ittan'?YCOL.ooniH2:S.vcol&&S.kind!=='oni'?S.vcol:S.kind==='oni'&&S.var?ONI_V[S.var].col:S.kind==='karura'?YCOL.karura:S.kind==='ooni'?YCOL.ooni:S.kind==='oni'?YCOL.oni:S.kind==='kappa'?YCOL.kappa:S.kind==='rokuro'?YCOL.kimono:S.kind==='tengu'?YCOL.robe:S.kind==='amanojaku'?YCOL.amj:S.kind==='nureonna'?YCOL.face:S.kind==='kurage'?YCOL.kurage:S.kind==='okami'?YCOL.okami:S.kind==='heikegani'?YCOL.heike:S.kind==='umibozu'?YCOL.umi:YCOL.kasa}
 /* 狼 lobo: números, paso a mundo (mismo giro que zmodel: x local → derecha del yaw), palos de respaldo y muerte (cae de lado y arde) */
@@ -4398,7 +4492,7 @@ function updateRocks(){for(let i=ROCKS.length-1;i>=0;i--){const R=ROCKS[i];R.t+=
   const gy=groundAt(R.x,R.y+.5,R.z);if(R.y<=gy+.2||R.t>4||pointBox(R.x,R.y,R.z)&&pointBox(R.x,R.y,R.z)!==GROUND){const p=[R.x,Math.max(gy,R.y),R.z];ring(p,1.8,.35);dust(p,14,2.4,true);sfx('blunt');shake=Math.max(shake,.12);
    for(const z of zs)if(z.alive&&!z.kind&&!z.spider&&Math.hypot(z.x-p[0],z.z-p[2])<1.6)launchZombie(z,[(z.x-p[0])*3,7,(z.z-p[2])*3]);ROCKS.splice(i,1);zombieLand(R,p)}}}
 function zombieLand(R,p){const z=addZombie(p[0],p[1],p[2],R.mini);const zz=z||zs[zs.length-1];if(zz){zz.spawnT=0;try{launchZombie(zz,[R.vx*.3,4,R.vz*.3])}catch(e){}}}
-function ykClimb(S){if(S.kind==='amanojaku'||S.kind==='kurage'||S.kind==='oni'||S.kind==='ooni'||S.kind==='shuten'||S.kind==='karura'||S.kind==='tengu'||S.st==='air'||S.st==='neck')return;const dx=P.x-S.x,dz=P.z-S.z,d=Math.hypot(dx,dz)||1,fx=dx/d,fz=dz/d,r=(S.r||.35)+.25;
+function ykClimb(S){if(S.kind==='orochi'||S.kind==='orohead'||S.kind==='amanojaku'||S.kind==='kurage'||S.kind==='oni'||S.kind==='ooni'||S.kind==='shuten'||S.kind==='karura'||S.kind==='tengu'||S.st==='air'||S.st==='neck')return;const dx=P.x-S.x,dz=P.z-S.z,d=Math.hypot(dx,dz)||1,fx=dx/d,fz=dz/d,r=(S.r||.35)+.25;
  const b=pointBox(S.x+fx*r,S.y+.7,S.z+fz*r);if(b&&b!==GROUND&&(P.y>S.y+.6||d>1.5)){S.climbT=.15;S.vy=Math.max(S.vy,S.kind==='kasa'?6:4.8);S.vx=fx*1.2;S.vz=fz*1.2;S.yaw=Math.atan2(dx,dz);if(tick%8===0)dust([S.x+fx*r,S.y+.4,S.z+fz*r],1,.6)}
  else{const b2=pointBox(S.x+fx*r,S.y+.08,S.z+fz*r);if(b2&&b2!==GROUND&&b2.y1-S.y<1.1&&b2.y1>S.y){S.y=b2.y1+.03;S.x+=fx*r;S.z+=fz*r;S.vy=0;S.climbT=0}else if(S.climbT>0)S.climbT-=DT}}
 function drawRocks(){for(const R of ROCKS)drawTumbler([R.x,R.y,R.z],R.spin,Math.atan2(R.vx,R.vz),R.mini?.55:1)}
@@ -4509,9 +4603,90 @@ YK.omukade={
   WORM_R.sync(S.worm,{hurt:S.hurtT>.15,stunned:S.poT>time,peril:S.st==='lunge_tel'||S.st==='whip_tel',ink:!!KGFX.ink&&quality>0,time});
  }
 };
+/* 龍 Yamata-no-Orochi (15 dic 2026, c2-9): jefe final del Eclipse del santuario, de la oleada 25 en adelante. Hidra de 8 cabezas (SRWorm.createHydra) sobre un cuerpo central.
+ Cada cuello es una cadena de largo fijo anclada al cuerpo (nunca se estira ni se dobla de más). Cada cabeza es un objetivo propio (kind orohead, como las manos del Umibōzu)
+ con su vida: los golpes a una cabeza restan de ella Y de la vida del jefe; al caer su vida se corta (SRWorm.severHead) y el jefe pierde ORO.sever de su vida de golpe.
+ El cuerpo recibe ×ORO.body (casi nada); roto de postura 幹 recibe ×1 y los cuellos caen. 殺 corta ORO.execHeads cabezas. Muere al cortar la última cabeza o con vida 0.
+ Ataques por cabeza, siempre con aviso 危: mordisco en línea (cabeza atrás, lanza, queda en el suelo ORO.bite.rec s: ahí recibe ×ORO.headOpen) y escupitajo en círculo
+ con el elemento de la cabeza (fuego: charco; veneno: charco tóxico; hielo: zona que frena). Como mucho ORO.maxAtk cabezas a la vez. */
+const ORO={from:25,hp:110,s:1,r:2.7,h:3.3,spd:1.6,keep:5,leash:6.5,body:.25,head:1,headOpen:1.5,headHp:.075,sever:.04,execHeads:2,maxAtk:2,gap:[.9,1.7],cd:[1.2,3],
+ bite:{wind:.9,rec:1.0,dmg:26,w:.95,knock:6,reach:7.2},
+ spit:{wind:.8,fly:.55,r:2.1,dmg:14,iceR:2.4,iceT:5,fireT:6,gap:[4.5,8],min:4,p:.5},
+ el:['fire','poison','ice','fire','poison','ice','fire','poison'],col:{fire:0xff7a1a,poison:0x7cff5a,ice:0x8fe3ff},rgb:{fire:[1,.5,.12],poison:[.5,1,.35],ice:[.6,.9,1]}},
+ ORD=[],ICEP=[];
+let ORR=null,ORO_F=0;
+function oroSpawn(S){const U=ORO,q=ykSpot(0,0,2.8);S.x=S.cx=q[0];S.z=S.cz=q[1];S.y=q[2];S.sea=false;S.gCd=2.2;S.cut=0;
+ if(!window.SRWorm)return;S.hydra=SRWorm.createHydra({x:S.x,y:S.y,z:S.z,yaw:S.yaw,scale:U.s});S.hd=[];
+ for(let i=0;i<8;i++){const H={kind:'orohead',spider:true,alive:true,oroB:S,i,x:S.x,y:S.y+2,z:S.z,vx:0,vy:0,vz:0,s:1,r:1.05,h:1.5,hp:1e9,maxHp:1e9,mini:false,iaiT:0,spawnT:0,stun:0,hurtT:0,yaw:S.yaw,t:0,st:'idle',stT:0,atkCd:1e9,J:null};zs.push(H);
+  S.hd.push({i,H,el:U.el[i],st:'idle',t:0,cd:rand(...U.cd),dead:false,hp:0,max:0,tgt:null,face:null,k:null,jaw:null,lock:null})}
+ oroHeadHp(S);ring([S.x,S.y,S.z],7,.8);shake=Math.max(shake,.5)}
+/* la vida de cada cabeza sale de la del jefe (que ya sube con la oleada) */
+function oroHeadHp(S){for(const h of S.hd){h.max=h.hp=S.maxHp*ORO.headHp}}
+/* golpe a una cabeza: pasa al jefe ×ORO.head (×ORO.headOpen si está en el suelo tras morder o si el jefe está roto) y baja la vida de la cabeza */
+function oroFwd(H,hit,dmg){const B=H.oroB,h=B&&B.hd&&B.hd[H.i];if(!B||!B.alive||!h||h.dead||H.hurtT>0)return;H.hurtT=.12;if(B.hdM!==B.maxHp){B.hdM=B.maxHp;oroHeadHp(B)}
+ ORO_F=ORO.head*(h.st==='rec'||B.poT>time?ORO.headOpen:1);const hp0=B.hp;B.hurtT=0;yokaiHit(B,hit,dmg);ORO_F=0;if(!B.alive)return;
+ h.hp-=Math.max(0,hp0-B.hp);sparks([H.x,H.y+.2,H.z],[0,1,0],6,[1,.8,.5]);if(h.hp<=0)oroSever(B,h)}
+/* corta una cabeza: cae rodando, el cuello queda en un muñón y el jefe pierde vida de golpe */
+function oroSever(B,h){if(h.dead||!B.alive||!B.hydra)return;const r=SRWorm.severHead(B.hydra,h.i,[rand(-3,3),5,rand(-3,3)]);if(!r)return;h.dead=true;h.st='dead';h.H.alive=false;B.cut++;
+ const p=r.p,c=r.stump;spray(p,[0,4,0],30,7,.9);sparks(p,[0,1,0],16,[1,.4,.3]);spray(c,[0,3,0],18,5,.8);ring([c[0],c[1]-1,c[2]],2,.4);sfx('slice');hitstop=Math.max(hitstop,.09);shake=Math.max(shake,.35);hvfx('shinobi',p[0],p[1],p[2],{scale:.8});
+ kgNum([p[0],p[1]+1,p[2]],'殺',1.8,'#ff2a2a');bpoAdd(B,.1);B.hp-=B.maxHp*ORO.sever;
+ if(B.hd.every(q=>q.dead)||B.hp<=0){B.hp=1e-4;B.hurtT=0;yokaiHit(B,{proc:true,kgAbs:1e-3,vel:[0,3,0]},1)}}
+/* 殺: la ejecución corta las cabezas más cercanas al rōnin */
+function oroExec(S){if(!S.hd)return;const l=S.hd.filter(h=>!h.dead).sort((a,b)=>Math.hypot(a.H.x-P.x,a.H.z-P.z)-Math.hypot(b.H.x-P.x,b.H.z-P.z));for(let i=0;i<ORO.execHeads&&i<l.length&&S.alive;i++)oroSever(S,l[i])}
+function oroDie(S){if(S.hydra)ORD.push({H:S.hydra,t:0});for(const h of S.hd||[])h.H.alive=false;ring([S.x,S.y,S.z],8,.8);shake=Math.max(shake,.6)}
+function oroDeadStep(){for(let i=ORD.length-1;i>=0;i--){const D=ORD[i];D.t+=DT;SRWorm.stepHydra(D.H,DT,time,{limp:true,groundAtFn:(x,z)=>groundAt(x,3,z)});if(tick%4===0)ashPuff(D.H.x+rand(-2,2),D.H.y+rand(.5,2.5),D.H.z+rand(-2,2),1);if(D.t>3.6)ORD.splice(i,1)}}
+/* una cabeza: estados idle → tell (mordisco) → bite → rec · idle → spitW (escupitajo) → spit → idle */
+function oroHead(S,h,dh){const U=ORO,Hd=S.hydra,an=SRWorm.hydraAnchor(Hd,h.i),H=h.H,tip=Hd.heads[h.i].tip,gy=groundAt(an.p[0],S.y+3,an.p[2]);h.k=null;h.jaw=null;
+ if(h.st==='idle'){h.tgt=null;h.face=null;return}
+ const L=h.lock;
+ if(h.st==='tell'){const f=[Math.sin(L.yaw),0,Math.cos(L.yaw)];h.tgt=[an.p[0]-f[0]*.8,gy+3.7,an.p[2]-f[2]*.8];h.face=[f[0],-.35,f[2]];h.k=30;h.jaw=.9;
+  if(h.t>=U.bite.wind){h.st='bite';H.st='bite';h.t=0;h.hit=false;sfx('whoosh')}}
+ else if(h.st==='bite'){h.tgt=L.end;h.face=[Math.sin(L.yaw),-.5,Math.cos(L.yaw)];h.k=420;h.jaw=.95;
+  if(!h.hit&&h.t>=.1){h.hit=true;oroBiteHit(S,h,an);dust([L.end[0],gy,L.end[2]],8,2,true);ring([L.end[0],gy,L.end[2]],1.4,.3)}
+  if(h.t>=.32){h.st='rec';H.st='rec';h.t=0}}
+ else if(h.st==='rec'){h.tgt=L.end;h.face=[Math.sin(L.yaw),-.3,Math.cos(L.yaw)];h.jaw=.4;if(h.t>=U.bite.rec){h.st='idle';H.st='idle';h.cd=rand(...U.cd)}}
+ else if(h.st==='spitW'){const f=[Math.sin(L.yaw),0,Math.cos(L.yaw)];h.tgt=[an.p[0]-f[0]*.5,gy+4.6,an.p[2]-f[2]*.5];h.face=[f[0],.25,f[2]];h.k=26;h.jaw=.35;
+  if(h.t>=U.spit.wind){h.st='spit';H.st='spit';h.t=0;h.jaw=1;const m=SRWorm.hydraMouth(Hd,h.i);ORO.shots=ORO.shots||[];ORO.shots.push({a:m,b:L.end,t:0,T:U.spit.fly,el:h.el,B:S});sfx('whoosh');tell(H,1.2)}}
+ else if(h.st==='spit'){h.tgt=h.tgt;h.face=[Math.sin(L.yaw),.1,Math.cos(L.yaw)];h.jaw=1;if(h.t>=.5){h.st='idle';H.st='idle';h.cd=rand(...U.cd)}}}
+/* el mordisco da si el rōnin está en la línea (desde el cuello hacia donde miraba al fijar el golpe) */
+function oroBiteHit(S,h,an){const U=ORO.bite,L=h.lock,f=[Math.sin(L.yaw),Math.cos(L.yaw)],dx=P.x-an.p[0],dz=P.z-an.p[2],al=dx*f[0]+dz*f[1],la=dx*f[1]-dz*f[0];
+ if(!P.dead&&al>-.4&&al<L.len&&Math.abs(la)<U.w+.3&&P.y<L.end[1]+2.2){hurtPlayer(U.dmg,S);if(P.hp>0&&!P.dead&&P.inv>0){P.vx=f[0]*U.knock;P.vz=f[1]*U.knock}}}
+function oroAttack(S,h,spit){const U=ORO,Hd=S.hydra,an=SRWorm.hydraAnchor(Hd,h.i),H=h.H,yaw=Math.atan2(P.x-an.p[0],P.z-an.p[2]),d=Math.hypot(P.x-an.p[0],P.z-an.p[2]);h.t=0;
+ if(spit){const ex=P.x+P.vx*.25,ez=P.z+P.vz*.25,ey=groundAt(ex,P.y+1.5,ez);h.lock={yaw:Math.atan2(ex-an.p[0],ez-an.p[2]),end:[ex,ey,ez]};h.st='spitW';H.st='spitW';
+  peril(H,U.spit.wind+U.spit.fly,{k:'circle',r:U.spit.r,at:[ex,ez],sts:['spitW','spit']});sfx('charge');return}
+ const len=Math.min(U.bite.reach,d+1.2),ey=groundAt(P.x,P.y+1.5,P.z)+.5;h.lock={yaw,len,end:[an.p[0]+Math.sin(yaw)*(len-.6),ey,an.p[2]+Math.cos(yaw)*(len-.6)]};h.st='tell';H.st='tell';
+ peril(H,U.bite.wind,{k:'line',len,w:U.bite.w,yaw,at:[an.p[0],an.p[2]],sts:['tell']});sfx('charge');tell(H,1.2)}
+/* escupitajos en vuelo y zonas de hielo; lo llama eclStep (el jefe solo sale en el Eclipse y en el dojo) */
+function oroStep(){const sh=ORO.shots;
+ if(sh)for(let i=sh.length-1;i>=0;i--){const s=sh[i];s.t+=DT;if(s.t<s.T)continue;sh.splice(i,1);const U=ORO.spit,[x,y,z]=s.b,B=s.B;ring([x,y,z],U.r,.4);ring([x,y,z],U.r*.5,.3);sparks([x,y+.3,z],[0,1,0],16,ORO.rgb[s.el]);sfx('boom');shake=Math.max(shake,.22);
+  const inside=!P.dead&&Math.hypot(P.x-x,P.z-z)<U.r+.25&&P.y<y+1.6;if(inside)hurtPlayer(U.dmg,B&&B.alive?B:null);
+  if(s.el==='fire')firePool(x,z,U.r*.85,U.fireT);else if(s.el==='poison'){psPuddle(x,z,U.r,6);if(inside&&P.dashT<=0)psApply()}else ICEP.push({x,z,y,r:U.iceR,t:U.iceT,max:U.iceT})}
+ for(let i=ICEP.length-1;i>=0;i--){const F=ICEP[i];F.t-=DT;if(F.t<=0){ICEP.splice(i,1);continue}if(!P.dead&&P.dashT<=0&&Math.hypot(P.x-F.x,P.z-F.z)<F.r&&P.y<F.y+.9){P.pvSlowT=Math.max(P.pvSlowT||0,.4);P.pvSlowK=.55}}}
+function oroFxDraw(){const sh=ORO.shots;if(sh)for(const s of sh){const k=Math.min(1,s.t/s.T),c=kcol('#'+ORO.col[s.el].toString(16).padStart(6,'0'));for(let j=0;j<4;j++){const q=Math.max(0,k-j*.06),p=[s.a[0]+(s.b[0]-s.a[0])*q,s.a[1]+(s.b[1]-s.a[1])*q+Math.sin(q*3.1416)*2.2,s.a[2]+(s.b[2]-s.a[2])*q];gp(p,.22-j*.04,c)}}
+ if(ICEP.length){const c=kcol('#8fe3ff'),c2=kcol('#f4fbff');for(const F of ICEP){const f=Math.min(1,F.t/.6),r=F.r*f;for(let k=0;k<2;k++){const rr=r*(k?.6:1);for(let i=0;i<14;i++){const a=i/14*6.283,b=(i+1)/14*6.283;gl([F.x+Math.cos(a)*rr,F.y+.06,F.z+Math.sin(a)*rr],[F.x+Math.cos(b)*rr,F.y+.06,F.z+Math.sin(b)*rr],.06,k?c2:c)}}
+  for(let i=0;i<4;i++){const a=time*.9+i*1.57+F.x;gp([F.x+Math.cos(a)*r*.5,F.y+.12,F.z+Math.sin(a)*r*.5],.1,c2)}}}}
+YK.orochi={
+ update(S,dh){const U=ORO,Hd=S.hydra;if(!Hd||!S.hd)return;if(S.hdM!==S.maxHp){S.hdM=S.maxHp;oroHeadHp(S)}
+  /* cuerpo: se acerca despacio sin salir del círculo del santuario */
+  const dx=P.x-S.x,dz=P.z-S.z,want=dh>U.keep?U.spd:0;S.yaw=turnTo(S.yaw,Math.atan2(dx,dz),1.3*DT);S.vx+=(dx/(dh||1)*want-S.vx)*Math.min(1,DT*2);S.vz+=(dz/(dh||1)*want-S.vz)*Math.min(1,DT*2);S.vy-=G*DT;moveBody(S);
+  {const ex=S.x-S.cx,ez=S.z-S.cz,cr=Math.hypot(ex,ez);if(cr>U.leash){S.x=S.cx+ex/cr*U.leash;S.z=S.cz+ez/cr*U.leash}}
+  const live=S.hd.filter(h=>!h.dead);let busy=0;for(const h of live){h.t+=DT;h.cd-=DT;oroHead(S,h,dh);if(h.st!=='idle')busy++}
+  S.gCd-=DT;if(S.gCd<=0&&busy<U.maxAtk&&!P.dead&&live.length){
+   const c=live.filter(h=>h.st==='idle'&&h.cd<=0).map(h=>{const a=SRWorm.hydraAnchor(Hd,h.i);return{h,d:Math.hypot(P.x-a.p[0],P.z-a.p[2])}}).filter(q=>q.d<U.bite.reach+.4).sort((a,b)=>a.d-b.d).slice(0,3);
+   if(c.length){const q=c[(Math.random()*c.length)|0],spit=q.d>U.spit.min&&Math.random()<U.spit.p;oroAttack(S,q.h,spit);S.gCd=rand(...U.gap)*Math.max(.55,1-.06*S.cut)}else S.gCd=.3}},
+ pose(S){const Hd=S.hydra;if(!Hd||!S.hd||!window.SRWorm)return;const lim=S.poT>time;
+  if(lim)for(const h of S.hd)if(!h.dead&&h.st!=='idle'){h.st='idle';h.H.st='idle';h.t=0;h.tgt=null;h.face=null}
+  const tips=[],faces=[],ks=[],jaws=[];for(const h of S.hd){if(h.dead)continue;tips[h.i]=h.tgt;faces[h.i]=h.face;ks[h.i]=h.k;jaws[h.i]=h.jaw}
+  SRWorm.stepHydra(Hd,DT,time,{tips,faces,ks,jaws,limp:lim,groundAtFn:(x,z)=>groundAt(x,S.y+4,z),pos:[S.x,S.y,S.z,S.yaw]});
+  for(const h of S.hd){if(h.dead)continue;const t=Hd.heads[h.i].tip;h.H.x=t[0];h.H.z=t[2];h.H.y=t[1]-.75;h.H.yaw=S.yaw}},
+ draw(S){const Hd=S.hydra;if(!Hd||!S.hd||!window.SRWorm)return;if(!ORR)ORR=SRWorm.createHydraRenderer({THREE,scene});ORO.on=1;blobShadow(S.x,S.y,S.z,3.6);
+  const hit=S.hurtT>.15;ORR.sync(Hd,S.hd.map(h=>({col:ORO.col[h.el],tel:h.st==='tell'||h.st==='spitW',hit})),{hurt:hit,stunned:S.poT>time,ink:!!KGFX.ink&&quality>0,time})}};
+/* las cabezas: objetivos que siguen a su cuello; los golpes pasan al jefe (oroFwd) */
+YK.orohead={update(S){const B=S.oroB;if(!B||!B.alive){S.alive=false;return}S.vx=S.vy=S.vz=0;S.stun=0},pose(){},draw(){}};
+function oroFrame(){if(!ORR)return;if(ORO.on){ORO.on=0;return}if(ORD.length){const D=ORD[0];ORR.sync(D.H,[],{fade:clamp((D.t-1.2)/2.2,0,1),time});return}ORR.hide()}
 const BPO={hit:.04,back:.075,proj:.015,pd:.25,rest:2.5,decay:.12,stun:3.2,exec:.18,cd:6};
 /* jefes: única lista. Todo lo que sea «solo jefes» o «jefes no» pregunta aquí (14 dic 2026: el ciempiés se quedaba fuera) */
-const BOSSK={ooni:1,karura:1,omukade:1,umibozu:1,shuten:1};
+const BOSSK={ooni:1,karura:1,omukade:1,umibozu:1,shuten:1,orochi:1};
 function isBoss(S){return!!S&&BOSSK[S.kind]===1}
 function bpoOn(S){return isBoss(S)}
 function bpoAdd(S,v){if(S.disT>time)v*=ABOSS.discord.post;if(!bpoOn(S)||!S.alive||S.poT>time||time<(S.poCd||0))return;S.po=Math.min(1,(S.po||0)+v);S.poH=time;
@@ -4524,7 +4699,7 @@ function bpoBreak(S){hyoHeal();S.poT=time+BPO.stun;S.po=1;S.st='walk';S.stT=0;S.
 function bpoStun(S){S.vx*=.85;S.vz*=.85;S.x+=S.vx*DT;S.z+=S.vz*DT;const gy=groundAt(S.x,(S.y||0)+2,S.z);S.vy=(S.vy||0)-22*DT;S.y=Math.max(gy,(S.y||0)+S.vy*DT);if(S.y<=gy)S.vy=0;
  if(S.poT-time<DT*1.5){S.po=0;S.poCd=time+BPO.cd}}
 function bpoRest(S){if(time-(S.poH||0)>BPO.rest)S.po=Math.max(0,S.po-BPO.decay*DT)}
-function bpoExec(S){const c=[S.x,(S.y||0)+S.h*.6,S.z];S.hp-=S.maxHp*(BPO.exec+(mtOn()?MTS.exec:0));mtSt('exec');lgCheck();S.poT=0;S.po=0;S.poCd=time+BPO.cd;S.hurtT=.5;
+function bpoExec(S){const c=[S.x,(S.y||0)+S.h*.6,S.z];S.hp-=S.maxHp*(BPO.exec+(mtOn()?MTS.exec:0));mtSt('exec');lgCheck();S.poT=0;S.po=0;S.poCd=time+BPO.cd;S.hurtT=.5;if(S.kind==='orochi')oroExec(S);
  if(S.kind==='omukade'&&S.worm&&window.SRWorm){for(const q of SRWorm.severTail(S.worm,2)){spray([q[0],q[1],q[2]],[0,5,0],26,7,.9);sparks([q[0],q[1],q[2]],[0,2,0],14,[1,.4,.3]);debris([q[0],q[1],q[2]],8)}}
  inkSlash('#c8102e');hvfx('shinobi',c[0],c[1],c[2],{scale:Math.min(1.4,S.s||1)});sfx('iai');slowT=Math.max(slowT,.45);hitstop=Math.max(hitstop,.14);shake=Math.max(shake,.45);negFlash(.09);kgVib([40,30,90],true);
  spray(c,[0,4,0],40,8,1);sparks(c,[0,1,0],20,[1,.5,.4]);ring([S.x,S.y||0,S.z],3.2,.5);kgNum([S.x,(S.y||0)+S.h+.4,S.z],'殺',2.6,'#ff2a2a');banner('殺 ¡EJECUCIÓN!')}
@@ -4541,15 +4716,15 @@ function updateYokai(){
   YK[S.kind].pose(S);
   if(S.climbT>0&&S.J){const k=Math.sin(S.t*14),F=[Math.sin(S.yaw),0,Math.cos(S.yaw)];for(const[i,s2]of[[5,1],[7,-1]]){const j=S.J[i];if(j){j[1]=S.y+S.h*(1.05+.12*k*s2);j[0]=S.x+F[0]*.35;j[2]=S.z+F[2]*.35}}}
  }
- if(!SIEGE.on)updateRocks();if(OKD.length)okDeadStep();if(HKD.length)hkDeadStep();if(UMD.length)umiDeadStep();if(SHD.length)shuDeadStep()
+ if(!SIEGE.on)updateRocks();if(OKD.length)okDeadStep();if(HKD.length)hkDeadStep();if(UMD.length)umiDeadStep();if(SHD.length)shuDeadStep();if(ORD.length)oroDeadStep()
 }
 function drawYokai(){let kk=null,kd=1e9;for(const S of zs){if(!S.kind||!S.alive)continue;if(S.kind==='oni'&&(S.st==='wind'||S.st==='hop'||S.st==='cwind')||S.kind==='tengu'&&S.st==='tell'||S.kind==='ooni'&&(S.st==='sweepW'||S.st==='reach'||S.st==='crouch')||S.kind==='karura'&&(S.st==='rear'||S.st==='rise'||S.st==='grab')){const d=Math.hypot(S.x-P.x,S.z-P.z);if(d<kd){kd=d;kk=S}}}
  {const bt=P&&P.bowTgt&&P.bowTgt.alive&&!P.dead?P.bowTgt:null;bowSp.visible=!!bt&&(state==='play'||state==='dojo');if(bt){bowSp.position.set(bt.x,bt.y+(bt.h||1.8)*.6,bt.z);const sc=.7+Math.sin(time*9)*.06;bowSp.scale.set(sc,sc,1);bowSp.material.rotation=time*1.5}}
  {const S=P&&P.sky;skyRet.visible=!!(S&&S.ph==='aim');if(skyRet.visible){skyRet.position.set(S.tc[0],S.gy+.06,S.tc[2]);const k=(S.sp||1)*(1+Math.sin(time*10)*.04);skyRet.scale.set(k,k,k)}}
  kikenSp.visible=!!kk&&state==='play';if(kk)kikenSp.position.set(kk.x,kk.y+kk.h*(kk.kind==='oni'?1.25*(kk.s/1.45):kk.kind==='ooni'?1.1:kk.kind==='karura'?1.25:1.4)+.4+Math.sin(time*20)*.04,kk.z);
 if(WORM_R&&!zs.some(S=>S.alive&&S.kind==='omukade'))WORM_R.hide();
-for(const S of zs){if(!S.kind||!S.alive)continue;if(!S.J&&S.kind!=='kasa'&&S.kind!=='omukade')YK[S.kind].pose(S);
- const col=S.hurtT>.18?YCOL.eye:YK_BODY(S);YK[S.kind].draw(S,col)}if(OKD.length)okDeadDraw();if(HKD.length)hkDeadDraw();if(UMD.length)umiDeadDraw();if(SHD.length)shuDeadDraw()}
+for(const S of zs){if(!S.kind||!S.alive)continue;if(!S.J&&S.kind!=='kasa'&&S.kind!=='omukade'&&S.kind!=='orochi'&&S.kind!=='orohead')YK[S.kind].pose(S);
+ const col=S.hurtT>.18?YCOL.eye:YK_BODY(S);YK[S.kind].draw(S,col)}if(OKD.length)okDeadDraw();if(HKD.length)hkDeadDraw();if(UMD.length)umiDeadDraw();if(SHD.length)shuDeadDraw();oroFrame()}
 /* ================= OLEADAS ================= */
 // menos zombis que antes (había 8·1,6ⁿ); a cambio, más onis y jefes
 const waveCount=n=>Math.min(220,Math.round(6*Math.pow(1.5,n-1))),maxAlive=n=>Math.min(MAX_TOTAL,waveCount(n));
@@ -5078,6 +5253,7 @@ function kgYDmg(S,hit,dmg,bk){
  if(d>0){kgNumHit(S,d,hit);if(hit.src!=='proc')kgOnHit(S,hit,d)}return d}
 // daño directo (estados, rayos, explosiones): sin críticos ni estados nuevos
 function kgDeal(e,amt,o){o=o||{};if(!e||!e.alive||e.iaiT>0||amt<=0)return;
+ if(e.oroB){oroFwd(e,{proc:true,vel:o.vel,blunt:o.blunt},amt);return}
  if(e.kind){if(e.yr>0&&!o.wound){e.yr-=amt;if(e.yr<=0){e.yr=0;kgBreak(e)}return}e.hp-=amt;if(e.ks&&e.ks.wd>0&&!o.wound)e.ks.wdA+=amt;kgNumHit(e,amt,{crit:o.crit,col:o.col});
   if(e.hp<=0){e.hp=1e-4;e.hurtT=0;yokaiHit(e,{proc:true,kgAbs:1e-3,vel:o.vel||[0,3,0],blunt:o.blunt},1)}return}
  if(e.spider){killSpider(e,{vel:o.vel||[0,2,0],proc:true});return}
@@ -5469,7 +5645,7 @@ function kgZoneFx(Z){const y=Z.y!=null?Z.y:P.y,T=time,r=Z.r;
 function kgVfxArcs(){
  for(const A of KARC){A.t-=1/60;if(A.t>0)kgZig(A.a,A.b,A.w*(.4+.6*A.t/A.max),A.col,7)}KARC=KARC.filter(A=>A.t>0);
  for(const W of KWAVE){W.t-=1/60;if(W.t<=0)continue;const f=1-W.t/W.max,r=W.r*(.25+.75*f),n=20,w=.12*(1-f)+.03;for(let i=0;i<n;i++){const a=i/n*6.283,b=(i+1)/n*6.283;gl([W.x+Math.cos(a)*r,W.y+.12,W.z+Math.sin(a)*r],[W.x+Math.cos(b)*r,W.y+.12,W.z+Math.sin(b)*r],w,W.col)}}KWAVE=KWAVE.filter(W=>W.t>0)}
-function kgVfxDraw(){kgVfxArcs();psDraw();fraFxDraw();
+function kgVfxDraw(){kgVfxArcs();psDraw();fraFxDraw();eclFxDraw();oroFxDraw();
  for(let i=0;i<KTRAIL.length;i++){const q=KTRAIL[i];q.t-=1/60;const n=KTRAIL[i+1];if(n&&q.t>0&&n.t>0&&Math.hypot(n.x-q.x,n.z-q.z)<3){gl([q.x,q.y,q.z],[n.x,n.y,n.z],.14*q.t/.45+.02,q.col);if(q.ka==='raijin'&&tick%2===0)kgZig([q.x,q.y,q.z],[n.x,n.y,n.z],.03,KFX.sh,3)}}KTRAIL=KTRAIL.filter(q=>q.t>0);
  for(const Z of ZN)kgZoneFx(Z);fusDraw();abeDraw();styDraw();otpDraw();
  // arma con el brillo de su kami (ranura de ataque)
@@ -6308,7 +6484,7 @@ function altTier(rank){let t=0;ALT.rk.tiers.forEach((r,i)=>{if(rank>=r)t=i+1});r
 function altSane(a){const o={w:{},om:null};if(a&&typeof a==='object'){if(a.w&&typeof a.w==='object')for(const t in a.w){const v=Math.max(0,+a.w[t]|0);if(v)o.w[t]=v}if(typeof a.om==='string')o.om=a.om}return o}
 /* CALAMIDAD:fin */
 let META={gold:0,total:0,t:{},r:{t:0,r:0,s:0,h:0},s:{},lg:{},off:{},v:2,cal:calSane(),alt:altSane()};
-try{const q=JSON.parse(localStorage.getItem(MT.key)||'null'),o=x=>x&&typeof x==='object'?x:{};if(q&&typeof q==='object'){META={gold:+q.gold||0,total:+q.total||0,p20:q.p20?1:0,f20:q.f20||o(q.s).wmaxF>=20?1:0,pt20:q.pt20?1:0,t:o(q.t),r:Object.assign({t:0,r:0,s:0,h:0},o(q.r)),s:o(q.s),lg:o(q.lg),off:o(q.off),v:2,cal:calSane(q.cal),alt:altSane(q.alt)};
+try{const q=JSON.parse(localStorage.getItem(MT.key)||'null'),o=x=>x&&typeof x==='object'?x:{};if(q&&typeof q==='object'){META={gold:+q.gold||0,total:+q.total||0,p20:q.p20?1:0,f20:q.f20||o(q.s).wmaxF>=20?1:0,pt20:q.pt20?1:0,fr20:q.fr20?1:0,t:o(q.t),r:Object.assign({t:0,r:0,s:0,h:0},o(q.r)),s:o(q.s),lg:o(q.lg),off:o(q.off),v:2,cal:calSane(q.cal),alt:altSane(q.alt)};
  if(!q.v&&META.total>0){for(const k of MT_OLDB)META.t[k]=1;if(META.p20)META.s.wmax=Math.max(META.s.wmax|0,20)}}}catch(_){}
 let MTS={...MT0},mtRun={bank:0},MTSEL=null,MTFROM='title',MTTAB=0;
 function mtLv(){let n=0;while(n<999&&META.total>=MT.lvNeed(n+1))n++;return n}
@@ -6344,7 +6520,9 @@ const FORH={hp:2.6,dmg:1.6,cd:.7,ahead:8,champ:2.2,champCap:.5,gold:2.5,tama:1.5
 const PTOH={hp:1.8,dmg:1.35,cd:.85,ahead:5,champ:1.6,champCap:.45,gold:1.9,tama:1.3,two:15,raid:4,zt:1.3},MAPH0={cd:1};
 /* fragua: un peldaño por encima del puerto (vida, daño, ataques más seguidos, más variantes y campeones, más oro y almas) */
 const FRAH={hp:2.0,dmg:1.45,cd:.8,ahead:6,champ:1.7,champCap:.5,gold:2.1,tama:1.4,two:15,raid:4,zt:1.4};
-function MH(){return MAP===1?FORH:MAP===2?PTOH:MAP===3?FRAH:MAPH0}
+/* Eclipse (15 dic 2026): el más duro; todo un paso por encima de la Fragua */
+const ECLH={hp:2.3,dmg:1.6,cd:.75,ahead:7,champ:1.9,champCap:.55,gold:2.3,tama:1.5,two:15,raid:4,zt:1.5};
+function MH(){return MAP===1?FORH:MAP===2?PTOH:MAP===3?FRAH:MAP===4?ECLH:MAPH0}
 const forOn=()=>MAP>0&&!TRAIN&&!SIEGE.on&&!horde300&&kgOn(),fw=()=>wave+(forOn()?MH().ahead:0);
 const presOK=()=>!!META.p20,presOn=()=>!!(RUN&&RUN.pres&&!TRAIN&&!SIEGE.on&&!horde300),presHp=()=>(presOn()?MT.pres.hp:1)*(forOn()?MH().hp:1)*(RUN&&!TRAIN&&RUN.nan&2?1.5:1);
 const champP=w=>{const c=KG.champ(w+(forOn()?MH().ahead:0)),k=(presOn()?MT.pres.champ:1)*(forOn()?MH().champ:1);const p=k>1?Math.min(forOn()?MH().champCap:MT.pres.cap,c*k):c;return w>=CALX.champW&&calOn('linaje')?Math.min(.5,Math.max(CALX.champMin,p*CALX.champ)):p};
@@ -6358,6 +6536,7 @@ function mtKill(e){const g=MT.gold,boss=isBoss(e);mtGold(boss?g.boss:e.kind==='o
  if(!mtRec())return;mtSt('kills');if(boss)mtSt(e.kind==='ooni'?'kooni':e.kind==='omukade'?'komu':'kkar');else if(e.kind==='oni')mtSt('koni');else if(e.kind)mtSt('ky');if(e.champ)mtSt('kchamp');lgCheck()}
 /* superar la oleada 20 del bosque abre el puerto (META.f20); quien ya lo hizo antes lo tiene por su récord wmaxF */
 function mtWave(){if(!kgOn())return;calWin();if(wave>=BOSS2&&MAP===1&&forOn()&&!META.f20){META.f20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'波',kan:'波',name:'¡PUERTO FANTASMA!',desc:'Mapa nuevo en la armería'}),900)}
+ if(wave>=BOSS2&&MAP===3&&forOn()&&!META.fr20){META.fr20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'月',kan:'月',name:'¡ECLIPSE DEL SANTUARIO!',desc:'Mapa nuevo en la armería'}),900)}
  if(wave>=BOSS2&&MAP===2&&forOn()&&!META.pt20){META.pt20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'炎',kan:'炎',name:'¡FRAGUA VOLCÁNICA!',desc:'Mapa nuevo en la armería'}),900)}
  mtGold(MT.gold.wave(wave));if(forOn()||presOn())mtRes('s',1+Math.floor(wave/5));if(mtRec()){mtSt('waves');mtMax(['wmax','wmaxF','wmaxP'][MAP],wave);if(RUN.hitW!==wave)mtSt('nohit');lgCheck()}if(wave>=BOSS2&&MAP===0&&!TRAIN&&!SIEGE.on&&!horde300&&!META.p20){META.p20=1;mtSave();setTimeout(()=>kgSynFX({col:'#d1242c',ico:'威',kan:'威',name:'¡MAPAS DESBLOQUEADOS!',desc:'🌸 Bosque de cerezos y 威 mapa de prestigio, en la armería'}),900)}}
 /* pasa a la cuenta el oro de la partida que aún no se había contado; RUN.goldBk viaja en la partida guardada, así que continuar no lo duplica */
@@ -6466,7 +6645,7 @@ function kgRenderArm(){const A=KARM,skc={'Fácil':'#7dc48d','Media':'#e2c275','D
   <div class="kad">${un?R[2]+(RYU_UP[R[0]]&&cur===R[0]?'<span class="kup">'+RYU_UP[R[0]].map((x,i)=>`<i class="${ryuLevel(R[0])>=i+2?'on':''}">Nv ${i+2} · ${x}</i>`).join('')+'</span>':''):'Reto: vence a un jefe con la '+TYPE_N[t]+' en la mano'}</div></div>`};
  KGO.innerHTML=`<div class="krays" style="--kc:#c8102e"></div><div class="kwrap anim"><div class="khead"><div class="kbar"><button data-k="armBack" class="kb" type="button">← Menú</button><span class="kwave" style="text-align:center">Toca una ranura y elige arma</span><button data-k="armSet" class="kb" type="button">Ajustes</button></div><div class="ktitle">ARMERÍA</div></div>
  ${styRow(0)}${styRow(1)}${Object.keys(TYPE_N).every(wpOK)?'':`<div class="wphow${A.tip?' on':''}"><span>🔒</span><span>▶</span><span><small>${A.tip?'Coge '+TYPE_N[A.tip]+' del suelo':'Cógela del suelo'}</small></span><span>▶</span><span><small>${A.tip?'×'+wpNeed(A.tip)+' bajas':'Consigue bajas'}</small></span><span>▶</span><span>🔓</span></div>${A.tip&&!wpOK(A.tip)?wpBuyRow(A.tip):''}`}<div class="kgrid">${Object.keys(TYPE_N).map(tile).join('')}</div>
- ${SIEGE.on?'':`<div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de cerezos · supera la oleada '+BOSS2+' en la ciudad':'Mapa: '+MAPN[mapOK(KARM.map)?KARM.map|0:0]+(KARM.map?' 難':'')}${mapOK()?' · cambiar':''}${mapOK()&&!mapOK(2)?'<br><small>🔒 Puerto Fantasma · oleada '+BOSS2+' en el bosque</small>':''}${mapOK(2)&&!mapOK(3)?'<br><small>🔒 Fragua volcánica · oleada '+BOSS2+' en el puerto</small>':''}</button></div>`}
+ ${SIEGE.on?'':`<div class="mtrow"><button data-k="mapT" class="kb${KARM.map&&mapOK()?' act':''}" ${mapOK()?'':'disabled'}>${!mapOK()?'Bosque de cerezos · supera la oleada '+BOSS2+' en la ciudad':'Mapa: '+MAPN[mapOK(KARM.map)?KARM.map|0:0]+(KARM.map?' 難':'')}${mapOK()?' · cambiar':''}${mapOK()&&!mapOK(2)?'<br><small>🔒 Puerto Fantasma · oleada '+BOSS2+' en el bosque</small>':''}${mapOK(2)&&!mapOK(3)?'<br><small>🔒 Fragua volcánica · oleada '+BOSS2+' en el puerto</small>':''}${mapOK(3)&&!mapOK(4)?'<br><small>🔒 Eclipse del santuario · oleada '+BOSS2+' en la fragua</small>':''}</button></div>`}
  ${SIEGE.on?'':mtSwRow()}<div class="mtrow"><button data-k="mtOpen" data-v="arm" class="kb">Árbol · ${Math.floor(META.gold)} 🪙${MTN.some(mtBuyable)?' <b style="color:var(--red-hi)">●</b>':''}</button>${SIEGE.on?'':`<button data-k="mtPres" class="kb${KARM.pres&&presOK()?' act':''}" ${presOK()?'':'disabled'}>${presOK()?'威 Prestigio: '+(KARM.pres?'SÍ':'NO'):'Prestigio · supera la oleada '+BOSS2+' en la ciudad'}</button>`}</div>
  <button data-k="ago" class="kgo">${SIEGE.on?'🏯 EMPEZAR EL ASEDIO':'ENTRAR EN COMBATE'}</button></div>`}
 KGH.armBack=()=>goMenu();
@@ -6481,7 +6660,7 @@ KGH.asel=b=>{KARM.sel=+b.dataset.j;kgRenderArm()};
 KGH.asty=b=>{const t=KARM.w[+b.dataset.j];KARM.sty[t]=b.dataset.v||null;sfx('swish');kgRenderArm()};
 KGH.ago=()=>{const A=KARM;try{localStorage.setItem('stickronin_arm',JSON.stringify({w:A.w,sty:A.sty,pres:A.pres,map:A.map,sw:A.sw,nan:A.nan}))}catch(_){}const sg=SIEGE.on;RUN.sw=!sg&&mtSwOpts().includes(A.sw)?A.sw:1;RUN.nan=sg?0:(A.nan|0)&mtNanMask();
  RUN.wpn=A.w.map(t=>genWeapon(t));RUN.sty={};for(const t of A.w)if(A.sty[t]&&RYUM.u[t])RUN.sty[t]=A.sty[t];RUN.pres=!sg&&A.pres&&presOK()?1:0;wIdx=0;RUN.map=!sg&&A.map&&mapOK()&&mapOK(+A.map)?+A.map:0;setMap(RUN.map);if(RUN.map){P.x=0;P.y=0;P.z=2}mtStart();refreshSM();updWUI();sfx('ready');inkSlash('#e2c275');if(sg)banner('🏯 ASEDIO · '+TYPE_N[RUN.wpn[0].type].toUpperCase());kgOfferScreen('start')};
-const mapOK=id=>id===3?!!META.pt20:id===2?!!META.f20:!!META.p20;/* el bosque (y el prestigio) se abren al superar la oleada 20 en las azoteas, también en pruebas (dev); para mirarlo sin ganarlo queda el dojo */
+const mapOK=id=>id===4?!!(META.f20&&META.pt20&&META.fr20):id===3?!!META.pt20:id===2?!!META.f20:!!META.p20;/* el bosque (y el prestigio) se abren al superar la oleada 20 en las azoteas, también en pruebas (dev); para mirarlo sin ganarlo queda el dojo */
 function mtSwOpts(){return[1,5,10,15,20].filter(w=>w===1||(META.t['sw'+w]|0))}
 function mtNanMask(){return calAvailOf(id=>(META.t[id]|0)>0,META.cal.max)}
 const calFmt=m=>'×'+m.toFixed(2).replace(/0$/,'').replace('.',',');
@@ -6495,7 +6674,7 @@ function mtSwRow(){const o=mtSwOpts(),mk=mtNanMask(),A=KARM,om=META.alt.om&&KAMI
  return`<div class="mtsw">${o.length>1?`<div class="mtswr"><b>道 Empezar en</b><div class="mtseg">${o.map(w=>`<button data-k="swT" data-v="${w}" class="${A.sw===w?'on':''}" aria-pressed="${A.sw===w}">${w===1?'1':w}</button>`).join('')}</div></div>`:''}${mk?calRow(mk,A):''}${om?`<div class="mtswr"><b>護 Omamori</b><span class="mtnan" style="color:${om.c}">${om.ico} ${om.n} bendice el primer santuario</span></div>`:''}</div>`}
 KGH.swT=b=>{const o=mtSwOpts(),v=+b.dataset.v;if(!o.includes(v))return;KARM.sw=v;sfx('swish');kgRenderArm()};
 KGH.calT=b=>{const k=+b.dataset.b,A=KARM;A.ctip=k;if(mtNanMask()&k){A.nan=(A.nan|0)^k;sfx(A.nan&k?'boom':'swish')}else{sfx('block');kgVib(15)}kgRenderArm()};
-KGH.mapT=()=>{if(!mapOK())return;let m=((KARM.map|0)+1)%4;while(m&&!mapOK(m))m=(m+1)%4;KARM.map=m;sfx('swish');kgRenderArm()};
+KGH.mapT=()=>{if(!mapOK())return;let m=((KARM.map|0)+1)%5;while(m&&!mapOK(m))m=(m+1)%5;KARM.map=m;sfx('swish');kgRenderArm()};
 // ---------- marcador en pantalla ----------
 let kgHudK='';
 function kgHudUpd(){const el=$('kgHud');if(!el)return;if(!KS.on||!RUN||!RUN.kg){if(kgHudK){el.innerHTML='';kgHudK=''}return}const G=RUN.kg,hk=G.hok&&G.hok[G.hokSel];
@@ -7022,7 +7201,7 @@ function dojoSpawn(kind,n){
   else if(kind==='zombie'||kind==='mini'||kind.startsWith('zt:')){addZombie(x,groundAt(x,30,z),z,kind==='mini');const e=zs[zs.length-1];if(kind.startsWith('zt:')){const t=kind.slice(3);e.zt=t;e.col=new THREE.Color(ZTYPE[t].c)}if(TRAIN.freeze){e.spd0=e.speed;e.speed=0}}
   else if(kind==='amanojaku'){spawnAmanojaku()}
  else if(kind==='spider'){spawnSpider();if(MAP>=2)continue;const S=zs[zs.length-1];S.x=x;S.z=z;S.y=groundAt(x,30,z)}
-  else if(MAP>=2||kind==='umibozu'||kind==='shuten')spawnYokai(kind,a);
+  else if(MAP>=2||kind==='umibozu'||kind==='shuten'||kind==='orochi')spawnYokai(kind,a);
   else{const S=spawnYokai(kind,a);S.x=x;S.z=z;S.y=groundAt(x,30,z)+(kind==='tengu'||kind==='karasu'||kind==='ittan'?4:kind==='kurage'?3:0)}}
 }
 function dojoFreeze(on){TRAIN.freeze=on;for(const e of zs){if(e.kind||e.spider){e.atkCd=on?1e9:1;continue}if(on){if(e.spd0===undefined)e.spd0=e.speed;e.speed=0;e.atkCd=1e9}else{if(e.spd0!==undefined)e.speed=e.spd0;e.atkCd=1}}}
@@ -7031,9 +7210,9 @@ function renderDojo(){const T=TRAIN,W=RUN.wpn[T.slot];
  h+=`<div class="sec">Arma en ranura ${T.slot+1}: ${W.name}</div><div class="row"><button data-d="slot" data-v="0" class="${T.slot===0?'on':''}">Ranura ① ${TYPE_N[RUN.wpn[0].type]}</button><button data-d="slot" data-v="1" class="${T.slot===1?'on':''}">Ranura ② ${TYPE_N[RUN.wpn[1].type]}</button></div>`;
  h+=`<div class="sec">Elegir arma</div><div class="gr">${TYPES.map(t=>`<button class="wb${W.type===t?' on':''}" data-d="wpn" data-v="${t}"><span>${TYPE_I[t]}</span>${TYPE_N[t]}</button>`).join('')}</div><div class="sec" style="text-transform:none;opacity:.85">${WDESC[W.type]}</div>`;
  {const R=RYU[W.type],c=RUN.sty&&RUN.sty[W.type],lv=T.styLv||1;h+=`<div class="sec">Estilo (aquí puedes probarlo aunque no lo tengas)</div><div class="row"><button data-d="sty" data-v="" class="${c?'':'on'}">基 Básico</button><button data-d="sty" data-v="${R[0]}" class="${c?'on':''}">流 ${R[1]}</button>${c?`<button data-d="slv">Nivel ${lv} ▸</button>`:''}</div>${c?`<div class="sec" style="text-transform:none;opacity:.85">${R[2]}${RYU_UP[c]?' · '+RYU_UP[c].slice(0,lv-1).map((x,i)=>'Nv '+(i+2)+': '+x).join(' · '):''}</div>`:''}`}
- h+=`<div class="sec">Hacer aparecer</div><div class="gr">${[['zombie',1,'Zombie'],['zombie',10,'10 zombies'],['zombie',50,'50 zombies'],['mini',5,'5 minis'],['spider',1,'Araña'],['oni',1,'鬼 Oni'],['kappa',1,'河 Kappa'],['kasa',1,'傘 Kasa'],['rokuro',1,'首 Cuello largo'],['tengu',1,'狗 Tengu'],['amanojaku',1,'邪 Arquero de tejados'],['nureonna',1,'濡 Mujer serpiente'],['kurage',3,'海 Medusas'],['karasu',4,'烏 Cuervos'],['ittan',1,'綿 Ittan-momen'],['zt:bakudan',3,'爆 Zombi bomba'],['zt:kyo',3,'狂 Zombi furioso'],['omukade',1,'百 Ōmukade'],['okami',3,'狼 Lobos'],['heikegani',3,'鎧 Cangrejos'],['umibozu',1,'海 Umibōzu'],['shuten',1,'炎 Shuten-dōji']].map(([k,n,l])=>`<button data-d="sp" data-v="${k}" data-n="${n}">${l}</button>`).join('')}</div>`;
+ h+=`<div class="sec">Hacer aparecer</div><div class="gr">${[['zombie',1,'Zombie'],['zombie',10,'10 zombies'],['zombie',50,'50 zombies'],['mini',5,'5 minis'],['spider',1,'Araña'],['oni',1,'鬼 Oni'],['kappa',1,'河 Kappa'],['kasa',1,'傘 Kasa'],['rokuro',1,'首 Cuello largo'],['tengu',1,'狗 Tengu'],['amanojaku',1,'邪 Arquero de tejados'],['nureonna',1,'濡 Mujer serpiente'],['kurage',3,'海 Medusas'],['karasu',4,'烏 Cuervos'],['ittan',1,'綿 Ittan-momen'],['zt:bakudan',3,'爆 Zombi bomba'],['zt:kyo',3,'狂 Zombi furioso'],['omukade',1,'百 Ōmukade'],['okami',3,'狼 Lobos'],['heikegani',3,'鎧 Cangrejos'],['umibozu',1,'海 Umibōzu'],['shuten',1,'炎 Shuten-dōji'],['orochi',1,'龍 Orochi']].map(([k,n,l])=>`<button data-d="sp" data-v="${k}" data-n="${n}">${l}</button>`).join('')}</div>`;
  h+=`<div class="sec">Dar emblemas (3 del mismo juego = transformación)</div><div class="gr">${KAMON_IDS.map(id=>`<button data-d="km" data-v="${id}"><span>${KAMON[id].ico}</span>${KAMON[id].n}${RUN.kg.kam[id]?' ×'+RUN.kg.kam[id]:''}</button>`).join('')}</div>`;
- h+=`<div class="sec">Opciones</div><div class="row"><button data-d="god" class="${T.god?'on':''}">Invencible</button><button data-d="freeze" class="${T.freeze?'on':''}">Enemigos quietos</button></div><div class="row" style="margin-top:6px"><button data-d="clear">Borrar enemigos</button><button data-d="forge">⛩ Probar bendiciones</button><button data-d="chest">金 Probar cofre</button>${T.mp?'':`<button data-d="map">${['🌸 Ir al bosque (prueba)','⚓ Ir al puerto (prueba)','🔥 Ir a la fragua (prueba)','🏯 Ir a la ciudad'][MAP]}</button>${MAP===2?`<button data-d="tide" class="${PTO.demo?'on':''}">🌊 Marea carmesí</button>`:''}`}<button data-d="exit">Salir al menú</button></div>`;
+ h+=`<div class="sec">Opciones</div><div class="row"><button data-d="god" class="${T.god?'on':''}">Invencible</button><button data-d="freeze" class="${T.freeze?'on':''}">Enemigos quietos</button></div><div class="row" style="margin-top:6px"><button data-d="clear">Borrar enemigos</button><button data-d="forge">⛩ Probar bendiciones</button><button data-d="chest">金 Probar cofre</button>${T.mp?'':`<button data-d="map">${['🌸 Ir al bosque (prueba)','⚓ Ir al puerto (prueba)','🔥 Ir a la fragua (prueba)','月 Ir al eclipse (prueba)','🏯 Ir a la ciudad'][MAP]}</button>${MAP===4?`<button data-d="clima" class="${ECL.w?'on':''}">${ECL.w?ECLW[ECL.w.k].ico+' '+['Tormenta','Ventisca','Pétalos'][ECLW.order.indexOf(ECL.w.k)]+' · cambiar':'☁ Clima: ninguno'}</button>`:''}${MAP===2?`<button data-d="tide" class="${PTO.demo?'on':''}">🌊 Marea carmesí</button>`:''}`}<button data-d="exit">Salir al menú</button></div>`;
  $('dojo').innerHTML=`<div class="fin">${h}</div>`}
 function openDojo(){state='dojo';hudShow(false);renderDojo();$('dojo').style.display='block'}
 function closeDojo(){$('dojo').style.display='none';state='play';hudShow(true);refreshSM();updWUI()}
@@ -7048,8 +7227,9 @@ function dojoAct(e){const el=e.target.closest('[data-d]');if(!el)return;const T=
  else if(a==='god')T.god=!T.god;
  else if(a==='freeze')dojoFreeze(!T.freeze);
  else if(a==='clear'){zs.length=0;miniQueue.length=0;delayedMinis.length=0;CORPSES.length=0;frags.length=0}
- else if(a==='map'){zs.length=0;CORPSES.length=0;frags.length=0;setMap((MAP+1)%4);P.x=0;P.y=0;P.z=MAP?2:-2;P.vx=P.vy=P.vz=0;P.fly=null;P.grap=null}
+ else if(a==='map'){zs.length=0;CORPSES.length=0;frags.length=0;setMap((MAP+1)%5);P.x=0;P.y=0;P.z=MAP?2:-2;P.vx=P.vy=P.vz=0;P.fly=null;P.grap=null}
  else if(a==='tide'){PTO.demo=!PTO.demo;return closeDojo()}
+ else if(a==='clima'){const i=ECL.w?ECLW.order.indexOf(ECL.w.k):-1;eclWeather(i+1>=ECLW.order.length?null:ECLW.order[i+1]);return closeDojo()}
  else if(a==='forge'){$('dojo').style.display='none';hudShow(true);return openForge()}
  else if(a==='chest'){$('dojo').style.display='none';if(RUN&&RUN.kg){CHR=[];for(let k=0;k<3;k++){const r=chRoll(RUN.kg);chApply(RUN.kg,r);CHR.push(r)}refreshSM();state='forge';hudShow(false);kgOverlay('cho').dataset.mode='chest';chRender(true)}return}
  else if(a==='exit'){$('dojo').style.display='none';TRAIN=null;state='title';zs.length=0;showTitle();hudShow(false);return}
@@ -7860,7 +8040,7 @@ function siegeTags(){let box=document.getElementById('mpTags');if(!box){box=docu
 function siegeUI(on){let bb=document.getElementById('bossBar'),mm=document.getElementById('siegeMash');
  if(!bb){bb=document.createElement('div');bb.id='bossBar';bb.innerHTML='<b>鬼 Ō-ONI</b><i><s></s></i><em><s></s></em>';document.body.appendChild(bb)}
  if(!mm){mm=document.createElement('div');mm.id='siegeMash';mm.innerHTML='<b>✊ ¡PULSA ATACAR!</b><i><s></s></i><u></u>';document.body.appendChild(mm)}
- const B=on&&siegeAnyBoss();bb.style.display=B?'block':'none';if(B){bb.querySelector('b').textContent=B.kind==='shuten'?'炎 SHUTEN-DŌJI':B.kind==='umibozu'?'海 UMIBŌZU':B.kind==='omukade'?'百 ŌMUKADE':B.kind==='karura'?'迦 KARURA':'鬼 Ō-ONI'}if(B){bb.querySelector('s').style.width=Math.max(0,B.hp/B.maxHp*100)+'%';const ps=bb.querySelector('em s');if(ps)ps.style.width=((B.po||0)*100).toFixed(0)+'%';bb.classList.toggle('po',B.poT>time)}
+ const B=on&&siegeAnyBoss();bb.style.display=B?'block':'none';if(B){bb.querySelector('b').textContent=B.kind==='orochi'?'龍 YAMATA-NO-OROCHI':B.kind==='shuten'?'炎 SHUTEN-DŌJI':B.kind==='umibozu'?'海 UMIBŌZU':B.kind==='omukade'?'百 ŌMUKADE':B.kind==='karura'?'迦 KARURA':'鬼 Ō-ONI'}if(B){bb.querySelector('s').style.width=Math.max(0,B.hp/B.maxHp*100)+'%';const ps=bb.querySelector('em s');if(ps)ps.style.width=((B.po||0)*100).toFixed(0)+'%';bb.classList.toggle('po',B.poT>time)}
  const H=on&&SIEGE.held&&SIEGE.held.who==='P';mm.style.display=H?'block':'none';
  if(H){mm.querySelector('s').style.width=Math.min(100,SIEGE.mash/SIEGE.mashNeed*100)+'%';mm.querySelector('u').style.width=Math.max(0,SIEGE.holdT/2.8*100)+'%'}}
 function siegeLabel(){if(!SIEGE.on)return null;const e=siegeEnemies().length+SIEGE.queue.length,a=SIEGE.bots.filter(b=>!b.down).length+(P.dead?0:1);
@@ -8010,9 +8190,9 @@ function arEnter(){const S=ARS;S.on=true;S.bg=scene.background;S.fn=scene.fog.ne
 function arHide(){const S=ARS;S.hMap=MAP;
  scene.traverse(o=>{if(o.isPoints&&o.material&&o.material.isPointsMaterial&&o.material.sizeAttenuation){if(!S.pts.includes(o)){o.userData.arSz=o.material.size;S.pts.push(o)}}if(o.isSprite)arSpr(o)});
  /* cielo, mar de nubes, cascadas y pétalos del bosque: son sombreadores propios que no se recortan y flotarían por la habitación */
- for(const g of[FOREST,PUERTO,FRAGUA,TOWN.g])if(g)g.traverse(o=>{if(o.isMesh&&o.visible&&o.material&&o.material.isShaderMaterial&&(o.frustumCulled===false||o.position.y<-2)){o.visible=false;S.hid.push(o)}});
+ for(const g of[FOREST,PUERTO,FRAGUA,ECLIPSE,TOWN.g])if(g)g.traverse(o=>{if(o.isMesh&&o.visible&&o.material&&o.material.isShaderMaterial&&(o.frustumCulled===false||o.position.y<-2)){o.visible=false;S.hid.push(o)}});
  /* siluetas del horizonte (~95 mallas que se recortaban enteras: medio coste de dibujo) y la caja lisa de debajo del suelo, que taparía los pedazos del borde */
- for(const c of scene.children)if(c.visible&&c!==FOREST&&c!==PUERTO&&c!==FRAGUA&&c!==TOWN.g&&c!==XRS.rig)c.traverse(o=>{if(!o.isMesh||!o.visible||!o.frustumCulled||!o.geometry)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const b=g.boundingSphere;if(!b)return;o.updateWorldMatrix(true,false);const q=b.clone().applyMatrix4(o.matrixWorld);if(Math.hypot(q.center.x,q.center.z)-q.radius>BOUND+3||(MAP===0&&g.type==='BoxGeometry'&&q.radius>40)){o.visible=false;S.hid.push(o)}});}
+ for(const c of scene.children)if(c.visible&&c!==FOREST&&c!==PUERTO&&c!==FRAGUA&&c!==ECLIPSE&&c!==TOWN.g&&c!==XRS.rig)c.traverse(o=>{if(!o.isMesh||!o.visible||!o.frustumCulled||!o.geometry)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const b=g.boundingSphere;if(!b)return;o.updateWorldMatrix(true,false);const q=b.clone().applyMatrix4(o.matrixWorld);if(Math.hypot(q.center.x,q.center.z)-q.radius>BOUND+3||(MAP===0&&g.type==='BoxGeometry'&&q.radius>40)){o.visible=false;S.hid.push(o)}});}
 /* escenario en AR: qué se dibuja depende de la ventana de la mesa, no de la mirada (popping), y el borde se rompe en pedazos.
  Ciudad: una sola malla con instancias por pieza (solo las que tocan la ventana) en vez de una por celda de 27 m: menos llamadas. El resto: capa 0 fuera de la ventana */
 const arCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -8026,7 +8206,7 @@ function arTown(){const S=ARS,by={},M=new THREE.Matrix4();S.town=[];const sh=!ar
   S.town.push({I,L:L.map(p=>{const m=new THREE.Matrix4();p.I.getMatrixAt(p.i,m);const c=b.center.clone().applyMatrix4(m);return{m,x:c.x,z:c.z,r:b.radius*m.getMaxScaleOnAxis()}})})}
  const m0=TOWN.inst[0]&&TOWN.inst[0].material;if(m0)arDef(m0,sh?'SR_SHARD':'SR_TILE');for(const I of TOWN.inst)I.visible=false}
 function arScene(){const S=ARS;if(S.hMap!==MAP)arHide();if(MAP===0&&TOWN.ready&&!S.town)arTown();
- const G=MAP===1?FOREST:MAP===2?PUERTO:MAP===3?FRAGUA:TOWN.g;if(!G)return;if(MAP===1)G.name='BOSQUE';
+ const G=MAP===1?FOREST:MAP===2?PUERTO:MAP===3?FRAGUA:MAP===4?ECLIPSE:TOWN.g;if(!G)return;if(MAP===1)G.name='BOSQUE';
  if(S.mapG!==G||S.mapN!==G.children.length){S.mapG=G;S.mapN=G.children.length;S.k='';if(S.geo)for(const q of S.geo)q.o.layers.mask=1;S.geo=[];const mine=new Set((S.town||[]).map(t=>t.I)),sh=!arCalm();
   G.traverse(o=>{if(!o.isMesh||mine.has(o)||TOWN.inst.includes(o))return;const m=o.material;if(m&&m.isMeshLambertMaterial){/* suelo y terrazas (triángulos pequeños, sin índices): pedazos; lo demás, losas */
      if(sh&&G===TOWN.g&&!o.isInstancedMesh&&!o.geometry.index&&o.geometry.getAttribute('position').count>3000&&o!==TOWN.fb&&arShard(o.geometry,1))arDef(m,'SR_SHARD');else arDef(m,'SR_TILE')}
@@ -8038,7 +8218,7 @@ function arScene(){const S=ARS;if(S.hMap!==MAP)arHide();if(MAP===0&&TOWN.ready&&
  if(S.town&&MAP===0)for(const t of S.town){let n=0;for(const p of t.L)if(XRS.sees(p.x,p.z,p.r+1.2))t.I.setMatrixAt(n++,p.m);t.I.count=n;t.I.visible=n>0;t.I.instanceMatrix.needsUpdate=true}}
 function arSceneOff(){const S=ARS;pMat.uniforms.uWin.value.set(0,0,1e6,1e6);if(S.geo)for(const q of S.geo)q.o.layers.mask=1;if(S.town){for(const t of S.town){TOWN.g.remove(t.I);t.I.dispose()}for(const I of TOWN.inst)I.visible=true}S.town=S.geo=S.mapG=null;S.k=''}
 function arExit(){const S=ARS;if(!S.on)return;S.on=false;arSceneOff();scene.background=S.bg||BGC;scene.fog.near=S.fn;scene.fog.far=S.ff;
- for(const o of S.hid)o.visible=true;for(const o of MAP0)o.visible=MAP===0;if(FOREST)FOREST.visible=MAP===1;if(PUERTO)PUERTO.visible=MAP===2;if(FRAGUA)FRAGUA.visible=MAP===3;for(const o of S.pts)o.material.size=o.userData.arSz;S.hid=[];S.pts=[];
+ for(const o of S.hid)o.visible=true;for(const o of MAP0)o.visible=MAP===0;if(FOREST)FOREST.visible=MAP===1;if(PUERTO)PUERTO.visible=MAP===2;if(FRAGUA)FRAGUA.visible=MAP===3;if(ECLIPSE)ECLIPSE.visible=MAP===4;for(const o of S.pts)o.material.size=o.userData.arSz;S.hid=[];S.pts=[];
  if(window.SUMIE&&SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(!!KGFX.smBtn);
  quality=S.q;sun.castShadow=S.cast;applyQuality();mapLook();last=performance.now();requestAnimationFrame(frame);
  if(state==='play')hudShow(true);banner('🥽 Fuera de la mesa')}
@@ -8076,6 +8256,7 @@ const ARI={play:'<path d="M7 4.5 19.5 12 7 19.5z" fill="C"/>',katanas:'<path d="
  casa:'<path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10"/><path d="M8.500 13v-1.500H10M15.500 13v-1.500H14M8.500 16v1.500H10M15.500 16v1.500H14"/>',ojo:'<path d="M2.500 12C6.500 5.500 17.500 5.500 21.500 12 17.500 18.500 6.500 18.500 2.500 12z"/><circle cx="12" cy="12" r="3" fill="C"/>',
  rank:'<path d="M3 21h18M4.500 21v-7h5v7M9.500 21V8h5v13M14.500 21v-10h5v10" fill="C" fill-opacity=".25"/><path d="M12 2.200l.8 1.700 1.900.2-1.400 1.300.4 1.800-1.700-.9-1.700.9.4-1.800-1.400-1.300 1.900-.2z" fill="C"/>',
  bosque:'<path d="M12 21v-9M12 16l-4-3M12 14l4-3"/><circle cx="12" cy="6" r="3.500" fill="#f2a7bd" stroke="#f2a7bd"/><circle cx="6.500" cy="10.500" r="3" fill="#f2a7bd" stroke="#f2a7bd"/><circle cx="17.500" cy="9" r="3" fill="#f2a7bd" stroke="#f2a7bd"/>',ciudad:'<path d="M2.500 10Q8 9 12 4q4 5 9.500 6M5 10v4h14v-4M3 16.500Q8 16 8 14M21 16.500Q16 16 16 14M6 17v4h12v-4M11 21v-3h2v3" fill="C" fill-opacity=".2"/>',
+ eclipse:'<circle cx="12" cy="12" r="5" fill="#111"/><circle cx="12" cy="12" r="8" stroke="#c8102e" fill="none"/>',
  fragua:'<path d="M3 20h18M5 20V10l7-5.500 7 5.500v10" fill="C" fill-opacity=".25"/><path d="M12 20v-5c-2.500-1.500-2.500-4.500 0-7 2.500 2.500 2.500 5.500 0 7" stroke="#c8102e"/>',
  puerto:'<path d="M3 14h18l-3 5H6z" fill="C" fill-opacity=".35"/><path d="M12 14V3M6 6h12M7 6c-.500 2 .500 4 0 6h10c.500-2-.500-4 0-6"/><path d="M2 21.500q2.500-1.500 5 0t5 0 5 0 5 0" stroke="#c8102e"/>',
  prestigio:'<path d="M3 18h18L19.500 8l-4.500 4-3-7-3 7L4.500 8z" fill="C" fill-opacity=".35"/>',bolsa:'<path d="M8 8C4 11 3 21 7 21h10c4 0 3-10-1-13z" fill="#8a1526" stroke="#e2c275"/><path d="M7.500 8h9M9 8C8 5 6.500 4.500 7 3l3 1.500L12 3l2 1.500L17 3c.5 1.500-1 2-2 5" stroke="#e2c275"/><circle cx="12" cy="14.500" r="2.600" fill="#e2c275" stroke="none"/>',
@@ -8096,7 +8277,7 @@ function arDesc(e){const D=e.dataset,k=D.k||'',cl=c=>e.classList.contains(c),q=c
  if(D.d==='slot'){const t=RUN.wpn[+D.v].type;return{kind:'btn',r:'slot',type:t,ic:'#e2c275',label:'①②'[+D.v]+' '+TYPE_N[t],on:cl('on')}}
  if(k==='asel'){const j=+D.j,t=KARM.w[j];return{kind:'btn',r:RYUM.u[t]?'sty'+j:'slot',type:t,ic:'#e2c275',label:'①②'[j]+' '+TYPE_N[t],on:KARM.sel===j}}
  if(k==='asty'){const t=KARM.w[+D.j];return{kind:'btn',r:'sty'+D.j,ico:D.v?'流':'基',ic:'#e2c275',label:D.v?RYU[t][1]+' '+ryuLevel(RYU[t][0]):'Básico',on:cl('on')}}
- if(k==='mapT')return{kind:'btn',r:'arm',svg:['ciudad','bosque','puerto','fragua'][KARM.map|0],label:['Ciudad','Bosque','Puerto','Fragua'][KARM.map|0],on:!!KARM.map};
+ if(k==='mapT')return{kind:'btn',r:'arm',svg:['ciudad','bosque','puerto','fragua','eclipse'][KARM.map|0],label:['Ciudad','Bosque','Puerto','Fragua','Eclipse'][KARM.map|0],on:!!KARM.map};
  if(k==='mtPres')return{kind:'btn',r:'arm',svg:'prestigio',ic:'#e2c275',label:'威',tog:!!KARM.pres};
  if(k==='mtOpen')return{kind:'btn',r:'arm',svg:'tree',label:Math.floor(META.gold)+' 🪙'};
  if(k==='swT')return{kind:'btn',r:'sw',label:'波 '+D.v,on:cl('on')};if(k==='calT')return{kind:'btn',r:'nan',ico:q('i'),label:'難',tog:cl('on')};

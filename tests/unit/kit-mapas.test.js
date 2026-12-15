@@ -6,7 +6,7 @@ import path from 'node:path';
    comprobamos que existen, que el presupuesto de triángulos y las medidas del kit.json coinciden con la geometría,
    que todo descansa en y=0, que las cajas caben en la pieza y que llevan color por material. */
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const KITS = ['puerto', 'fragua'];
+const KITS = ['puerto', 'fragua', 'eclipse'];
 const TRIS_MAX = 1500; /* pieza grande */
 const EPS = 0.06;
 

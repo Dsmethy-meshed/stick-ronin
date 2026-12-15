@@ -6,7 +6,20 @@ import {
   hitTestWorm,
   severTail,
   wormExtras,
+  HYDRA,
+  createHydra,
+  stepHydra,
+  hydraAnchor,
+  hydraLimpTarget,
+  hydraLinks,
+  hydraBends,
+  hitTestHydra,
+  severHead,
+  hydraAlive,
+  hydraHead,
+  createHydraRenderer,
 } from '../../src/engine/worm-boss.js';
+import * as THREE from 'three';
 
 /* Mundo mínimo: suelo en y=0 y cajas AABB como las de la ciudad. */
 function world(boxes) {
@@ -230,5 +243,146 @@ describe('SRWorm — Ōmukade 大百足 Procedural Boss', () => {
     expect(worm.severedCount).toBe(3);
     severTail(worm, 20);
     expect(worm.aliveCount).toBe(8);
+  });
+});
+
+/* ---------------------------------------------------------------- */
+/* Hidra de ocho cabezas (Yamata-no-Orochi)                          */
+/* ---------------------------------------------------------------- */
+describe('Hidra: cuellos de largo fijo, sin dobleces imposibles', () => {
+  const dt = 1 / 60;
+  const ground = () => 0;
+  /** objetivos que saltan por todos lados: mordiscos, cabezas arriba, cabezas al suelo */
+  function thrash(H, frames, seed = 5) {
+    let r = seed;
+    const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+    let tips = null;
+    for (let f = 0; f < frames; f++) {
+      if (f % 25 === 0) {
+        tips = H.heads.map((h) => {
+          const a = rnd() * 6.283;
+          const d = 1 + rnd() * 12;
+          return [H.x + Math.sin(a) * d, rnd() * 6, H.z + Math.cos(a) * d];
+        });
+      }
+      stepHydra(H, dt, f * dt, { tips, groundAtFn: ground });
+    }
+  }
+  it('crea 8 cabezas con 9 eslabones cada una, sin NaN, y es determinista', () => {
+    const a = createHydra({ x: 1, z: -2 });
+    const b = createHydra({ x: 1, z: -2 });
+    expect(a.heads.length).toBe(8);
+    for (const h of a.heads) expect(h.nodes.length).toBe(HYDRA.links + 1);
+    thrash(a, 200);
+    thrash(b, 200);
+    expect(a.heads.map((h) => h.tip)).toEqual(b.heads.map((h) => h.tip));
+    for (const h of a.heads) for (const n of h.nodes) for (const v of n) expect(Number.isFinite(v)).toBe(true);
+  });
+  it('el largo de cada eslabón es siempre el mismo (el cuello nunca se estira ni se encoge)', () => {
+    const H = createHydra();
+    for (let seed = 1; seed <= 3; seed++) {
+      thrash(H, 400, seed);
+      for (const h of H.heads) for (const l of hydraLinks(H, h.i)) expect(Math.abs(l - H.link)).toBeLessThan(1e-6);
+    }
+  });
+  it('el ángulo entre eslabones no pasa del tope (ni en los latigazos ni contra el suelo)', () => {
+    const H = createHydra();
+    let worst = 0;
+    for (let seed = 1; seed <= 3; seed++) {
+      let r = seed * 77;
+      const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+      for (let f = 0; f < 600; f++) {
+        const tips = f % 20 === 0 ? H.heads.map(() => [H.x + (rnd() - 0.5) * 24, rnd() * 5, H.z + (rnd() - 0.5) * 24]) : null;
+        stepHydra(H, dt, f * dt, { tips: tips || H.heads.map((h) => h.tgt), groundAtFn: ground });
+        for (const h of H.heads) {
+          const b = hydraBends(H, h.i);
+          for (let k = 0; k < b.length; k++) worst = Math.max(worst, b[k] - (k === 0 ? HYDRA.baseBend : HYDRA.maxBend));
+        }
+      }
+    }
+    expect(worst).toBeLessThan(1e-6);
+  });
+  it('la cabeza llega a un objetivo dentro del alcance y no pasa del alcance si el objetivo está lejos', () => {
+    const H = createHydra();
+    const an = hydraAnchor(H, 0);
+    const T = [an.p[0] + an.out[0] * 5, 3, an.p[2] + an.out[2] * 5];
+    for (let f = 0; f < 120; f++) stepHydra(H, dt, f * dt, { tips: H.heads.map((h) => (h.i === 0 ? T : null)), groundAtFn: ground });
+    expect(Math.hypot(...hydraHead(H, 0).p.map((v, i) => v - T[i]))).toBeLessThan(0.9);
+    for (let f = 0; f < 240; f++) stepHydra(H, dt, f * dt, { tips: H.heads.map((h) => (h.i === 0 ? [an.p[0] + 80, 2, an.p[2]] : null)), groundAtFn: ground });
+    const p = hydraHead(H, 0).p;
+    expect(Math.hypot(p[0] - an.p[0], p[1] - an.p[1], p[2] - an.p[2])).toBeLessThanOrEqual(H.reach + 1e-6);
+  });
+  it('los nodos no se hunden en el suelo y las cabezas aturdidas descansan en él', () => {
+    const H = createHydra();
+    for (let f = 0; f < 400; f++) stepHydra(H, dt, f * dt, { limp: true, groundAtFn: ground });
+    for (const h of H.heads) {
+      for (const n of h.nodes) expect(n[1]).toBeGreaterThan(-0.05);
+      const L = hydraLimpTarget(H, h.i, 0);
+      expect(Math.hypot(h.tip[0] - L[0], h.tip[2] - L[2])).toBeLessThan(2.2);
+      expect(h.tip[1]).toBeLessThan(1.8);
+    }
+  });
+  it('un cuello en reposo no atraviesa el cuerpo', () => {
+    const H = createHydra();
+    for (let f = 0; f < 300; f++) stepHydra(H, dt, f * dt, { groundAtFn: ground });
+    for (const h of H.heads) for (let k = 2; k < h.nodes.length; k++) {
+      const n = h.nodes[k];
+      const d = Math.hypot(n[0] - H.x, (n[1] - (H.y + 1.4)) * 1.5, n[2] - H.z);
+      expect(d).toBeGreaterThan(H.bodyR * 0.9 - 0.05);
+    }
+  });
+  it('cortar una cabeza deja el muñón de 2 eslabones, hace caer la cabeza y no se puede volver a cortar', () => {
+    const H = createHydra();
+    for (let f = 0; f < 60; f++) stepHydra(H, dt, f * dt, { groundAtFn: ground });
+    expect(hydraAlive(H)).toBe(8);
+    const r = severHead(H, 3);
+    expect(r && r.p.length).toBe(3);
+    expect(severHead(H, 3)).toBeNull();
+    expect(hydraAlive(H)).toBe(7);
+    expect(H.heads[3].cut).toBe(2);
+    const y0 = H.heads[3].fall.p[1];
+    for (let f = 0; f < 120; f++) stepHydra(H, dt, f * dt, { groundAtFn: ground });
+    expect(H.heads[3].fall.p[1]).toBeLessThan(y0);
+    expect(H.heads[3].fall.p[1]).toBeGreaterThanOrEqual(0.3);
+    for (let f = 0; f < 240; f++) stepHydra(H, dt, f * dt, { groundAtFn: ground });
+    expect(H.heads[3].fall).toBeNull();
+    for (let i = 0; i < 8; i++) if (i !== 3) severHead(H, i);
+    expect(hydraAlive(H)).toBe(0);
+  });
+  it('hitTestHydra encuentra la cabeza (y luego el cuello) y no responde lejos ni a una cabeza ya cortada', () => {
+    const H = createHydra();
+    for (let f = 0; f < 120; f++) stepHydra(H, dt, f * dt, { groundAtFn: ground });
+    const h = H.heads[2];
+    expect(hitTestHydra(H, h.tip[0], h.tip[1], h.tip[2], 0.3)).toMatchObject({ head: 2, part: 'head' });
+    const n = h.nodes[5];
+    const hit = hitTestHydra(H, n[0], n[1], n[2], 0.2);
+    expect(hit && hit.part).toBeTruthy();
+    expect(hitTestHydra(H, 99, 99, 99, 1)).toBeNull();
+    severHead(H, 2);
+    const p = [...h.tip];
+    const after = hitTestHydra(H, p[0] + 40, p[1] + 40, p[2], 0.3);
+    expect(after).toBeNull();
+  });
+  it('renderizador: dibuja 8 cabezas y sus cuellos en pocas llamadas, sin NaN, y esconde las cortadas', () => {
+    const scene = new THREE.Scene();
+    const R = createHydraRenderer({ THREE, scene });
+    const H = createHydra();
+    for (let f = 0; f < 60; f++) stepHydra(H, dt, f * dt, { groundAtFn: ground });
+    R.sync(H, H.heads.map(() => ({ col: 0xff7a1a })), { time: 1, ink: true });
+    const [, , , plates, , , heads, , , eyes] = R.meshes;
+    expect(heads.count).toBe(8);
+    expect(eyes.count).toBe(16);
+    expect(plates.count).toBe(8 * HYDRA.links);
+    expect(R.meshes.length).toBeLessThanOrEqual(12); /* llamadas de dibujo */
+    for (const m of [plates, heads]) for (const v of m.instanceMatrix.array.slice(0, m.count * 16)) expect(Number.isFinite(v)).toBe(true);
+    severHead(H, 0);
+    R.sync(H, [], { time: 1, ink: false });
+    expect(plates.count).toBe(7 * HYDRA.links + 2);
+    expect(heads.count).toBe(8); /* la cabeza cortada rueda por el suelo */
+    for (let f = 0; f < 300; f++) stepHydra(H, dt, f * dt, { groundAtFn: ground });
+    R.sync(H, [], { time: 1 });
+    expect(heads.count).toBe(7);
+    R.hide();
+    expect(R.root.visible).toBe(false);
   });
 });
