@@ -98,8 +98,8 @@ ok(r.dead && r.hands === 0 && r.chest !== false && r.end, 'muere, suelta botín 
 
 if (SHOTS) {
   fs.mkdirSync(SHOTS, { recursive: true });
-  const shot = async (n, js, w = 700) => { await ev(js); await p.waitForTimeout(w); await p.screenshot({ path: path.join(SHOTS, n) }); };
-  await ev(`kgHide();state='play';waveBreak=0;setMap(2);zs.length=0;for(const c of CHESTS)scene.remove(c.g);CHESTS.length=0;LOOT.length=0;fjNear(null);wave=5;PTO.w=5;PTO.lvl=SRPUERTO.TIDE.low;__calm();
+  const shot = async (n, js, w = 700) => { await ev(`kgHide();state='play';waveBreak=0;` + js); await p.waitForTimeout(w); await p.screenshot({ path: path.join(SHOTS, n) }); };
+  await ev(`kgHide();state='play';waveBreak=0;setMap(2);zs.length=0;for(const c of CHESTS)scene.remove(c.g);CHESTS.length=0;LOOT.length=0;fjNear(null);wave=5;PTO.w=5;PTO.lvl=SRPUERTO.TIDE.low;__calm();waveQueue=99;/* que la oleada no acabe */
    document.querySelectorAll('.fjp,#fjPick,#lgT,#kgo').forEach(d=>d.style.display='none')`);
   for (const ink of [1, 0]) {
     const k = ink ? 'tinta' : 'color';
