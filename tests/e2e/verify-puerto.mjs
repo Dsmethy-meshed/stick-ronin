@@ -91,19 +91,30 @@ ok(r.s.join() === '1,0,1' && r.t.join() === '2,0,1', 'el botón del mapa recorre
 if (SHOTS) {
   fs.mkdirSync(SHOTS, { recursive: true });
   const shot = async (n, js, w = 900) => { await ev(js); await p.waitForTimeout(w); await p.screenshot({ path: path.join(SHOTS, n) }); };
-  await ev(`kgHide();setMap(2);zs.length=0;state='play';wave=3;PTO.w=3;PTO.lvl=SRPUERTO.TIDE.low;waveQueue=0;waveSpawnT=1e9;yokaiT=spiderT=raidT=1e9;KGFX.ink=true;inkApply();for(let i=0;i<6;i++)addZombie(rand(-6,6),0,rand(-4,8),false)`);
+  /* limpia lo que dejaron las pruebas: cofres, menas, botín y tarjetas */
+  await ev(`kgHide();setMap(2);zs.length=0;for(const c of CHESTS)scene.remove(c.g);CHESTS.length=0;RUN.kg.chQ=[];for(const m of MENAS)if(m.g)scene.remove(m.g);MENAS.length=0;if(typeof menaClear==='function')menaClear();LOOT.length=0;RUN.kg.hok=null;fjNear(null);
+    state='play';wave=3;PTO.w=3;PTO.lvl=SRPUERTO.TIDE.low;waveQueue=0;waveSpawnT=1e9;yokaiT=spiderT=raidT=1e9;KGFX.ink=true;inkApply();
+    window.__shore=a=>{const R=PTO.L.rad(a)-3,q=ykSpot(Math.cos(a)*R,Math.sin(a)*R,.4);__at([q[0],q[1]])};
+    window.__deck=lo=>{const b=PTO.L.boxes.filter(b=>b.walk&&(lo?b.y1>.9&&b.y1<1.6:b.y1>2)).sort((a,c)=>(c.x1-c.x0)*(c.z1-c.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0];P.x=(b.x0+b.x1)/2;P.z=(b.z0+b.z1)/2;P.y=b.y1};
+    for(let i=0;i<6;i++){const q=ykSpot(rand(-6,6),rand(-4,8),.3);addZombie(q[0],q[2],q[1],false)}for(const e of zs){e.speed=0;e.spawnT=0}`);
+  await p.waitForTimeout(600);
+  await ev(`document.querySelectorAll('.fjp,#fjPick').forEach(d=>d.style.display='none')`);
   const pre = process.env.PRE || '';
   for (const [w, h] of [[412, 915], [1280, 720]]) {
     await p.setViewportSize({ width: w, height: h });
     const s = `${w}x${h}`;
-    await shot(`${pre}centro-tinta-${s}.png`, `__at([0,2]);KGFX.ink=true;inkApply()`);
-    await shot(`${pre}muelle-tinta-${s}.png`, `const b=PTO.L.boxes.filter(b=>b.walk&&b.y1>.9&&b.y1<1.6).sort((a,c)=>(c.x1-c.x0)*(c.z1-c.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0];P.x=(b.x0+b.x1)/2;P.z=(b.z0+b.z1)/2;P.y=b.y1`);
-    await shot(`${pre}cubierta-tinta-${s}.png`, `const b=PTO.L.boxes.filter(b=>b.walk&&b.y1>2).sort((a,c)=>(c.x1-c.x0)*(c.z1-c.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0];P.x=(b.x0+b.x1)/2;P.z=(b.z0+b.z1)/2;P.y=b.y1`);
-    await shot(`${pre}marea-tinta-${s}.png`, `__at([0,2]);PTO.lvl=SRPUERTO.TIDE.high;wave=5;PTO.w=5`, 1200);
-    await shot(`${pre}centro-color-${s}.png`, `PTO.lvl=SRPUERTO.TIDE.low;wave=3;PTO.w=3;KGFX.ink=false;inkApply()`);
-    await shot(`${pre}marea-color-${s}.png`, `PTO.lvl=SRPUERTO.TIDE.high;wave=5;PTO.w=5`, 1200);
-    await ev(`PTO.lvl=SRPUERTO.TIDE.low;wave=3;PTO.w=3;KGFX.ink=true;inkApply()`);
+    for (const ink of [1, 0]) {
+      const k = ink ? 'tinta' : 'color';
+      await ev(`KGFX.ink=${!!ink};inkApply();PTO.lvl=SRPUERTO.TIDE.low;wave=3;PTO.w=3`);
+      await shot(`${pre}centro-${k}-${s}.png`, `__at([0,2])`);
+      await shot(`${pre}orilla-${k}-${s}.png`, `__shore(Math.PI/2)`);
+      await shot(`${pre}muelle-${k}-${s}.png`, `__deck(1)`);
+      await shot(`${pre}cubierta-${k}-${s}.png`, `__deck(0)`);
+      await shot(`${pre}marea-${k}-${s}.png`, `__at([0,8]);PTO.lvl=SRPUERTO.TIDE.high;wave=5;PTO.w=5;PTO.wait=0`, 1200);
+      await shot(`${pre}marea-orilla-${k}-${s}.png`, `__shore(Math.PI/2)`, 600);
+    }
   }
+  await ev(`KGFX.ink=true;inkApply();PTO.lvl=SRPUERTO.TIDE.low;wave=3;PTO.w=3`);
   await p.setViewportSize({ width: 412, height: 915 });
 }
 

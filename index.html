@@ -1154,7 +1154,7 @@ function forestBuild(){
  Las piezas son GLB de models/puerto (instancias por pieza y por celda); se descargan la primera vez que se entra. El borde es la orilla:
  no hay muros invisibles, ptoStep devuelve dentro a quien la cruza. El agua es un plano con sombreador propio (sin reflejos). */
 let PUERTO=null;
-const PTO={v:'20261214a',L:null,lvl:SRPUERTO.TIDE.low,wait:0,w:-1,demo:false,said:false,ready:false,inst:[],vy:0,
+const PTO={v:'20261214a',L:null,lvl:SRPUERTO.TIDE.low,pool:.025,inner:null,wait:0,w:-1,demo:false,said:false,ready:false,inst:[],vy:0,
  /* paleta: con tinta y sin ella */
  ink:{fog:0xb9bcc0,hemi:0xf2f5fa,hg:0x858a96,sun:0xf4f6ff,hi:.95,si:.8},raw:{fog:0x7f8fa6,hemi:0xcfdcf2,hg:0x3c4256,sun:0xdfe8ff,hi:.62,si:.5},near:20,far:74,
  sand:0xc3bcae,sand2:0xa79f92,wetS:0x7f7a73,slab:0xb4b1ab,slab2:0x8f8d8a,joint:0x5d5853,red:0xc8102e},
@@ -1209,27 +1209,44 @@ function ptoLoad(G0,L){if(!THREE.GLTFLoader)return;const by={};for(const p of L.
   for(const A of Object.values(cs)){const I=new THREE.InstancedMesh(base,mat,A.length);A.forEach((p,i)=>{if(p.m){const[a,c,Lv,w]=p.m,Z=new THREE.Vector3(c[0]-a[0],c[1]-a[1],c[2]-a[2]),X=Y.clone().cross(Z).normalize().multiplyScalar(w||1);Z.multiplyScalar(1/Lv);M4.makeBasis(X,Y,Z).setPosition((a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2)}
      else{Q.setFromAxisAngle(Y,p.r*Math.PI/2+p.ry);M4.compose(new THREE.Vector3(p.x,p.y,p.z),Q,new THREE.Vector3(p.s,p.s,p.s))}I.setMatrixAt(i,M4);p.I=I;p.i=i;if(p.brk)p.M=M4.clone()});
    I.castShadow=!A[0].sea&&!/noray|concha|coral|red/.test(n);I.receiveShadow=true;I.computeBoundingSphere();G0.add(I);PTO.inst.push(I)}},'puerto');end()},undefined,()=>{bad++;end()})}
-/* mar: plano barato. Un mapa de 128² guarda la profundidad del fondo y lo cerca que hay algo (espuma en la orilla, cascos y pilotes) */
-function ptoSea(G0,L){const n=128,S=48,D=new Uint8Array(n*n*4),low=L.boxes.filter(b=>b.y0<.5&&!b.gang);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=-S+(i+.5)*2*S/n,z=-S+(j+.5)*2*S/n;let d=3;for(const b of low){const q=Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.z0-z,0,z-b.z1));if(q<d)d=q}
-   for(const p of L.P)if(p.sea||p.n==='torii_mar'){const q=Math.max(0,Math.hypot(p.x-x,p.z-z)-(p.n==='barco'?3.2:p.n==='mastil'?.5:1.6));if(q<d)d=q}const k=(j*n+i)*4;D[k]=clamp((L.terrain(x,z)+2.6)/2.6,0,1)*255;D[k+1]=d/3*255;D[k+3]=255}
+/* mar: plano barato. Un mapa de 128² guarda la profundidad del fondo (r), lo cerca que hay algo (g: espuma en la orilla, cascos y pilotes)
+ y el agua somera de dentro (b: charcas de marea bajo muelles y barcos, para que el puerto se lea como puerto con la marea baja) */
+const PTOW=/^(muelle|barco|rampa|plancha|torii_mar|barca)/,PTOWR=2.8;
+function ptoSea(G0,L){const n=128,S=48,D=new Uint8Array(n*n*4),low=L.boxes.filter(b=>b.y0<.5&&!b.gang),wet=L.P.filter(p=>!p.sea&&PTOW.test(p.n)).flatMap(p=>p.own).filter(b=>b.y0<.6);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=-S+(i+.5)*2*S/n,z=-S+(j+.5)*2*S/n;let d=3,w=PTOWR;for(const b of low){const q=Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.z0-z,0,z-b.z1));if(q<d)d=q}
+   for(const b of wet){const q=Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.z0-z,0,z-b.z1));if(q<w)w=q}
+   for(const p of L.P)if(p.sea||p.n==='torii_mar'){const q=Math.max(0,Math.hypot(p.x-x,p.z-z)-(p.n==='barco'?3.2:p.n==='mastil'?.5:1.6));if(q<d)d=q}const k=(j*n+i)*4;D[k]=clamp((L.terrain(x,z)+2.6)/2.6,0,1)*255;D[k+1]=d/3*255;D[k+2]=(1-w/PTOWR)*255;D[k+3]=255}
  const T=new THREE.DataTexture(D,n,n,THREE.RGBAFormat);T.magFilter=T.minFilter=THREE.LinearFilter;T.needsUpdate=true;PTU.m.value=T;
- const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false});m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{pLv:PTU.lv,pK:PTU.k,pT:PTU.t,pM:PTU.m,pOn:INKS.u.on,pQ:SUMI_U.q});
+ const M=new THREE.Mesh(new THREE.PlaneGeometry(260,260,1,1).rotateX(-Math.PI/2),ptoSeaMat(0));M.renderOrder=-1;M.position.y=PTO.lvl;G0.add(M);PTO.sea=M;
+ /* charcas de dentro: un plano a ras de arena que solo se ve junto a muelles y barcos; con la marea alta se apaga (lo tapa el mar) */
+ const I=new THREE.Mesh(new THREE.PlaneGeometry(2*S,2*S,1,1).rotateX(-Math.PI/2),ptoSeaMat(1));I.renderOrder=-1;I.position.y=PTO.pool;G0.add(I);PTO.inner=I}
+/* inn=0 mar abierto; inn=1 charcas de dentro. Sin reflejos: ruido, curvas de nivel y el mapa de arriba */
+function ptoSeaMat(inn){const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false});m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{pLv:PTU.lv,pK:PTU.k,pT:PTU.t,pM:PTU.m,pOn:INKS.u.on,pQ:SUMI_U.q});
   sh.vertexShader='varying vec2 vP;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvP=(modelMatrix*vec4(transformed,1.)).xz;');
-  sh.fragmentShader='varying vec2 vP;uniform float pLv,pK,pT,pOn,pQ;uniform sampler2D pM;'+SUMI_N+'\n'+sh.fragmentShader.replace('#include <color_fragment>',
-   'vec4 tx=texture2D(pM,(vP+48.)/96.);float far=smoothstep(44.,47.5,max(abs(vP.x),abs(vP.y))),h=mix(tx.r*2.6-2.6,-2.6,far),nr=mix(tx.g*3.,3.,far),dp=pLv-h;'+
-   'float n1=sN(vec3(vP*.32,pT*.12)),n2=pQ>.5?sN(vec3(vP*1.3+n1*2.,pT*.2)):n1;'+
-   'vec3 sh0=mix(vec3(.60,.63,.67),vec3(.76,.46,.43),pK),dk=mix(pOn>.5?vec3(.20,.22,.26):vec3(.13,.20,.30),vec3(.34,.06,.08),pK);vec3 c=mix(sh0,dk,smoothstep(.15,1.9,dp+(n1-.5)*.7));'+
-   /* pinceladas de oleaje: curvas de nivel del ruido, alargadas hacia el horizonte, con hueco de pincel seco */
-   'float wv=fract(vP.y*.42+n1*2.4+pT*.10),ln=smoothstep(.13,.02,abs(wv-.5))*smoothstep(.42,.62,n2)*mix(smoothstep(.5,1.4,dp),smoothstep(.2,.45,dp),pK);c=mix(c,mix(vec3(.80,.82,.83),mix(vec3(.62,.10,.13),vec3(.95,.80,.74),smoothstep(.8,1.8,dp)),pK),ln*.8);'+
-   'float ik=smoothstep(.07,.01,abs(fract(vP.y*.42+n1*2.4+pT*.10+.16)-.5))*smoothstep(.5,.66,n2);c=mix(c,mix(dk*.45,vec3(.97,.92,.86),pK*(1.-smoothstep(.8,1.8,dp))),ik*.6*mix(smoothstep(.4,1.2,dp),smoothstep(.2,.45,dp),pK));'+
-   /* espuma: dos líneas que van y vienen en la orilla y un cerco alrededor de lo que toca el agua */
-   'float br=.07*sin(pT*.9+n1*9.),f1=smoothstep(.06,.02,abs(dp-.08-br)),f2=smoothstep(.07,.02,abs(dp-.34-br*1.6))*step(.42,n2),f3=smoothstep(.1,.03,abs(nr-.16-.09*n2-br*.5))*step(.3,n2);float fo=max(max(f1,f2*.8),f3*step(.02,dp));c=mix(c,mix(vec3(.95,.94,.91),vec3(.97,.88,.82),pK),fo*.92);'+
-   /* luna en el agua, en el camino de los torii */
-   'vec2 mq=(vP-vec2(1.6,38.))*vec2(1.,.62);float md=length(mq)+(n2-.5)*1.1,mo=(1.-smoothstep(3.6,3.9,md))*step(.33,fract(vP.y*.9+n1*1.7+pT*.07));c=mix(c,vec3(.97,.96,.91),mo*.85*(1.-pK*.35));'+
-   'float al=clamp(.5+dp*.55,0.,.97);al=mix(al,clamp(.36+dp*.34+(ln+ik)*.35,0.,.97),pK);al*=smoothstep(0.,.05,dp);diffuseColor=vec4(c,max(al,fo*.9*step(0.,dp)));')};
- m.customProgramCacheKey=()=>'ptosea';const M=new THREE.Mesh(new THREE.PlaneGeometry(260,260,1,1).rotateX(-Math.PI/2),m);M.renderOrder=-1;M.position.y=PTO.lvl;G0.add(M);PTO.sea=M}
+  sh.fragmentShader='varying vec2 vP;uniform float pLv,pK,pT,pOn,pQ;uniform sampler2D pM;'+SUMI_N+'\n'+sh.fragmentShader.replace('#include <color_fragment>',(inn?PTO_POOL:PTO_SEA))};
+ m.customProgramCacheKey=()=>'ptosea'+inn;return m}
+const PTO_SEA='vec4 tx=texture2D(pM,(vP+48.)/96.);float far=smoothstep(44.,47.5,max(abs(vP.x),abs(vP.y))),h=mix(tx.r*2.6-2.6,-2.6,far),nr=mix(tx.g*3.,3.,far),dp=pLv-h;'+
+ 'float n1=sN(vec3(vP*.32,pT*.12)),n2=pQ>.5?sN(vec3(vP*1.3+n1*2.,pT*.2)):n1;'+
+ /* gris pálido en lo somero, oscuro mar adentro (el borde del mapa) y bermellón con la marea */
+ 'vec3 sh0=mix(pOn>.5?vec3(.74,.76,.78):vec3(.62,.70,.76),vec3(.76,.46,.43),pK),dk=mix(pOn>.5?vec3(.22,.24,.28):vec3(.13,.20,.30),vec3(.34,.06,.08),pK);vec3 c=mix(sh0,dk,smoothstep(.25,2.1,dp+(n1-.5)*.7));'+
+ /* pinceladas de oleaje paralelas a la orilla (curvas de profundidad), con hueco de pincel seco */
+ 'float ph=mix(vP.y*.42+n1*2.4,dp*1.6+n1*.9,smoothstep(.05,.6,-h))-pT*.12;/* tierra adentro el fondo es llano: rayas a lo ancho */\n'+
+ 'float wv=fract(ph),ln=smoothstep(.12,.02,abs(wv-.5))*smoothstep(.4,.62,n2)*mix(smoothstep(.3,1.2,dp),smoothstep(.2,.45,dp),pK);c=mix(c,mix(vec3(.88,.89,.89),mix(vec3(.62,.10,.13),vec3(.95,.80,.74),smoothstep(.8,1.8,dp)),pK),ln*.75);'+
+ 'float ik=smoothstep(.06,.01,abs(fract(ph+.2)-.5))*smoothstep(.5,.66,n2);c=mix(c,mix(dk*.5,vec3(.97,.92,.86),pK*(1.-smoothstep(.8,1.8,dp))),ik*.5*mix(smoothstep(.5,1.4,dp),smoothstep(.2,.45,dp),pK));'+
+ /* espuma: dos líneas que van y vienen en la orilla y un cerco alrededor de lo que toca el agua */
+ 'float br=.07*sin(pT*.9+n1*9.),f1=smoothstep(.06,.02,abs(dp-.08-br)),f2=smoothstep(.07,.02,abs(dp-.34-br*1.6))*step(.42,n2),f3=smoothstep(.1,.03,abs(nr-.16-.09*n2-br*.5))*step(.3,n2);float fo=max(max(f1,f2*.8),f3*step(.02,dp));c=mix(c,mix(vec3(.96,.95,.92),vec3(.97,.88,.82),pK),fo*.92);'+
+ /* luna en el agua, en el camino de los torii: mancha blanda, sin rayas duras */
+ 'vec2 mq=(vP-vec2(1.6,38.))*vec2(1.,.62);float md=length(mq)+(n2-.5)*1.1,mo=(1.-smoothstep(2.8,3.9,md))*(.55+.45*smoothstep(.3,.7,n2));c=mix(c,vec3(.95,.94,.90),mo*.6*(1.-pK*.35));'+
+ 'float al=clamp(.72+dp*.4,0.,.97);al=mix(al,clamp(.36+dp*.34+(ln+ik)*.35,0.,.97),pK);al*=smoothstep(0.,.05,dp);diffuseColor=vec4(c,max(al,fo*.9*step(0.,dp)));';
+/* charcas: aguada gris con el borde más oscuro (la tinta se seca en el borde), anillos de espuma alrededor de pilotes y cascos */
+const PTO_POOL='vec4 tx=texture2D(pM,(vP+48.)/96.);float n1=sN(vec3(vP*.45,pT*.1)),n2=pQ>.5?sN(vec3(vP*1.6+n1*2.,pT*.16)):n1;'+
+ 'float e=tx.b+(n1-.5)*.38+(n2-.5)*.14,pool=smoothstep(.2,.27,e),rim=pool*(1.-smoothstep(.27,.42,e)),nr=tx.g*3.;'+
+ 'vec3 w0=pOn>.5?vec3(.58,.61,.64):vec3(.47,.57,.64),wd=pOn>.5?vec3(.24,.25,.28):vec3(.17,.25,.33);vec3 c=mix(w0,wd,rim*.85+smoothstep(.55,1.,tx.b)*.18);'+
+ 'float rg=fract(nr*1.7-pT*.22+n1*.5),fr=smoothstep(.1,.02,abs(rg-.5))*step(.45,n2)*(1.-smoothstep(.9,1.6,nr))*step(.32,e),f0=smoothstep(.12,.04,abs(nr-.12-.06*n2))*step(.3,e);'+
+ 'float lw=smoothstep(.07,.01,abs(fract(vP.y*.35+n1*1.8+pT*.05)-.5))*smoothstep(.55,.7,n2)*smoothstep(.4,.7,e);c=mix(c,vec3(.86,.87,.88),lw*.55);'+
+ 'float fo=max(fr*.85,f0);c=mix(c,vec3(.95,.94,.91),fo);diffuseColor=vec4(c,pool*(.82+.12*rim)+fo*.1);';
 /* cada fotograma: nivel, tinte y tiempo del agua (también en los menús) */
-function ptoDraw(){if(!PTO.sea)return;const T=SRPUERTO.TIDE;PTO.sea.position.y=PTO.lvl;PTU.lv.value=PTO.lvl;PTU.k.value=clamp((PTO.lvl-T.low)/(T.high-T.low)*1.3,0,1);PTU.t.value=performance.now()/1000%3600;SUMI_U.q.value=quality>0?1:0}
+function ptoDraw(){if(!PTO.sea)return;const T=SRPUERTO.TIDE;PTO.sea.position.y=PTO.lvl;if(PTO.inner)PTO.inner.visible=PTO.lvl<PTO.pool+.1;PTU.lv.value=PTO.lvl;PTU.k.value=clamp((PTO.lvl-T.low)/(T.high-T.low)*1.3,0,1);PTU.t.value=performance.now()/1000%3600;SUMI_U.q.value=quality>0?1:0}
 /* al entrar o salir del mapa: marea baja y plancha entera */
 function ptoReset(){PTO.lvl=SRPUERTO.TIDE.low;PTO.wait=0;PTO.w=-1;PTO.demo=false;PTO.said=false;for(const p of PTO.L.planks)ptoMend(p)}
 function ptoMend(p){p.cr=0;const b=p.own[0];b.off=0;if(MAP===2&&!BOXES.includes(b)){BOXES.push(b);BGN=-1;PHYS.invalidate()}if(p.I&&p.M){p.I.setMatrixAt(p.i,p.M);p.I.instanceMatrix.needsUpdate=true}}
