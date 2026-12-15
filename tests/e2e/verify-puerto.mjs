@@ -110,7 +110,7 @@ if (SHOTS) {
     window.__deck=lo=>{const b=PTO.L.boxes.filter(b=>b.walk&&(lo?b.y1>.9&&b.y1<1.6:b.y1>2)).sort((a,c)=>(c.x1-c.x0)*(c.z1-c.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0];P.x=(b.x0+b.x1)/2;P.z=(b.z0+b.z1)/2;P.y=b.y1};
     for(let i=0;i<6;i++){const q=ykSpot(rand(-6,6),rand(-4,8),.3);addZombie(q[0],q[2],q[1],false)}for(const e of zs){e.speed=0;e.spawnT=0}`);
   await p.waitForTimeout(600);
-  await ev(`document.querySelectorAll('.fjp,#fjPick').forEach(d=>d.style.display='none')`);
+  await ev(`document.querySelectorAll('.fjp,#fjPick,#lgT').forEach(d=>d.style.display='none')`);
   const pre = process.env.PRE || '';
   for (const [w, h] of [[412, 915], [1280, 720]]) {
     await p.setViewportSize({ width: w, height: h });
@@ -138,7 +138,7 @@ if (process.env.FPS) {
     await ev(`kgHide();setMap(${m});__at(${m} ? [0,2] : [0,-2]);zs.length=0;state='play';wave=6;PTO.w=6;waveQueue=0;waveSpawnT=1e9;yokaiT=spiderT=raidT=1e9;P.inv=1e9;
       for(let i=0;i<60;i++){const a=i*2.4,d=3+i*.15,[x,z]=mapPull(P.x+Math.sin(a)*d,P.z+Math.cos(a)*d,1);const q=ykSpot(x,z,.3);addZombie(q[0],q[2],q[1],false)}for(const e of zs){e.spawnT=0;e.speed=0}`);
     await p.waitForTimeout(2500);
-    return ev(`return new Promise(res=>{let n=0,c=0,t=0;const t0=performance.now();const f=()=>{n++;c+=renderer.info.render.calls;t+=renderer.info.render.triangles;P.hp=P.hpMax;if(performance.now()-t0<5000)requestAnimationFrame(f);else res({fps:+(n/5).toFixed(1),calls:Math.round(c/n),tris:Math.round(t/n),q:quality})};requestAnimationFrame(f)})`);
+    return ev(`renderer.info.autoReset=false;renderer.info.reset();return new Promise(res=>{let n=0,c=0,t=0;const t0=performance.now();const f=()=>{n++;c+=renderer.info.render.calls;t+=renderer.info.render.triangles;renderer.info.reset();P.hp=P.hpMax;if(performance.now()-t0<5000)requestAnimationFrame(f);else {renderer.info.autoReset=true;res({fps:+(n/5).toFixed(1),calls:Math.round(c/n),tris:Math.round(t/n),q:quality,zs:zs.length})}};requestAnimationFrame(f)})`);
   };
   const city = await meas(0), port = await meas(2);
   console.log('FPS ciudad', JSON.stringify(city)); console.log('FPS puerto', JSON.stringify(port));
