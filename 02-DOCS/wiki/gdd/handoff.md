@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-22T18:40:00+01:00
+timestamp: 2026-12-22T19:06:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,11 +13,12 @@ timestamp: 2026-12-22T18:40:00+01:00
 
 ---
 
-## Ahora mismo · Hoja de ruta v4 (22 dic 2026, Claude Code)
-- **Por qué:** Daniel siente el juego muy fácil y soso, y el editor no funciona bien.
-- **Hecho:** revisión con 17 partidas de robot, medidas del editor y hoja de ruta nueva (R0–R5). **El código del juego y del editor sigue sin arreglar**; en `index.html` solo cambia el texto del botón «Roadmap».
-- **Siguiente paso exacto:** leer [Que se sienta bien](../planes/que-se-sienta-bien.md), crear el worktree `r0-ciudad` desde `origin/dev` y empezar por `r0-1` con la prueba que falla.
-- **Avisos:** las fases van de una en una, porque casi todas tocan `index.html`. Las cifras marcadas como propuesta las confirma Daniel. Sin mapas, jefes ni armas nuevos hasta cerrar R3.
+## Ahora mismo · Fase R0, la ciudad no te atasca (22 dic 2026, Claude Code)
+- **Plan:** [Que se sienta bien](../planes/que-se-sienta-bien.md). Rama `r0-ciudad`, carpeta `.worktrees/stick-ronin-r0` (una regla del proyecto no deja crearla fuera de `.worktrees/`).
+- **r0-1 hecha:** `moveBody` ya no empuja a nadie bajo el suelo ni dentro de la terraza que pisa; si no hay salida, vuelve a la última posición válida. Además, por debajo de -0,6 el jugador vuelve a `P.safe`.
+- **Probado:** antes, 138 caídas en 155.000 dashes; ahora 0 en los 5 mapas, y 300 recorridos al azar sin casos. `node tests/e2e/verify-ciudad.mjs`.
+- **Siguiente paso exacto:** `r0-2`, primero la prueba que falla y después el arreglo.
+- **Avisos:** las fases van de una en una. Las cifras marcadas como propuesta las confirma Daniel. Sin mapas, jefes ni armas nuevos hasta cerrar R3.
 - **Sin probar:** nada de esto se ha medido en un Android real.
 
 ## Relevo anterior · Campaña 2 (15 dic 2026, Claude Code)

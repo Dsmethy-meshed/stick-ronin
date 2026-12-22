@@ -628,7 +628,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 </script>
 <script src="https://js-de.sentry-cdn.com/2ee0b5df1a5d131e84907b778cece4d0.min.js" crossorigin="anonymous"></script>
 <script src="engine/three-runtime.js?v=20261205a"></script>
-<script src="engine/physics.js?v=20261205a"></script>
+<script src="engine/physics.js?v=20261222a"></script>
 <script src="engine/gore-budget.js?v=20261206a"></script>
 <script src="engine/sfx.js?v=20261207a"></script>
 <script src="engine/gpu-crowd.js?v=20261209a"></script>
@@ -3179,8 +3179,8 @@ function updatePlayer(){
  if(a&&mvF>0&&P.onGround&&!P.wall){const tx=md.x*W.spd*(SM.mov||1)*mvF,tz=md.z*W.spd*(SM.mov||1)*mvF;let dx=tx-P.amv[0],dz=tz-P.amv[1];const l=Math.hypot(dx,dz),mx=14*DT;if(l>mx){dx*=mx/l;dz*=mx/l}P.amv[0]+=dx;P.amv[1]+=dz}
  else{P.amv[0]*=.8;P.amv[1]*=.8}
  if(!P.wall)P.wallRun=null;
- if(P.onGround&&!P.onHead&&Math.abs(P.x)<20&&Math.abs(P.z)<20)P.safe=[P.x,P.y,P.z];
- if(P.y<-6||Math.abs(P.x)>40||Math.abs(P.z)>40){const S=P.safe||[0,0,-2];P.x=S[0];P.y=S[1]+.05;P.z=S[2];P.vx=P.vz=P.vy=0;P.wall=null;P.grap=null;P.throwK=null;P.vault=null;P.atk=null;P.charge=null;P.dashT=0;P.inv=Math.max(P.inv,1.5);P.onGround=true;banner('¡De vuelta!');dust([P.x,P.y,P.z],10,2)}
+ if(P.onGround&&!P.onHead&&P.y>-.05&&Math.abs(P.x)<20&&Math.abs(P.z)<20)P.safe=[P.x,P.y,P.z];
+ if(P.y<-.6||Math.abs(P.x)>40||Math.abs(P.z)>40){/* ningún mapa tiene suelo por debajo de 0 */const S=P.safe||[0,0,-2];P.x=S[0];P.y=S[1]+.05;P.z=S[2];P.vx=P.vz=P.vy=0;P.wall=null;P.grap=null;P.throwK=null;P.vault=null;P.atk=null;P.charge=null;P.dashT=0;P.inv=Math.max(P.inv,1.5);P.onGround=true;banner('¡De vuelta!');dust([P.x,P.y,P.z],10,2)}
  if(MAP===2)ptoStep();
  if(MAP===3)fraStep();
  if(MAP===4)eclStep();

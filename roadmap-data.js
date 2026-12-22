@@ -26,15 +26,15 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.8.1 publicada en main; Campaña 2 completa en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-22 18:40",
-    updatedBy: "Claude Code — hoja de ruta v4: que se sienta bien",
+    updatedAt: "2026-12-22 19:06",
+    updatedBy: "Claude Code — r0-1: nadie acaba bajo el suelo",
     activePhaseId: "r0-ciudad",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Campaña 2 completa en dev, sin probar en Android. El 22 dic se revisaron juego y editor con 17 partidas de robot y se reescribió la hoja de ruta. El código del juego no se ha tocado.",
-    nextExactStep: "1) Lee 02-DOCS/wiki/planes/que-se-sienta-bien.md. 2) Crea el worktree: git worktree add ../stick-ronin-r0 -b r0-ciudad origin/dev. 3) Empieza por r0-1: primero la prueba que falla y después el arreglo. Las fases van de una en una.",
+    whereWeLeftOff: "Fase R0 en marcha en la rama r0-ciudad. r0-1 hecha y en dev: 138 caídas bajo el suelo en 155.000 dashes antes, 0 después; 300 recorridos al azar sin casos.",
+    nextExactStep: "r0-2: los enemigos se atascan tras la escalera del castillo. Primero la prueba que falla (en verify-ciudad.mjs, oleada real), después el arreglo en updateZombies/wSlide/wStuck.",
     builtNow: [
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -56,7 +56,7 @@ window.ROADMAP_DATA = {
       "Apertura dopaminérgica de cofres 箱: anticipación squash-and-stretch + crescendo pentatónico Yo + redoble taiko + micro-silencio antes del estallido, haz de luz + fuente física de monedas koban y tinta en canvas, ruleta con desaceleración exponencial y clic por cada premio, sello hanko + puntos de nivel animados, toque para saltar y botón 金箱 Probar cofre en Dojo"
     ],
     notBuiltYet: [
-      "R0: jugador bajo el suelo y enemigos atascados en la ciudad",
+      "R0: enemigos atascados en la ciudad, robot de pruebas y pruebas inestables",
       "R1: editor fiel al juego y cómodo con el dedo",
       "R2: posturas propias, tronco que gira, ataques exagerados y cámara",
       "R3: enemigos que alcanzan a quien corre y tope al poder del árbol",
@@ -124,9 +124,9 @@ window.ROADMAP_DATA = {
           id: "r0-1",
           title: "El jugador no acaba nunca bajo el suelo",
           tag: "Fallo",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Causa confirmada: encajado en un muro, el motor de choques lo empuja 1,8 m hacia abajo. Hay prueba corta que lo reproduce."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Arreglado. Si un cuerpo queda encajado entre muros vuelve a su última posición válida; nunca baja del suelo ni entra en la terraza que pisa. Red de seguridad: por debajo de -0,6 vuelve al último sitio bueno. Prueba: node tests/e2e/verify-ciudad.mjs."
         },
         {
           id: "r0-2",
@@ -664,6 +664,22 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-22 19:06",
+      agent: "Claude Code",
+      phase: "R0 · r0-1",
+      done: "moveBody ya no empuja bajo el suelo ni dentro de una terraza (src/engine/physics.js). Red de seguridad en index.html con P.y < -0,6 y P.safe solo por encima del suelo. Prueba nueva verify-ciudad.mjs: dashes por los 5 mapas y recorridos al azar repetibles.",
+      notDone: "Sin probar en Android. r0-2, r0-3 y r0-4 pendientes.",
+      next: "r0-2: los enemigos se atascan tras la escalera del castillo. Primero la prueba que falla (en verify-ciudad.mjs, oleada real), después el arreglo en updateZombies/wSlide/wStuck.",
+      files: [
+        "src/engine/physics.js",
+        "engine/physics.js",
+        "index.html",
+        "tests/unit/physics.test.js",
+        "tests/e2e/verify-ciudad.mjs",
+        "tests/e2e/chrome.mjs"
+      ]
+    },
     {
       date: "2026-12-22 18:40",
       agent: "Claude Code",

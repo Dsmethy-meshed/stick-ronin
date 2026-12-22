@@ -397,6 +397,57 @@ export function createWorld(getBoxes, getGround, getBound) {
     );
   }
 
+  /* ¿Cabe el cuerpo aquí? (con un pelín de margen para no contar los roces) */
+  function bodyFree(o, x, y, z) {
+    const r = o.r - 1e-3;
+    return !boxAt(x - r, y + 1e-3, z - r, x + r, y + o.h - 1e-3, z + r, null);
+  }
+
+  /* Empujar hacia abajo solo vale si los pies no acaban bajo el suelo ni dentro de otra caja (una terraza) */
+  function canPushDown(o, y, from) {
+    const ground = getGround ? getGround() : null;
+    if (y < (ground ? ground.y1 : 0) - EPS) return false;
+    const r = o.r - 1e-3;
+    return !boxAt(o.x - r, y + 1e-3, o.z - r, o.x + r, y + 0.05, o.z + r, from);
+  }
+
+  /* Paso vertical de moveBody. Devuelve false si la única salida era atravesar el suelo. */
+  function moveVertical(o, NB, prevY, subDt) {
+    o.y += o.vy * subDt;
+    for (let i = 0; i < NB.length; i++) {
+      const b = NB[i];
+      const horizOv =
+        o.x + o.r > b.x0 + EPS &&
+        o.x - o.r < b.x1 - EPS &&
+        o.z + o.r > b.z0 + EPS &&
+        o.z - o.r < b.z1 - EPS;
+      if (!horizOv) continue;
+
+      // Swept downward landing across thin roof/bridge (even if o.y passed completely below b.y0!)
+      if (o.vy <= 0 && prevY >= b.y1 - 0.04 && o.y <= b.y1) {
+        o.y = b.y1;
+        o.onGround = true;
+        o.vy = 0;
+        continue;
+      }
+
+      if (o.y + o.h > b.y0 && o.y < b.y1) {
+        const pu = b.y1 - o.y;
+        const pd = o.y + o.h - b.y0;
+        if (pu <= pd) {
+          o.y += pu;
+          o.onGround = true;
+          if (o.vy < 0) o.vy = 0;
+        } else {
+          if (!canPushDown(o, o.y - pd, b)) return false;
+          o.y -= pd;
+          if (o.vy > 0) o.vy = 0;
+        }
+      }
+    }
+    return true;
+  }
+
   /**
    * Adaptive substepped CCD character movement solver.
    * Preserves exact `o.onGround`, `o.hitN`, `o.hitBox`, and step-up semantics.
@@ -425,6 +476,9 @@ export function createWorld(getBoxes, getGround, getBound) {
     const NB = queryRegion(minX, minZ, maxX, maxZ, scratchMove);
 
     for (let s = 0; s < steps; s++) {
+      const sx = o.x;
+      const sz = o.z;
+
       // 1. Horizontal movement
       o.x += o.vx * subDt;
       o.z += o.vz * subDt;
@@ -495,36 +549,23 @@ export function createWorld(getBoxes, getGround, getBound) {
 
       // 2. Vertical movement with swept thin-platform floor capture
       const prevY = o.y;
-      o.y += o.vy * subDt;
-
-      for (let i = 0; i < NB.length; i++) {
-        const b = NB[i];
-        const horizOv =
-          o.x + o.r > b.x0 + EPS &&
-          o.x - o.r < b.x1 - EPS &&
-          o.z + o.r > b.z0 + EPS &&
-          o.z - o.r < b.z1 - EPS;
-        if (!horizOv) continue;
-
-        // Swept downward landing across thin roof/bridge (even if o.y passed completely below b.y0!)
-        if (o.vy <= 0 && prevY >= b.y1 - 0.04 && o.y <= b.y1) {
-          o.y = b.y1;
-          o.onGround = true;
-          o.vy = 0;
-          continue;
+      const prevVy = o.vy;
+      if (!moveVertical(o, NB, prevY, subDt)) {
+        // Encajado entre muros sin salida: vuelve a la posición válida de antes de moverse y cae desde ahí
+        o.y = prevY;
+        o.vy = prevVy;
+        o.onGround = false;
+        if (bodyFree(o, sx, prevY, sz)) {
+          o.x = sx;
+          o.z = sz;
+          o.vx = 0;
+          o.vz = 0;
         }
-
-        if (o.y + o.h > b.y0 && o.y < b.y1) {
-          const pu = b.y1 - o.y;
-          const pd = o.y + o.h - b.y0;
-          if (pu <= pd) {
-            o.y += pu;
-            o.onGround = true;
-            if (o.vy < 0) o.vy = 0;
-          } else {
-            o.y -= pd;
-            if (o.vy > 0) o.vy = 0;
-          }
+        if (!moveVertical(o, NB, prevY, subDt)) {
+          // Ya empezó encajado: se queda a la misma altura, nunca más abajo
+          o.y = prevY;
+          o.vy = 0;
+          o.onGround = true;
         }
       }
 

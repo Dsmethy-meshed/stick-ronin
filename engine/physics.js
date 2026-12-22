@@ -315,6 +315,44 @@
     function ov(o, b) {
       return o.x + o.r > b.x0 && o.x - o.r < b.x1 && o.z + o.r > b.z0 && o.z - o.r < b.z1 && o.y + o.h > b.y0 && o.y < b.y1;
     }
+    function bodyFree(o, x, y, z) {
+      const r = o.r - 1e-3;
+      return !boxAt(x - r, y + 1e-3, z - r, x + r, y + o.h - 1e-3, z + r, null);
+    }
+    function canPushDown(o, y, from) {
+      const ground = getGround ? getGround() : null;
+      if (y < (ground ? ground.y1 : 0) - EPS) return false;
+      const r = o.r - 1e-3;
+      return !boxAt(o.x - r, y + 1e-3, o.z - r, o.x + r, y + 0.05, o.z + r, from);
+    }
+    function moveVertical(o, NB, prevY, subDt) {
+      o.y += o.vy * subDt;
+      for (let i = 0; i < NB.length; i++) {
+        const b = NB[i];
+        const horizOv = o.x + o.r > b.x0 + EPS && o.x - o.r < b.x1 - EPS && o.z + o.r > b.z0 + EPS && o.z - o.r < b.z1 - EPS;
+        if (!horizOv) continue;
+        if (o.vy <= 0 && prevY >= b.y1 - 0.04 && o.y <= b.y1) {
+          o.y = b.y1;
+          o.onGround = true;
+          o.vy = 0;
+          continue;
+        }
+        if (o.y + o.h > b.y0 && o.y < b.y1) {
+          const pu = b.y1 - o.y;
+          const pd = o.y + o.h - b.y0;
+          if (pu <= pd) {
+            o.y += pu;
+            o.onGround = true;
+            if (o.vy < 0) o.vy = 0;
+          } else {
+            if (!canPushDown(o, o.y - pd, b)) return false;
+            o.y -= pd;
+            if (o.vy > 0) o.vy = 0;
+          }
+        }
+      }
+      return true;
+    }
     function moveBody(o, dt = 1 / 60) {
       const bound = getBound ? getBound() : 28;
       o.onGround = false;
@@ -332,6 +370,8 @@
       const maxZ = Math.max(o.z, o.z + totalDz) + o.r + 0.15;
       const NB = queryRegion(minX, minZ, maxX, maxZ, scratchMove);
       for (let s = 0; s < steps; s++) {
+        const sx = o.x;
+        const sz = o.z;
         o.x += o.vx * subDt;
         o.z += o.vz * subDt;
         for (let pass = 0; pass < 2; pass++) {
@@ -392,28 +432,21 @@
           if (!resolvedAny) break;
         }
         const prevY = o.y;
-        o.y += o.vy * subDt;
-        for (let i = 0; i < NB.length; i++) {
-          const b = NB[i];
-          const horizOv = o.x + o.r > b.x0 + EPS && o.x - o.r < b.x1 - EPS && o.z + o.r > b.z0 + EPS && o.z - o.r < b.z1 - EPS;
-          if (!horizOv) continue;
-          if (o.vy <= 0 && prevY >= b.y1 - 0.04 && o.y <= b.y1) {
-            o.y = b.y1;
-            o.onGround = true;
-            o.vy = 0;
-            continue;
+        const prevVy = o.vy;
+        if (!moveVertical(o, NB, prevY, subDt)) {
+          o.y = prevY;
+          o.vy = prevVy;
+          o.onGround = false;
+          if (bodyFree(o, sx, prevY, sz)) {
+            o.x = sx;
+            o.z = sz;
+            o.vx = 0;
+            o.vz = 0;
           }
-          if (o.y + o.h > b.y0 && o.y < b.y1) {
-            const pu = b.y1 - o.y;
-            const pd = o.y + o.h - b.y0;
-            if (pu <= pd) {
-              o.y += pu;
-              o.onGround = true;
-              if (o.vy < 0) o.vy = 0;
-            } else {
-              o.y -= pd;
-              if (o.vy > 0) o.vy = 0;
-            }
+          if (!moveVertical(o, NB, prevY, subDt)) {
+            o.y = prevY;
+            o.vy = 0;
+            o.onGround = true;
           }
         }
         if (Math.abs(o.x) > bound) {

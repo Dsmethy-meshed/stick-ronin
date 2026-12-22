@@ -143,4 +143,42 @@ describe('SRPhysics 3D Collision & Physics Engine', () => {
     expect(pos[0]).toBeLessThanOrEqual(2.81);
     expect(vel[0]).toBeLessThan(0);
   });
+
+  /* r0-1: encajado entre muros altos, la salida más corta era hacia abajo y atravesaba el suelo */
+  it('nunca empuja un cuerpo bajo el suelo entre dos muros altos', () => {
+    const GROUND = { x0: -39, x1: 39, z0: -39, z1: 39, y0: -1, y1: 0 };
+    const boxes = [GROUND, { x0: -9, x1: -0.2, z0: -5, z1: 5, y0: 0, y1: 8 }, { x0: 0.2, x1: 9, z0: -5, z1: 5, y0: 0, y1: 8 }];
+    const world = createWorld(() => boxes, () => GROUND, () => 39);
+    const o = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 0.28, h: 1.8 };
+    for (let i = 0; i < 120; i++) {
+      o.vy -= 24 / 60;
+      world.moveBody(o, 1 / 60);
+      expect(o.y).toBeGreaterThanOrEqual(0);
+      expect(Math.abs(o.x)).toBeLessThan(0.6);
+    }
+  });
+
+  it('tampoco lo mete dentro de la terraza que pisa', () => {
+    const GROUND = { x0: -39, x1: 39, z0: -39, z1: 39, y0: -1, y1: 0 };
+    const terrace = { x0: -10, x1: 10, z0: -10, z1: 10, y0: 0, y1: 4 };
+    const wall = (x0, x1) => ({ x0, x1, z0: -5, z1: 5, y0: 4, y1: 12 });
+    const boxes = [GROUND, terrace, wall(-9, -0.2), wall(0.2, 9)];
+    const world = createWorld(() => boxes, () => GROUND, () => 39);
+    const o = { x: 0, y: 4, z: 0, vx: 0, vy: 0, vz: 0, r: 0.28, h: 1.8 };
+    for (let i = 0; i < 60; i++) {
+      o.vy -= 24 / 60;
+      world.moveBody(o, 1 / 60);
+      expect(o.y).toBeGreaterThanOrEqual(4 - 1e-6);
+    }
+  });
+
+  it('un techo sí puede empujar hacia abajo si debajo hay sitio', () => {
+    const GROUND = { x0: -39, x1: 39, z0: -39, z1: 39, y0: -1, y1: 0 };
+    const boxes = [GROUND, { x0: -3, x1: 3, z0: -3, z1: 3, y0: 3, y1: 3.4 }];
+    const world = createWorld(() => boxes, () => GROUND, () => 39);
+    const o = { x: 0, y: 1.15, z: 0, vx: 0, vy: 9, vz: 0, r: 0.28, h: 1.8 };
+    world.moveBody(o, 1 / 60);
+    expect(o.y).toBeCloseTo(1.2, 5);
+    expect(o.vy).toBe(0);
+  });
 });
