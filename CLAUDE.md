@@ -9,7 +9,7 @@ El desarrollador es Daniel. Escribe en español y juega en Android (a veces en P
 - El Modo Historia (brawler estilo Sekiro, v2.0) se **descartó** y se quitó de `index.html`. No volver a crearlo.
 - De Historia solo se reciclan ideas para la Arena: avisos 危, postura y ejecución 忍殺 en jefes, y game feel por niveles. La lógica de postura está en `engine/story-core.js`, que sigue en el repo pero no se carga.
 - **Menos botones:** no añadir botones táctiles sin hablarlo con Daniel. La defensa es dash y esquiva perfecta; no hay parry ni guardia.
-- Fases: F1 combate más claro → F2 contenido y progresión → F3 rendimiento móvil.
+- Fases: R0 ciudad → R1 editor → R2 animaciones → R3 dificultad → R4 rendimiento → R5 después (hoja de ruta v4, 22 dic 2026). Cómo hacer cada tarea: `02-DOCS/wiki/planes/que-se-sienta-bien.md`. Sin contenido nuevo hasta cerrar R3.
 - Todo se construye dentro de `index.html`; prohibido crear HTML o juegos aparte.
 
 Daniel trabaja con **varios agentes** (Claude Code, Gemini/Antigravity, Codex, etc.) y sesiones renovadas. Para que nadie se pierda ni duplique trabajo:
@@ -87,7 +87,7 @@ Versión publicada: **v1.8.1 (14 dic 2026)**, en GitHub Pages: repositorio `Dsme
 | `modelo.html` | Taller de modelos (28 nov 2026): pintar pesos (a qué tramo pertenece cada vértice) y ajustar el esqueleto de referencia, la escala y el estiramiento de cada modelo. |
 | `anim-sync.js` | Lee de GitHub las animaciones exportadas (juego y editor). Al cambiarlo, sube su `?v=` en `index.html` y `editor.html`. |
 | `animaciones/` | Animaciones que Daniel sube desde el editor (`anim-AAAAMMDD-HHMMSS.json`). |
-| `roadmap.html` | Web visual Sumi-e de progreso del Roadmap v2.0 y relevo multi-agente (funciona offline y en móvil). |
+| `roadmap.html` | Web visual Sumi-e de progreso del Roadmap y relevo multi-agente (funciona offline y en móvil). |
 | `roadmap-data.js` | Fuente de datos única del roadmap (`window.ROADMAP_DATA`) que todos los agentes deben mantener al día. |
 | `02-DOCS/wiki/gdd/` | GDD v2.0 (`stick-ronin-gdd.md`), Roadmap (`roadmap.md`) y estado vivo multi-agente (`handoff.md`). |
 | `README.md` | README público corto. |

@@ -926,11 +926,11 @@
         <div class="two-col">
           <div class="box">
             <h3>✅ Qué SÍ está construido hoy</h3>
-            <ul class="clean-list">${D.handoff.builtNow.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+            <ul class="clean-list">${D.handoff.builtNow.map(x => `<li>${esc(x.summary || x)}</li>`).join("")}</ul>
           </div>
           <div class="box">
             <h3>⬜ Qué NO está construido todavía</h3>
-            <ul class="clean-list">${D.handoff.notBuiltYet.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+            <ul class="clean-list">${D.handoff.notBuiltYet.map(x => `<li>${esc(x.summary || x)}</li>`).join("")}</ul>
           </div>
         </div>
         <div class="box">

@@ -1,5 +1,6 @@
 # Mapa del wiki
 
+- **Plan en marcha (22 dic 2026):** [Que se sienta bien](planes/que-se-sienta-bien.md), con el cómo de cada tarea de la hoja de ruta v4
 - GDD, Roadmap y Relevo Multi-Agente (Dirección v2.0): [Stick Rōnin 3D — GDD](gdd/stick-ronin-gdd.md) · [Roadmap por objetivos](gdd/roadmap.md) · [Handoff multi-agente](gdd/handoff.md) · [Métricas de nivel](stack/level-design.md) · Web visual: `roadmap.html` + `roadmap-data.js`
 - Mapas en Blender: guía `guias/mapas-blender.md`, especificación `sdd/specs/mapas-blender.md`, pruebas `sdd/verifications/mapas-blender-2026-12-01.md`
 - FTD armas bloqueadas y cartel de la forja: `ftd/armas-desbloqueo-y-cartel.md`

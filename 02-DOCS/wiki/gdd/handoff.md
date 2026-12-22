@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-10T22:00:00+01:00
+timestamp: 2026-12-22T18:40:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,14 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ---
 
-## Ahora mismo · Campaña 2 en marcha (15 dic 2026, Claude Code)
+## Ahora mismo · Hoja de ruta v4 (22 dic 2026, Claude Code)
+- **Por qué:** Daniel siente el juego muy fácil y soso, y el editor no funciona bien.
+- **Hecho:** revisión con 17 partidas de robot, medidas del editor y hoja de ruta nueva (R0–R5). **El código del juego y del editor sigue sin arreglar**; en `index.html` solo cambia el texto del botón «Roadmap».
+- **Siguiente paso exacto:** leer [Que se sienta bien](../planes/que-se-sienta-bien.md), crear el worktree `r0-ciudad` desde `origin/dev` y empezar por `r0-1` con la prueba que falla.
+- **Avisos:** las fases van de una en una, porque casi todas tocan `index.html`. Las cifras marcadas como propuesta las confirma Daniel. Sin mapas, jefes ni armas nuevos hasta cerrar R3.
+- **Sin probar:** nada de esto se ha medido en un Android real.
+
+## Relevo anterior · Campaña 2 (15 dic 2026, Claude Code)
 - **En `dev`:** c2-1 (fallos de la auditoría), c2-2 y c2-3 (equilibrio y dioses; sin partidas largas de comprobación) y c2-6 (objetivos dentro de la oleada), y c2-10 (sellos de calamidad, sello dorado y altar), los modelos del cangrejo, el coloso marino y el rey oni (sin usar aún), c2-7 (mapa del Puerto Fantasma con marea, cangrejo acorazado y jefe Umibōzu) y c2-4 (el poder se ve en arma, estela, rōnin y cartas; el adorno del shinobi apenas se ve). También los modelos de Puerto y Fragua (43 piezas), aún sin usar en el juego; flojas: `mena_volcanica` (rehacer), `craneo_oni` y `puerta_oni`. Prueba: `node tests/e2e/verify-c2.mjs`.
 - **También en `dev` (15 dic):** c2-5 (despertar de armas, 12 evoluciones) y c2-8 (Fragua volcánica, mapa 3, con escoria y menas volcánicas, y el jefe Shuten-dōji con dos fases).
 - **También en `dev` (15 dic, tarde):** c2-9 (Eclipse del santuario roto, mapa 4, con clima de dioses corruptos y el jefe Yamata-no-Orochi). **La Campaña 2 está completa en `dev`.**

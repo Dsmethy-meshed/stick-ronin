@@ -12,7 +12,7 @@ Este proyecto lo desarrolla **Daniel** en español (prioridad: **Android táctil
 - **DIRECCIÓN (8 dic 2026, Daniel):** Stick Rōnin es un **survivor hack-and-slash de oleadas**. El Modo Historia se descartó y se quitó de `index.html`: no lo vuelvas a crear. Solo se reciclan sus ideas (avisos 危, postura y ejecución 忍殺 en jefes, game feel por niveles). Todo se construye dentro de `index.html`, sin páginas ni juegos aparte.
 - **Menos botones:** no añadas botones táctiles nuevos sin hablarlo con Daniel. No hay parry ni guardia: la defensa es dash con cargas y esquiva perfecta.
 - **No asumas que algo del GDD ya existe en código:** comprueba siempre `handoff.md` y el código real en disco.
-- **Fases:** F1 combate más claro → F2 contenido y progresión → F3 rendimiento móvil. Cada fase se cierra cuando Daniel la valida en su Android.
+- **Fases:** R0 ciudad → R1 editor → R2 animaciones → R3 dificultad → R4 rendimiento → R5 después (hoja de ruta v4, 22 dic 2026). Cómo hacer cada tarea: `02-DOCS/wiki/planes/que-se-sienta-bien.md`. Sin contenido nuevo hasta cerrar R3. Cada fase se cierra cuando Daniel la valida en su Android.
 - **Ramas Git:** `dev` para pruebas; **nunca** `main` ni push forzado sin permiso explícito de Daniel. No borrar datos del ranking de Google Sheets ni grabar vídeos salvo petición expresa.
 - **Fuera de alcance (`Not Now`):** Modo Historia, botones táctiles nuevos, publicar en tienda, migrar de motor y Asedio online.
 

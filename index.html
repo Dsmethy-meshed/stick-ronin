@@ -7431,7 +7431,7 @@ function showTitle(){
    <button class="edl" id="bInfo" type="button">${UI_ICO.info} Guía</button>
    ${window.XRS&&XRS.on?'<button class="edl" id="bArExit" type="button" style="grid-column:1/-1">🥽 Salir de la Mesa AR</button>':window.XRS&&(XRS.supported||XRS.force)?'<button class="edl" id="bAR" type="button" style="grid-column:1/-1;border-color:var(--red)">🥽 Mesa AR 卓 · Meta Quest</button>':''}
   </div>
-  ${/github\.io$/.test(location.hostname)?'':`<div class="sr-actions" style="margin-top:0"><a class="edl edbig" href="editor.html">${UI_ICO.film} Editor${km?` · ${km}`:''}</a><a class="edl edbig" href="roadmap.html">🗺 Roadmap v2.0</a></div>`}
+  ${/github\.io$/.test(location.hostname)?'':`<div class="sr-actions" style="margin-top:0"><a class="edl edbig" href="editor.html">${UI_ICO.film} Editor${km?` · ${km}`:''}</a><a class="edl edbig" href="roadmap.html">🗺 Roadmap</a></div>`}
   ${verTag()}
  </div>`;
  fillRank($('rkList'))}
