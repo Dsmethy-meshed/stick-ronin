@@ -1,5 +1,6 @@
 /* c2-2 y c2-3 en la página real: sin errores y con los efectos clave funcionando */
 import { chromium } from 'playwright-core';
+import { findChrome, noNet } from './chrome.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,8 +21,8 @@ const server = http.createServer((req, res) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
-const browser = await chromium.launch({ executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: true, args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox'] });
-const page = await (await browser.newContext({ viewport: { width: 412, height: 915 } })).newPage();
+const browser = await chromium.launch({ executablePath: findChrome(), headless: true, args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox'] });
+const page = await (await browser.newContext({ viewport: { width: 412, height: 915 } })).newPage(); await noNet(page);
 const errs = [];
 page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error') { const t = m.text(); if (!/sentry|peerjs|script\.google|ERR_NAME_NOT_RESOLVED|Failed to load resource/.test(t)) errs.push(t); } });

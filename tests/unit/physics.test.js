@@ -181,4 +181,81 @@ describe('SRPhysics 3D Collision & Physics Engine', () => {
     expect(o.y).toBeCloseTo(1.2, 5);
     expect(o.vy).toBe(0);
   });
+
+  /* r0-2: camino alrededor de los obstáculos */
+  const walk = (world, from, to, steps = 200) => {
+    let [x, y, z] = from;
+    if (!world.navTo(...to)) return null;
+    const path = [[x, z]];
+    for (let i = 0; i < steps; i++) {
+      const q = world.navNext(x, y, z);
+      if (!q) return null;
+      if (q[2] <= 1) return path;
+      const d = Math.hypot(q[0] - x, q[1] - z) || 1, k = Math.min(d, 0.5);
+      x += ((q[0] - x) / d) * k; z += ((q[1] - z) / d) * k; y = world.groundAt(x, y + 1.2, z);
+      path.push([x, z]);
+    }
+    return null;
+  };
+  const NG = { x0: -20, x1: 20, z0: -20, z1: 20, y0: -1, y1: 0 };
+
+  it('rodea un muro por el lado más corto y sin atravesarlo', () => {
+    const wall = { x0: -0.15, x1: 0.15, z0: -8, z1: 3, y0: 0, y1: 5 };
+    const world = createWorld(((L) => () => L)([NG, wall]), () => NG, () => 20);
+    const p = walk(world, [-1, 0, 0], [1, 0, 0]);
+    expect(p).not.toBeNull();
+    expect(Math.max(...p.map((q) => q[1]))).toBeGreaterThan(3);
+    expect(Math.min(...p.map((q) => q[1]))).toBeGreaterThan(-1);
+    for (const q of p) expect(q[0] > -0.15 && q[0] < 0.15 && q[1] < 3).toBe(false);
+  });
+
+  it('sube escalones y pasa bajo un techo alto, pero no trepa un muro', () => {
+    const steps = [0.5, 1, 1.5, 2].map((y1, i) => ({ x0: 2 + i, x1: 3 + i, z0: -1, z1: 1, y0: 0, y1, st: 1 }));
+    const top = { x0: 6, x1: 12, z0: -6, z1: 6, y0: 0, y1: 2.5 };
+    const roof = { x0: -4, x1: 1, z0: -3, z1: 3, y0: 3, y1: 3.4 };
+    const world = createWorld(((L) => () => L)([NG, ...steps, top, roof]), () => NG, () => 20);
+    expect(walk(world, [-6, 0, 0], [9, 2.5, 0])).not.toBeNull();
+    const shut = createWorld(((L) => () => L)([NG, top]), () => NG, () => 20);
+    expect(shut.navTo(9, 2.5, 0)).toBe(true);
+    expect(shut.navNext(-6, 0, 0)).toBeNull();
+  });
+
+  it('cruza un puente por encima y pasa por debajo', () => {
+    const hill = (x0, x1) => ({ x0, x1, z0: -6, z1: 6, y0: 0, y1: 4 });
+    const L = [NG, hill(-14, -5), hill(5, 14), { x0: -5.2, x1: 5.2, z0: -1, z1: 1, y0: 3.7, y1: 4 }];
+    const world = createWorld(() => L, () => NG, () => 20);
+    expect(walk(world, [-10, 4, 3], [10, 4, 3])).not.toBeNull();
+    const under = walk(world, [0, 0, -5], [0, 0, 5]);
+    expect(under).not.toBeNull();
+    expect(Math.max(...under.map((q) => Math.abs(q[0])))).toBeLessThan(2);
+  });
+
+  it('en línea recta: libre por el llano, cortada por un muro o por una caída', () => {
+    const top = { x0: 6, x1: 12, z0: -6, z1: 6, y0: 0, y1: 2.5 };
+    const L = [NG, { x0: -0.15, x1: 0.15, z0: -8, z1: 3, y0: 0, y1: 5 }, top];
+    const world = createWorld(() => L, () => NG, () => 20);
+    expect(world.navLine(-6, 0, 6, 4, 0, 6)).toBe(true);
+    expect(world.navLine(-6, 0, 0, 4, 0, 0)).toBe(false);
+    expect(world.navLine(9, 2.5, 0, 3, 0, 0)).toBe(false);
+  });
+
+  it('quien está subido a una terraza sin bajada se deja caer', () => {
+    const top = { x0: 6, x1: 12, z0: -6, z1: 6, y0: 0, y1: 2.5 };
+    const L = [NG, top];
+    const world = createWorld(() => L, () => NG, () => 20);
+    expect(world.navTo(-6, 0, 0)).toBe(true);
+    expect(world.navNext(9, 2.5, 0)[0]).toBeLessThan(9);
+    expect(world.navNext(6.3, 2.5, 0)[0]).toBeLessThan(6);
+  });
+
+  it('calculado a trozos da lo mismo que de una vez', () => {
+    const L = [NG, { x0: -0.15, x1: 0.15, z0: -8, z1: 3, y0: 0, y1: 5 }];
+    const one = createWorld(() => L, () => NG, () => 20);
+    const bit = createWorld(() => L, () => NG, () => 20);
+    one.navTo(1, 0, 0);
+    let n = 0;
+    while (!bit.navTo(1, 0, 0, 500)) n++;
+    expect(n).toBeGreaterThan(5);
+    for (const [x, z] of [[-1, 0], [-9, -9], [15, 4], [-3, 7]]) expect(bit.navNext(x, 0, z)).toEqual(one.navNext(x, 0, z));
+  });
 });

@@ -9,6 +9,7 @@
  * Uso: npm run test:xr   (necesita `iwer` y `@iwer/sem` en node_modules, o IWER_DIR=carpeta con ellos)
  */
 import { chromium } from 'playwright-core';
+import { findChrome } from './chrome.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +19,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
 const shotsDir = path.join(__dirname, 'shots');
 fs.mkdirSync(shotsDir, { recursive: true });
-const CHROME_PATH = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const NM = process.env.IWER_DIR ? path.join(process.env.IWER_DIR, 'node_modules') : path.join(rootDir, 'node_modules');
 const iwerJs = fs.readFileSync(path.join(NM, 'iwer/build/iwer.min.js'), 'utf8');
 const semJs = fs.readFileSync(path.join(NM, '@iwer/sem/build/iwer-sem.min.js'), 'utf8');
@@ -46,7 +46,7 @@ const fail = (m) => {
 };
 const ok = (m) => console.log('[XR] ✓', m);
 
-const browser = await chromium.launch({ executablePath: CHROME_PATH, headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu'] });
+const browser = await chromium.launch({ executablePath: findChrome(), headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('pageerror', (e) => fail('pageerror: ' + e.message));

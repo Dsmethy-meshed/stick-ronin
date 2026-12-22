@@ -1,6 +1,7 @@
 /* Campaña 2, c2-10: sellos de calamidad, sello dorado y altar de kintsugi en el juego real. node tests/e2e/verify-contratos.mjs
    SHOTS=carpeta guarda capturas de la armería y el altar en 3 tamaños */
 import { chromium } from 'playwright-core';
+import { findChrome, noNet } from './chrome.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,9 +18,9 @@ const srv = http.createServer((q, r) => {
   });
 });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ executablePath: findChrome(), headless: true, args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
-const p = await ctx.newPage();
+const p = await ctx.newPage(); await noNet(p);
 let bad = 0;
 const ok = (c, m, x) => { if (!c) bad++; console.log((c ? '✓ ' : '✗ ') + m + (c ? '' : ' ' + JSON.stringify(x))); };
 p.on('pageerror', (e) => ok(false, 'error de página: ' + e.message));
@@ -122,7 +123,7 @@ ok(r === false, 'sin recursos el altar no aparece', r);
 await ev(`kgHide();startGame();RUN.nan=7|16;RUN.kg.om='raijin';saveRun()`); await p.waitForTimeout(300);
 const sv = await p.evaluate(() => localStorage.getItem('stickronin_run_v1'));
 const old = JSON.stringify(OLD);
-const p2 = await ctx.newPage();
+const p2 = await ctx.newPage(); await noNet(p2);
 p2.on('pageerror', (e) => ok(false, 'error de página (2): ' + e.message));
 await p2.addInitScript(([s, o]) => { localStorage.clear(); localStorage.setItem('stickronin_name', 'Prueba'); localStorage.setItem('stickronin_fjtip', '1'); localStorage.setItem('stickronin_meta', o); localStorage.setItem('stickronin_run_v1', s); }, [sv, old]);
 await p2.goto(url); await p2.waitForFunction(() => window.__e, null, { timeout: 30000 }); await p2.waitForTimeout(2000);

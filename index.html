@@ -628,7 +628,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 </script>
 <script src="https://js-de.sentry-cdn.com/2ee0b5df1a5d131e84907b778cece4d0.min.js" crossorigin="anonymous"></script>
 <script src="engine/three-runtime.js?v=20261205a"></script>
-<script src="engine/physics.js?v=20261222a"></script>
+<script src="engine/physics.js?v=20261222c"></script>
 <script src="engine/gore-budget.js?v=20261206a"></script>
 <script src="engine/sfx.js?v=20261207a"></script>
 <script src="engine/gpu-crowd.js?v=20261209a"></script>
@@ -1456,7 +1456,7 @@ function setMap(id){id=id===true?1:id===1||id===2||id===3||id===4?id:0;if(id===1
  if(id===4&&!ECLIPSE){eclBuild();if(typeof inkScan==='function')inkScan()}
  if(id===MAP)return;MAP=id;BOXES.length=0;BOXES.push(...MAP_BOX[id]);BGN=-1;PHYS.invalidate();BOUND=id===2?PTO.L.bound:id===3?FRA.L.bound:id===4?ECL.L.bound:id?FOR.bound:TOWN.bound;if(PUERTO)ptoReset();if(FRAGUA)fraReset();if(ECLIPSE)eclReset();const e=BOUND+1.5;GROUND.x0=GROUND.z0=-e;GROUND.x1=GROUND.z1=e;
  for(const o of MAP0)o.visible=!id;if(FOREST)FOREST.visible=id===1;if(PUERTO)PUERTO.visible=id===2;if(FRAGUA)FRAGUA.visible=id===3;if(ECLIPSE)ECLIPSE.visible=id===4;
- inkApply();hookPoints();decN=decI=0;decGeo.setDrawRange(0,0);hookTarget=null}
+ inkApply();hookPoints();PHYS.navTo(0,0,0,1);decN=decI=0;decGeo.setDrawRange(0,0);hookTarget=null}
 function mapStep(){townStep();if(MAP===2)ptoDraw();if(MAP===3)fraDraw();if(MAP===4)eclDraw();if(MAP!==1||!FOREST)return;sumiHull();FOREST.userData.pet.uniforms.uT.value=performance.now()/1000;/* los pétalos siguen cayendo en los menús */FOREST.userData.sky.position.copy(camera.position);FOREST.userData.pet.uniforms.uC.value.set(camTX,camTY,camTZ);FOREST.userData.uE.value.copy(camera.position);if(P)FOREST.userData.uP.value.set(P.x,P.y+1,P.z)}
 function segHitsBox(a,b,bx){let t0=0,t1=1;for(const[ai,bi,lo,hi]of[[a[0],b[0],bx.x0,bx.x1],[a[1],b[1],bx.y0,bx.y1],[a[2],b[2],bx.z0,bx.z1]]){const d=bi-ai;if(Math.abs(d)<1e-9){if(ai<lo||ai>hi)return false;continue}let u0=(lo-ai)/d,u1=(hi-ai)/d;if(u0>u1){const t=u0;u0=u1;u1=t}t0=Math.max(t0,u0);t1=Math.min(t1,u1);if(t0>t1)return false}return true}
 /* ventana 窓: abre el hueco si alguna caja corta la línea cámara→rōnin (cabeza, pecho o pies) y lo cierra con muelle cuando no */
@@ -2517,7 +2517,7 @@ function resetGame(){if(typeof ORR!=='undefined'&&ORR)ORR.hide();if(typeof ORD!=
 }
 let horde300=false;
 function inkSlash(col){const el=$('inkSlash');if(!el)return;if(col)el.style.setProperty('--slash-col',col);else el.style.removeProperty('--slash-col');el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
-function startGame(horde){inkSlash('#c8102e');if(window.SRVFX)setTimeout(()=>SRVFX.warm(),1200);setMap(0);TRAIN=null;loadKF();resetGame();updWUI();horde300=horde===true;if(horde===true){wave=8;waveQueue=300;banner('HORDA: 300')}state='play';$('ov').style.display='none';hudShow(true);kgReset();refreshSM();if(!horde300&&!KGskip)Promise.resolve().then(()=>{if(kgOn()&&!TRAIN&&state==='play')kgArmeria()})}
+function startGame(horde){inkSlash('#c8102e');if(window.SRVFX)setTimeout(()=>SRVFX.warm(),1200);setMap(0);PHYS.navTo(0,0,0,1);/* prepara las casillas del mapa ahora y no en mitad de la oleada */TRAIN=null;loadKF();resetGame();updWUI();horde300=horde===true;if(horde===true){wave=8;waveQueue=300;banner('HORDA: 300')}state='play';$('ov').style.display='none';hudShow(true);kgReset();refreshSM();if(!horde300&&!KGskip)Promise.resolve().then(()=>{if(kgOn()&&!TRAIN&&state==='play')kgArmeria()})}
 function fwdW(){return[Math.sin(P.yaw),0,Math.cos(P.yaw)]}
 function nearestZombie(maxD,dir,maxAng){let best=null,bd=1e9;for(const z of zs){if(!z.alive||z.iaiT>0)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,dz);if(d>maxD||Math.abs(z.y-P.y)>2.2)continue;const a=Math.abs(angDiff(dir,Math.atan2(dx,dz)));if(a>maxAng)continue;const s=d+a*1.5;if(s<bd){bd=s;best=z}}return best}
 function canAct(){if(P&&(P.whirl||P.kHold||P.khook&&P.khook.ph==='out'))return false;const a=P.atk;if(!a)return true;if(a.type==='iai')return false;if(a.kf)return kfCanAct(a);const d=a.def,T2=d.wind+d.strike,T3=T2+d.hold;return(d.slam||d.plunge||d.spin||d.wave)?a.t>=T3+d.rec*.4:a.t>=T2+d.hold*.6}
@@ -3516,7 +3516,7 @@ function forZ(e){
   if(W.wcT>12||dy<-2.5){e.wc=null;return false}
   const blocked=(R,y)=>{const x=c.x+ux*R,z=c.z+uz*R;return near(x,z).find(b=>b!==c.T&&b!==GROUND&&!b.nh&&x+e.r>b.x0&&x-e.r<b.x1&&z+e.r>b.z0&&z-e.r<b.z1&&y+e.h>b.y0&&y<b.y1)};
   /* a tu altura: se lanza a por ti, o al puente/copa por donde se llega */
-  if(dy<.5&&e.y>1){const d=Math.hypot(P.x-e.x,P.z-e.z);if(d<FORZ.leap)forLeap(e,P.x,P.y,P.z);else{const a=Math.atan2(P.z-c.z,P.x-c.x),hi=c.H&&P.y>c.top-3,k=hi?c.H*.5:c.r*.8+1.2;forLeap(e,c.x+Math.cos(a)*k,hi?c.top:P.y,c.z+Math.sin(a)*k)}return false}
+  if(dy<.5&&e.y>1&&(c.H||e.y>=c.top||P.y<c.top-1)/* si estás encima de ese muro, primero lo corona: lanzarse antes era chocar con él y caer (r0-2) */){const d=Math.hypot(P.x-e.x,P.z-e.z);if(d<FORZ.leap)forLeap(e,P.x,P.y,P.z);else{const a=Math.atan2(P.z-c.z,P.x-c.x),hi=c.H&&P.y>c.top-3,k=hi?c.H*.5:c.r*.8+1.2;forLeap(e,c.x+Math.cos(a)*k,hi?c.top:P.y,c.z+Math.sin(a)*k)}return false}
   if(c.H&&e.y>c.top+.05||!c.H&&e.y>c.top+.05){forLeap(e,c.x+ux*c.r*.3,c.top,c.z+uz*c.r*.3);return false}
   const ny=e.y+v*DT;if(blocked(W.wcR,ny)&&W.wcR<R0+7)W.wcR+=5.5*DT;else{e.y=ny;if(W.wcR>R0&&!blocked(W.wcR-.12,e.y))W.wcR=Math.max(R0,W.wcR-4*DT)}
   const tx=c.x+ux*W.wcR,tz=c.z+uz*W.wcR,k=Math.min(1,DT*12);e.x+=(tx-e.x)*k;e.z+=(tz-e.z)*k;e.vx=e.vy=e.vz=0;e.yaw=turnTo(e.yaw,Math.atan2(-ux,-uz),10*DT);e.walkT+=9*DT;e.fallFrom=null;e.atkWind=0;e.onGround=false;e.grounded=false;e.hitN=null;return true}
@@ -3532,8 +3532,8 @@ function forZ(e){
  if(dy<-1.5&&!e.standingOn&&!e.climbing)e.leapT=Math.max(e.leapT,.4);if(dy<-1.8*e.s)e.climbing=null;/* sin torres por encima de ti */
  if(e.y<-1.2){e.y=.02;e.vy=0}
  return false}
-/* en ramas, puentes y copas: no da pasos al vacío si tú sigues a su altura */
-function forEdge(e){if(!e.grounded||e.y<1.6||P.y<e.y-1.5||e.standingOn)return;const a0=Math.atan2(e.dirX,e.dirZ),ok=(a,l)=>groundAt(e.x+Math.sin(a)*l,e.y+.6,e.z+Math.cos(a)*l)>e.y-1.1;
+/* en ramas, puentes y copas: no da pasos al vacío si tú sigues a su altura (salvo que siga un camino o no lo haya: entonces baja) */
+function forEdge(e){if(e.navT>time||!e.grounded||e.y<1.6||P.y<e.y-.8||e.standingOn)return;const a0=Math.atan2(e.dirX,e.dirZ),ok=(a,l)=>groundAt(e.x+Math.sin(a)*l,e.y+.6,e.z+Math.cos(a)*l)>e.y-1.1;
  if(ok(a0,.75)&&ok(a0,.35))return;for(const o of[.45,-.45,.9,-.9,1.35,-1.35,1.9,-1.9,2.5,-2.5]){const a=a0+(e.zid%2?o:-o);if(ok(a,.75)&&ok(a,.35)){e.dirX=Math.sin(a);e.dirZ=Math.cos(a);e.vx*=.75;e.vz*=.75;return}}
  e.dirX=e.dirZ=0;e.vx*=.5;e.vz*=.5}
 /* pared alta de frente: elige la esquina con el camino más corto hacia ti y la mantiene hasta rodearla */
@@ -3545,7 +3545,25 @@ function wSlide(e,wx,wz){const n=e.hitN,b=e.hitBox;
  if(!(e.slT>time))return[wx,wz];
  if(!n&&losClear([e.x,e.y+1,e.z],[P.x,P.y+1,P.z])){e.slT=0;return[wx,wz]}
  return e.slA?[-e.slN*.25,e.slS]:[e.slS,-e.slN*.25]}
+/* (22 dic 2026, r0-2) camino de verdad: quien lleva medio segundo sin avanzar y sin verte rodea el obstáculo por donde se llega antes (PHYS.navTo/navNext).
+ El camino se calcula solo si alguien lo necesita, uno para todos y a trozos de NAV.max casillas por paso (entero de golpe serían ~12 ms en un móvil); rodeando corren a NAV.run m/s hasta tenerte cerca, y no se lanzan contra el muro. */
+const NAV={max:7000,stall:.35,t:3,run:3.4,far:6,want:-9,ok:false};
+function navStep(e,dxz,wx,wz){
+ if((tick+e.zid)%30<3){const ln=PHYS.navLine(e.x,e.y,e.z,P.x,groundAt(P.x,P.y+.3,P.z),P.z),see=ln??(Math.abs(P.y-e.y)<1.2&&losClear([e.x,e.y+.9,e.z],[P.x,P.y+.9,P.z])),d=dxz+Math.abs(P.y-e.y);
+  /* ya en camino, no lo deja por verte de lejos: iría directo y se subiría a lo que acaba de rodear */
+  if(see&&!(e.navT>time&&dxz>4))e.navT=0;else if(e.navT>time)e.navT=time+NAV.t;
+  /* parado, o con el jugador quieto y dos veces seguidas sin acercarse (va y viene en el mismo sitio) */
+  else if(e.nvX!==undefined&&dxz>1&&!e.wc&&!e.climbing&&!e.standingOn&&Math.abs(e.y-e.nvY)<1){if(Math.hypot(e.x-e.nvX,e.z-e.nvZ)<NAV.stall||(e.nvN=d<e.nvD-.4||Math.hypot(P.x-e.nvP[0],P.z-e.nvP[1])>1?0:(e.nvN||0)+1)>1){e.navT=time+NAV.t;e.nvN=0}}
+  e.nvX=e.x;e.nvY=e.y;e.nvZ=e.z;e.nvD=d;e.nvP=[P.x,P.z]}
+ if(!(e.navT>time)){e.navL=0;return null}
+ NAV.want=tick+30;
+ const q=NAV.ok&&PHYS.navNext(e.x,e.y,e.z);if(!q){e.navL=0;return null}
+ e.navL=q[2]*.5;if(e.navL>NAV.far)e.navR=time+4;let x=q[0]-e.x,z=q[1]-e.z,l=Math.hypot(x,z)||1;x/=l;z/=l;
+ /* si choca con algo y el hueco queda a un lado, primero se aparta */
+ const n=e.hitN;if(n&&n[1]===0){const k=x*n[0]+z*n[2],a=x-n[0]*k,b=z-n[2]*k,m=Math.hypot(a,b);if(k<0&&m>.2){x=a/m;z=b/m}}
+ return[x+(wx||0),z+(wz||0)]}
 function updateZombies(){
+ if(NAV.want>=tick&&NAV.want<=tick+30)NAV.ok=PHYS.navTo(P.x,groundAt(P.x,P.y+.3,P.z),P.z,NAV.max);
  const live=zs.filter(e=>e.alive&&!e.spider);lungeN=0;for(const e of live)if(e.lungeW>0||e.inRag&&e.inRag.lunge)lungeN++;
  const headVuln=!!(P.onHead&&P.headT>P.headGrace);live.sort((a,b)=>a.y-b.y);
  for(const e of live){
@@ -3575,9 +3593,9 @@ function updateZombies(){
   e.dense=nn;
   if(nn){ax/=nn;az/=nn;const al=Math.hypot(ax,az)||1;wx+=sx*1.1+ax/al*.25;wz+=sz*1.1+az/al*.25}
   if(e.hitN&&e.hitN[1]===0){const n=e.hitN,dn=wx*n[0]+wz*n[2];if(dn<0){wx-=n[0]*dn*1.2;wz-=n[2]*dn*1.2}}
-  if(e.slT>time||e.hitN&&e.hitN[1]===0){const q=wSlide(e,wx,wz);wx=q[0];wz=q[1]}
+  const nv=navStep(e,dxz,sx*.5,sz*.5);if(nv){wx=nv[0];wz=nv[1]}else if(e.slT>time||e.hitN&&e.hitN[1]===0){const q=wSlide(e,wx,wz);wx=q[0];wz=q[1]}
   const wl=Math.hypot(wx,wz)||1;e.dirX=wx/wl;e.dirZ=wz/wl;
-  const crowd=nn>3?.8:1,surge=dxz>12?1.35:1;e.spdNow=e.speed*crowd*surge*(e.slowK??1)*ptoSlow(e)*eclSlow(e)*(e.dcy>time?.25:1)*(e.starT>time?.45:1);
+  const crowd=nn>3?.8:1,surge=dxz>12?1.35:1;e.spdNow=(e.navR>time&&dxz>3?Math.max(NAV.run,e.speed*surge):e.speed*surge)*crowd*(e.slowK??1)*ptoSlow(e)*eclSlow(e)*(e.dcy>time?.25:1)*(e.starT>time?.45:1);
   }
   forEdge(e);
   const sp0=Math.hypot(e.vx,e.vz);
@@ -3611,7 +3629,7 @@ function updateZombies(){
   const reach=e.mini?.75:1.15;
   if(e.atkWind>0){e.atkWind-=DT;if(e.atkWind<=0){e.atkAnim=.25;sfx('whoosh');if(!P.dead&&dxz<reach&&e.y<P.y+1.6&&(e.y+e.h*.85>P.y||headVuln&&e.y+e.h>P.y-1.3))hurtPlayer((e.mini?5:12)*(SIEGE.on?Z_DMG:1),e)}}
   else if(!P.dead&&e.atkCd<=0&&dxz<reach-.2&&e.y<P.y+1.5&&(e.y+e.h*.83>P.y||headVuln&&e.y+e.h>P.y-1.3)){e.atkWind=e.mini?.25:.35;e.atkCd=(e.mini?.9:1.3)*MH().cd;tell(e)}
-  else if(e.lunger&&e.lungeCd<=0&&!P.dead&&e.grounded&&!e.standingOn&&!(e.stun>0)&&dxz>2.6&&dxz<6.5&&Math.abs(e.y-P.y)<1.6&&frags.length<MAX_FALL-2&&lungeN<4){e.lungeW=.5;e.lungeCd=rand(4,8);lungeN++;tell(e)}
+  else if(e.lunger&&e.lungeCd<=0&&!(e.navT>time)&&!P.dead&&e.grounded&&!e.standingOn&&!(e.stun>0)&&dxz>2.6&&dxz<6.5&&Math.abs(e.y-P.y)<1.6&&frags.length<MAX_FALL-2&&lungeN<4){e.lungeW=.5;e.lungeCd=rand(4,8);lungeN++;tell(e)}
  }
  for(const e of live){e.standingOn=null;e.prevBlocked=e.blocked;e.blocked=null}
  GRID.clear();for(const e of live){if(e.inRag)continue;const k=((e.x+40)|0)*128+((e.z+40)|0);let c=GRID.get(k);if(!c){c=[];GRID.set(k,c)}c.push(e)}
@@ -4730,11 +4748,12 @@ for(const S of zs){if(!S.kind||!S.alive)continue;if(!S.J&&S.kind!=='kasa'&&S.kin
 const waveCount=n=>Math.min(220,Math.round(6*Math.pow(1.5,n-1))),maxAlive=n=>Math.min(MAX_TOTAL,waveCount(n));
 function banner(t){const b=$('banner');b.textContent=t;b.classList.remove('in');void b.offsetWidth;b.classList.add('in');bannerT=2.2}
 /* rezagados: quien bloquea el final de la oleada y lleva STK.t s sin avanzar, en otro nivel o tras un muro, reaparece cerca en una nube de humo */
-const STK={t:7,tEnd:4,far:3.6,dy:1.8,mv:.8,d:[8,12]};
+const STK={t:7,tEnd:4,dy:1.8,mv:.8,pl:3,d:[8,12]};
 function wStuck(){if(tick%30||P.dead||P.fly||P.grap)return;const lim=waveQueue===0?STK.tEnd:STK.t;
  for(const e of zs){if(!e.alive||e.inRag||e.stun>0||e.spawnT>0||isBoss(e)||e.spider&&!e.raid||FLYK[e.kind])continue;
-  const far=Math.hypot(e.x-P.x,e.z-P.z)>STK.far,up=Math.abs(e.y-P.y)>STK.dy;
-  if(e.skX===undefined||Math.hypot(e.x-e.skX,e.z-e.skZ)>STK.mv||!(far||up)||!up&&losClear([e.x,e.y+1.4,e.z],[P.x,P.y+1.4,P.z])){e.skX=e.x;e.skZ=e.z;e.skT=0;continue}
+  /* avanzar es moverse y además acercarse (en línea recta o por su camino); con el jugador quieto, dar vueltas en el mismo sitio no cuenta. Cerca pero con un muro en medio, tampoco (r0-2) */
+  const up=Math.abs(e.y-P.y)>STK.dy,d=Math.hypot(e.x-P.x,e.z-P.z)+Math.abs(e.y-P.y),nl=e.navL||1e9;
+  if(e.skX===undefined||!up&&losClear([e.x,e.y+1.4,e.z],[P.x,P.y+1.4,P.z])||Math.hypot(e.x-e.skX,e.z-e.skZ)>STK.mv&&(d<e.skD-STK.mv||nl<e.skL-STK.mv||Math.hypot(P.x-e.skP[0],P.z-e.skP[1])>STK.pl)){e.skX=e.x;e.skZ=e.z;e.skD=d;e.skL=nl;e.skP=[P.x,P.z];e.skT=0;continue}
   e.skT+=.5;if(e.skT>=lim)wMove(e)}}
 function wMove(e){for(let k=0;k<20;k++){const a=Math.random()*6.283,d=rand(STK.d[0],STK.d[1]),q=mapPull(P.x+Math.sin(a)*d,P.z+Math.cos(a)*d,1.5),s=ykSpot(q[0],q[1],e.r||.4);
   if(Math.abs(s[2]-P.y)>STK.dy+.4&&k<14||Math.hypot(s[0]-P.x,s[1]-P.z)<4.5)continue;

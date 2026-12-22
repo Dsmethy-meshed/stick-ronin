@@ -26,3 +26,12 @@ export function findChrome({ env = process.env, platform = process.platform, exi
   if (b && exists(b)) return b;
   throw new Error('No hay navegador. Pon su ruta en CHROME_PATH o instala el de Playwright: npx playwright-core install chromium');
 }
+
+/* Sin internet: el juego pide a GitHub las animaciones subidas y, tras unas 60 páginas en una hora, GitHub contesta 403.
+   Las pruebas no deben depender de eso. Todo lo de fuera del equipo recibe una respuesta vacía. */
+export async function noNet(page) {
+  await page.route((u) => /^https?:$/.test(u.protocol) && !['127.0.0.1', 'localhost'].includes(u.hostname), (r) => {
+    const type = r.request().resourceType();
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: type === 'script' ? 'application/javascript' : type === 'stylesheet' ? 'text/css' : 'application/json', body: type === 'fetch' || type === 'xhr' ? '[]' : '' });
+  });
+}

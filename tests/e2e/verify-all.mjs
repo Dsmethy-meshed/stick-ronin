@@ -1,4 +1,5 @@
 import { chromium } from 'playwright-core';
+import { findChrome, noNet } from './chrome.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,7 +10,6 @@ const rootDir = path.resolve(__dirname, '../..');
 const shotsDir = path.join(__dirname, 'shots');
 fs.mkdirSync(shotsDir, { recursive: true });
 
-const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -60,7 +60,7 @@ async function main() {
   console.log(`[E2E] Static server at ${baseUrl}`);
 
   const browser = await chromium.launch({
-    executablePath: CHROME_PATH,
+    executablePath: findChrome(),
     headless: true,
     args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox'],
   });
@@ -86,7 +86,7 @@ async function main() {
   try {
     // 1. Main Game: index.html
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-    const page = await ctx.newPage();
+    const page = await ctx.newPage(); await noNet(page);
     await openAndTrack(page, '/index.html');
     await page.waitForFunction(() => window.THREE && window.ZM && window.ZMP && window.ZMP.ready, {
       timeout: 15000,
@@ -226,7 +226,7 @@ async function main() {
 
     // 2. editor.html (unificado: Three.js r172 + ZM/ZMP + SRSFX CC0 + Arcos/Pies/Guías + Cascadeur AutoPose)
     const ctxEd = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-    const pEd = await ctxEd.newPage();
+    const pEd = await ctxEd.newPage(); await noNet(pEd);
     await openAndTrack(pEd, '/editor.html');
     await pEd.waitForFunction(() => window.THREE && window.THREE.REVISION === '172' && window.__editorUnified && window.SRAutoPose && window.SRSFX, { timeout: 12000 });
     await sleep(600);
@@ -274,7 +274,7 @@ async function main() {
 
     // 2b. editor.html en móvil (412x915)
     const ctxEdMob = await browser.newContext({ viewport: { width: 412, height: 915 } });
-    const pEdMob = await ctxEdMob.newPage();
+    const pEdMob = await ctxEdMob.newPage(); await noNet(pEdMob);
     await openAndTrack(pEdMob, '/editor.html');
     await pEdMob.waitForFunction(() => window.__editorUnified && window.THREE && window.THREE.REVISION === '172', { timeout: 12000 });
     await sleep(650);
@@ -284,7 +284,7 @@ async function main() {
 
     // 3. modelo.html
     const ctxMod = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-    const pMod = await ctxMod.newPage();
+    const pMod = await ctxMod.newPage(); await noNet(pMod);
     await openAndTrack(pMod, '/modelo.html');
     await pMod.waitForFunction(() => window.THREE && window.THREE.REVISION === '172', { timeout: 10000 });
     await sleep(1100);
@@ -294,7 +294,7 @@ async function main() {
 
     // 4. shaders.html
     const ctxSh = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-    const pSh = await ctxSh.newPage();
+    const pSh = await ctxSh.newPage(); await noNet(pSh);
     await openAndTrack(pSh, '/shaders.html');
     await pSh.waitForFunction(() => window.THREE && window.THREE.REVISION === '172', { timeout: 10000 });
     await sleep(1100);

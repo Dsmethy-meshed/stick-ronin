@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-22T19:06:00+01:00
+timestamp: 2026-12-22T20:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -16,8 +16,9 @@ timestamp: 2026-12-22T19:06:00+01:00
 ## Ahora mismo · Fase R0, la ciudad no te atasca (22 dic 2026, Claude Code)
 - **Plan:** [Que se sienta bien](../planes/que-se-sienta-bien.md). Rama `r0-ciudad`, carpeta `.worktrees/stick-ronin-r0` (una regla del proyecto no deja crearla fuera de `.worktrees/`).
 - **r0-1 hecha:** `moveBody` ya no empuja a nadie bajo el suelo ni dentro de la terraza que pisa; si no hay salida, vuelve a la última posición válida. Además, por debajo de -0,6 el jugador vuelve a `P.safe`.
-- **Probado:** antes, 138 caídas en 155.000 dashes; ahora 0 en los 5 mapas, y 300 recorridos al azar sin casos. `node tests/e2e/verify-ciudad.mjs`.
-- **Siguiente paso exacto:** `r0-2`, primero la prueba que falla y después el arreglo.
+- **r0-2 hecha:** quien lleva medio segundo sin avanzar busca un camino andando (`navStep` en `index.html`; `navTo`, `navNext` y `navLine` en `src/engine/physics.js`) y rodea el obstáculo. El cálculo es uno para todos y va a trozos de `NAV.max` casillas por paso. `wStuck` cuenta como atascado a quien está cerca pero con un muro en medio. En `forZ`, quien trepa un muro lo corona antes de lanzarse (antes chocaba y caía una y otra vez).
+- **Probado:** `node tests/e2e/verify-ciudad.mjs` (`ONLY=caidas` o `ONLY=camino` para una parte). Caídas bajo el suelo: 0 en los 5 mapas. Escalinata: 48 de 48 en menos de 10 s. Sitios al azar: 278 de 282 zombis en 40 s (antes 237 de 286).
+- **Siguiente paso exacto:** `r0-3`, robot de pruebas para cualquier máquina; después `r0-4`.
 - **Avisos:** las fases van de una en una. Las cifras marcadas como propuesta las confirma Daniel. Sin mapas, jefes ni armas nuevos hasta cerrar R3.
 - **Sin probar:** nada de esto se ha medido en un Android real.
 

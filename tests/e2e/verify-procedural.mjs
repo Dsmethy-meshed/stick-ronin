@@ -1,4 +1,5 @@
 import { chromium } from 'playwright-core';
+import { findChrome, noNet } from './chrome.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,7 +10,6 @@ const rootDir = path.resolve(__dirname, '../..');
 const shotsDir = path.join(__dirname, 'shots');
 fs.mkdirSync(shotsDir, { recursive: true });
 
-const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -48,7 +48,7 @@ async function main() {
   const { server, port } = await startStaticServer();
   const baseUrl = `http://127.0.0.1:${port}`;
   const browser = await chromium.launch({
-    executablePath: CHROME_PATH,
+    executablePath: findChrome(),
     headless: true,
     args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox'],
   });
@@ -56,7 +56,7 @@ async function main() {
 
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-    const page = await ctx.newPage();
+    const page = await ctx.newPage(); await noNet(page);
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
         const t = msg.text();

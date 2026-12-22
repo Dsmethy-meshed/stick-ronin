@@ -26,15 +26,15 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.8.1 publicada en main; Campaña 2 completa en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-22 19:06",
-    updatedBy: "Claude Code — r0-1: nadie acaba bajo el suelo",
+    updatedAt: "2026-12-22 20:30",
+    updatedBy: "Claude Code — r0-2: los enemigos rodean lo que les corta el paso",
     activePhaseId: "r0-ciudad",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Fase R0 en marcha en la rama r0-ciudad. r0-1 hecha y en dev: 138 caídas bajo el suelo en 155.000 dashes antes, 0 después; 300 recorridos al azar sin casos.",
-    nextExactStep: "r0-2: los enemigos se atascan tras la escalera del castillo. Primero la prueba que falla (en verify-ciudad.mjs, oleada real), después el arreglo en updateZombies/wSlide/wStuck.",
+    whereWeLeftOff: "Fase R0 en marcha en la rama r0-ciudad. r0-1 y r0-2 hechas y en dev. Escalinata del castillo: 48 de 48 partidas llegan en menos de 10 s (antes 0 de 24).",
+    nextExactStep: "r0-3: robot de pruebas para cualquier máquina (tests/e2e/playtest-bot.mjs): Chrome por variable o el de Playwright, aviso y corte a los 150 s sin enemigos por salir, correr en círculos y no dibujar. Repetir las cifras base de R3.",
     builtNow: [
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -56,7 +56,7 @@ window.ROADMAP_DATA = {
       "Apertura dopaminérgica de cofres 箱: anticipación squash-and-stretch + crescendo pentatónico Yo + redoble taiko + micro-silencio antes del estallido, haz de luz + fuente física de monedas koban y tinta en canvas, ruleta con desaceleración exponencial y clic por cada premio, sello hanko + puntos de nivel animados, toque para saltar y botón 金箱 Probar cofre en Dojo"
     ],
     notBuiltYet: [
-      "R0: enemigos atascados en la ciudad, robot de pruebas y pruebas inestables",
+      "R0: robot de pruebas para cualquier máquina y pruebas inestables",
       "R1: editor fiel al juego y cómodo con el dedo",
       "R2: posturas propias, tronco que gira, ataques exagerados y cámara",
       "R3: enemigos que alcanzan a quien corre y tope al poder del árbol",
@@ -132,9 +132,9 @@ window.ROADMAP_DATA = {
           id: "r0-2",
           title: "Los enemigos rodean la escalera del castillo",
           tag: "Fallo",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Se quedan encajados en la esquina y la oleada no acaba hasta que vas a por ellos. El rescate no salta si estás cerca."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Arreglado. Quien deja de avanzar calcula un camino de verdad (PHYS.navTo/navNext/navLine) y rodea el obstáculo; el rescate wStuck cuenta como atascado a quien está cerca pero con un muro en medio. Quien trepa un muro lo corona antes de lanzarse. Prueba: ONLY=camino node tests/e2e/verify-ciudad.mjs."
         },
         {
           id: "r0-3",
@@ -664,6 +664,22 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-22 20:30",
+      agent: "Claude Code",
+      phase: "R0 · r0-2",
+      done: "Buscador de caminos en src/engine/physics.js (casillas de medio metro en dos pisos, repartido entre fotogramas), navStep en index.html, wStuck y forZ corregidos. Jugador quieto en 48 sitios al azar de la ciudad: llegan 278 de 282 zombis en 40 s (antes 237 de 286).",
+      notDone: "Sin probar en Android. Unos pocos zombis (4 de 282) siguen tardando más de 40 s en llegar; a esos los recoloca wStuck cuando ya no quedan enemigos por salir. r0-3 y r0-4 pendientes.",
+      next: "r0-3: robot de pruebas para cualquier máquina (tests/e2e/playtest-bot.mjs): Chrome por variable o el de Playwright, aviso y corte a los 150 s sin enemigos por salir, correr en círculos y no dibujar. Repetir las cifras base de R3.",
+      files: [
+        "src/engine/physics.js",
+        "engine/physics.js",
+        "index.html",
+        "tests/unit/physics.test.js",
+        "tests/e2e/verify-ciudad.mjs",
+        "CLAUDE.md"
+      ]
+    },
     {
       date: "2026-12-22 19:06",
       agent: "Claude Code",

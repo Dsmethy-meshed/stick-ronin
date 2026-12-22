@@ -8,6 +8,15 @@
   var STEP_UP_MARKED = 0.62;
   var STEP_UP_SEAM = 0.05;
   var EPS = 1e-5;
+  var NAV_C = 0.5;
+  var NAV_UP = 1.2;
+  var NAV_DOWN = 0.55;
+  var NAV_DROP = 4.5;
+  var NAV_DROPC = 16;
+  var NAV_HEAD = 1.9;
+  var NAV_PAD = 0.25;
+  var NAV_MAX = 240;
+  var NAV_NONE = -1e3;
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
   }
@@ -167,6 +176,20 @@
     let cachedLast = null;
     let dirty = true;
     let stampSeq = 0;
+    let navH = null;
+    let navD = null;
+    let navQ = null;
+    let navP = null;
+    let navT = null;
+    let navN = 0;
+    let navO = 0;
+    let navS = -1;
+    let navJ = -1;
+    let navJD = null;
+    let navJP = null;
+    let navHead = 0;
+    let navTail = 0;
+    let navDrop = false;
     const scratchMove = [];
     const scratchQuery = [];
     const scratchLos = [];
@@ -177,6 +200,7 @@
       const last = len > 0 ? boxes[len - 1] : null;
       if (dirty || boxes !== cachedRef || len !== cachedLen || first !== cachedFirst || last !== cachedLast) {
         cellCache.clear();
+        navH = null;
         cachedRef = boxes;
         cachedLen = len;
         cachedFirst = first;
@@ -187,6 +211,7 @@
     }
     function invalidate() {
       dirty = true;
+      navH = null;
       cellCache.clear();
     }
     function near(x, z) {
@@ -459,6 +484,171 @@
         }
       }
     }
+    function navHeights() {
+      const boxes = ensureFresh();
+      const bound = getBound ? getBound() : 28;
+      const n = Math.ceil(bound * 2 / NAV_C);
+      if (navH && navN === n) return;
+      const nn = n * n;
+      navN = n;
+      navO = -bound;
+      navS = navJ = -1;
+      navH = new Float32Array(nn * 2).fill(NAV_NONE, nn);
+      navD = new Int16Array(nn * 2);
+      navQ = new Int32Array(nn * 2);
+      navP = new Int32Array(nn * 2);
+      navT = new Float32Array(nn).fill(1e9);
+      navJD = new Int16Array(nn * 2);
+      navJP = new Int32Array(nn * 2);
+      const near0 = new Float32Array(nn).fill(NAV_NONE);
+      const cell = (v) => (v - navO) / NAV_C - 0.5;
+      const sorted = boxes.filter((b) => b !== (getGround && getGround())).sort((p, q) => p.y1 - q.y1);
+      for (const pad of [0, NAV_PAD]) {
+        for (const b of sorted) {
+          const i0 = Math.max(0, Math.ceil(cell(b.x0 - pad)));
+          const i1 = Math.min(n - 1, Math.floor(cell(b.x1 + pad)));
+          const j0 = Math.max(0, Math.ceil(cell(b.z0 - pad)));
+          const j1 = Math.min(n - 1, Math.floor(cell(b.z1 + pad)));
+          for (let i = i0; i <= i1; i++) {
+            for (let j = j0; j <= j1; j++) {
+              const k = i * n + j;
+              const over = b.y0 > Math.max(navH[k], near0[k]) + NAV_HEAD;
+              if (pad) {
+                if (over) navT[k] = Math.min(navT[k], b.y0);
+                else if (b.y1 > near0[k]) near0[k] = b.y1;
+              } else if (!over) navH[k] = Math.max(navH[k], b.y1);
+              else if (navH[k + nn] === NAV_NONE || b.y0 <= navH[k + nn] + NAV_HEAD) navH[k + nn] = Math.max(navH[k + nn], b.y1);
+            }
+          }
+        }
+      }
+      for (let k = 0; k < nn; k++) if (near0[k] - navH[k] > NAV_UP) navH[k] = NAV_NONE;
+    }
+    function navSide(c, q) {
+      const nn = navN * navN;
+      const k = c % nn;
+      const j = k % navN;
+      const w = q & 3;
+      if (w === 2 && j === 0 || w === 3 && j === navN - 1) return -1;
+      const o = w === 0 ? k - navN : w === 1 ? k + navN : w === 2 ? k - 1 : k + 1;
+      if (o < 0 || o >= nn) return -1;
+      const m = q < 4 ? o : o + nn;
+      return navH[m] === NAV_NONE ? -1 : m;
+    }
+    const navOk = (from, to) => navH[to] - navH[from] <= NAV_UP && navH[from] - navH[to] <= NAV_DOWN;
+    function navCell(x, y, z, reached) {
+      const nn = navN * navN;
+      const ci = Math.floor((x - navO) / NAV_C);
+      const cj = Math.floor((z - navO) / NAV_C);
+      let best = -1;
+      let bd = 1e9;
+      for (let i = Math.max(0, ci - 2); i <= Math.min(navN - 1, ci + 2); i++) {
+        for (let j = Math.max(0, cj - 2); j <= Math.min(navN - 1, cj + 2); j++) {
+          for (let k = i * navN + j; k < nn * 2; k += nn) {
+            const dy = Math.abs(navH[k] - y);
+            if (dy > NAV_UP || reached && navD[k] < 0) continue;
+            const d = Math.hypot(navO + (i + 0.5) * NAV_C - x, navO + (j + 0.5) * NAV_C - z) + dy * 0.3;
+            if (d < bd) {
+              bd = d;
+              best = k;
+            }
+          }
+        }
+      }
+      return best;
+    }
+    function navTo(x, y, z, max = Infinity) {
+      navHeights();
+      if (navJ < 0) {
+        const s = navCell(x, y, z, false);
+        if (s < 0 || s === navS) return navS >= 0;
+        navJ = s;
+        navJD.fill(-1);
+        navJD[s] = 0;
+        navJP[s] = s;
+        navQ[0] = s;
+        navHead = 0;
+        navTail = 1;
+        navDrop = false;
+      }
+      const nn = navN * navN;
+      for (let left = max; left > 0; left--) {
+        if (navHead >= navTail) {
+          if (!navDrop) {
+            navDrop = true;
+            navHead = 0;
+            continue;
+          }
+          [navD, navJD, navP, navJP] = [navJD, navD, navJP, navP];
+          navS = navJ;
+          navJ = -1;
+          break;
+        }
+        const k = navQ[navHead++];
+        if (navJD[k] >= NAV_MAX) continue;
+        for (let q = 0; q < 8; q++) {
+          const o = navSide(k, q);
+          if (o < 0 || navJD[o] >= 0 || !navOk(o, k)) continue;
+          navJD[o] = navJD[k] + 1;
+          navJP[o] = k;
+          navQ[navTail++] = o;
+        }
+        if (!navDrop) continue;
+        const i = Math.floor(k % nn / navN);
+        const j = k % navN;
+        for (let q = 0; q < 8; q++) {
+          for (let l = 1; l <= 2; l++) {
+            const oi = i + (q % 4 === 0 ? -l : q % 4 === 1 ? l : 0);
+            const oj = j + (q % 4 === 2 ? -l : q % 4 === 3 ? l : 0);
+            if (oi < 0 || oj < 0 || oi >= navN || oj >= navN) break;
+            const o = oi * navN + oj + (q < 4 ? 0 : nn);
+            if (navH[o] === NAV_NONE) continue;
+            const fall = navH[o] - navH[k];
+            if (k < nn && navT[k] < navH[o] + NAV_HEAD) break;
+            if (navJD[o] < 0 && fall > NAV_DOWN && fall <= NAV_DROP) {
+              navJD[o] = navJD[k] + NAV_DROPC;
+              navJP[o] = k;
+              navQ[navTail++] = o;
+            }
+            break;
+          }
+        }
+      }
+      return navS >= 0;
+    }
+    function navLine(x, y, z, X, Y, Z) {
+      navHeights();
+      const nn = navN * navN;
+      let k = navCell(x, y, z, false);
+      const end = navCell(X, Y, Z, false);
+      if (k < 0 || end < 0) return null;
+      const i0 = Math.floor(k % nn / navN);
+      const j0 = k % navN;
+      const di = Math.floor(end % nn / navN) - i0;
+      const dj = end % navN - j0;
+      const steps = Math.max(Math.abs(di), Math.abs(dj)) * 2;
+      for (let s = 1; s <= steps; s++) {
+        const o = Math.round(i0 + di * s / steps) * navN + Math.round(j0 + dj * s / steps);
+        if (o === k % nn) continue;
+        if (navH[o] !== NAV_NONE && navOk(k, o)) k = o;
+        else if (navH[o + nn] !== NAV_NONE && navOk(k, o + nn)) k = o + nn;
+        else return false;
+      }
+      return k === end;
+    }
+    function navNext(x, y, z) {
+      if (!navH || navS < 0) return null;
+      let k = navCell(x, y, z, true);
+      if (k < 0) return null;
+      const left = navD[k];
+      const p = navP[k];
+      const p2 = navP[p];
+      const nn = navN * navN;
+      const line = (k % nn / navN | 0) === (p2 % nn / navN | 0) || k % navN === p2 % navN;
+      k = line ? p2 : p;
+      k %= navN * navN;
+      return [navO + (Math.floor(k / navN) + 0.5) * NAV_C, navO + (k % navN + 0.5) * NAV_C, left];
+    }
     function collidePt(p) {
       const bound = (getBound ? getBound() : 28) + 0.3;
       const list = near(p.x, p.z);
@@ -511,6 +701,9 @@
       losClear,
       losIgn,
       moveBody,
+      navTo,
+      navNext,
+      navLine,
       collidePt,
       bounceDebrisXZ
     };

@@ -1,6 +1,7 @@
 /* Campaña 2, c2-9: el Eclipse del santuario roto (mapa 4), su clima y el jefe Yamata-no-Orochi en el juego real (Chrome). node tests/e2e/verify-eclipse.mjs
    SHOTS=carpeta guarda capturas 412×915 y 1280×720 con tinta y sin ella; FPS=1 mide fps y llamadas de dibujo frente a la ciudad. */
 import { chromium } from 'playwright-core';
+import { findChrome, noNet } from './chrome.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,8 +19,8 @@ const srv = http.createServer((q, r) => {
 });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const SHOTS = process.env.SHOTS;
-const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'] });
-const p = await (await b.newContext({ viewport: { width: 412, height: 915 } })).newPage();
+const b = await chromium.launch({ executablePath: findChrome(), headless: true, args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const p = await (await b.newContext({ viewport: { width: 412, height: 915 } })).newPage(); await noNet(p);
 let bad = 0;
 const ok = (c, m, x) => { if (!c) bad++; console.log((c ? '✓ ' : '✗ ') + m + (c ? '' : ' ' + JSON.stringify(x))); };
 p.on('pageerror', (e) => ok(false, 'error de página: ' + e.message));
