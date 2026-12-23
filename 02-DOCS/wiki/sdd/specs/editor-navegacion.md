@@ -1,12 +1,14 @@
 ---
 type: spec
 title: Editor — vistas con el gizmo, rotar y deshacer siempre a mano, navegación entre herramientas
-status: pending-approval
+status: partially-implemented
 timestamp: 2026-11-28
 slug: editor-navegacion
 ---
 
 # Especificación: editor más cómodo y herramientas conectadas
+
+> **23 dic 2026:** Daniel aprobó el boceto de la pantalla. Construidos A1, A2, A3, A7 y A8 (ficha `ftd/editor-fiel-al-juego.md`). En A2 es un botón que alterna, y en A3 deshacer y rehacer van junto a la línea de tiempo. A4, A5 y A6 no estaban en el boceto y siguen sin hacer.
 
 ## Por qué
 Daniel usa el editor en el móvil (sobre todo en horizontal). Con la captura del 28 nov 2026 señala cuatro problemas:

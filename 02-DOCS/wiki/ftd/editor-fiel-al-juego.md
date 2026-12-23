@@ -3,7 +3,7 @@ type: ftd
 title: El editor enseña lo que hace el juego (R1)
 description: Reproductor único de animaciones, toques, física, ataque corriendo y huecos nuevos del editor.
 tags: [editor, animacion, fisica, r1]
-timestamp: 2026-12-23T22:30:00+01:00
+timestamp: 2026-12-23T23:30:00+01:00
 ---
 
 # El editor enseña lo que hace el juego
@@ -17,6 +17,12 @@ timestamp: 2026-12-23T22:30:00+01:00
 - **Física:** las claves mandan; entre ellas se añade el peso del cuerpo y del arma. En pausa, el muñeco de color enseña el resultado. «Arcos» y «Pies» van siempre puestos y ya no tienen botón. «Aplicar física a claves» se quitó: ya no hace falta.
 - **Quieto / Corriendo** (`#moBar`): el ataque sobre la carrera de verdad de esa arma. El mando «Brazos … Cuerpo» (`SRKF.layerAt`) decide cuánto cuerpo pone el ataque.
 - **Huecos nuevos** (`KF_ACT`, `actClip`, `deadAct` en `index.html`; `ACTS`, `newAct` en `editor.html`): `dash`, `jump`, `land`, `stop`, `hitl`, `hith`, `death`, `exec`. Están en «General», valen para todas las armas y nacen con una postura de partida. Vacío = lo de siempre.
+- **Pantalla nueva (r1-5).** Boceto `02-DOCS/raw/bocetos/2026-12-23-editor.png`; Daniel: «Sí, constrúyelo».
+  - Arriba, una fila: el arma (tocarla enseña las demás) y sus ataques con nombre corto.
+  - Sobre el muñeco: Mover/Rotar, Codos, Física, «Más» y Jugar. En «Más», los otros doce.
+  - Las pestañas suben su panel y otro toque lo cierra. Tumbado, van en columna a la derecha.
+  - El centro de los ejes vuelve a la vista libre.
+  - La cámara se aleja lo justo para que se vea el cuerpo entero (`FIT`, en `resize`).
 
 ## Reglas de los huecos
 - El movimiento lo manda el juego; de la animación solo cuenta la altura.
@@ -31,6 +37,7 @@ timestamp: 2026-12-23T22:30:00+01:00
 - [x] `verify-editor-corriendo`: 33 ataques; tronco y brazos 0,3 cm como mucho. Las piernas pueden ir hasta 12,6 cm a destiempo un instante, al clavar o soltar un pie.
 - [x] `verify-editor-huecos`: cada hueco se crea con el dedo y se ve en el juego.
 - [x] Arrastre con la CPU ×4: guardar cuesta unos 15 ms. Con física se rehace cada 150 ms (`SRKF.HOLD`).
+- [x] `verify-editor-pantalla`: seis tamaños. El muñeco ocupa el 78 % en vertical y el 69 % tumbado (54 % y 40 % con un panel abierto). Nada cortado, montado ni encima del cuerpo.
 - [ ] Prueba de Daniel en su Android.
 
 ## Efecto en el combate
@@ -40,4 +47,4 @@ El alcance cambia un poco porque ahora los arcos son iguales en los dos sitios. 
 Al golpear el suelo corriendo (Tekkō cargado, Kanabō mazazo), el juego hunde la cadera hasta 18 cm por el impacto. El editor no lo dibuja y la prueba corta ahí.
 
 ## Pendiente
-r1-5, más muñeco y menos botones: boceto en `02-DOCS/raw/bocetos/2026-12-23-editor.png`, sin aprobar.
+Lo que la especificación `sdd/specs/editor-navegacion.md` pedía y no estaba en el boceto: pestañas comunes con shaders y modelo (A4), aviso de cambios sin guardar en modelo (A5) y acceso desde el juego (A6).

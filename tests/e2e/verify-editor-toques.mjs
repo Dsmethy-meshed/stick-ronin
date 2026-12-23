@@ -5,7 +5,7 @@ import { open, checker } from './editor-page.mjs';
 const { ok, end } = checker(), O = await open(), E = await O.page('editor.html', { hasTouch: true, isMobile: true }), cdp = await E.context().newCDPSession(E);
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) }), wait = (ms) => E.waitForTimeout(ms);
 const at = (h) => E.ev(`render();return screenOf(handlePos(frameData(A(),T),${JSON.stringify(h)})).slice(0,2)`), st = () => E.ev('return{sel:selJ,keys:JSON.stringify(A().keys),n:A().keys.length,undo:undo.length,label:$("selLabel").textContent}');
-const load = async (slot, t, more = '') => { await E.ev(`selectAnim(lib.anims.findIndex(a=>a.slot==='${slot}'));undo=[];redo=[];T=${t};useAutoPose=false;showGizmo=false;Object.assign(orb,VIEWS.free);${more};refreshKeyUI();render()`); await wait(80); };
+const load = async (slot, t, more = '') => { await E.ev(`selectAnim(lib.anims.findIndex(a=>a.slot==='${slot}'));undo=[];redo=[];T=${t};useAutoPose=false;showGizmo=false;Object.assign(orb,VIEWS.free,{r:3.3});${more};refreshKeyUI();render()`); await wait(80); };
 const tap = async (x, y, j = 0) => { await touch('touchStart', [[x, y]]); if (j) { await touch('touchMove', [[x + j * 0.6, y]]); await touch('touchMove', [[x + j * 0.8, y + j * 0.6]]); } await touch('touchEnd', []); await wait(40); };
 
 /* 1) un toque con temblor */
@@ -24,8 +24,8 @@ ok(Math.abs(m1[1] - p0[1]) < 2 && m1[0] - p0[0] <= 0.5 && m1[0] - p0[0] > -13, '
 ok(Math.hypot(m2[0] - m1[0] + 30, m2[1] - m1[1] + 20) < 4, 'y luego se mueve lo mismo que el dedo', m2.map((v, i) => +(v - m1[i]).toFixed(1)));
 const a2 = await st(); ok(a2.undo === 1, 'el arrastre cuenta como un solo cambio', a2.undo);
 
-/* 3) puntos amontonados: tajo frontal en 0,108 s */
-await load('k1', 0.108); const c = await E.ev(`render();const f=frameData(A(),T);let b=null;for(const x of['pel','hL','hR','neck','chest'])for(const y of['pel','hL','hR','neck','chest'])if(x<y){const p=screenOf(handlePos(f,x)),q=screenOf(handlePos(f,y)),d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(!b||d<b.d)b={d,x,y,p:[(p[0]+q[0])/2,(p[1]+q[1])/2]}}return b`);
+/* 3) puntos amontonados: tajo frontal en 0,108 s, con la cámara algo alejada (el muñeco se ve más grande desde r1-5) */
+await load('k1', 0.108, 'orb.r=6'); const c = await E.ev(`render();const f=frameData(A(),T);let b=null;for(const x of['pel','hL','hR','neck','chest'])for(const y of['pel','hL','hR','neck','chest'])if(x<y){const p=screenOf(handlePos(f,x)),q=screenOf(handlePos(f,y)),d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(!b||d<b.d)b={d,x,y,p:[(p[0]+q[0])/2,(p[1]+q[1])/2]}}return b`);
 const seen = [], ks = (await st()).keys; for (let i = 0; i < 6; i++) { await tap(c.p[0], c.p[1], 2); seen.push((await st()).sel); }
 ok(c.d < 12, `hay dos puntos a ${c.d.toFixed(1)} px: ${c.x} y ${c.y}`);
 ok(seen.includes(c.x) && seen.includes(c.y), 'volver a tocar en el mismo sitio pasa al siguiente punto', seen);

@@ -19,3 +19,8 @@
 - Al girar, la zona dibujada se queda quieta en la mesa y gira el mapa dentro: con giro continuo, mover el rectángulo lo sacaría de la mesa.
 - El hueco hacia el rōnin reutiliza el sombreador del borde y viaja en tres planos de recorte más, así funciona en los dos ojos sin tocar los materiales.
 - La altura se guarda junto a la de la superficie: lo que subes en la cama no se aplica a la mesa.
+
+## 2026-12-23 · pantalla del editor (r1-5)
+- Daniel aprobó el boceto: «Sí, constrúyelo». El muñeco manda; cuatro botones a la izquierda y un único desplegable, «Más».
+- El panel empieza cerrado. Tocar la misma pestaña lo cierra y devuelve a mover puntos.
+- La cámara se adapta a cada pantalla en vez de mover los botones: así ningún tamaño tapa los pies.

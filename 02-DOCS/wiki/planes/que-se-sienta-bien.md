@@ -116,7 +116,7 @@ Va antes que las animaciones: si no, cada animación nueva saldría distinta en 
 
 ### r1-5 · Más muñeco y menos botones
 - **Qué pasa:** el muñeco ocupa el 35 % de la pantalla en vertical y el 31 % en horizontal. En horizontal se cortan 7 de los 13 botones laterales.
-- **Arreglo:** la especificación `sdd/specs/editor-navegacion.md` ya lo resuelve (mover y rotar a la vista, deshacer siempre a mano, pestañas comunes y un solo desplegable), pero **sigue pendiente de aprobar**. Enséñale a Daniel un boceto y espera su sí.
+- **Arreglo:** la especificación `sdd/specs/editor-navegacion.md` ya lo resuelve (mover y rotar a la vista, deshacer siempre a mano, pestañas comunes y un solo desplegable), y Daniel aprobó el boceto el 23 dic 2026. **Hecho en `dev`.**
 - **Hecho cuando:** el muñeco tiene al menos el 55 % de la pantalla **(propuesta)** y no hay botones cortados a 412×915 ni a 915×412.
 
 ### r1-6 · Ver el ataque quieto y corriendo

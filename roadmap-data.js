@@ -26,15 +26,15 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-23 22:30",
-    updatedBy: "Claude Code — R1, editor fiel al juego (en dev)",
+    updatedAt: "2026-12-23 23:30",
+    updatedBy: "Claude Code — R1, pantalla nueva del editor (en dev)",
     activePhaseId: "r1-editor",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Fase R1 en dev: el editor enseña lo mismo que el juego, se toca mejor, deja ver el ataque corriendo y hay ocho huecos nuevos. Falta el rediseño de la pantalla y la prueba de Daniel.",
-    nextExactStep: "Que Daniel diga sí o no al boceto (02-DOCS/raw/bocetos/2026-12-23-editor.png) y pruebe el editor en su Android. Con su sí, construir r1-5.",
+    whereWeLeftOff: "Fase R1 en dev: el editor enseña lo mismo que el juego, se toca mejor, deja ver el ataque corriendo y hay ocho huecos nuevos. La pantalla nueva (más muñeco, menos botones) también está. Falta la prueba de Daniel.",
+    nextExactStep: "Que Daniel cree o retoque un ataque en su Android con el editor de dev y vea en el juego lo mismo (r1-8). R2 solo empieza cuando él lo diga.",
     builtNow: [
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -56,7 +56,8 @@ window.ROADMAP_DATA = {
       "Apertura dopaminérgica de cofres 箱: anticipación squash-and-stretch + crescendo pentatónico Yo + redoble taiko + micro-silencio antes del estallido, haz de luz + fuente física de monedas koban y tinta en canvas, ruleta con desaceleración exponencial y clic por cada premio, sello hanko + puntos de nivel animados, toque para saltar y botón 金箱 Probar cofre en Dojo"
     ],
     notBuiltYet: [
-      "R1: más muñeco y menos botones en el editor (r1-5, espera el sí de Daniel) y su prueba en Android (r1-8)",
+      "R1: la prueba de Daniel en su Android (r1-8)",
+      "Editor: pestañas comunes con shaders.html y modelo.html, aviso de cambios sin guardar en modelo.html y acceso desde el juego (A4-A6 de sdd/specs/editor-navegacion.md)",
       "R2: posturas propias, tronco que gira, ataques exagerados y cámara",
       "R3: enemigos que alcanzan a quien corre y tope al poder del árbol",
       "Medir fps en el Android de Daniel",
@@ -210,9 +211,9 @@ window.ROADMAP_DATA = {
           id: "r1-5",
           title: "Más muñeco y menos botones",
           tag: "Editor",
-          status: "blocked",
-          owner: "Daniel + Agente",
-          notes: "Espera el sí de Daniel al boceto 02-DOCS/raw/bocetos/2026-12-23-editor.png."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho según el boceto que aprobó Daniel: el muñeco ocupa el 78 % en vertical y el 69 % tumbado (antes 35 % y 31 %). Cuatro botones a la izquierda y lo poco usado en «Más»."
         },
         {
           id: "r1-6",
@@ -663,6 +664,19 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-23 23:30",
+      agent: "Claude Code",
+      phase: "R1 · r1-5",
+      done: "Pantalla nueva del editor según el boceto aprobado. Una fila con el arma y sus ataques, cuatro botones, «Más» y paneles que suben y se van. Tumbado y en PC también. El cuerpo entero se ve siempre, sin botones encima.",
+      notDone: "Sin probar en un Android de verdad. Sin pestañas comunes con shaders y modelo, ni acceso desde el juego (no estaban en el boceto).",
+      next: "Prueba de Daniel en su Android (r1-8).",
+      files: [
+        "editor.html",
+        "tests/e2e/verify-editor-pantalla.mjs",
+        "tests/e2e/verify-editor-toques.mjs"
+      ]
+    },
     {
       date: "2026-12-23 22:30",
       agent: "Claude Code",
