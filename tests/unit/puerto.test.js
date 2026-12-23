@@ -1,4 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+/* cuentan mucho: con el equipo cargado pasan de los 5 s que da vitest y fallaban a ratos (r0-4) */
+vi.setConfig({ testTimeout: 60000 });
 import { build, tideStep, tideWave, wet, TIDE, BOUND, STEP } from '../../src/engine/puerto.js';
 import { createWorld } from '../../src/engine/physics.js';
 

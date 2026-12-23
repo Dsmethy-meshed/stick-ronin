@@ -379,14 +379,20 @@ try {
 
     // 1. arma a tus pies
     const r0 = await run(), other = ['maza', 'kama', 'tekko'].find((t) => !r0.wpn.some((w) => w && w.t === t));
-    await page.evaluate((t) => XRS.dbgForge({ floor: t }), other);
-    await page.waitForFunction(() => XRS.menuLay() && XRS.menuLay().live, null, { timeout: 8000 }).catch(() => {});
-    await look();
-    const tk = await page.evaluate(() => XRS.dbg().tick);
-    await frames(8);
+    let tk, L, eq, live;
+    /* el juego sigue vivo: si un golpe lo aparta más de 1,6 m del arma, la tarjeta se cierra (y está bien): se deja otra a sus pies (r0-4) */
+    for (let q = 0; q < 6; q++) {
+      const at = await page.evaluate((t) => { XRS.dbgForge({ floor: t }); return XRS.dbg().P; }, other);
+      await page.waitForFunction(() => XRS.menuLay() && XRS.menuLay().live, null, { timeout: 8000 }).catch(() => {});
+      await look();
+      tk = await page.evaluate(() => XRS.dbg().tick);
+      await frames(8);
+      L = await items(); eq = L.findIndex((d) => /Coger/.test(d.label || ''));
+      live = await page.evaluate(() => ({ tick: XRS.dbg().tick, st: XRS.dbg().state, P: XRS.dbg().P, live: !!(XRS.menuLay() && XRS.menuLay().live) }));
+      live.dist = +Math.hypot(live.P[0] - at[0], live.P[1] - at[1]).toFixed(2);
+      if (live.live || live.dist < 1.5) break; /* sin empujón no se repite: sería un fallo de verdad */
+    }
     await page.screenshot({ path: path.join(shotsDir, 'xr-08a-arma-suelo.png') });
-    const L = await items(), eq = L.findIndex((d) => /Coger/.test(d.label || ''));
-    const live = await page.evaluate(() => ({ tick: XRS.dbg().tick, st: XRS.dbg().state, live: !!(XRS.menuLay() && XRS.menuLay().live) }));
     if (eq < 0 || !live.live) fail('la tarjeta del arma del suelo no sale en AR: ' + JSON.stringify({ L, live, near: (await run()).near }));
     else {
       live.st === 'play' && live.tick > tk ? ok('arma a tus pies: sale su tarjeta y la partida sigue') : fail('la tarjeta del suelo para la partida');

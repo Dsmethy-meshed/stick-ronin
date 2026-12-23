@@ -62,7 +62,8 @@ r = await ev(`const s=JSON.parse(localStorage.getItem('stickronin_arm'));return{
 ok(r.nan === 25 && r.saved === 25, 'la partida lleva los sellos', r);
 await ev(`kgHide();state='play';RUN.kg=RUN.kg||{};refreshSM();window.__run=n=>{for(let i=0;i<n;i++){P.hp=P.hpMax;P.inv=1;step()}}`);
 
-/* efectos, uno a uno */
+/* efectos, uno a uno. El juego deja de correr solo (r0-4): antes seguía entre comprobaciones, acababa la oleada y abría un menú si el equipo iba lento */
+await ev(`window.requestAnimationFrame=()=>0;kgHide();state='play';waveBreak=0;waveQueue=1;waveSpawnT=yokaiT=spiderT=raidT=1e9;zs.length=0;P.dead=false;P.hp=P.hpMax`);
 r = await ev(`const mk=n=>{RUN.nan=n;zs.length=0;PERIL.length=0;const S=spawnYokai('oni');S.stT=.85;peril(S,.85,{k:'circle',r:2,sts:['wind']});return{st:S.stT,d:PERIL[PERIL.length-1].dur}};const a=mk(0),b=mk(8),c=mk(0);RUN.nan=8;zs.length=0;const S=spawnYokai('oni');S.stT=.65;peril(S,1.7,{k:'circle',r:4});const long=S.stT;zs.length=0;return{a,b,long}`);
 ok(r.a.st === .85 && r.a.d === .85 && Math.abs(r.b.st - .68) < 1e-9 && Math.abs(r.b.d - .68) < 1e-9 && r.long === .65, 'Alarma: el aviso y la espera duran un 20 % menos', r);
 r = await ev(`const cnt=n=>{RUN.nan=n;zs.length=0;bossDone=false;wave=10;spBoss();const o=zs.filter(z=>z.kind==='oni'&&z.raid).length,j=zs.filter(z=>isBoss(z)).length;zs.length=0;return[o,j]};return{sin:cnt(0),con:cnt(16)}`);
@@ -75,7 +76,8 @@ r = await ev(`RUN.nan=0;const a=dashRC();RUN.nan=128;const b=dashRC();return{a,b
 ok(Math.abs(r.b / r.a - 1.6) < .01, 'Cansancio: el dash tarda un 60 % más en volver', r);
 r = await ev(`RUN.nan=0;const a=[1,2,5,9].map(champP);RUN.nan=256;const b=[1,2,5,9].map(champP);return{a,b}`);
 ok(r.b[0] === r.a[0] && r.b[1] >= .12 && r.b[1] > r.a[1] * 2 && r.b[3] > r.a[3], 'Linaje: campeones desde la oleada 2 y más seguidos', r);
-r = await ev(`RUN.nan=64;wave=6;zs.length=0;EZ.length=0;addZombie(3,0,3,false);const e=zs[0];e.spawnT=0;kgChamp(e,'aka');const ch=!!e.champ;e.hp=.01;procKill(e,[0,1,0],false,true,99);const a=EZ.length;RUN.nan=0;EZ.length=0;addZombie(3,0,3,false);const f=zs[zs.length-1];f.spawnT=0;kgChamp(f,'aka');f.hp=.01;procKill(f,[0,1,0],false,true,99);return{ch,con:a,sin:EZ.length,r:a&&EZ[0]}`);
+/* zombi normal: el 6 % sale acorazado y su armadura para el golpe, y entonces esta comprobación fallaba (r0-4) */
+r = await ev(`const plain=e=>{e.zt=undefined;e.yr=e.yrMax=0};RUN.nan=64;wave=6;zs.length=0;EZ.length=0;addZombie(3,0,3,false);const e=zs[0];e.spawnT=0;plain(e);kgChamp(e,'aka');const ch=!!e.champ;e.hp=.01;procKill(e,[0,1,0],false,true,99);const a=EZ.length;RUN.nan=0;EZ.length=0;addZombie(3,0,3,false);const f=zs[zs.length-1];f.spawnT=0;plain(f);kgChamp(f,'aka');f.hp=.01;procKill(f,[0,1,0],false,true,99);return{ch,con:a,sin:EZ.length,r:a&&EZ[0]}`);
 ok(r.ch && r.con === 1 && r.sin === 0, 'Ceniza: el campeón muerto deja un charco de veneno', r);
 r = await ev(`RUN.nan=0;const a=nanMul();RUN.nan=1023;const b=nanMul();RUN.nan=1|8;const c=nanMul();SIEGE.on=true;const d=calOn('alarma');SIEGE.on=false;const t=TRAIN;TRAIN={};const e=calOn('alarma');TRAIN=t;RUN.nan=8|16|32;const lv=calLevel(RUN.nan);RUN.nan=0;return{a,b,c,d,e,lv}`);
 ok(r.a === 1 && r.b === 4 && Math.abs(r.c - 1.55) < 1e-9 && !r.d && !r.e && r.lv === 3, 'recompensa por sello con tope, y nada en asedio ni dojo', r);

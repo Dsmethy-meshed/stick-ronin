@@ -26,15 +26,15 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.8.1 publicada en main; Campaña 2 completa en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-23 03:00",
-    updatedBy: "Claude Code — r0-3: robot de pruebas y monstruos que ya no se quedan parados",
+    updatedAt: "2026-12-23 03:05",
+    updatedBy: "Claude Code — r0-4: las pruebas de la Fragua y de contratos ya no fallan a ratos",
     activePhaseId: "r0-ciudad",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Fase R0 casi cerrada en la rama r0-ciudad. r0-1, r0-2 y r0-3 hechas y en dev. 72 partidas del robot sin ninguna oleada colgada.",
-    nextExactStep: "r0-4: causa de los fallos a ratos de verify-fragua y verify-contratos.",
+    whereWeLeftOff: "Fase R0: r0-1 a r0-4 hechas y en dev. Solo queda r0-5, que Daniel lo pruebe en su Android.",
+    nextExactStep: "r0-5: Daniel prueba la ciudad y la Campaña 2 en su Android. No empezar R1 ni publicar en main hasta que él lo diga.",
     builtNow: [
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -56,7 +56,7 @@ window.ROADMAP_DATA = {
       "Apertura dopaminérgica de cofres 箱: anticipación squash-and-stretch + crescendo pentatónico Yo + redoble taiko + micro-silencio antes del estallido, haz de luz + fuente física de monedas koban y tinta en canvas, ruleta con desaceleración exponencial y clic por cada premio, sello hanko + puntos de nivel animados, toque para saltar y botón 金箱 Probar cofre en Dojo"
     ],
     notBuiltYet: [
-      "R0: pruebas que fallan a veces",
+      "R0: que Daniel lo pruebe en su Android (r0-5)",
       "R1: editor fiel al juego y cómodo con el dedo",
       "R2: posturas propias, tronco que gira, ataques exagerados y cámara",
       "R3: enemigos que alcanzan a quien corre y tope al poder del árbol",
@@ -148,9 +148,9 @@ window.ROADMAP_DATA = {
           id: "r0-4",
           title: "Arreglar las pruebas que fallan a veces",
           tag: "Pruebas",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Fragua y contratos fallaron 1 de cada 4 veces. Buscar la causa, no saltarlas."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho. Fragua y contratos fallaban por la propia prueba: el juego seguía corriendo entre comprobaciones, la oleada vacía abría la forja y el zombi de prueba salía a veces acorazado. También la de la Mesa AR (un golpe apartaba al jugador del arma) y dos unitarias que tardaban más de 5 s."
         },
         {
           id: "r0-5",
@@ -664,6 +664,21 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-23 03:05",
+      agent: "Claude Code",
+      phase: "R0 · r0-4",
+      done: "verify-fragua y verify-contratos pasan 10 de 10 veces cada una con el equipo cargado (antes la Fragua fallaba siempre así). verify-xr pasa 11 de 12: en la otra se cayó Chrome solo con el equipo cargado. Ninguna comprobación se ha quitado ni rebajado.",
+      notDone: "r0-5 pendiente de Daniel. R1 sin empezar.",
+      next: "r0-5: Daniel prueba la ciudad y la Campaña 2 en su Android. No empezar R1 ni publicar en main hasta que él lo diga.",
+      files: [
+        "tests/e2e/verify-fragua.mjs",
+        "tests/e2e/verify-contratos.mjs",
+        "tests/e2e/verify-xr.mjs",
+        "tests/unit/puerto.test.js",
+        "tests/unit/worm-boss.test.js"
+      ]
+    },
     {
       date: "2026-12-23 03:00",
       agent: "Claude Code",

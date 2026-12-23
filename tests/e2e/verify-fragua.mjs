@@ -35,7 +35,8 @@ await ev(`kgHide();RUN.kg=RUN.kg||{};refreshSM();state='play';wave=1;
  /* suelo válido: dentro del borde, de pie sobre algo y sin estar dentro de una caja ni de la escoria */
  window.__ok=(x,y,z,r)=>{r=r||.3;const g=groundAt(x,y+.3,z);return mapIn(x,z,.2)&&Math.abs(g-y)<.16&&!boxAt(x-r,y+.06,z-r,x+r,y+1.6,z+r)&&y>-.05&&!FRA.L.slag(x,y,z)};
  window.__at=q=>{P.x=q[0];P.z=q[1];P.y=groundAt(q[0],1,q[1]);P.vx=P.vy=P.vz=0;P.fly=null;P.grap=null;P.onGround=true};
- window.__calm=()=>{waveQueue=0;waveSpawnT=1e9;yokaiT=spiderT=raidT=1e9;oniLeft=0;EV.last=time};
+ /* waveQueue=1: con la oleada vacía el juego la da por ganada y a los pocos segundos abre la forja; con un menú abierto nada quita vida (r0-4) */
+ window.__calm=()=>{waveQueue=1;waveBreak=0;waveSpawnT=1e9;yokaiT=spiderT=raidT=1e9;oniLeft=0;EV.last=time};
  setMap(3);P.x=0;P.y=0;P.z=2;kgWaveStart();`);
 await p.waitForFunction(() => window.__e('FRA.ready'), null, { timeout: 30000 }).catch(() => {});
 
@@ -73,6 +74,9 @@ if (SHOTS) {
 }
 
 
+/* desde aquí el juego solo avanza cuando la prueba da pasos: antes seguía corriendo entre comprobaciones y el resultado dependía de la carga del equipo (r0-4) */
+if (!process.env.FPS) await ev(`window.requestAnimationFrame=()=>0`);
+
 /* 2 · escoria: mata al zombi empujado dentro, el jefe solo recibe un mordisco, el rōnin se quema y sale despedido */
 r = await ev(`zs.length=0;state='play';__calm();const q=FRA.L.zones[0],cx=(q.x0+q.x1)/2,cz=(q.z0+q.z1)/2;
  const ent=FRA.L.safe.filter(s=>Math.hypot(s[0]-cx,s[1]-cz)<12).sort((a,b)=>Math.hypot(a[0]-cx,a[1]-cz)-Math.hypot(b[0]-cx,b[1]-cz))[0];
@@ -91,7 +95,7 @@ ok(r.a && r.b, 'el dash y el vuelo cruzan la escoria sin quemarse', r);
 /* 3 · mena volcánica: onda de fuego y doble de acero */
 r = await ev(`kgHide();zs.length=0;for(const m of MENAS)if(m.g)scene.remove(m.g);MENAS.length=0;state='play';wave=3;__calm();__at([0,2]);
  menaSpawn(1);const M=MENAS[0];if(!M)return{none:1};const s0=RUN.kg.steel||0,vol=M.vol;
- addZombie(M.x+1.2,M.y,M.z,false);const z=zs[zs.length-1];z.spawnT=0;z.speed=0;z.hp=1;const n0=zs.length;
+ addZombie(M.x+1.2,M.y,M.z,false);const z=zs[zs.length-1];z.spawnT=0;z.speed=0;z.zt=undefined;z.yr=z.yrMax=0;z.hp=1;const n0=zs.length;
  fraMenaBlast(M);__run(2);const killed=!z.alive;
  let stl=0;for(let i=0;i<80;i++){RUN.kg.steel=0;menaLoot(M);stl=Math.max(stl,RUN.kg.steel||0)}
  return{vol,killed,steel:stl,pos:!!M,slagFree:!FRA.L.slag(M.x,M.y,M.z,.9)}`);
