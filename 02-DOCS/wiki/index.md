@@ -8,7 +8,7 @@
 - FTD el editor enseña lo que hace el juego (R1): `ftd/editor-fiel-al-juego.md` (registro en `raw/worklog/2026-12-23-r1-editor.md`)
 - FTD el rōnin con esqueleto y animaciones de Mixamo: `ftd/ronin-esqueleto-mixamo.md` (registro en `raw/worklog/2026-12-23-ronin-esqueleto-mixamo.md`)
 - FTD Hero VFX 墨 con EffekseerForWebGL: `ftd/hero-vfx-effekseer.md`
-- Especificaciones: `sdd/specs/` — ronin-foot-ik (pendiente de aprobar), editor-navegacion (pendiente de aprobar), ramas-dev-main, estilos-ryu (12 estilos construidos; `sdd/verifications/estilos-ryu-2026-11-30.md`; registro en `raw/worklog/2026-11-30-progreso-bosque-estilos.md`)
+- Especificaciones: `sdd/specs/` — ronin-foot-ik (pendiente de aprobar), editor-navegacion (pantalla construida; faltan A4-A6), ramas-dev-main, estilos-ryu (12 estilos construidos; `sdd/verifications/estilos-ryu-2026-11-30.md`; registro en `raw/worklog/2026-11-30-progreso-bosque-estilos.md`)
 - Planes: `sdd/plans/` — mesa-ar-inmersion (escaneo, zona, zoom, popping y borde del mapa en el Quest; construido, falta probar en las gafas; acta en `sdd/verifications/mesa-ar-inmersion-2026-12-13.md`), ronin-foot-ik (borrador), editor-navegacion
 - FTD: `ftd/`
 - Arte: `arte/estilo-visual.md`
