@@ -43,3 +43,8 @@
 - Los términos del juego van en español; armas, dioses y jefes conservan su nombre (Daniel).
 - El árbol del rōnin se dibuja como un árbol; en la Mesa AR sale entero de una vez (Daniel).
 - Mesa AR: las cartas se eligen a puñetazos o con el láser, que elige al soltar el gatillo (Daniel).
+
+## 23 dic 2026
+- Editor: los puntos de codos y rodillas van activados de serie, con su botón a la vista (Daniel).
+- Editor y juego leen las animaciones con el mismo código. No se escribe otro en ninguno de los dos.
+- Editor: «Arcos» y «Pies» van siempre puestos, porque el juego siempre los usa.

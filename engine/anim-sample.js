@@ -519,15 +519,18 @@
     }) };
   }
   var PHY = /* @__PURE__ */ new WeakMap();
+  var HOLD = { ms: 0 };
   function getPhys(a, moving) {
     const k = moving ? "m" : "s", fixed = (PINS.get(a) || {}).sig === null;
     let c = PHY.get(a);
     if (!c) PHY.set(a, c = {});
     if (fixed && c[k]) return c[k];
+    if (HOLD.ms && c[k] && performance.now() - c["t" + k] < HOLD.ms) return c[k];
     const sig = fixed ? 1 : JSON.stringify([a.dur, a.loop, a.phys, a.keys]);
     if (c[k] && c["q" + k] === sig) return c[k];
     c["q" + k] = sig;
     const P = physFrames(a, moving);
+    c["t" + k] = performance.now();
     P.com = P.frames.map((f) => centerOfMass(finishPose(f.p).map((l) => toW(f, l))));
     return c[k] = P;
   }
@@ -545,5 +548,28 @@
   function sample(a, t, moving) {
     return hasPhys(a) ? samplePhys(a, t, moving) : sampleBase(a, t, moving);
   }
-  if (typeof window !== "undefined") window.SRKF = { JN, JX, EASE, extDefaults, rotOf, bodyRot, bodyInv, bodyRotD, bodyInvD, applyBody, toW, dirToW, toL, ik3, finishPose, slerp3, cr3, cr3Mono, closestOnSeg, avoidBodyCollisions, pinModeOf, getFootPins, applyFootPin, prep, sampleRaw, sampleBase, sample, PHYS_DEF, PHYS_PRE, physFor, hasPhys, getPhys, samplePhys, centerOfMass };
+  var LAYER = { arms: 1, head: 0.8, chest: 0.7, pel: 0.35, legs: 0.1, in: 0.08, out: 0.18, move: 0.5 };
+  function layerAt(m) {
+    const f = (o, d) => +(m < 0.1 ? o + (d - o) * m * 10 : d + (1 - d) * (m - 0.1) / 0.9).toFixed(3);
+    return { legs: f(0, 0.1), pel: f(0, 0.35), chest: f(0.4, 0.7), head: f(0.5, 0.8) };
+  }
+  function mix(base, atk, L, w, k) {
+    const f = (m) => w * (1 + (m - 1) * k), W = { arms: f(L.arms), head: f(L.head), chest: f(L.chest), pel: f(L.pel), legs: f(L.legs) }, l3 = (a, b2, t) => [a[0] + (b2[0] - a[0]) * t, a[1] + (b2[1] - a[1]) * t, a[2] + (b2[2] - a[2]) * t];
+    const of = { head: W.head, neck: W.head, pel: W.pel, hL: W.arms, hR: W.arms, fL: W.legs, fR: W.legs }, p = {};
+    for (const j in of) p[j] = l3(base.p[j], atk.p[j], of[j]);
+    const b = l3(base.blade, atk.blade, W.arms), n = Math.hypot(b[0], b[1], b[2]) || 1;
+    let ext = null;
+    if (atk.ext) {
+      const d = extDefaults(p);
+      ext = {};
+      for (const j in atk.ext) ext[j] = l3(base.ext && base.ext[j] || d[j], atk.ext[j], j === "chest" ? W.chest : j[0] === "e" ? W.arms : W.legs);
+    }
+    return { ...W, p, ext, blade: [b[0] / n, b[1] / n, b[2] / n] };
+  }
+  function steps(st, slide, lx, lz, dt) {
+    st.slidePh = (st.slidePh || 0) + Math.min(slide, 8) * dt * 3.2;
+    const q = st.slidePh, a = 0.16, h = 0.08, c = Math.PI;
+    return { w: Math.max(0, Math.min(1, (slide - 1.2) / 2.5)), fL: [-0.13 + Math.sin(q) * a * lx, Math.max(0, Math.cos(q)) * h, Math.sin(q) * a * lz], fR: [0.13 + Math.sin(q + c) * a * lx, Math.max(0, Math.cos(q + c)) * h, Math.sin(q + c) * a * lz] };
+  }
+  if (typeof window !== "undefined") window.SRKF = { HOLD, LAYER, layerAt, mix, steps, JN, JX, EASE, extDefaults, rotOf, bodyRot, bodyInv, bodyRotD, bodyInvD, applyBody, toW, dirToW, toL, ik3, finishPose, slerp3, cr3, cr3Mono, closestOnSeg, avoidBodyCollisions, pinModeOf, getFootPins, applyFootPin, prep, sampleRaw, sampleBase, sample, PHYS_DEF, PHYS_PRE, physFor, hasPhys, getPhys, samplePhys, centerOfMass };
 })();

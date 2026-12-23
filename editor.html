@@ -58,6 +58,7 @@ textarea{width:100%;min-height:88px;padding:8px;font:12.5px/1.4 ui-monospace,mon
 .strip button.on{background:var(--acc);border-color:var(--acc-hi);color:#fff}
 .strip button.on small{color:rgba(255,255,255,.85)}
 #aStrip button{font-size:12.5px;min-height:30px;padding:0 10px}
+#aStrip button.hole{border-style:dashed;opacity:.75}
 #aStrip button.on{background:#311c1f;border-color:var(--acc);color:var(--ink)}
 .strip .live{color:var(--acc2)}
 
@@ -68,7 +69,6 @@ textarea{width:100%;min-height:88px;padding:8px;font:12.5px/1.4 ui-monospace,mon
 #visBar button{flex:0 0 auto;min-height:30px;padding:0 9px;border-radius:6px;font-size:12px;background:var(--panel-2);border-color:var(--line);color:var(--dim)}
 #visBar button.on{background:#301b1e;border-color:var(--acc);color:var(--ink)}
 #visBar #bZp.on,#visBar #bZm.on{background:#2d2415;border-color:var(--gold);color:var(--acc2)}
-#visBar #bMix.on{background:#192e24;border-color:var(--jade);color:#dff8e8}
 
 /* Visor 3D + Raíles despejados */
 #stage{flex:1 1 auto;min-height:180px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
@@ -100,13 +100,17 @@ textarea{width:100%;min-height:88px;padding:8px;font:12.5px/1.4 ui-monospace,mon
 #apFloat button.blue{background:#172d4a;border-color:var(--blue);color:#e8f3ff}
 #apFloat button.green{background:#183024;border-color:var(--jade);color:#e8fff2}
 #apFloat button.gold{background:#332714;border-color:var(--gold);color:#fff7e0}
-#view.apf #actBadge{bottom:52px}
-#sbBar{position:absolute;left:70px;right:70px;bottom:8px;z-index:4;display:none;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;background:rgba(18,16,14,.9);border:1px solid var(--line-hi);border-radius:8px;padding:6px}
+#view.apf #moBar{display:none}/* con un punto elegido, sus botones ocupan ese sitio */
+#moBar{position:absolute;left:70px;right:70px;bottom:8px;z-index:5;display:flex;gap:8px;align-items:center;justify-content:center;pointer-events:none}
+#moBar>*{pointer-events:auto}#moBar .seg{display:flex;border:1px solid var(--line-hi);border-radius:8px;overflow:hidden;flex:0 0 auto;background:rgba(18,16,14,.9)}
+#moBar .seg button{border:0;border-radius:0;min-height:38px;padding:0 9px;font-size:12.5px;display:flex;align-items:center;gap:4px;background:none}#moBar .seg button.on{background:var(--acc);color:#fff}
+#moMix{display:none;flex:0 1 230px;min-width:0;align-items:center;gap:5px;background:rgba(18,16,14,.9);border:1px solid var(--line-hi);border-radius:8px;padding:0 7px;height:40px;font:600 11px var(--f-ui);color:var(--ink)}#moMix.on{display:flex}#moMix input{flex:1 1 0;min-width:36px;height:38px;accent-color:var(--acc);touch-action:none}
+#sbBar{position:absolute;left:70px;right:94px;top:8px;z-index:4;display:none;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;background:rgba(18,16,14,.9);border:1px solid var(--line-hi);border-radius:8px;padding:6px}
 #sbBar.on{display:flex}#sbBar>*{flex:0 0 auto}
 #sbBar button,#sbBar select{min-height:34px;font-size:12.5px;padding:0 10px}
 #sbBar .chip{background:#341c1f;border-color:var(--acc);color:#fff}
 #sbBar .chip.cur{outline:2px solid var(--acc2)}
-#actBadge{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;font:800 12px var(--f-ui);letter-spacing:.08em;color:#fff;background:var(--acc);padding:4px 10px;border-radius:4px;display:none}
+#actBadge{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;font:800 12px var(--f-ui);letter-spacing:.08em;color:#fff;background:var(--acc);padding:4px 10px;border-radius:4px;display:none}
 
 /* Línea de tiempo y transporte */
 #tlWrap{flex:0 0 auto;background:var(--panel);border-top:1px solid var(--line)}
@@ -201,6 +205,8 @@ nav #bFoldPanel{flex:0 0 40px;border-left:1px solid var(--line);font-size:14px;c
  #view #axg{width:58px;height:58px;right:4px;top:4px}
  #railR{top:64px}
  #selLabel{left:64px;right:68px;top:5px}
+ #sbBar{left:62px;right:66px;top:5px}
+ #moBar{left:6px;right:60px;justify-content:flex-start;gap:5px}
 }
 /* Móvil en horizontal */
 @media (orientation:landscape) and (max-height:620px) and (max-width:959px){
@@ -224,7 +230,6 @@ nav #bFoldPanel{flex:0 0 40px;border-left:1px solid var(--line);font-size:14px;c
   <span class="vis-lbl">Vista</span>
   <button id="bZp" type="button" title="Ver el modelo 3D del protagonista"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M6 20c1-4 11-4 12 0"/></svg>Prota 3D</button>
   <button id="bZm" type="button" title="Ver el modelo 3D del zombi"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M9 17h6M10 12h.01M14 12h.01M7 20l2-4h6l2 4"/></svg>Zombi 3D</button>
-  <button id="bMix" type="button" title="Probar en movimiento (mezclado con correr)"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="14" cy="5" r="2"/><path d="M7 17l3-4 4 1 3 5M10 13l2-5 4 2"/></svg>Correr</button>
   <button id="bOnion" type="button" title="Fantasmas: clave anterior y siguiente"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5" opacity=".55"/></svg>Fantasma</button>
   <button id="bPath" type="button" title="Recorrido del punto seleccionado"><svg class="ico sm" viewBox="0 0 24 24"><path d="M4 17c4-10 12-10 16 0"/></svg>Recorrido</button>
   <button id="bChain" type="button" title="Mover en cadena: al mover la cadera, el cuerpo la sigue"><svg class="ico sm" viewBox="0 0 24 24"><path d="M9 15l6-6M7 11l-2 2a3 3 0 0 0 4 4l2-2M17 13l2-2a3 3 0 0 0-4-4l-2 2"/></svg>Cadena</button>
@@ -252,6 +257,8 @@ nav #bFoldPanel{flex:0 0 40px;border-left:1px solid var(--line);font-size:14px;c
    <div id="selLabel">Toca un punto para editar</div>
    <div id="apFloat" aria-label="Control rápido del punto seleccionado"></div>
    <div id="sbBar" aria-label="Prueba en movimiento"></div>
+   <div id="moBar" role="group" aria-label="Ver la animación quieto o corriendo"><div class="seg"><button id="bStill" type="button" class="on"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M8 10.5h8M12 14l-3 6M12 14l3 6"/></svg>Quieto</button><button id="bMix" type="button"><svg class="ico sm" viewBox="0 0 24 24"><circle cx="14" cy="5" r="2"/><path d="M7 17l3-4 4 1 3 5M10 13l2-5 4 2"/></svg>Corriendo</button></div>
+    <label id="moMix" title="Cuánto cuerpo pone el ataque mientras corres"><span>Brazos</span><input id="moR" type="range" min="0" max="1" step="0.05" aria-label="Cuánto cuerpo pone el ataque mientras corres"><span>Cuerpo</span></label></div>
    <div id="actBadge">GOLPE ACTIVO</div>
   </div>
   <div id="tlWrap">
@@ -288,10 +295,12 @@ nav #bFoldPanel{flex:0 0 40px;border-left:1px solid var(--line);font-size:14px;c
 <script src="anim-sync.js?v=20261224a"></script>
 <script src="models/ronin-clips.js?v=20261223b"></script>
 <script src="engine/ronin-rig.js?v=20261223b"></script>
+<script src="engine/ronin-anim.js?v=20261224c"></script>
+<script src="engine/player-ik.js?v=20261224c"></script>
 <script src="models/zmodel.js?v=20261223b"></script>
 <script src="engine/sfx.js?v=20261207a"></script>
 <script src="engine/autopose.js?v=20261207a"></script>
-<script src="engine/anim-sample.js?v=20261224a"></script>
+<script src="engine/anim-sample.js?v=20261224c"></script>
 <script>
 {
 'use strict';
@@ -309,8 +318,10 @@ const sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const{JN,JX,extDefaults,ik3,finishPose,bodyRot,bodyInv,bodyRotD,bodyInvD,applyBody,rotOf,slerp3,closestOnSeg,avoidBodyCollisions,pinModeOf,toW,dirToW,toL,sampleRaw,sampleBase,hasPhys,centerOfMass:computeCoM}=SRKF;
 const JLABEL={head:'Cabeza',neck:'Cuello',pel:'Pelvis',hL:'Mano izquierda',hR:'Mano derecha',fL:'Pie izquierdo',fR:'Pie derecho',blade:'Arma (dirección)',root:'Raíz (posición del cuerpo)',chest:'Pecho (curva del torso)',eL:'Codo izquierdo (hacia dónde apunta)',eR:'Codo derecho (hacia dónde apunta)',kL:'Rodilla izquierda (hacia dónde apunta)',kR:'Rodilla derecha (hacia dónde apunta)'};
 const EASES={lin:'Lineal',in:'Acelera',out:'Frena',inout:'Suave',out4:'Golpe seco',step:'Mantener'};
-const SLOTS={none:'Ninguno',idle:'Reposo',run:'Correr',k1:'Katana · combo 1',k2:'Katana · combo 2',k3:'Katana · combo 3 (giratorio)',ka:'Katana · desenvaine cargado',m1:'Maza · golpe rápido 1',m2:'Maza · golpe rápido 2',mc:'Maza · golpe cargado'};
-const LAYER_DEF={arms:1,head:.8,chest:.7,pel:.35,legs:.1,in:.08,out:.18,move:.5};const layerOf=a=>({...LAYER_DEF,...(a.layer||{})});
+const SLOTS={none:'Ninguno',idle:'Reposo',run:'Correr',k1:'Katana · combo 1',k2:'Katana · combo 2',k3:'Katana · combo 3 (giratorio)',ka:'Katana · desenvaine cargado',m1:'Maza · golpe rápido 1',m2:'Maza · golpe rápido 2',mc:'Maza · golpe cargado',dash:'Dash',jump:'Salto',land:'Aterrizaje',stop:'Frenazo',hitl:'Golpe recibido (leve)',hith:'Golpe recibido (fuerte)',death:'Muerte',exec:'Ejecución'};
+/* huecos de movimiento: con cualquier arma. Vacíos, el juego usa la postura de siempre */
+const ACTS=['dash','jump','land','stop','hitl','hith','death','exec'];
+const LAYER_DEF=SRKF.LAYER;const layerOf=a=>({...LAYER_DEF,...(a.layer||{})});
 const PIVOT=[.06,1.3,.12];
 function dirAt(a,tilt){const ar=a*D2R,t=tilt*D2R,sa=Math.sin(ar);return[sa*Math.sin(t),sa*Math.cos(t),Math.cos(ar)]}
 const IDLE={head:[0,1.6,.06],neck:[0,1.45,.04],pel:[0,.9,0],hL:[-.1,1.03,.28],hR:[.15,1,.26],fL:[-.16,0,.16],fR:[.16,0,-.12]};
@@ -791,40 +802,56 @@ function placeCam(){const{th,ph,r}=orb;camera.position.set(orb.tx+r*Math.sin(ph)
 const VIEWS={front:{th:0,ph:Math.PI/2},side:{th:-Math.PI/2,ph:Math.PI/2},top:{th:0,ph:.02},free:{th:.65,ph:1.2}};
 document.querySelectorAll('#viewBar [data-v]').forEach(b=>b.onclick=()=>{Object.assign(orb,VIEWS[b.dataset.v]);const fr=sample(A(),T);orb.tx=fr.root[0];orb.tz=fr.root[2]});
 // ===== prueba en movimiento: el personaje corre (o está quieto) y encadena la animación que editas con otras =====
-const SB={on:false,run:true,spd:1,seq:[-1],gap:.2,t:0,ph:0,dist:0,fr:null,cur:-1,curT:0,lastIdx:-1,lastT:0};
-let mixRun=false;
+const SBV=[0,.6,1,1.4],SB={on:false,spd:1,seq:[-1],gap:.2,t:0,ph:0,dist:0,fr:null,cur:-1,curT:0,lastIdx:-1,lastT:0};
 const sbAnim=i=>i===-1?A():lib.anims[i];
 function sbBar(){const b=$('sbBar');b.classList.toggle('on',SB.on);$('view').classList.toggle('sb',SB.on);if(!SB.on)return;
  const atk=lib.anims.map((a,i)=>[a,i]).filter(([a,i])=>!a.loop&&i!==lib.cur);
  b.innerHTML=`${SB.seq.map((i,k)=>{const a=sbAnim(i);return a?`<button class="chip${k===SB.cur?' cur':''}" data-rm="${k}" title="Quitar">${esc(i===-1?'★ '+a.name:a.name)} ✕</button>`:''}).join('')}
  <button id="sbAddB" class="${SB.adding?'on':''}">＋ Añadir</button>${SB.adding?`${A().loop?'':'<button data-add="-1">★ La que editas</button>'}${atk.sort((x,y)=>(animGroup(y[0])===animGroup(A()))-(animGroup(x[0])===animGroup(A()))).map(([a,i])=>`<button data-add="${i}">＋ ${esc(a.name)}</button>`).join('')}`:''}
- <button id="sbRun" class="${SB.run?'on':''}">${SB.run?'Corriendo':'Quieto'}</button>
- <button id="sbSpd">Velocidad ${['lenta','normal','rápida'][[.6,1,1.4].indexOf(SB.spd)]}</button>
+ <button id="sbSpd">Velocidad ${['parado','lenta','normal','rápida'][SBV.indexOf(SB.spd)]}</button>
  <button id="sbGap">Pausa ${SB.gap.toFixed(1)} s</button>`;
  b.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{SB.seq.splice(+x.dataset.rm,1);SB.t=0;sbBar()});
  $('sbAddB').onclick=()=>{SB.adding=!SB.adding;sbBar()};b.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>{SB.seq.push(+x.dataset.add);SB.adding=false;SB.t=0;sbBar()});
- $('sbRun').onclick=()=>{SB.run=!SB.run;sbBar()};
- $('sbSpd').onclick=()=>{const L=[.6,1,1.4];SB.spd=L[(L.indexOf(SB.spd)+1)%3];sbBar()};
+ $('sbSpd').onclick=()=>{SB.spd=SBV[(SBV.indexOf(SB.spd)+1)%4];sbBar()};
  $('sbGap').onclick=()=>{const L=[0,.2,.5,1];SB.gap=L[(L.indexOf(SB.gap)+1)%4];SB.t=0;sbBar()};
 }
-$('bMix').onclick=()=>{SB.on=mixRun=!SB.on;$('bMix').classList.toggle('on',SB.on);SB.t=0;SB.lastIdx=-1;
- if(SB.on){SB.seq=SB.seq.filter(i=>i===-1?!A().loop:lib.anims[i]&&!lib.anims[i].loop);if(!A().loop&&!SB.seq.includes(-1))SB.seq.unshift(-1);
-  toast(A().loop?'Añade ataques para ver cómo se mezclan con este ciclo':'Prueba: tu animación encadenada mientras corre')}
+/* Quieto = editar. Corriendo = la animación encima de la carrera, con la misma cuenta que el juego (SRANIM + SRKF.mix) */
+function setMoving(on){if(SB.on===on)return;SB.on=on;$('bMix').classList.toggle('on',on);$('bStill').classList.toggle('on',!on);SB.t=0;SB.lastIdx=-1;SB.ani=SB.end=SB.lastA=SB.base=SB.ik=SB.ikR=null;
+ if(on){SB.seq=SB.seq.filter(i=>i===-1?!A().loop:lib.anims[i]&&!lib.anims[i].loop);if(!A().loop&&!SB.seq.includes(-1))SB.seq.unshift(-1);
+  if(A().loop)toast('Añade ataques para ver cómo se mezclan con este ciclo')}
  else{grid.position.z=0}
- playing=false;setPlayBtn();sbBar();updateSelLabel()};
+ playing=false;setPlayBtn();sbBar();moUI();updateSelLabel()}
+$('bMix').onclick=()=>setMoving(true);$('bStill').onclick=()=>setMoving(false);
+/* mando único de la mezcla: de «solo los brazos» a «todo el cuerpo» (el ajuste por partes sigue en Clip) */
+function moUI(){$('moMix').classList.toggle('on',SB.on&&!A().loop);$('moR').value=layerOf(A()).legs}
+$('moR').oninput=()=>{const a=A();a.layer={...LAYER_DEF,...(a.layer||{}),...SRKF.layerAt(+$('moR').value),u:1}};$('moR').onchange=()=>{commit();if(tab==='anim')buildPanel()};
+/* cómo corre y a qué velocidad va cada arma (WT del juego; lo compara la prueba verify-editor-corriendo) */
+const RUNW={katana:['ninja',6.8],maza:['heavy',4.6],nito:['dual',7.6],odachi:['heavy',6.3],naginata:['pole',6],tekko:['dual',7.4],kusarigama:['ninja',6.8],ofuda:['light',7.2],kama:['dual',7.8],tanegashima:['gun',5.4],yumi:['bow',7.3],shuriken:['light',7.4]};
+let RR=null;const runRig=()=>RR||(window.SRRIG&&window.SRANIM&&window.RONIN?RR=SRRIG.makeRig(RONIN):null);
 function sbStep(dt){
  if(!SB.on)return;const adv=dt*speed;SB.t+=adv;
- const blunt=(A().weapon||'katana')==='maza',v=6.8*SB.spd;
- const lv=SB.run?v*(SB.curA?layerOf(SB.curA).move:1):0;SB.lv=lv;
- if(lv>0){SB.ph+=lv*adv*(blunt?1.9:2.7);SB.dist+=lv*adv;grid.position.z=-(SB.dist%.25)}
  const items=SB.seq.map(sbAnim).filter(Boolean);let tot=0;for(const a of items)tot+=a.dur+SB.gap;
  SB.cur=-1;SB.curA=null;
  if(tot>0){let t=SB.t%tot,k=0;for(const a of items){if(t<a.dur){SB.curA=a;SB.curT=t;SB.cur=SB.seq.indexOf(SB.seq.filter(i=>sbAnim(i))[k]);break}t-=a.dur+SB.gap;if(t<0)break;k++}}
+ const W=RUNW[A().weapon||'katana']||RUNW.katana,v=W[1]*SB.spd,want=v*(SB.curA?layerOf(SB.curA).move:1);
+ SB.lv=SB.lv==null||want<SB.lv?want:Math.min(want,SB.lv+60*adv)/* al atacar frena de golpe; al acabar, recupera */;const lv=SB.lv;
+ if(lv>0){SB.ph+=lv*adv*(W[0]==='heavy'?1.9:2.7);SB.dist+=lv*adv;grid.position.z=-(SB.dist%.25)}
+ const R=runRig();if(R&&adv>0){const N=SB.ani||(SB.ani=SRANIM.createAnim()),S=SRANIM.CARRY[W[0]];const pv=SB.base&&SB.base.J;SB.base=SRANIM.carry(R,N,SRANIM.step(R,N,{dt:adv,vault:null,sp:lv,vx:0,vz:lv,ground:true,vy:0,landV:0,stop:v<=0,skid:false,skidK:0,dash:null,busy:!!SB.curA,ninja:S.n}),S,lv,adv);SB.base.stance=SRANIM.stance(N,SB.base.J,pv,0,lv,lv,adv);SB.ikDt=adv}
+ /* el avance dibujado en el ataque: si te lleva más deprisa de lo que corres, salen los pasitos del juego */
+ SB.st=null;SB.rv=lv;let gx=0,gz=lv;if(SB.curA&&adv>0&&SB.lastA===SB.curA&&SB.curT>SB.lastT){const f=SRKF.sample(SB.curA,SB.lastT,sbMv(SB.curA)).root,r=SRKF.sample(SB.curA,SB.curT,sbMv(SB.curA)).root,km=(1-.6*clamp(lv/3,0,1))/(SB.curT-SB.lastT),vx=(r[0]-f[0])*km,vz=(r[2]-f[2])*km+lv,sp=Math.hypot(vx,vz),sl=sp-lv;gx=vx;gz=vz;SB.rv=sp;if(sl>1.2)SB.st=SRKF.steps(SB,sl,vx/sp,vz/sp,adv)}
+ SB.mx=(SB.mx||0)+gx*adv;SB.mz=(SB.mz||0)+gz*adv;
+ // al acabar, la última postura se funde con la carrera, como en el juego
+ if(SB.lastA&&SB.lastA!==SB.curA){const L=layerOf(SB.lastA);SB.end={at:sbAt(SB.lastA,SB.lastA.dur,true),L,w:1}}
+ if(SB.end){SB.end.w-=adv/Math.max(.02,SB.end.L.out);if(SB.end.w<=0||SB.curA)SB.end=null}
  // efectos de la animación que suena
  if(SB.curA){if(SB.lastA===SB.curA&&SB.curT>=SB.lastT)sbFire(SB.curA,SB.lastT,SB.curT);else sbFire(SB.curA,-1e-6,SB.curT)}
  if(SB.cur!==SB.lastIdx){SB.lastIdx=SB.cur;sbBar()}
  SB.lastA=SB.curA;SB.lastT=SB.curT;
 }
+/* postura del ataque como la usa el juego: la altura de la raíz dentro de los puntos y siempre las cinco articulaciones */
+/* en marcha, los pies no se clavan: los lleva la carrera. Si el ataque te para en seco (avance 0), sí */
+const sbMv=a=>(RUNW[A().weapon||'katana']||RUNW.katana)[1]*SB.spd*layerOf(a).move>.3;
+function sbAt(a,t){const s=SRKF.sample(a,t,sbMv(a)),ry=s.root[1],o=v=>[v[0],v[1]+ry,v[2]],d=extDefaults(s.p),p={},ext={};for(const j of JN)p[j]=o(s.p[j]);for(const j of JX)ext[j]=o(s.p[j]||d[j]);return{...s,p,ext}}
 function sbFire(a,t0,t1){for(const e of a.fx)if(e.t>t0&&e.t<=t1)fireFx(e)}
 // la misma carrera procedural del juego (se usa si no tienes una animación de correr activada)
 function procRun(ph,k,bl){const lean=bl?.08+.18*k:.12+.24*k,cr=bl?0:.07*k,st=bl?.2+.26*k:.13+.15*k,lift=bl?.08+.2*k:.05+.11*k;
@@ -833,17 +860,24 @@ function procRun(ph,k,bl){const lean=bl?.08+.18*k:.12+.24*k,cr=bl?0:.07*k,st=bl?
   hL:bl?[-.25,1.02,-Math.sin(ph)*.3*k+.05]:[-.3,.92-cr,-.22-.05*Math.sin(ph)*k],hR:bl?[.26,.95,0]:[.27,.88-cr,-.12]};
  return{p,blade:bl?nrm3([.15,.55,-.8]):nrm3([.3,-.45,-.85]),root:[0,0,0],ry:0}}
 function procIdle(){const br=Math.sin(clock*2.2)*.012;return{p:{pel:[0,.9+br,0],neck:[0,1.45+br,.04],head:[0,1.6+br,.06],fL:[-.16,0,.16],fR:[.16,0,-.12],hL:[-.1,1.03,.28],hR:[.15,1,.26]},blade:nrm3([.12,-.38,.92]),root:[0,0,0],ry:0}}
+/* el pie que apoya se queda clavado en el suelo mientras el cuerpo pasa por encima (SRPIK, igual que el juego) */
+function sbFeet(M,ry){if(!window.SRPIK||!SB.base)return;const S=SB.ik||(SB.ik=SRPIK.createState()),dt=SB.ikDt||0;if(dt>0){SB.ikDt=0;S.w=1;const b=SB.base.ext,f={root:[SB.mx,0,SB.mz],ry:ry||0};
+  const r=SRPIK.feet(S,{pel:M.p.pel,fL:M.p.fL,fR:M.p.fR},{onGround:true,dt,legW:1-M.legs,speed:SB.rv,baseY:0,toWorld:l=>toW(f,l),toLocal:w=>toL(f,w),ground:()=>0,kL:M.ext?M.ext.kL:b.kL,kR:M.ext?M.ext.kR:b.kR,stance:SB.base.stance});SB.ikR=r}
+ const r=SB.ikR;if(!r)return;M.p.fL=r.fL;M.p.fR=r.fR;M.ext=M.ext||{};const kp=(k,o)=>{const q=[k[0],k[1],k[2]+.5];return o&&SB.curA?lerp3(o,q,1-M.legs):q};M.ext.kL=kp(r.kL,M.ext.kL);M.ext.kR=kp(r.kR,M.ext.kR)}
 function sbFrame(){
- const runA=lib.anims.find(x=>x.slot==='run'&&(x.live||x===A())),idle=lib.anims.find(x=>x.slot==='idle'&&(x.live||x===A()));
- const run=runA||{dur:1,proc:true};
- const lv=SB.lv??(SB.run?6.8*SB.spd:0),kk=clamp(lv/4,0,1);let base;if(SB.run&&lv>.6){base=run.proc?procRun(SB.ph,kk,(A().weapon||'katana')==='maza'):SRKF.sample(run,((SB.ph/(Math.PI*2))%1)*run.dur,true)}else base=idle?live(idle,clock%idle.dur):(A().loop?live(A(),clock%A().dur):procIdle());
- const a=SB.curA;if(!a){const fr={...base,root:[0,0,0]};fr.J=finishPose(fr.p);return{fr,a:A().loop?A():null,t:0}}
- const at=SRKF.sample(a,SB.curT,SB.run&&lv>.6);/* corriendo, los pies no se clavan: los lleva la carrera (igual que el juego) */
- if(!SB.run||kk<=0){const fr={...at};fr.J=finishPose(fr.p);return{fr,a,t:SB.curT}}
- const L=layerOf(a),T2=SB.curT,w=Math.min(1,T2/Math.max(.01,L.in),(a.dur-T2)/Math.max(.01,L.out)),wj=m=>clamp(w,0,1)*lerp(1,m,kk),WJ={head:wj(L.head),neck:wj(L.head),pel:wj(L.pel),hL:wj(L.arms),hR:wj(L.arms),fL:wj(L.legs),fR:wj(L.legs)};
- const p={};for(const j of JN)p[j]=lerp3(base.p[j],at.p[j],WJ[j]);
- const d=extDefaults(p);for(const j of JX)if(at.p[j])p[j]=lerp3(d[j],at.p[j],j==='chest'?wj(L.chest):j[0]==='e'?WJ.hL:WJ.fL);
- const fr={p,blade:nrm3(lerp3(base.blade,at.blade,WJ.hR)),root:[0,0,0],ry:(at.ry||0)*WJ.hR};fr.J=finishPose(p);return{fr,a,t:T2};
+ if(!SB.base)sbStep(1/60);
+ const runA=lib.anims.find(x=>x.slot==='run'&&(x.live||x===A())),idle=lib.anims.find(x=>x.slot==='idle'&&(x.live||x===A())),lv=SB.lv||0,kk=clamp(lv/4,0,1),W=RUNW[A().weapon||'katana']||RUNW.katana;let base;
+ /* la carrera del juego; si tienes tu propia animación de correr o de reposo activada, esa (y para lo que falte, la de antes: igual que el juego) */
+ if(!runA&&!idle&&SB.base)base={p:SB.base.p,ext:SB.base.ext,blade:SB.base.blade};
+ else if(lv>.6)base=runA?SRKF.sample(runA,((SB.ph/(Math.PI*2))%1)*runA.dur,true):procRun(SB.ph,kk,W[0]==='heavy');
+ else base=idle?live(idle,clock%idle.dur):procIdle();
+ const pose=(p,ext,o)=>{const q={...p,...(ext||{})},fr={p:q,blade:o.blade,root:[0,0,0],ry:o.ry||0,we:o.we||0,wo:o.wo||Z3};fr.J=finishPose(q);return fr};
+ const a=SB.curA,E=SB.end;
+ if(!a&&!E){const M={p:{...base.p},ext:base.ext?{...base.ext}:null,legs:0};sbFeet(M);return{fr:pose(M.p,M.ext,{blade:base.blade}),a:A().loop?A():null,t:0}}
+ const at=a?sbAt(a,SB.curT):E.at,L=a?layerOf(a):E.L,w=a?clamp(SB.curT/Math.max(.01,L.in),0,1):E.w*E.w,M=SRKF.mix(base,at,L,w,kk);
+ if(a&&SB.st){const k=SB.st.w*(1-M.legs);M.p.fL=lerp3(M.p.fL,SB.st.fL,k);M.p.fR=lerp3(M.p.fR,SB.st.fR,k);if(M.ext&&k>.5){delete M.ext.kL;delete M.ext.kR}}
+ sbFeet(M,a?at.ry:0);
+ return{fr:pose(M.p,M.ext,a?{blade:M.blade,ry:at.ry,we:at.we,wo:at.wo}:{blade:M.blade}),a:a||null,t:a?SB.curT:0};
 }
 $('bPoles').onclick=()=>{showPoles=!showPoles;$('bPoles').classList.toggle('on',showPoles);if(!showPoles&&isPole(selJ)){selJ=null;updateSelLabel()}};
 $('bAutoPose').onclick=()=>{useAutoPose=!useAutoPose;$('bAutoPose').classList.toggle('on',useAutoPose);buildPanelIfPose();updateApFloat();toast(useAutoPose?'AutoPosing activo (Verde=pasivo, Azul=fijado, Rojo=pie clavado)':'AutoPosing desactivado (modo clásico)')};
@@ -979,12 +1013,13 @@ function render(){
  updGuides(a,fr,Jw);
  // Muñeco de color: cómo queda con la física (encima en pausa, o al lado siempre)
  const showPhys=hasPhys(a)&&!SB.on&&(physView.side||!playing&&tab!=='col'&&tab!=='fx');
+ SRKF.HOLD.ms=drag?150:0;
  if(showPhys){
   const pf=liveData(a,T),ox=physView.side?.95:0,pJw=pf.J.map(l=>{const w=toW(pf,l);return[w[0]+ox,w[1],w[2]]}),wpn2=a.weapon||A().weapon;
   physFig.set(pJw,true);physMat.opacity=physWpnMat.opacity=physView.side?.9:.42;physWpn.visible=!!wpn2&&wpn2!=='none';
   if(physWpn.visible){const pbd=dirToW(pf,pf.blade),pwp=wPos(pf,pJw[7],pbd);placeSeg(physWpn,pwp,add3(pwp,mul3(pbd,WPN_LEN[wpn2]??1.0)),.022)}
   const pCom=computeCoM(pJw);physComRing.visible=physComLine.visible=showGuides;
-  if(showGuides){physComRing.position.set(pCom[0],.008,pCom[2]);const g=a.dur+JSON.stringify(a.keys)+JSON.stringify(a.phys)+ox;if(g!==physSig){physSig=g;physComGeo.setFromPoints(SRKF.getPhys(a).com.map(c=>new THREE.Vector3(c[0]+ox,Math.max(.008,c[1]),c[2])))}}
+  if(showGuides){physComRing.position.set(pCom[0],.008,pCom[2]);const g=drag&&physSig?physSig:a.dur+JSON.stringify(a.keys)+JSON.stringify(a.phys)+ox;if(g!==physSig){physSig=g;physComGeo.setFromPoints(SRKF.getPhys(a).com.map(c=>new THREE.Vector3(c[0]+ox,Math.max(.008,c[1]),c[2])))}}
  }else{physFig.set(Jw,false);physWpn.visible=physComLine.visible=physComRing.visible=false}
  placeCam();updateGizmo(fr);renderer.render(scene,camera);drawAxes();
 }
@@ -1139,7 +1174,7 @@ function updateApFloat(){
  if($('afLock'))$('afLock').onclick=()=>{const kk=ensureKey(),s=apActiveOf(kk);if(s.has(selJ)){s.delete(selJ);toast(JLABEL[selJ]+' ahora es pasivo (verde)')}else{s.add(selJ);toast(JLABEL[selJ]+' fijado (azul)')}commit();buildPanelIfPose();updateApFloat()};
  if($('afClr'))$('afClr').onclick=()=>{const kk=ensureKey();apActiveOf(kk).clear();commit();buildPanelIfPose();updateApFloat();toast('Todos los puntos en pasivo (verde)')};
 }
-function updateSelLabel(){const on=!!selJ&&!SB.on&&tab==='pose';$('selLabel').classList.toggle('big',on);$('selLabel').textContent=SB.on?'Prueba en movimiento (puntos ocultos). Pulsa de nuevo para editar':tab==='fx'?'Pulsa ▶ para ver los efectos':tab==='phys'?'Física · pulsa ▶ para verla':selJ?(PICK.L.length>1&&PICK.L.includes(selJ)?`${JLABEL[selJ]}  ${PICK.L.indexOf(selJ)+1}/${PICK.L.length} · toca otra vez`:JLABEL[selJ]):(tab==='col'?'Arrastra para girar la cámara':'Toca un punto para editar');updateApFloat()}
+function updateSelLabel(){const on=!!selJ&&!SB.on&&tab==='pose';$('selLabel').classList.toggle('big',on);$('selLabel').textContent=SB.on?'Así se ve en el juego · «Quieto» para editar':tab==='fx'?'Pulsa ▶ para ver los efectos':tab==='phys'?'Física · pulsa ▶ para verla':selJ?(PICK.L.length>1&&PICK.L.includes(selJ)?`${JLABEL[selJ]}  ${PICK.L.indexOf(selJ)+1}/${PICK.L.length} · toca otra vez`:JLABEL[selJ]):(tab==='col'?'Arrastra para girar la cámara':'Toca un punto para editar');updateApFloat()}
 
 /* ============ LÍNEA DE TIEMPO ============ */
 const tlc=$('tlc'),tctx=tlc.getContext('2d');let tlDrag=null;
@@ -1187,23 +1222,36 @@ function refreshKeyUI(){$('tTime').textContent=T.toFixed(2)+' s';drawTL();if(tab
 /* ============ SELECTOR DE ANIMACIÓN ============ */
 /* biblioteca: arriba, una tira con las armas (y «General» para reposo y correr) y otra con las animaciones de esa arma */
 let libGroup=null;
-const animGroup=a=>a.slot==='idle'||a.slot==='run'?'general':(a.weapon||'general');
+const animGroup=a=>a.slot==='idle'||a.slot==='run'||ACTS.includes(a.slot)?'general':(a.weapon||'general');
 function fillSel(){const grp={};lib.anims.forEach((a,i)=>{(grp[animGroup(a)]=grp[animGroup(a)]||[]).push([a,i])});
  const order=['general',...W_ORDER,'none'].filter(w=>grp[w]).concat(Object.keys(grp).filter(w=>w!=='general'&&!W_ORDER.includes(w)&&w!=='none'));
  const cur=A();if(!libGroup||!grp[libGroup]||(cur&&animGroup(cur)!==libGroup&&grp[animGroup(cur)]))libGroup=cur?animGroup(cur):order[0];
  const gname=w=>w==='general'?'General':w==='none'?'Sin arma':esc(W_N[w]||w);
  $('wStrip').innerHTML=order.map(w=>`<button type="button" data-w="${w}" class="${w===libGroup?'on':''}">${gname(w)} <small>${grp[w].length}</small></button>`).join('');
- $('aStrip').innerHTML=(grp[libGroup]||[]).map(([a,i])=>`<button type="button" data-i="${i}" class="${i===lib.cur?'on':''}">${a.live?'<span class="live">●</span> ':''}${a.ref?'◇ ':''}${esc(a.name)}</button>`).join('')+'<button type="button" id="bNew">＋ Nueva</button>';
+ $('aStrip').innerHTML=(grp[libGroup]||[]).map(([a,i])=>`<button type="button" data-i="${i}" class="${i===lib.cur?'on':''}">${a.live?'<span class="live">●</span> ':''}${a.ref?'◇ ':''}${esc(a.name)}</button>`).join('')+(libGroup==='general'?ACTS.filter(s=>!lib.anims.some(a=>a.slot===s)).map(s=>`<button type="button" class="hole" data-act="${s}">＋ ${SLOTS[s]}</button>`).join(''):'')+'<button type="button" id="bNew">＋ Nueva</button>';
+ $('aStrip').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>newAct(b.dataset.act));
  $('wStrip').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{libGroup=b.dataset.w;const g=grp[libGroup];if(g&&g.length)selectAnim(g[0][1]);else fillSel()});
  $('aStrip').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>selectAnim(+b.dataset.i));
  $('bNew').onclick=newAnim;
  const on=$('aStrip').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});const wo=$('wStrip').querySelector('.on');if(wo)wo.scrollIntoView({block:'nearest',inline:'center'})}
-function selectAnim(i){lib.cur=i;{const c=lib.anims[lib.cur];if(c&&c.keys&&c.keys.some(k=>(k.we||0)>.8)){orb.r=Math.max(orb.r,7.5);orb.ty=1.2}}SB.t=0;setTimeout(sbBar,0);T=0;selKey=null;selJ=null;playing=false;setPlayBtn();save();snap=JSON.stringify(lib);fillSel();buildPanel();drawTL();updateSelLabel();physUI()}
+function selectAnim(i){lib.cur=i;{const c=lib.anims[lib.cur];if(c&&c.keys&&c.keys.some(k=>(k.we||0)>.8)){orb.r=Math.max(orb.r,7.5);orb.ty=1.2}}SB.t=0;SB.lastA=SB.end=null;setTimeout(()=>{if(SB.on){SB.seq=SB.seq.filter(i=>i===-1?!A().loop:lib.anims[i]&&!lib.anims[i].loop);if(!A().loop&&!SB.seq.includes(-1))SB.seq.unshift(-1)}sbBar();moUI()},0);T=0;selKey=null;selJ=null;playing=false;setPlayBtn();save();snap=JSON.stringify(lib);fillSel();buildPanel();drawTL();updateSelLabel();physUI()}
 // modelo 3D del zombi (models/zombie.glb): 11 piezas pegadas al mismo esqueleto de 12 puntos que el juego
 // modelo 3D en vez de palos: '' palos, 'z' zombi, 'p' protagonista
 var zmKind='';async function setModel(k){zmKind=zmKind===k?'':k;$('bZm').classList.toggle('on',zmKind==='z');$('bZp').classList.toggle('on',zmKind==='p');
  const M=zmKind==='z'?window.ZM:zmKind==='p'?window.ZMP:null;if(zmKind&&!M){zmKind='';$('bZm').classList.remove('on');$('bZp').classList.remove('on');return toast('Modelos 3D no cargados en esta copia independiente')}if(M&&!M.ready&&!M.loading){M.loading=1;toast('Cargando modelo…');const ok=await M.load(zmKind==='z'?'models/zombie.glb':'models/ronin.glb',scene);M.loading=0;toast(ok?'Modelo cargado':'No se pudo cargar el modelo (ábrelo desde un servidor, no como archivo)')}}
 $('bZm').onclick=()=>setModel('z');$('bZp').onclick=()=>setModel('p');
+/* animación nueva para un hueco de movimiento: empieza en lo que hace hoy el juego (o en una postura sencilla) y a partir de ahí se retoca */
+const ACT_SRC={dash:['dash',.08,.5,.25,3],jump:['salto',.1,1,.7,4],land:['aterriza_c',.06,.8,.45,4],stop:['frenar',.12,1,.5,4]};
+function actKeys(s){
+ const up=(p,o)=>{const q=clone(p);for(const j in o)q[j]=add3(q[j],o[j]);return q},K=(t,o,x)=>key(t,up(IDLE,o),IDLE_BLADE,x),R=ACT_SRC[s],rig=R&&runRig();
+ if(rig){const[n,a,b,dur,c]=R,o=SRRIG.newPose(),keys=[];for(let i=0;i<c;i++){const u=i/(c-1);SRRIG.sample(rig,n,a+(b-a)*u,o);o.h[0]=o.h[2]=0;const J=SRRIG.joints(rig,o),r=v=>v.map(x=>+x.toFixed(3)),f=nrm3(sub3(J[7],J[6]));
+   keys.push(key(+(dur*u).toFixed(3),{head:r(J[0]),neck:r(J[1]),chest:r(J[2]),pel:r(J[3]),hL:r(J[5]),hR:r(J[7]),fL:r(J[9]),fR:r(J[11])},nrm3([f[0]*.4+.12,f[1]*.4-.3,f[2]*.4+.75])))}return{dur,keys}}
+ if(s==='hitl')return{dur:.3,keys:[K(0,{}),K(.07,{head:[.03,-.03,-.16],neck:[.02,-.02,-.1],pel:[0,-.03,-.04]},{ease:'out4'}),K(.3,{})]};
+ if(s==='hith')return{dur:.5,keys:[K(0,{}),K(.1,{head:[.05,-.12,-.3],neck:[.04,-.09,-.2],pel:[0,-.1,-.1],hL:[-.18,.06,-.12],hR:[.16,.05,-.14]},{ease:'out4'}),K(.26,{head:[.02,-.16,.06],neck:[.01,-.12,.02],pel:[0,-.12,-.04]}),K(.5,{})]};
+ if(s==='death')return{dur:1.1,keys:[K(0,{}),K(.18,{head:[0,-.1,-.26],neck:[0,-.08,-.18],pel:[0,-.08,-.06],hL:[-.2,.02,-.1],hR:[.2,0,-.12]},{ease:'out4'}),
+  key(.55,{head:[0,1.02,.14],neck:[0,.9,.05],pel:[0,.4,-.06],hL:[-.24,.62,.2],hR:[.26,.6,.18],fL:[-.14,0,-.34],fR:[.14,0,-.4]},[.2,-.6,.75]),key(1.1,{head:[0,.13,.76],neck:[0,.14,.6],pel:[0,.13,.06],hL:[-.34,.05,.86],hR:[.36,.05,.8],fL:[-.13,.03,-.84],fR:[.15,.03,-.82]},[.35,0,.93])]};
+ return{dur:.6,keys:[K(0,{}),key(.18,atkPose(dirAt(20,10),.05,false),dirAt(20,10)),key(.3,atkPose(dirAt(150,10),.16,false),dirAt(150,10),{ease:'out4'}),K(.6,{})]}}
+function newAct(s){const d=actKeys(s),a={name:SLOTS[s].replace(/[()]/g,'')+' · mía',dur:d.dur,loop:false,weapon:'katana',slot:s,live:true,fx:[],keys:d.keys,hurt:{r:.3,h:1.8},hits:[]};lib.anims.push(a);lib.cur=lib.anims.length-1;T=0;selKey=null;commit();fillSel();buildPanel();drawTL();toast(SLOTS[s]+': ya se usa en el juego. Retócala a tu gusto')}
 function newAnim(){const a={name:'Nueva animación '+(lib.anims.length+1),dur:1,loop:false,weapon:W_ORDER.includes(libGroup)?libGroup:'katana',slot:'none',live:false,fx:[],keys:[key(0,IDLE,IDLE_BLADE),key(1,IDLE,IDLE_BLADE)],hurt:{r:.3,h:1.8},hits:[]};lib.anims.push(a);lib.cur=lib.anims.length-1;T=0;selKey=null;commit();fillSel();tab='anim';setTab();toast('Animación creada')}
 
 /* ============ PANELES ============ */

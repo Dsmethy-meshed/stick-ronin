@@ -26,15 +26,15 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-23 21:00",
-    updatedBy: "Claude Code — v1.9 publicada en main",
-    activePhaseId: "r0-ciudad",
+    updatedAt: "2026-12-23 22:30",
+    updatedBy: "Claude Code — R1, editor fiel al juego (en dev)",
+    activePhaseId: "r1-editor",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Fase R0 cerrada. La v1.9 está publicada en main: Campaña 2, ciudad sin atascos y movimiento nuevo del rōnin.",
-    nextExactStep: "R1, el editor enseña lo que hace el juego: solo cuando Daniel lo diga.",
+    whereWeLeftOff: "Fase R1 en dev: el editor enseña lo mismo que el juego, se toca mejor, deja ver el ataque corriendo y hay ocho huecos nuevos. Falta el rediseño de la pantalla y la prueba de Daniel.",
+    nextExactStep: "Que Daniel diga sí o no al boceto (02-DOCS/raw/bocetos/2026-12-23-editor.png) y pruebe el editor en su Android. Con su sí, construir r1-5.",
     builtNow: [
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -56,7 +56,7 @@ window.ROADMAP_DATA = {
       "Apertura dopaminérgica de cofres 箱: anticipación squash-and-stretch + crescendo pentatónico Yo + redoble taiko + micro-silencio antes del estallido, haz de luz + fuente física de monedas koban y tinta en canvas, ruleta con desaceleración exponencial y clic por cada premio, sello hanko + puntos de nivel animados, toque para saltar y botón 金箱 Probar cofre en Dojo"
     ],
     notBuiltYet: [
-      "R1: editor fiel al juego y cómodo con el dedo",
+      "R1: más muñeco y menos botones en el editor (r1-5, espera el sí de Daniel) y su prueba en Android (r1-8)",
       "R2: posturas propias, tronco que gira, ataques exagerados y cámara",
       "R3: enemigos que alcanzan a quien corre y tope al poder del árbol",
       "Medir fps en el Android de Daniel",
@@ -166,7 +166,7 @@ window.ROADMAP_DATA = {
       code: "R1",
       title: "El editor enseña lo que hace el juego",
       subtitle: "Primero que sea fiel; después, que sea cómodo con el dedo.",
-      status: "pending",
+      status: "in_progress",
       gate: "Daniel retoca un ataque en su Android y en el juego se ve igual.",
       metrics: [
         "Menos de 1 cm entre editor y juego (hoy hasta 84 cm)",
@@ -178,65 +178,65 @@ window.ROADMAP_DATA = {
           id: "r1-1",
           title: "Un solo reproductor de animaciones para editor y juego",
           tag: "Editor",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "El editor curva los movimientos y clava los pies; el juego no. Va lo primero de la fase."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho: un solo reproductor (engine/anim-sample.js). 79 animaciones comparadas: 0 cm de diferencia. Incluye la física estilo Cascadeur."
         },
         {
           id: "r1-2",
           title: "Tocar un punto lo elige, no lo mueve",
           tag: "Editor",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Con 3 píxeles de temblor movía la pose 13 cm y creaba una clave nueva."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho: por debajo de 8 píxeles es un toque; ni mueve ni crea clave."
         },
         {
           id: "r1-3",
           title: "Elegir entre puntos amontonados",
           tag: "Editor",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Volver a tocar pasa al siguiente punto, y se ve en grande cuál está elegido."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho: volver a tocar pasa al siguiente punto y el nombre sale en grande. Codos y rodillas, activados de serie."
         },
         {
           id: "r1-4",
           title: "No perder cambios",
           tag: "Editor",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Segundo dedo durante el arrastre, puntos fijados al deshacer y línea de tiempo."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho: el segundo dedo o salir de la página guardan lo que llevabas, y los puntos fijados se deshacen."
         },
         {
           id: "r1-5",
           title: "Más muñeco y menos botones",
           tag: "Editor",
-          status: "pending",
+          status: "blocked",
           owner: "Daniel + Agente",
-          notes: "La especificación del 28 nov sigue sin aprobar: enseñar un boceto a Daniel antes de construir."
+          notes: "Espera el sí de Daniel al boceto 02-DOCS/raw/bocetos/2026-12-23-editor.png."
         },
         {
           id: "r1-6",
           title: "Ver el ataque quieto y corriendo",
           tag: "Editor",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Corriendo casi solo se ven los brazos, y el editor no lo enseña."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho: Quieto / Corriendo y un mando de Brazos a Cuerpo. Tronco y brazos iguales que en el juego."
         },
         {
           id: "r1-7",
           title: "Poder animar dash, salto, golpe recibido, muerte y ejecución",
           tag: "Editor",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Hoy no hay hueco para ellos. Necesario para la fase R2."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho: dash, salto, aterrizaje, frenazo, golpe leve y fuerte, muerte y ejecución. Vacío = postura de siempre."
         },
         {
           id: "r1-8",
           title: "Fluidez y prueba en el móvil",
           tag: "Móvil",
-          status: "pending",
+          status: "in_progress",
           owner: "Daniel + Agente",
-          notes: "Medir el arrastre y optimizar solo si da tirones. Cierra la fase."
+          notes: "Medido con CPU ×4: sin tirones al arrastrar. Falta que Daniel lo pruebe en su Android."
         }
       ]
     },
@@ -663,6 +663,21 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-23 22:30",
+      agent: "Claude Code",
+      phase: "R1 · r1-1 a r1-4, r1-6, r1-7 y medida de r1-8",
+      done: "El editor y el juego usan el mismo reproductor (0 cm de diferencia). Tocar elige sin mover. Codos activados de serie. Física clara y fiel. Quieto / Corriendo. Ocho huecos nuevos que se ven en el juego.",
+      notDone: "Rediseño de la pantalla (r1-5): solo boceto. Sin probar en un Android de verdad. La muerte animada no vale en el asedio ni en la Cacería.",
+      next: "Sí o no de Daniel al boceto y prueba en su Android.",
+      files: [
+        "src/engine/anim-sample.js",
+        "src/engine/ronin-anim.js",
+        "editor.html",
+        "index.html",
+        "tests/e2e/verify-editor-*.mjs"
+      ]
+    },
     {
       date: "2026-12-23 21:00",
       agent: "Claude Code",

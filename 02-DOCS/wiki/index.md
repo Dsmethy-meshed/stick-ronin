@@ -5,6 +5,7 @@
 - Mapas en Blender: guía `guias/mapas-blender.md`, especificación `sdd/specs/mapas-blender.md`, pruebas `sdd/verifications/mapas-blender-2026-12-01.md`
 - FTD armas bloqueadas y cartel de la forja: `ftd/armas-desbloqueo-y-cartel.md`
 - FTD publicar la v1.9: `ftd/publicar-v1-9.md`
+- FTD el editor enseña lo que hace el juego (R1): `ftd/editor-fiel-al-juego.md` (registro en `raw/worklog/2026-12-23-r1-editor.md`)
 - FTD el rōnin con esqueleto y animaciones de Mixamo: `ftd/ronin-esqueleto-mixamo.md` (registro en `raw/worklog/2026-12-23-ronin-esqueleto-mixamo.md`)
 - FTD Hero VFX 墨 con EffekseerForWebGL: `ftd/hero-vfx-effekseer.md`
 - Especificaciones: `sdd/specs/` — ronin-foot-ik (pendiente de aprobar), editor-navegacion (pendiente de aprobar), ramas-dev-main, estilos-ryu (12 estilos construidos; `sdd/verifications/estilos-ryu-2026-11-30.md`; registro en `raw/worklog/2026-11-30-progreso-bosque-estilos.md`)

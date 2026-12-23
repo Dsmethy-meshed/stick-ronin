@@ -1,7 +1,7 @@
 /* Stick Rōnin 3D — qué animación de Mixamo toca en cada momento (SRANIM). Lógica pura: index.html le cuenta cómo se mueve el rōnin.
  * El movimiento manda y la animación lo sigue: el paso avanza con los metros recorridos, así los pies no patinan, y ningún clip retrasa un botón.
  * Diseño: 02-DOCS/wiki/ftd/ronin-esqueleto-mixamo.md */
-import { sample, mixPose, newPose, copyPose, mirror, joints, qmix } from './ronin-rig.js';
+import { sample, mixPose, newPose, copyPose, mirror, joints, qmix, qrot } from './ronin-rig.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 /* de un solo uso: velocidad de reproducción, tramo del clip (u0→u1) y fundido de entrada */
@@ -94,4 +94,29 @@ export function step(rig, A, s) {
 /* lleva la última pose a otra (al volver de una pose que no es de aquí) */
 export function reset(A) { A.key = ''; A.one = null; A.fade = 0; A.fast = 0; A.wasDash = false; }
 
-if (typeof window !== 'undefined') window.SRANIM = { createAnim, step, vaultAt, vaultGrip, reset, ONE, CFG };
+/* cómo se lleva cada arma. n: cuánto se agacha al correr (0-1); i/r: manos parado y corriendo respecto al cuello [izq,der] (x derecha, z delante); wi/wr: cuánto manda esa mano sobre el braceo; bi/br: hoja */
+export const CARRY = {
+ ninja:{n:.25,i:[[-.1,-.42,.26],[.16,-.44,.24]],r:[[-.3,-.45,-.1],[.34,-.44,-.24]],wi:[1,1],wr:[0,.8],bi:[.12,-.38,.92],br:[.3,-.3,-.9]},
+ light:{n:.35,i:[[-.2,-.4,.2],[.2,-.36,.26]],r:[[-.3,-.45,-.1],[.3,-.44,-.1]],wi:[.9,1],wr:[0,.25],bi:[.12,-.38,.92],br:[.3,-.45,-.85]},
+ dual:{n:.5,i:[[-.26,-.4,.2],[.26,-.38,.24]],r:[[-.38,-.36,-.3],[.38,-.36,-.3]],wi:[1,1],wr:[.75,.75],bi:[.12,-.38,.92],br:[.3,-.45,-.85]},
+ heavy:{n:0,i:[[.05,-.4,.21],[.22,-.23,.1]],r:[[.05,-.4,.21],[.24,-.24,.08]],wi:[1,1],wr:[.35,1],bi:[.15,.55,-.8],br:[.15,.55,-.8]},
+ pole:{n:.1,i:[[-.08,-.31,.24],[.22,-.47,.12]],r:[[-.12,-.38,.28],[.26,-.46,0]],wi:[1,1],wr:[.85,.9],bi:[.05,1,.22],br:[.12,.8,.6]},
+ gun:{n:.15,i:[[-.08,-.35,.28],[.2,-.24,.02]],r:[[-.1,-.28,.28],[.22,-.4,.02]],wi:[1,1],wr:[.95,1],bi:[.1,.55,-.83],br:[-.35,.55,.75]},
+ bow:{n:.3,i:[[-.27,-.42,.18],[.18,-.44,.2]],r:[[-.3,-.42,.1],[.3,-.44,-.1]],wi:[1,.8],wr:[.8,0],bi:[.12,-.38,.92],br:[.3,-.45,-.85]}};
+const flip = (p) => [-p[0], p[1], p[2]], lp = (a, b, t) => a + (b - a) * t, lp3 = (a, b, t) => [lp(a[0], b[0], t), lp(a[1], b[1], t), lp(a[2], b[2], t)];
+const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+/* la postura del paso O llevada a los 12 puntos del juego (x = derecha), con las manos en el agarre del arma (S = CARRY[...]). Lo usan el juego y el editor */
+export function carry(rig, A, O, S, sp, dt) {
+  const J = joints(rig, O).map(flip), sl = (n, v) => (A[n] = A[n] == null ? v : A[n] + clamp(v - A[n], -dt / 0.12, dt / 0.12)), k = sl('cK', clamp((sp - 0.5) / 2.2, 0, 1)), nk = J[1], G = O.G;
+  const z = qrot([G[12], G[13], G[14], G[15]], [0, 0, 1]), ya = Math.atan2(z[0], z[2]) * 0.6, cy = Math.cos(ya), sy = Math.sin(ya), free = sl('cF', A.key === 'rodar' ? 0 : A.key === 'aire' ? 0.45 : A.key === 'dash' ? 0.8 : 1);
+  const car = (h) => { const q = lp3(S.i[h], S.r[h], k); return [nk[0] + q[0] * cy - q[2] * sy, nk[1] + q[1], nk[2] + q[0] * sy + q[2] * cy]; }, wL = lp(S.wi[0], S.wr[0], k) * free, wR = lp(S.wi[1], S.wr[1], k) * Math.max(free, 0.55);
+  return { J, wL, wR, p: { head: J[0].slice(), neck: nk.slice(), pel: J[3].slice(), hL: lp3(J[5], car(0), wL), hR: lp3(J[7], car(1), wR), fL: J[9].slice(), fR: J[11].slice() }, ext: { chest: J[2], eL: J[4], eR: J[6], kL: J[8], kR: J[10] }, blade: unit(lp3(S.bi, S.br, k)) };
+}
+
+/* qué pies apoyan: en la animación están abajo y en el mundo no se mueven. pv = puntos del fotograma anterior */
+export function stance(A, J, pv, vx, vz, sp, dt) {
+  const st = (i) => J[i][1] < 0.03 && (!pv || Math.hypot((J[i][0] - pv[i][0]) / dt - vx, (J[i][2] - pv[i][2]) / dt + vz) < 0.6 + 0.3 * sp);
+  return A.key === 'suelo' || A.key === 'frenar' || A.key === 'aterriza' ? [st(9), st(11)] : A.key === 'aterriza_c' || A.key === 'derrape' ? [J[9][1] < 0.04, J[11][1] < 0.04] : [false, false];
+}
+
+if (typeof window !== 'undefined') window.SRANIM = { createAnim, CARRY, carry, stance, step, vaultAt, vaultGrip, reset, ONE, CFG };

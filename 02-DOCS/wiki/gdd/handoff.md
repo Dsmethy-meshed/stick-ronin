@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-23T20:15:00+01:00
+timestamp: 2026-12-23T22:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,16 @@ timestamp: 2026-12-23T20:15:00+01:00
 
 ---
 
-## Ahora mismo · v1.9 publicada en `main` (23 dic 2026, Claude Code)
+## Ahora mismo · R1, el editor enseña lo que hace el juego (en `dev`, 23 dic 2026, Claude Code)
+- **Ficha:** [editor-fiel-al-juego](../ftd/editor-fiel-al-juego.md). Hechas r1-1, r1-2, r1-3, r1-4, r1-6 y r1-7.
+- **Construido:** un reproductor único (`SRKF`), toques que no mueven, codos activados de serie, física fiel, Quieto / Corriendo y ocho huecos nuevos.
+- **No tocado:** daños, enemigos, mapas, jefes y botones del juego. Las 9 animaciones de Daniel siguen iguales.
+- **Medido:** arrastrar con la CPU ×4 va sin tirones; solo el primer arrastre tras abrir tarda ~0,25 s.
+- **Sin probar:** Android de verdad.
+- **Aviso:** no escribas otro muestreo de clips en el editor ni en el juego; todo pasa por `src/engine/anim-sample.js`. Si lo tocas, pasa las cuatro `verify-editor-*.mjs`.
+- **Siguiente paso exacto:** el sí o no de Daniel al boceto `02-DOCS/raw/bocetos/2026-12-23-editor.png` (r1-5) y su prueba en Android (r1-8). R2 no empieza hasta cerrar esa puerta.
+
+## Antes · v1.9 publicada en `main` (23 dic 2026, Claude Code)
 - **Daniel:** «Publicalo todo en main también». Sale todo lo que había en `dev`: Campaña 2, R0, esqueleto de Mixamo y salto de obstáculos. Ficha: [publicar-v1-9](../ftd/publicar-v1-9.md).
 - **Probado antes de publicar:** 420 unitarias, las 16 `verify-*.mjs` y la web oficial simulada en móvil (cinco mapas).
 - **No tocado:** en la web oficial, el protagonista 3D y los números de daño siguen apagados por defecto.

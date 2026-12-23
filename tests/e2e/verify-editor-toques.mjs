@@ -38,7 +38,7 @@ const big = await E.ev(`const s=getComputedStyle($('selLabel'));return{t:$('selL
 /* con los puntos de codos y rodillas a la vista, los del cuerpo mandan */
 await load('k1', 0); const main = await E.ev(`render();const f=frameData(A(),T),o=[];for(const h of ['hL','hR','fL','fR','head']){const s=screenOf(handlePos(f,h));o.push([h,s[0],s[1]])}return{o,poles:showPoles,vis:$('bPoles').getBoundingClientRect().right<=innerWidth}`);
 ok(main.poles && main.vis, 'los puntos de codos y rodillas vienen puestos y su botón está a la vista');
-let good = 0; for (const [h, x, y] of main.o) { await E.ev('selJ=null'); await tap(x, y); await wait(20); if ((await st()).sel === h) good++; } ok(good === main.o.length, 'tocar justo en una mano, un pie o la cabeza elige ese punto', good);
+let good = 0; const miss = []; for (const [h, x, y] of main.o) { await E.ev('selJ=null'); await tap(x, y); await wait(20); const s = (await st()).sel; if (s === h) good++; else miss.push([h, s, Math.round(x), Math.round(y)]); } ok(good === main.o.length, 'tocar justo en una mano, un pie o la cabeza elige ese punto', miss);
 
 /* 4) segundo dedo a mitad de un arrastre */
 await load('k1', 0); const q0 = await at('hR'), before = await st();
