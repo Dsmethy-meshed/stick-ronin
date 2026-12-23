@@ -13,20 +13,26 @@ timestamp: 2026-12-23T20:15:00+01:00
 
 ---
 
-## Ahora mismo · Saltar obstáculos con las dos manos (23 dic 2026, Claude Code)
+## Ahora mismo · v1.9 publicada en `main` (23 dic 2026, Claude Code)
+- **Daniel:** «Publicalo todo en main también». Sale todo lo que había en `dev`: Campaña 2, R0, esqueleto de Mixamo y salto de obstáculos. Ficha: [publicar-v1-9](../ftd/publicar-v1-9.md).
+- **Probado antes de publicar:** 420 unitarias, las 16 `verify-*.mjs` y la web oficial simulada en móvil (cinco mapas).
+- **No tocado:** en la web oficial, el protagonista 3D y los números de daño siguen apagados por defecto.
+- **Sin medir:** fps en un Android.
+- **Siguiente paso exacto:** R1 (editor), **solo cuando Daniel lo diga**.
+
+### Saltar obstáculos con las dos manos (23 dic 2026, Claude Code)
 - **Lo pidió Daniel.** La animación de saltar obstáculos pequeños es la de su otro proyecto, con mano izquierda y mano derecha. Ficha: [ronin-esqueleto-mixamo](../ftd/ronin-esqueleto-mixamo.md).
 - **Construido:** clip `valla` y su espejo, elección de mano, mano clavada en el borde y arma a la espalda que gira con el cuerpo.
-- **No tocado:** cuándo salta, cuánto tarda y a dónde llega; trepar muros altos; ataques. `main` sigue en la v1.8.1.
+- **No tocado:** cuándo salta, cuánto tarda y a dónde llega; trepar muros altos; ataques.
 - **Probado:** 420 unitarias, las 16 `verify-*.mjs` (nueva: `verify-vault.mjs`), el robot y capturas con las 12 armas.
 - **Sin probar:** Android y gafas de verdad.
-- **Siguiente paso exacto:** Daniel lo prueba y dice si se publica la v1.9 en `main`. Después, R1.
 - **Aviso:** si cambias `P.vault`, `targetPose` o `poseStep`, pasa `verify-vault.mjs` y `verify-ronin.mjs`.
 
 ### v1.9 preparada en `dev` (23 dic 2026, Claude Code)
 - **Daniel, tras la lista de qué probar:** «Creo que va bien todo».
 - **Construido:** número, fecha y notas de la v1.9. Ficha: [publicar-v1-9](../ftd/publicar-v1-9.md).
 - **Probado:** 418 unitarias, las 15 `verify-*.mjs` y la web oficial simulada en móvil (cinco mapas, sin errores ni archivos que falten).
-- **No tocado:** `main` (sigue la v1.8.1), equilibrio y contenido. En la web oficial, el protagonista 3D y los números de daño siguen apagados por defecto.
+- **No tocado:** equilibrio y contenido. En la web oficial, el protagonista 3D y los números de daño siguen apagados por defecto.
 - **Sin medir:** fps en un Android.
 
 ### El rōnin con esqueleto de Mixamo (23 dic 2026, Claude Code)

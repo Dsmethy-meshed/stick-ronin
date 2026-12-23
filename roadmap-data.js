@@ -24,17 +24,17 @@ window.ROADMAP_DATA = {
   meta: {
     project: "Stick Rōnin 3D",
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
-    baseline: "v1.8.1 publicada en main; Campaña 2 completa en dev",
+    baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-23 20:15",
-    updatedBy: "Claude Code — saltar obstáculos con mano izquierda o derecha",
+    updatedAt: "2026-12-23 21:00",
+    updatedBy: "Claude Code — v1.9 publicada en main",
     activePhaseId: "r0-ciudad",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Fase R0 hecha. La v1.9 está preparada en dev, ahora también con el salto de obstáculos nuevo; main sigue en la v1.8.1.",
-    nextExactStep: "Daniel prueba el salto y dice si se publica la v1.9 en main (r0-5). Después, R1: el editor enseña lo que hace el juego.",
+    whereWeLeftOff: "Fase R0 cerrada. La v1.9 está publicada en main: Campaña 2, ciudad sin atascos y movimiento nuevo del rōnin.",
+    nextExactStep: "R1, el editor enseña lo que hace el juego: solo cuando Daniel lo diga.",
     builtNow: [
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -56,11 +56,10 @@ window.ROADMAP_DATA = {
       "Apertura dopaminérgica de cofres 箱: anticipación squash-and-stretch + crescendo pentatónico Yo + redoble taiko + micro-silencio antes del estallido, haz de luz + fuente física de monedas koban y tinta en canvas, ruleta con desaceleración exponencial y clic por cada premio, sello hanko + puntos de nivel animados, toque para saltar y botón 金箱 Probar cofre en Dojo"
     ],
     notBuiltYet: [
-      "R0: publicar la v1.9 en main, con el sí de Daniel (r0-5)",
       "R1: editor fiel al juego y cómodo con el dedo",
       "R2: posturas propias, tronco que gira, ataques exagerados y cámara",
       "R3: enemigos que alcanzan a quien corre y tope al poder del árbol",
-      "Prueba de la Campaña 2 en el Android de Daniel y publicación de la v1.9",
+      "Medir fps en el Android de Daniel",
       "Hoja de equilibrio sin actualizar"
     ],
     warnings: [
@@ -113,7 +112,7 @@ window.ROADMAP_DATA = {
       code: "R0",
       title: "La ciudad no te atasca",
       subtitle: "Dos fallos que dejan oleadas sin final, y la v1.9.",
-      status: "in_progress",
+      status: "done",
       gate: "Ninguna oleada se queda colgada en 20 partidas de robot, y Daniel da el visto bueno a la v1.9.",
       metrics: [
         "0 casos bajo el suelo en 300 recorridos",
@@ -156,9 +155,9 @@ window.ROADMAP_DATA = {
           id: "r0-5",
           title: "Probar la Campaña 2 en Android y publicar la v1.9",
           tag: "Publicar",
-          status: "in_progress",
-          owner: "Daniel + Agente",
-          notes: "Daniel, 23 dic: «Creo que va bien todo». v1.9 preparada en dev y pruebas en verde. Falta su sí para publicar en main. Ficha: 02-DOCS/wiki/ftd/publicar-v1-9.md."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho. Daniel, 23 dic: «Publicalo todo en main también». v1.9 publicada. Ficha: 02-DOCS/wiki/ftd/publicar-v1-9.md."
         }
       ]
     },
@@ -496,7 +495,7 @@ window.ROADMAP_DATA = {
       title: "Ya construido",
       subtitle: "Giro a survivor, combate, contenido y Campaña 2 (8–15 dic 2026).",
       status: "done",
-      gate: "Todo está en dev. En main sigue la v1.8.1.",
+      gate: "Publicado en main con la v1.9.",
       metrics: [],
       tasks: [
         {
@@ -664,6 +663,20 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-23 21:00",
+      agent: "Claude Code",
+      phase: "R0 · r0-5",
+      done: "v1.9 publicada en main con el sí de Daniel. Antes: 420 pruebas unitarias, las 16 del juego y la web oficial simulada en móvil con los cinco mapas, sin errores.",
+      notDone: "Sin medir fps en un Android. En la web oficial, el protagonista 3D sigue apagado por defecto.",
+      next: "R1, el editor enseña lo que hace el juego: solo cuando Daniel lo diga.",
+      files: [
+        "CLAUDE.md",
+        "02-DOCS/wiki/ftd/publicar-v1-9.md",
+        "02-DOCS/wiki/gdd/handoff.md",
+        "roadmap-data.js"
+      ]
+    },
     {
       date: "2026-12-23 20:15",
       agent: "Claude Code",

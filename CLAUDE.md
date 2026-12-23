@@ -25,7 +25,7 @@ Daniel trabaja con **varios agentes** (Claude Code, Gemini/Antigravity, Codex, e
 
 ---
 
-Versión publicada: **v1.8.1 (14 dic 2026)**, en GitHub Pages: repositorio `Dsmethy-meshed/stick-ronin`, rama `main`.
+Versión publicada: **v1.9 (23 dic 2026)**, en GitHub Pages: repositorio `Dsmethy-meshed/stick-ronin`, rama `main`.
 
 **Enlaces para el móvil:**
 - `main` (lo que ven los jugadores): https://dsmethy-meshed.github.io/stick-ronin/
@@ -52,7 +52,7 @@ Versión publicada: **v1.8.1 (14 dic 2026)**, en GitHub Pages: repositorio `Dsme
 6. **Cada vez que publiques en `main`** (en `dev` no hace falta):
    - sube `GAME_VER`, `GAME_DATE` y `GAME_NOTES` en `index.html`;
    - actualiza `version.json` igual. La barra de aviso de actualización solo comprueba en `github.io`.
-   - La próxima versión será la 1.9.
+   - La próxima versión será la 1.10.
 7. **Datos de Daniel:**
    - No crear cuentas ni meter contraseñas o códigos por él.
    - No borrar datos de su hoja de Google sin su aprobación explícita.
