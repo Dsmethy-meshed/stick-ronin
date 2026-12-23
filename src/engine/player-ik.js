@@ -25,12 +25,14 @@ function footGround(ctx, f) {
 
 /* un pie: altura del suelo, clavado en el mundo y pasito al soltarse */
 function onePlant(st, side, anim, g, ctx, can) {
+  /* ctx.stance: con animación se sabe qué pie apoya de verdad (al andar, el que pasa rozando el suelo no se clava) */
+  const con = ctx.stance ? ctx.stance[side] : anim[1] < PLANT_Y;
   const pk = side ? 'plantR' : 'plantL', lk = side ? 'liftR' : 'liftL';
   let f = [anim[0], anim[1] + (g ?? 0) * st.w, anim[2]];
   st[lk] = Math.max(0, st[lk] - ctx.dt);
   if (st[lk] > 0) { f[1] += Math.sin(Math.PI * (1 - st[lk] / LIFT_T)) * LIFT_H * st.w; st[pk] = null; return { f, snap: false }; }
-  const stance = can && g != null && anim[1] < PLANT_Y;
-  if (!stance) { if (st[pk] && anim[1] > RELEASE_Y) st[pk] = null; if (!can || g == null) st[pk] = null; return { f, snap: false }; }
+  const stance = can && g != null && con;
+  if (!stance) { if (st[pk] && (ctx.stance || anim[1] > RELEASE_Y)) st[pk] = null; if (!can || g == null) st[pk] = null; return { f, snap: false }; }
   f[1] = g * st.w; /* apoyado: en el suelo, sin la holgura de la animación */
   if (!st[pk]) { st[pk] = ctx.toWorld(f); return { f, snap: true }; }
   const l = ctx.toLocal(st[pk]);

@@ -4,6 +4,7 @@
 - GDD, Roadmap y Relevo Multi-Agente (Dirección v2.0): [Stick Rōnin 3D — GDD](gdd/stick-ronin-gdd.md) · [Roadmap por objetivos](gdd/roadmap.md) · [Handoff multi-agente](gdd/handoff.md) · [Métricas de nivel](stack/level-design.md) · Web visual: `roadmap.html` + `roadmap-data.js`
 - Mapas en Blender: guía `guias/mapas-blender.md`, especificación `sdd/specs/mapas-blender.md`, pruebas `sdd/verifications/mapas-blender-2026-12-01.md`
 - FTD armas bloqueadas y cartel de la forja: `ftd/armas-desbloqueo-y-cartel.md`
+- FTD el rōnin con esqueleto y animaciones de Mixamo: `ftd/ronin-esqueleto-mixamo.md` (registro en `raw/worklog/2026-12-23-ronin-esqueleto-mixamo.md`)
 - FTD Hero VFX 墨 con EffekseerForWebGL: `ftd/hero-vfx-effekseer.md`
 - Especificaciones: `sdd/specs/` — ronin-foot-ik (pendiente de aprobar), editor-navegacion (pendiente de aprobar), ramas-dev-main, estilos-ryu (12 estilos construidos; `sdd/verifications/estilos-ryu-2026-11-30.md`; registro en `raw/worklog/2026-11-30-progreso-bosque-estilos.md`)
 - Planes: `sdd/plans/` — mesa-ar-inmersion (escaneo, zona, zoom, popping y borde del mapa en el Quest; construido, falta probar en las gafas; acta en `sdd/verifications/mesa-ar-inmersion-2026-12-13.md`), ronin-foot-ik (borrador), editor-navegacion

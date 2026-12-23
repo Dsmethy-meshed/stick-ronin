@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-23T03:05:00+01:00
+timestamp: 2026-12-23T12:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,16 @@ timestamp: 2026-12-23T03:05:00+01:00
 
 ---
 
-## Ahora mismo · Fase R0, la ciudad no te atasca (22-23 dic 2026, Claude Code)
+## Ahora mismo · El rōnin con esqueleto de Mixamo (23 dic 2026, Claude Code)
+- **Lo pidió Daniel.** Adelanta r2-2, r2-3, r2-4 y r2-9. R1 sigue sin empezar. Rama `r0-ciudad`, carpeta `.worktrees/stick-ronin-r0`.
+- **Construido:** 22 huesos de largo fijo y 18 animaciones de Mixamo para moverse. Ficha: [ronin-esqueleto-mixamo](../ftd/ronin-esqueleto-mixamo.md).
+- **No tocado:** los ataques, cargas y especiales (la puerta r2-6 sigue: Daniel aprueba la katana primero), los zombis y los jefes.
+- **Probado:** unitarias, `verify-ronin.mjs` con las 12 armas, las demás `verify-*.mjs` y el robot. Capturas de correr, saltar, rodar, trepar, voltereta y muerte.
+- **Sin probar:** Android y gafas de verdad.
+- **Siguiente paso exacto:** Daniel lo prueba en su Android junto con `r0-5`. **R1 no empieza hasta que él lo diga.**
+- **Aviso:** si cambias `P.J`, `targetPose` o `poseStep`, pasa `node tests/e2e/verify-ronin.mjs` (10 s).
+
+### Fase R0, la ciudad no te atasca (22-23 dic 2026, Claude Code)
 - **Plan:** [Que se sienta bien](../planes/que-se-sienta-bien.md). Rama `r0-ciudad`, carpeta `.worktrees/stick-ronin-r0` (una regla del proyecto no deja crearla fuera de `.worktrees/`).
 - **r0-1 hecha:** `moveBody` ya no empuja a nadie bajo el suelo ni dentro de la terraza que pisa; si no hay salida, vuelve a la última posición válida. Además, por debajo de -0,6 el jugador vuelve a `P.safe`.
 - **r0-2 hecha:** quien lleva medio segundo sin avanzar busca un camino andando (`navStep` en `index.html`; `navTo`, `navNext` y `navLine` en `src/engine/physics.js`) y rodea el obstáculo. El cálculo es uno para todos y va a trozos de `NAV.max` casillas por paso. `wStuck` cuenta como atascado a quien está cerca pero con un muro en medio. En `forZ`, quien trepa un muro lo corona antes de lanzarse (antes chocaba y caía una y otra vez).

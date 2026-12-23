@@ -373,7 +373,7 @@ try {
     const trig = (v) => page.evaluate((v) => window.__xrd.controllers.right.updateButtonValue('trigger', v), v);
     const look = async () => {
       await frames(25);
-      await page.evaluate(() => { const i = XRS.drawn().findIndex((d) => d.kind === 'blade' || d.kind === 'info' || d.kind === 'ware' || d.kind === 'chest'), m = XRS.menuPoint(i), d = window.__xrd, h = d.position; const v = [m.p[0] - h.x, m.p[1] - 0.05 - h.y, m.p[2] - h.z], y = Math.atan2(-v[0], -v[2]), x = Math.atan2(v[1], Math.hypot(v[0], v[2])); d.quaternion.set(Math.cos(y / 2) * Math.sin(x / 2), Math.sin(y / 2) * Math.cos(x / 2), -Math.sin(y / 2) * Math.sin(x / 2), Math.cos(y / 2) * Math.cos(x / 2)); });
+      await page.evaluate(() => { const i = XRS.drawn().findIndex((d) => d.kind === 'blade' || d.kind === 'info' || d.kind === 'ware' || d.kind === 'chest'), m = XRS.menuPoint(i), d = window.__xrd, h = d.position; if (!m) return; /* un golpe puede cerrar la tarjeta: el bucle deja otra arma */ const v = [m.p[0] - h.x, m.p[1] - 0.05 - h.y, m.p[2] - h.z], y = Math.atan2(-v[0], -v[2]), x = Math.atan2(v[1], Math.hypot(v[0], v[2])); d.quaternion.set(Math.cos(y / 2) * Math.sin(x / 2), Math.sin(y / 2) * Math.cos(x / 2), -Math.sin(y / 2) * Math.sin(x / 2), Math.cos(y / 2) * Math.cos(x / 2)); });
       await frames(6);
     };
 

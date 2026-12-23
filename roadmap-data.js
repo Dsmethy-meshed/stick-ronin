@@ -26,15 +26,15 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.8.1 publicada en main; Campaña 2 completa en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-23 03:05",
-    updatedBy: "Claude Code — r0-4: las pruebas de la Fragua y de contratos ya no fallan a ratos",
+    updatedAt: "2026-12-23 12:00",
+    updatedBy: "Claude Code — el rōnin tiene esqueleto y animaciones de Mixamo",
     activePhaseId: "r0-ciudad",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Fase R0: r0-1 a r0-4 hechas y en dev. Solo queda r0-5, que Daniel lo pruebe en su Android.",
-    nextExactStep: "r0-5: Daniel prueba la ciudad y la Campaña 2 en su Android. No empezar R1 ni publicar en main hasta que él lo diga.",
+    whereWeLeftOff: "Fase R0 hecha y en dev (falta r0-5). El rōnin ya tiene esqueleto de Mixamo y 18 animaciones para moverse.",
+    nextExactStep: "Daniel prueba en su Android la ciudad (r0-5) y las animaciones nuevas del rōnin. No empezar R1 ni publicar en main hasta que él lo diga.",
     builtNow: [
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -266,25 +266,25 @@ window.ROADMAP_DATA = {
           id: "r2-2",
           title: "Dash con salida y frenada",
           tag: "Animación",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Hoy es una postura congelada. Debe seguir saliendo al instante."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho con el esqueleto nuevo: impulso al salir, frenada al parar. Sale al instante."
         },
         {
           id: "r2-3",
           title: "Salto, aterrizaje y frenazo",
           tag: "Animación",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Impulso, subida, caída y flexión al aterrizar."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho con animaciones de Mixamo; en caídas fuertes, rueda."
         },
         {
           id: "r2-4",
           title: "El tronco se retuerce: hombros y cadera por separado",
           tag: "Modelo",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Es la causa de que los golpes salgan rígidos. Las animaciones viejas no deben cambiar."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho: 22 huesos de Mixamo. Las animaciones de ataque no cambian."
         },
         {
           id: "r2-5",
@@ -322,9 +322,9 @@ window.ROADMAP_DATA = {
           id: "r2-9",
           title: "Reposo y carrera con más movimiento",
           tag: "Animación",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Brazos y cuerpo casi no se mueven. Variantes para armas ligeras y pesadas."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho, a petición de Daniel antes de R1. Carrera, guardia y salto de Mixamo; cada arma se lleva a su manera. Falta que lo pruebe en su Android."
         }
       ]
     },
@@ -664,6 +664,26 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-23 12:00",
+      agent: "Claude Code",
+      phase: "R2 · r2-2, r2-3, r2-4 y r2-9",
+      done: "22 huesos de largo fijo y 18 animaciones de Mixamo: guardia, andar, correr, frenar, saltar, caer, aterrizar, rodar y salir del dash. Los ataques no cambian. Con las 12 armas: ningún hueso se estira, las manos llegan al mango y el pie apoyado patina unas 7 veces menos.",
+      notDone: "Sin probar en Android ni en gafas de verdad. Recibir golpes (r2-1) y ataques exagerados (r2-6) sin empezar.",
+      next: "Daniel prueba en su Android la ciudad (r0-5) y las animaciones nuevas del rōnin. No empezar R1 ni publicar en main hasta que él lo diga.",
+      files: [
+        "src/engine/ronin-rig.js",
+        "src/engine/ronin-anim.js",
+        "models/ronin.glb",
+        "models/ronin-clips.js",
+        "models/zmodel.js",
+        "index.html",
+        "editor.html",
+        "modelo.html",
+        "tests/e2e/verify-ronin.mjs",
+        "02-DOCS/wiki/ftd/ronin-esqueleto-mixamo.md"
+      ]
+    },
     {
       date: "2026-12-23 03:05",
       agent: "Claude Code",

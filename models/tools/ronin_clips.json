@@ -1,0 +1,20 @@
+{
+ "guardia":  {"src":"Standing_Idle_01","loop":1,"cada":5},
+ "andar":    {"src":"Action_walking","loop":1},
+ "correr":   {"src":"Action_running","loop":1},
+ "sprint":   {"src":"Sprint","loop":1},
+ "ninja":    {"src":"Standing_Sprint_Forward","loop":1},
+ "atras":    {"src":"Slow_Jog_Backwards","loop":1},
+ "izq":      {"src":"ADAM_left_strafe","loop":1},
+ "der":      {"src":"ADAM_right_strafe","loop":1},
+ "frenar":   {"src":"Standing_Run_Forward_Stop","de":2,"a":27},
+ "salto":    {"src":"Standing_Jump_Running_To_Run_Forward","de":14,"a":35},
+ "salto_q":  {"src":"Action_jumping_up","de":2,"a":7},
+ "caer":     {"src":"Fall_A_Loop","loop":1,"cada":2},
+ "flotar":   {"src":"Fall_B_Loop","loop":1,"cada":2},
+ "aterriza": {"src":"Fall_A_Land_To_Standing_Idle_01","de":1,"a":21},
+ "aterriza_c":{"src":"Fall_A_Land_To_Run_Forward","de":1,"a":28},
+ "rodar":    {"src":"caida_con_rotacion","de":10,"a":42},
+ "dash":     {"src":"Crouched_To_Sprinting","de":5,"a":15},
+ "muro":     {"src":"Wall_Run","de":8,"a":30}
+}

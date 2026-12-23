@@ -288,7 +288,9 @@ nav #bFoldPanel{flex:0 0 40px;border-left:1px solid var(--line);font-size:14px;c
 <script src="engine/three-runtime.js?v=20261205a"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261207a"></script>
-<script src="models/zmodel.js?v=20261215a"></script>
+<script src="models/ronin-clips.js?v=20261223a"></script>
+<script src="engine/ronin-rig.js?v=20261223a"></script>
+<script src="models/zmodel.js?v=20261223a"></script>
 <script src="engine/sfx.js?v=20261207a"></script>
 <script src="engine/autopose.js?v=20261207a"></script>
 <script>
@@ -1323,7 +1325,9 @@ function render(){
  }
  const Jw=fr.J.map(l=>toW(fr,l));
  const zmM=zmKind==='p'?window.ZMP:zmKind==='z'?window.ZM:null,zmOk=!!(zmM&&zmM.ready);fig.set(Jw,!zmOk);
- for(const M of [window.ZM,window.ZMP]){if(!M||!M.ready)continue;M.begin();if(M===zmM)M.add(Jw,(fr.ry||0)*D2R,1,null,null);M.end()}
+ for(const M of [window.ZM,window.ZMP]){if(!M||!M.ready)continue;M.begin();if(M===zmM)M.add(Jw,(fr.ry||0)*D2R,1,null,null,0,null,M===window.ZMP?roninGrip(fr):null);M.end()}
+ /* hoja en cada mano, para girar el puño como en el juego (roninOpt) */
+ function roninGrip(f){const w=A().weapon,b=f.blade;if(!b||/^(tekko|ofuda|shuriken|yumi)$/.test(w))return null;const m=[-b[0],b[1],b[2]],h=f.J[5],k=f.J[7],near=Math.hypot(h[0]-k[0],h[1]-k[1],h[2]-k[2])<.4;return{blade:[/^(nito|kama)$/.test(w)?[b[0],b[1],b[2]]:near?m:null,m]}}
  // fantasmas: clave anterior y siguiente
  const ks=a.keys;let prev=null,next=null;for(const k of ks){if(k.t<T-.004)prev=k;else if(k.t>T+.004&&!next)next=k}
  if(onion&&prev&&!SB.on){const f={...prev,J:finishPose(prev.p)};ghA.set(f.J.map(l=>toW(f,l)),true)}else ghA.set(Jw,false);
@@ -1576,7 +1580,7 @@ function selectAnim(i){lib.cur=i;{const c=lib.anims[lib.cur];if(c&&c.keys&&c.key
 // modelo 3D del zombi (models/zombie.glb): 11 piezas pegadas al mismo esqueleto de 12 puntos que el juego
 // modelo 3D en vez de palos: '' palos, 'z' zombi, 'p' protagonista
 var zmKind='';async function setModel(k){zmKind=zmKind===k?'':k;$('bZm').classList.toggle('on',zmKind==='z');$('bZp').classList.toggle('on',zmKind==='p');
- const M=zmKind==='z'?window.ZM:zmKind==='p'?window.ZMP:null;if(zmKind&&!M){zmKind='';$('bZm').classList.remove('on');$('bZp').classList.remove('on');return toast('Modelos 3D no cargados en esta copia independiente')}if(M&&!M.ready&&!M.loading){M.loading=1;toast('Cargando modelo…');const ok=await M.load(zmKind==='z'?'models/zombie.glb':'models/player.glb',scene);M.loading=0;toast(ok?'Modelo cargado':'No se pudo cargar el modelo (ábrelo desde un servidor, no como archivo)')}}
+ const M=zmKind==='z'?window.ZM:zmKind==='p'?window.ZMP:null;if(zmKind&&!M){zmKind='';$('bZm').classList.remove('on');$('bZp').classList.remove('on');return toast('Modelos 3D no cargados en esta copia independiente')}if(M&&!M.ready&&!M.loading){M.loading=1;toast('Cargando modelo…');const ok=await M.load(zmKind==='z'?'models/zombie.glb':'models/ronin.glb',scene);M.loading=0;toast(ok?'Modelo cargado':'No se pudo cargar el modelo (ábrelo desde un servidor, no como archivo)')}}
 $('bZm').onclick=()=>setModel('z');$('bZp').onclick=()=>setModel('p');
 function newAnim(){const a={name:'Nueva animación '+(lib.anims.length+1),dur:1,loop:false,weapon:W_ORDER.includes(libGroup)?libGroup:'katana',slot:'none',live:false,fx:[],keys:[key(0,IDLE,IDLE_BLADE),key(1,IDLE,IDLE_BLADE)],hurt:{r:.3,h:1.8},hits:[]};lib.anims.push(a);lib.cur=lib.anims.length-1;T=0;selKey=null;commit();fillSel();tab='anim';setTab();toast('Animación creada')}
 

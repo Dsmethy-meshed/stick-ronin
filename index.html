@@ -633,11 +633,14 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/sfx.js?v=20261207a"></script>
 <script src="engine/gpu-crowd.js?v=20261209a"></script>
 <script src="engine/procedural-locomotion.js?v=20261209a"></script>
-<script src="engine/player-ik.js?v=20261210a"></script>
+<script src="engine/player-ik.js?v=20261223a"></script>
+<script src="models/ronin-clips.js?v=20261223a"></script>
+<script src="engine/ronin-rig.js?v=20261223a"></script>
+<script src="engine/ronin-anim.js?v=20261223a"></script>
 <script src="engine/worm-boss.js?v=20261215a"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261207a"></script>
-<script src="models/zmodel.js?v=20261215a"></script>
+<script src="models/zmodel.js?v=20261223a"></script>
 <script src="models/okami-pose.js?v=20261210a"></script>
 <script src="models/heikegani-pose.js?v=20261215a"></script>
 <script src="models/umibozu-pose.js?v=20261215a"></script>
@@ -2725,7 +2728,7 @@ function hurtPlayer(dmg,from){
 function targetPose(){
  const a=P.atk,W=weapon(),rsp=Math.hypot(P.vx,P.vz),sp=(a&&a.type!=='iai'&&P.amv&&P.onGround)?Math.hypot(P.amv[0],P.amv[1]):rsp,iaiDash=a&&a.type==='iai'&&a.t<.16;
  const layered=!!(a&&a.type!=='iai');let atkExt=null;
- let pel,neck,head,fL,fR,hL,hR,blade,snapHands=false,onBack=false,airExt=null;
+ let pel,neck,head,fL,fR,hL,hR,blade,snapHands=false,onBack=false,airExt=null;const CL=roninClip(a,W,iaiDash);
  if(P.parryAnim>0&&!P.charge){const k=Math.min(1,P.parryAnim/.24);pel=[0,.86,0];neck=[0,1.38,.12];head=[0,1.53,.16];hL=[-.08,1.22+.08*k,.42];hR=[.16,1.26+.08*k,.42];fL=[-.18,0,.26];fR=[.18,0,-.22];blade=W.blunt?nrm3([-1,.6,.1]):nrm3([-1,.3,.12])}
  else if(P.trap){const t=time*14;pel=[Math.sin(t)*.05,.72,0];neck=[Math.sin(t*1.3)*.08,1.2,.12];head=[Math.sin(t*1.7)*.1,1.34,.16];hL=[-.4+Math.cos(t)*.15,1.25+Math.sin(t*1.1)*.25,.2];hR=[.4+Math.cos(t+2)*.15,1.2+Math.sin(t*.9+1)*.25,.15];fL=[-.2,.15+.1*Math.max(0,Math.sin(t)),.1];fR=[.2,.15+.1*Math.max(0,-Math.sin(t)),-.05];blade=W.blunt?nrm3([.15,.55,-.8]):nrm3([.3,-.3,-.9])}
  else if(P.grap){
@@ -2802,9 +2805,10 @@ function targetPose(){
   const rnp=KF.run?kfSample(KF.run,((P.runPh/(Math.PI*2))%1)*KF.run.dur).p:cur;
   const m=j=>lerp3(idp[j],rnp[j],sp>.6||KF.run?k:0);head=m('head');neck=m('neck');pel=m('pel');hL=m('hL');hR=m('hR');fL=m('fL');fR=m('fR');
  }
- if(W.blunt&&(!a||layered)&&!P.wall&&!(P.dashT>0)&&!P.charge&&!P.grap){hR=[.22,1.22,.12];hL=[.05,1.05,.25]}
- if(!a&&!P.wall&&!(P.dashT>0)&&!P.charge&&!P.grap&&!(P.shotT>0)&&P.onGround&&sp<=.6){if(W.run==='pole'){hR=[.2,.98,.12];hL=[-.08,1.14,.22];blade=nrm3([.05,1,.22])}else if(W.run==='gun'){hR=[.18,1.22,-.02];hL=[-.08,1.1,.3];blade=nrm3([.1,.55,-.83])}else if(W.run==='bow'){hL=[-.25,1.0,.18]}else if(W.id==='odachi'){hR=[.2,1.2,.05];hL=[.02,1.1,.2];blade=nrm3([.15,.6,-.78])}}
- const ld=PIK()?SRPIK.land(pikSt(),DT,P.pikI||0)*(W.blunt?1.15:1):P.land*(W.blunt?.34:.28);P.pikI=0;pel[1]-=ld;neck[1]-=ld*.85;head[1]-=ld*.85;neck[2]+=P.land*.1;
+ if(CL){({pel,neck,head,hL,hR,fL,fR}=CL.p);airExt=CL.ext;if(CL.blade)blade=CL.blade}
+ if(!CL&&W.blunt&&(!a||layered)&&!P.wall&&!(P.dashT>0)&&!P.charge&&!P.grap){hR=[.22,1.22,.12];hL=[.05,1.05,.25]}
+ if(!CL&&!a&&!P.wall&&!(P.dashT>0)&&!P.charge&&!P.grap&&!(P.shotT>0)&&P.onGround&&sp<=.6){if(W.run==='pole'){hR=[.2,.98,.12];hL=[-.08,1.14,.22];blade=nrm3([.05,1,.22])}else if(W.run==='gun'){hR=[.18,1.22,-.02];hL=[-.08,1.1,.3];blade=nrm3([.1,.55,-.83])}else if(W.run==='bow'){hL=[-.25,1.0,.18]}else if(W.id==='odachi'){hR=[.2,1.2,.05];hL=[.02,1.1,.2];blade=nrm3([.15,.6,-.78])}}
+ let ld=PIK()?SRPIK.land(pikSt(),DT,P.pikI||0)*(W.blunt?1.15:1):P.land*(W.blunt?.34:.28);P.pikI=0;if(CL&&CL.soft)ld*=.3;pel[1]-=ld;neck[1]-=ld*.85;head[1]-=ld*.85;neck[2]+=P.land*.1;
  neck[2]+=P.leanF;head[2]+=P.leanF*1.2;
  neck[0]+=P.bank*.35;head[0]+=P.bank*.45;pel[0]+=P.bank*.08;
  if(P.charge&&P.charge.kind==='spin'&&P.charge.t>.25){hL=[-.12,1.22,.42];hR=[.14,1.2,.46];blade=nrm3([1,.05,.15]);snapHands=true;pel[1]-=.08;neck[1]-=.08;head[1]-=.08}
@@ -2846,12 +2850,12 @@ function targetPose(){
   onBack=false;
  }else if(a&&a.type==='iai'&&!iaiDash){hR=[.2,.95,.1];hL=[-.05,.95,.15];blade=nrm3([.1,-.2,-1])}
  // ---- mezcla por capas: brazos/torso del ataque, piernas de la locomoción ----
- let atkPose=null,L=null,w=0,ext=null,legA=a&&!layered?1:0;
+ let atkPose=null,L=null,w=0,ext=null,legA=a&&!layered?1:0,armA=0,cheA=0;
  if(layered){atkPose={head,neck,pel,hL,hR,fL,fR,blade,ext:atkExt};L=layerOf(a);w=clamp((a.age||0)/Math.max(.01,L.in),0,1);P.lastAtk={pose:atkPose,L}}
  else if(P.atkFade&&!P.grap&&!P.wall){atkPose=P.atkFade.pose;L=P.atkFade.L;w=P.atkFade.w*P.atkFade.w}
  if(atkPose){
   const k=P.onGround?clamp(sp/4,0,1):0,wj=m=>w*lerp(1,m,k),WJ={head:wj(L.head),neck:wj(L.head),pel:wj(L.pel),hL:wj(L.arms),hR:wj(L.arms),fL:wj(L.legs),fR:wj(L.legs)};
-  legA=WJ.fL;head=lerp3(base.head,atkPose.head,WJ.head);neck=lerp3(base.neck,atkPose.neck,WJ.neck);pel=lerp3(base.pel,atkPose.pel,WJ.pel);
+  legA=WJ.fL;armA=WJ.hL;cheA=wj(L.chest);head=lerp3(base.head,atkPose.head,WJ.head);neck=lerp3(base.neck,atkPose.neck,WJ.neck);pel=lerp3(base.pel,atkPose.pel,WJ.pel);
   hL=lerp3(base.hL,atkPose.hL,WJ.hL);hR=lerp3(base.hR,atkPose.hR,WJ.hR);fL=lerp3(base.fL,atkPose.fL,WJ.fL);fR=lerp3(base.fR,atkPose.fR,WJ.fR);
   blade=nrm3(lerp3(baseBlade,atkPose.blade,WJ.hR));snapHands=layered&&WJ.hR>.5;
   if(atkPose.ext){const d=kfExtDef({head,neck,pel,hL,hR,fL,fR});ext={};for(const j in atkPose.ext)ext[j]=lerp3(d[j],atkPose.ext[j],j==='chest'?wj(L.chest):j[0]==='e'?WJ.hL:WJ.fL)}
@@ -2868,14 +2872,45 @@ function targetPose(){
  if(PIK()){const st=pikSt(),yw=P.ryaw,tW=l=>toW(P,yw,l),tL=q=>toL(P,yw,q);
   const on=P.onGround&&!P.dead&&!P.wall&&!P.grap&&!P.fly&&!P.ride&&!P.held&&!P.carried&&!P.odDive&&!P.otp&&!(P.vault&&P.vault.kind!=='step')&&!(P.flipT>0);
   if(on&&st.baseY!=null){const dB=P.y-st.baseY;if(Math.abs(dB)>.03&&Math.abs(dB)<.6)for(const k of [0,1,2,3,4,5,6,7])P.J[k][1]-=dB} /* escalón: el tronco y los brazos (estado del muelle, local) conservan su altura en el mundo; los pies no, para no quedarse atrás al subir corriendo */
-  const r=SRPIK.feet(st,{pel,fL,fR},{onGround:on,dt:DT,legW:1-legA,speed:rsp,baseY:P.y,toWorld:tW,toLocal:tL,ground:groundAt,kL:ext&&ext.kL,kR:ext&&ext.kR});
+  const r=SRPIK.feet(st,{pel,fL,fR},{onGround:on,dt:DT,legW:1-legA,speed:rsp,baseY:P.y,toWorld:tW,toLocal:tL,ground:groundAt,kL:ext?ext.kL:CL&&CL.ext.kL,kR:ext?ext.kR:CL&&CL.ext.kR,stance:CL?CL.stance:null});
   const dy=r.pelY-pel[1];if(dy){pel=[pel[0],pel[1]+dy,pel[2]];neck=[neck[0],neck[1]+dy,neck[2]];head=[head[0],head[1]+dy,head[2]];hL=[hL[0],hL[1]+dy,hL[2]];hR=[hR[0],hR[1]+dy,hR[2]]}
   if(st.w>.001){fL=r.fL;fR=r.fR;ext=ext||{};ext.kL=[r.kL[0],r.kL[1],r.kL[2]+.5];ext.kR=[r.kR[0],r.kR[1],r.kR[2]+.5]; /* polo: rodilla calculada + empuje adelante (la pelvis real va con muelle) */snapF=[r.snapL,r.snapR]}
   const hd=SRPIK.hands(P.vault,{pel,neck,hL,hR},{toLocal:tL,curL:P.J&&P.J[5],curR:P.J&&P.J[7]},st);
   if(hd&&hd.lean){const l=hd.lean;neck=[neck[0]+l[0],neck[1]+l[1],neck[2]+l[2]];head=[head[0]+l[0],head[1]+l[1],head[2]+l[2]];if(!hd.hL){hL=[hL[0]+l[0],hL[1]+l[1],hL[2]+l[2]]}if(!hd.hR){hR=[hR[0]+l[0],hR[1]+l[1],hR[2]+l[2]]}}
   if(hd&&(hd.hL||hd.hR)){ext=ext||{};if(hd.hL){hL=hd.hL;ext.eL=hd.eL}if(hd.hR){hR=hd.hR;ext.eR=hd.eR}snapH=[!!hd.hL,!!hd.hR]}}
- return{raw:[head,neck,pel,hL,hR,fL,fR],blade,snapHands,snapF,snapH,ext:ext||(atkPose?null:airExt),onBack};
+ /* cuánto manda la animación de Mixamo en cada parte del esqueleto (SRRIG.solve): el ataque se queda con brazos y pecho, y las piernas siguen corriendo */
+ {const q=P.rig||(P.rig={w:0}),aim=snapHands&&!atkPose?.6:0;q.w=clamp(q.w+(CL?DT/.1:-DT/.1),0,1);q.legs=1-legA;q.arms=1-Math.max(armA,aim);q.chest=1-Math.max(cheA,aim*.6);q.cL=CL?CL.wL:1;q.cR=CL?CL.wR:1}
+ return{raw:[head,neck,pel,hL,hR,fL,fR],blade,snapHands,snapF,snapH,ext:ext?{...(CL?CL.ext:null),...ext}:(atkPose?null:airExt),onBack,src:snapHands?1:0,dirA:!!CL&&!atkPose,dirF:!!CL&&legA<.3,fPrev:CL&&legA<.3?CL.prev:null};
 }
+/* ================= ANIMACIONES DE MIXAMO DEL RŌNIN (23 dic 2026; spec 02-DOCS/wiki/ftd/ronin-esqueleto-mixamo.md) =================
+   SRANIM elige la animación según cómo te mueves (guardia, andar, correr, frenar, saltar, caer, aterrizar, rodar, salir del dash) y SRRIG da los 12 puntos de siempre.
+   Encima siguen el agarre de cada arma (RCAR), los ataques, el IK de pies y las cargas. RON_ON=false = poses de antes (para comparar en pruebas) */
+let RON_ON=true,RRIG=null;const ronRig=()=>RRIG||(window.SRRIG&&window.SRANIM&&window.RONIN?RRIG=SRRIG.makeRig(RONIN):null);
+/* cómo se lleva cada arma. n: cuánto se agacha al correr (0-1); i/r: manos parado y corriendo respecto al cuello [izq,der] (x derecha, z delante); wi/wr: cuánto manda esa mano sobre el braceo; bi/br: hoja */
+const RCAR={
+ ninja:{n:.25,i:[[-.1,-.42,.26],[.16,-.44,.24]],r:[[-.3,-.45,-.1],[.34,-.44,-.24]],wi:[1,1],wr:[0,.8],bi:[.12,-.38,.92],br:[.3,-.3,-.9]},
+ light:{n:.35,i:[[-.2,-.4,.2],[.2,-.36,.26]],r:[[-.3,-.45,-.1],[.3,-.44,-.1]],wi:[.9,1],wr:[0,.25],bi:[.12,-.38,.92],br:[.3,-.45,-.85]},
+ dual:{n:.5,i:[[-.26,-.4,.2],[.26,-.38,.24]],r:[[-.38,-.36,-.3],[.38,-.36,-.3]],wi:[1,1],wr:[.75,.75],bi:[.12,-.38,.92],br:[.3,-.45,-.85]},
+ heavy:{n:0,i:[[.05,-.4,.21],[.22,-.23,.1]],r:[[.05,-.4,.21],[.24,-.24,.08]],wi:[1,1],wr:[.35,1],bi:[.15,.55,-.8],br:[.15,.55,-.8]},
+ pole:{n:.1,i:[[-.08,-.31,.24],[.22,-.47,.12]],r:[[-.12,-.38,.28],[.26,-.46,0]],wi:[1,1],wr:[.85,.9],bi:[.05,1,.22],br:[.12,.8,.6]},
+ gun:{n:.15,i:[[-.08,-.35,.28],[.2,-.24,.02]],r:[[-.1,-.28,.28],[.22,-.4,.02]],wi:[1,1],wr:[.95,1],bi:[.1,.55,-.83],br:[-.35,.55,.75]},
+ bow:{n:.3,i:[[-.27,-.42,.18],[.18,-.44,.2]],r:[[-.3,-.42,.1],[.3,-.44,-.1]],wi:[1,.8],wr:[.8,0],bi:[.12,-.38,.92],br:[.3,-.45,-.85]}};
+const ronL=p=>[-p[0],p[1],p[2]];
+function roninClip(a,W,iaiDash){
+ const R=RON_ON&&ronRig(),A=P.ani||(R?P.ani=SRANIM.createAnim():null),C=P.charge,off=!R||P.dead||P.parryAnim>0&&!C||P.trap||P.grap||P.odDive||P.wall||P.fly||P.otp||P.crane||P.vault&&P.vault.kind!=='step'||a&&a.type==='iai'||iaiDash||P.dashT>0&&W.blunt||C&&C.t>.1&&C.kind!=='aim'&&C.kind!=='stream'&&C.kind!=='demon'||!P.onGround&&P.kickT>0||(KF.idle||KF.run)&&P.onGround;
+ if(off){if(A&&A.key){SRANIM.reset(A)}P.aniJ=null;return null}
+ const v=a&&P.amv&&P.onGround?P.amv:[P.vx,P.vz],c=Math.cos(P.yaw),s=Math.sin(P.yaw),sp=Math.hypot(v[0],v[1]),S=RCAR[W.run]||RCAR.ninja;
+ if(P.dashT>0&&P.dashSeen!==P.dashStartT){P.dashSeen=P.dashStartT;P.dashMx=P.dashT}
+ const wasG=A.wasG,O=SRANIM.step(R,A,{dt:DT,sp,vx:v[0]*c-v[1]*s,vz:v[0]*s+v[1]*c,ground:P.onGround,vy:P.vy,landV:!wasG&&P.onGround?P.pikI||0:0,stop:!(P.mdM>.15),skid:P.skidT>0,skidK:1-P.skidT/.3,dash:P.dashT>0?1-P.dashT/Math.max(.05,P.dashMx||.2):null,busy:!!(a||C||P.shotT>0),ninja:S.n});
+ const J=SRRIG.joints(R,O).map(ronL),sl=(n,v)=>A[n]=A[n]==null?v:A[n]+clamp(v-A[n],-DT/.12,DT/.12),k=sl('cK',clamp((sp-.5)/2.2,0,1)),nk=J[1],G=O.G,z=SRRIG.qrot([G[12],G[13],G[14],G[15]],[0,0,1]),ya=Math.atan2(z[0],z[2])*.6,cy=Math.cos(ya),sy=Math.sin(ya),free=sl('cF',A.key==='rodar'?0:A.key==='aire'?.45:A.key==='dash'?.8:1);
+ const car=h=>{const i=S.i[h],r=S.r[h],x=lerp(i[0],r[0],k),y=lerp(i[1],r[1],k),q=lerp(i[2],r[2],k);return[nk[0]+x*cy-q*sy,nk[1]+y,nk[2]+x*sy+q*cy]},wL=lerp(S.wi[0],S.wr[0],k)*free,wR=lerp(S.wi[1],S.wr[1],k)*Math.max(free,.55);
+ /* pie apoyado: en la animación está abajo y en el mundo no se mueve */
+ const pv=P.aniJ,vx=-(v[0]*c-v[1]*s),vz=v[0]*s+v[1]*c,st=i=>J[i][1]<.03&&(!pv||Math.hypot((J[i][0]-pv[i][0])/DT+vx,(J[i][2]-pv[i][2])/DT+vz)<.6+.3*sp),stance=A.key==='suelo'||A.key==='frenar'||A.key==='aterriza'?[st(9),st(11)]:A.key==='aterriza_c'||A.key==='derrape'?[J[9][1]<.04,J[11][1]<.04]:[false,false];P.aniJ=J;
+ return{p:{head:J[0].slice(),neck:nk.slice(),pel:J[3].slice(),hL:lerp3(J[5],car(0),wL),hR:lerp3(J[7],car(1),wR),fL:J[9].slice(),fR:J[11].slice()},ext:{chest:J[2],eL:J[4],eR:J[6],kL:J[8],kR:J[10]},blade:nrm3(lerp3(S.bi,S.br,k)),wL:1-wL,wR:1-wR,stance,prev:pv,soft:!!A.one};
+}
+/* datos para dibujar el esqueleto (ZMP.add): pose de la animación, pesos, hoja en cada mano y voltereta */
+function roninOpt(){const q=P.rig;if(!q||!P.ani)return null;const W=weapon(),b=P.bladeL,m=b?[-b[0],b[1],b[2]]:null,grip=P.onBack||P.odDive||P.throwK||!m||W.id==='tekko'||W.id==='ofuda'||W.id==='shuriken'?null:m,two=!W.g2&&W.hand!=='L'&&Math.hypot(P.J[5][0]-P.J[7][0],P.J[5][1]-P.J[7][1],P.J[5][2]-P.J[7][2])<.4,o={ref:P.ani.out,wT:q.w*q.chest,wA:[q.w*q.arms*q.cL,q.w*q.arms*q.cR],wL:q.w*q.legs,tw:1-q.w*q.chest,smooth:true,blade:[W.g2&&grip?[-m[0],m[1],m[2]]:two?grip:null,W.hand==='L'?null:grip]};
+ if(P.flipT>0)o.flip=-(1-P.flipT/.55)*6.283;return o}
 /* SRPIK: interruptor para comparar en pruebas (PIK_ON=false = pose de antes) */
 let PIK_ON=true;const PIK=()=>PIK_ON&&!!window.SRPIK&&!!P;
 function pikSt(){return P.ik||(P.ik=SRPIK.createState())}
@@ -2888,10 +2923,13 @@ function poseStep(){
  for(const i in tgt){
   const T=tgt[i],J=P.J[i],V=P.JV[i];
   if((tp.snapHands&&(i==='5'||i==='7'))){P.J[i]=T.slice();V[0]=V[1]=V[2]=0;continue}
-  if((tp.snapH&&(i==='5'&&tp.snapH[0]||i==='7'&&tp.snapH[1]))||(tp.snapF&&(i==='9'&&tp.snapF[0]||i==='11'&&tp.snapF[1]))){const ik=pikSt(),ko='o'+i,q=P.J[i];let o=ik[ko]||[q[0]-T[0],q[1]-T[1],q[2]-T[2]];const ol=Math.hypot(o[0],o[1],o[2]),k=ol>.06?(ol-.06)/ol:0;o=[o[0]*k,o[1]*k,o[2]*k];ik[ko]=o;P.J[i]=[T[0]+o[0],T[1]+o[1],T[2]+o[2]];V[0]=V[1]=V[2]=0;continue} /* SRPIK: clavado sin muelle; el desfase de la entrada se cierra a 6 cm por frame */
+  if((tp.snapH&&(i==='5'&&tp.snapH[0]||i==='7'&&tp.snapH[1]))||(tp.snapF&&(i==='9'&&tp.snapF[0]||i==='11'&&tp.snapF[1]))){const ik=pikSt(),ko='o'+i,q=P.J[i],B=tp.fPrev&&+i>=9?tp.fPrev[i]:T;let o=ik[ko]||[q[0]-B[0],q[1]-B[1],q[2]-B[2]];const ol=Math.hypot(o[0],o[1],o[2]),k=ol>.06?(ol-.06)/ol:0;o=[o[0]*k,o[1]*k,o[2]*k];ik[ko]=o;P.J[i]=[T[0]+o[0],T[1]+o[1],T[2]+o[2]];V[0]=V[1]=V[2]=0;continue} /* SRPIK: clavado sin muelle; el desfase de la entrada se cierra a 6 cm por frame */
+  /* con animación: sin muelle (retrasaría el paso y los pies patinarían); al entrar, el desfase con la pose anterior se cierra en ~0,1 s */
+  if(+i>=9?tp.dirF:tp.dirA){const D=P.clO||(P.clO={});let o=D[i];if(!o||D['t'+i]!==tick-1||D['s'+i]!==tp.src){const B=tp.fPrev&&+i>=9?tp.fPrev[i]:T;/* el pie se compara con la animación del fotograma anterior: si no, lo que avanza el cuerpo en uno contaría como desfase */o=[J[0]-B[0],J[1]-B[1],J[2]-B[2]]}const k=Math.max(Math.exp(-DT/.045),1-.28/Math.max(.28,Math.hypot(o[0],o[1],o[2])));o=[o[0]*k,o[1]*k,o[2]*k];D[i]=o;D['t'+i]=tick;D['s'+i]=tp.src;for(let c=0;c<3;c++){const n=T[c]+o[c];V[c]=clamp((n-J[c])/DT,-6,6);J[c]=n}continue}
   for(let c=0;c<3;c++){V[c]+=((T[c]-J[c])*K-V[c]*C)*DT;J[c]+=V[c]*DT}
  }
  const J=P.J;const f=finishPose(J[0],J[1],J[3],J[5],J[7],J[9],J[11],tp.ext||null);
+ if(tp.dirA){f[5]=J[5];f[7]=J[7]}if(tp.dirF){f[9]=J[9];f[11]=J[11]}/* el largo lo cuida el esqueleto de huesos (SRRIG) */
  for(let i=0;i<12;i++)P.J[i]=f[i];
  P.bladeL=tp.blade;P.onBack=tp.onBack;P.Jdraw=P.J;
  if(P.flipT>0){const th=-(1-P.flipT/.55)*6.283,c=Math.cos(th),sn=Math.sin(th),cy=1;P.Jdraw=P.J.map(q=>[q[0],cy+(q[1]-cy)*c-q[2]*sn,(q[1]-cy)*sn+q[2]*c])}
@@ -5099,7 +5137,7 @@ function ykMdl(kind,J,yaw,s,col,fl,dive,vis,dis,rag,v){const M=YKM[kind];if(!M||
 function bossMdlEnd(){for(const k in YKM)if(YKM[k])YKM[k].end();if(ZMK_ON)ZMK.end();if(ZMG_ON)ZMG.end();if(ZMB_ON)ZMB.end();if(ZMW_ON)ZMW.end();if(ZMH_ON)ZMH.end();if(ZMU_ON)ZMU.end();if(ZMS_ON)ZMS.end()}
 function zmBoot(){if(window.ZMO&&!ZMO.ready&&!ZMO.failed&&!ZMO.loading){ZMO.loading=1;ZMO.load('models/oni.glb',scene,['models/oni_lod1.glb','models/oni_lod2.glb'])} // oni con modelo (LOD 800 y 500)
  if(!window.ZM||ZM.ready||ZM.failed||ZM.loading)return;ZM.loading=1;ZM.load('models/zombie.glb',scene,['models/zombie_lod1.glb','models/zombie_lod2.glb'])} // LOD1 800 y LOD2 500 triángulos (remesh de Tripo): < 5 m del foco de la cámara LOD0, < 9 m LOD1, más lejos LOD2 (en calidad 0, a la mitad)
-function zmpBoot(){if(!window.ZMP||ZMP.ready||ZMP.failed||ZMP.loading)return;ZMP.loading=1;ZMP.load('models/player.glb',scene)}
+function zmpBoot(){if(!window.ZMP||ZMP.ready||ZMP.failed||ZMP.loading)return;ZMP.loading=1;ZMP.load('models/ronin.glb',scene)}
 // hacia dónde mira un cuerpo suelto (ragdoll/trozos): por las rodillas o, si no, por los codos
 function zmYaw(J,def){const a=J[8],b=J[10],c=J[4],d=J[6];let rx=0,rz=0;if(a&&b){rx=b[0]-a[0];rz=b[2]-a[2]}else if(c&&d){rx=d[0]-c[0];rz=d[2]-c[2]}if(Math.hypot(rx,rz)<1e-3)return def||0;return Math.atan2(rz,-rx)}
 function zmVis(sticks){const v=new Set();for(const t of sticks)v.add(ZM.segKey(t.a,t.b));return v}
@@ -7393,7 +7431,7 @@ function draw(){
  if(!P.dead){const SKX=P.skx||0,SKZ=P.skz||0;P.x+=SKX;P.z+=SKZ;try{/* piel del muro: el rōnin se dibuja fuera de la piedra (townSkin) */
   const blink=P.inv>0&&P.dashT<=0&&!P.teAir&&!(P.atk&&P.atk.type==='iai')&&((P.inv*24)|0)%2===0;
   const J=arBigJ(kgScaleJ(P.Jdraw.map(l=>toW(P,P.ryaw,l))));
-  if(!blink){const pm=zmpOn&&ZMP.add(J,P.ryaw,1,null,null);if(!pm)drawChar(J,COL.player,.055,.15);kgDrawPlayer(J);
+  if(!blink){const pm=zmpOn&&ZMP.add(J,P.ryaw,(KS.on&&KS.hg.oni?1.2:1)*(XRS.on?ARM.charK:1),null,null,0,null,roninOpt());if(!pm)drawChar(J,COL.player,.055,.15);kgDrawPlayer(J);
    if(pm)drawRibbon();else for(let i=1;i<scarf.length;i++){const A=scarf[i-1],B=scarf[i];limb([A.x,A.y,A.z],[B.x,B.y,B.z],.075-i*.006,SCF.c&&i>4?SCF.c:COL.scarf)}
    marker.visible=true;marker.position.set(P.x,P.y+.02,P.z)}
   {let crowd=0;for(const z of zs){if(Math.abs(z.x-P.x)<2.2&&Math.abs(z.z-P.z)<2.2&&++crowd>5)break}pin.visible=crowd>5&&!XRS.on/* en la mesa, encima va la barra de vida */;if(pin.visible){pin.position.set(P.x,P.y+2.6+Math.sin(time*5)*.08,P.z);pin.rotation.y=time*2}}

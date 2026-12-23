@@ -30,7 +30,7 @@ const IU=()=>window.INKS?INKS.u:(IU.d||(IU.d={on:{value:0},wModel:{value:.028},o
    primero las del dispositivo (localStorage 'stickronin_mfix_<nombre>'), si no, models/<nombre>_fix.json (si el _rig.json dice hasFix) */
 const FIXKEY=n=>'stickronin_mfix_'+n;
 // versión de los archivos de modelos: SÚBELA (aquí y en el ?v= de las etiquetas <script> de las páginas) cada vez que cambien los modelos o este archivo
-const AV='20261215a',vq=u=>u+'?v='+AV;
+const AV='20261223a',vq=u=>u+'?v='+AV;
 async function loadFix(name,url,rig){let f=null;try{f=JSON.parse(localStorage.getItem(FIXKEY(name))||'null')}catch(_){}
  if(!f&&rig.hasFix){try{const r=await fetch(vq(url.replace(/\.glb$/,'_fix.json')));if(r.ok)f=await r.json()}catch(_){}}return f}
 function mk(cfg){
@@ -75,6 +75,7 @@ ZM.load=async function(url,scene,lods){
   url=url.split('?')[0];const rig=await (await fetch(vq(url.replace(/\.glb$/,'_rig.json')))).json();
   if(rig.segs){SG=rig.segs;NSm=SG.length;TWm=NSm*4;NJ=rig.RJ.length;ENC=rig.enc||10;CEN=rig.center==null?3:rig.center;PQm=Array.from({length:NJ*NJ},()=>Q());
    if(rig.K)ZM.K=rig.K;if(rig.smin)ZM.smin=rig.smin;if(rig.smax)ZM.smax=rig.smax;ZM.SEGS=SG;ZM.TW=TWm;ZM.ups=rig.up}
+  if(rig.skel){if(!window.SRRIG||!window.RONIN)throw new Error('faltan engine/ronin-rig.js y models/ronin-clips.js');ZM.skel=SRRIG.makeRig(Object.assign({},RONIN,{K:ZM.K,skel:rig.skel}));ZM.sol=SRRIG.newSolve()}
   const {g,seg,n,src,palI}=await readGeo(url);setPal(g,rig,palI);
   ZM.name=url.split('/').pop().replace(/\.glb$/,'');const fix=await loadFix(ZM.name,url,rig);ZM.fix=fix;
   if(fix&&fix.w&&fix.n&&fix.n!==n){console.warn('[zmodel] el modelo cambió: se ignoran los pesos pintados a mano de',url);fix.w=null}
@@ -136,14 +137,15 @@ ZM.load=async function(url,scene,lods){
 };
 // punto de referencia para elegir LOD (cada fotograma, antes de añadir cuerpos)
 ZM.lodAt=function(x,z,k){ZM.lodOn=true;ZM.lx=x;ZM.lz=z;ZM.lodS=k||1};
-ZM.setRig=function(RJ,root){ZM.RJ=RJ.map(v=>new THREE.Vector3(...v));ZM.roots=SG.map(([a,b,par])=>par?new THREE.Vector3(...root[segKey(a,b)]):null)};
+ZM.setRig=function(RJ,root){root=root||{};ZM.RJ=RJ.map(v=>new THREE.Vector3(...v));ZM.roots=SG.map(([a,b,par])=>par&&root[segKey(a,b)]?new THREE.Vector3(...root[segKey(a,b)]):null)};
 ZM.SEGS=SEGS;ZM.TW=TW;ZM.FIXKEY=FIXKEY;
 ZM.begin=function(){ZM.n=0;for(const P of ZM.parts)P.n=0;ZM.lodN[0]=ZM.lodN[1]=ZM.lodN[2]=0};
 /* añade un cuerpo: J = 12 puntos en el mundo, yaw = hacia dónde mira, s = escala, vis = Set de tramos visibles (null = todos), col = THREE.Color, dis = ceniza 0..1,
-   lod = forzar un nivel (si no, por distancia a ZM.lodAt) */
-ZM.add=function(J,yaw,s,vis,col,dis,lod){if(!ZM.ready||ZM.n>=ZM.cap)return false;
+   lod = forzar un nivel (si no, por distancia a ZM.lodAt), o = datos para el esqueleto de huesos (ver addSkel) */
+ZM.add=function(J,yaw,s,vis,col,dis,lod,o){if(!ZM.ready||ZM.n>=ZM.cap)return false;
  for(let i=0;i<NJ;i++){const j=J[i];if(!j||j[0]!==j[0]){const b=J[CEN]&&J[CEN][0]===J[CEN][0]?J[CEN]:null;if(!b)return false;J=J.map(x=>x&&x[0]===x[0]?x:b);break}}
  const row=ZM.n++,k=ZM.K*(s||1),RJ=ZM.RJ,D=ZM.data;_qy.setFromAxisAngle(YAX,yaw||0);
+ if(ZM.skel)addSkel(row,J,yaw||0,s||1,vis,o);else{
  let vcx=0,vcy=0,vcz=0,vcn=0;
  if(vis){VISJ.fill(0,0,NJ);for(let si=0;si<NSm;si++){const [a,b]=SG[si];if(vis.has(segKey(a,b))){if(!VISJ[a]){VISJ[a]=1;vcx+=J[a][0];vcy+=J[a][1];vcz+=J[a][2];vcn++}if(!VISJ[b]){VISJ[b]=1;vcx+=J[b][0];vcy+=J[b][1];vcz+=J[b][2];vcn++}}}if(vcn){vcx/=vcn;vcy/=vcn;vcz/=vcn}else{vcx=J[CEN][0];vcy=J[CEN][1];vcz=J[CEN][2]}}
  for(let si=0;si<NSm;si++){const [a,b,par]=SG[si],off=(row*TWm+si*4)*4;
@@ -175,11 +177,23 @@ ZM.add=function(J,yaw,s,vis,col,dis,lod){if(!ZM.ready||ZM.n>=ZM.cap)return false
   // matriz = T(anclaje) · estirado a lo largo del tramo · R · S(k) · T(-anclaje de reposo)
   _m.compose(_z,_q,_k.set(k,k,k));_t.makeTranslation(-ra.x,-ra.y,-ra.z);_m.multiply(_t);
   if(Math.abs(f-1)>.02){const u=_d,g=f-1;_s.set(1+g*u.x*u.x,g*u.x*u.y,g*u.x*u.z,0,g*u.y*u.x,1+g*u.y*u.y,g*u.y*u.z,0,g*u.z*u.x,g*u.z*u.y,1+g*u.z*u.z,0,0,0,0,1);_m.premultiply(_s)}
-  const e=_m.elements;e[12]+=anchor.x;e[13]+=anchor.y;e[14]+=anchor.z;D.set(e,off)}
+  const e=_m.elements;e[12]+=anchor.x;e[13]+=anchor.y;e[14]+=anchor.z;D.set(e,off)}}
  const np=ZM.parts.length;let L=0;
  if(lod!=null)L=lod;else if(np>1&&ZM.lodOn){const dx=J[CEN][0]-ZM.lx,dz=J[CEN][2]-ZM.lz,d=Math.sqrt(dx*dx+dz*dz)/((s||1)*ZM.lodS);L=d<ZM.lodD[0]?0:d<ZM.lodD[1]?1:2}
  if(L>np-1)L=np-1;const P=ZM.parts[L],i=P.n++;ZM.lodN[L]++;
  P.body.array[i]=row;P.mesh.setColorAt(i,col||ZM.base);P.dis.array[i]=dis||0;return true};
+/* protagonista (rig.skel): 22 huesos de Mixamo de largo fijo, colocados por SRRIG.solve a partir de los 12 puntos. o = { ref, wT, wA, wL, tw, live, blade }:
+   la pose de la animación y cuánto manda en cada parte (index.html, roninOpt); sin o, solo los puntos (editor, taller de modelos). vis: cuerpo suelto */
+const _bm=new THREE.Matrix4(),_bt=new THREE.Matrix4(),_bq=Q(),_ba=Q(),_bp=V(),_bx=new THREE.Vector3(1,0,0);
+function addSkel(row,J,yaw,s,vis,o){const K=ZM.skel,D=ZM.data,O=J[3],c=Math.cos(yaw),sn=Math.sin(yaw),M=[];
+ for(let i=0;i<12;i++){const x=(J[i][0]-O[0])/s,y=(J[i][1]-O[1])/s,z=(J[i][2]-O[2])/s;M[i]=[c*x-sn*z,y,sn*x+c*z]}
+ /* voltereta (o.flip, radianes): los puntos llegan ya girados; se deshace el giro, se coloca el cuerpo y se gira entero */
+ const th=o&&o.flip||0;if(th){const ct=Math.cos(th),st=Math.sin(th);for(const p of M){const y=p[1],z=p[2];p[1]=y*ct+z*st;p[2]=z*ct-y*st}}
+ const S=SRRIG.solve(K,M,o||(vis?{live:false}:null),ZM.sol),G=S.G;ZM.miss=S.miss;_qy.setFromAxisAngle(YAX,yaw);if(th)_qy.multiply(_ba.setFromAxisAngle(_bx,th));
+ for(let b=0;b<NSm;b++){const off=(row*TWm+b*4)*4,p=S.pos[b],h=K.meshHead[b],A=K.A[b];
+  _bp.set(p[0],p[1],p[2]).multiplyScalar(s).applyQuaternion(_qy);_bp.x+=O[0];_bp.y+=O[1];_bp.z+=O[2];
+  if(vis&&!vis.has(segKey(SG[b][0],SG[b][1]))){D.fill(0,off,off+16);D[off+12]=_bp.x;D[off+13]=_bp.y;D[off+14]=_bp.z;continue}
+  _bq.set(G[b*4],G[b*4+1],G[b*4+2],G[b*4+3]).premultiply(_qy).multiply(_ba.set(A[0],A[1],A[2],A[3]));_bm.compose(_bp,_bq,_k.setScalar(ZM.K*s));_bm.multiply(_bt.makeTranslation(-h[0],-h[1],-h[2]));D.set(_bm.elements,off)}}
 ZM.end=function(){if(!ZM.ready)return;
  const gl=ZM.ink?(ZM.wash?0:(window.INKS?INKS.v.eGlow:.015)):ZM.glow;ZM.mat.emissive.setScalar(gl);ZM.tex.needsUpdate=true;
  for(const P of ZM.parts){P.mesh.count=P.n;P.mesh.visible=P.n>0;P.outline.count=P.n;P.outline.visible=ZM.ink&&P.n>0;if(P.xray){P.xray.count=P.n;P.xray.visible=ZM.xrayU.value>.01&&P.n>0}
