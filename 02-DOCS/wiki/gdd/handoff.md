@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-23T12:00:00+01:00
+timestamp: 2026-12-23T12:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,13 +13,20 @@ timestamp: 2026-12-23T12:00:00+01:00
 
 ---
 
-## Ahora mismo · El rōnin con esqueleto de Mixamo (23 dic 2026, Claude Code)
+## Ahora mismo · v1.9 preparada en `dev` (23 dic 2026, Claude Code)
+- **Daniel, tras la lista de qué probar:** «Creo que va bien todo».
+- **Construido:** número, fecha y notas de la v1.9. Ficha: [publicar-v1-9](../ftd/publicar-v1-9.md).
+- **Probado:** 418 unitarias, las 15 `verify-*.mjs` y la web oficial simulada en móvil (cinco mapas, sin errores ni archivos que falten).
+- **No tocado:** `main` (sigue la v1.8.1), equilibrio y contenido. En la web oficial, el protagonista 3D y los números de daño siguen apagados por defecto.
+- **Sin medir:** fps en un Android.
+- **Siguiente paso exacto:** Daniel dice si se publica en `main`. Después, R1.
+
+### El rōnin con esqueleto de Mixamo (23 dic 2026, Claude Code)
 - **Lo pidió Daniel.** Adelanta r2-2, r2-3, r2-4 y r2-9. R1 sigue sin empezar. Rama `r0-ciudad`, carpeta `.worktrees/stick-ronin-r0`.
 - **Construido:** 22 huesos de largo fijo y 18 animaciones de Mixamo para moverse. Ficha: [ronin-esqueleto-mixamo](../ftd/ronin-esqueleto-mixamo.md).
 - **No tocado:** los ataques, cargas y especiales (la puerta r2-6 sigue: Daniel aprueba la katana primero), los zombis y los jefes.
 - **Probado:** unitarias, `verify-ronin.mjs` con las 12 armas, las demás `verify-*.mjs` y el robot. Capturas de correr, saltar, rodar, trepar, voltereta y muerte.
 - **Sin probar:** Android y gafas de verdad.
-- **Siguiente paso exacto:** Daniel lo prueba en su Android junto con `r0-5`. **R1 no empieza hasta que él lo diga.**
 - **Aviso:** si cambias `P.J`, `targetPose` o `poseStep`, pasa `node tests/e2e/verify-ronin.mjs` (10 s).
 
 ### Fase R0, la ciudad no te atasca (22-23 dic 2026, Claude Code)
@@ -29,7 +36,6 @@ timestamp: 2026-12-23T12:00:00+01:00
 - **r0-3 hecha:** el robot (`tests/e2e/playtest-bot.mjs`) encuentra Chrome en cualquier equipo, juega sin dibujar, corre en círculos y avisa si una oleada se cuelga 150 s. Al usarlo salieron fallos del juego, ya arreglados: onis, minijefes y Ō-oni parados tras un muro (`ykSteer`, `ooniLeap`: ahora salta también a azoteas), arqueros tapados que no buscaban sitio (`kgZAI`) y especiales de la kama y el shuriken que te dejaban dentro del muro del borde (`blinkTo`). Además, el Ō-oni ya baja de un tejado bajo si estás justo debajo, y caer por fuera del borde ya no te deja metido en la terraza (`edgeBack`). El ciempiés de la oleada 15 se quedaba parado 1 de cada 5 veces; ahora trepa por encima de lo que le estorba (118 de 118 llegan, antes 97). Karura (oleada 10) se quedaba en las escaleras y casi nunca te alcanzaba desde lejos (21 de 118); ahora vuela a un claro junto a ti si no avanza (`karuraClear`, 118 de 118). Un zombi lanzado al canto de un escalón se quedaba aturdido para siempre, y otro daba saltitos contra el zócalo de una casa (80 de 80 las rodean, antes 72).
 - **r0-4 hecha:** no fallaba el juego, sino las pruebas. Fragua: se abría la forja a mitad de prueba porque la oleada estaba vacía. Contratos: el zombi de prueba salía acorazado el 6 % de las veces y el juego seguía corriendo entre comprobaciones. 20 de 20 repeticiones en verde con el equipo cargado. Mesa AR: un golpe apartaba al jugador del arma del suelo y la tarjeta se cerraba, como debe; la prueba deja otra a sus pies (11 de 12; en la otra se cayó Chrome solo). Dos pruebas unitarias largas tienen más de 5 s de margen.
 - **Probado:** `node tests/e2e/verify-ciudad.mjs` y las demás `verify-*.mjs`. Robot con el código final: 72 partidas (40 con cuenta nueva y 32 con el árbol al máximo), ninguna oleada colgada y ningún error. Monstruos de incursión: 144 de 144 llegan (antes 113). Ō-oni: 36 de 36 (antes 19).
-- **Siguiente paso exacto:** `r0-5`, Daniel lo prueba en su Android. **R1 no empieza hasta que él lo diga.**
 - **Para R3:** en lo alto de la pagoda (22-27 m) ningún enemigo sube: es un sitio seguro. Correr sigue bastando para que casi no te den.
 - **Avisos:** las fases van de una en una. Las cifras marcadas como propuesta las confirma Daniel. Sin mapas, jefes ni armas nuevos hasta cerrar R3.
 - **Sin probar:** nada de esto se ha medido en un Android real.

@@ -26,15 +26,15 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.8.1 publicada en main; Campaña 2 completa en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-23 12:00",
-    updatedBy: "Claude Code — el rōnin tiene esqueleto y animaciones de Mixamo",
+    updatedAt: "2026-12-23 12:30",
+    updatedBy: "Claude Code — v1.9 preparada en dev",
     activePhaseId: "r0-ciudad",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Fase R0 hecha y en dev (falta r0-5). El rōnin ya tiene esqueleto de Mixamo y 18 animaciones para moverse.",
-    nextExactStep: "Daniel prueba en su Android la ciudad (r0-5) y las animaciones nuevas del rōnin. No empezar R1 ni publicar en main hasta que él lo diga.",
+    whereWeLeftOff: "Fase R0 hecha. La v1.9 está preparada y probada en dev; main sigue en la v1.8.1.",
+    nextExactStep: "Daniel dice si se publica la v1.9 en main (r0-5). Después, R1: el editor enseña lo que hace el juego.",
     builtNow: [
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -56,7 +56,7 @@ window.ROADMAP_DATA = {
       "Apertura dopaminérgica de cofres 箱: anticipación squash-and-stretch + crescendo pentatónico Yo + redoble taiko + micro-silencio antes del estallido, haz de luz + fuente física de monedas koban y tinta en canvas, ruleta con desaceleración exponencial y clic por cada premio, sello hanko + puntos de nivel animados, toque para saltar y botón 金箱 Probar cofre en Dojo"
     ],
     notBuiltYet: [
-      "R0: que Daniel lo pruebe en su Android (r0-5)",
+      "R0: publicar la v1.9 en main, con el sí de Daniel (r0-5)",
       "R1: editor fiel al juego y cómodo con el dedo",
       "R2: posturas propias, tronco que gira, ataques exagerados y cámara",
       "R3: enemigos que alcanzan a quien corre y tope al poder del árbol",
@@ -156,9 +156,9 @@ window.ROADMAP_DATA = {
           id: "r0-5",
           title: "Probar la Campaña 2 en Android y publicar la v1.9",
           tag: "Publicar",
-          status: "pending",
+          status: "in_progress",
           owner: "Daniel + Agente",
-          notes: "Puerto, Fragua, Eclipse y despertar. A main solo con el sí de Daniel."
+          notes: "Daniel, 23 dic: «Creo que va bien todo». v1.9 preparada en dev y pruebas en verde. Falta su sí para publicar en main. Ficha: 02-DOCS/wiki/ftd/publicar-v1-9.md."
         }
       ]
     },
@@ -664,6 +664,20 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-23 12:30",
+      agent: "Claude Code",
+      phase: "R0 · r0-5",
+      done: "v1.9 preparada en dev: número, fecha y notas. 418 pruebas unitarias y las 15 del juego en verde. Simulada la web oficial en móvil: los cinco mapas sin errores y sin archivos que falten.",
+      notDone: "Sin publicar en main: falta el sí de Daniel. Sin medir fps en un Android.",
+      next: "Con su sí, unir dev en main y comprobar la web oficial. Después, R1.",
+      files: [
+        "index.html",
+        "version.json",
+        "package.json",
+        "02-DOCS/wiki/ftd/publicar-v1-9.md"
+      ]
+    },
     {
       date: "2026-12-23 12:00",
       agent: "Claude Code",
