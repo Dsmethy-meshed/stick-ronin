@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-10T22:00:00+01:00
+timestamp: 2026-12-23T22:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,58 @@ timestamp: 2026-12-10T22:00:00+01:00
 
 ---
 
-## Ahora mismo · Campaña 2 en marcha (15 dic 2026, Claude Code)
+## Ahora mismo · R1, el editor enseña lo que hace el juego (en `dev`, 23 dic 2026, Claude Code)
+- **Ficha:** [editor-fiel-al-juego](../ftd/editor-fiel-al-juego.md). Hechas r1-1, r1-2, r1-3, r1-4, r1-6 y r1-7.
+- **Construido:** un reproductor único (`SRKF`), toques que no mueven, codos activados de serie, física fiel, Quieto / Corriendo y ocho huecos nuevos.
+- **No tocado:** daños, enemigos, mapas, jefes y botones del juego. Las 9 animaciones de Daniel siguen iguales.
+- **Medido:** arrastrar con la CPU ×4 va sin tirones; solo el primer arrastre tras abrir tarda ~0,25 s.
+- **Sin probar:** Android de verdad.
+- **Aviso:** no escribas otro muestreo de clips en el editor ni en el juego; todo pasa por `src/engine/anim-sample.js`. Si lo tocas, pasa las cuatro `verify-editor-*.mjs`.
+- **Siguiente paso exacto:** el sí o no de Daniel al boceto `02-DOCS/raw/bocetos/2026-12-23-editor.png` (r1-5) y su prueba en Android (r1-8). R2 no empieza hasta cerrar esa puerta.
+
+## Antes · v1.9 publicada en `main` (23 dic 2026, Claude Code)
+- **Daniel:** «Publicalo todo en main también». Sale todo lo que había en `dev`: Campaña 2, R0, esqueleto de Mixamo y salto de obstáculos. Ficha: [publicar-v1-9](../ftd/publicar-v1-9.md).
+- **Probado antes de publicar:** 420 unitarias, las 16 `verify-*.mjs` y la web oficial simulada en móvil (cinco mapas).
+- **No tocado:** en la web oficial, el protagonista 3D y los números de daño siguen apagados por defecto.
+- **Sin medir:** fps en un Android.
+- **Siguiente paso exacto:** R1 (editor), **solo cuando Daniel lo diga**.
+
+### Saltar obstáculos con las dos manos (23 dic 2026, Claude Code)
+- **Lo pidió Daniel.** La animación de saltar obstáculos pequeños es la de su otro proyecto, con mano izquierda y mano derecha. Ficha: [ronin-esqueleto-mixamo](../ftd/ronin-esqueleto-mixamo.md).
+- **Construido:** clip `valla` y su espejo, elección de mano, mano clavada en el borde y arma a la espalda que gira con el cuerpo.
+- **No tocado:** cuándo salta, cuánto tarda y a dónde llega; trepar muros altos; ataques.
+- **Probado:** 420 unitarias, las 16 `verify-*.mjs` (nueva: `verify-vault.mjs`), el robot y capturas con las 12 armas.
+- **Sin probar:** Android y gafas de verdad.
+- **Aviso:** si cambias `P.vault`, `targetPose` o `poseStep`, pasa `verify-vault.mjs` y `verify-ronin.mjs`.
+
+### v1.9 preparada en `dev` (23 dic 2026, Claude Code)
+- **Daniel, tras la lista de qué probar:** «Creo que va bien todo».
+- **Construido:** número, fecha y notas de la v1.9. Ficha: [publicar-v1-9](../ftd/publicar-v1-9.md).
+- **Probado:** 418 unitarias, las 15 `verify-*.mjs` y la web oficial simulada en móvil (cinco mapas, sin errores ni archivos que falten).
+- **No tocado:** equilibrio y contenido. En la web oficial, el protagonista 3D y los números de daño siguen apagados por defecto.
+- **Sin medir:** fps en un Android.
+
+### El rōnin con esqueleto de Mixamo (23 dic 2026, Claude Code)
+- **Lo pidió Daniel.** Adelanta r2-2, r2-3, r2-4 y r2-9. R1 sigue sin empezar. Rama `r0-ciudad`, carpeta `.worktrees/stick-ronin-r0`.
+- **Construido:** 22 huesos de largo fijo y 18 animaciones de Mixamo para moverse. Ficha: [ronin-esqueleto-mixamo](../ftd/ronin-esqueleto-mixamo.md).
+- **No tocado:** los ataques, cargas y especiales (la puerta r2-6 sigue: Daniel aprueba la katana primero), los zombis y los jefes.
+- **Probado:** unitarias, `verify-ronin.mjs` con las 12 armas, las demás `verify-*.mjs` y el robot. Capturas de correr, saltar, rodar, trepar, voltereta y muerte.
+- **Sin probar:** Android y gafas de verdad.
+- **Aviso:** si cambias `P.J`, `targetPose` o `poseStep`, pasa `node tests/e2e/verify-ronin.mjs` (10 s).
+
+### Fase R0, la ciudad no te atasca (22-23 dic 2026, Claude Code)
+- **Plan:** [Que se sienta bien](../planes/que-se-sienta-bien.md). Rama `r0-ciudad`, carpeta `.worktrees/stick-ronin-r0` (una regla del proyecto no deja crearla fuera de `.worktrees/`).
+- **r0-1 hecha:** `moveBody` ya no empuja a nadie bajo el suelo ni dentro de la terraza que pisa; si no hay salida, vuelve a la última posición válida. Además, por debajo de -0,6 el jugador vuelve a `P.safe`.
+- **r0-2 hecha:** quien lleva medio segundo sin avanzar busca un camino andando (`navStep` en `index.html`; `navTo`, `navNext` y `navLine` en `src/engine/physics.js`) y rodea el obstáculo. El cálculo es uno para todos y va a trozos de `NAV.max` casillas por paso. `wStuck` cuenta como atascado a quien está cerca pero con un muro en medio. En `forZ`, quien trepa un muro lo corona antes de lanzarse (antes chocaba y caía una y otra vez).
+- **r0-3 hecha:** el robot (`tests/e2e/playtest-bot.mjs`) encuentra Chrome en cualquier equipo, juega sin dibujar, corre en círculos y avisa si una oleada se cuelga 150 s. Al usarlo salieron fallos del juego, ya arreglados: onis, minijefes y Ō-oni parados tras un muro (`ykSteer`, `ooniLeap`: ahora salta también a azoteas), arqueros tapados que no buscaban sitio (`kgZAI`) y especiales de la kama y el shuriken que te dejaban dentro del muro del borde (`blinkTo`). Además, el Ō-oni ya baja de un tejado bajo si estás justo debajo, y caer por fuera del borde ya no te deja metido en la terraza (`edgeBack`). El ciempiés de la oleada 15 se quedaba parado 1 de cada 5 veces; ahora trepa por encima de lo que le estorba (118 de 118 llegan, antes 97). Karura (oleada 10) se quedaba en las escaleras y casi nunca te alcanzaba desde lejos (21 de 118); ahora vuela a un claro junto a ti si no avanza (`karuraClear`, 118 de 118). Un zombi lanzado al canto de un escalón se quedaba aturdido para siempre, y otro daba saltitos contra el zócalo de una casa (80 de 80 las rodean, antes 72).
+- **r0-4 hecha:** no fallaba el juego, sino las pruebas. Fragua: se abría la forja a mitad de prueba porque la oleada estaba vacía. Contratos: el zombi de prueba salía acorazado el 6 % de las veces y el juego seguía corriendo entre comprobaciones. 20 de 20 repeticiones en verde con el equipo cargado. Mesa AR: un golpe apartaba al jugador del arma del suelo y la tarjeta se cerraba, como debe; la prueba deja otra a sus pies (11 de 12; en la otra se cayó Chrome solo). Dos pruebas unitarias largas tienen más de 5 s de margen.
+- **Probado:** `node tests/e2e/verify-ciudad.mjs` y las demás `verify-*.mjs`. Robot con el código final: 72 partidas (40 con cuenta nueva y 32 con el árbol al máximo), ninguna oleada colgada y ningún error. Monstruos de incursión: 144 de 144 llegan (antes 113). Ō-oni: 36 de 36 (antes 19).
+- **Para R3:** en lo alto de la pagoda (22-27 m) ningún enemigo sube: es un sitio seguro. Correr sigue bastando para que casi no te den.
+- **Avisos:** las fases van de una en una. Las cifras marcadas como propuesta las confirma Daniel. Sin mapas, jefes ni armas nuevos hasta cerrar R3.
+- **Sin probar:** nada de esto se ha medido en un Android real.
+- **Registro completo:** [2026-12-22-r0-ciudad](../../raw/worklog/2026-12-22-r0-ciudad.md).
+
+## Relevo anterior · Campaña 2 (15 dic 2026, Claude Code)
 - **En `dev`:** c2-1 (fallos de la auditoría), c2-2 y c2-3 (equilibrio y dioses; sin partidas largas de comprobación) y c2-6 (objetivos dentro de la oleada), y c2-10 (sellos de calamidad, sello dorado y altar), los modelos del cangrejo, el coloso marino y el rey oni (sin usar aún), c2-7 (mapa del Puerto Fantasma con marea, cangrejo acorazado y jefe Umibōzu) y c2-4 (el poder se ve en arma, estela, rōnin y cartas; el adorno del shinobi apenas se ve). También los modelos de Puerto y Fragua (43 piezas), aún sin usar en el juego; flojas: `mena_volcanica` (rehacer), `craneo_oni` y `puerta_oni`. Prueba: `node tests/e2e/verify-c2.mjs`.
 - **También en `dev` (15 dic):** c2-5 (despertar de armas, 12 evoluciones) y c2-8 (Fragua volcánica, mapa 3, con escoria y menas volcánicas, y el jefe Shuten-dōji con dos fases).
 - **También en `dev` (15 dic, tarde):** c2-9 (Eclipse del santuario roto, mapa 4, con clima de dioses corruptos y el jefe Yamata-no-Orochi). **La Campaña 2 está completa en `dev`.**
