@@ -39,6 +39,14 @@ describe('SRRIG: esqueleto de 22 huesos del protagonista', () => {
     const J = GUARD.map((p) => p.slice()); J[5] = [0.5, 1.3, 0.2]; J[7] = [0.45, 1.25, 0.25]; const S = R.solve(rig, J, {}), yaw = (b) => { const v = R.qrot(q(S.G, b), [0, 0, 1]); return Math.atan2(v[0], v[2]); };
     expect(yaw(3)).toBeGreaterThan(0.35); expect(Math.abs(yaw(0))).toBeLessThan(yaw(3) * 0.5);
   });
+  it('el espejo cambia izquierda por derecha sin tocar nada más, y dos veces devuelve la misma pose', () => {
+    const TW = [0, 1, 2, 3, 6, 7, 4, 5, 10, 11, 8, 9];
+    for (const u of [0, 0.3, 0.6, 1]) {
+      const a = R.sample(rig, 'valla', u, R.newPose()), J = R.joints(rig, a), b = R.mirror(R.copyPose(R.newPose(), a)), M = R.joints(rig, b);
+      for (let j = 0; j < 12; j++) { expect(M[j][0]).toBeCloseTo(-J[TW[j]][0], 1); expect(M[j][1]).toBeCloseTo(J[TW[j]][1], 1); expect(M[j][2]).toBeCloseTo(J[TW[j]][2], 1); }
+      const c = R.mirror(b); for (let k = 0; k < a.G.length; k++) expect(c.G[k]).toBeCloseTo(a.G[k], 6);
+    }
+  });
   it('un cuerpo suelto boca abajo no da puntos inválidos', () => {
     const J = GUARD.map((p) => [p[0], 1.6 - p[1], p[2]]), S = R.solve(rig, J, { live: false }); bonesOK(S); for (const p of S.pos) for (const v of p) expect(Number.isFinite(v)).toBe(true);
   });

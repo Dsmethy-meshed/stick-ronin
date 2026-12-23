@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import '../../models/ronin-clips.js';
 import * as R from '../../src/engine/ronin-rig.js';
-import { createAnim, step } from '../../src/engine/ronin-anim.js';
+import { createAnim, step, vaultAt, vaultGrip } from '../../src/engine/ronin-anim.js';
 
 const rig = R.makeRig(globalThis.RONIN), DT = 1 / 60;
 const base = { dt: DT, sp: 0, vx: 0, vz: 0, ground: true, vy: 0, landV: 0, skid: false, dash: null, busy: false, ninja: 0.5 };
@@ -27,6 +27,16 @@ describe('SRANIM: animaciones del protagonista', () => {
     run(1.1, (t) => ({ ...go(6), ground: false, vy: -24 * t })); run(0.7, (t) => ({ ...go(6), landV: t < 0.01 ? 22 : 0 })); run(0.8, (t) => ({ ground: false, vy: 10 - 24 * t })); run(0.6, (t) => ({ landV: t < 0.01 ? 9 : 0, stop: true })); run(0.3, (t) => ({ ...go(5), skid: true, skidK: t / 0.3 }));
     for (const k of ['suelo', 'aire', 'dash', 'impulso', 'frenar', 'rodar', 'aterriza', 'aterriza_c', 'derrape']) expect([...seen]).toContain(k);
     expect(worst, who).toBeLessThan(0.5);
+  });
+  it('saltar una valla: con la izquierda y con la derecha, entra y sale sin tirones y sigue corriendo', () => {
+    for (const right of [false, true]) for (const onto of [false, true]) {
+      const A = createAnim(); let prev = null, worst = 0; const run = (n, f) => { for (let i = 0; i < n; i++) { const J = R.joints(rig, step(rig, A, { ...base, ...go(6.8), ...f(i / n) })); if (prev) for (let j = 0; j < 12; j++) worst = Math.max(worst, d3(J[j], prev[j])); prev = J; } };
+      run(60, () => ({})); run(26, (u) => ({ vault: { u, onto, right } })); expect(A.key).toBe('valla');
+      run(1, () => ({})); expect(A.key).toBe(onto ? 'aterriza_c' : 'suelo'); run(40, () => ({})); expect(worst, `${right} ${onto}`).toBeLessThan(0.55);
+    }
+    /* la mano se clava a mitad y está suelta al entrar y al salir */
+    for (const o of [false, true]) { expect(vaultAt(0, o).hand).toBe(0); expect(vaultAt(0.4, o).hand).toBe(1); expect(vaultAt(1, o).hand).toBe(0); expect(vaultAt(1, o).end).toBe(1); }
+    expect(vaultGrip(rig)).toBeGreaterThan(0.6);
   });
   it('el dash y el salto cambian la pose al instante: en 3 fotogramas ya es la suya', () => {
     const A = createAnim(); for (let i = 0; i < 30; i++) step(rig, A, { ...base, ...go(6) });

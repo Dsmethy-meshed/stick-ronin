@@ -86,6 +86,12 @@ export function mixPose(out, a, b, k, from = 0, to = NB) {
   return out;
 }
 /* posición de cada hueso de una pose */
+/* la misma pose en el espejo (izquierda por derecha): los giros son respecto a la pose en T, que es simétrica */
+const TWIN = [0, 1, 2, 3, 4, 5, 10, 11, 12, 13, 6, 7, 8, 9, 18, 19, 20, 21, 14, 15, 16, 17];
+export function mirror(a) {
+  const G = a.G.slice(); for (let b = 0; b < NB; b++) { const i = b * 4, j = TWIN[b] * 4; a.G[i] = G[j]; a.G[i + 1] = -G[j + 1]; a.G[i + 2] = -G[j + 2]; a.G[i + 3] = G[j + 3]; }
+  a.h[0] = -a.h[0]; return a;
+}
 export function fk(rig, pose, P) { P = P || []; for (let b = 0; b < NB; b++) { const p = rig.par[b]; P[b] = p < 0 ? [pose.h[0], pose.h[1], pose.h[2]] : add(P[p], qrot(get(pose.G, p), rig.off[b])); } return P; }
 /* los 12 puntos del juego (en espacio modelo): manos = centro del puño, pies = planta bajo el tobillo */
 export function joints(rig, pose, P) {
@@ -183,4 +189,4 @@ export function solve(rig, J, o, out) {
   return out;
 }
 
-if (typeof window !== 'undefined') window.SRRIG = { NB, ARM_B, LEG_B, makeRig, sample, mixPose, newPose, copyPose, fk, joints, newSolve, solve, qmul, qrot, qmix, qang };
+if (typeof window !== 'undefined') window.SRRIG = { NB, ARM_B, LEG_B, makeRig, sample, mixPose, newPose, copyPose, mirror, fk, joints, newSolve, solve, qmul, qrot, qmix, qang };

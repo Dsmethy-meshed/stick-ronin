@@ -26,15 +26,15 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.8.1 publicada en main; Campaña 2 completa en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-23 12:30",
-    updatedBy: "Claude Code — v1.9 preparada en dev",
+    updatedAt: "2026-12-23 20:15",
+    updatedBy: "Claude Code — saltar obstáculos con mano izquierda o derecha",
     activePhaseId: "r0-ciudad",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Fase R0 hecha. La v1.9 está preparada y probada en dev; main sigue en la v1.8.1.",
-    nextExactStep: "Daniel dice si se publica la v1.9 en main (r0-5). Después, R1: el editor enseña lo que hace el juego.",
+    whereWeLeftOff: "Fase R0 hecha. La v1.9 está preparada en dev, ahora también con el salto de obstáculos nuevo; main sigue en la v1.8.1.",
+    nextExactStep: "Daniel prueba el salto y dice si se publica la v1.9 en main (r0-5). Después, R1: el editor enseña lo que hace el juego.",
     builtNow: [
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -324,7 +324,7 @@ window.ROADMAP_DATA = {
           tag: "Animación",
           status: "done",
           owner: "Claude Code",
-          notes: "Hecho, a petición de Daniel antes de R1. Carrera, guardia y salto de Mixamo; cada arma se lleva a su manera. Falta que lo pruebe en su Android."
+          notes: "Hecho, a petición de Daniel antes de R1. Esqueleto y animaciones de Mixamo; saltar obstáculos pequeños con mano izquierda o derecha. Falta que lo pruebe en su Android."
         }
       ]
     },
@@ -664,6 +664,22 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-23 20:15",
+      agent: "Claude Code",
+      phase: "R2 · r2-9",
+      done: "Saltar obstáculos pequeños usa la animación del otro proyecto de Daniel, con mano izquierda y mano derecha. En diagonal apoya la más cercana al muro. La mano no resbala, las piernas no atraviesan el muro y el arma gira con el cuerpo.",
+      notDone: "Sin probar en Android ni en gafas de verdad. Trepar muros altos sigue igual.",
+      next: "Daniel prueba el salto y dice si se publica la v1.9 en main (r0-5). Después, R1: el editor enseña lo que hace el juego.",
+      files: [
+        "index.html",
+        "src/engine/ronin-anim.js",
+        "src/engine/ronin-rig.js",
+        "models/ronin-clips.js",
+        "tests/e2e/verify-vault.mjs",
+        "02-DOCS/wiki/ftd/ronin-esqueleto-mixamo.md"
+      ]
+    },
     {
       date: "2026-12-23 12:30",
       agent: "Claude Code",

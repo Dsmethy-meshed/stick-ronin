@@ -16,5 +16,6 @@
  "aterriza_c":{"src":"Fall_A_Land_To_Run_Forward","de":1,"a":28},
  "rodar":    {"src":"caida_con_rotacion","de":10,"a":42},
  "dash":     {"src":"Crouched_To_Sprinting","de":5,"a":15},
+ "valla":    {"src":"Jumping","de":8,"a":30},
  "muro":     {"src":"Wall_Run","de":8,"a":30}
 }
