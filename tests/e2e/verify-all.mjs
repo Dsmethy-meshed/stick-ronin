@@ -238,13 +238,15 @@ async function main() {
       const bal = api.balanceCurrent();
       const rec = api.recalcBody();
       api.setPin('fL', 'on');
-      api.toggleArcs();
-      api.toggleArcs();
+      api.togglePhys();
+      const phys = api.getPhys();
+      api.togglePhys();
       await api.setModel('p');
       const com = api.getCom();
       return {
         before,
         presetOk,
+        physOk: Boolean(phys && phys.on) && !api.getFlags().phys,
         presetsCount: Object.keys(SRAutoPose.COMBAT_POSES).length,
         balOk: Boolean(bal && Array.isArray(bal.com) && bal.com.length === 3),
         recOk: Boolean(rec && Array.isArray(rec.com) && rec.com.length === 3),
@@ -259,7 +261,7 @@ async function main() {
       return SRSFX.stats();
     });
     console.log('[E2E] editor.html unified check:', JSON.stringify({ edCheck, edSfx }));
-    if (!edCheck.presetOk || edCheck.presetsCount < 8 || !edCheck.balOk || !edCheck.recOk) {
+    if (!edCheck.physOk || !edCheck.after.showPoles || !edCheck.presetOk || edCheck.presetsCount < 8 || !edCheck.balOk || !edCheck.recOk) {
       errors.push(`editor.html SRAutoPose integration failed: ${JSON.stringify(edCheck)}`);
     }
     if (!edCheck.zmpReady) {

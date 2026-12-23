@@ -30,7 +30,7 @@ function onePlant(st, side, anim, g, ctx, can) {
   const pk = side ? 'plantR' : 'plantL', lk = side ? 'liftR' : 'liftL';
   let f = [anim[0], anim[1] + (g ?? 0) * st.w, anim[2]];
   st[lk] = Math.max(0, st[lk] - ctx.dt);
-  if (st[lk] > 0) { f[1] += Math.sin(Math.PI * (1 - st[lk] / LIFT_T)) * LIFT_H * st.w; st[pk] = null; return { f, snap: false }; }
+  if (st[lk] > 0) { f[1] += Math.sin(Math.PI * (1 - st[lk] / LIFT_T)) * LIFT_H * st.w * (ctx.legW ?? 1); st[pk] = null; return { f, snap: false }; }
   const stance = can && g != null && con;
   if (!stance) { if (st[pk] && (ctx.stance || anim[1] > RELEASE_Y)) st[pk] = null; if (!can || g == null) st[pk] = null; return { f, snap: false }; }
   f[1] = g * st.w; /* apoyado: en el suelo, sin la holgura de la animación */
