@@ -190,6 +190,19 @@ En vertical el rōnin mide entre 58 y 80 px de alto en una pantalla de 915, vist
 | Corriendo en círculos | 0–14 |
 
 Son pocas partidas: repítelas con al menos 5 por caso antes de tocar números.
+
+**Repetidas el 23 dic 2026 con R0 hecho** (robot torpe; 40 partidas con cuenta nueva, 32 con el árbol al máximo, 12 por caso de golpes):
+
+| Caso | Resultado |
+|---|---|
+| Cuenta nueva | muere casi siempre entre las oleadas 5 y 11 (37 de 40), valor central 7; una llegó viva a la 20 |
+| Árbol al máximo | llega vivo siempre: a la 10 en 12 partidas (casi siempre con más del 85 % de la vida) y a la 16 en otras 20, con la vida llena |
+| Quieto, 20 enemigos | 55–107 golpes por minuto, valor central 82 |
+| Corriendo sin rumbo | 2–30, valor central 7 |
+| Corriendo en círculos | 0–23, valor central 9 |
+
+El valor cambia mucho según el sitio: usa el valor central de 12 partidas, no una sola. Orden: `node tests/e2e/playtest-bot.mjs --test golpes --move circulos --enemies 20 --seconds 60 --runs 12 --jobs 4 --draw 0`.
+
 **No subas la dificultad a las cuentas nuevas:** ya mueren pronto. El problema está en el poder permanente y en que correr basta.
 
 ### r3-1 · Enemigos que alcanzan a quien corre

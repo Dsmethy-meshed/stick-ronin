@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-22T20:30:00+01:00
+timestamp: 2026-12-23T03:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,14 +13,17 @@ timestamp: 2026-12-22T20:30:00+01:00
 
 ---
 
-## Ahora mismo · Fase R0, la ciudad no te atasca (22 dic 2026, Claude Code)
+## Ahora mismo · Fase R0, la ciudad no te atasca (22-23 dic 2026, Claude Code)
 - **Plan:** [Que se sienta bien](../planes/que-se-sienta-bien.md). Rama `r0-ciudad`, carpeta `.worktrees/stick-ronin-r0` (una regla del proyecto no deja crearla fuera de `.worktrees/`).
 - **r0-1 hecha:** `moveBody` ya no empuja a nadie bajo el suelo ni dentro de la terraza que pisa; si no hay salida, vuelve a la última posición válida. Además, por debajo de -0,6 el jugador vuelve a `P.safe`.
 - **r0-2 hecha:** quien lleva medio segundo sin avanzar busca un camino andando (`navStep` en `index.html`; `navTo`, `navNext` y `navLine` en `src/engine/physics.js`) y rodea el obstáculo. El cálculo es uno para todos y va a trozos de `NAV.max` casillas por paso. `wStuck` cuenta como atascado a quien está cerca pero con un muro en medio. En `forZ`, quien trepa un muro lo corona antes de lanzarse (antes chocaba y caía una y otra vez).
-- **Probado:** `node tests/e2e/verify-ciudad.mjs` (`ONLY=caidas` o `ONLY=camino` para una parte). Caídas bajo el suelo: 0 en los 5 mapas. Escalinata: 48 de 48 en menos de 10 s. Sitios al azar: 278 de 282 zombis en 40 s (antes 237 de 286).
-- **Siguiente paso exacto:** `r0-3`, robot de pruebas para cualquier máquina; después `r0-4`.
+- **r0-3 hecha:** el robot (`tests/e2e/playtest-bot.mjs`) encuentra Chrome en cualquier equipo, juega sin dibujar, corre en círculos y avisa si una oleada se cuelga 150 s. Al usarlo salieron fallos del juego, ya arreglados: onis, minijefes y Ō-oni parados tras un muro (`ykSteer`, `ooniLeap`: ahora salta también a azoteas), arqueros tapados que no buscaban sitio (`kgZAI`) y especiales de la kama y el shuriken que te dejaban dentro del muro del borde (`blinkTo`). Además, el Ō-oni ya baja de un tejado bajo si estás justo debajo, y caer por fuera del borde ya no te deja metido en la terraza (`edgeBack`). El ciempiés de la oleada 15 se quedaba parado 1 de cada 5 veces; ahora trepa por encima de lo que le estorba (118 de 118 llegan, antes 97). Karura (oleada 10) se quedaba en las escaleras y casi nunca te alcanzaba desde lejos (21 de 118); ahora vuela a un claro junto a ti si no avanza (`karuraClear`, 118 de 118). Un zombi lanzado al canto de un escalón se quedaba aturdido para siempre, y otro daba saltitos contra el zócalo de una casa (80 de 80 las rodean, antes 72).
+- **Probado:** `node tests/e2e/verify-ciudad.mjs` y las demás `verify-*.mjs`. Robot con el código final: 72 partidas (40 con cuenta nueva y 32 con el árbol al máximo), ninguna oleada colgada y ningún error. Monstruos de incursión: 144 de 144 llegan (antes 113). Ō-oni: 36 de 36 (antes 19).
+- **Siguiente paso exacto:** `r0-4`, pruebas que fallan a veces.
+- **Para R3:** en lo alto de la pagoda (22-27 m) ningún enemigo sube: es un sitio seguro. Correr sigue bastando para que casi no te den.
 - **Avisos:** las fases van de una en una. Las cifras marcadas como propuesta las confirma Daniel. Sin mapas, jefes ni armas nuevos hasta cerrar R3.
 - **Sin probar:** nada de esto se ha medido en un Android real.
+- **Registro completo:** [2026-12-22-r0-ciudad](../../raw/worklog/2026-12-22-r0-ciudad.md).
 
 ## Relevo anterior · Campaña 2 (15 dic 2026, Claude Code)
 - **En `dev`:** c2-1 (fallos de la auditoría), c2-2 y c2-3 (equilibrio y dioses; sin partidas largas de comprobación) y c2-6 (objetivos dentro de la oleada), y c2-10 (sellos de calamidad, sello dorado y altar), los modelos del cangrejo, el coloso marino y el rey oni (sin usar aún), c2-7 (mapa del Puerto Fantasma con marea, cangrejo acorazado y jefe Umibōzu) y c2-4 (el poder se ve en arma, estela, rōnin y cartas; el adorno del shinobi apenas se ve). También los modelos de Puerto y Fragua (43 piezas), aún sin usar en el juego; flojas: `mena_volcanica` (rehacer), `craneo_oni` y `puerta_oni`. Prueba: `node tests/e2e/verify-c2.mjs`.

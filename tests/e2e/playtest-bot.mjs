@@ -1,4 +1,17 @@
+/* Robot de pruebas: juega partidas enteras solo y cuenta qué pasó. Windows, Linux y macOS.
+   node tests/e2e/playtest-bot.mjs [--opción valor …]
+     --band fresh|early|mid|functional|max   cuenta nueva … árbol al máximo
+     --skill high|medium|novice              novice = robot torpe: esquiva 1 de cada 5
+     --move pelea|circulos|azar|quieto       los tres últimos ni atacan ni esquivan
+     --test golpes --enemies 20 --seconds 60 golpes por minuto con N enemigos (usa --move)
+     --draw 0                                no dibuja: mucho más rápido
+     --runs 5 --jobs 3                       partidas, y cuántas a la vez
+     --stallSec 150                          corta si la oleada dura más de eso sin enemigos por salir
+     --maxWaves 10 --timeoutSec 180 --out archivo.json --brief 1 (solo el resumen)
+   Navegador: variable CHROME_PATH, Chrome instalado o el Chromium de Playwright (tests/e2e/chrome.mjs).
+   Sale con error si alguna partida se colgó o falló. */
 import { chromium } from 'playwright-core';
+import { findChrome, noNet } from './chrome.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,7 +19,6 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
-const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -48,7 +60,16 @@ function parseArgs(argv) {
     viewportH: 915,
     runs: 1,
     timeoutSec: 180,
+    move: 'pelea', // pelea | circulos | azar | quieto
+    test: '', // golpes
+    enemies: 20,
+    seconds: 60,
+    draw: true,
+    stallSec: 150,
+    jobs: 1,
+    brief: false,
     out: '',
+    radius: 4, // m, para --move circulos
     label: '',
   };
   for (let i = 2; i < argv.length; i++) {
@@ -101,7 +122,14 @@ const __BOT = {
   strafeSign: 1,
   strafeTimer: 0,
   chargeHold: 0,
+  emptySince: -1,
+  stall: null,
+  walkA: 0,
+  walkT: 0,
 };
+/* sin dibujar: el juego sigue igual, pero no se pinta nada */
+/* sin dibujo: antes hay que dibujar hasta que carguen los modelos (zmBoot se llama desde draw) */
+if (__BOT.cfg.draw === false) { const d0 = draw; draw = function () { if (!(window.ZMP && window.ZMP.ready)) d0.apply(this, arguments); }; }
 
 // Wrap hurtPlayer to capture exact hit & death telemetry
 const __origHurtPlayer = hurtPlayer;
@@ -219,12 +247,46 @@ function __botCheckAnomalies() {
   }
 }
 
+/* oleada colgada: ya han salido todos y sigue sin acabar */
+function __botCheckStall() {
+  if (SIEGE.on || __BOT.stall) return;
+  if (waveQueue > 0 || waveBreak > 0 || oniLeft > 0 || P.dead) { __BOT.emptySince = -1; return; }
+  if (__BOT.emptySince < 0 || time < __BOT.emptySince) { __BOT.emptySince = time; return; }
+  const f = (v) => +v.toFixed(1);
+  if (tick % 300 === 0) for (const e of zs) if (e.alive) (e.__tr = (e.__tr || []).slice(-9)).push([f(e.x), f(e.y), f(e.z)].join());
+  if (tick % 600 === 0) (__BOT.track = __BOT.track || []).push([f(P.x), f(P.y), f(P.z)].join());
+  if (time - __BOT.emptySince < __BOT.cfg.stallSec) return;
+  __BOT.stall = {
+    wave, t: f(time), kind: 'wave_stalled', sec: f(time - __BOT.emptySince),
+    player: [f(P.x), f(P.y), f(P.z)],
+    /* qué hacía el jugador: estado, y dónde estaba cada 10 s */
+    doing: ['vault', 'wall', 'grap', 'fly', 'atk', 'charge', 'held', 'ride', 'onHead', 'onGround'].filter((k) => P[k]).concat(state, 'arma ' + ((weapon() || {}).id || '?'), pad.lx || pad.ly ? 'andando' : 'parado'),
+    track: (__BOT.track || []).slice(-15),
+    enemies: zs.filter((e) => e.alive).map((e) => ({ kind: e.kind || e.zt || (e.mini ? 'mini' : 'zombie'), pos: [f(e.x), f(e.y), f(e.z)], hp: f(e.hp || 0), st: e.st || null, tr: e.__tr || [],
+      why: Object.entries({ camino: e.navT > time, largo: Math.round(e.navL || 0), skT: e.skT || 0, trepa: !!(e.wc || e.climbing), encima: !!e.standingOn, aturdido: f(e.stun || 0), parado: f(e.parried || 0), trapo: !!e.inRag, iai: f(e.iaiT || 0), nace: f(e.spawnT || 0), aliado: !!e.ally, est: Object.keys(e.ks || {}).join('/'), champ: e.champ, arq: e.arS, vel: f(e.speed || 0) }).filter(([, v]) => v).map(([k, v]) => k + '=' + v).join(' ') })),
+  };
+  __BOT.anomalies.push(__BOT.stall);
+  __BOT.done = true;
+  __BOT.doneReason = 'wave_stalled';
+}
+
+/* moverse sin pelear: para medir cuánto te alcanzan */
+function __botWalk(mode) {
+  held.atk = false;
+  if (mode === 'quieto') { pad.lx = 0; pad.ly = 0; return; }
+  if (mode === 'circulos') __BOT.walkA += DT * 6.8 / __BOT.cfg.radius;
+  else if ((__BOT.walkT -= DT) <= 0 || (P.hitN && Math.abs(P.hitN[1]) < 0.2)) { __BOT.walkT = 0.8 + Math.random() * 1.6; __BOT.walkA = Math.random() * 6.283; }
+  __botWorldToPad(Math.sin(__BOT.walkA), Math.cos(__BOT.walkA));
+}
+
 function __botCombatStep() {
   if (!__BOT.active || state !== 'play' || !P || P.dead) {
     pad.lx = 0; pad.ly = 0; held.atk = false;
     return;
   }
   __botCheckAnomalies();
+  __botCheckStall();
+  if (__BOT.cfg.move !== 'pelea') { __botWalk(__BOT.cfg.move); return; }
   const skill = __BOT.cfg.skill || 'high';
   const W = weapon();
   const isRanged = !!(W.tap || W.id === 'yumi' || W.id === 'tanegashima' || W.id === 'shuriken' || W.id === 'ofuda');
@@ -364,6 +426,11 @@ function __botCombatStep() {
     }
   }
 
+  // Colgado de una pared sin moverse 3 s: se suelta de un salto, como haría cualquiera
+  if (!P.wall || !__BOT.hangP || Math.hypot(P.x - __BOT.hangP[0], P.y - __BOT.hangP[1], P.z - __BOT.hangP[2]) > 0.5) { __BOT.hangP = [P.x, P.y, P.z]; __BOT.hangAt = time; }
+  else if (time - __BOT.hangAt > 3) { __BOT.hangAt = time; __BOT.away = { n: P.wallN.slice(), t: time + 1.2 }; press('jump'); }
+  if (__BOT.away && __BOT.away.t > time) { held.atk = false; __botWorldToPad(__BOT.away.n[0], __BOT.away.n[2]); return; }
+
   // If no enemies close & menas exist, break nearby mena
   if ((!target || Math.hypot(target.x - P.x, target.z - P.z) > 12) && MENAS.length > 0) {
     let bestM = null, md = 1e9;
@@ -372,7 +439,9 @@ function __botCombatStep() {
       const d = Math.hypot(m.x - P.x, m.z - P.z);
       if (d < md) { md = d; bestM = m; }
     }
-    if (bestM && md < 14) {
+    /* una mena a la que no llega (pared alta) se deja a los 8 s */
+    if (bestM && __BOT.menaM !== bestM) { __BOT.menaM = bestM; __BOT.menaAt = time; }
+    if (bestM && md < 14 && time - __BOT.menaAt < 8) {
       const dx = bestM.x - P.x, dz = bestM.z - P.z;
       __botWorldToPad(dx, dz);
       P.yaw = Math.atan2(dx, dz);
@@ -401,7 +470,7 @@ function __botCombatStep() {
   let moveX = 0, moveZ = 0;
   if (!hasLOS && dist > 3.2) {
     // Obstructed behind a machiya/terrace wall! Route tangentially around the obstacle or grapple onto roof
-    if (hookTarget && !P.grap && tick % 20 === 0) {
+    if (hookTarget && !P.grap && tick % 20 === 0 && target.y > P.y - 3) { /* con el enemigo abajo, engancharse más arriba lo aleja */
       press('hook');
     }
     if (P.hitN && Math.abs(P.hitN[1]) < 0.2) {
@@ -443,6 +512,32 @@ function __botCombatStep() {
     press('jump');
   }
 
+  // Con un muro en medio va por el mismo camino que usan los enemigos (PHYS.navNext), recorrido al revés: del objetivo hasta el jugador
+  if (!hasLOS && dist > 3.2 && !isBoss(target)) {
+    NAV.want = tick + 30;
+    if (NAV.ok && tick % 10 === 0) {
+      const path = [[target.x, target.z]]; let y = target.y || 0;
+      for (let i = 0; i < 400; i++) {
+        const c = path[path.length - 1], q = PHYS.navNext(c[0], y, c[1]);
+        if (!q || q[2] <= 1) break;
+        path.push([q[0], q[1]]); y = groundAt(q[0], y + 0.8, q[1]);
+      }
+      const near = path.length > 1 ? path.reverse().find((c) => Math.hypot(c[0] - P.x, c[1] - P.z) > 1.4) : null;
+      __BOT.wayPt = near ? { p: near, t: time + 0.5 } : null;
+    }
+    if (__BOT.wayPt && __BOT.wayPt.t > time) { moveX = __BOT.wayPt.p[0] - P.x; moveZ = __BOT.wayPt.p[1] - P.z; }
+  }
+  // Tres segundos sin avanzar con el objetivo lejos: sale andando al azar un momento, como haría una persona
+  if (tick % 60 === 0) {
+    const q = __BOT.lastPos || [1e9, 0];
+    __BOT.still = dist > 4 && Math.hypot(P.x - q[0], P.z - q[1]) < 1 ? (__BOT.still || 0) + 1 : 0;
+    __BOT.lastPos = [P.x, P.z];
+    if (__BOT.still >= 3) { __BOT.still = 0; __BOT.outT = time + 1.5; __BOT.outA = Math.random() * 6.283; __BOT.strafeSign *= -1; }
+  }
+  if (__BOT.outT > time) {
+    moveX = Math.sin(__BOT.outA); moveZ = Math.cos(__BOT.outA);
+    if (P.onGround && tick % 40 === 0) press('jump');
+  }
   __botWorldToPad(moveX, moveZ);
 
   // Aiming & Attacking
@@ -780,8 +875,10 @@ function __botTickLoop() {
   if (!__BOT.active || __BOT.done) return;
   __botHandleOverlays(now);
   if (state === 'play' && __BOT.simSpeed > 1) {
-    const extra = Math.min(24, (__BOT.simSpeed | 0) - 1);
+    /* sin dibujar, el hueco del fotograma se aprovecha entero */
+    const free = __BOT.cfg.draw === false, extra = free ? 400 : Math.min(24, (__BOT.simSpeed | 0) - 1);
     for (let i = 0; i < extra; i++) {
+      if (free && performance.now() - now > 30) break;
       if (state !== 'play' || P.dead || __BOT.done) break;
       safeRun(step, 'step');
     }
@@ -800,6 +897,25 @@ window.__SR_BOT__ = {
     if (__BOT.cfg.mode === 'siege') siegeStart();
     else startGame(false);
     __BOT.curWaveStartSimT = time;
+  },
+  /* N enemigos alrededor, sin oleadas ni muerte: cuenta los golpes que te dan */
+  hits() {
+    const c = __BOT.cfg, n0 = 60 * c.seconds;
+    localStorage.setItem('stickronin_kgtip', '1');
+    KGskip = true; startGame(false); KGskip = false; state = 'play';
+    wave = c.startWave > 1 ? c.startWave : 3;
+    let hits = 0; const put = () => { while (zs.filter((e) => e.alive).length < c.enemies) { const n = zs.length; spawnZombie(); if (zs.length === n) break; } };
+    put();
+    __BOT.active = true;
+    const h0 = () => __BOT.hurtLog.length;
+    for (let i = 0; i < 600 + n0; i++) {
+      waveQueue = 1; waveSpawnT = yokaiT = spiderT = raidT = 1e9; P.hp = P.hpMax;
+      if (i % 60 === 0) put();
+      if (i === 600) hits = h0(); /* 10 s para que lleguen */
+      step();
+    }
+    __BOT.active = false;
+    return { hitsPerMin: +((h0() - hits) * 60 / c.seconds).toFixed(1), enemies: zs.length };
   },
   status() {
     return {
@@ -1059,7 +1175,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function runSingle(browser, baseUrl, args, runIdx) {
   const ctx = await browser.newContext({ viewport: { width: args.viewportW, height: args.viewportH } });
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); await noNet(page);
   const consoleErrors = [];
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
@@ -1089,20 +1205,28 @@ async function runSingle(browser, baseUrl, args, runIdx) {
 
   const t0 = Date.now();
   await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.THREE && window.__SR_BOT__ && window.ZM && window.ZMP && window.ZMP.ready, { timeout: 25000 });
+  await page.waitForFunction(() => window.THREE && window.__SR_BOT__ && window.ZM && window.ZMP && window.ZMP.ready, null, { timeout: 45000 });
   await sleep(150);
 
+  if (args.test === 'golpes') {
+    const h = await page.evaluate(() => window.__SR_BOT__.hits());
+    await ctx.close();
+    return { ...h, consoleErrors };
+  }
   await page.evaluate(() => window.__SR_BOT__.start());
 
   let uiAudit = null;
   const deadline = Date.now() + args.timeoutSec * 1000;
+  const seen = []; // últimas situaciones, por si la página se cae
   while (Date.now() < deadline) {
     await sleep(350);
     const st = await page.evaluate(() => {
       const s = window.__SR_BOT__.status();
       const ui = (!window.__uiAudited && s.state === 'play') ? (window.__uiAudited = true, window.__SR_BOT__.auditUI()) : null;
-      return { s, ui };
-    });
+      const m = performance.memory;
+      return { s, ui, mem: m ? Math.round(m.usedJSHeapSize / 1048576) : 0 };
+    }).catch((e) => { throw new Error(`partida ${runIdx}: la página se cayó (${e.message.split('\n')[0]}). Últimas: ${seen.join(' · ')}`); });
+    seen.push(`oleada ${st.s.wave ?? '?'} ${st.s.state} ${st.mem} MB`); if (seen.length > 8) seen.shift();
     if (st.ui) uiAudit = st.ui;
     if (st.s.done) break;
   }
@@ -1121,16 +1245,32 @@ async function main() {
   const { server, port } = await startDevProbeServer();
   const baseUrl = `http://127.0.0.1:${port}`;
   const browser = await chromium.launch({
-    executablePath: CHROME_PATH,
+    executablePath: findChrome(),
     headless: true,
     args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox'],
   });
 
   try {
-    const runs = [];
-    for (let i = 0; i < args.runs; i++) {
-      const r = await runSingle(browser, baseUrl, args, i + 1);
-      runs.push(r);
+    let runs = [], crashed = 0;
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.max(1, Math.min(args.jobs, args.runs)) }, async () => {
+      while (next < args.runs) {
+        const i = next++;
+        let r;
+        /* si Chrome tumba una página, esa partida cuenta como fallo (sale con error), pero las demás siguen */
+        try { r = runs[i] = await runSingle(browser, baseUrl, args, i + 1); } catch (e) { crashed++; console.error(`✗ ${e.message}`); continue; }
+        if (args.runs > 1 && !args.test) console.error(`· partida ${i + 1}: oleada ${r.finalWave}, ${r.outcome}, ${r.wallTimeSec} s`);
+        const st = (r.anomalies || []).find((a) => a.kind === 'wave_stalled');
+        if (st) console.error(`⚠ partida ${i + 1}: la oleada ${st.wave} lleva ${st.sec} s sin acabar. Jugador en (${st.player}). Hacía: ${st.doing.join(' ')}. Cada 10 s: ${st.track.join(' · ')}. Quedan: ${st.enemies.map((e) => `${e.kind} (${e.pos}) [${e.why}] cada 5 s: ${e.tr.join(' ')}`).join(', ') || 'nadie'}`);
+      }
+    }));
+    runs = runs.filter(Boolean);
+    if (crashed) process.exitCode = 1;
+    if (!runs.length) return;
+    if (args.test === 'golpes') {
+      const v = runs.map((r) => r.hitsPerMin);
+      console.log(JSON.stringify({ move: args.move, enemies: args.enemies, hitsPerMin: v, min: Math.min(...v), max: Math.max(...v), errors: runs.flatMap((r) => r.consoleErrors) }));
+      return;
     }
 
     const avgWave = +(runs.reduce((a, r) => a + r.finalWave, 0) / runs.length).toFixed(2);
@@ -1169,7 +1309,10 @@ async function main() {
       fs.mkdirSync(path.dirname(path.resolve(args.out)), { recursive: true });
       fs.writeFileSync(path.resolve(args.out), JSON.stringify(summary, null, 2));
     }
-    console.log(JSON.stringify(summary, null, 2));
+    const stalled = runs.filter((r) => r.outcome === 'wave_stalled').length;
+    if (args.brief) console.log(JSON.stringify({ label: summary.label, oleadas: runs.map((r) => r.finalWave), final: runs.map((r) => r.outcome), vida: runs.map((r) => `${Math.round(r.finalHp)}/${Math.round(r.hpMax)}`), minutos: runs.map((r) => +(r.simTimeSec / 60).toFixed(1)), segundosReales: runs.map((r) => Math.round(r.wallTimeSec)), colgadas: stalled, errores: summary.aggregate.totalConsoleErrors + summary.aggregate.totalEngineErrs }));
+    else console.log(JSON.stringify(summary, null, 2));
+    if (stalled || summary.aggregate.totalConsoleErrors || summary.aggregate.totalEngineErrs) process.exitCode = 1;
   } finally {
     await browser.close();
     server.close();

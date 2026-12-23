@@ -26,15 +26,15 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.8.1 publicada en main; Campaña 2 completa en dev",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-22 20:30",
-    updatedBy: "Claude Code — r0-2: los enemigos rodean lo que les corta el paso",
+    updatedAt: "2026-12-23 03:00",
+    updatedBy: "Claude Code — r0-3: robot de pruebas y monstruos que ya no se quedan parados",
     activePhaseId: "r0-ciudad",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Fase R0 en marcha en la rama r0-ciudad. r0-1 y r0-2 hechas y en dev. Escalinata del castillo: 48 de 48 partidas llegan en menos de 10 s (antes 0 de 24).",
-    nextExactStep: "r0-3: robot de pruebas para cualquier máquina (tests/e2e/playtest-bot.mjs): Chrome por variable o el de Playwright, aviso y corte a los 150 s sin enemigos por salir, correr en círculos y no dibujar. Repetir las cifras base de R3.",
+    whereWeLeftOff: "Fase R0 casi cerrada en la rama r0-ciudad. r0-1, r0-2 y r0-3 hechas y en dev. 72 partidas del robot sin ninguna oleada colgada.",
+    nextExactStep: "r0-4: causa de los fallos a ratos de verify-fragua y verify-contratos.",
     builtNow: [
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -56,7 +56,7 @@ window.ROADMAP_DATA = {
       "Apertura dopaminérgica de cofres 箱: anticipación squash-and-stretch + crescendo pentatónico Yo + redoble taiko + micro-silencio antes del estallido, haz de luz + fuente física de monedas koban y tinta en canvas, ruleta con desaceleración exponencial y clic por cada premio, sello hanko + puntos de nivel animados, toque para saltar y botón 金箱 Probar cofre en Dojo"
     ],
     notBuiltYet: [
-      "R0: robot de pruebas para cualquier máquina y pruebas inestables",
+      "R0: pruebas que fallan a veces",
       "R1: editor fiel al juego y cómodo con el dedo",
       "R2: posturas propias, tronco que gira, ataques exagerados y cámara",
       "R3: enemigos que alcanzan a quien corre y tope al poder del árbol",
@@ -140,9 +140,9 @@ window.ROADMAP_DATA = {
           id: "r0-3",
           title: "Robot de pruebas que funcione en cualquier máquina",
           tag: "Pruebas",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Hoy solo encuentra Chrome en Windows. Añadir aviso de oleada colgada y modo «correr en círculos»."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho. El robot busca Chrome por variable, instalado o el de Playwright; juega sin dibujar, corre en círculos y avisa si una oleada se cuelga 150 s. En Linux solo comprobado con prueba unitaria."
         },
         {
           id: "r0-4",
@@ -664,6 +664,24 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-23 03:00",
+      agent: "Claude Code",
+      phase: "R0 · r0-3",
+      done: "Robot de pruebas para cualquier equipo. Los fallos que encontró, arreglados: onis, minijefes y Ō-oni rodean muros; el Ō-oni salta también a azoteas; los arqueros tapados buscan sitio; los especiales de la kama y el shuriken ya no te dejan dentro de un muro; el Ō-oni baja del tejado si estás debajo; el ciempiés de la oleada 15 ya no se queda contra las casas; Karura vuela hasta ti si no llega andando; sin zombis aturdidos para siempre ni dando saltitos contra una casa; caer por fuera del borde te devuelve a un sitio libre. verify-c2 corregida. Cifras base de R3 repetidas en el plan.",
+      notDone: "Sin probar en Android ni en un Linux de verdad.",
+      next: "r0-4: causa de los fallos a ratos de verify-fragua y verify-contratos.",
+      files: [
+        "index.html",
+        "tests/e2e/playtest-bot.mjs",
+        "tests/e2e/verify-ciudad.mjs",
+        "tests/e2e/verify-c2.mjs",
+        "tests/unit/chrome.test.js",
+        "CLAUDE.md",
+        "02-DOCS/wiki/planes/que-se-sienta-bien.md",
+        "02-DOCS/raw/worklog/2026-12-22-r0-ciudad.md"
+      ]
+    },
     {
       date: "2026-12-22 20:30",
       agent: "Claude Code",

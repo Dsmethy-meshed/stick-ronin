@@ -1494,7 +1494,8 @@ function near(x,z){if(BGN!==BOXES.length){PHYS.invalidate();BGN=BOXES.length}ret
 function pointBox(x,y,z){return PHYS.pointBox(x,y,z)}
 function boxAt(x0,y0,z0,x1,y1,z1){return PHYS.boxAt(x0,y0,z0,x1,y1,z1)}
 const ov=(o,b)=>o.x+o.r>b.x0&&o.x-o.r<b.x1&&o.z+o.r>b.z0&&o.z-o.r<b.z1&&o.y+o.h>b.y0&&o.y<b.y1;
-function moveBody(o){PHYS.moveBody(o,DT)}
+/* un oni que rodea un obstáculo roza las esquinas (el camino está hecho a la medida de un zombi); al acabar recupera su ancho poco a poco (r0-3) */
+function moveBody(o){if(o.kind&&o.r>.35&&o.r<.7&&(o.navT>time||o.wr<o.r)){const r=o.r;o.wr=o.navT>time?.32:Math.min(r,o.wr+DT*.5);o.r=o.wr;PHYS.moveBody(o,DT);o.r=r;return}PHYS.moveBody(o,DT)}
 const probe=(o,n,h)=>pointBox(o.x-n[0]*(o.r+0.14),o.y+h,o.z-n[2]*(o.r+0.14));
 function toW(o,yaw,l){const c=Math.cos(yaw),s=Math.sin(yaw);return[o.x-c*l[0]+s*l[2],o.y+l[1],o.z+s*l[0]+c*l[2]]}
 function dirW(yaw,l){const c=Math.cos(yaw),s=Math.sin(yaw);return[-c*l[0]+s*l[2],l[1],s*l[0]+c*l[2]]}
@@ -3185,7 +3186,7 @@ function updatePlayer(){
  if(MAP===3)fraStep();
  if(MAP===4)eclStep();
  if(MAP===0&&tick%20===0){for(const z of zs)if(z.alive&&!mapIn(z.x,z.z,-.6)){const q=mapPull(z.x,z.z,1.5);z.x=q[0];z.z=q[1];z.y=groundAt(z.x,30,z.z);z.vy=0}
-  if(!P.fly&&!mapIn(P.x,P.z,-.4)){const q=mapPull(P.x,P.z,1);P.x=q[0];P.z=q[1];P.vx=P.vz=0}}
+  P.embN=!P.vault&&!P.grap&&!P.ride&&!P.carried&&boxAt(P.x-P.r+.05,P.y+.05,P.z-P.r+.05,P.x+P.r-.05,P.y+P.h-.05,P.z+P.r-.05)?(P.embN||0)+1:0;if(!P.fly&&(!mapIn(P.x,P.z,-.4)||P.embN>1)){P.embN=0;edgeBack()}}
  for(const z of zs)if(z.alive&&z.y<-8){z.x=clamp(z.x,-WB(18),WB(18));z.z=clamp(z.z,-WB(18),WB(18));z.y=groundAt(z.x,30,z.z);z.vy=0}
  if(P.vault)updateVault();
  else if(P.grap)updateHook();
@@ -3539,7 +3540,7 @@ function forEdge(e){if(e.navT>time||!e.grounded||e.y<1.6||P.y<e.y-.8||e.standing
 /* pared alta de frente: elige la esquina con el camino más corto hacia ti y la mantiene hasta rodearla */
 const SLD={t:1.7,h:2,r:.5};
 function wSlide(e,wx,wz){const n=e.hitN,b=e.hitBox;
- if(n&&n[1]===0&&b&&b.y1-e.y>SLD.h&&P.y<b.y1-.5){const ax=Math.abs(n[0])>.5;let s=e.slS;
+ if(n&&n[1]===0&&b&&b.y1-e.y>SLD.h&&P.y<b.y1-.5&&(wx*n[0]+wz*n[2]<-.1||e.slT>time)){/* solo si el muro está por delante; con uno a la espalda se quedaba empujándolo (r0-3) */const ax=Math.abs(n[0])>.5;let s=e.slS;
   if(!(e.slT>time&&e.slA===ax)){const c=k=>{const x=ax?e.x:(k>0?b.x1+SLD.r:b.x0-SLD.r),z=ax?(k>0?b.z1+SLD.r:b.z0-SLD.r):e.z;return Math.hypot(x-e.x,z-e.z)+Math.hypot(P.x-x,P.z-z)+(mapIn(x,z,.4)?0:50)};s=c(1)<c(-1)?1:-1}
   e.slS=s;e.slA=ax;e.slT=time+SLD.t;e.slN=ax?n[0]:n[2]}
  if(!(e.slT>time))return[wx,wz];
@@ -3549,7 +3550,7 @@ function wSlide(e,wx,wz){const n=e.hitN,b=e.hitBox;
  El camino se calcula solo si alguien lo necesita, uno para todos y a trozos de NAV.max casillas por paso (entero de golpe serían ~12 ms en un móvil); rodeando corren a NAV.run m/s hasta tenerte cerca, y no se lanzan contra el muro. */
 const NAV={max:7000,stall:.35,t:3,run:3.4,far:6,want:-9,ok:false};
 function navStep(e,dxz,wx,wz){
- if((tick+e.zid)%30<3){const ln=PHYS.navLine(e.x,e.y,e.z,P.x,groundAt(P.x,P.y+.3,P.z),P.z),see=ln??(Math.abs(P.y-e.y)<1.2&&losClear([e.x,e.y+.9,e.z],[P.x,P.y+.9,P.z])),d=dxz+Math.abs(P.y-e.y);
+ if((tick+(e.zid|0))%30<3){const ln=PHYS.navLine(e.x,e.y,e.z,P.x,groundAt(P.x,P.y+.3,P.z),P.z),see=ln??(Math.abs(P.y-e.y)<1.2&&losClear([e.x,e.y+.9,e.z],[P.x,P.y+.9,P.z])),d=dxz+Math.abs(P.y-e.y);
   /* ya en camino, no lo deja por verte de lejos: iría directo y se subiría a lo que acaba de rodear */
   if(see&&!(e.navT>time&&dxz>4))e.navT=0;else if(e.navT>time)e.navT=time+NAV.t;
   /* parado, o con el jugador quieto y dos veces seguidas sin acercarse (va y viene en el mismo sitio) */
@@ -3575,7 +3576,7 @@ function updateZombies(){
   e.lungeCd-=DT;
   if(e.stun>0){
    e.wc=null;e.stun-=DT;e.vy=Math.max(e.vy-G*DT,-30);const wasG=e.grounded;moveBody(e);
-   if(e.onGround){if(!wasG&&e.tumble){dust([e.x,e.y,e.z],5,1.5);sfx('land');e.stun=Math.max(e.stun,.6)}e.vx*=.85;e.vz*=.85;e.tumble=0}else e.tumble+=e.tumbleV*DT;
+   if(e.onGround){if(!wasG&&e.tumble){dust([e.x,e.y,e.z],5,1.5);sfx('land');e.stun=Math.max(e.stun,.6)}e.vx*=.85;e.vz*=.85;e.tumble=e.tumbleV=0/* un aterrizaje por lanzamiento: en el canto de un escalón se repetía y quedaba aturdido para siempre (r0) */}else e.tumble+=(e.tumbleV||0)*DT;
    continue;
   }
   if(KS.on&&kgZAI(e))continue;if(forZ(e))continue;
@@ -3624,7 +3625,7 @@ function updateZombies(){
    const sp=Math.hypot(e.vx,e.vz);if(sp<1.2){const a=Math.random()*6.28;e.vx+=Math.sin(a)*1.6;e.vz+=Math.cos(a)*1.6}
    continue;
   }
-  if(e.hitN&&e.hitN[1]===0&&wasG&&!e.climbing&&e.hopCd<=0&&want>0){const h=e.hitBox.y1-e.y;if(h>.1&&h<1.7*e.s+.3&&(MAP===1||mapIn(e.x-e.hitN[0]*1.4,e.z-e.hitN[2]*1.4,.3))){e.vy=Math.sqrt(2*G*(h+.3));e.overT=.45;e.overDir=[-e.hitN[0],-e.hitN[2]];e.hopCd=.6}}
+  if(e.hitN&&e.hitN[1]===0&&wasG&&!e.climbing&&e.hopCd<=0&&want>0&&!(e.navT>time&&e.navL>0&&(e.dirX||0)*e.hitN[0]+(e.dirZ||0)*e.hitN[2]>-.35)/* siguiendo un camino solo salta lo que el camino cruza, no lo que roza (r0) */){const h=e.hitBox.y1-e.y;if(h>.1&&h<1.7*e.s+.3&&(MAP===1||mapIn(e.x-e.hitN[0]*1.4,e.z-e.hitN[2]*1.4,.3))){e.vy=Math.sqrt(2*G*(h+.3));e.overT=.45;e.overDir=[-e.hitN[0],-e.hitN[2]];e.hopCd=.6}}
   e.walkT+=(Math.hypot(e.vx,e.vz)*2.2*e.gait/e.s+(e.climbing?7:0)+(e.scr||0)*5*e.gait)*DT;
   const reach=e.mini?.75:1.15;
   if(e.atkWind>0){e.atkWind-=DT;if(e.atkWind<=0){e.atkAnim=.25;sfx('whoosh');if(!P.dead&&dxz<reach&&e.y<P.y+1.6&&(e.y+e.h*.85>P.y||headVuln&&e.y+e.h>P.y-1.3))hurtPlayer((e.mini?5:12)*(SIEGE.on?Z_DMG:1),e)}}
@@ -4130,8 +4131,17 @@ function ykHum(S,head,neck,pel,hL,hR,fL,fR){return finishPose(head,neck,pel,hL,h
 function ykWalk(S,sp){const ph=S.ph,mv=sp>.3,bob=mv?Math.abs(Math.sin(ph))*.05:0;return{pel:[0,.9-bob,0],neck:[0,1.42-bob,.08],head:[0,1.57-bob,.1],
  fL:mv?[-.15,Math.max(0,Math.cos(ph))*.14,Math.sin(ph)*.3]:[-.15,0,.06],fR:mv?[.15,Math.max(0,Math.cos(ph+Math.PI))*.14,Math.sin(ph+Math.PI)*.3]:[.15,0,-.06],
  hL:[-.26,.92,Math.sin(ph+Math.PI)*.22],hR:[.26,.92,Math.sin(ph)*.22]}}
+/* salto del Ō-oni (r0-3): cae junto a ti a cualquier altura. Busca un sitio a cielo abierto, mira lo más alto que hay por el camino y sube lo justo para pasarlo; devuelve lo que dura */
+function ooniLeap(S){const py=groundAt(P.x,P.y+.3,P.z);let tx=P.x,tz=P.z,top=0;
+ const open=(x,z)=>mapIn(x,z,1)&&Math.abs(groundAt(x,30,z)-py)<.6;
+ if(!open(tx,tz))find:for(const d of[1.8,2.8,3.8,4.6])for(let i=0;i<16;i++){const a=i*.393,x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d;if(open(x,z)){tx=x;tz=z;break find}}
+ const ty=groundAt(tx,py+.6,tz),dy=ty-S.y;for(let k=.1;k<.95;k+=.06)top=Math.max(top,groundAt(S.x+(tx-S.x)*k,30,S.z+(tz-S.z)*k)-S.y);
+ const H=Math.min(14,Math.max(3.3,dy+1.9,top>.6?top+1.6:0)),vy=Math.sqrt(2*G*H);S.j0=[S.x,S.y,S.z,vy];S.jtx=tx;S.jtz=tz;return S.jT=vy/G+Math.sqrt(2*Math.max(0,H-dy)/G)}
 function ykNear(S,d,dy){return!P.dead&&Math.hypot(P.x-S.x,P.z-S.z)<d&&Math.abs(P.y-S.y)<(dy||1.6)}
-function ykSteer(S,sp,acc){const dx=P.x-S.x,dz=P.z-S.z,d=Math.hypot(dx,dz)||1;S.yaw=Math.atan2(dx,dz);S.vx+=(dx/d*sp-S.vx)*Math.min(1,DT*acc);S.vz+=(dz/d*sp-S.vz)*Math.min(1,DT*acc)}
+/* los que andan (onis, kappas, rokuros, Ō-oni, Shuten) rodean lo que les corta el paso con el mismo camino que los zombis (r0-3; antes un oni podía quedarse contra un poste y la oleada no acababa) */
+function ykSteer(S,sp,acc){const dx=P.x-S.x,dz=P.z-S.z,d=Math.hypot(dx,dz)||1;let wx=dx/d,wz=dz/d;
+ if(S.y-P.y<8&&!P.dead&&!P.fly){const nv=navStep(S,d);if(nv){const l=Math.hypot(nv[0],nv[1])||1;wx=nv[0]/l;wz=nv[1]/l}else if(S.slT>time||S.hitN&&S.hitN[1]===0){const q=wSlide(S,wx,wz),l=Math.hypot(q[0],q[1])||1;wx=q[0]/l;wz=q[1]/l}}
+ S.yaw=Math.atan2(wx,wz);S.vx+=(wx*sp-S.vx)*Math.min(1,DT*acc);S.vz+=(wz*sp-S.vz)*Math.min(1,DT*acc)}
 /* 炎 Shuten-dōji (15 dic 2026, c2-8): rey oni, jefe de la Fragua volcánica (models/shuten.glb + pose SHUTEN, 24 puntos con melena, faja, maza y calabaza).
  Fase 1, maza de hierro: barrido con 危 en cono y mazazo con 危 en círculo delante de él. Al SHU.drink.at de la vida se para a beber de la calabaza (cura un poco)
  y pasa a la fase 2, de fuego: anda más deprisa, ataca más seguido y escupe sake ígneo con 危 en cono que deja charcos de fuego (FIRP). Postura 幹 → 殺 como los demás jefes.
@@ -4301,8 +4311,9 @@ const YK={
    S.grabCd=(S.grabCd??3)-DT;S.jumpCd=(S.jumpCd??5)-DT;S.thrCd=(S.thrCd??4)-DT;const face=()=>{S.yaw=Math.atan2(P.x-S.x,P.z-S.z)};
    if(S.st==='walk'){ykSteer(S,2.3,3);
     if(!P.dead&&!P.held){
-     if(S.grabCd<=0&&dh<3&&Math.abs(P.y-S.y)<2.2){S.st='reach';S.stT=.5;sfx('charge');tell(S,1.05);peril(S,.5,{k:'circle',r:1.7,f:2.3,sts:['reach']})}
-     else if(S.atkCd<=0&&dh<4.8){S.st='sweepW';S.stT=.85;sfx('charge');tell(S,1.05);peril(S,.85,{k:'cone',r:5.3,half:1.9,sts:['sweepW']})}
+     if(S.jumpCd<=0&&dh<30&&(S.navT>time||(P.onGround||P.wall)&&Math.abs(P.y-S.y)>1.6&&dh<5)){S.st='crouch';S.stT=.65;sfx('charge');tell(S,1.05);peril(S,1.7,{k:'circle',r:4.4,at:()=>[P.x,P.z],sts:['crouch']})} /* no llega andando (terraza, barranco, muro): salta hasta ti a la altura que estés (r0-3) */
+     else if(S.grabCd<=0&&dh<3&&Math.abs(P.y-S.y)<2.2){S.st='reach';S.stT=.5;sfx('charge');tell(S,1.05);peril(S,.5,{k:'circle',r:1.7,f:2.3,sts:['reach']})}
+     else if(S.atkCd<=0&&dh<4.8&&Math.abs(P.y-S.y)<2){S.st='sweepW';S.stT=.85;sfx('charge');tell(S,1.05);peril(S,.85,{k:'cone',r:5.3,half:1.9,sts:['sweepW']})}
      else if(S.jumpCd<=0&&dh>6&&dh<17){S.st='crouch';S.stT=.65;sfx('charge');tell(S,1.05);peril(S,1.7,{k:'circle',r:4.4,at:()=>[P.x,P.z],sts:['crouch']})}
      else if(S.thrCd<=0&&dh>5){S.st='throw';S.stT=.9;sfx('charge');tell(S,1.05)}}}
    else if(S.st==='reach'){S.vx*=.7;S.vz*=.7;if(S.stT>.2)face();S.stT-=DT;if(S.stT<=0){const F=[Math.sin(S.yaw),Math.cos(S.yaw)],hx=S.x+F[0]*2.3,hz=S.z+F[1]*2.3;
@@ -4312,11 +4323,12 @@ const YK={
      SIEGE.hits.push({x:S.x,y:S.y,z:S.z,r:5.3,dmg:30,yaw:S.yaw,half:1.9,knock:13,launch:6,S});sfx('whoosh');shake=Math.max(shake,.3);hitstop=Math.max(hitstop,.05);
      for(const z of zs)if(z.alive&&!z.spider&&Math.hypot(z.x-S.x,z.z-S.z)<5.3)launchZombie(z,[(z.x-S.x)*2.5,6,(z.z-S.z)*2.5])}}
    else if(S.st==='sweep'){S.stT-=DT;if(S.stT<=0){S.st='rec';S.stT=.7;S.atkCd=rand(2.2,3.2)}}
-   else if(S.st==='crouch'){S.vx*=.7;S.vz*=.7;face();S.stT-=DT;if(S.stT<=0){const T=1.05;S.jtx=P.x;S.jtz=P.z;S.vx=(P.x-S.x)/T;S.vz=(P.z-S.z)/T;S.vy=G*T/2;S.st='air';S.airT=0;sfx('jump');{const o=PERIL.find(q=>q.S===S);peril(S,1.7,{k:'circle',r:4.4,at:[S.jtx,S.jtz],sts:['air']});if(o)PERIL[PERIL.length-1].t=o.t}dust([S.x,S.y,S.z],14,3,true)}}
-   else if(S.st==='air'){S.airT+=DT;if(tick%4===0)ring([S.jtx,groundAt(S.jtx,S.y+1,S.jtz)+.05,S.jtz],4.4*Math.min(1,S.airT/1.05),.12);
+   else if(S.st==='crouch'){S.vx*=.7;S.vz*=.7;face();S.stT-=DT;if(S.stT<=0){const T=ooniLeap(S);S.st='air';S.airT=0;sfx('jump');{const o=PERIL.find(q=>q.S===S),w=o?o.t:.65;peril(S,w+T,{k:'circle',r:4.4,at:[S.jtx,S.jtz],sts:['air']});PERIL[PERIL.length-1].t=w}dust([S.x,S.y,S.z],14,3,true)}}
+   else if(S.st==='air'){S.airT+=DT;if(tick%4===0)ring([S.jtx,groundAt(S.jtx,S.y+1,S.jtz)+.05,S.jtz],4.4*Math.min(1,S.airT/(S.jT||1.05)),.12);
+    if(S.airT<S.jT){const k=S.airT/S.jT,J=S.j0;S.x=J[0]+(S.jtx-J[0])*k;S.z=J[2]+(S.jtz-J[2])*k;S.y=J[1]+J[3]*S.airT-G/2*S.airT*S.airT;S.vx=S.vz=0;S.vy=J[3]-G*S.airT;S.onGround=false;S.ph+=DT;return}
     if(S.airT>.3&&S.onGround){const p=[S.x,S.y,S.z];SIEGE.hits.push({x:S.x,y:S.y,z:S.z,r:4.4,dmg:35,launch:10,knock:9,S,jump:1});ring(p,4.4,.55);ring(p,2.2,.35);dust(p,34,5,true);debris(p,20);sfx('blunt');shake=Math.max(shake,.7);hitstop=Math.max(hitstop,.1);fovKick=14;
      for(const z of zs)if(z.alive&&!z.spider&&Math.hypot(z.x-S.x,z.z-S.z)<4.4)launchZombie(z,[(z.x-S.x)*3,9,(z.z-S.z)*3]);
-     S.vx=S.vz=0;S.st='rec';S.stT=1.1;S.jumpCd=rand(6,9)}}
+     S.vx=S.vz=0;S.st='rec';S.stT=1.1;S.jumpCd=Math.hypot(P.x-S.x,P.z-S.z)>5||Math.abs(P.y-S.y)>2?2:rand(6,9)/* si cayó lejos lo repite antes */}}
    else if(S.st==='throw'){S.vx*=.8;S.vz*=.8;face();S.stT-=DT;if(S.stT<=0){ooniThrow(S);S.st='rec';S.stT=.6;S.thrCd=rand(7,10)}}
    else{S.vx*=.8;S.vz*=.8;S.stT-=DT;if(S.stT<=0)S.st='walk'}
    S.vy-=G*DT;moveBody(S);S.ph+=Math.hypot(S.vx,S.vz)*DT*1.2;
@@ -4604,10 +4616,12 @@ YK.omukade={
   }
   /* cabeza: anda, se desliza por las paredes y TREPA las terrazas que le cortan el paso (no el borde del mapa) */
   /* trepa si el jugador está más alto (hasta 1,5 m por encima de él) o, si lleva 0,25 s atascada, cualquier obstáculo bajo (≤ 2,6 m) */
-  const stuck=(S.blockT||0)>.25,cr=SRWorm.crawlHead(S,DT,{nearBoxesFn:near,groundAtFn:groundAt,groundBox:GROUND,bound:BOUND,inBoundsFn:(x,z)=>mapIn(x,z,.8),wantClimb:(S.st==='walk'||S.st==='rec')&&(P.y-S.y>.8||stuck),radius:.7,climbSpeed:5.5,maxClimb:Math.max(stuck?2.6:0,P.y-S.y+1.5),gravity:G});
+  /* si en 1 s no se ha acercado, durante 3 s trepa por encima de lo que sea (r0: 1 de cada 5 veces se quedaba para siempre contra una casa) */
+  const far=d+Math.abs(P.y-S.y);if(S.st!=='walk'||S.climbing||d<4){S.prT=time;S.prD=far}else if(far<S.prD-.8){S.prT=time;S.prD=far}else if(time-(S.prT||0)>1){S.overT=time+3;S.prT=time+3;S.prD=far}
+  const over=S.overT>time,stuck=over||(S.blockT||0)>.25,cr=SRWorm.crawlHead(S,DT,{nearBoxesFn:near,groundAtFn:groundAt,groundBox:GROUND,bound:BOUND,inBoundsFn:(x,z)=>mapIn(x,z,.8),wantClimb:(S.st==='walk'||S.st==='rec')&&(P.y-S.y>.8||stuck),radius:.7,climbSpeed:5.5,maxClimb:Math.max(over?14:stuck?2.6:0,P.y-S.y+1.5),gravity:G});
   S.blockT=cr.climbing?S.blockT:cr.blocked?(S.blockT||0)+DT:0;
   /* rodea: al chocar, sigue la pared hacia el lado que la acerca al jugador */
-  if(cr.blocked&&!cr.climbing&&S.st==='walk'){const tx=-cr.nz,tz=cr.nx,sg=(tx*dx+tz*dz)>=0?1:-1;S.yaw=turnTo(S.yaw,Math.atan2(tx*sg+cr.nx*.25,tz*sg+cr.nz*.25),9*DT)}
+  if(cr.blocked&&!cr.climbing&&!(over&&!cr.wall?.edge)&&S.st==='walk'){const tx=-cr.nz,tz=cr.nx,sg=(tx*dx+tz*dz)>=0?1:-1;S.yaw=turnTo(S.yaw,Math.atan2(tx*sg+cr.nx*.25,tz*sg+cr.nz*.25),9*DT)}
   if(S.st==='lunge'&&cr.blocked&&S.stT<.6){S.st='rec';S.stT=1.1;S.lungeCd=rand(5.2,7.2);S.vx=S.vz=0;shake=Math.max(shake,.35);sfx('boom');dust([S.x,S.y+.4,S.z],14,3);bpoAdd(S,.12)} /* se estrella contra la pared */
   /* daño de contacto suave si la cabeza/cuerpo embiste al jugador */
   if(!P.dead&&S.st==='walk'&&S.atkCd<=0&&d<1.35&&Math.abs(P.y-S.y)<1.5){S.atkCd=1.1;hurtPlayer(10,S)}
@@ -4753,7 +4767,7 @@ function wStuck(){if(tick%30||P.dead||P.fly||P.grap)return;const lim=waveQueue==
  for(const e of zs){if(!e.alive||e.inRag||e.stun>0||e.spawnT>0||isBoss(e)||e.spider&&!e.raid||FLYK[e.kind])continue;
   /* avanzar es moverse y además acercarse (en línea recta o por su camino); con el jugador quieto, dar vueltas en el mismo sitio no cuenta. Cerca pero con un muro en medio, tampoco (r0-2) */
   const up=Math.abs(e.y-P.y)>STK.dy,d=Math.hypot(e.x-P.x,e.z-P.z)+Math.abs(e.y-P.y),nl=e.navL||1e9;
-  if(e.skX===undefined||!up&&losClear([e.x,e.y+1.4,e.z],[P.x,P.y+1.4,P.z])||Math.hypot(e.x-e.skX,e.z-e.skZ)>STK.mv&&(d<e.skD-STK.mv||nl<e.skL-STK.mv||Math.hypot(P.x-e.skP[0],P.z-e.skP[1])>STK.pl)){e.skX=e.x;e.skZ=e.z;e.skD=d;e.skL=nl;e.skP=[P.x,P.z];e.skT=0;continue}
+  if(e.skX===undefined||!up&&!(d>4&&!e.arS)&&losClear([e.x,e.y+1.4,e.z],[P.x,P.y+1.4,P.z])||Math.hypot(e.x-e.skX,e.z-e.skZ)>STK.mv&&(d<e.skD-STK.mv||nl<e.skL-STK.mv||Math.hypot(P.x-e.skP[0],P.z-e.skP[1])>STK.pl)){e.skX=e.x;e.skZ=e.z;e.skD=d;e.skL=nl;e.skP=[P.x,P.z];e.skT=0;continue}
   e.skT+=.5;if(e.skT>=lim)wMove(e)}}
 function wMove(e){for(let k=0;k<20;k++){const a=Math.random()*6.283,d=rand(STK.d[0],STK.d[1]),q=mapPull(P.x+Math.sin(a)*d,P.z+Math.cos(a)*d,1.5),s=ykSpot(q[0],q[1],e.r||.4);
   if(Math.abs(s[2]-P.y)>STK.dy+.4&&k<14||Math.hypot(s[0]-P.x,s[1]-P.z)<4.5)continue;
@@ -5552,7 +5566,9 @@ function kgZAI(e){
  if(e.ks&&e.ks.al>0)return kgAlly(e);
  if(!e.zt)return false;const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz);
  if(e.zt==='kagami'){e.glT-=DT;if(e.glT<=0){e.glow=!e.glow;e.glT=e.glow?2:1.5}return false}
- if(e.zt==='yumi'&&d<8.5&&d>2.2&&!P.dead){e.vx*=.8;e.vz*=.8;e.vy-=G*DT;moveBody(e);e.yaw=turnTo(e.yaw,Math.atan2(dx,dz),6*DT);e.arT-=DT;
+ /* el arquero solo se planta a disparar si te ve y estás a su altura (la flecha va recta); tapado por una casa, se acerca como los demás (r0-3) */
+ if(e.zt==='yumi'&&(tick+(e.zid|0))%12===0)e.arS=Math.abs(P.y-e.y)<1.6&&losClear([e.x,e.y+1.3,e.z],[P.x,P.y+1.2,P.z]);
+ if(e.zt==='yumi'&&e.arS&&d<8.5&&d>2.2&&!P.dead){e.vx*=.8;e.vz*=.8;e.vy-=G*DT;moveBody(e);e.yaw=turnTo(e.yaw,Math.atan2(dx,dz),6*DT);e.arT-=DT;
   if(e.arT<=0){e.arT=rand(2.2,3);const a=Math.atan2(dx,dz)+rand(-.06,.06);EP.push({x:e.x+Math.sin(a)*.5,y:e.y+1.3,z:e.z+Math.cos(a)*.5,vx:Math.sin(a)*15,vz:Math.cos(a)*15,t:1.2,dmg:8});sfx('swish')}return true}
  if(e.zt==='tanuki'){e.life-=DT;if(e.life<=0){e.alive=false;smoke([e.x,e.y+.6,e.z],10);banner('🦝 El tanuki escapó');return true}
   const l=d||1;e.vx=-dx/l*e.speed;e.vz=-dz/l*e.speed;if(Math.abs(e.x)>16)e.vx=-Math.sign(e.x)*e.speed;if(Math.abs(e.z)>16)e.vz=-Math.sign(e.z)*e.speed;e.vy-=G*DT;moveBody(e);e.yaw=Math.atan2(e.vx,e.vz);e.walkT+=DT*8;return true}
@@ -7146,6 +7162,10 @@ function dashHits(kind){if(kind==='none')return;const F=[Math.sin(P.yaw),0,Math.
 function doSweep(R){P.spinFx=.35;P.atk=null;
  for(const z of zs){if(!z.alive||z.iaiT>0)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,dz)||1;if(d<R+(z.r||.3)&&z.y<P.y+1.5&&z.y+(z.h||1.8)>P.y-1.2){if(z.kind||z.spider)procKill(z,[dx/d*5,6,dz/d*5],false,true,1.5);else killZombie(z,{p0:[P.x,Math.max(P.y,z.y)+.45,P.z],n:[0,1,0],vel:[dx/d*5,4,dz/d*5],mode:'waist',reach:R+.5,hs:.02,sh:.08,impact:[z.x,z.y+.5,z.z]})}}
  ring([P.x,P.y,P.z],R,.3);dust([P.x,P.y,P.z],14,2.5,true);sfx('spin');P.inv=Math.max(P.inv,.3)}
+/* cayó por fuera del borde o lleva dos comprobaciones seguidas (> 1/3 s) empotrado (P.embN): vuelve al primer sitio libre hacia dentro, y encima de lo que haya. A la misma altura quedaba dentro de la terraza, que lo expulsaba fuera otra vez (r0). edge: el muro invisible de la valla no vale */
+function edgeBack(){const x0=P.x,z0=P.z;for(let m=1;m<7;m+=.5){const q=mapPull(x0,z0,m);let y=P.y,b,k=0;while(k++<12&&(b=boxAt(q[0]-P.r,y+.02,q[1]-P.r,q[0]+P.r,y+P.h,q[1]+P.r))&&!b.edge)y=b.y1+.01;if(b)continue;if(y>P.y)P.vy=0;P.x=q[0];P.y=y;P.z=q[1];P.vx=P.vz=0;return}}
+/* teletransporte de los especiales (r0): el sitio libre más lejano en esa dirección, dentro del mapa y sin muro; si no hay ninguno, te quedas donde estás. up: cuánto puede subir de golpe; down: caer hasta el suelo */
+function blinkTo(ux,uz,L,up,down){for(;L>.2;L-=.25){const x=P.x+ux*L,z=P.z+uz*L,g=groundAt(x,P.y+up,z),y=down?g:Math.max(P.y,g);if(mapIn(x,z,.3)&&!boxAt(x-P.r,y+.02,z-P.r,x+P.r,y+P.h,z+P.r)){P.x=x;P.y=y;P.z=z;return true}}return false}
 function doSpecial(W,md){
  const cdm=1/(SM.cd||1),sp=SM.spc||1;if(P.trap){P.inv=Math.max(P.inv,.8);P.headT=0;P.headGrace=.6;for(const z of zs){if(!z.alive)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,dz)||1;if(d<2.2&&Math.abs(z.y-P.y)<2){z.x+=dx/d*(2.2-d);z.z+=dz/d*(2.2-d);z.parried=Math.max(z.parried||0,.7)}}ring([P.x,P.y,P.z],2.2,.3);sfx('blunt')}P.trap=null;P.charge=null;
  const fdir=md.m>.2?Math.atan2(md.x,md.z):P.yaw;
@@ -7168,8 +7188,7 @@ function doSpecial(W,md){
    P.vy=13;P.vx*=.2;P.vz*=.2;P.onGround=false;P.inv=Math.max(P.inv,.8);sfx('jump');
    P.sky={ph:'aim',t:0,ft:0,n:0,sp,tc,gy:c[1]};P.dashCd=1.4*cdm;break}
   case'smoke':{const o=[P.x,P.y,P.z];smoke(o,8);for(const z of zs){if(!z.alive)continue;const dx=z.x-o[0],dz=z.z-o[2],d=Math.hypot(dx,dz)||1;if(d<2.4&&Math.abs(z.y-o[1])<1.6){if(z.mini||z.spider)procKill(z,[dx/d*4,3,dz/d*4],true,true,1);else if(z.kind){z.atkCd=Math.max(z.atkCd,1.5)}else{z.atkCd=Math.max(z.atkCd,1.4);z.parried=1}}}
-   let L=5.5*sp;const ux=Math.sin(fdir),uz=Math.cos(fdir);while(L>.5&&(boxAt(P.x+ux*L-P.r,P.y+.05,P.z+uz*L-P.r,P.x+ux*L+P.r,P.y+P.h,P.z+uz*L+P.r)||Math.abs(P.x+ux*L)>WB(20)||Math.abs(P.z+uz*L)>WB(20)))L-=.5;
-   P.x+=ux*L;P.z+=uz*L;P.y=groundAt(P.x,P.y+1,P.z);smoke([P.x,P.y,P.z],4);P.inv=Math.max(P.inv,.7);P.vx=P.vz=0;P.atk=null;sfx('iai');P.dashCd=.9*cdm;break}
+   blinkTo(Math.sin(fdir),Math.cos(fdir),5.5*sp,1,1);smoke([P.x,P.y,P.z],4);P.inv=Math.max(P.inv,.7);P.vx=P.vz=0;P.atk=null;sfx('iai');P.dashCd=.9*cdm;break}
   case'dashcut':P.atk=null;startIai(md);P.dashCd=.8*cdm;break;
   case'odive':{P.atk=null;P.charge=null;P.atkQ=0;P.atkBuf=0;P.comboStep=0;input.atkN=0;if(P.wall){P.wall=null;P.wallLock=.3}if(!P.onGround)P.airDash--;const h=toW(P,P.yaw,[.25,1.4,.2]);P.odDive={ph:'toss',t:0,p:h,y0:P.y,top:Math.min(P.y+13,28),spin:0,sp};P.vx*=.3;P.vz*=.3;P.inv=Math.max(P.inv,.5);sfx('swish');sfx('whoosh');P.dashCd=1.5*cdm;break}
   case'backcut':{const d=aimDir(md,6,1.2);startDash(d+Math.PI,11,.2,'none');P.yaw=d;P.inv=Math.max(P.inv,.45);DELAY.push({t:.28,fn:()=>{if(P.dead)return;const d2=P.yaw,R=4.6*sp;P.vx=Math.sin(d2)*9;P.vz=Math.cos(d2)*9;hvfx('zan',P.x,P.y+1,P.z,{yaw:d2,scale:1.1});let n=0;for(const z of zs){if(!z.alive||z.iaiT>0)continue;const dx=z.x-P.x,dz=z.z-P.z,dd=Math.hypot(dx,dz)||1;if(dd>R+(z.r||.3)||Math.abs(z.y-P.y)>1.6||(dx*Math.sin(d2)+dz*Math.cos(d2))/dd<-.1)continue;n++;if(z.kind||z.spider)procKill(z,[dx/dd*6,4,dz/dd*6],false,true,2.5);else killZombie(z,{p0:[P.x,P.y+1,P.z],n:[0,1,0],vel:[dx/dd*6,3,dz/dd*6],mode:'waist',reach:R+.5,hs:.02,sh:.1,impact:[z.x,z.y+1,z.z]})}
@@ -7187,9 +7206,9 @@ function doSpecial(W,md){
    addProj({k:'chainfx',x:b[0],y:b[1],z:b[2],vx:0,vy:0,vz:0,life:.25,direct:true});flashLine(a,b,.2);sfx('hook');P.shotT=.3;P.dashCd=.9*cdm;break}
   case'boomerang':{const d=aimDir(md,10,.9);shot('fan',d,{v:17,life:2,pierce:99,dmg:1.3,R:.75,ret:1,outD:7.5*sp});P.shotT=.25;sfx('spin');P.dashCd=1.0*cdm;break}
   case'blink':{const dir=md.m>.2?Math.atan2(md.x,md.z):P.yaw,t=nearestZombie(7*sp,dir,1.5)||nearestAlive(P.x,P.z,7*sp),from=[P.x,P.y,P.z];
-   if(t){const dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz)||1,nx=t.x+dx/d*.9,nz=t.z+dz/d*.9;if(!boxAt(nx-P.r,t.y+.05,nz-P.r,nx+P.r,t.y+P.h,nz+P.r)){P.x=nx;P.z=nz;P.y=Math.max(t.y,groundAt(nx,t.y+1,nz))}P.yaw=Math.atan2(-dx,-dz);
+   if(t){const dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz)||1,nx=t.x+dx/d*.9,nz=t.z+dz/d*.9,ny=Math.max(t.y,groundAt(nx,t.y+1,nz));if(mapIn(nx,nz,.3)&&!boxAt(nx-P.r,ny+.05,nz-P.r,nx+P.r,ny+P.h,nz+P.r)){P.x=nx;P.z=nz;P.y=ny}P.yaw=Math.atan2(-dx,-dz);
     for(const z of zs)if(z.alive&&Math.hypot(z.x-P.x,z.z-P.z)<1.7&&Math.abs(z.y-P.y)<1.6)procKill(z,[Math.sin(P.yaw)*5,3,Math.cos(P.yaw)*5],false,true,2)}
-   else{P.x=clamp(P.x+Math.sin(dir)*3,-WB(20),WB(20));P.z=clamp(P.z+Math.cos(dir)*3,-WB(20),WB(20))}
+   else blinkTo(Math.sin(dir),Math.cos(dir),3,.3);
    const J=P.Jdraw.map(l=>toW(P,P.ryaw,l));for(let i=1;i<=3;i++){const k=i/4,o=[(from[0]-P.x)*k,(from[1]-P.y)*k,(from[2]-P.z)*k];ghostsArr.push({J:J.map(q=>[q[0]+o[0],q[1]+o[1],q[2]+o[2]]),life:.25})}
    smoke(from,4);sfx('iai');P.inv=Math.max(P.inv,.35);P.dashCd=.75*cdm;P.vx=P.vz=0;P.heading=P.yaw;break}
   case'volley':{const d=aimDir(md,22,.8);for(let i=0;i<7;i++)shot('bullet',d+(i/6-.5)*.8,{v:46,life:.45,pierce:4,dmg:2.5,R:.45});
@@ -7476,8 +7495,8 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Ciudad de la montaña:</b> pueblo abajo, terraza de la torre a 4 m, castillo a 8 m, colina de la pagoda al otro lado del barranco (puentes cubiertos) y santuario de los arcos rojos, rodeado por una valla de tablas y bambú con el bosque detrás. Sube por las escalinatas o con el gancho; los zombis trepan por las rocas y las esquinas de las casas. Hay 4 secretos 秘 (rombo rojo): el primero de cada sitio en cada partida da un cofre dorado, oro y una medalla 印.</p>
    <p><b>Puerto Fantasma:</b> se abre al superar la oleada 20 del bosque. Playa en el centro, muelles a los lados y dos barcos encallados con mástiles para dar la vuelta con el gancho. Cada 5 oleadas sube la <b>marea carmesí 波</b>: en el agua todos van un 20 % más lentos y los rayos saltan más lejos; los muelles y las cubiertas quedan secos. La plancha entre los barcos se rompe con mucho peso.</p>
    <h3>Enemigos, jefes y progresión</h3>
-   <p><b>Monstruos y campeones:</b> aparecen arañas, onis de colores, variantes de minijefes desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. El arquero de tejados huye con gancho (tráelo con el tuyo), la mujer serpiente escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte). Desde la oleada 6 cazan manadas de lobos 狼: te rodean y saltan a morder de uno en uno; el aviso 危 en línea marca su salto, apártate de lado.</p>
-   <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni, Karura y el ciempiés gigante <b>Ōmukade 百</b>, que trepa las terrazas para alcanzarte y se estrella contra la pared si esquivas su embestida) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de cerezos</b> y el mapa de prestigio.</p>
+   <p><b>Monstruos y campeones:</b> aparecen arañas, onis de colores, variantes de minijefes desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. Los enemigos rodean casas y muros para llegar hasta ti. El arquero de tejados huye con gancho (tráelo con el tuyo), la mujer serpiente escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte). Desde la oleada 6 cazan manadas de lobos 狼: te rodean y saltan a morder de uno en uno; el aviso 危 en línea marca su salto, apártate de lado.</p>
+   <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni, que salta hasta el tejado donde te subas, Karura, que vuela hasta ti si no puede llegar andando, y el ciempiés gigante <b>Ōmukade 百</b>, que trepa las terrazas para alcanzarte y se estrella contra la pared si esquivas su embestida) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de cerezos</b> y el mapa de prestigio.</p>
    <h3>Multijugador y versión</h3>
    <p><b>Salas (hasta 4):</b> crea una sala o entra con código de 4 letras. En <b>Cacería</b> (todos contra todos, 10 bajas o 5 min) el parry frontal bloquea y lanza al rival; los disparos se desvían atacando salvo los cargados. En <b>Asedio</b> cooperáis contra oleadas y jefes en la Ciudad de la montaña, con la misma progresión que el modo normal (forja, cofres, tienda y oro para el árbol). El juego pasa a modo ligero desde la oleada 5 o con hordas grandes para mantener fluidez en móvil.</p>
    <p><b>🥽 Mesa AR 卓 (Meta Quest 3):</b> abre el juego en el Quest Browser y pulsa «🥽 Mesa AR». La primera vez te pide escanear la habitación. Después dibuja tu zona con el gatillo apretado, sobre la mesa, la cama o el suelo: cuanto más grande, más mapa ves. Antes de jugar elige la altura con «Subir» y «Bajar» (mantén el gatillo) o con el stick derecho: así juegas sentado aunque dibujes en la cama. Muévete alrededor: «adelante» es siempre hacia donde miras. Menús: apunta con el láser y gatillo (o pellizca), o tócalos con el dedo o la punta del mando · cartas (bendiciones, martillos, pactos): flotan a tu alrededor, 👊 dales un puñetazo · forja 鍛: coge la piedra con el gatillo y frótala contra la hoja; el acero es un martillo, golpea el arma (o lleva la piedra con el láser y suelta) · tienda: coge lo que quieras y échalo al hatillo · cofre: levanta la tapa · árbol: entero delante de ti, apunta a un dibujo para ver qué es y tócalo · arma en el suelo: sale una tarjeta a tu derecha, tócala sin parar la partida · lo que te tapa al rōnin se deshace solo · stick derecho: a los lados gira el mapa y arriba/abajo hace zoom · clic del stick derecho: seguir al rōnin · clic del izquierdo: recolocar · stick izquierdo: mover (adelante = hacia donde miras) · gatillo derecho atacar · A saltar · B especial/dash · gatillo izquierdo gancho · X arma · Y pausa (recolocar, altura del mapa, seguir al rōnin, salir).</p>
@@ -7813,6 +7832,8 @@ function karuraDrop(S,dmg){const C=S.carry;S.carry=null;if(!C)return;const w=C.w
  if(w==='P'){P.carried=null;P.vx=P.vz=0;P.vy=0;P.onGround=false;P.inv=0;if(dmg)hurtPlayer(dmg,S)}else{w.carried=null;w.inv=0;if(dmg)siegeHurtBot(w,dmg,{x:S.x,z:S.z})}}
 function karuraCorner(){let best=[16,16],bd=-1;for(const c of[[16,16],[-16,16],[16,-16],[-16,-16]]){let d=1e9;const T=[P].concat(SIEGE.bots.filter(b=>!b.down));for(const o of T)d=Math.min(d,Math.hypot(o.x-c[0],o.z-c[1]));if(d>bd){bd=d;best=c}}return best}
 // ---- IA (se ejecuta con P = su objetivo más cercano) ----
+/* claro donde cabe Karura, cerca de ti y a tu altura; si estás en un sitio sin claros (una cumbre), el más cercano que lo acerque */
+function karuraClear(far){let best=null,bd=far-1;const a0=Math.random()*6.283;for(const d of[4.5,6,3.4,8,11])for(let i=0;i<16;i++){const a=a0+i*.393,x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d,y=groundAt(x,30,z);if(!mapIn(x,z,1.6))continue;let ok=true;for(const o of[[1.1,0],[-1.1,0],[0,1.1],[0,-1.1]])if(Math.abs(groundAt(x+o[0],30,z+o[1])-y)>.4){ok=false;break}if(!ok)continue;const k=d+Math.abs(y-P.y)*1.5;if(k<bd){bd=k;best=[x,z]}}return best}
 YK.karura={update(S,dh){
   const gy=groundAt(S.x,S.y+2,S.z),face=()=>{S.yaw=turnTo(S.yaw,Math.atan2(P.x-S.x,P.z-S.z),6*DT)},me=P.mpSwap||'P',tRide=P.mpSwap?P.mpSwap.ride===S:P.ride===S;
   S.gustCd-=DT;S.diveCd-=DT;S.snCd-=DT;S.plCd=(S.plCd??KAR.plCd)-DT;S.pitchT=(S.st==='rear'||S.st==='gust')?.8:0;S.pitch=lerp(S.pitch||0,S.pitchT,Math.min(1,DT*6));
@@ -7820,6 +7841,8 @@ YK.karura={update(S,dh){
   switch(S.st){
    case'walk':{if(tRide||P.dead){S.vx*=.9;S.vz*=.9;S.yaw+=DT*.8;ground();break}
     if(dh>2.6)ykSteer(S,5.6,3);else{S.vx*=.85;S.vz*=.85;face()}ground();S.ph+=Math.hypot(S.vx,S.vz)*DT*1.4;
+    /* tiene alas: si en 1,2 s andando no se acerca, vuela hasta un claro junto a ti (r0: no cabe por las escaleras y se quedaba parado para siempre) */
+    const far=dh+Math.abs(P.y-S.y);if(dh<5&&Math.abs(P.y-S.y)<2||!(far>S.prD-.8)){S.prT=time;S.prD=far}else if(time-S.prT>1.2){S.prT=time;S.prD=far;const c=karuraClear(far);if(c){S.lx0=S.x;S.lz0=S.z;S.ly=S.y;S.lx=c[0];S.lz=c[1];S.st='leap';S.stT=1.3;S.lpW=1;sfx('whoosh');dust([S.x,S.y,S.z],14,3,true);break}}
     if(S.gustCd<=0&&dh<6.5){S.st='rear';S.stT=.9;sfx('charge');tell(S,3.4);peril(S,.9,{k:'circle',r:5.5,at:()=>[S.x,S.z],sts:['rear']})}
     else if(S.diveCd<=0&&dh>6&&dh<22){S.st='rise';S.stT=1;S.vict=me;S.tx=P.x;S.tz=P.z;sfx('charge');peril(S,1.3,{k:'circle',r:3.5,at:()=>[S.tx,S.tz],sts:['rise','dive']})}
     else if(S.plCd<=0&&dh<14){S.st='plumeUp';S.stT=.9;sfx('charge');banner('🪶 ¡LLUVIA DE PLUMAS!')}
@@ -7848,7 +7871,7 @@ YK.karura={update(S,dh){
    case'land':S.vx*=.95;S.vz*=.95;fly(gy,2.2);S.stT-=DT;if(S.stT<=0){S.st='rec';S.stT=.4}break;
    case'buck':case'shake':S.vx=S.vz=0;ground();S.yaw+=Math.sin(S.t*30)*.25;S.stT-=DT;if(S.stT<=0){if(S.st==='buck'){karuraThrow(S,6,'¡Os ha sacudido de encima!');S.st='rec';S.stT=.6}
     else{karuraThrow(S,10,'¡KARURA se escapa a curarse!');const c=karuraCorner();S.lx0=S.x;S.lz0=S.z;S.lx=c[0];S.lz=c[1];S.st='leap';S.stT=1.3;S.ly=S.y}}break;
-   case'leap':{const k=1-S.stT/1.3;S.x=lerp(S.lx0,S.lx,k);S.z=lerp(S.lz0,S.lz,k);S.y=lerp(S.ly,groundAt(S.lx,30,S.lz),k)+Math.sin(k*Math.PI)*7;S.yaw=Math.atan2(S.lx-S.lx0,S.lz-S.lz0);S.stT-=DT;if(S.stT<=0){S.st='heal';S.healed=0;dust([S.x,S.y,S.z],20,4,true)}break}
+   case'leap':{const k=1-S.stT/1.3;S.x=lerp(S.lx0,S.lx,k);S.z=lerp(S.lz0,S.lz,k);S.y=lerp(S.ly,groundAt(S.lx,30,S.lz),k)+Math.sin(k*Math.PI)*7;S.yaw=Math.atan2(S.lx-S.lx0,S.lz-S.lz0);S.stT-=DT;if(S.stT<=0){dust([S.x,S.y,S.z],20,4,true);S.prT=time;S.prD=1e9;if(S.lpW){S.lpW=0;S.vx=S.vz=S.vy=0;S.st='rec';S.stT=.5}else{S.st='heal';S.healed=0}}break}
    case'heal':{S.vx=S.vz=0;ground();const add=Math.min(S.maxHp*.15-S.healed,S.maxHp*.05*DT);if(add>0){S.healed+=add;S.hp=Math.min(S.maxHp,S.hp+add);if(tick%6===0)addP({k:'s',x:S.x+rand(-1,1),y:S.y+rand(1,3),z:S.z+rand(-1,1),vx:0,vy:2,vz:0,life:.5,max:.5,size:.18,c:[.4,1,.5]})}
     let near=dh<3.5;for(const b of SIEGE.bots)if(!b.down&&Math.hypot(b.x-S.x,b.z-S.z)<3.5)near=true;if(near||S.healed>=S.maxHp*.15-1e-3){S.st='walk';S.gustCd=Math.min(S.gustCd,.5)}break}
    default:S.vx*=.85;S.vz*=.85;ground();S.stT-=DT;if(S.stT<=0)S.st='walk'}
