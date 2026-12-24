@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-24T17:30:00+01:00
+timestamp: 2026-12-24T19:20:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-24T17:30:00+01:00
 
 ---
 
-## Ahora mismo · R2 empezada: golpe recibido y estela curva (en `dev`, 24 dic 2026, Claude Code)
+## Ahora mismo · Andar por las paredes y subir solo a los tejados (en `dev`, 24 dic 2026, Claude Code)
+- **Daniel:** pidió poder subir solo a los tejados, quitar lo de clavar la espada, andar por las paredes y poder mejorarlo. Ficha: [andar-por-paredes](../ftd/andar-por-paredes.md).
+- **Construido:** correr por las paredes con aguante, subida automática a bordes y aleros, dos mejoras en el árbol (62 en total), Sandalias con aguante, ventana bajo los aleros y aro entero.
+- **No tocado:** botones, mapas, gancho, daños ni las animaciones de Daniel.
+- **Sin probar:** Android y fps.
+- **Aviso:** si cambias `moveBody`, `ledgeClimb`, `poseStep` o un tejado de la ciudad, pasa `verify-paredes.mjs` y `verify-ronin.mjs`.
+- **Siguiente paso exacto:** Que Daniel pruebe las paredes en el móvil y diga si el aguante le parece bien. Después sigue R2: r2-6 cuando apruebe la propuesta de katana, r2-7 (2 o 3 cámaras para que elija) y r2-8.
+
+## Antes · R2 empezada: golpe recibido y estela curva (en `dev`, 24 dic 2026, Claude Code)
 - **Ficha:** [animaciones-con-vida](../ftd/animaciones-con-vida.md). Hechas r2-1 y r2-5.
 - **Construido:** postura al recibir un golpe (leve y fuerte, según la dirección) y estela curva en las animaciones hechas a mano, igual en juego y editor.
 - **No tocado:** las animaciones de Daniel, daños, zonas de golpe, empujones ni controles.

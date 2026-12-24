@@ -58,7 +58,7 @@ Daniel (8 dic 2026) pidió:
 - Al cumplir un logro sale un aviso (`#lgT`).
 - Los logros ya cumplidos se dan en cuanto carga la página.
 
-### Nodos (`MTN`, 60 en 7 ramas)
+### Nodos (`MTN`, 62 en 7 ramas)
 - Cada nodo tiene:
   - fila y columna;
   - niveles;
@@ -69,7 +69,7 @@ Daniel (8 dic 2026) pidió:
 - Las filas siguen pidiendo nivel de prestigio 威 (`MTREQ`).
 - Ramas:
   - **力 Fuerza:** daño, velocidad, crítico, daño del crítico, recarga, Matajefes, Verdugo (+ejecución 忍殺), Furia (por debajo de media vida), Herencia I y II (armas Raras o Épicas).
-  - **命 Vida:** vida, movimiento, cura, defensa, regeneración, Reflejos (ventana de esquiva perfecta), Viento (recarga del dash), Escudo (anula el primer golpe de cada oleada), Segunda vida y Tercera vida.
+  - **命 Vida:** vida, movimiento, cura, defensa, regeneración, Reflejos (ventana de esquiva perfecta), Viento (recarga del dash), Escudo (anula el primer golpe de cada oleada), Segunda vida y Tercera vida. Desde el 24 dic 2026, también Pies de gato (+15 % de aguante en las paredes, 5 niveles) y Paso de sombra (+10 % de velocidad en ellas, 3 niveles).
   - **運 Fortuna:** oro, cambios de cartas, destierros, toishi, 魂 al empezar, tienda más barata, cuarta carta y Cosecha.
   - **宝 Tesoro:** cofres antes, empezar con objetos (y a nivel 2), cofre dorado, +1 hueco, cofre doble, Atajo y más objetos en el cofre del jefe.
   - **鍛 Forja:** acero al empezar, fusión, venta, menas, armas Buenas al empezar, piedra de los kami y más botín.
@@ -146,6 +146,11 @@ Pruebas en el navegador con Playwright (`__tree.mjs` y `__tree2.mjs`, sin subir)
 - El dojo saca 爆 y 狂.
 - Sin errores, 33/33 tests y e2e en verde.
 - El detector de Impeccable solo marca el brillo dorado de rareza y cofres. Es intencionado: el estilo del juego pide brillos en vez de texto.
+
+## Dibujo del árbol (13 dic 2026)
+
+- Cada pestaña es una rama que crece de abajo arriba (`mtRender`): corteza en SVG con curvas, savia del color de la rama en lo abierto, flores de cerezo en lo comprado y el sol rojo detrás. Se abre por el tronco y conserva el desplazamiento al comprar.
+- Los kanji de los nodos son ahora dibujos (`tools/iconos`). En la Mesa AR sale el árbol entero: `mesa-ar-quest.md`.
 
 ## Pendiente
 - Probarlo en Android y ajustar los costes.
