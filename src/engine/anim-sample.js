@@ -400,6 +400,17 @@ export function samplePhys(a, t, moving) {
 }
 /* lo que se ve: la misma llamada en el juego y en el editor */
 export function sample(a, t, moving) { return hasPhys(a) ? samplePhys(a, t, moving) : sampleBase(a, t, moving); }
+/* estela de la hoja (r2-5): las posturas que hacen falta entre t0 y t1 para que de un punto al siguiente la hoja no gire más de TRAIL.deg ni la punta avance más de TRAIL.m.
+   Parte por la mitad solo donde hace falta. Lo usan el juego y el editor; no tiene que ver con las zonas de daño. Devuelve [{ t, fr }] sin t0 y con t1 */
+export const TRAIL = { deg: 4.8, m: 0.16, depth: 6, brush: 40 }; /* brush: grados de giro por cada tramo del dibujo del pincel (más = trazos más largos) */
+/* cuánto avanza el dibujo del pincel al girar la hoja de u a v (direcciones) */
+export const trailU = (u, v) => Math.acos(clamp(u[0] * v[0] + u[1] * v[1] + u[2] * v[2], -1, 1)) / D2R / TRAIL.brush;
+const TR_COS = Math.cos(TRAIL.deg * D2R);
+export function trailFrames(a, t0, t1, moving, of = sample) {
+  const at = (t) => { const fr = of(a, t, moving), b = dirToW(fr, fr.blade), h = add3(toW(fr, fr.p.hR), fr.wo ? dirToW(fr, fr.wo) : Z3); return { t, fr, b, h: add3(h, mul3(b, 1 + (fr.we || 0))) }; };
+  const out = [], cut = (u, v, n) => { if (n < TRAIL.depth && (n < 1 || u.b[0] * v.b[0] + u.b[1] * v.b[1] + u.b[2] * v.b[2] < TR_COS || dist3(u.h, v.h) > TRAIL.m)) { const m = at((u.t + v.t) / 2); cut(u, m, n + 1); cut(m, v, n + 1); } else out.push(v); };
+  if (t1 > t0) cut(at(t0), at(t1), 0); else out.push(at(t1)); return out;
+}
 
 /* cuánto manda el ataque sobre cada parte del cuerpo cuando corres; in/out = entrada y salida (s); move = cuánto sigues avanzando */
 export const LAYER = { arms: 1, head: 0.8, chest: 0.7, pel: 0.35, legs: 0.1, in: 0.08, out: 0.18, move: 0.5 };
@@ -420,4 +431,4 @@ export function steps(st, slide, lx, lz, dt) {
   return { w: Math.max(0, Math.min(1, (slide - 1.2) / 2.5)), fL: [-0.13 + Math.sin(q) * a * lx, Math.max(0, Math.cos(q)) * h, Math.sin(q) * a * lz], fR: [0.13 + Math.sin(q + c) * a * lx, Math.max(0, Math.cos(q + c)) * h, Math.sin(q + c) * a * lz] };
 }
 
-if (typeof window !== 'undefined') window.SRKF = { HOLD, LAYER, layerAt, mix, steps, JN, JX, EASE, extDefaults, rotOf, bodyRot, bodyInv, bodyRotD, bodyInvD, applyBody, toW, dirToW, toL, ik3, finishPose, slerp3, cr3, cr3Mono, closestOnSeg, avoidBodyCollisions, pinModeOf, getFootPins, applyFootPin, prep, sampleRaw, sampleBase, sample, PHYS_DEF, PHYS_PRE, physFor, hasPhys, getPhys, samplePhys, centerOfMass };
+if (typeof window !== 'undefined') window.SRKF = { TRAIL, trailU, trailFrames, HOLD, LAYER, layerAt, mix, steps, JN, JX, EASE, extDefaults, rotOf, bodyRot, bodyInv, bodyRotD, bodyInvD, applyBody, toW, dirToW, toL, ik3, finishPose, slerp3, cr3, cr3Mono, closestOnSeg, avoidBodyCollisions, pinModeOf, getFootPins, applyFootPin, prep, sampleRaw, sampleBase, sample, PHYS_DEF, PHYS_PRE, physFor, hasPhys, getPhys, samplePhys, centerOfMass };

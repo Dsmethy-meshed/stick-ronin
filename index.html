@@ -633,11 +633,11 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/sfx.js?v=20261207a"></script>
 <script src="engine/gpu-crowd.js?v=20261209a"></script>
 <script src="engine/procedural-locomotion.js?v=20261209a"></script>
-<script src="engine/anim-sample.js?v=20261224c"></script>
+<script src="engine/anim-sample.js?v=20261224d"></script>
 <script src="engine/player-ik.js?v=20261224c"></script>
 <script src="models/ronin-clips.js?v=20261223b"></script>
 <script src="engine/ronin-rig.js?v=20261223b"></script>
-<script src="engine/ronin-anim.js?v=20261224c"></script>
+<script src="engine/ronin-anim.js?v=20261224d"></script>
 <script src="engine/worm-boss.js?v=20261215a"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261224a"></script>
@@ -1848,7 +1848,7 @@ function writeParts(){
 }
 
 /* ================= ESTELA DEL ARMA ================= */
-const TRM=90,trPos=new Float32Array(TRM*6*3),trA=new Float32Array(TRM*6),trV=new Float32Array(TRM*6*2);
+const TRM=260,trPos=new Float32Array(TRM*6*3),trA=new Float32Array(TRM*6),trV=new Float32Array(TRM*6*2);
 const trGeo=new THREE.BufferGeometry();
 trGeo.setAttribute('position',new THREE.BufferAttribute(trPos,3).setUsage(THREE.DynamicDrawUsage));
 trGeo.setAttribute('alpha',new THREE.BufferAttribute(trA,1).setUsage(THREE.DynamicDrawUsage));
@@ -1874,7 +1874,7 @@ function writeTrail(){
  for(let i=1;i<trail.length&&v<TRM*6;i++){
   const s0=trail[i-1],s1=trail[i];if(s0.id!==s1.id)continue;
   const a0=1-(time-s0.t)/TR_LIFE,a1=1-(time-s1.t)/TR_LIFE,w=s0.w;
-  const quad=[[s0.a,a0*.85*w,0,i-1],[s0.b,a0*.85*w,1,i-1],[s1.b,a1*.85*w,1,i],[s0.a,a0*.85*w,0,i-1],[s1.b,a1*.85*w,1,i],[s1.a,a1*.85*w,0,i]];
+  const y0=s0.u??i-1,y1=s1.u??i,quad=[[s0.a,a0*.85*w,0,y0],[s0.b,a0*.85*w,1,y0],[s1.b,a1*.85*w,1,y1],[s0.a,a0*.85*w,0,y0],[s1.b,a1*.85*w,1,y1],[s1.a,a1*.85*w,0,y1]];/* u: el pincel avanza con el giro de la hoja, no con el número de puntos */
   if(wK>0){const i0=wP(s0,wI),o0=wP(s0,wO),i1=wP(s1,wI),o1=wP(s1,wO);quad[0][0]=quad[3][0]=i0;quad[1][0]=o0;quad[2][0]=quad[4][0]=o1;quad[5][0]=i1}
   for(const[p,al,tx,ty]of quad){trPos[v*3]=p[0];trPos[v*3+1]=p[1];trPos[v*3+2]=p[2];trA[v]=al;trV[v*2]=tx;trV[v*2+1]=ty+s0.id*7.3;v++}
  }
@@ -2716,7 +2716,7 @@ function hurtPlayer(dmg,from){
  from=from||{x:P.x+Math.sin(P.yaw),z:P.z+Math.cos(P.yaw)};/* sin atacante (agarre del Ō-oni): antes daba error aquí y no morías */
  P.hp-=dmg;P.inv=.7;P.wall=null;P.wallLock=.3;P.atk=null;P.charge=null;
  const dx=P.x-from.x,dz=P.z-from.z,d=Math.hypot(dx,dz)||1;P.vx=dx/d*5;P.vz=dz/d*5;P.vy=5;
- P.hitK=dmg>=P.hpMax*ACT.heavy?'hith':'hitl';dmgFlash=.5;shake=Math.max(shake,.18);spray([P.x,P.y+1.2,P.z],[dx,1,dz],16,4,.6);sfx('hurt');hitstop=.04;
+ P.hitK=dmg>=P.hpMax*ACT.heavy?'hith':'hitl';P.hurtA={x:dx/d,z:dz/d,heavy:P.hitK==='hith',t:0};dmgFlash=.5;shake=Math.max(shake,.18);spray([P.x,P.y+1.2,P.z],[dx,1,dz],16,4,.6);sfx('hurt');hitstop=.04;
  if(P.hp<=0&&TRAIN&&TRAIN.god)P.hp=1;
  if(P.hp<=0&&NET.on&&mpHunt()){mpDie(NET.lastBy);return}
  if(P.hp<=0&&SIEGE.on){siegePlayerDown();return}
@@ -2913,14 +2913,14 @@ function kfBody(fr){const ry=fr.root[1],o=v=>[v[0],v[1]+ry,v[2]],d=kfExtDef(fr.p
 function actFx(X,t,fr){for(const e of Array.isArray(X.kf.fx)?X.kf.fx:[])if(e.t>X.pt&&e.t<=t&&e.type!=='trail')fireKF(e,{type:X.k,def:{},power:0},fr);X.pt=t}
 function actClip(B,a){
  const D=P.actS||(P.actS={air:0}),G=P.onGround,air=D.air,hit=P.hitK,C=P.charge,jp=P.jumping&&!G,brk=P.skidT>0||!!(P.ani&&P.ani.one==='frenar'),jump=jp&&!D.jp,stop=brk&&!D.brk;P.hitK=null;D.air=G?0:air+DT;D.jp=jp;D.brk=brk;P.actRy=0;
- if(P.dead||P.trap||P.grap||P.odDive||P.wall||P.fly||P.ride||P.held||P.carried||P.otp||P.crane||P.vault||P.whirl||P.throwK||P.parryAnim>0||C&&C.t>.1||a&&a.type==='iai'||P.flipT>0){P.act=null;return B}
+ if(P.dead||P.trap||P.grap||P.odDive||P.wall||P.fly||P.ride||P.held||P.carried||P.otp||P.crane||P.vault||P.whirl||P.throwK||P.parryAnim>0||C&&C.t>.1||a&&a.type==='iai'||P.flipT>0){P.act=P.hurtA=null;return B}
  const go=k=>{P.act={k,kf:KF[k],t:0,pt:-1,out:0,end:false,dm:P.dashT+DT}},X0=P.act;
  if(P.dashT>0&&KF.dash){if(!X0||X0.k!=='dash'||P.dashT>X0.dt)go('dash')}
  else if(hit&&KF[hit]&&!a)go(hit);
  else if(jump&&KF.jump)go('jump');
  else if(G&&air>ACT.air&&KF.land&&!a&&!C)go('land');
  else if(stop&&KF.stop&&G&&!a&&!C&&!(X0&&X0.k==='land'&&!X0.end))go('stop');
- const X=P.act;if(!X)return B;const A=X.kf,k=X.k,L={...LAYER_DEF,...(A.layer||{})};X.t+=DT;X.dt=P.dashT;
+ const X=P.act;if(!X)return hurtClip(B,a,jump);P.hurtA=null;const A=X.kf,k=X.k,L={...LAYER_DEF,...(A.layer||{})};X.t+=DT;X.dt=P.dashT;
  if(k==='dash'?P.dashT<=0:k==='jump'?G||P.dashT>0:X.t>=A.dur||P.dashT>0||a||k==='land'&&!G||k==='stop'&&(!G||P.skidT<=0&&P.mdM>.3&&X.t>.3))X.end=true;
  if(X.end){X.out+=DT;if(X.out>=L.out){P.act=null;return B}}
  const t=k==='dash'?(P.dashT>0?clamp(1-P.dashT/X.dm,0,1)*A.dur:A.dur):Math.min(X.t,A.dur),sp=Math.hypot(P.vx,P.vz),full=k==='dash'||k==='jump',fr=kfSample(A,t,full||sp>.6),H=kfBody(fr),w=Math.min(1,X.t/Math.max(.01,full?.03:L.in))*(1-X.out/Math.max(.02,L.out));
@@ -2929,6 +2929,16 @@ function actClip(B,a){
  const M=SRKF.mix({p:B.p,ext:B.ext,blade:B.blade||fr.blade},H,L,w,full||!G?0:clamp(sp/4,0,1));
  return{...B,p:M.p,ext:M.ext,blade:M.blade,wL:B.wL*(1-M.arms),wR:B.wR*(1-M.arms),stance:M.legs>.5?[false,false]:B.stance,prev:M.legs<.3?B.prev:null,soft:true,aw:M};
 }
+/* recibir un golpe sin animación propia en ese hueco: la postura la calcula SRANIM.hurtPose según de dónde viene y lo fuerte que es (r2-1) */
+function hurtClip(B,a,jump){
+ const Q=P.hurtA;if(!Q||!window.SRANIM)return B;
+ const w=SRANIM.hurtStep(Q,DT,P.onGround,!!a||P.dashT>0||P.shotT>0||!!P.charge||jump&&Q.t>.02);if(Q.o>=1){P.hurtA=null;return B}
+ const c=Math.cos(P.yaw),s=Math.sin(P.yaw),H=SRANIM.hurtPose(-c*Q.x+s*Q.z,s*Q.x+c*Q.z,Q.heavy,Q.air),sp=Math.hypot(P.vx,P.vz);
+ if(!B)return Q.end?null:{...H,blade:null,wL:0,wR:0,stance:[false,false],prev:null,soft:true,bare:true};
+ const M=SRKF.mix({p:B.p,ext:B.ext,blade:B.blade||[0,0,1]},{...H,blade:B.blade||[0,0,1]},HURT_L,w,P.onGround&&P.mdM>.15?clamp(sp/4,0,1):0);
+ return{...B,p:M.p,ext:M.ext,wL:B.wL*(1-M.arms),wR:B.wR*(1-M.arms),stance:M.legs>.5?[false,false]:B.stance,prev:M.legs<.3?B.prev:null,soft:true,aw:M};
+}
+const HURT_L={arms:1,head:1,chest:.9,pel:.5,legs:0};/* si sigues corriendo, las piernas corren y el resto acusa el golpe */
 /* muerte animada: tu animación entera y se queda en la última postura (sin ella, el muñeco cae con física) */
 function deadAct(){const X=P.act;if(!X||X.k!=='death')return;X.t+=DT;const t=Math.min(X.t,X.kf.dur),fr=kfSample(X.kf,t),H=kfBody(fr);if(X.pt<t)actFx(X,t,fr);const g=groundAt(P.x,P.y+.3,P.z);P.vy-=G*DT;P.y=Math.max(g,P.y+P.vy*DT);if(P.y<=g)P.vy=0;
  P.J=P.Jdraw=SRKF.finishPose({...H.p,...H.ext});P.bladeL=H.blade;P.ryaw=P.yaw+fr.ry*D2R;P.onBack=false;if(P.rig)P.rig.w=0}
@@ -3802,7 +3812,7 @@ const KZ3=[0,0,0];
 const kfSample=(a,t,mv)=>SRKF.sample(a,t,mv),kfExtDef=p=>SRKF.extDefaults(p);
 /* al cargar se deja calculado (tramos, pies clavados y física) y en la partida solo se lee */
 function kfPrep(a){SRKF.prep(a);if(SRKF.hasPhys(a)){SRKF.getPhys(a);SRKF.getPhys(a,true)}return a}
-function kfWorld(fr){const J=SRKF.finishPose(fr.p),yaw=P.yaw+fr.ry*D2R,base={x:P.x,y:P.y+fr.root[1],z:P.z};return{J:J.map(l=>toW(base,yaw,l)),bd:dirW(yaw,fr.blade)}}
+function kfWorld(fr,B=P){const J=SRKF.finishPose(fr.p),yaw=B.yaw+fr.ry*D2R,base={x:B.x,y:B.y+fr.root[1],z:B.z};return{J:J.map(l=>toW(base,yaw,l)),bd:dirW(yaw,fr.blade)}}
 function ptSeg3(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=dx*dx+dy*dy+dz*dz||1,t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy+(p[2]-a[2])*dz)/l,0,1);return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t,p[2]-a[2]-dz*t)}
 const KF_JI={head:0,pel:3,hL:5,hR:7,fL:9,fR:11};
 function startKF(key,anim,power){
@@ -3824,16 +3834,16 @@ function updateKF(a){
  else{const n=P.wallN;P.vx=-n[0]*.6;P.vz=-n[2]*.6;P.vy=0}
  const FXA=Array.isArray(A.fx)?A.fx:[],hasFx=k=>FXA.some(e=>e.type===k);a.fxDone=a.fxDone||new Set();
  for(const e of FXA){if(!a.fxDone.has(e)&&e.t>pt-1e-6&&e.t<=t){a.fxDone.add(e);fireKF(e,a,fr)}}
- if(FXA.some(e=>e.type==='trail'&&t>=e.t&&t<=e.t+(e.dur||.1))){const w=kfWorld(fr),wp=kfWPos(fr,w.J[7],w.bd),ku=W.id==='kusarigama';trail.push({a:add3(wp,mul3(w.bd,ku?-.45:.15)),b:add3(wp,mul3(w.bd,ku?.35:1.05)),t:time,id:a.id,w:W.blunt?.7:1})}
+ for(const e of FXA)if(e.type==='trail'){const s=Math.max(pt,e.t),f=Math.min(t,e.t+(e.dur||.1));if(f>s)kfTrail(a,null,s,f,pt,t)}
  a.noAutoTrail=hasFx('trail');
  A.hits.forEach((h,hi)=>{
   if(t>=h.s&&pt<=h.e){
    if(!a.started[hi]){a.started[hi]=true;if(!hasFx('sound'))sfx(W.blunt?'whoosh':'swish');if((a.type==='ka'||D.wave)&&hi===0&&!hasFx('wave'))launchSlash(a.power)}
-   kfHits(a,h,Math.max(pt,h.s),Math.min(t,h.e));
+   kfHits(a,h,Math.max(pt,h.s),Math.min(t,h.e));if(h.shape!=='sphere'&&!a.noAutoTrail)kfTrail(a,h,Math.max(pt,h.s),Math.min(t,h.e),pt,t);
   }
   if((a.type==='mc'||D.slam)&&hi===0&&!a.slammed&&!hasFx('slam')&&t>=h.e&&P.onGround){a.slammed=true;const w=kfWorld(fr),tip=add3(w.J[7],mul3(w.bd,Math.max(.1,h.reach-.4)));slam([tip[0],P.y,tip[2]],a.power||.5,true)}
  });
- a.crouch=0;if(a.t>=A.dur){P.atk=null;P.comboGap=0}
+ a.trQ={x:P.x,y:P.y,z:P.z,yaw:P.yaw};a.crouch=0;if(a.t>=A.dur){P.atk=null;P.comboGap=0}
 }
 const KF_COL={white:[1,1,.95],gold:[1,.8,.35],red:[1,.25,.3],blue:[.6,.85,1]};
 function fireKF(e,a,fr){
@@ -3853,13 +3863,20 @@ function fireKF(e,a,fr){
   case'slam':if(a.def.plunge)break;/* en el picado el impacto es al aterrizar */{const tip=add3(hand,mul3(bd,1.1));slam([tip[0],P.y,tip[2]],a.type==='mc'?(a.power||amt):amt,weapon().blunt);break}
  }
 }
-function kfWPos(fr,hand,bd){const we=fr.we||0,wo=fr.wo||KZ3;let p=hand;if(we)p=add3(p,mul3(bd,we));if(wo[0]||wo[1]||wo[2])p=add3(p,dirW(P.yaw+(fr.ry||0)*D2R,wo));return p}
+function kfWPos(fr,hand,bd,B=P){const we=fr.we||0,wo=fr.wo||KZ3;let p=hand;if(we)p=add3(p,mul3(bd,we));if(wo[0]||wo[1]||wo[2])p=add3(p,dirW(B.yaw+(fr.ry||0)*D2R,wo));return p}
+/* estela de una animación (r2-5): sigue la curva de la hoja con un punto cada pocos grados (SRKF.trailFrames), también entre dos fotogramas del juego. h: golpe del que sale (null = efecto Estela). Solo dibujo: a quién da lo decide kfHits */
+function kfTrail(a,h,t0,t1,pt,t){
+ const W=weapon(),ku=W.id==='kusarigama',Q=a.trQ||P,far=Math.hypot(P.x-Q.x,P.y-Q.y,P.z-Q.z)>1.5,dy=angDiff(P.yaw,Q.yaw),L=a.trE;
+ if(L!=null){if(t1<=L+1e-6)return;if(t0<L||t0-L<.05)t0=L;else{a.trE=null;a.trN=(a.trN||0)+1}}/* huecos cortos entre dos golpes: la misma pincelada; largos: otra nueva */
+ const put=(ti,fr)=>{const k=far?1:clamp((ti-pt)/Math.max(1e-6,t-pt),0,1),B={x:lerp(Q.x,P.x,k),y:lerp(Q.y,P.y,k),z:lerp(Q.z,P.z,k),yaw:P.yaw-dy*(1-k)},w=kfWorld(fr,B),bd=w.bd,wp=kfWPos(fr,w.J[7],bd,B);a.trU=(a.trU||0)+(a.trD?SRKF.trailU(a.trD,bd):0);a.trD=bd;
+  trail.push({a:add3(wp,mul3(bd,ku?-.45:.15)),b:add3(wp,mul3(bd,ku?.35:h?Math.max(.1,h.reach*(SM.rng||1)-.4-(fr.we||0)):1.05)),t:time-DT*(1-k),u:a.trU,id:a.id+(a.trN||0)*.001,w:W.blunt?.7:1})};
+ if(a.trE==null)put(t0,kfSample(a.kf,t0,a.mv));for(const q of SRKF.trailFrames(a.kf,t0,t1,a.mv))put(q.t,q.fr);a.trE=t1;
+}
 function kfHits(a,h,t0,t1){
  const W=weapon(),N=3;let prevTip=null;
  for(let i=0;i<=N;i++){
   const ti=lerp(t0,t1,i/N),frS=kfSample(a.kf,ti,a.mv),w=kfWorld(frS),hand=w.J[7],bd=w.bd;
   const fr2=frS,we=fr2.we||0,wp=kfWPos(fr2,hand,bd),A0=W.id==='kusarigama'?add3(hand,mul3(bd,.05)):add3(wp,mul3(bd,.05)),tip=h.shape==='sphere'?w.J[KF_JI[h.joint]??7]:add3(wp,mul3(bd,Math.max(.1,h.reach*(SM.rng||1)-.4-we)));
-  if(h.shape!=='sphere'&&!a.noAutoTrail)trail.push({a:W.id==='kusarigama'?add3(wp,mul3(bd,-.45)):add3(wp,mul3(bd,.15)),b:W.id==='kusarigama'?add3(wp,mul3(bd,.35)):tip,t:time,id:a.id,w:W.blunt?.7:1});
   const pv=prevTip||tip;prevTip=tip;if(i===0&&t1>t0)continue;
   const tv=[tip[0]-pv[0],tip[1]-pv[1],tip[2]-pv[2]],sp=Math.hypot(...tv)/Math.max(1e-3,(t1-t0)/N),dv=sp>.01?nrm3(tv):fwdW();
   const dist=p=>h.shape==='sphere'?Math.hypot(p[0]-tip[0],p[1]-tip[1],p[2]-tip[2]):ptSeg3(p,A0,tip);

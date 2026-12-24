@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import '../../models/ronin-clips.js';
 import * as R from '../../src/engine/ronin-rig.js';
-import { createAnim, step, vaultAt, vaultGrip } from '../../src/engine/ronin-anim.js';
+import { createAnim, step, vaultAt, vaultGrip, hurtPose, hurtStep, HURT } from '../../src/engine/ronin-anim.js';
 
 const rig = R.makeRig(globalThis.RONIN), DT = 1 / 60;
 const base = { dt: DT, sp: 0, vx: 0, vz: 0, ground: true, vy: 0, landV: 0, skid: false, dash: null, busy: false, ninja: 0.5 };
@@ -41,5 +41,23 @@ describe('SRANIM: animaciones del protagonista', () => {
   it('el dash y el salto cambian la pose al instante: en 3 fotogramas ya es la suya', () => {
     const A = createAnim(); for (let i = 0; i < 30; i++) step(rig, A, { ...base, ...go(6) });
     for (let i = 0; i < 3; i++) step(rig, A, { ...base, ...go(15), dash: i / 12 }); expect(A.key).toBe('dash'); expect(A.fade).toBe(0);
+  });
+  it('golpe recibido: cada dirección tiene su postura, simétrica a izquierda y derecha, y los miembros llegan', () => {
+    for (const heavy of [false, true]) for (const air of [0, 1]) {
+      const P = [[0, -1], [1, 0], [0, 1], [-1, 0], [0.7, -0.7]].map(([x, z]) => hurtPose(x, z, heavy, air));
+      for (const { p, ext } of P) {
+        for (const h of ['hL', 'hR']) expect(d3(p[h], p.neck)).toBeLessThan(0.62); for (const f of ['fL', 'fR']) { expect(d3(p[f], p.pel)).toBeLessThan(0.96); expect(p[f][1]).toBeGreaterThanOrEqual(0); }
+        /* polos: rodillas delante, codos atrás, abajo y afuera */
+        for (const [k, f] of [['kL', 'fL'], ['kR', 'fR']]) expect(ext[k][2]).toBeGreaterThan((p.pel[2] + p[f][2]) / 2);
+        for (const [e, h, s] of [['eL', 'hL', -1], ['eR', 'hR', 1]]) { const m = p.neck.map((v, i) => (v + p[h][i]) / 2); expect(ext[e][1]).toBeLessThan(m[1]); expect(ext[e][2]).toBeLessThan(m[2]); expect((ext[e][0] - m[0]) * s).toBeGreaterThan(0); }
+      }
+      for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) expect(d3(P[i].p.head.map((v, c) => v - P[i].p.pel[c]), P[j].p.head.map((v, c) => v - P[j].p.pel[c]))).toBeGreaterThan(0.25);
+      const R = P[1].p, L = P[3].p; for (const [a, b] of [['head', 'head'], ['neck', 'neck'], ['hL', 'hR'], ['hR', 'hL']]) { expect(R[a][0]).toBeCloseTo(-L[b][0], 5); expect(R[a][2]).toBeCloseTo(L[b][2], 5); }
+    }
+  });
+  it('golpe recibido: dura lo justo, y actuar lo corta enseguida', () => {
+    const run = (heavy, land, cut) => { const H = { t: 0, heavy }; let n = 0; while (!(H.o >= 1) && n < 200) { hurtStep(H, DT, n / 60 >= land, cut != null && n / 60 >= cut); n++; } return n / 60; };
+    expect(run(false, 0.42)).toBeLessThan(0.42 + HURT.out[0] + 0.04); expect(run(true, 0.42)).toBeLessThan(0.42 + HURT.out[1] + 0.04);
+    expect(run(true, 9)).toBeLessThan(HURT.max + HURT.out[1] + 0.04); expect(run(true, 0.42, 0.1)).toBeLessThan(0.1 + HURT.cut + 0.04);
   });
 });

@@ -290,12 +290,12 @@ nav button.on{color:var(--ink);box-shadow:inset 0 -2.5px 0 var(--acc);background
 <script src="anim-sync.js?v=20261224a"></script>
 <script src="models/ronin-clips.js?v=20261223b"></script>
 <script src="engine/ronin-rig.js?v=20261223b"></script>
-<script src="engine/ronin-anim.js?v=20261224c"></script>
+<script src="engine/ronin-anim.js?v=20261224d"></script>
 <script src="engine/player-ik.js?v=20261224c"></script>
 <script src="models/zmodel.js?v=20261223b"></script>
 <script src="engine/sfx.js?v=20261207a"></script>
 <script src="engine/autopose.js?v=20261207a"></script>
-<script src="engine/anim-sample.js?v=20261224c"></script>
+<script src="engine/anim-sample.js?v=20261224d"></script>
 <script>
 {
 'use strict';
@@ -1045,7 +1045,7 @@ const flashM=new THREE.Mesh(new THREE.BoxGeometry(1,.03,.03),new THREE.MeshBasic
 function flashFx(a,b){const l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);flashM.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);flashM.scale.set(l,1,1);tv.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();flashM.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),tv);flashT=.25;flashM.visible=true}
 const waveM=new THREE.Mesh(new THREE.RingGeometry(1.4,2,40,1,Math.PI*.12,Math.PI*.76),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));waveM.rotation.order='YXZ';scene.add(waveM);waveM.visible=false;let waveS=null;
 // estela de vista previa
-const TRM=60,trPos=new Float32Array(TRM*6*3),trA=new Float32Array(TRM*6),trV=new Float32Array(TRM*6*2),trGeo=new THREE.BufferGeometry();
+const TR_LIFE=.21,TRM=260,trPos=new Float32Array(TRM*6*3),trA=new Float32Array(TRM*6),trV=new Float32Array(TRM*6*2),trGeo=new THREE.BufferGeometry();
 trGeo.setAttribute('position',new THREE.BufferAttribute(trPos,3));trGeo.setAttribute('alpha',new THREE.BufferAttribute(trA,1));trGeo.setAttribute('trv',new THREE.BufferAttribute(trV,2));
 // estela de pincel (igual que en el juego)
 const trMesh=new THREE.Mesh(trGeo,new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(0xf4f1ea)},uE:{value:new THREE.Color(0xc8102e)},uBl:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'attribute float alpha;attribute vec2 trv;varying float vA;varying vec2 vT;void main(){vA=alpha;vT=trv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 uC;uniform vec3 uE;uniform float uBl;varying float vA;varying vec2 vT;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}void main(){float age=pow(1.0-clamp(vA/0.85,0.0,1.0),1.7);float fib=n(vec2(vT.x*mix(34.0,14.0,uBl),vT.y*0.7));float brk=n(vec2(vT.x*5.0+3.1,vT.y*2.6));float dry=smoothstep(age*1.05-0.12,age*1.05+0.1,fib*0.65+brk*0.35);float body=smoothstep(0.0,0.3,vT.x)*(0.75+0.25*fib);float edge=smoothstep(mix(0.8,0.7,uBl),0.97,vT.x)*(1.0-smoothstep(0.985,1.0,vT.x)*0.5);float a=min(1.0,vA*1.35)*body*dry;a=max(a,edge*min(1.0,vA*1.25)*smoothstep(age-0.2,age+0.25,fib));vec3 col=mix(uC,uE,edge);gl_FragColor=vec4(col,clamp(a,0.0,1.0));}'}));trMesh.frustumCulled=false;scene.add(trMesh);
@@ -1067,6 +1067,21 @@ function fireFx(e){
   case'slam':{const tip=add3(Jw[7],mul3(bd,1.1));ringFx([tip[0],0,tip[2]],2.4+2.8*amt,.45);burst([tip[0],.05,tip[2]],[0,.5,0],Math.round(20+30*amt),4+4*amt,[.9,.82,.72],.5+.3*amt,-.05,.8,1.3);burst([tip[0],.1,tip[2]],[0,1,0],Math.round(10+20*amt),6,[.25,.22,.24],.1,1,1,.9);shakeV=Math.max(shakeV,.25+.25*amt);holdT=Math.max(holdT,.1+.08*amt);sfx('boom');break}
  }
 }
+/* estela: la misma cuenta que en el juego (SRKF.trailFrames), un punto cada pocos grados aunque el móvil vaya lento. Con efecto «Estela» sale en sus tramos; sin él, en los golpes de hoja */
+const TR={a:null,t:0,fr:null,id:0,e:null,u:0,d:null};
+function trailStep(dt){
+ const a=SB.on?SB.curA:A(),TT=SB.on?SB.curT:T,on=a&&a.keys&&(playing||SB.on);if(!on){TR.a=null;return}
+ const f=SB.on?SB.fr:null;if(SB.on&&!f)return;const same=TR.a===a&&TT>TR.t&&!SB.on===!TR.fr,p0=same?TR.t:TT,g=TR.fr,hs=a.fx.some(e=>e.type==='trail'),l3=(u,v,k)=>u.map((q,i)=>q+(v[i]-q)*k);
+ if(!same)TR.e=null;
+ /* corriendo se ve la mezcla de carrera y golpe: se reparte entre los dos últimos fotogramas; quieto, se mira la animación */
+ const mix=(_,t)=>{const k=same?clamp((t-p0)/(TT-p0),0,1):1;if(!g||k===1)return{p:{hR:f.J[7]},blade:f.blade,ry:f.ry||0,root:f.root,we:f.we,wo:f.wo};const dr=((f.ry||0)-(g.ry||0)+540)%360-180;return{p:{hR:l3(g.J[7],f.J[7],k)},blade:SRKF.slerp3(g.blade,f.blade,k),ry:(f.ry||0)-dr*(1-k),root:l3(g.root,f.root,k),we:(g.we||0)+((f.we||0)-(g.we||0))*k,wo:l3(g.wo||Z3,f.wo||Z3,k)}};
+ const of=SB.on?mix:(q,t)=>{const s=seeLive()?liveData(q,t):frameData(q,t);return{...s,p:{...s.p,hR:s.J[7]}}},ku=a.weapon==='kusarigama';
+ for(const e of hs?a.fx.filter(e=>e.type==='trail').map(e=>[e.t,e.t+(e.dur||.1)]):a.hits.filter(h=>h.shape!=='sphere').map(h=>[h.s,h.e,h.reach])){
+  let t0=Math.max(p0,e[0]);const t1=Math.min(TT,e[1]);if(t1<t0||t1===t0&&same)continue;
+  if(TR.e!=null){if(t1<=TR.e+1e-6)continue;if(t0<TR.e||t0-TR.e<.05)t0=TR.e;else TR.e=null}
+  const put=(t,fr)=>{const bd=dirToW(fr,fr.blade),wp=wPos(fr,toW(fr,fr.p.hR),bd);TR.u+=TR.d?SRKF.trailU(TR.d,bd):0;TR.d=bd;trail.push({a:add3(wp,mul3(bd,ku?-.45:.15)),b:add3(wp,mul3(bd,ku?.35:e[2]?Math.max(.1,e[2]-.4-(fr.we||0)):1.05)),t:clock-(same?dt*(1-clamp((t-p0)/(TT-p0),0,1)):0),u:TR.u,id:TR.id})};
+  if(TR.e==null){TR.id++;put(t0,of(a,t0))}if(t1>t0)for(const q of SRKF.trailFrames(a,t0,t1,false,of))put(q.t,q.fr);TR.e=t1}
+ TR.a=a;TR.t=TT;TR.fr=f}
 function fxStep(dt){
  clock+=dt;
  for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.life-=dt;if(q.life<=0||q.y<-.1){parts.splice(i,1);continue}q.vy-=24*q.grav*dt;q.vx*=.96;q.vz*=.96;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.y<0&&q.grav>.5){q.y=0;q.vx=q.vz=q.vy=0}}
@@ -1077,9 +1092,9 @@ function fxStep(dt){
  if(waveS){waveS.d+=dt*20;const k=waveS.d/waveS.max,fx=Math.sin(waveS.yaw),fz=Math.cos(waveS.yaw);waveM.visible=true;waveM.position.set(waveS.x+fx*waveS.d,1,waveS.z+fz*waveS.d);waveM.rotation.set(-Math.PI/2,0,0);waveM.rotation.y=waveS.yaw+Math.PI;waveM.scale.setScalar(waveS.w);waveM.material.opacity=Math.max(0,1-k);if(k>=1){waveS=null;waveM.visible=false}}
  shakeV*=Math.pow(.02,dt);
  // estela
- const a=SB.on?SB.curA:A(),TT=SB.on?SB.curT:T;if(a&&(playing||SB.on)&&a.fx.some(e=>e.type==='trail'&&TT>=e.t&&TT<=e.t+(e.dur||.1))){const fr=SB.on&&SB.fr?SB.fr:seeLive()?liveData(a,T):frameData(a,T),Jw=fr.J.map(l=>toW(fr,l)),bd=dirToW(fr,fr.blade);{const wp=wPos(fr,Jw[7],bd),ku=(a.weapon||'')==='kusarigama';trail.push({a:add3(wp,mul3(bd,ku?-.45:.15)),b:add3(wp,mul3(bd,ku?.35:1.0)),t:clock})}}
- trail=trail.filter(q=>clock-q.t<.18);let v=0;
- for(let i=1;i<trail.length&&v<TRM*6;i++){const s0=trail[i-1],s1=trail[i],a0=1-(clock-s0.t)/.18,a1=1-(clock-s1.t)/.18;for(const[p,al,tx,ty]of[[s0.a,a0*.85,0,i-1],[s0.b,a0*.85,1,i-1],[s1.b,a1*.85,1,i],[s0.a,a0*.85,0,i-1],[s1.b,a1*.85,1,i],[s1.a,a1*.85,0,i]]){trPos.set(p,v*3);trA[v]=al;trV[v*2]=tx;trV[v*2+1]=ty;v++}}
+ trailStep(dt);
+ trail=trail.filter(q=>clock-q.t<TR_LIFE);let v=0;
+ for(let i=1;i<trail.length&&v<TRM*6;i++){const s0=trail[i-1],s1=trail[i];if(s0.id!==s1.id)continue;const a0=1-(clock-s0.t)/TR_LIFE,a1=1-(clock-s1.t)/TR_LIFE;for(const[p,al,tx,ty]of[[s0.a,a0*.85,0,s0.u],[s0.b,a0*.85,1,s0.u],[s1.b,a1*.85,1,s1.u],[s0.a,a0*.85,0,s0.u],[s1.b,a1*.85,1,s1.u],[s1.a,a1*.85,0,s1.u]]){trPos.set(p,v*3);trA[v]=al;trV[v*2]=tx;trV[v*2+1]=ty;v++}}
  trGeo.setDrawRange(0,v);trGeo.attributes.position.needsUpdate=true;trGeo.attributes.alpha.needsUpdate=true;trGeo.attributes.trv.needsUpdate=true;
 }
 function fireBetween(t0,t1){for(const e of A().fx){if(t1>=t0?(e.t>t0&&e.t<=t1):(e.t>t0||e.t<=t1))fireFx(e)}}
@@ -1251,8 +1266,9 @@ function actKeys(s){
  const up=(p,o)=>{const q=clone(p);for(const j in o)q[j]=add3(q[j],o[j]);return q},K=(t,o,x)=>key(t,up(IDLE,o),IDLE_BLADE,x),R=ACT_SRC[s],rig=R&&runRig();
  if(rig){const[n,a,b,dur,c]=R,o=SRRIG.newPose(),keys=[];for(let i=0;i<c;i++){const u=i/(c-1);SRRIG.sample(rig,n,a+(b-a)*u,o);o.h[0]=o.h[2]=0;const J=SRRIG.joints(rig,o),r=v=>v.map(x=>+x.toFixed(3)),f=nrm3(sub3(J[7],J[6]));
    keys.push(key(+(dur*u).toFixed(3),{head:r(J[0]),neck:r(J[1]),chest:r(J[2]),pel:r(J[3]),hL:r(J[5]),hR:r(J[7]),fL:r(J[9]),fR:r(J[11])},nrm3([f[0]*.4+.12,f[1]*.4-.3,f[2]*.4+.75])))}return{dur,keys}}
- if(s==='hitl')return{dur:.3,keys:[K(0,{}),K(.07,{head:[.03,-.03,-.16],neck:[.02,-.02,-.1],pel:[0,-.03,-.04]},{ease:'out4'}),K(.3,{})]};
- if(s==='hith')return{dur:.5,keys:[K(0,{}),K(.1,{head:[.05,-.12,-.3],neck:[.04,-.09,-.2],pel:[0,-.1,-.1],hL:[-.18,.06,-.12],hR:[.16,.05,-.14]},{ease:'out4'}),K(.26,{head:[.02,-.16,.06],neck:[.01,-.12,.02],pel:[0,-.12,-.04]}),K(.5,{})]};
+ if(s==='hitl'||s==='hith'){/* lo que hace hoy el juego con un golpe de frente (SRANIM.hurtPose) */
+  const hv=s==='hith',H=a=>{const h=SRANIM.hurtPose(0,-1,hv,a),p={...h.p,...h.ext};for(const j in p)p[j]=p[j].map(v=>+v.toFixed(3));return p},d=hv?.68:.58;
+  return{dur:d,keys:[K(0,{}),key(.06,H(1),IDLE_BLADE,{ease:'out4'}),key(.34,H(1),IDLE_BLADE),key(.42,H(0),IDLE_BLADE),K(d,{})]}}
  if(s==='death')return{dur:1.1,keys:[K(0,{}),K(.18,{head:[0,-.1,-.26],neck:[0,-.08,-.18],pel:[0,-.08,-.06],hL:[-.2,.02,-.1],hR:[.2,0,-.12]},{ease:'out4'}),
   key(.55,{head:[0,1.02,.14],neck:[0,.9,.05],pel:[0,.4,-.06],hL:[-.24,.62,.2],hR:[.26,.6,.18],fL:[-.14,0,-.34],fR:[.14,0,-.4]},[.2,-.6,.75]),key(1.1,{head:[0,.13,.76],neck:[0,.14,.6],pel:[0,.13,.06],hL:[-.34,.05,.86],hR:[.36,.05,.8],fL:[-.13,.03,-.84],fR:[.15,.03,-.82]},[.35,0,.93])]};
  return{dur:.6,keys:[K(0,{}),key(.18,atkPose(dirAt(20,10),.05,false),dirAt(20,10)),key(.3,atkPose(dirAt(150,10),.16,false),dirAt(150,10),{ease:'out4'}),K(.6,{})]}}

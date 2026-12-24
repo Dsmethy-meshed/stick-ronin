@@ -27,14 +27,14 @@ window.ROADMAP_DATA = {
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
     updatedAt: "2026-12-24",
-    updatedBy: "Claude Code — R1 cerrada (en dev)",
-    activePhaseId: "r1-editor",
+    updatedBy: "Claude Code — R2, golpe recibido y estela (en dev)",
+    activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Fase R1 en dev: el editor enseña lo mismo que el juego, se toca mejor, deja ver el ataque corriendo y hay ocho huecos nuevos. La pantalla nueva (más muñeco, menos botones) también está. Daniel lo ha probado: «Se ve igual». R1 cerrada.",
-    nextExactStep: "Preguntar a Daniel si empieza R2. Con su sí: r2-1 (recibir un golpe se nota). Quedan también r2-5, r2-6, r2-7 y r2-8.",
+    whereWeLeftOff: "Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "r2-6, katana primero: enseñar a Daniel una propuesta antes de tocar sus tajos. Después r2-7 (2 o 3 cámaras para que elija) y r2-8.",
     builtNow: [
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -57,7 +57,7 @@ window.ROADMAP_DATA = {
     ],
     notBuiltYet: [
       "Editor: pestañas comunes con shaders.html y modelo.html, aviso de cambios sin guardar en modelo.html y acceso desde el juego (A4-A6 de sdd/specs/editor-navegacion.md)",
-      "R2: posturas propias, tronco que gira, ataques exagerados y cámara",
+      "R2: ataques exagerados (r2-6), cámara más cerca (r2-7) y golpes con niveles (r2-8)",
       "R3: enemigos que alcanzan a quien corre y tope al poder del árbol",
       "Medir fps en el Android de Daniel",
       "Hoja de equilibrio sin actualizar"
@@ -245,7 +245,7 @@ window.ROADMAP_DATA = {
       code: "R2",
       title: "Animaciones con vida",
       subtitle: "Siluetas grandes que se lean a distancia de móvil.",
-      status: "pending",
+      status: "in_progress",
       gate: "Daniel juega y dice que pegar, moverse y recibir golpes ya no es soso.",
       metrics: [
         "Golpe recibido, dash y salto con postura propia",
@@ -257,9 +257,9 @@ window.ROADMAP_DATA = {
           id: "r2-1",
           title: "Recibir un golpe se nota",
           tag: "Animación",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Hoy usa la postura del salto. Leve y fuerte, según de dónde venga."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho: leve y fuerte, según de dónde venga. No quita control. Falta que Daniel lo vea."
         },
         {
           id: "r2-2",
@@ -289,9 +289,9 @@ window.ROADMAP_DATA = {
           id: "r2-5",
           title: "Estela de espada curva",
           tag: "Efectos",
-          status: "pending",
-          owner: "Por asignar",
-          notes: "Las animaciones hechas a mano dejan una estela con esquinas; las automáticas ya salen lisas."
+          status: "done",
+          owner: "Claude Code",
+          notes: "Hecho en juego y editor. Los golpes dan a los mismos enemigos que antes."
         },
         {
           id: "r2-6",
@@ -663,6 +663,23 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-24 17:30",
+      agent: "Claude Code",
+      phase: "R2 · r2-1 y r2-5",
+      done: "Recibir un golpe tiene postura propia (leve y fuerte, según la dirección) sin quitar control. La estela de las animaciones hechas a mano sale curva, igual en el juego y en el editor.",
+      notDone: "Sin probar en Android ni medir fps. Animaciones de Daniel, daños y zonas de golpe sin tocar.",
+      next: "r2-6, katana primero: enseñar a Daniel una propuesta antes de tocar sus tajos. Después r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+      files: [
+        "index.html",
+        "editor.html",
+        "src/engine/ronin-anim.js",
+        "src/engine/anim-sample.js",
+        "tests/e2e/verify-ronin-golpe.mjs",
+        "tests/e2e/verify-estela.mjs",
+        "02-DOCS/wiki/ftd/animaciones-con-vida.md"
+      ]
+    },
     {
       date: "2026-12-24",
       agent: "Claude Code",

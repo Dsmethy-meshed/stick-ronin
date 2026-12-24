@@ -141,6 +141,7 @@ En vertical el rōnin mide entre 58 y 80 px de alto en una pantalla de 915, vist
 ### r2-1 · Recibir un golpe se nota
 - **Qué pasa:** `hurtPlayer` te lanza al aire y usa la postura del salto: 5 cm de diferencia media entre ambas.
 - **Arreglo:** postura propia según la dirección del golpe, leve y fuerte, con recuperación corta. No alargues el tiempo sin control sin medirlo.
+- **Hecho (24 dic 2026):** ficha [animaciones-con-vida](../ftd/animaciones-con-vida.md).
 
 ### r2-2 · Dash con salida y frenada
 - **Qué pasa:** es una sola postura que se congela a mitad (12 fotogramas).
@@ -157,6 +158,7 @@ En vertical el rōnin mide entre 58 y 80 px de alto en una pantalla de 915, vist
 ### r2-5 · Estela de espada curva
 - **Qué pasa:** las animaciones hechas a mano dejan una estela de 7 a 14 puntos y se ven esquinas. Las automáticas de un solo arco reparten un punto cada 4° y salen lisas.
 - **Arreglo:** hacer el mismo reparto por ángulo en `updateKF` y `kfHits`. No cambies las zonas de daño.
+- **Hecho (24 dic 2026):** misma ficha.
 
 ### r2-6 · Ataques exagerados, arma por arma
 - **Qué pasa:** el primer tajo de katana dura 0,2 s y la mayoría de ataques automáticos comparten la misma colocación de pies.

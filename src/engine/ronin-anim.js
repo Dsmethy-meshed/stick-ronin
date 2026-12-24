@@ -119,4 +119,31 @@ export function stance(A, J, pv, vx, vz, sp, dt) {
   return A.key === 'suelo' || A.key === 'frenar' || A.key === 'aterriza' ? [st(9), st(11)] : A.key === 'aterriza_c' || A.key === 'derrape' ? [J[9][1] < 0.04, J[11][1] < 0.04] : [false, false];
 }
 
-if (typeof window !== 'undefined') window.SRANIM = { createAnim, CARRY, carry, stance, step, vaultAt, vaultGrip, reset, ONE, CFG };
+/* ---- recibir un golpe (r2-1, 24 dic 2026) ----
+   Mixamo no traía ninguna: la postura se calcula. (dx, dz) = hacia dónde te empuja el golpe, en el cuerpo (x derecha, z delante). air: 1 en el aire, 0 pisando.
+   Leve: el tronco se vence hacia donde te empujan. Fuerte: la cadera sale despedida y tronco, brazos y piernas se quedan atrás (doblado si viene de delante, arqueado si viene de detrás). */
+export const HURT = { in: 0.06, min: [0.16, 0.24], max: 0.7, out: [0.16, 0.26], cut: 0.07 };
+export function hurtPose(dx, dz, heavy, air) {
+  const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n;
+  const at = (o, x, y, z) => [o[0] + x, o[1] + y, o[2] + z], g = 1 - air, back = Math.max(0, dz), side = Math.abs(dx); /* back: el golpe viene de detrás */
+  /* el fuerte dobla más hacia delante que hacia atrás o a un lado: la espalda no da para tanto */
+  const lean = heavy ? -(1.05 - 0.5 * back - 0.3 * side) : 0.62 + 0.12 * back, tr = unit([dx * lean, 1, dz * lean]), hd = unit([dx * lean * (heavy ? 1.7 : 1.5), 1, dz * lean * (heavy ? 1.7 : 1.5)]);
+  const pel = heavy ? [dx * 0.1, lp(0.7, 0.92, air), dz * 0.1] : [dx * 0.03, lp(0.8, 0.93, air), dz * 0.03], neck = at(pel, tr[0] * 0.55, tr[1] * 0.55, tr[2] * 0.55), head = at(neck, hd[0] * 0.15, hd[1] * 0.15, hd[2] * 0.15);
+  /* brazos: se quedan del lado del golpe, abiertos; el que cruza pasa por delante del pecho */
+  const hand = (s) => { const r = heavy ? 0.42 : 0.3, x = -dx * r + s * (heavy ? 0.24 : 0.36), cr = clamp(0.2 - s * x, 0, 0.4), z = -dz * r * (dz > 0 ? 0.62 : 1) + 0.06 + cr * 0.8; const v = [x + s * 0.12 * back, (heavy ? -0.16 : -0.08) - 0.1 * back - cr * 0.3, z], l = Math.min(1, 0.58 / Math.hypot(...v)); /* sin pasar del largo del brazo */ return at(neck, v[0] * l, v[1] * l, v[2] * l); };
+  /* piernas: en el aire se quedan del lado del golpe; al pisar, un paso para no caerse */
+  const st = dx > 0.5 ? 1 : dx < -0.5 ? -1 : 1, leg = (s) => {
+    const tr2 = heavy ? 0.52 : 0.26, ax = pel[0] - dx * tr2 + s * 0.13, az = pel[2] - dz * tr2 + (s === st ? -0.05 : 0.1), ay = (heavy ? 0.3 : 0.16) + (s === st ? 0.12 : 0), k = s === st ? (heavy ? 0.42 : 0.3) : heavy ? -0.26 : -0.16;
+    return [lp(dx * k + s * 0.15, ax, air), lp(0, ay, air), lp(dz * k, az, air)]; };
+  const p = { head, neck, pel, hL: hand(-1), hR: hand(1), fL: leg(-1), fR: leg(1) }, m = (a, b, x, y, z) => at(lp3(a, b, 0.5), x, y, z);
+  return { p, ext: { chest: lp3(neck, pel, 0.42), eL: m(neck, p.hL, -0.25, -0.16, -0.12), eR: m(neck, p.hR, 0.25, -0.16, -0.12), kL: m(pel, p.fL, -0.05, 0, 0.4), kR: m(pel, p.fR, 0.05, 0, 0.4) } };
+}
+/* cuánto manda (0..1) en este fotograma. Se mantiene mientras vuelas por el golpe y se suelta al pisar; actuar (cut) la corta enseguida. Nunca quita el control */
+export function hurtStep(H, dt, ground, cut) {
+  H.t += dt; H.air = H.air == null ? 1 : clamp(H.air + (ground ? -dt / 0.08 : dt / 0.08), 0, 1); const h = H.heavy ? 1 : 0;
+  if (cut) H.cut = true; if (!H.end && (cut || H.t >= HURT.max || (ground && H.t >= HURT.min[h]))) H.end = true;
+  if (H.end) H.o = (H.o || 0) + dt / (H.cut ? HURT.cut : HURT.out[h]);
+  const o = clamp(H.o || 0, 0, 1); H.w = Math.min(1, H.t / HURT.in) * (1 - o * o * (3 - 2 * o)); return H.w;
+}
+
+if (typeof window !== 'undefined') window.SRANIM = { HURT, hurtPose, hurtStep, createAnim, CARRY, carry, stance, step, vaultAt, vaultGrip, reset, ONE, CFG };
