@@ -26,15 +26,15 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-23 23:30",
-    updatedBy: "Claude Code — R1, pantalla nueva del editor (en dev)",
+    updatedAt: "2026-12-24",
+    updatedBy: "Claude Code — R1 cerrada (en dev)",
     activePhaseId: "r1-editor",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Fase R1 en dev: el editor enseña lo mismo que el juego, se toca mejor, deja ver el ataque corriendo y hay ocho huecos nuevos. La pantalla nueva (más muñeco, menos botones) también está. Falta la prueba de Daniel.",
-    nextExactStep: "Que Daniel cree o retoque un ataque en su Android con el editor de dev y vea en el juego lo mismo (r1-8). R2 solo empieza cuando él lo diga.",
+    whereWeLeftOff: "Fase R1 en dev: el editor enseña lo mismo que el juego, se toca mejor, deja ver el ataque corriendo y hay ocho huecos nuevos. La pantalla nueva (más muñeco, menos botones) también está. Daniel lo ha probado: «Se ve igual». R1 cerrada.",
+    nextExactStep: "Preguntar a Daniel si empieza R2. Con su sí: r2-1 (recibir un golpe se nota). Quedan también r2-5, r2-6, r2-7 y r2-8.",
     builtNow: [
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -56,7 +56,6 @@ window.ROADMAP_DATA = {
       "Apertura dopaminérgica de cofres 箱: anticipación squash-and-stretch + crescendo pentatónico Yo + redoble taiko + micro-silencio antes del estallido, haz de luz + fuente física de monedas koban y tinta en canvas, ruleta con desaceleración exponencial y clic por cada premio, sello hanko + puntos de nivel animados, toque para saltar y botón 金箱 Probar cofre en Dojo"
     ],
     notBuiltYet: [
-      "R1: la prueba de Daniel en su Android (r1-8)",
       "Editor: pestañas comunes con shaders.html y modelo.html, aviso de cambios sin guardar en modelo.html y acceso desde el juego (A4-A6 de sdd/specs/editor-navegacion.md)",
       "R2: posturas propias, tronco que gira, ataques exagerados y cámara",
       "R3: enemigos que alcanzan a quien corre y tope al poder del árbol",
@@ -167,7 +166,7 @@ window.ROADMAP_DATA = {
       code: "R1",
       title: "El editor enseña lo que hace el juego",
       subtitle: "Primero que sea fiel; después, que sea cómodo con el dedo.",
-      status: "in_progress",
+      status: "done",
       gate: "Daniel retoca un ataque en su Android y en el juego se ve igual.",
       metrics: [
         "Menos de 1 cm entre editor y juego (hoy hasta 84 cm)",
@@ -235,9 +234,9 @@ window.ROADMAP_DATA = {
           id: "r1-8",
           title: "Fluidez y prueba en el móvil",
           tag: "Móvil",
-          status: "in_progress",
+          status: "done",
           owner: "Daniel + Agente",
-          notes: "Medido con CPU ×4: sin tirones al arrastrar. Falta que Daniel lo pruebe en su Android."
+          notes: "Medido con CPU ×4: sin tirones al arrastrar. Daniel, 24 dic: «Se ve igual»."
         }
       ]
     },
@@ -664,6 +663,18 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-24",
+      agent: "Claude Code",
+      phase: "R1 · r1-8 y cierre de la fase",
+      done: "Daniel ha probado un ataque del editor en el juego: «Se ve igual». Fase R1 cerrada. Solo documentos.",
+      notDone: "R2 sin empezar: espera el sí de Daniel.",
+      next: "R2 · Animaciones con vida, empezando por r2-1.",
+      files: [
+        "roadmap-data.js",
+        "02-DOCS/wiki/gdd/handoff.md"
+      ]
+    },
     {
       date: "2026-12-23 23:30",
       agent: "Claude Code",

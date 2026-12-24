@@ -38,7 +38,7 @@ timestamp: 2026-12-23T23:30:00+01:00
 - [x] `verify-editor-huecos`: cada hueco se crea con el dedo y se ve en el juego.
 - [x] Arrastre con la CPU ×4: guardar cuesta unos 15 ms. Con física se rehace cada 150 ms (`SRKF.HOLD`).
 - [x] `verify-editor-pantalla`: seis tamaños. El muñeco ocupa el 78 % en vertical y el 69 % tumbado (54 % y 40 % con un panel abierto). Nada cortado, montado ni encima del cuerpo.
-- [ ] Prueba de Daniel en su Android.
+- [x] Prueba de Daniel (24 dic 2026): «Se ve igual».
 
 ## Efecto en el combate
 El alcance cambia un poco porque ahora los arcos son iguales en los dos sitios. El área barrida queda entre ×0,93 y ×1,21 según el golpe. Las que más cambian: Tekkō combo 3 (×1,21), Ōdachi cargado 2 (×1,12) y Kama combo 2 (×1,11). En el aire llegan más lejos la Kama (1,35 → 1,52 m) y el Tekkō (1,52 → 1,75 m).
