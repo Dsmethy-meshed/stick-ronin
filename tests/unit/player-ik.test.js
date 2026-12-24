@@ -143,6 +143,13 @@ describe('SRPIK.hands: manos clavadas en el borde', () => {
     expect(d3(sh, r.hL)).toBeLessThanOrEqual(2 * ARM - 0.02 + 1e-6);
     expect(r.hL[0]).toBeLessThan(r.hR[0]);
   });
+  it('climb: cuando el borde ya queda a los pies, suelta las manos y el tronco vuelve a estar derecho', () => {
+    const hi = { x0: -2, x1: 2, y1: 1.75, z0: 0.3, z1: 2 }, V = { kind: 'climb', t: 0.2, dur: 0.5, edge: edgeOf(hi, [0, 1], 0, 0), side: -1 }, st = createState(), p = pose(); p.neck = [0, 1.4, 0.2];
+    for (let i = 0; i < 12; i++) hands(V, p, { toLocal: toL(body(0, 0.4, 0, 0)) }, st);
+    let r; for (let i = 0; i < 12; i++) r = hands(V, p, { toLocal: toL(body(0, 1.7, 0.1, 0)) }, st);
+    expect(!r || !r.lean || Math.hypot(...r.lean) < 0.05).toBe(true);
+    expect(!r || (!r.hL && !r.hR)).toBe(true);
+  });
   it('fuera de la fase de apoyo no toca las manos', () => {
     const V = { kind: 'vault', t: 0.4, dur: 0.41, edge: [0, 1, 0.5], side: 1 };
     const r = hands(V, pose(), { toLocal: toL(body(0, 0, 0, 0)) });

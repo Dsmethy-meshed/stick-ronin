@@ -9,7 +9,7 @@
 /* STICK RŌNIN 3D · Sistema visual Sumi-e / Urushi / Hanko
    Papel washi (#efe9df), tinta sumi (#12100e), laca carbón (#1c1916), bermellón hanko (#c8102e) y oro kintsugi (#c9a24a). */
 /* dibujos de la interfaz: cada kanji del código se ve como un dibujo en color (tools/iconos/dibujos.py) */
-@font-face{font-family:"SR Dibujos";font-weight:100 900;font-display:block;src:url("assets/fonts/sr-dibujos.ttf?v=1") format("truetype");unicode-range:U+3040-30FF,U+3400-9FFF}
+@font-face{font-family:"SR Dibujos";font-weight:100 900;font-display:block;src:url("assets/fonts/sr-dibujos.ttf?v=2") format("truetype");unicode-range:U+3040-30FF,U+3400-9FFF}
 @font-face{font-family:"Shippori Mincho";font-style:normal;font-weight:700;font-display:swap;src:url("assets/fonts/shippori-mincho-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Shippori Mincho";font-style:normal;font-weight:700;font-display:swap;src:url("assets/fonts/shippori-mincho-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Shippori Mincho";font-style:normal;font-weight:800;font-display:swap;src:url("assets/fonts/shippori-mincho-800-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -634,14 +634,14 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/gpu-crowd.js?v=20261209a"></script>
 <script src="engine/procedural-locomotion.js?v=20261209a"></script>
 <script src="engine/anim-sample.js?v=20261224d"></script>
-<script src="engine/player-ik.js?v=20261224c"></script>
+<script src="engine/player-ik.js?v=20261224e"></script>
 <script src="models/ronin-clips.js?v=20261223b"></script>
 <script src="engine/ronin-rig.js?v=20261223b"></script>
-<script src="engine/ronin-anim.js?v=20261224d"></script>
+<script src="engine/ronin-anim.js?v=20261224e"></script>
 <script src="engine/worm-boss.js?v=20261215a"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261224a"></script>
-<script src="models/zmodel.js?v=20261223b"></script>
+<script src="models/zmodel.js?v=20261224a"></script>
 <script src="models/okami-pose.js?v=20261210a"></script>
 <script src="models/heikegani-pose.js?v=20261215a"></script>
 <script src="models/umibozu-pose.js?v=20261215a"></script>
@@ -894,21 +894,20 @@ const SUMI_N='float sH(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fra
    radio y fuerza (0 = cerrado, sube y baja con muelle); d = profundidad del rōnin y altura de sus pies. Lo usan los materiales sumi con {cut:1} */
 const CUT_U={s:{value:new THREE.Vector4(0,0,.1,0)},d:{value:new THREE.Vector2(0,-99)},t:{value:0},e:{value:0}},CUT={k:0,v:0,e:0,R:1.75,was:false};
 /* q = posición en radios de la ventana; fl = ruido que fluye con el tiempo (tinta húmeda); k = distancia al borde vivo (1 = borde).
-   Capas: hueco (k<.8) y punteado (.8-1); labio de tinta; brasas de papel quemado al abrirse (cutE); chispas; aguada de papel; ensō rojo que gira. */
+   Capas: hueco (k<.8) y punteado (.8-1); labio de tinta; brasas de papel quemado al abrirse (cutE); chispas; aguada de papel. El ensō rojo va aparte, entero (cutRing): pintado sobre cada objeto salía a trozos. */
 const CUT_GL='if(cutS.w>.01&&vSV.z<cutD.x-.55&&vSW.y>cutD.y+.25){vec2 cq=(-vSV.xy/vSV.z-cutS.xy)/cutS.z;float cr=length(cq),can=atan(cq.y,cq.x);'+
  'float cfl=sN(vec3(cq*3.2,cutT*.55))+.5*sN(vec3(cq*7.+3.,cutT*1.15));'+
  'float cwb=1.+.075*sin(can*5.+cutT*1.25)+.045*sin(can*12.-cutT*1.9)+.2*(cfl/1.5-.5);float ck=cr/max(cutS.w*cwb,1e-4);'+
  'float chh=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(ck<.8||ck<1.&&chh>(ck-.8)/.2)discard;'+
  'cutInk=(1.-smoothstep(.97,1.1+.06*cfl,ck))*.9*cutS.w;'+
- 'float cem=(cutE*.85+.12)*(1.-smoothstep(1.,1.2+.22*cfl,ck));cutAdd=mix(vec3(1.25,.78,.32),vec3(.85,.08,.06),smoothstep(1.,1.16,ck))*cem*cutS.w;'+
+ 'float cem=(cutE*.4+.1)*(1.-smoothstep(1.,1.2+.22*cfl,ck));cutAdd=mix(vec3(1.25,.78,.32),vec3(.85,.08,.06),smoothstep(1.,1.16,ck))*cem*cutS.w;'+
  'float csp=step(.982,fract(sin(dot(floor(gl_FragCoord.xy/3.),vec2(12.9898,78.233))+floor(cutT*14.)*7.13)*43758.5453))*(1.-smoothstep(1.,1.45,ck))*(.25+cutE);cutAdd+=vec3(1.3,.62,.22)*csp*cutS.w;'+
  'cutPap=smoothstep(1.08,1.18,ck)*(1.-smoothstep(1.18,1.42,ck))*.32*cutS.w*step(.4,sN(vec3(can*6.,cr*14.,2.)));'+
- 'float cea=mod(can-cutT*.75,6.2832)/6.2832,ctp=smoothstep(0.,.06,cea)*(1.-smoothstep(.7,.86,cea));float cew=(.018+.034*ctp*(.65+.35*sin(cea*40.+cfl*5.)))*cutS.w;'+
- 'float ced=abs(cr-1.32*cutS.w*(1.+.035*sin(can*3.+cutT*.9)));cutEn=(1.-smoothstep(cew*.55,cew,ced))*ctp*smoothstep(.3,.9,cutS.w)*step(.3,sN(vec3(can*14.,cr*55.,5.)));}';
+ '}';
 function sumi(m,o){o=Object.assign({rim:SUMI.rim,dry:SUMI.dry,wash:SUMI.wash,stain:0},o||{});const ob=m.onBeforeCompile,key=m.customProgramCacheKey(),F=v=>v.toFixed(3);
  m.onBeforeCompile=function(sh,q){ob.call(this,sh,q);Object.assign(sh.uniforms,{sQ:SUMI_U.q,sOn:INKS.u.on,sInk:SUMI_U.ink,sPap:SUMI_U.paper});
   sh.vertexShader='varying vec3 vSN,vSV,vSW;\n'+sh.vertexShader.replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\nvSN=transformedNormal;').replace('#include <project_vertex>','#include <project_vertex>\nvSV=-mvPosition.xyz;{vec4 sw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nsw=instanceMatrix*sw;\n#endif\nvSW=(modelMatrix*sw).xyz;}');
-  if(o.cut){Object.assign(sh.uniforms,{cutS:CUT_U.s,cutD:CUT_U.d,cutT:CUT_U.t,cutE:CUT_U.e});sh.fragmentShader='uniform vec4 cutS;uniform vec2 cutD;uniform float cutT,cutE;float cutInk=0.,cutPap=0.,cutEn=0.;vec3 cutAdd=vec3(0.);\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+CUT_GL).replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.91,.88,.83),cutPap);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.07,.055,.05),cutInk);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.78,.06,.18),cutEn*.92);gl_FragColor.rgb+=cutAdd;\n#include <fog_fragment>')}
+  if(o.cut){Object.assign(sh.uniforms,{cutS:CUT_U.s,cutD:CUT_U.d,cutT:CUT_U.t,cutE:CUT_U.e});sh.fragmentShader='uniform vec4 cutS;uniform vec2 cutD;uniform float cutT,cutE;float cutInk=0.,cutPap=0.;vec3 cutAdd=vec3(0.);\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+CUT_GL).replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.91,.88,.83),cutPap);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.07,.055,.05),cutInk);gl_FragColor.rgb+=cutAdd;\n#include <fog_fragment>')}
   sh.fragmentShader='varying vec3 vSN,vSV,vSW;uniform float sOn,sQ;uniform vec3 sInk,sPap;'+SUMI_N+'\n'+sh.fragmentShader.replace('#include <envmap_fragment>','if(sOn>.5){vec3 N=normalize(vSN);float nd=abs(dot(N,normalize(vSV))),up=dot(N,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),L=dot(outgoingLight,vec3(.3,.59,.11))/max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),.04);float n1=.5,n2=.5;if(sQ>.5){n1=sN(vSW*vec3(.55,.9,.55));n2=sN(vSW*6.5);}vec3 c=mix(vec3(dot(outgoingLight,vec3(.3,.59,.11))),outgoingLight,'+F(SUMI.sat)+');'+
    'c=mix(c,sPap,'+F(o.wash)+'*smoothstep(.45,.75,n1*.7+n2*.3)*smoothstep(.7,1.,L));'+
    'float st=sQ<.5?0.:smoothstep(.46,.6,sN(vec3(vSW.x*6.5+vSW.y*.5,vSW.y*.75,vSW.z*6.5)));c=mix(c,sInk,'+F(o.dry)+'*st*(1.-smoothstep(.5,.95,L)));'+
@@ -1464,15 +1463,30 @@ function setMap(id){id=id===true?1:id===1||id===2||id===3||id===4?id:0;if(id===1
 function mapStep(){townStep();if(MAP===2)ptoDraw();if(MAP===3)fraDraw();if(MAP===4)eclDraw();if(MAP!==1||!FOREST)return;sumiHull();FOREST.userData.pet.uniforms.uT.value=performance.now()/1000;/* los pétalos siguen cayendo en los menús */FOREST.userData.sky.position.copy(camera.position);FOREST.userData.pet.uniforms.uC.value.set(camTX,camTY,camTZ);FOREST.userData.uE.value.copy(camera.position);if(P)FOREST.userData.uP.value.set(P.x,P.y+1,P.z)}
 function segHitsBox(a,b,bx){let t0=0,t1=1;for(const[ai,bi,lo,hi]of[[a[0],b[0],bx.x0,bx.x1],[a[1],b[1],bx.y0,bx.y1],[a[2],b[2],bx.z0,bx.z1]]){const d=bi-ai;if(Math.abs(d)<1e-9){if(ai<lo||ai>hi)return false;continue}let u0=(lo-ai)/d,u1=(hi-ai)/d;if(u0>u1){const t=u0;u0=u1;u1=t}t0=Math.max(t0,u0);t1=Math.min(t1,u1);if(t0>t1)return false}return true}
 /* ventana 窓: abre el hueco si alguna caja corta la línea cámara→rōnin (cabeza, pecho o pies) y lo cierra con muelle cuando no */
+/* aleros dibujados de la ciudad (medidas de kit_gen.py; [medio ancho x, medio fondo z, altura, desplazamiento z]): salen hasta 0,7 m más que las cajas de choque.
+   La ventana los tiene en cuenta (si no, el rōnin quedaba tapado sin abrirse) y al trepar se rodean (eaveAt) */
+const EAVES={machiya:[[3,2.6,5,-.2]],machiya_b:[[3.7,3.4,2.95]],kura:[[2.3,2,4.5]],yagura:[[3.9,3.9,3.7],[3,3,7.4],[2.4,2.4,10.6]],castillo:[[5.6,5.6,9.4],[4.5,4.5,13.6],[3.5,3.5,17.2]],pagoda:[],puente:[[1.8,4.3,2.7]]};
+{let y=.9,w=3.4;for(let i=0;i<5;i++){y+=i?1.25:1.9;const r=(w+2.6-i*.25)/2;EAVES.pagoda.push([r,r,y]);y+=.95;w-=.38}}
+TOWN.eaves=[];
+function townEaves(){TOWN.eaves=[];for(const p of TOWN.P)for(const e of EAVES[p.n]||[]){const S=p.s,a=tRot(-e[0],-e[1]+(e[3]||0),p.r,S[0],S[2]),b=tRot(e[0],e[1]+(e[3]||0),p.r,S[0],S[2]);TOWN.eaves.push({x0:p.x+Math.min(a[0],b[0]),x1:p.x+Math.max(a[0],b[0]),z0:p.z+Math.min(a[1],b[1]),z1:p.z+Math.max(a[1],b[1]),y0:p.y+e[2]*S[1],y1:p.y+(e[2]+.28)*S[1]})}}
+townEaves();
+/* ¿tapa un alero la línea de la cámara a uno de los puntos? Solo mira los que están cerca del rōnin */
+function eaveHides(c,pts){if(MAP!==0)return false;for(const e of TOWN.eaves){if(e.y1<P.y+.3||e.x0>P.x+9||e.x1<P.x-9||e.z0>P.z+9||e.z1<P.z-9)continue;let k=0;for(const q of pts)if(segHitsBox(c,q,e))k++;if(k>1)return true}return false}
 /* cuánto está abierta (CUT.k): la usan la pantalla (cutStep) y la Mesa AR (arSee) */
-function cutK(c,pts){const sx=P.skx||0,sz=P.skz||0,occ=!!KGFX.win&&(pts.some(q=>!losClear(c,[q[0]+sx,q[1],q[2]+sz]))||MAP===2&&pts.some(q=>PTO.L.veils.some(b=>segHitsBox(c,q,b))));CUT.R=+KGFX.winR||1.75;
+function cutK(c,pts){const sx=P.skx||0,sz=P.skz||0,occ=!!KGFX.win&&(pts.some(q=>!losClear(c,[q[0]+sx,q[1],q[2]+sz]))||MAP===2&&pts.some(q=>PTO.L.veils.some(b=>segHitsBox(c,q,b)))||eaveHides(c,pts));CUT.R=+KGFX.winR||1.75;
  /* muelle con rebote al abrir (se pasa un poco y vuelve) y cierre suave; al abrirse, el borde arde como papel (CUT.e baja en ~1 s) */
  if(occ&&!CUT.was&&CUT.k<.3)CUT.e=1;CUT.was=occ;CUT.e*=.955;
  if(occ){CUT.v+=(1-CUT.k)*.075;CUT.v*=.77;CUT.k+=CUT.v}else{CUT.v=0;CUT.k+=(0-CUT.k)*.1}if(CUT.k<.005){CUT.k=0;CUT.v=0}return occ}
 function cutStep(c,tg,pts){const sx=P.skx||0,sz=P.skz||0;cutK(c,pts);
  camera.updateMatrixWorld();const v=_cutV.set(tg[0]+sx,tg[1]+1,tg[2]+sz).applyMatrix4(camera.matrixWorldInverse),dep=Math.max(.5,-v.z);
- CUT_U.s.value.set(v.x/dep,v.y/dep,CUT.R/dep,CUT.k);CUT_U.d.value.set(dep,tg[1]);CUT_U.t.value=performance.now()/1000%1000;CUT_U.e.value=CUT.e}
+ CUT_U.s.value.set(v.x/dep,v.y/dep,CUT.R/dep,CUT.k);CUT_U.d.value.set(dep,tg[1]);CUT_U.t.value=performance.now()/1000%1000;CUT_U.e.value=CUT.e;
+ cutRing.visible=CUT.k>.02&&!XRS.on;if(cutRing.visible){cutRing.material.uniforms.uK.value=CUT.k;cutRing.position.set(tg[0]+sx,tg[1]+1,tg[2]+sz);cutRing.quaternion.copy(camera.quaternion);cutRing.scale.setScalar(CUT.R*Math.max(.01,CUT.k))}}
 const _cutV=new THREE.Vector3();
+/* ensō 円相 de la ventana: un solo aro de pincel, entero, alrededor del rōnin y siempre a la vista (24 dic 2026). No en la Mesa AR, que abre el escenario de otra forma */
+const cutRing=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{uK:{value:0},uT:CUT_U.t,uE:CUT_U.e},
+ vertexShader:'varying vec2 vQ;void main(){vQ=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'varying vec2 vQ;uniform float uK,uT,uE;'+SUMI_N+'void main(){float r=length(vQ),a=atan(vQ.y,vQ.x),e=mod(a-uT*.5,6.2832)/6.2832,t=smoothstep(0.,.05,e)*(1.-smoothstep(.8,.97,e));float w=.022+.05*t*(.7+.3*sin(e*31.));float d=abs(r-1.06*(1.+.02*sin(a*3.+uT*.9)));float k=(1.-smoothstep(w*.6,w,d))*t*smoothstep(.3,.9,uK)*step(.26,sN(vec3(a*9.,r*46.,5.)));if(k<.02)discard;gl_FragColor=vec4(mix(vec3(.72,.05,.14),vec3(1.,.5,.2),uE*.5),k*.9);}'}));
+cutRing.renderOrder=60;cutRing.frustumCulled=false;cutRing.visible=false;scene.add(cutRing);
 function fadeOccluders(){
  const c=[camera.position.x,camera.position.y,camera.position.z],tg=P.dead&&rags.find(q=>q.keep&&!q.bot)?[rags.find(q=>q.keep&&!q.bot).pts[3].x,rags.find(q=>q.keep&&!q.bot).pts[3].y,rags.find(q=>q.keep&&!q.bot).pts[3].z]:[P.x,P.y,P.z];
  const pts=[[tg[0],tg[1]+.3,tg[2]],[tg[0],tg[1]+1,tg[2]],[tg[0],tg[1]+1.7,tg[2]]];
@@ -1924,7 +1938,7 @@ const ofudaG=mkW([['b',[.085,.22,.008],[0,.13,0],0xf3efe6],['b',[.085,.22,.008],
 const gunG=mkW([['c',[.02,.022,1.15],[0,.48,0],0x2b2b30,null,1],['b',[.06,.4,.085],[0,-.12,0],WOOD],['b',[.04,.06,.05],[0,.08,.04],GOLD]],[0,.8,0],[.03,.3,.03]);
 const yumiG=mkW([['b',[.03,.9,.035],[0,.44,-.05],0x3a2414,[.13,0,0]],['b',[.03,.9,.035],[0,-.44,-.05],0x3a2414,[-.13,0,0]],['b',[.045,.14,.05],[0,0,0],0xb3261e],['b',[.004,1.72,.004],[0,0,-.16],0xeeeeee]],[0,.4,-.05],[.034,.3,.04]);
 const kunaiG=mkW([['b',[.022,.13,.022],[0,-.02,0],0x151313],['b',[.012,.2,.04],[0,.15,0],STEEL,null,1],['c',[.03,.03,.01],[0,-.1,0],0x777777,[Math.PI/2,0,0]]],[0,.17,0],[.016,.12,.045]);
-const marker=new THREE.Mesh(new THREE.RingGeometry(.42,.52,40),new THREE.MeshBasicMaterial({color:0xd1242c,transparent:true,opacity:.75,depthWrite:false}));marker.rotation.x=-Math.PI/2;scene.add(marker);
+const marker=new THREE.Mesh(new THREE.RingGeometry(.42,.52,40),new THREE.MeshBasicMaterial({color:0xd1242c,transparent:true,opacity:.75,depthWrite:false}));marker.rotation.x=-Math.PI/2;scene.add(marker);const MARK_Q=marker.quaternion.clone(),_wq=new THREE.Quaternion(),_wax=new THREE.Vector3();
 const pin=new THREE.Mesh(new THREE.ConeGeometry(.16,.32,4),new THREE.MeshBasicMaterial({color:0xd1242c,depthTest:false,transparent:true,opacity:.95}));pin.rotation.x=Math.PI;pin.renderOrder=30;pin.visible=false;scene.add(pin);
 const mB=new THREE.Matrix4(),vX=new THREE.Vector3(),vY=new THREE.Vector3(),vZ=new THREE.Vector3();
 function placeWeapon(g,hand,dir,side){vY.set(dir[0],dir[1],dir[2]).normalize();vX.set(side[0],side[1],side[2]);vZ.crossVectors(vX,vY);if(vZ.lengthSq()<1e-6)vZ.set(0,0,1);vZ.normalize();vX.crossVectors(vY,vZ).normalize();mB.makeBasis(vX,vY,vZ);g.quaternion.setFromRotationMatrix(mB);g.position.set(hand[0],hand[1],hand[2])}
@@ -2508,7 +2522,7 @@ function hookVault(g){
 
 /* ================= JUGADOR ================= */
 function resetGame(){if(typeof ORR!=='undefined'&&ORR)ORR.hide();if(typeof ORD!=='undefined'){ORD.length=0;ICEP.length=0;ORO.shots=[]}if(typeof WORM_R!=='undefined'&&WORM_R)WORM_R.hide();if(typeof ROCKS!=='undefined')ROCKS.length=0;if(typeof BPOOLS!=='undefined'){BPOOLS.length=0;FLY.length=0;CORPSES.length=0}if(typeof SIEGE!=='undefined'){SIEGE.held=null;SIEGE.grabReq=null;SIEGE.feathers.length=0;SIEGE.hits.length=0}
- P={post:0,postT:0,parryT:0,parryAnim:0,guardBreak:0,trap:null,headT:undefined,headGrace:1,headOff:1,cameJump:false,throwK:null,dashHit:new Set(),peakY:undefined,vault:null,wallRun:null,x:0,y:0,z:-2,vx:0,vy:0,vz:0,r:.28,h:1.8,yaw:0,ryaw:0,heading:0,speed:0,skidT:0,skidTo:0,bank:0,hp:100,inv:0,onGround:true,onHead:null,wall:null,wallN:null,wallLeap:0,dashT:0,dashCd:0,dch:2,dchT:0,dashBuf:0,jumpBuf:0,atkBuf:0,hookBuf:0,coyote:0,wallLock:0,airDash:1,airAtk:0,kickT:0,lastKick:null,lastKickT:0,mantleT:0,mantleN:null,pushT:0,runPh:0,climbPh:0,land:0,leanF:0,atk:null,charge:null,grap:null,comboStep:0,comboGap:9,sinceDash:9,av:[0,0],amv:[0,0],atkFade:null,lastAtk:null,hadAtk:false,blade:0,dead:false,jumping:false,
+ P={post:0,postT:0,parryT:0,parryAnim:0,guardBreak:0,trap:null,headT:undefined,headGrace:1,headOff:1,cameJump:false,throwK:null,dashHit:new Set(),peakY:undefined,vault:null,wr:null,wst:0,wk:0,wq:null,x:0,y:0,z:-2,vx:0,vy:0,vz:0,r:.28,h:1.8,yaw:0,ryaw:0,heading:0,speed:0,skidT:0,skidTo:0,bank:0,hp:100,inv:0,onGround:true,onHead:null,wall:null,wallN:null,wallLeap:0,dashT:0,dashCd:0,dch:2,dchT:0,dashBuf:0,jumpBuf:0,atkBuf:0,hookBuf:0,coyote:0,wallLock:0,airDash:1,airAtk:0,kickT:0,lastKick:null,lastKickT:0,mantleT:0,mantleN:null,pushT:0,runPh:0,land:0,leanF:0,atk:null,charge:null,grap:null,comboStep:0,comboGap:9,sinceDash:9,av:[0,0],amv:[0,0],atkFade:null,lastAtk:null,hadAtk:false,blade:0,dead:false,jumping:false,
   J:null,JV:null,bladeL:[.15,-.4,.9],onBack:false};
  const tp=targetPose();P.J=finishPose(...tp.raw);P.JV=P.J.map(()=>[0,0,0]);P.Jdraw=P.J;P.bladeL=tp.blade;
  scarf=[];for(let i=0;i<8;i++)scarf.push({x:0,y:1.45,z:-2-i*.1,px:0,py:1.45,pz:-2-i*.1});
@@ -2727,7 +2741,7 @@ function hurtPlayer(dmg,from){
   submitScore()}
 }
 function targetPose(){
- const a=P.atk,W=weapon(),rsp=Math.hypot(P.vx,P.vz),sp=(a&&a.type!=='iai'&&P.amv&&P.onGround)?Math.hypot(P.amv[0],P.amv[1]):rsp,iaiDash=a&&a.type==='iai'&&a.t<.16;
+ const a=P.atk,W=weapon(),rsp=P.wall?P.wr?P.wr.sp:0:Math.hypot(P.vx,P.vz),sp=(a&&a.type!=='iai'&&P.amv&&P.onGround)?Math.hypot(P.amv[0],P.amv[1]):rsp,iaiDash=a&&a.type==='iai'&&a.t<.16;
  const layered=!!(a&&a.type!=='iai');let atkExt=null;
  let pel,neck,head,fL,fR,hL,hR,blade,snapHands=false,onBack=false,airExt=null;const CL=actClip(roninClip(a,W,iaiDash),a);
  if(P.parryAnim>0&&!P.charge){const k=Math.min(1,P.parryAnim/.24);pel=[0,.86,0];neck=[0,1.38,.12];head=[0,1.53,.16];hL=[-.08,1.22+.08*k,.42];hR=[.16,1.26+.08*k,.42];fL=[-.18,0,.26];fR=[.18,0,-.22];blade=W.blunt?nrm3([-1,.6,.1]):nrm3([-1,.3,.12])}
@@ -2741,23 +2755,6 @@ function targetPose(){
   else{const tuck=D.ph==='apex'?.2:0;pel=[0,.95,0];neck=[0,1.45,.08];head=[0,1.58,.12];hR=[.06,1.62,.18];hL=[-.06,1.68,.16];blade=nrm3([0,-1,.12]);fL=[-.14,.35+tuck,.15];fR=[.14,.25+tuck,-.08];snapHands=true}
  }else if(P.vault&&P.vault.kind!=='step'){
   if(CL){({pel,neck,head,hL,hR,fL,fR}=CL.p);airExt=CL.ext}else({pel,neck,head,hL,hR,fL,fR}=vaultPose(P.vault));blade=W.blunt?nrm3([.15,.55,-.8]):nrm3([.3,-.3,-.9]);onBack=true;
- }else if(P.wall){
-  const s=Math.sin(P.climbPh);onBack=true;blade=[0,1,0];
-  if(P.wallRun&&P.wallRun.lf>.5){// carrera lateral: pies en el muro, cuerpo inclinado hacia fuera, sin manos
-   const n=P.wallN,c=Math.cos(P.yaw),sy=Math.sin(P.yaw),ws=Math.sign(-n[0]*-c+-n[2]*sy)||1,a=Math.sin(P.climbPh),b=-a,lean=.12+.12*clamp(P.wallRun.t/1.4,0,1);
-   pel=[-ws*lean,.92+Math.abs(a)*.03,.04];neck=[-ws*(lean+.16),1.4,.2];head=[-ws*(lean+.2),1.53,.26];
-   fL=[ws*.2-.1,.22+.3*Math.max(0,a),.42*a];fR=[ws*.2+.1,.22+.3*Math.max(0,b),.42*b];
-   const ho=[-ws*.62,1.32+.08*a,.12],hi2=[ws*.05,.98,-.28+.2*b];if(ws>0){hL=ho;hR=hi2}else{hR=ho;hL=hi2}
-  }else if(P.wallRun){// corre por la pared hacia arriba: zancadas contra el muro, brazos buscando el borde
-   const a=Math.sin(P.climbPh*1.6),b=-a;pel=[0,.92,.02];neck=[0,1.42,.2];head=[0,1.56,.26];
-   fL=[-.15,.42+.32*Math.max(0,a),.3];fR=[.15,.42+.32*Math.max(0,b),.3];hL=[-.24,1.75+.3*Math.max(0,b),.32];hR=[.24,1.75+.3*Math.max(0,a),.32];
-  }else if(P.anchor&&P.anchor.ph==='stand'){// se sube de pie sobre el arma clavada
-   const k=clamp(P.anchor.t/.32,0,1),cr=1-k*.6;onBack=true;pel=[0,.95-.45*cr,.06+.08*cr];neck=[0,1.42-.45*cr,.22+.12*cr];head=[0,1.55-.45*cr,.28+.12*cr];
-   fL=[-.13,.04+.35*(1-k),.3];fR=[.15,.04,.33];hL=[-.3,1.35-.3*cr,.38];hR=[.3,1.25-.3*cr,.38];
-  }else{// arma clavada en el muro: cuelga quieto de ella
-   const w=Math.sin(time*2.2)*.03,sh=Math.sin(P.climbPh*2)*.06;onBack=false;blade=[0,.15,1];pel=[w+sh,.95,.02];neck=[w*.6,1.45,.12];head=[w*.4,1.58,.14];
-   hR=[.1,1.95,.3];hL=[-.36,1.22+w,.08];fL=[-.16+w,.36,.26];fR=[.18+w,.55,.3];if(W.hand==='L'){hL=[-.1,1.95,.3];hR=[.36,1.22+w,.08]}
-  }
  }else if(P.dashT>0&&W.blunt){
   // carga con el hombro: cuerpo bajo y adelantado, hombro izquierdo por delante, maza atrás, zancadas pesadas
   const q=time*22,a=Math.sin(q),b=-a;
@@ -2843,7 +2840,6 @@ function targetPose(){
   atkExt={};{const d=kfExtDef(p);for(const j of['chest','eL','eR','kL','kR'])atkExt[j]=o(p[j]||d[j])}/* siempre los cinco: si faltaba uno, el pecho o la rodilla eran los de la guardia */
  }else if(a&&a.type!=='iai'){
   const dir=a.dirL;blade=dir;snapHands=true;hR=a.handL;hL=add3(PIVOT,mul3(dir,.3));
-  if(P.wall)hL=[-.22,1.7,.3];
   neck[0]+=dir[0]*.12;head[0]+=dir[0]*.16;neck[2]+=dir[2]*.12;head[2]+=dir[2]*.16;
   if(dir[1]>.3&&dir[2]<0){neck[2]-=.08;head[2]-=.1}
   const cr=a.crouch*(W.blunt?.24:.14)*(a.def.spin?1.4:1);pel[1]-=cr;neck[1]-=cr;head[1]-=cr;
@@ -2852,7 +2848,7 @@ function targetPose(){
  }else if(a&&a.type==='iai'&&!iaiDash){hR=[.2,.95,.1];hL=[-.05,.95,.15];blade=nrm3([.1,-.2,-1])}
  // ---- mezcla por capas: brazos/torso del ataque, piernas de la locomoción ----
  let atkPose=null,L=null,w=0,ext=null,legA=a&&!layered?1:0,armA=0,cheA=0;
- if(layered){atkPose={head,neck,pel,hL,hR,fL,fR,blade,ext:atkExt};L=layerOf(a);w=clamp((a.age||0)/Math.max(.01,L.in),0,1);P.lastAtk={pose:atkPose,L}}
+ if(layered){atkPose={head,neck,pel,hL,hR,fL,fR,blade,ext:atkExt};L=layerOf(a);if(a.tuck==null)a.tuck=P.J&&P.J[3][1]<.55?.16:0;L.in=Math.max(L.in,a.tuck);/* atacar en plena voltereta: se desenrolla en ~0,16 s, no de golpe */w=clamp((a.age||0)/Math.max(.01,L.in),0,1);P.lastAtk={pose:atkPose,L}}
  else if(P.atkFade&&!P.grap&&!P.wall){atkPose=P.atkFade.pose;L=P.atkFade.L;w=P.atkFade.w*P.atkFade.w}
  if(atkPose){
   /* la misma mezcla que enseña el editor en «Corriendo» (SRKF.mix) */
@@ -2886,11 +2882,11 @@ const RCAR=window.SRANIM?SRANIM.CARRY:{};/* cómo se lleva cada arma: src/engine
 const ronL=p=>[-p[0],p[1],p[2]],SS=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const VLT={r0:.74,r1:.95,f0:.35,f1:.2,v:.25};/* saltar vallas: distancia cuello-mano a la que se suelta (m) y tramo de altura en el que el pie pasa sobre el borde */
 function roninClip(a,W,iaiDash){
- const vl=P.vault&&(P.vault.kind==='over'||P.vault.kind==='vault')?P.vault:null,vu=vl?Math.min(1,vl.t/vl.dur):0,R=RON_ON&&ronRig(),A=P.ani||(R?P.ani=SRANIM.createAnim():null),C=P.charge,off=!R||P.dead||P.parryAnim>0&&!C||P.trap||P.grap||P.odDive||P.wall||P.fly||P.otp||P.crane||P.vault&&P.vault.kind==='climb'||a&&a.type==='iai'||iaiDash||P.dashT>0&&W.blunt||C&&C.t>.1&&C.kind!=='aim'&&C.kind!=='stream'&&C.kind!=='demon'||!P.onGround&&P.kickT>0||(KF.idle||KF.run)&&P.onGround&&!vl;
+ const vl=P.vault&&(P.vault.kind==='over'||P.vault.kind==='vault')?P.vault:null,vu=vl?Math.min(1,vl.t/vl.dur):0,R=RON_ON&&ronRig(),A=P.ani||(R?P.ani=SRANIM.createAnim():null),C=P.charge,off=!R||P.dead||P.parryAnim>0&&!C||P.trap||P.grap||P.odDive||P.wall&&a||P.fly||P.otp||P.crane||P.vault&&P.vault.kind==='climb'||a&&a.type==='iai'||iaiDash||P.dashT>0&&W.blunt||C&&C.t>.1&&C.kind!=='aim'&&C.kind!=='stream'&&C.kind!=='demon'||!P.onGround&&P.kickT>0||(KF.idle||KF.run)&&P.onGround&&!vl;
  if(off){if(A&&A.key){SRANIM.reset(A)}P.aniJ=null;return null}
- const v=a&&P.amv&&P.onGround?P.amv:[P.vx,P.vz],c=Math.cos(P.yaw),s=Math.sin(P.yaw),sp=Math.hypot(v[0],v[1]),S=RCAR[W.run]||RCAR.ninja;/* el editor usa estas mismas dos llamadas (step y carry) para enseñar la carrera */
+ const onW=!!(P.wall&&P.wr),c=Math.cos(P.yaw),s=Math.sin(P.yaw),v=onW?[s*P.wr.sp,c*P.wr.sp]:a&&P.amv&&P.onGround?P.amv:[P.vx,P.vz],sp=Math.hypot(v[0],v[1]),S=RCAR[W.run]||RCAR.ninja;/* el editor usa estas mismas dos llamadas (step y carry) para enseñar la carrera */
  if(P.dashT>0&&P.dashSeen!==P.dashStartT){P.dashSeen=P.dashStartT;P.dashMx=P.dashT}
- const wasG=A.wasG,O=SRANIM.step(R,A,{dt:DT,vault:vl?{u:vu,onto:vl.kind==='vault',right:vl.hand===1}:null,sp,vx:v[0]*c-v[1]*s,vz:v[0]*s+v[1]*c,ground:P.onGround,vy:P.vy,landV:!wasG&&P.onGround?P.pikI||0:0,stop:!(P.mdM>.15),skid:P.skidT>0,skidK:1-P.skidT/.3,dash:P.dashT>0?1-P.dashT/Math.max(.05,P.dashMx||.2):null,busy:!!(a||C||P.shotT>0),ninja:S.n});
+ const wasG=A.wasG,O=SRANIM.step(R,A,{dt:DT,vault:vl?{u:vu,onto:vl.kind==='vault',right:vl.hand===1}:null,sp,vx:v[0]*c-v[1]*s,vz:v[0]*s+v[1]*c,ground:P.onGround||onW,vy:P.vy,landV:!wasG&&P.onGround?P.pikI||0:0,stop:!(P.mdM>.15)&&!onW,skid:P.skidT>0,skidK:1-P.skidT/.3,dash:P.dashT>0?1-P.dashT/Math.max(.05,P.dashMx||.2):null,busy:!!(a||C||P.shotT>0),ninja:S.n});
  const H=SRANIM.carry(R,A,O,S,sp,DT),J=H.J,wL=H.wL,wR=H.wR;
  /* saltar un obstáculo con una mano: el cuerpo se coloca a la altura del borde y la mano queda clavada en él */
  if(vl){const k=SRANIM.vaultAt(vu,vl.kind==='vault'),y=lerp(lerp(vl.from[1],vl.top+.05-SRANIM.vaultGrip(R),k.up),vl.to[1],k.end)-P.y,i=vl.hand?7:5;for(const q of J)q[1]+=y;const pt=toL(P,P.ryaw,vl.plant),nk=J[1],nd=Math.hypot(pt[0]-nk[0],pt[1]-nk[1],pt[2]-nk[2]),hw=k.hand*(vu<.35?1:1-SS(VLT.r0,VLT.r1,nd));/* se suelta cuando el cuerpo ya la ha dejado atrás: el brazo no se estira */if(hw>0)J[i]=lerp3(J[i],pt,hw);
@@ -2946,7 +2942,7 @@ function deadAct(){const X=P.act;if(!X||X.k!=='death')return;X.t+=DT;const t=Mat
 /* saltando una valla el tronco se tumba: el arma guardada a la espalda gira con él */
 function backRot(){if(!P.vault||P.vault.kind==='climb'||!P.ani||P.ani.key!=='valla')return null;const G=P.ani.out.G,q=[G[12],G[13],G[14],G[15]];return v=>ronL(SRRIG.qrot(q,ronL(v)))}
 function roninOpt(){const q=P.rig;if(!q||!P.ani)return null;const W=weapon(),b=P.bladeL,m=b?[-b[0],b[1],b[2]]:null,grip=P.onBack||P.odDive||P.throwK||!m||W.id==='tekko'||W.id==='ofuda'||W.id==='shuriken'?null:m,two=!W.g2&&W.hand!=='L'&&Math.hypot(P.J[5][0]-P.J[7][0],P.J[5][1]-P.J[7][1],P.J[5][2]-P.J[7][2])<.4,o={ref:P.ani.out,wT:q.w*q.chest,wA:[q.w*q.arms*q.cL,q.w*q.arms*q.cR],wL:q.w*q.legs,tw:1-q.w*q.chest,smooth:true,blade:[W.g2&&grip?[-m[0],m[1],m[2]]:two?grip:null,W.hand==='L'?null:grip]};
- if(P.flipT>0)o.flip=-(1-P.flipT/.55)*6.283;return o}
+ if(P.flipT>0)o.flip=-(1-P.flipT/.55)*6.283;if(P.wq){const c=Math.cos(P.ryaw),s=Math.sin(P.ryaw),A=P.wq.A;o.rot=[c*A[0]-s*A[2],s*A[0]+c*A[2],P.wq.th]}return o}
 /* SRPIK: interruptor para comparar en pruebas (PIK_ON=false = pose de antes) */
 let PIK_ON=true;const PIK=()=>PIK_ON&&!!window.SRPIK&&!!P;
 function pikSt(){return P.ik||(P.ik=SRPIK.createState())}
@@ -2966,14 +2962,81 @@ function poseStep(){
  }
  const J=P.J;const f=finishPose(J[0],J[1],J[3],J[5],J[7],J[9],J[11],tp.ext||null);
  if(!tp.kf&&tp.dirA){f[5]=J[5];f[7]=J[7]}if(!tp.kf&&tp.dirF){f[9]=J[9];f[11]=J[11]}/* el largo lo cuida el esqueleto de huesos (SRRIG) */
+ if(P.vault&&P.vault.kind==='climb')elbowEase(f,J);
  for(let i=0;i<12;i++)P.J[i]=f[i];
  P.bladeL=tp.blade;P.onBack=tp.onBack;P.Jdraw=P.J;
  if(P.flipT>0){const th=-(1-P.flipT/.55)*6.283,c=Math.cos(th),sn=Math.sin(th),cy=1;P.Jdraw=P.J.map(q=>[q[0],cy+(q[1]-cy)*c-q[2]*sn,(q[1]-cy)*sn+q[2]*c])}
+ wallTilt();
 }
-function attachWall(n){P.wall=true;P.wallN=n.slice();P.yaw=Math.atan2(-n[0],-n[2]);P.vx=P.vz=0;P.speed=0;P.vy=Math.max(P.vy*.2,-1);P.airDash=1;P.airAtk=0;P.wallLeap=0;P.wallRun=null;P.hangY=undefined;P.hangT=0;P.vault=null;dust([P.x-n[0]*.3,P.y+1,P.z-n[2]*.3],4,1.5)}
-function startClimb(n,v,ht,lf){attachWall(n);P.anchor=null;P.wallRun={t:0,v,ht:ht||0,lf:lf||0};P.vy=v;P.climbPh=0;if(lf>.5){const T=[-n[2],0,n[0]];P.yaw=P.heading=Math.atan2(T[0]*Math.sign(ht),T[2]*Math.sign(ht))}}
-function wallApproach(n,vx,vz){const T=[-n[2],0,n[0]],ht=vx*T[0]+vz*T[2],sp=Math.hypot(vx,vz);return{ht,sp,lf:sp>2.5?Math.abs(ht)/sp:0}}
-function stabWall(){const n=P.wallN;P.wallRun=null;P.anchor={ph:'hang',t:0};P.hangT=0;P.hangY=P.y;P.vy=0;P.yaw=Math.atan2(-n[0],-n[2]);sfx('block');sparks([P.x-n[0]*.35,P.y+1.95,P.z-n[2]*.35],[n[0],.4,n[2]],10,[1,.85,.5]);dust([P.x-n[0]*.3,P.y+1.9,P.z-n[2]*.3],3,.8)}
+/* al pasar los brazos de atrás (corriendo) al borde, el codo gira alrededor del brazo como mucho 0,5 rad por fotograma: antes saltaba de un lado a otro. Los huesos conservan su largo */
+function elbowEase(f,o){for(const[e,h]of[[4,5],[6,7]]){const s=f[1],w=[f[h][0]-s[0],f[h][1]-s[1],f[h][2]-s[2]],wl=Math.hypot(w[0],w[1],w[2])||1,u=[w[0]/wl,w[1]/wl,w[2]/wl],perp=(q,a)=>{const v=[q[0]-a[0],q[1]-a[1],q[2]-a[2]],t=v[0]*u[0]+v[1]*u[1]+v[2]*u[2];return[v[0]-u[0]*t,v[1]-u[1]*t,v[2]-u[2]*t,t]},b=perp(f[e],s),a=perp(o[e],o[1]),lb=Math.hypot(b[0],b[1],b[2]),la=Math.hypot(a[0],a[1],a[2]);if(lb<.02||la<.02)continue;
+ const c=clamp((a[0]*b[0]+a[1]*b[1]+a[2]*b[2])/la/lb,-1,1),th=Math.acos(c);if(th<=.5)continue;
+ const x=[a[0]/la,a[1]/la,a[2]/la],sg=(u[0]*(x[1]*b[2]-x[2]*b[1])+u[1]*(x[2]*b[0]-x[0]*b[2])+u[2]*(x[0]*b[1]-x[1]*b[0]))<0?-1:1,y=[u[1]*x[2]-u[2]*x[1],u[2]*x[0]-u[0]*x[2],u[0]*x[1]-u[1]*x[0]],C=Math.cos(.5)*lb,S=Math.sin(.5)*lb*sg;
+ f[e]=[0,1,2].map(i=>s[i]+u[i]*b[3]+x[i]*C+y[i]*S)}}
+/* ===== ANDAR POR LAS PAREDES (24 dic 2026, a petición de Daniel; ficha 02-DOCS/wiki/ftd/andar-por-paredes.md) =====
+   Empujar contra un muro (o saltar hacia él) = correr por él con los pies en la pared: arriba, de lado o en diagonal según el joystick. Ya no se clava la espada.
+   El aguante (P.wst, segundos gastados; tope wallMax) vuelve al pisar suelo o tejado; el aro de los pies se encoge con él. Agotado, resbala y cae.
+   Cerca de un borde sube solo (ledgeClimb), también desde el aire y rodeando aleros. Mejoras: MTS.wall / MTS.wallv (árbol) y KS.wall (sandalias).
+   t: aguante base (s) · v: velocidad (m/s) · tired: último tramo, más lento · slide: caída al resbalar · reach/air: a qué altura del borde sube solo, corriendo o en el aire
+   tilt: cuánto se tumba el cuerpo hacia fuera (rad) · foot: a qué altura quedan los pies sobre la base */
+const WALL={t:1.5,v:5.8,tired:.3,slide:3.4,slip:.28,reach:2.1,air:2.6,tilt:1.32,foot:.62};
+function wallMax(){return WALL.t*(1+(mtOn()?MTS.wall||0:0)+(KS.on&&KS.wall||0))}
+function wallSpd(){return WALL.v*(SM.mov||1)*(1+(mtOn()?MTS.wallv||0:0))}
+const wallB=q=>q&&q!==GROUND&&!q.edge?q:null;/* el borde invisible del mapa no es una pared */
+function canWall(n,b){return !!wallB(b)&&(P.wst||0)<wallMax()-.05&&!!wallB(probe(P,n,1))}
+function attachWall(n){const T=[-n[2],0,n[0]],V=wallSpd();P.wr={ht:clamp(P.vx*T[0]+P.vz*T[2],-V,V),vu:clamp(P.vy,1,V),a:0,sp:0,slip:0,off:0};P.wr.a=Math.atan2(P.wr.ht,P.wr.vu);P.wall=true;P.wallN=n.slice();P.vx=P.vz=0;P.vy=P.wr.vu;P.speed=0;P.airDash=1;P.airAtk=0;P.wallLeap=0;P.vault=null;P.skidT=0;P.floatT=0;dust([P.x-n[0]*.3,P.y+.6,P.z-n[2]*.3],4,1.5)}
+/* un paso corriendo por la pared */
+function wallStep(md){
+ const n=P.wallN,T=[-n[2],0,n[0]],w=P.wr||(attachWall(n),P.wr),into=-(md.x*n[0]+md.z*n[2]),lat=md.x*T[0]+md.z*T[2],V=wallSpd();
+ P.wst=(P.wst||0)+DT;const left=wallMax()-P.wst,on=md.m>.25&&left>0,k=V*(left<WALL.tired?.45+.55*Math.max(0,left)/WALL.tired:1);
+ w.vu=approach(w.vu,on?into*k:-WALL.slide,(on?34:16)*DT);w.ht=approach(w.ht,on?lat*k:0,(on?34:14)*DT);w.sp=Math.hypot(w.vu,w.ht);
+ if(on&&w.sp>.6)w.a=turnTo(w.a,Math.atan2(w.ht,w.vu),11*DT);/* hacia dónde mira: 0 arriba, ±90° de lado */
+ P.vx=T[0]*w.ht-n[0]*.6;P.vz=T[2]*w.ht-n[2]*.6;P.vy=w.vu;P.speed=Math.abs(w.ht);
+ P.yaw=P.heading=Math.atan2(T[0]*Math.sin(w.a)-n[0]*Math.cos(w.a),T[2]*Math.sin(w.a)-n[2]*Math.cos(w.a));
+ if(tick%(left<WALL.tired?3:8)===0)dust([P.x-n[0]*.25,P.y+.4,P.z-n[2]*.25],1,left<WALL.tired?1.4:.7);
+ /* sin aguante o sin empujar: resbala un momento y se suelta. Apartando el joystick, también */
+ w.slip=on?0:w.slip+DT;w.off=on&&into<-.75?w.off+DT:0;
+ if(w.slip>WALL.slip||w.off>.14){P.wall=null;P.wallLock=.35;P.vx=n[0]*1.6+T[0]*w.ht;P.vz=n[2]*1.6+T[2]*w.ht;P.speed=Math.hypot(P.vx,P.vz)}
+}
+/* tras moverse: ¿borde para subir, alero que rodear, o se acabó la pared? */
+function wallAfter(md){
+ const n=P.wallN,w=P.wr;if(!w)return;const into=-(md.x*n[0]+md.z*n[2]),B=wallB(probe(P,n,.5))||wallB(probe(P,n,.1))||wallB(probe(P,n,1))||wallB(probe(P,n,1.5));
+ if(P.atk){if(!B)P.wall=null;return}
+ if(P.onGround&&w.vu<=.1){P.wall=null;P.wallLock=.25;return}
+ if(into>.2&&w.slip===0){
+  if(B&&ledgeClimb(n,B,WALL.reach,md)===1)return;
+  const q=wallB(boxAt(P.x-P.r+.02,P.y+P.h-.05,P.z-P.r+.02,P.x+P.r-.02,P.y+P.h+.3,P.z+P.r-.02));if(q&&ledgeClimb(n,q,P.h+1.7,md)===1)return}
+ if(!B){const T=[-n[2],0,n[0]];P.wall=null;P.wallLock=.2;P.vx=T[0]*w.ht-n[0]*2.5*Math.max(0,into);P.vz=T[2]*w.ht-n[2]*2.5*Math.max(0,into);P.speed=Math.hypot(P.vx,P.vz);P.vy=Math.max(P.vy,Math.min(4,w.vu*.8+Math.abs(w.ht)*.35))}
+}
+/* dónde pisar encima de un borde: hacia dentro y, si la repisa es estrecha, justo en el canto; un escalón pequeño encima se sube también */
+function ledgeAt(n,face,top){
+ for(const d of[.35,.17,.03,-.08]){const x=n[0]?face-n[0]*d:P.x,z=n[2]?face-n[2]*d:P.z;let y=top,q=null,i=0;
+  while(i++<4&&(q=boxAt(x-P.r+.02,y+.02,z-P.r+.02,x+P.r-.02,y+P.h,z+P.r-.02))){if(q.edge||q.y1-y>.66)break;y=q.y1+.001}
+  if(!q)return[x,y,z]}
+ return null}
+/* sube solo al borde de la caja b: 1 = subiendo, 2 = no hace falta (el salto ya la pasa), 0 = no se puede */
+function ledgeClimb(n,b,reach,md){
+ if(!wallB(b)||P.vault||P.grap||P.atk||P.charge)return 0;
+ const h=b.y1-P.y,s=n[0]||n[2],face=n[0]?s>0?b.x1:b.x0:s>0?b.z1:b.z0;if(h<.05||h>reach)return 0;
+ if(!P.wall&&!P.onGround&&P.vy>0&&P.y+P.vy*P.vy/(2*G)>b.y1+.12)return 2;
+ const L=ledgeAt(n,face,b.y1);if(!L)return 0;
+ /* cuánto hay que salirse para rodear el vuelo: el de la propia caja y el del alero dibujado, que sale más que ella */
+ const at=(n[0]?P.x:P.z)*s,E=eaveAt(P.x,P.z,P.y+.4,b.y1+.4),ef=E?Math.max(face*s,(n[0]?s>0?E.x1:E.x0:s>0?E.z1:E.z0)*s):face*s,need=Math.max(0,face*s+P.r+.03-at),out=Math.max(need,ef+P.r+.06-at),ox=P.x+n[0]*need,oz=P.z+n[2]*need;
+ if(boxAt(ox-P.r+.02,P.y+.05,oz-P.r+.02,ox+P.r-.02,L[1]+P.h,oz+P.r-.02))return 0;
+ const dx=-n[0],dz=-n[2],go=md&&md.m>.3?4.5:1.2,V=P.vault={kind:'climb',t:0,dur:clamp(.24+.1*h,.28,.55)+(out>.2?.14:0),from:[P.x,P.y,P.z],to:L,top:b.y1,h,dir:[dx,dz],sp:go,side:1,hand:0,out:out>.02?out:0,n:[n[0],n[2]]};
+ V.edge=window.SRPIK?SRPIK.edgeOf(out>.2&&E?{x0:E.x0,x1:E.x1,z0:E.z0,z1:E.z1,y1:Math.min(b.y1,E.y1)}:b,[dx,dz],P.x,P.z):null;V.plant=[L[0],b.y1+.05,L[2]];V.face=V.far=[L[0],b.y1,L[2]];
+ P.yaw=P.heading=Math.atan2(dx,dz);P.wall=null;P.pushT=0;P.skidT=0;P.floatT=0;sfx('jump');dust([P.x+dx*.3,b.y1,P.z+dz*.3],4,1.2);return 1}
+/* alero dibujado (TOWN.eaves: sobresale de las cajas) que pasa por encima de (x,z) entre dos alturas */
+function eaveAt(x,z,y0,y1){if(MAP!==0||!TOWN.eaves)return null;for(const e of TOWN.eaves)if(x>e.x0-.3&&x<e.x1+.3&&z>e.z0-.3&&z<e.z1+.3&&e.y1>y0&&e.y0<y1)return e;return null}
+/* el cuerpo entero se tumba hacia fuera del muro con los pies en él: P.wq = { A: eje (mundo), th: ángulo }, k (P.wk) entra y sale en ~0,2 s */
+function wallTilt(){
+ const go=P.wall&&P.wr&&!P.atk&&!P.vault;P.wk=approach(P.wk||0,go?1:0,DT/(go?.17:.2));if(go)P.wkN=P.wallN;
+ if(!(P.wk>0)||!P.wkN){P.wq=null;return}
+ const n=P.wkN,k=P.wk*P.wk*(3-2*P.wk);P.wq={A:[n[2],0,-n[0]],th:WALL.tilt*k};
+ const c=Math.cos(P.ryaw),s=Math.sin(P.ryaw),o=[-n[0]*(P.r-.03)*k,WALL.foot*k,-n[2]*(P.r-.03)*k],O=[-c*o[0]+s*o[2],o[1],s*o[0]+c*o[2]];
+ P.Jdraw=P.J.map(q=>{const r=wRot(q);return[r[0]+O[0],r[1]+O[1],r[2]+O[2]]})}
+/* gira un vector del cuerpo (local) con esa inclinación */
+function wRot(l){if(!P.wq)return l;const v=dirW(P.ryaw,l),A=P.wq.A,c=Math.cos(P.wq.th),s=Math.sin(P.wq.th),d=(A[0]*v[0]+A[2]*v[2])*(1-c),x=v[0]*c+(-A[2]*v[1])*s+A[0]*d,y=v[1]*c+(A[2]*v[0]-A[0]*v[2])*s,z=v[2]*c+(A[0]*v[1])*s+A[2]*d,C=Math.cos(P.ryaw),S=Math.sin(P.ryaw);return[-C*x+S*z,y,S*x+C*z]}
 // ===== parkour automático =====
 function tryVault(n,box,md){
  if(!box||box===GROUND||P.vault||P.atk||P.charge||P.grap)return false;
@@ -3007,13 +3070,13 @@ function updateVault(){
  const peak=Math.max(V.top,V.to[1])+(V.kind==='step'?0:V.kind==='climb'?.05:.18);
  let y;if(V.kind==='step')y=lerp(V.from[1],V.to[1],Math.sin(u*Math.PI/2));
  else if(V.kind==='over'){y=u<.45?lerp(V.from[1],peak,Math.sin(u/.45*Math.PI/2)):lerp(peak,V.to[1],((u-.45)/.55)**2)}
- else{const k=V.kind==='climb'?.7:.55;y=u<k?lerp(V.from[1],peak,Math.sin(u/k*Math.PI/2)):lerp(peak,V.to[1],(u-k)/(1-k))}
+ else{const k=V.kind==='climb'?V.out?.6:.7:.55;y=u<k?lerp(V.from[1],peak,Math.sin(u/k*Math.PI/2)):lerp(peak,V.to[1],(u-k)/(1-k))}
  // horizontal: avanza menos al principio (sube primero) para no atravesar la esquina
- const hk=V.kind==='step'?e:V.kind==='climb'?clamp((u-.35)/.65,0,1)**.8:clamp((u-.12)/.88,0,1);
+ const hk=V.kind==='step'?e:V.kind==='climb'?V.out?SS(.55,1,u):clamp((u-.35)/.65,0,1)**.8:clamp((u-.12)/.88,0,1);
  const px=P.x,pz=P.z;
- P.x=lerp(V.from[0],V.to[0],hk);P.z=lerp(V.from[2],V.to[2],hk);P.y=y;
+ P.x=lerp(V.from[0],V.to[0],hk);P.z=lerp(V.from[2],V.to[2],hk);P.y=y;if(V.out){const o=V.out*SS(0,.24,u)*(1-SS(.6,.95,u));P.x+=V.n[0]*o;P.z+=V.n[1]*o}
  P.vx=(P.x-px)/DT;P.vz=(P.z-pz)/DT;P.vy=0;
- if(u>=1){P.vault=null;P.vx=V.dir[0]*V.sp;P.vz=V.dir[1]*V.sp;P.speed=V.sp;P.heading=P.yaw;P.vy=-1;P.wallLock=.15;if(V.kind!=='step')dust([P.x,P.y,P.z],3,1)}
+ if(u>=1){P.vault=null;if(V.kind==='climb'){const m=moveDir();V.sp=Math.min(V.sp,Math.max(.6,4.5*(m.x*V.dir[0]+m.z*V.dir[1])))}/* al soltar o tirar hacia atrás arriba, no sale lanzado */P.vx=V.dir[0]*V.sp;P.vz=V.dir[1]*V.sp;P.speed=V.sp;P.heading=P.yaw;P.vy=-1;P.wallLock=.15;if(V.kind!=='step')dust([P.x,P.y,P.z],3,1)}
 }
 function vaultPose(V){
  const u=Math.min(1,V.t/V.dur),top=V.top-P.y,sd=V.side;
@@ -3073,7 +3136,7 @@ function teleportToSword(){
  flashLine([from[0],from[1]+1.1,from[2]],[tx,ty+1.1,tz],.4);
  P.x=tx;P.y=ty;P.z=tz;P.yaw=yaw;P.heading=yaw;P.vx=T.d[0]*4;P.vz=T.d[1]*4;P.vy=0;P.floatT=.35;P.inv=Math.max(P.inv,.45);P.onGround=false;P.sinceDash=0;
  sfx('iai');hvfx('tp',tx,ty+.1,tz,{yaw});shake=Math.max(shake,.1+.02*Math.min(n,6));if(n)hitstop=Math.max(hitstop,.05);dust([tx,ty+.2,tz],6,2);
- if(T.wall&&P.y-groundAt(P.x,P.y,P.z)>.8){const n2=[-T.d[0],0,-T.d[1]];const ax=Math.abs(n2[0])>Math.abs(n2[2]);attachWall(ax?[Math.sign(n2[0]),0,0]:[0,0,Math.sign(n2[2])]);P.hangY=P.y;P.hangT=0}
+ if(T.wall&&P.y-groundAt(P.x,P.y,P.z)>.8){const n2=[-T.d[0],0,-T.d[1]];const ax=Math.abs(n2[0])>Math.abs(n2[2]);const wn=ax?[Math.sign(n2[0]),0,0]:[0,0,Math.sign(n2[2])];if(canWall(wn,T.wall===true?probe(P,wn,1):T.wall))attachWall(wn)}
 }
 function updateTrap(){
  if(P.dead)return;
@@ -3259,7 +3322,7 @@ function updatePlayer(){
  const mvF=a&&a.type!=='iai'?layerOf(a).move:0;
  if(a&&mvF>0&&P.onGround&&!P.wall){const tx=md.x*W.spd*(SM.mov||1)*mvF,tz=md.z*W.spd*(SM.mov||1)*mvF;let dx=tx-P.amv[0],dz=tz-P.amv[1];const l=Math.hypot(dx,dz),mx=14*DT;if(l>mx){dx*=mx/l;dz*=mx/l}P.amv[0]+=dx;P.amv[1]+=dz}
  else{P.amv[0]*=.8;P.amv[1]*=.8}
- if(!P.wall)P.wallRun=null;
+ if(!P.wall)P.wr=null;
  if(P.onGround&&!P.onHead&&P.y>-.05&&Math.abs(P.x)<20&&Math.abs(P.z)<20)P.safe=[P.x,P.y,P.z];
  if(P.y<-.6||Math.abs(P.x)>40||Math.abs(P.z)>40){/* ningún mapa tiene suelo por debajo de 0 */const S=P.safe||[0,0,-2];P.x=S[0];P.y=S[1]+.05;P.z=S[2];P.vx=P.vz=P.vy=0;P.wall=null;P.grap=null;P.throwK=null;P.vault=null;P.atk=null;P.charge=null;P.dashT=0;P.inv=Math.max(P.inv,1.5);P.onGround=true;banner('¡De vuelta!');dust([P.x,P.y,P.z],10,2)}
  if(MAP===2)ptoStep();
@@ -3271,37 +3334,18 @@ function updatePlayer(){
  if(P.vault)updateVault();
  else if(P.grap)updateHook();
  else if(P.dashT>0){P.dashT-=DT;if(!P.dashAir)P.vy=0;else P.vy-=G*DT*.6;if(P.dashKind)dashHits(P.dashKind);else if(weapon().blunt&&P.dashEmb)mazaDashHits();if(P.dashT<=0){P.vx*=.3;P.vz*=.3;P.dashKind=null}}
- else if(a)updateAttack();
- else if(P.wall){
-  const n=P.wallN,into=md.x*-n[0]+md.z*-n[2],c=Math.cos(P.yaw),sy=Math.sin(P.yaw),tx=-c,tz=sy,lat=md.x*tx+md.z*tz;
-  if(!P.wallRun)P.yaw=Math.atan2(-n[0],-n[2]);
-  if(P.wallRun){const WR=P.wallRun,T=[-n[2],0,n[0]];WR.t+=DT;
-   if(md.m>.25&&P.vy>0){const m=Math.hypot(WR.ht,P.vy),cur=Math.atan2(WR.ht,P.vy),want=Math.atan2(md.x*T[0]+md.z*T[2],Math.max(into,-.2)+.35);const nw=turnTo(cur,want,3.2*DT);WR.ht=Math.sin(nw)*m;P.vy=Math.cos(nw)*m}
-   const lf=Math.abs(WR.ht)/(Math.abs(WR.ht)+Math.max(P.vy,0)+.01);WR.lf=lf;
-   P.vy-=9*(1-.68*lf)*DT;WR.ht=approach(WR.ht,0,1.3*DT);
-   P.vx=T[0]*WR.ht-n[0]*.6;P.vz=T[2]*WR.ht-n[2]*.6;P.speed=Math.abs(WR.ht);
-   const fy=Math.atan2(-n[0],-n[2]),ry=Math.atan2(T[0]*Math.sign(WR.ht||1),T[2]*Math.sign(WR.ht||1));P.yaw=P.heading=turnTo(P.yaw,lf>.5?ry:fy,12*DT);
-   if(lf>.5){P.climbPh+=Math.abs(WR.ht)*DT*2.4;if(tick%6===0)dust([P.x-n[0]*.3,P.y+.3,P.z-n[2]*.3],1,.8)}else P.climbPh+=Math.max(0,P.vy)*1.2*DT*3;
-   if(P.vy<=.6-2.2*lf||Math.abs(WR.ht)<1.5&&lf>.5)stabWall();
-   else if(lf>.5&&(into<-.6||P.onGround&&WR.t>.15)){P.wall=null;P.wallRun=null;P.wallLock=.3;P.vx+=n[0]*2;P.vz+=n[2]*2}}
-  else{const A=P.anchor||(P.anchor={ph:'hang',t:0});A.t+=DT;P.vy=0;P.hangT=(P.hangT||0)+DT;
-   if(A.ph==='hang'){if(P.hangY!==undefined)P.y=lerp(P.y,P.hangY,.3);P.vx=-n[0]*.6+tx*lat*1.4;P.vz=-n[2]*.6+tz*lat*1.4;P.climbPh+=Math.abs(lat)*DT*6;
-    const cn=P.climbN||0;
-    if(into>.45&&A.t>.28&&cn<3){A.ph='stand';A.t=0;A.y0=P.y;sfx('land')}
-    else if(into<-.6){P.dropT=(P.dropT||0)+DT;if(P.dropT>.18){P.wall=null;P.anchor=null;P.wallLock=.35;P.dropT=0}}else P.dropT=0}
-   else if(A.ph==='stand'){const k=clamp(A.t/.32,0,1);P.y=A.y0+1.55*(1-(1-k)*(1-k));P.vx=-n[0]*.6;P.vz=-n[2]*.6;
-    if(A.t>=.42){if(into>.3){const cn=P.climbN||0;P.climbN=cn+1;startClimb(n,[7.5,6.2,5][Math.min(2,cn)]);dust([P.x-n[0]*.3,P.y+.1,P.z-n[2]*.3],4,1.2);sfx('jump')}else{A.ph='hang';A.t=0;P.hangY=P.y}}}}
- }else if(P.mantleT>0){const mn=P.mantleN;if(mn){P.vx=-mn[0]*3;P.vz=-mn[2]*3}}
+ else if(a){updateAttack();if(P.wall)P.wst=(P.wst||0)+DT}
+ else if(P.wall)wallStep(md);
+ else if(P.mantleT>0){const mn=P.mantleN;if(mn){P.vx=-mn[0]*3;P.vz=-mn[2]*3}}
  else updateLocomotion(md);
  if(P.odDive){const D=P.odDive;if(D.ph==='dive'){if(md.m>.2)P.heading=turnTo(P.heading,Math.atan2(md.x,md.z),8*DT);P.speed=approach(P.speed||0,4.2*md.m,14*DT);P.vx=Math.sin(P.heading)*P.speed;P.vz=Math.cos(P.heading)*P.speed}else if(D.ph!=='toss'){P.vx*=.8;P.vz*=.8}else{P.vx*=.85;P.vz*=.85;P.speed*=.85}}
  // salto (sin doble salto: pisotón Sekiro sobre cabezas)
  if(P.trap)P.jumpBuf=0;
  if(P.jumpBuf>0&&!P.grap&&!(a&&!canAct())&&W.id==='tanegashima'&&!P.wall&&!P.sky&&!P.odDive&&!P.vault&&(P.gunJ||0)<GUN.jumps+(KS.slot&&KS.slot.kiri&&KS.slot.kiri.ka==='inari'?1:0))gunJump(W);
  if(P.jumpBuf>0&&!P.grap&&!(a&&!canAct())){
-  if(P.wall){const n=P.wallN,into=md.x*-n[0]+md.z*-n[2];P.jumpBuf=0;P.atk=null;
-   P.lastHang={n:n.slice(),y:P.y,t:time};
-   {const T=[-n[2],0,n[0]],lat=md.x*T[0]+md.z*T[2],run=lat*4;P.anchor=null;let jx=n[0]*6+T[0]*run,jz=n[2]*6+T[2]*run;
-    P.wall=null;P.wallRun=null;P.vx=jx;P.vz=jz;P.vy=9.5;P.floatT=.75;P.yaw=Math.atan2(jx,jz);P.wallLock=.35;P.airDash=1}
+  if(P.wall){const n=P.wallN;P.jumpBuf=0;P.atk=null;
+   {const T=[-n[2],0,n[0]],lat=md.x*T[0]+md.z*T[2],run=lat*4;let jx=n[0]*6+T[0]*run,jz=n[2]*6+T[2]*run;
+    P.wall=null;P.vx=jx;P.vz=jz;P.vy=9.5;P.floatT=.75;P.yaw=Math.atan2(jx,jz);P.wallLock=.35;P.airDash=1}
    P.jumping=true;sfx('jump');dust([P.x-n[0]*.3,P.y+.8,P.z-n[2]*.3],4,1.5);
   }else if(P.onGround||P.coyote>0){
    const hz=P.onHead;P.atk=null;P.charge=null;P.skidT=0;P.vy=(hz?11.5:10.5)*(W.jmp||1)*(1+(KS.jmp||0));P.floatT=.95;P.coyote=0;P.jumpBuf=0;P.jumping=true;sfx('jump');dust([P.x,P.y,P.z],5,1.5);
@@ -3328,22 +3372,16 @@ function updatePlayer(){
   if(!prevG&&EF.terremoto)quake((P.peakY??P.y)-P.y);
   if(!prevG&&P.vaultSweep){P.vaultSweep=0;doSweep(3.2*(SM.spc||1))}
   if(!prevG){const s=clamp(-lastVy/18,0,1);P.land=Math.max(P.land,s*.9);pikImp(-lastVy);if(s>.35){dust([P.x,P.y,P.z],8,2);sfx('land');shake=Math.max(shake,s*.08)}}
-  P.coyote=.1;P.airDash=1;P.airAtk=0;P.floatT=0;P.climbN=0;if(!(P.atk&&P.atk.def&&P.atk.def.plunge&&!P.atk.landed))P.peakY=undefined;
+  P.coyote=.1;P.airDash=1;P.airAtk=0;P.floatT=0;P.wst=0;if(!(P.atk&&P.atk.def&&P.atk.def.plunge&&!P.atk.landed))P.peakY=undefined;
  }
  const n=P.hitN;
  if(n&&n[1]===0&&!P.wall&&P.dashT<=0&&!P.atk&&!P.grap&&!P.charge&&P.wallLock<=0){
   const into=md.x*-n[0]+md.z*-n[2];
   if(P.onGround&&tryVault(n,P.hitBox,md)){}
-  else if(!P.onGround){const LH=P.lastHang,same=LH&&time-LH.t<2.5&&LH.n[0]===n[0]&&LH.n[2]===n[2]&&P.y>LH.y+.3;if(into>.35&&!same&&probe(P,n,1.2)){const wa=wallApproach(n,P.vx,P.vz);if(wa.lf>.45&&wa.sp>3.5)startClimb(n,clamp(P.vy+1,2.5,5),wa.ht*1.05,wa.lf);else if(P.vy>2&&P.y-groundAt(P.x,P.y,P.z)<1.4)startClimb(n,Math.min(P.vy+2,8.5),wa.ht,wa.lf);else{attachWall(n);stabWall()}}}
-  else if(into>.25){P.pushT+=DT;const sp=P.speed||0,wa=wallApproach(n,P.vx,P.vz),side=wa.lf>.45&&sp>3.5;if((side||into>.5)&&(P.pushT>.12||sp>3)&&probe(P,n,1.2)){P.climbN=0;startClimb(n,lerp(8.5,4.2,wa.lf),wa.ht*1.05,wa.lf);sfx('jump');dust([P.x,P.y,P.z],4,1.2)}}
+  else if(!P.onGround){if(into>.35&&!ledgeClimb(n,P.hitBox,WALL.air,md)&&canWall(n,P.hitBox))attachWall(n)}
+  else if(into>.25){P.pushT+=DT;const sp=P.speed||0,vs=Math.hypot(P.vx,P.vz),side=vs>3.5&&Math.abs(P.vx*n[2]-P.vz*n[0])/vs>.45;if((side||into>.5)&&(P.pushT>.12||sp>3)&&!ledgeClimb(n,P.hitBox,2.4,md)&&canWall(n,P.hitBox)){attachWall(n);P.wr.vu=Math.max(P.wr.vu,wallSpd()*.8);P.y+=.02;sfx('jump');dust([P.x,P.y,P.z],4,1.2)}}
  }else if(!n)P.pushT=0;
- if(P.wall){
-  const wn=P.wallN,hi=probe(P,wn,1.6),lo=probe(P,wn,.5),into=md.x*-wn[0]+md.z*-wn[2];
-  if(!hi&&!lo){P.wall=null;P.wallLock=.2}
-  else if(!hi&&lo&&(P.vy>0||!P.wallRun)&&!P.atk){P.wallRun=null;P.wall=null;P.vy=Math.sqrt(2*G*Math.max(.3,lo.y1-P.y+.3));P.mantleN=wn;P.mantleT=.42;P.wallLock=.45;P.mantleTop=lo.y1;dust([P.x,P.y+1.6,P.z],5,1.5)}
-  else if(P.onGround&&!P.wallRun&&into<-.3){P.wall=null;P.wallLock=.3}
-  else if(P.onGround&&!P.wallRun&&P.hangT>.1){P.wall=null;P.wallLock=.3}
- }
+ if(P.wall)wallAfter(md);
  if(P.onGround){const ls=P.atk&&P.amv?Math.hypot(P.amv[0],P.amv[1]):Math.hypot(P.vx,P.vz);P.runPh+=ls*DT*(weapon().cad||2.7)}
  if(P.hadAtk&&!(P.atk&&P.atk.type!=='iai')&&P.lastAtk)P.atkFade={pose:P.lastAtk.pose,L:P.lastAtk.L,w:1};
  P.hadAtk=!!(P.atk&&P.atk.type!=='iai');
@@ -5277,7 +5315,7 @@ function kgCalc(){
   ups+=(st.ups||0)*n;hp+=(st.hp||0)*n;def+=(st.def||0)*n;K.kb+=(st.kb||0)*n;K.air+=(st.air||0)*n;K.tamaK+=(st.tama||0)*n;K.critCh+=(st.crit||0)*n;
   if(st.spc)SM.spc*=1+st.spc*n;if(st.jmp)K.jmp=(K.jmp||0)+st.jmp*n;if(st.dcd)K.dcd=(K.dcd||0)+st.dcd*n;if(st.rng)SM.rng*=1+st.rng*n}
  {const D=G.dogu||{};for(const id in D){const n=D[id]|0,q=DOGU[id]&&DOGU[id].st;if(!q||!n)continue;mult*=1+(q.dmg||0)*n;def+=(q.def||0)*n;K.critCh+=(q.crit||0)*n;K.kb+=(q.kb||0)*n;
-  if(q.mov)SM.mov*=1+q.mov*n;if(q.spd)SM.spd*=1+q.spd*n;if(q.cd){SM.cd*=1+q.cd*n;SM.chg*=1+q.cd*n}if(q.rng)SM.rng*=1+q.rng*n;if(q.spc)SM.spc*=1+q.spc*n;K.reg=(K.reg||0)+(q.reg||0)*n;K.hyo=(K.hyo||0)+(q.hyo||0)*n;K.gold=(K.gold||0)+(q.gold||0)*n;K.chest=(K.chest||0)+(q.chest||0)*n}}
+  if(q.mov)SM.mov*=1+q.mov*n;if(q.spd)SM.spd*=1+q.spd*n;if(q.cd){SM.cd*=1+q.cd*n;SM.chg*=1+q.cd*n}if(q.rng)SM.rng*=1+q.rng*n;if(q.spc)SM.spc*=1+q.spc*n;K.reg=(K.reg||0)+(q.reg||0)*n;K.hyo=(K.hyo||0)+(q.hyo||0)*n;K.gold=(K.gold||0)+(q.gold||0)*n;K.wall=(K.wall||0)+(q.wall||0)*n;K.chest=(K.chest||0)+(q.chest||0)*n}}
  if(K.hg.oni){mult*=1.5;K.kb*=1.5;hp+=30}hp-=G.hpPen||0;
  if(K.sty==='muramasa'){mult*=1.4;hp-=20}
  if(K.sty){mult*=1+STY.lvDmg*((K.styLv>=2)+(K.styLv>=4));if(K.sty==='kusarikama')SM.rng*=STY.kusarikama.rng;SM.teK=1;if(K.sty!=='muramasa')P.sed=0}
@@ -5691,7 +5729,7 @@ function hgStroke(p,r,c){for(let i=1;i<p.length;i++)bCone(SEG,p[i-1],p[i],r[i-1]
 function hgDraw(J){const H=KS.hg;if(!H.oni&&!H.tengu&&!H.kitsune&&!H.ryu&&!H.shinobi)return;
  const h=J[0],n=J[1],pel=J[3],dt=clamp(time-HGV.t,0,.1),R=dirW(P.ryaw,[1,0,0]),sp=[n[0]-pel[0],n[1]-pel[1],n[2]-pel[2]],u=(Math.hypot(sp[0],sp[1],sp[2])||.55)/.55,S=nrm3(sp);HGV.t=time;
  /* ejes del tronco (S arriba, B atrás) y de la cabeza (U, K delante); fuera de las volteretas la cabeza tira a vertical para que los cuernos no se caigan al correr inclinado */
- const hd=nrm3([h[0]-n[0],h[1]-n[1],h[2]-n[2]]),U=P.flipT>0?hd:nrm3([hd[0]*.45,hd[1]*.45+.55,hd[2]*.45]),K=nrm3([U[1]*R[2]-U[2]*R[1],U[2]*R[0]-U[0]*R[2],U[0]*R[1]-U[1]*R[0]]),B=nrm3([S[2]*R[1]-S[1]*R[2],S[0]*R[2]-S[2]*R[0],S[1]*R[0]-S[0]*R[1]]);
+ const hd=nrm3([h[0]-n[0],h[1]-n[1],h[2]-n[2]]),U=P.flipT>0||P.wq?hd:nrm3([hd[0]*.45,hd[1]*.45+.55,hd[2]*.45]),K=nrm3([U[1]*R[2]-U[2]*R[1],U[2]*R[0]-U[0]*R[2],U[0]*R[1]-U[1]*R[0]]),B=nrm3([S[2]*R[1]-S[1]*R[2],S[0]*R[2]-S[2]*R[0],S[1]*R[0]-S[0]*R[1]]);
  if(H.oni)for(const d of[-1,1]){/* cuernos: nacen en la frente, se abren y vuelven hacia arriba y delante */
   const q=(x,y,z)=>hgP(h,R,x*d*u,U,y*u,K,z*u);hgStroke([q(.06,.09,.09),q(.115,.135,.115),q(.155,.195,.12),q(.16,.265,.135),q(.125,.33,.165)],[.046*u,.039*u,.03*u,.018*u,.002*u],HGC.horn);head(q(.06,.09,.09),.05*u,kcol(HGC.horn[0]))}
  if(H.tengu){const open=!P.onGround&&!P.wall?1:0;HGV.w+=(open-HGV.w)*(1-Math.exp(-dt*(open?14:7)));const w=HGV.w,fl=w*Math.sin(time*(P.vy>0?16:7))*.13,m=(a,b)=>(a+(b-a)*w)*u;
@@ -6289,7 +6327,7 @@ const MT={key:'stickronin_meta',gold:{zombie:.2,mini:.05,yokai:3,oni:4,drip:2,ch
 const DOGU={
  tsuba:{k:'鍔',n:'Guardamano',ico:'⚔',c:'#e0453a',d:'+8 % de daño',st:{dmg:.08}},
  do:{k:'胴',n:'Coraza',ico:'🛡',c:'#9aa0aa',d:'−5 % de daño recibido',st:{def:.05}},
- waraji:{k:'鞋',n:'Sandalias',ico:'👣',c:'#d9b26a',d:'+5 % de movimiento',st:{mov:.05}},
+ waraji:{k:'鞋',n:'Sandalias',ico:'👣',c:'#d9b26a',d:'+5 % de movimiento y +8 % de aguante en las paredes',st:{mov:.05,wall:.08}},
  uchiwa:{k:'扇',n:'Abanico',ico:'🪭',c:'#8fd6c0',d:'+8 % de empuje y de daño del especial',st:{kb:.08,spc:.08}},
  magatama:{k:'玉',n:'Colgante de jade',ico:'🟢',c:'#4ee07a',d:'+4 % de crítico',st:{crit:.04}},
  maneki:{k:'猫',n:'Gato de la suerte',ico:'🐱',c:'#ffd23a',d:'+12 % de oro y cofres un 5 % antes',st:{gold:.12,chest:.05}},
@@ -6503,12 +6541,14 @@ const MTN=[
  N_('v',0,1,'hp','体','Vigor','+6 de vida máxima',10,6,{g:30}),
  N_('v',1,0,'mov','足','Pies ligeros','+2 % de movimiento',5,.02,{g:50},['hp']),
  N_('v',1,2,'heal','癒','Calma','+3 de cura al superar oleada',5,3,{g:60},['hp']),
+ N_('v',1,1,'wall','壁','Pies de gato','+15 % de aguante corriendo por las paredes',5,.15,{g:60},['hp']),
  N_('v',2,0,'pd','避','Reflejos','+8 % de ventana de esquiva perfecta',3,.08,{g:100,h:2},['mov'],['pd',25]),
  N_('v',2,1,'def','鎧','Coraza','−3 % de daño recibido',5,.03,{g:120},['hp']),
  N_('v',2,2,'reg','息','Respiro','Recuperas 0,1 de vida por segundo',3,.1,{r:12},['heal']),
  N_('v',3,0,'dashc','走','Viento','El dash recarga un 6 % antes',4,.06,{t:6,r:6},['pd']),
  N_('v',3,1,'life','生','Segunda vida','Revives una vez por partida',1,1,{g:400},['def']),
  N_('v',3,2,'shield','盾','Escudo','Al empezar cada oleada, el primer golpe no te hace daño',1,1,{r:25,t:10},['reg'],['nohit',3]),
+ N_('v',4,0,'wallv','駆','Paso de sombra','+10 % de velocidad por las paredes',3,.1,{g:250,r:10},['dashc','wall']),
  N_('v',4,1,'life2','蘇','Tercera vida','Revives dos veces por partida',1,1,{s:25,h:12},['life'],['wmax',30]),
  N_('l',0,1,'gold','銭','Codicia','+8 % de oro',10,.08,{g:30}),
  N_('l',1,0,'rr','賽','Dados','+1 cambio de cartas gratis',3,1,{g:50},['gold']),
@@ -7045,7 +7085,7 @@ function shurStream0(W,C,md){C.nt=(C.nt||0)-DT;if(!(P.shHotT>0))P.shHeat=(P.shHe
 const OTP={r:2.6,rF:.16,rMax:5,d:2.4,dF:.14,dMax:4,cd:.6};
 ATK.ofuda=Object.assign({},ATK.katana,{otp:{wind:.12,strike:.06,hold:.14,rec:.18,tilt:0,a0:150,a1:-70,reach:.5,lunge:0,push:0,hs:0,sh:0}});
 const otpGround=()=>groundAt(P.x,P.y-.45,P.z);
-function otpStart(md){if(P.otp||P.trap||P.held||P.carried)return;if(P.wall){P.wall=null;P.wallRun=null;P.wallLock=.3}P.vault=null;P.charge=null;P.atkBuf=0;startAttack({m:0,x:0,z:0},'otp');const a=P.atk;P.otp={a,t:0,T:(a.kf?clamp(a.kT1||.16,.08,.5):.16)/(SM.spd||1)};P.shotCd=Math.max(P.shotCd||0,OTP.cd/(SM.spd||1));sfx('swish')}
+function otpStart(md){if(P.otp||P.trap||P.held||P.carried)return;if(P.wall){P.wall=null;P.wallLock=.3}P.vault=null;P.charge=null;P.atkBuf=0;startAttack({m:0,x:0,z:0},'otp');const a=P.atk;P.otp={a,t:0,T:(a.kf?clamp(a.kT1||.16,.08,.5):.16)/(SM.spd||1)};P.shotCd=Math.max(P.shotCd||0,OTP.cd/(SM.spd||1));sfx('swish')}
 function otpStep(){const O=P.otp;if(!O)return;if(P.dead||P.trap||P.grap||P.crane||P.held||P.carried||P.knockT>0||P.atk!==O.a){P.otp=null;return}
  if(P.onGround){P.otp=null;otpBoom(0,[P.x,P.y,P.z]);return}
  O.t+=DT;P.vx*=.8;P.vz*=.8;P.vy=0;P.floatT=0;if(O.t<O.T)return;
@@ -7469,18 +7509,20 @@ function draw(){
   const J=arBigJ(kgScaleJ(P.Jdraw.map(l=>toW(P,P.ryaw,l))));
   if(!blink){const pm=zmpOn&&ZMP.add(J,P.ryaw,(KS.on&&KS.hg.oni?1.2:1)*(XRS.on?ARM.charK:1),null,null,0,null,roninOpt());if(!pm)drawChar(J,COL.player,.055,.15);kgDrawPlayer(J);
    if(pm)drawRibbon();else for(let i=1;i<scarf.length;i++){const A=scarf[i-1],B=scarf[i];limb([A.x,A.y,A.z],[B.x,B.y,B.z],.075-i*.006,SCF.c&&i>4?SCF.c:COL.scarf)}
-   marker.visible=true;marker.position.set(P.x,P.y+.02,P.z)}
+   marker.visible=true;marker.position.set(P.x,P.y+.02,P.z);marker.quaternion.copy(MARK_Q);marker.scale.setScalar(1);
+   if(P.wq){const k=P.wq.th/WALL.tilt,n=P.wkN;marker.position.set(P.x-n[0]*(P.r-.04)*k,P.y+.02+WALL.foot*k,P.z-n[2]*(P.r-.04)*k);marker.quaternion.premultiply(_wq.setFromAxisAngle(_wax.set(n[2],0,-n[0]),1.5708*k))}
+   if(P.wall)marker.scale.setScalar(lerp(.3,1,clamp(1-(P.wst||0)/wallMax(),0,1)))/* aguante en la pared */}
   {let crowd=0;for(const z of zs){if(Math.abs(z.x-P.x)<2.2&&Math.abs(z.z-P.z)<2.2&&++crowd>5)break}pin.visible=crowd>5&&!XRS.on/* en la mesa, encima va la barra de vida */;if(pin.visible){pin.position.set(P.x,P.y+2.6+Math.sin(time*5)*.08,P.z);pin.rotation.y=time*2}}
   const g=W.g,bk=P.onBack?backRot():null;g.visible=!blink;
   if(P.odDive&&P.odDive.ph==='toss'){const D=P.odDive;g.visible=true;placeWeapon(g,D.p,[Math.cos(D.spin),Math.sin(D.spin),0],[0,0,1])}
   else if(P.throwK){const T=P.throwK;g.visible=true;const a=T.stop<0?T.spin:0,dr=T.stop<0?[Math.sin(a)*T.d[0]+Math.cos(a)*T.d[1]*0,0,0]:0;const bd=T.stop<0?[Math.cos(a),0,Math.sin(a)]:[T.d[0],0,T.d[1]];placeWeapon(g,T.p,bd,[0,1,0])}
   else if(P.onBack&&!(bk&&W.id==='tekko')){const r=v=>bk?bk(v):v,o=bk?r([.12,-.2,-.14]):null;placeWeapon(g,toW(P,P.ryaw,o?[P.J[3][0]+o[0],P.J[3][1]+o[1],P.J[3][2]+o[2]]:[.12,.75,-.14]),dirW(P.ryaw,r(nrm3([-.25,1,-.1]))),dirW(P.ryaw,r([0,0,1])))}
-  else if(W.hand==='L'){placeWeapon(g,J[5],dirW(P.ryaw,P.wall&&P.anchor&&!P.wallRun?[0,.15,1]:(P.charge&&P.charge.kind==='aim')||P.shotT>0?[0,1,.05]:[0,1,.2]),dirW(P.ryaw,[1,0,0]))}
-  else{const side=P.atk&&P.atk.def?dirW(P.ryaw,planeN(P.atk.def.tilt)):dirW(P.ryaw,[1,0,0]);placeWeapon(g,J[7],dirW(P.ryaw,P.bladeL),side)}
+  else if(W.hand==='L'){placeWeapon(g,J[5],dirW(P.ryaw,wRot((P.charge&&P.charge.kind==='aim')||P.shotT>0?[0,1,.05]:[0,1,.2])),dirW(P.ryaw,wRot([1,0,0])))}
+  else{const side=P.atk&&P.atk.def?dirW(P.ryaw,planeN(P.atk.def.tilt)):dirW(P.ryaw,wRot([1,0,0]));placeWeapon(g,J[7],dirW(P.ryaw,wRot(P.bladeL)),side)}
   /* saltando una valla: la segunda espada, cruzada a la espalda; los puños de hierro siguen en las manos, a lo largo del antebrazo */
   if(bk&&W.id==='tekko'){const f=(e,h)=>nrm3([J[h][0]-J[e][0],J[h][1]-J[e][1],J[h][2]-J[e][2]]),sd=dirW(P.ryaw,[1,0,0]);placeWeapon(g,J[7],f(6,7),sd);if(W.g2){W.g2.visible=!blink;placeWeapon(W.g2,J[5],f(4,5),mul3(sd,-1))}}
   else if(W.g2&&!blink&&bk){const o=bk([-.12,-.2,-.16]);W.g2.visible=true;placeWeapon(W.g2,toW(P,P.ryaw,[P.J[3][0]+o[0],P.J[3][1]+o[1],P.J[3][2]+o[2]]),dirW(P.ryaw,bk(nrm3([.25,1,-.1]))),dirW(P.ryaw,bk([0,0,1])));W.g2.userData.blood.opacity=P.blade*.9}
-  else if(W.g2&&!blink){const g2=W.g2;g2.visible=true;placeWeapon(g2,J[5],dirW(P.ryaw,[-P.bladeL[0],P.bladeL[1],P.bladeL[2]]),dirW(P.ryaw,[-1,0,0]));g2.userData.blood.opacity=P.blade*.9}
+  else if(W.g2&&!blink){const g2=W.g2;g2.visible=true;placeWeapon(g2,J[5],dirW(P.ryaw,wRot([-P.bladeL[0],P.bladeL[1],P.bladeL[2]])),dirW(P.ryaw,wRot([-1,0,0])));g2.userData.blood.opacity=P.blade*.9}
   g.userData.blood.opacity=P.blade*.9;
   if(g.userData.saya)g.userData.saya.visible=!!(P.charge&&P.charge.kind==='iai'&&W.id==='katana'&&P.charge.t>.12);
   if(g.userData.glow)g.userData.glow.opacity=P.charge?clamp(P.charge.t,0,1)*(.35+.25*Math.sin(time*20)):0;
@@ -7562,14 +7604,15 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Avisos 危:</b> antes de un ataque fuerte, los onis y los jefes muestran 危 encima y marcan en rojo la zona del golpe en el suelo. Cuando la zona se llena, llega el golpe: sal con un dash (si lo haces justo, esquiva perfecta).</p>
    <p><b>Postura 幹 y 殺:</b> Ō-oni, Karura y Ōmukade tienen una barra amarilla bajo la vida. Se llena con tus golpes (más por la espalda y mucho con la esquiva perfecta). Llena, el jefe queda aturdido con 殺 encima: tu siguiente golpe le quita casi una quinta parte de la vida.</p>
    <p><b>Cofres 箱:</b> al matar se llena la barra 箱 del marcador; entonces aparece un cofre (marca 箱). Pisarlo te da un objeto 具 o sube uno tuyo (hasta nivel 5, 6 distintos). Dos objetos de la misma pareja a nivel 3 te transforman. Los jefes dejan un cofre dorado con 3.</p>
-   <p><b>Árbol del rōnin:</b> 7 ramas con 60 habilidades que se quedan para siempre. Se pagan con 🪙 oro, 角 cuernos (onis y jefes), 霊 esencia (monstruos), 桜 pétalos (bosque, puerto y prestigio) y 印 medallas, que dan los logros (pestaña 印). Algunas piden además un logro. En 鬼 Bestiario desbloqueas enemigos (más oro; puedes apagarlos); en 道 Camino, empezar en la oleada 5, 10, 15 o 20 y los retos 難 (más difícil, más botín). Ambos se eligen en la armería.</p>
+   <p><b>Árbol del rōnin:</b> 7 ramas con 62 habilidades que se quedan para siempre. Se pagan con 🪙 oro, 角 cuernos (onis y jefes), 霊 esencia (monstruos), 桜 pétalos (bosque, puerto y prestigio) y 印 medallas, que dan los logros (pestaña 印). Algunas piden además un logro. En 鬼 Bestiario desbloqueas enemigos (más oro; puedes apagarlos); en 道 Camino, empezar en la oleada 5, 10, 15 o 20 y los retos 難 (más difícil, más botín). Ambos se eligen en la armería.</p>
+   <p><b>Paredes y tejados 壁:</b> corre contra un muro o salta hacia él y andarás por la pared, hacia arriba o de lado. Al llegar a un borde subes solo, también a los tejados. El aro de tus pies se encoge según te cansas; al pisar suelo o tejado, descansas. Salta para salir de la pared. En la rama 命 Vida del árbol aguantas más y vas más rápido.</p>
    <p><b>En el aire:</b> ⚔ ejecuta el golpe en caída (con ofuda te teletransportas al suelo con onda). Salta sobre las cabezas y vuelve a saltar para pisotearlos. Los trozos cortados se levantan como mini zombis: acaba con todos.</p>
    <p><b>Voladores (tengu, cuervos e ittan-momen):</b> engánchalos con el gancho para colgarte en vuelo; ataca para rematarlos, pulsa <b>SALTO</b> para soltarte o <b>GANCHO</b> para saltar al siguiente. Encadenar bajas aéreas cura y reduce recarga.</p>
    <p><b>Objetivos:</b> en algunas oleadas aparece uno. <b>Campana maldita:</b> 3 golpes despiertan campeones; véncelos y deja un cofre. <b>Círculo sagrado:</b> pelea dentro hasta llenarlo y sube una bendición. <b>Zorro dorado:</b> corre por los tejados; alcánzalo con el gancho.</p>
    <h3>Armería, bendiciones y forja</h3>
    <p><b>Armería (2 armas):</b> empiezas con Katana, Nitō, Yumi y Tanegashima; las otras 8 se desbloquean recogiéndolas del suelo y sumando bajas (Kanabō 100, Naginata 150, Kama 200, Shuriken 250, Tekkō 300, Ofuda 350, Ōdachi 400, Kusarigama 450) o comprándolas aquí con oro y recursos. Vence a un jefe con un arma para abrir su estilo 流. Si el móvil va justo, baja la calidad o apaga <b>Modelos 3D</b> en <b>Ajustes → Gráficos</b> (donde también tienes los shaders Sumi-e, sonido y controles).</p>
    <p><b>Bendiciones 護:</b> cada oleada aparece un santuario (dos cada 3 oleadas) que ofrece 1 de 3 cartas por botón, incluyendo esquiva perfecta 避 (cámara lenta, siguiente golpe ×2 y una carga de dash de vuelta). 2 dioses abren dúos 結; 3 bendiciones del mismo, su legendaria ★. Los <b>emblemas 鬼</b> (3 del mismo juego) te transforman, y las <b>almas 魂</b> se gastan en la tienda del tanuki, en cambios de cartas o curación.</p>
-   <p><b>Ciudad de la montaña:</b> pueblo abajo, terraza de la torre a 4 m, castillo a 8 m, colina de la pagoda al otro lado del barranco (puentes cubiertos) y santuario de los arcos rojos, rodeado por una valla de tablas y bambú con el bosque detrás. Sube por las escalinatas o con el gancho; los zombis trepan por las rocas y las esquinas de las casas. Hay 4 secretos 秘 (rombo rojo): el primero de cada sitio en cada partida da un cofre dorado, oro y una medalla 印.</p>
+   <p><b>Ciudad de la montaña:</b> pueblo abajo, terraza de la torre a 4 m, castillo a 8 m, colina de la pagoda al otro lado del barranco (puentes cubiertos) y santuario de los arcos rojos, rodeado por una valla de tablas y bambú con el bosque detrás. Sube por las escalinatas, por las paredes o con el gancho; los zombis trepan por las rocas y las esquinas de las casas. Hay 4 secretos 秘 (rombo rojo): el primero de cada sitio en cada partida da un cofre dorado, oro y una medalla 印.</p>
    <p><b>Puerto Fantasma:</b> se abre al superar la oleada 20 del bosque. Playa en el centro, muelles a los lados y dos barcos encallados con mástiles para dar la vuelta con el gancho. Cada 5 oleadas sube la <b>marea carmesí 波</b>: en el agua todos van un 20 % más lentos y los rayos saltan más lejos; los muelles y las cubiertas quedan secos. La plancha entre los barcos se rompe con mucho peso.</p>
    <h3>Enemigos, jefes y progresión</h3>
    <p><b>Monstruos y campeones:</b> aparecen arañas, onis de colores, variantes de minijefes desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. Los enemigos rodean casas y muros para llegar hasta ti. El arquero de tejados huye con gancho (tráelo con el tuyo), la mujer serpiente escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte). Desde la oleada 6 cazan manadas de lobos 狼: te rodean y saltan a morder de uno en uno; el aviso 危 en línea marca su salto, apártate de lado.</p>
@@ -7724,7 +7767,7 @@ function mpTakeHit(m){NET.hIn=(NET.hIn||0)+1;if(!mpHunt()||P.dead||P.inv>0)retur
  P.vx=m.v[0];P.vy=Math.max(4,m.v[1]);P.vz=m.v[2];P.knockT=.3;P.kv=[P.vx,P.vz];dmgFlash=.5;shake=Math.max(shake,.18);spray([P.x,P.y+1.2,P.z],[m.v[0],1,m.v[2]],16,4,.6);sfx('hurt');hitstop=.04;hbHit(m);
  if(P.hp<=0)mpDie(m.by)}
 function mpParried(m){const d=m&&NET.peers[m.by]&&NET.peers[m.by].J?NET.peers[m.by].J[3]:null;let dx=d?P.x-d[0]:-Math.sin(P.yaw),dz=d?P.z-d[2]:-Math.cos(P.yaw);const L=Math.hypot(dx,dz)||1;
- P.guardBreak=1;P.atk=null;P.charge=null;P.wall=null;P.wallRun=null;P.anchor=null;P.grap=null;P.sky=null;P.odDive=null;P.onGround=false;P.vx=dx/L*13;P.vz=dz/L*13;P.vy=7.5;P.knockT=.6;P.kv=[P.vx,P.vz];
+ P.guardBreak=1;P.atk=null;P.charge=null;P.wall=null;P.grap=null;P.sky=null;P.odDive=null;P.onGround=false;P.vx=dx/L*13;P.vz=dz/L*13;P.vy=7.5;P.knockT=.6;P.kv=[P.vx,P.vz];
  sparks([P.x,P.y+1.2,P.z],[dx,.6,dz],16,[1,.9,.5]);banner('¡TE HAN PARADO!');sfx('block');shake=Math.max(shake,.3);hitstop=Math.max(hitstop,.08)}
 function mpDie(by){if(P.dead)return;P.hp=0;P.dead=true;NET.respawnT=3;
  const r=makeRag(P.J.map(l=>toW(P,P.yaw,l)),[P.vx,P.vy,P.vz],COL.player);rags.push(r);spray([P.x,P.y+1,P.z],[0,1,0],30,6,1);sfx('hurt');slowT=.4;
@@ -8431,7 +8474,7 @@ function arShop(root){const G=RUN.kg,L=kgBlessList().filter(b=>(b.c.lv||1)<4),el
  el.push(null,root.querySelector('[data-k=sGo]'));items.push({kind:'bag',svg:'bolsa',tama:RUN.tama},{kind:'btn',big:'▶',label:'Seguir',primary:true});
  return{el,m:{shop:true,title:'🦝 Tanuki',sub:G.shopGen?'✨ Hoy trae de más':'',col:'#b08a60',foot:'',items,sel:-1,buy:1+Object.values(G.shopB||{}).reduce((a,b)=>a+b,0)}}}
 /* cofre 箱: levantas la tapa y salen los objetos; abajo, las parejas que te transforman */
-const ARDG={tsuba:'⚔ +8 %',do:'🛡 +5 %',waraji:'👣 +5 %',uchiwa:'💨 +8 %',magatama:'💥 +4 %',maneki:'🪙 +12 %',hyotan:'❤ +0,18/s',koro:'⏳ −6 %',taiko:'⚡ +6 %',juzu:'↔ +6 %'};
+const ARDG={tsuba:'⚔ +8 %',do:'🛡 +5 %',waraji:'👣 +5 % 壁 +8 %',uchiwa:'💨 +8 %',magatama:'💥 +4 %',maneki:'🪙 +12 %',hyotan:'❤ +0,18/s',koro:'⏳ −6 %',taiko:'⚡ +6 %',juzu:'↔ +6 %'};
 function arChest(root){const D=RUN.kg.dogu||{},lv=chRecLv(),S=CHSEQ,open=!S||S.done,gold=!!(S&&S.gold),b=root.querySelector('[data-k=chGo]'),hg=CHR.some(r=>r.t==='hg'),el=[open?null:b],items=[{kind:'chest',key:'chest',gold,open,off:open,col:hg?'#ff2a4a':'#ffd23a'}];
  if(open){const got=CHR.map(r=>r.id);for(const r of CHR){el.push(null);items.push(r.t==='hg'?{kind:'loot',ico:HENGE[r.s].k,ic:HENGE[r.s].c,name:HENGE[r.s].n,fx:'変 ¡Te transformas!',col:HENGE[r.s].c}:r.t==='oro'?{kind:'loot',ico:'🪙',name:'Al máximo',fx:'魂 5 · ❤ 25 · 🪙 20',col:'#ffd23a'}:{kind:'loot',ico:DOGU[r.id].ico,name:DOGU[r.id].n,fx:ARDG[r.id],lv:r.lv,max:CH.lvMax,col:DOGU[r.id].c})}
   const hot=s=>(KS.hg[s]?-9:0)+DGREC[s].reduce((a,k)=>a+(got.includes(k)?5:0)+Math.min(lv,D[k]|0),0);

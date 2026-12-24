@@ -62,7 +62,7 @@ function start(A, k) { A.one = k; A.oneT = 0; }
 
 /* s: { dt, sp (m/s), vx, vz (en el cuerpo: x = izquierda, z = delante), ground, vault ({u, onto, right} o null), vy, landV (m/s al caer, solo el fotograma en que toca), stop (sin tocar el joystick), skid, dash (0..1 o null), busy (ataque o carga), ninja } */
 export function step(rig, A, s) {
-  const dt = s.dt; let key; A.idleT += dt; A.airT = s.ground ? 0 : A.airT + dt; A.fast = Math.max(s.sp, A.fast - 8 * dt);
+  const dt = s.dt; let key; if (A.key === '') { A.mv = Math.min(s.sp, 8); A.idle = 1 - ss(0.25, 1.3, A.mv); } /* vuelve de una pose de fuera (trepar, gancho…): la velocidad de antes ya no vale */ A.idleT += dt; A.airT = s.ground ? 0 : A.airT + dt; A.fast = Math.max(s.sp, A.fast - 8 * dt);
   if (s.ground && s.landV > 0) {
     if (s.landV > CFG.rollV && s.sp > 3 && !s.busy) start(A, 'rodar'); else if (s.landV > CFG.hardV * (s.sp > 2 ? 1 : 0.6)) start(A, s.sp > 2 ? 'aterriza_c' : 'aterriza');
   }

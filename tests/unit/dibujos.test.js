@@ -64,15 +64,15 @@ function clean(L) {
 
 describe('árbol de la Mesa AR', () => {
   const nodes = [...js.matchAll(/N_\('(.)',(\d),(\d),'(\w+)'/g)].map((m) => ({ kind: 'node', b: 'fvltkbc'.indexOf(m[1]), r: +m[2], c: +m[3] }));
-  it('las 60 habilidades y los botones caben sin pisarse', () => {
-    expect(nodes.length).toBe(60);
+  it('las 62 habilidades y los botones caben sin pisarse', () => {
+    expect(nodes.length).toBe(62);
     const L = treeLayout([...nodes, { slot: 'back' }, { slot: 'logros' }, { slot: 'off' }, { slot: 'leaf' }, { slot: 'buy' }]);
     expect(L.rects.every(Boolean)).toBe(true);
-    const c = L.rects.slice(0, 60).map((r) => [r.x + r.w / 2, r.y + r.h / 2, r.w / 2]);
-    for (let i = 0; i < 60; i++) for (let j = i + 1; j < 60; j++) expect(Math.hypot(c[i][0] - c[j][0], c[i][1] - c[j][1])).toBeGreaterThan((c[i][2] + c[j][2]) * 0.86);
+    const c = L.rects.slice(0, 62).map((r) => [r.x + r.w / 2, r.y + r.h / 2, r.w / 2]);
+    for (let i = 0; i < 62; i++) for (let j = i + 1; j < 62; j++) expect(Math.hypot(c[i][0] - c[j][0], c[i][1] - c[j][1])).toBeGreaterThan((c[i][2] + c[j][2]) * 0.86);
     for (const r of L.rects) expect(inside(r, L)).toBe(true);
-    for (const r of L.rects.slice(0, 60)) for (const q of L.rects.slice(60)) expect(hit(r, q)).toBe(false);
-    clean({ ...L, rects: L.rects.slice(60) });
+    for (const r of L.rects.slice(0, 62)) for (const q of L.rects.slice(62)) expect(hit(r, q)).toBe(false);
+    clean({ ...L, rects: L.rects.slice(62) });
   });
   it('crece desde el tronco: cada fila más lejos del pie', () => {
     const y0 = -TREE_DEF.H / 2 + TREE_DEF.base;

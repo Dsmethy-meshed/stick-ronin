@@ -103,11 +103,11 @@ const STUN = `const no=[];let n=0;for(let k=0;k<60;k++){__seed(A*60+k+1);__calm(
 const stun = await Promise.all(Array.from({ length: 12 }, (_, i) => pages[i % n](`const A=${i};${STUN}`)));
 const sNo = stun.flatMap((r) => r.no), sN = stun.reduce((a, r) => a + r.n, 0);
 ok(!sNo.length, `el zombi lanzado a un escalón se levanta (${sN - sNo.length} de ${sN})`, sNo.slice(0, 6));
-/* colgado de la pared de una terraza con el Ō-oni justo encima (r0: esperaba arriba para siempre); vale que baje o que te golpee desde arriba si trepas hasta su alcance */
+/* en la pared de una terraza con el Ō-oni justo encima (r0: esperaba arriba para siempre); vale que baje o que te golpee desde arriba si trepas hasta su alcance */
 const hang = await pages[0](`const no=[];for(const x of[-9.1,-5,-8.5,-7])for(let s=0;s<3;s++){__seed(s+1);__calm();wave=5;zs.length=0;const p=[x,.6+s*.5,5.7];__put(...p);const S=spawnYokai('ooni',0);S.x=x;S.y=4;S.z=5.7;let t=null;
- for(let i=0;i<1200;i++){waveQueue=1;waveSpawnT=yokaiT=spiderT=raidT=1e9;state='play';P.hp=P.hpMax;P.inv=1;P.held=null;P.x=p[0];P.y=p[1];P.z=p[2];P.vx=P.vy=P.vz=0;P.onGround=false;P.wall=true;P.wallN=[0,0,-1];P.hangT=0;step();S.hp=1e6;if(S.y<2&&Math.hypot(S.x-P.x,S.z-P.z)<4.8||S.st==='sweep'&&Math.abs(P.y-S.y)<2.4){t=i/60;break}}
+ for(let i=0;i<1200;i++){waveQueue=1;waveSpawnT=yokaiT=spiderT=raidT=1e9;state='play';P.hp=P.hpMax;P.inv=1;P.held=null;P.x=p[0];P.y=p[1];P.z=p[2];P.vx=P.vy=P.vz=0;P.onGround=false;P.wall=true;P.wallN=[0,0,-1];P.wst=0;if(P.wr)P.wr.slip=0;/* sin cansarse: en el juego ya no puede colgarse para siempre */step();S.hp=1e6;if(S.y<2&&Math.hypot(S.x-P.x,S.z-P.z)<4.8||S.st==='sweep'&&Math.abs(P.y-S.y)<2.4){t=i/60;break}}
  if(t===null)no.push([x,p[1],'sigue en',S.x.toFixed(1),S.y.toFixed(1),S.z.toFixed(1),S.st].join())}P.wall=null;zs.length=0;return no`);
-ok(!hang.length, `el Ō-oni baja o te golpea si estás colgado de la pared debajo de él (${12 - hang.length} de 12)`, hang.slice(0, 6));
+ok(!hang.length, `el Ō-oni baja o te golpea si estás en la pared debajo de él (${12 - hang.length} de 12)`, hang.slice(0, 6));
 /* el ciempiés de la oleada 15 no usa el camino de los demás: anda y trepa a su manera (r0: se quedaba para siempre entre una casa y sus escaleras) */
 const WALKER = `const no=[];let n=0;const spot=()=>{for(let k=0;k<300;k++){const x=rand(-36,36),z=rand(-36,36),y=groundAt(x,30,z);if(mapIn(x,z,1.5)&&y<9&&!boxAt(x-.75,y+.65,z-.75,x+.75,y+1.3,z+.75))return[x,y,z]}};
  for(let s=A;s<B;s++){__seed(s+900);__calm();wave=15;RUN.nan=0;const q=s?spot():K==='karura'?[-22.6,8,16.3]:[-31.5,0,-18.2],r=s?spot():K==='karura'?[7.8,4,5]:[-28.1,8,1.6];if(!q||!r||Math.hypot(q[0]-r[0],q[2]-r[2])<6)continue;zs.length=0;__put(...q);const S=spawnYokai(K,0);S.x=r[0];S.y=r[1];S.z=r[2];n++;let t=null;const L=[];

@@ -30,7 +30,7 @@ const IU=()=>window.INKS?INKS.u:(IU.d||(IU.d={on:{value:0},wModel:{value:.028},o
    primero las del dispositivo (localStorage 'stickronin_mfix_<nombre>'), si no, models/<nombre>_fix.json (si el _rig.json dice hasFix) */
 const FIXKEY=n=>'stickronin_mfix_'+n;
 // versión de los archivos de modelos: SÚBELA (aquí y en el ?v= de las etiquetas <script> de las páginas) cada vez que cambien los modelos o este archivo
-const AV='20261223b',vq=u=>u+'?v='+AV;
+const AV='20261224a',vq=u=>u+'?v='+AV;
 async function loadFix(name,url,rig){let f=null;try{f=JSON.parse(localStorage.getItem(FIXKEY(name))||'null')}catch(_){}
  if(!f&&rig.hasFix){try{const r=await fetch(vq(url.replace(/\.glb$/,'_fix.json')));if(r.ok)f=await r.json()}catch(_){}}return f}
 function mk(cfg){
@@ -184,12 +184,14 @@ ZM.add=function(J,yaw,s,vis,col,dis,lod,o){if(!ZM.ready||ZM.n>=ZM.cap)return fal
  P.body.array[i]=row;P.mesh.setColorAt(i,col||ZM.base);P.dis.array[i]=dis||0;return true};
 /* protagonista (rig.skel): 22 huesos de Mixamo de largo fijo, colocados por SRRIG.solve a partir de los 12 puntos. o = { ref, wT, wA, wL, tw, live, blade }:
    la pose de la animación y cuánto manda en cada parte (index.html, roninOpt); sin o, solo los puntos (editor, taller de modelos). vis: cuerpo suelto */
-const _bm=new THREE.Matrix4(),_bt=new THREE.Matrix4(),_bq=Q(),_ba=Q(),_bp=V(),_bx=new THREE.Vector3(1,0,0);
+const _bm=new THREE.Matrix4(),_bt=new THREE.Matrix4(),_bq=Q(),_ba=Q(),_bp=V(),_bx=new THREE.Vector3(1,0,0),_bx2=new THREE.Vector3();
 function addSkel(row,J,yaw,s,vis,o){const K=ZM.skel,D=ZM.data,O=J[3],c=Math.cos(yaw),sn=Math.sin(yaw),M=[];
  for(let i=0;i<12;i++){const x=(J[i][0]-O[0])/s,y=(J[i][1]-O[1])/s,z=(J[i][2]-O[2])/s;M[i]=[c*x-sn*z,y,sn*x+c*z]}
  /* voltereta (o.flip, radianes): los puntos llegan ya girados; se deshace el giro, se coloca el cuerpo y se gira entero */
  const th=o&&o.flip||0;if(th){const ct=Math.cos(th),st=Math.sin(th);for(const p of M){const y=p[1],z=p[2];p[1]=y*ct+z*st;p[2]=z*ct-y*st}}
- const S=SRRIG.solve(K,M,o||(vis?{live:false}:null),ZM.sol),G=S.G;ZM.miss=S.miss;_qy.setFromAxisAngle(YAX,yaw);if(th)_qy.multiply(_ba.setFromAxisAngle(_bx,th));
+ /* cuerpo tumbado en la pared (o.rot = [ejeX, ejeZ, ángulo]): lo mismo con un eje horizontal cualquiera */
+ const rt=o&&o.rot;if(rt){_bx2.set(rt[0],0,rt[1]);_ba.setFromAxisAngle(_bx2,-rt[2]);for(const p of M){_bp.set(p[0],p[1],p[2]).applyQuaternion(_ba);p[0]=_bp.x;p[1]=_bp.y;p[2]=_bp.z}}
+ const S=SRRIG.solve(K,M,o||(vis?{live:false}:null),ZM.sol),G=S.G;ZM.miss=S.miss;_qy.setFromAxisAngle(YAX,yaw);if(th)_qy.multiply(_ba.setFromAxisAngle(_bx,th));if(rt)_qy.multiply(_ba.setFromAxisAngle(_bx2,rt[2]));
  for(let b=0;b<NSm;b++){const off=(row*TWm+b*4)*4,p=S.pos[b],h=K.meshHead[b],A=K.A[b];
   _bp.set(p[0],p[1],p[2]).multiplyScalar(s).applyQuaternion(_qy);_bp.x+=O[0];_bp.y+=O[1];_bp.z+=O[2];
   if(vis&&!vis.has(segKey(SG[b][0],SG[b][1]))){D.fill(0,off,off+16);D[off+12]=_bp.x;D[off+13]=_bp.y;D[off+14]=_bp.z;continue}

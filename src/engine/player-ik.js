@@ -99,6 +99,9 @@ export function hands(V, pose, ctx, st) {
   const u = V.t / V.dur, end = V.kind === 'climb' ? 0.9 : 0.65;
   if (u >= end) return idle();
   const e = ctx.toLocal(V.edge), sh0 = pose.neck;
+  /* al trepar, cuando el borde baja de la cadera ya no hace falta agarrarse: el tronco se endereza y las manos se sueltan (antes acababa doblado cabeza abajo, 24 dic 2026) */
+  const hold = V.kind === 'climb' ? clamp((e[1] - 0.5) / 0.45, 0, 1) : 1;
+  if (hold <= 0) return idle();
   { /* doblar el tronco desde la pelvis (largo fijo) lo justo para que el brazo llegue al borde */
     const t = [e[0] + (V.kind === 'climb' ? 0 : -0.18), e[1] + 0.02, e[2]], p = pose.pel || [sh0[0], sh0[1] - 0.5, sh0[2]];
     const ux = sh0[0] - p[0], uy = sh0[1] - p[1], uz = sh0[2] - p[2], L = Math.hypot(ux, uy, uz) || 1e-6;
@@ -109,7 +112,7 @@ export function hands(V, pose, ctx, st) {
       const n = [p[0] + dx / dl * L, p[1] + dy / dl * L, p[2] + dz / dl * L]; off = [n[0] - sh0[0], n[1] - sh0[1], n[2] - sh0[2]];
       if (Math.hypot(t[0] - n[0], t[1] - n[1], t[2] - n[2]) <= REACH - 0.02) break;
     }
-    leanTo(off);
+    leanTo(off.map((v) => v * hold));
   }
   const sh = [sh0[0] + st.lean[0], sh0[1] + st.lean[1], sh0[2] + st.lean[2]];
   const pin = (off, cur, key, pole) => {

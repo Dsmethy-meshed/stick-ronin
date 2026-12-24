@@ -547,7 +547,7 @@ try {
       const m = await page.evaluate(() => { const L = XRS.menuLay(), D = XRS.drawn(); return L && { n: D.length, pic: D.filter((d) => d.svg || d.ico || d.type || d.tog != null || d.on != null).length, H: L.H }; });
       m && m.n && m.H < (k === 'tree' ? 1 : 0.7) && m.pic / m.n > 0.7 ? ok('menú ' + k + ': ' + m.pic + ' de ' + m.n + ' con dibujo') : fail('menú ' + k + ': ' + JSON.stringify(m));
       if (k === 'tree') {
-        // el árbol entero: 60 habilidades; con el láser se elige una de otra rama y se sube
+        // el árbol entero: 62 habilidades; con el láser se elige una de otra rama y se sube
         await page.evaluate(() => XRS.dbgTree(5000)); await frames(12);
         const D = await items(), nn = D.filter((d) => d && d.kind === 'node').length, t = D.findIndex((d) => d && d.ico === '体');
         await aim(t); await frames(4); await press('right', 'trigger', 2); await page.waitForTimeout(300); await frames(12);
@@ -555,7 +555,7 @@ try {
         await page.screenshot({ path: path.join(shotsDir, 'xr-14-arbol.png') });
         await aim(by); await frames(4); await press('right', 'trigger', 2); await page.waitForTimeout(300); await frames(12);
         const s2 = await page.evaluate(() => XRS.dbgTree());
-        nn === 60 && s1.sel === 'hp' && s1.tab === 1 && (s2.t.hp | 0) === (s1.t.hp | 0) + 1 && s2.gold < s1.gold ? ok('el árbol entero: 60 dibujos, eliges una de otra rama y la subes con el láser') : fail('árbol: ' + JSON.stringify({ nn, t, by, s1, s2 }));
+        nn === 62 && s1.sel === 'hp' && s1.tab === 1 && (s2.t.hp | 0) === (s1.t.hp | 0) + 1 && s2.gold < s1.gold ? ok('el árbol entero: 62 dibujos, eliges una de otra rama y la subes con el láser') : fail('árbol: ' + JSON.stringify({ nn, t, by, s1, s2 }));
       }
       await page.evaluate(() => { const h = window.__xrd; h.quaternion.set(-0.13, 0, 0, 0.991); }); await frames(4);
       await page.screenshot({ path: path.join(shotsDir, 'xr-13-' + k + '.png') });

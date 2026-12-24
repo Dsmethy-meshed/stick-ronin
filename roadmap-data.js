@@ -27,15 +27,16 @@ window.ROADMAP_DATA = {
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
     updatedAt: "2026-12-24",
-    updatedBy: "Claude Code — R2, golpe recibido y estela (en dev)",
+    updatedBy: "Claude Code — andar por las paredes (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "r2-6, katana primero: enseñar a Daniel una propuesta antes de tocar sus tajos. Después r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+    whereWeLeftOff: "El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que Daniel pruebe las paredes en el móvil y diga si el aguante le parece bien. Después sigue R2: r2-6 cuando apruebe la propuesta de katana, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
     builtNow: [
+      "2026-12-24 · Claude Code: Andar por las paredes: corre por los muros con aguante, sube solo a bordes y tejados, ya no clava la espada; mejoras Pies de gato y Paso de sombra en el árbol; ventana bajo los aleros con el aro entero.",
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
       "2026-12-10 · Claude Code: Mesa AR 卓 (Meta Quest 3): el mapa como diorama sobre tu mesa en realidad mixta (WebXR immersive-ar), jugado con los mandos del Quest; HUD y menús en la mesa; engine/xr-table.js (SRXR).",
@@ -663,6 +664,23 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-24 19:20",
+      agent: "Claude Code",
+      phase: "Petición de Daniel · paredes y tejados",
+      done: "El rōnin corre por las paredes (arriba y de lado) con aguante, sube solo a bordes y tejados y ya no clava la espada. Dos mejoras nuevas en el árbol (62) y Sandalias con aguante. La ventana se abre bajo los aleros y su aro sale entero.",
+      notDone: "Sin probar en Android ni medir fps. Botones, mapas, gancho y animaciones de Daniel sin tocar.",
+      next: "Que Daniel pruebe las paredes en el móvil y diga si el aguante le parece bien. Después sigue R2: r2-6 cuando apruebe la propuesta de katana, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+      files: [
+        "index.html",
+        "models/zmodel.js",
+        "src/engine/player-ik.js",
+        "src/engine/ronin-anim.js",
+        "tools/iconos/dibujos.py",
+        "tests/e2e/verify-paredes.mjs",
+        "02-DOCS/wiki/ftd/andar-por-paredes.md"
+      ]
+    },
     {
       date: "2026-12-24 17:30",
       agent: "Claude Code",
