@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-24T00:00:00+01:00
+timestamp: 2026-12-24T17:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-24T00:00:00+01:00
 
 ---
 
-## Ahora mismo · R1 cerrada: el editor enseña lo que hace el juego (en `dev`, 24 dic 2026, Claude Code)
+## Ahora mismo · R2 empezada: golpe recibido y estela curva (en `dev`, 24 dic 2026, Claude Code)
+- **Ficha:** [animaciones-con-vida](../ftd/animaciones-con-vida.md). Hechas r2-1 y r2-5.
+- **Construido:** postura al recibir un golpe (leve y fuerte, según la dirección) y estela curva en las animaciones hechas a mano, igual en juego y editor.
+- **No tocado:** las animaciones de Daniel, daños, zonas de golpe, empujones ni controles.
+- **Sin probar:** Android y fps.
+- **Aviso:** si cambias `hurtPlayer`, `actClip` o `targetPose`, pasa `verify-ronin-golpe.mjs`. Si cambias `updateKF`, `kfHits` o `trailStep`, pasa `verify-estela.mjs`.
+- **Siguiente paso exacto:** r2-6, katana primero: enseñar a Daniel una propuesta antes de tocar sus tajos. Después r2-7 (2 o 3 cámaras para que elija) y r2-8.
+
+## Antes · R1 cerrada: el editor enseña lo que hace el juego (en `dev`, 24 dic 2026, Claude Code)
 - **Ficha:** [editor-fiel-al-juego](../ftd/editor-fiel-al-juego.md). Hechas de r1-1 a r1-8. Daniel lo ha probado: «Se ve igual».
 - **Construido:** un reproductor único (`SRKF`), toques que no mueven, codos activados de serie, física fiel, Quieto / Corriendo, ocho huecos nuevos y la pantalla nueva (r1-5, boceto aprobado por Daniel).
 - **No tocado:** daños, enemigos, mapas, jefes y botones del juego. Las 9 animaciones de Daniel siguen iguales.
@@ -22,7 +30,6 @@ timestamp: 2026-12-24T00:00:00+01:00
 - **Sin hacer:** pestañas comunes con `shaders.html` y `modelo.html`, y acceso al editor desde el juego (A4-A6 de `sdd/specs/editor-navegacion.md`). No estaban en el boceto.
 - **Aviso:** un botón nuevo en el editor va dentro de «Más». Pasa `verify-editor-pantalla.mjs`: no deja que nada se corte ni tape el cuerpo.
 - **Aviso:** no escribas otro muestreo de clips en el editor ni en el juego; todo pasa por `src/engine/anim-sample.js`. Si lo tocas, pasa las cinco `verify-editor-*.mjs`.
-- **Siguiente paso exacto:** Preguntar a Daniel si empieza R2. Con su sí: r2-1 (recibir un golpe se nota). Quedan también r2-5, r2-6, r2-7 y r2-8.
 
 ## Antes · v1.9 publicada en `main` (23 dic 2026, Claude Code)
 - **Daniel:** «Publicalo todo en main también». Sale todo lo que había en `dev`: Campaña 2, R0, esqueleto de Mixamo y salto de obstáculos. Ficha: [publicar-v1-9](../ftd/publicar-v1-9.md).
