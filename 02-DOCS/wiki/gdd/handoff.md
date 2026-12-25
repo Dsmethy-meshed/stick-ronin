@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-25T23:30:00+01:00
+timestamp: 2026-12-26T00:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-25T23:30:00+01:00
 
 ---
 
-## Ahora mismo · El yumi dispara con cuerpo de arquero (en `dev`, 25 dic 2026, Claude Code)
+## Ahora mismo · Golpes cargados y en el aire (en `dev`, 25 dic 2026, Claude Code)
+- **Daniel:** «Dale con los golpes cargados y en el aire». Ficha: [armas-exageradas](../ftd/armas-exageradas.md).
+- **Construido:** posturas de carga, golpes cargados y picados nuevos en las ocho armas cuerpo a cuerpo (23 animaciones, todas en `editor.html`). El golpe sale de la postura de carga. Las rodillas ya no se doblan al revés al levantarse, con ninguna animación.
+- **No tocado:** ritmo, daño, alcance, botones, combo de la katana, golpes de pared y `main`. Los originales de Daniel (`ka` y `mc`) siguen en `animaciones/anim-20261206-234801.json`.
+- **Sin probar:** Android, fps en móvil, gafas de verdad y multijugador.
+- **Aviso:** `gstWant` decide la postura y `src/engine/gestures.js` (`SRGES`) la coloca; el editor usa el mismo archivo. Si cambias una carga, un picado o `SRRIG.solve`, pasa `verify-cargados.mjs`, `verify-ronin.mjs` y `verify-editor-corriendo.mjs`.
+- **Siguiente paso exacto:** Que Daniel pruebe en el móvil los golpes cargados y en el aire, junto con el arco, el cuerpo y los combos, y diga qué quiere más o menos exagerado. En marcha: rehacer todos los efectos con el estilo de la lámina de Daniel (ficha vfx-tinta). Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.
+
+## Antes · El yumi dispara con cuerpo de arquero (en `dev`, 25 dic 2026, Claude Code)
 - **Daniel:** «El arco puedes hacerlo igual que el ranger de Lost Ark». Ficha: [armas-exageradas](../ftd/armas-exageradas.md).
 - **Construido:** de perfil y con zancada, tres ráfagas distintas por turnos, tensar bajando el cuerpo, tiro cargado con retroceso y ráfaga en el aire. Corriendo, las piernas siguen la carrera y el tronco sigue apuntando. La cuerda se tira de verdad hasta la mano y se ve la flecha puesta. Las seis animaciones se editan en `editor.html`. Los cambios bruscos de rumbo se funden, con cualquier arma.
 - **No tocado:** flechas, daño, ritmo, puntería, especial, botones, las demás armas y `main`.

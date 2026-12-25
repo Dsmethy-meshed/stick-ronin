@@ -167,6 +167,7 @@ En vertical el rōnin mide entre 58 y 80 px de alto en una pantalla de 915, vist
 - **Katana (25 dic 2026):** en `dev`. A Daniel le parece perfecta. Ficha: `02-DOCS/wiki/ftd/katana-exagerada.md`.
 - **Resto (25 dic 2026):** Daniel pidió rehacerlas con Lost Ark como referencia. Las siete cuerpo a cuerpo, en `dev`. Falta que las pruebe. Ficha: `02-DOCS/wiki/ftd/armas-exageradas.md`.
 - **Yumi (25 dic 2026):** Daniel pidió que dispare como la arquera de Lost Ark. En `dev`: de perfil, tres ráfagas distintas, cargado con retroceso y tiro en el aire. Mismas flechas y mismo ritmo. Misma ficha.
+- **Cargados y en el aire (25 dic 2026):** a petición de Daniel, las ocho cuerpo a cuerpo. En `dev`. Misma ficha.
 - **Cuerpo:** malla, pesos, manos y muñecas nuevas. Ficha: `02-DOCS/wiki/ftd/ronin-deformaciones.md`.
 
 ### r2-7 · Cámara más cerca
