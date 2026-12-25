@@ -5,7 +5,7 @@
 - Mapas en Blender: guía `guias/mapas-blender.md`, especificación `sdd/specs/mapas-blender.md`, pruebas `sdd/verifications/mapas-blender-2026-12-01.md`
 - FTD armas bloqueadas y cartel de la forja: `ftd/armas-desbloqueo-y-cartel.md`
 - FTD publicar la v1.9: `ftd/publicar-v1-9.md`
-- FTD cuerpo, manos y muñecas del rōnin: `ftd/ronin-deformaciones.md` · FTD armas cuerpo a cuerpo exageradas: `ftd/armas-exageradas.md` (registro en `raw/worklog/2026-12-25-armas.md`)
+- FTD cuerpo, manos y muñecas del rōnin: `ftd/ronin-deformaciones.md` · FTD armas exageradas (cuerpo a cuerpo y yumi): `ftd/armas-exageradas.md` (registro en `raw/worklog/2026-12-25-armas.md`)
 - FTD katana exagerada (r2-6, para que Daniel la pruebe): `ftd/katana-exagerada.md` (registro en `raw/worklog/2026-12-25-katana.md`)
 - FTD andar por las paredes y subir solo a los tejados: `ftd/andar-por-paredes.md` (registro en `raw/worklog/2026-12-24-paredes.md`)
 - FTD animaciones con vida (R2, en marcha): `ftd/animaciones-con-vida.md` (registro en `raw/worklog/2026-12-24-r2-animaciones.md`)
