@@ -6,7 +6,7 @@ tags: [animacion, katana, r2]
 timestamp: 2026-12-25T13:30:00+01:00
 author: Daniel
 branch: propuesta-katana
-status: in-progress
+status: done
 ---
 
 # Katana exagerada
@@ -49,4 +49,4 @@ Revertir el commit. Los tajos anteriores siguen en `animaciones/anim-20261206-23
 
 ## Next
 
-Que Daniel la pruebe en el móvil y diga si la quiere así, más o menos exagerada. Si la aprueba, seguir con maza y nitō.
+Aprobada por Daniel el 25 dic 2026: «Me parece perfecta la verdad, ha mejorado muchísimo». Sigue en [armas-exageradas](armas-exageradas.md).
