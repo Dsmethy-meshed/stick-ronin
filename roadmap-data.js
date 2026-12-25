@@ -26,16 +26,17 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-26 00:30",
-    updatedBy: "Claude Code — golpes cargados y en el aire de las ocho armas cuerpo a cuerpo (en dev)",
+    updatedAt: "2026-12-25 19:15",
+    updatedBy: "Claude Code — efectos de tinta con el estilo de la lámina de Daniel (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "Que Daniel pruebe en el móvil los golpes cargados y en el aire, junto con el arco, el cuerpo y los combos, y diga qué quiere más o menos exagerado. En marcha: rehacer todos los efectos con el estilo de la lámina de Daniel (ficha vfx-tinta). Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+    whereWeLeftOff: "Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que Daniel vea en el móvil los efectos y los golpes nuevos, y diga cuáles quiere más fuertes o más suaves. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
     builtNow: [
+      "2026-12-25 · Claude Code: Efectos rehechos en tinta con la lámina de Daniel: estelas, golpes, sangre, ondas, poderes, estados, avisos y momentos grandes. Mismo daño y mismo alcance. El editor enseña los mismos. Ya no se descarga Effekseer.",
       "2026-12-25 · Claude Code: Golpes cargados y en el aire de las ocho armas cuerpo a cuerpo: postura de carga, golpe que sale de ella y picado que acaba agachado. 23 animaciones en el editor. Mismo daño y mismo ritmo. Las rodillas no se doblan al revés al levantarse.",
       "2026-12-25 · Claude Code: Yumi con cuerpo de arquero: de perfil, tres ráfagas distintas, cargado con retroceso, tiro en el aire, cuerda tirada de verdad y tronco que apunta mientras corres. Mismas flechas y mismo ritmo.",
       "2026-12-25 · Claude Code: Cuerpo del rōnin rehecho: malla y pesos nuevos, puños que agarran el mango, muñeca y codo naturales. Combos nuevos en maza, nitō, ōdachi, naginata, tekkō, kusarigama y kama con Lost Ark como referencia; cada mano sigue su propio recorrido.",
@@ -668,6 +669,29 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-25 19:15",
+      agent: "Claude Code",
+      phase: "R2 · efectos de tinta",
+      done: "Todos los efectos rehechos con el estilo de la lámina de Daniel: estelas, golpes, sangre, polvo, ondas, poderes, estados, zonas, avisos y los nueve momentos grandes. Salen de una sola hoja de dibujos y son iguales en juego y editor. Effekseer ya no se descarga. Arreglados dos fallos viejos de la ciudad: un choque podía lanzarte a través de un muro y el especial de la katana podía dejarte dentro de uno.",
+      notDone: "Sin probar en Android, gafas ni multijugador, ni medir fps en móvil. Los archivos de Effekseer siguen en el repositorio hasta que Daniel diga si se borran.",
+      next: "Que Daniel vea en el móvil los efectos y los golpes nuevos, y diga cuáles quiere más fuertes o más suaves. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+      files: [
+        "src/engine/ink-vfx.js",
+        "engine/ink-vfx.js",
+        "tools/vfx/tinta.py",
+        "src/engine/physics.js",
+        "engine/physics.js",
+        "tests/unit/physics.test.js",
+        "tests/e2e/verify-ciudad.mjs",
+        "assets/vfx/tinta/",
+        "index.html",
+        "editor.html",
+        "tests/unit/ink-vfx.test.js",
+        "tests/e2e/verify-tinta.mjs",
+        "02-DOCS/wiki/ftd/vfx-tinta.md"
+      ]
+    },
     {
       date: "2026-12-26 00:30",
       agent: "Claude Code",

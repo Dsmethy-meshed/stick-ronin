@@ -6,6 +6,7 @@
   var MAX_SUBSTEP_DISP = 0.2;
   var MAX_SUBSTEPS = 6;
   var STEP_UP_MARKED = 0.62;
+  var PUSH_MAX = 0.3;
   var STEP_UP_SEAM = 0.05;
   var EPS = 1e-5;
   var NAV_C = 0.5;
@@ -350,6 +351,10 @@
       const r = o.r - 1e-3;
       return !boxAt(o.x - r, y + 1e-3, o.z - r, o.x + r, y + 0.05, o.z + r, from);
     }
+    function nearlyFree(o, x, y, z) {
+      const r = o.r - 0.03;
+      return !boxAt(x - r, y + 0.03, z - r, x + r, y + o.h - 0.03, z + r);
+    }
     function moveVertical(o, NB, prevY, subDt) {
       o.y += o.vy * subDt;
       for (let i = 0; i < NB.length; i++) {
@@ -397,6 +402,8 @@
       for (let s = 0; s < steps; s++) {
         const sx = o.x;
         const sz = o.z;
+        const svx = o.vx;
+        const svz = o.vz;
         o.x += o.vx * subDt;
         o.z += o.vz * subDt;
         for (let pass = 0; pass < 2; pass++) {
@@ -455,6 +462,15 @@
             resolvedAny = true;
           }
           if (!resolvedAny) break;
+        }
+        const px = o.x - sx - svx * subDt;
+        const pz = o.z - sz - svz * subDt;
+        const lim = Math.hypot(svx, svz) * subDt + PUSH_MAX;
+        if (px * px + pz * pz > lim * lim && nearlyFree(o, sx, o.y, sz)) {
+          o.x = sx;
+          o.z = sz;
+          o.vx = 0;
+          o.vz = 0;
         }
         const prevY = o.y;
         const prevVy = o.vy;

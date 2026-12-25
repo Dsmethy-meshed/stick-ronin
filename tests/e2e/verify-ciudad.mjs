@@ -79,6 +79,16 @@ const TP = `const bad=[];let n=0;for(const t of ['kama','shuriken','katana'])for
 const tp = []; let tn = 0; /* en trozos cortos: una llamada de medio minuto con el equipo cargado llegaba a tumbar la página */
 await Promise.all(pages.map(async (ev) => { while (tn < 540) { const A = tn; tn += 15; tp.push(await ev(`const A=${A},B=${A + 15};${TP}`)); } }));
 ok(!tp.some((r) => r.bad.length), `${tp.reduce((a, r) => a + r.n, 0)} especiales de teletransporte sin acabar dentro de un muro`, tp.flatMap((r) => r.bad).slice(0, 8));
+/* r2: un choque no te lanza al otro lado del muro (a ras de una terraza y subiendo, el motor te sacaba hasta 8,8 m más allá), y aparecer donde la espada (katana) siempre es en un sitio libre, también pegado al borde del mapa */
+const PUSH = `__seed(A*31+5);__calm();const free=(x,y,z,k)=>!boxAt(x-.28+k,y+k,z-.28+k,x+.28-k,y+1.8-k,z+.28-k),far=[],tele=[];let n=0,m=0;
+ for(let i=0;i<40000;i++){const g=rand(0,6.283),R=tRad(mapR(),g)-rand(0,i%2?2:30),x=Math.cos(g)*R,z=Math.sin(g)*R,y=Math.random()<.5?groundAt(x,rand(0,9),z):rand(0,9);if(!free(x,y,z,.03))continue;n++;
+  const a=rand(0,6.283),v=[2,6.8,13.5,28][i%4],o={x,y,z,vx:Math.sin(a)*v,vy:rand(-4,4),vz:Math.cos(a)*v,r:.28,h:1.8};moveBody(o);const d=Math.hypot(o.x-x,o.z-z);if(d>v/60+.8)far.push([x,y,z,'->',o.x,o.y,o.z].map(q=>q.toFixed?+q.toFixed(2):q).join(' '))}
+ for(let i=0;i<1500;i++){const g=rand(0,6.283),R=tRad(mapR(),g)-rand(.3,i%2?2:30),x=Math.cos(g)*R,z=Math.sin(g)*R,y=groundAt(x,rand(0,9),z);if(!free(x,y,z,.02))continue;m++;__put(x,y,z);const a=rand(0,6.283),L=rand(.3,6),d=[Math.sin(a),Math.cos(a)];
+  P.throwK={p:[x+d[0]*L,y+1.1,z+d[1]*L],d,t:.2,wall:null};teleportToSword();if(!free(P.x,P.y,P.z,.05)||!mapIn(P.x,P.z,-.4))tele.push([x,y,z,'->',P.x,P.y,P.z].map(q=>q.toFixed?+q.toFixed(2):q).join(' '))}
+ ghostsArr.length=0;__calm();return{n,m,far,tele}`;
+const push = await Promise.all(pages.map((ev, i) => ev(`const A=${i};${PUSH}`))), pf = push.flatMap((r) => r.far), pt = push.flatMap((r) => r.tele);
+ok(!pf.length, `${push.reduce((a, r) => a + r.n, 0)} choques sin salir lanzado a través de un muro`, { n: pf.length, ej: pf.slice(0, 4) });
+ok(!pt.length, `${push.reduce((a, r) => a + r.m, 0)} apariciones donde la espada, siempre en un sitio libre`, { n: pt.length, ej: pt.slice(0, 4) });
 /* tú al pie de un tejado o una terraza y el enemigo arriba, justo encima: tiene que bajar (r0: el Ō-oni se quedaba golpeando al aire desde un alero de 2,4 m) */
 const ROOF = `const no=[];let n=0;const R=BOXES.filter(b=>!b.edge&&b.y1>2&&b.y1<9.5&&b.x1-b.x0>1.6&&b.z1-b.z0>1.6&&b.x1-b.x0<14&&b.z1-b.z0<14&&mapIn((b.x0+b.x1)/2,(b.z0+b.z1)/2,2));
  for(let s=A;s<B;s++){__seed(s+400);__calm();wave=5;RUN.nan=0;let q=null,r=null;for(let k=0;k<200&&!q;k++){const b=R[(Math.random()*R.length)|0],sd=(Math.random()*4)|0,t=rand(.15,.85),x=sd<2?(sd?b.x1+.6:b.x0-.6):lerp(b.x0,b.x1,t),z=sd<2?lerp(b.z0,b.z1,t):(sd>2?b.z1+.6:b.z0-.6),y=groundAt(x,b.y1-1.8,z);if(!mapIn(x,z,1)||b.y1-y<2||boxAt(x-.3,y+.05,z-.3,x+.3,y+1.85,z+.3))continue;

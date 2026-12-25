@@ -97,8 +97,14 @@ Ahora mismo (para comparar): niebla y cielo `FOG = #d4b199` (arena), luz hemisf�
 - Fuera mientras sigamos en r128: three.quarks, `postprocessing` de pmndrs (versión actual) y TSL. Se usan como inspiración y se reproduce la idea a mano.
 - Si algún día hace falta Three.js moderno: dividir `index.html` en archivos `.js` normales y cargar Three.js con un módulo pequeño que lo deje en `window.THREE`. Habría que reajustar colores y luces (gestión de color desde r152) y los shaders inyectados.
 
-## Estelas de las armas (28 nov 2026)
-Pincelada de tinta (sumi-e): fibras del pincel a lo largo del corte, se seca y se rompe al desvanecerse, filo rojo (o del color del kami de ataque). Kanabō y tekkō dejan manchas anchas. Código: `trMat` en `index.html` y la estela de `editor.html`.
+## Efectos: la lámina de Daniel (25 dic 2026)
+Todos los efectos siguen su lámina de seis estelas. Ficha: [vfx-tinta](../ftd/vfx-tinta.md).
+- **Trazo:** punta afilada, cuerpo con vetas negras, cola que se deshace en hebras de pincel seco.
+- **Color:** del carmesí al bermellón dentro de la misma pincelada. El negro acompaña, no manda. El color de un dios solo aparece en sus poderes.
+- **Salpicaduras:** hebras y gotas sueltas, nunca una punta maciza.
+- **Cómo se van:** se secan, no se apagan. Se borra primero donde hay poca tinta.
+- **Se entiende sin leer:** cada estado es un solo dibujo (llama, hielo, rayo, luna, corazón, gota).
+- **No tapar:** el rōnin y los avisos de peligro se ven siempre.
 
 ## Bosque de sakura (30 nov 2026)
 Usa la misma técnica de tinta (`SUMI` en `index.html`) con paleta propia: rosa de sakura, madera, musgo y cielo lila apagados hacia el papel, con contornos de tinta casi negra. Las nubes se recortan con línea de tinta, como en una estampa.

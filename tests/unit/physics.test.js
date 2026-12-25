@@ -172,6 +172,24 @@ describe('SRPhysics 3D Collision & Physics Engine', () => {
     }
   });
 
+  it('a medio centímetro del borde de una terraza y subiendo, sale arriba: no la cruza entera de un empujón', () => {
+    // Caso real de la ciudad (r2): acababa 8,8 m más allá, al otro lado de la colina
+    const G = { x0: -40.5, x1: 40.5, y0: -1, y1: 0, z0: -40.5, z1: 40.5 }, boxes = [G, { x0: -8, x1: 22.5, y0: 0, y1: 8, z0: 20, z1: 39 }], ph = createWorld(() => boxes, () => G, () => 39);
+    const p = { x: 3.164, y: 7.994, z: 30.197, vx: -1.15, vy: 3.994, vz: -1.637, r: 0.28, h: 1.8 };
+    ph.moveBody(p, 1 / 60);
+    expect(Math.hypot(p.x - 3.164, p.z - 30.197)).toBeLessThan(0.1);
+    expect(p.y).toBeGreaterThanOrEqual(7.99);
+  });
+  it('varias cajas pegadas no se lo pasan de una a otra hasta el otro lado del muro', () => {
+    // vallas invisibles solapadas junto al borde, y un muro detrás: libre antes del paso, cerca después
+    const fence = Array.from({ length: 6 }, (_, i) => ({ x0: 1 - i * 0.45, x1: 1.5 - i * 0.45, y0: 0, y1: 12, z0: -0.2 - i * 0.02, z1: 3, edge: true }));
+    const G = { x0: -40.5, x1: 40.5, y0: -1, y1: 0, z0: -40.5, z1: 40.5 }, boxes = [G, ...fence], ph = createWorld(() => boxes, () => G, () => 39);
+    for (let g = 0; g < 6.28; g += 0.1) {
+      const p = { x: 1.79, y: 0, z: 1, vx: Math.sin(g) * 13.5, vy: 0, vz: Math.cos(g) * 13.5, r: 0.28, h: 1.8 };
+      ph.moveBody(p, 1 / 60);
+      expect(Math.hypot(p.x - 1.79, p.z - 1)).toBeLessThan(0.35);
+    }
+  });
   it('un techo sí puede empujar hacia abajo si debajo hay sitio', () => {
     const GROUND = { x0: -39, x1: 39, z0: -39, z1: 39, y0: -1, y1: 0 };
     const boxes = [GROUND, { x0: -3, x1: 3, z0: -3, z1: 3, y0: 3, y1: 3.4 }];

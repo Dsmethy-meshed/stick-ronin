@@ -17,6 +17,7 @@ const BM = 2.5;
 const MAX_SUBSTEP_DISP = 0.2;
 const MAX_SUBSTEPS = 6;
 const STEP_UP_MARKED = 0.62;
+const PUSH_MAX = 0.3; /* lo más que un choque puede apartar un cuerpo que estaba libre, además de lo andado */
 const STEP_UP_SEAM = 0.05;
 const EPS = 1e-5;
 /* Camino de los enemigos: casillas de medio metro, lo que saben subir de un salto, lo que bajan sin caer rodando y hueco mínimo bajo techo */
@@ -438,6 +439,12 @@ export function createWorld(getBoxes, getGround, getBound) {
     return !boxAt(o.x - r, y + 1e-3, o.z - r, o.x + r, y + 0.05, o.z + r, from);
   }
 
+  /* ¿Cabe ahí el cuerpo, perdonando 3 cm de roce? */
+  function nearlyFree(o, x, y, z) {
+    const r = o.r - 0.03;
+    return !boxAt(x - r, y + 0.03, z - r, x + r, y + o.h - 0.03, z + r);
+  }
+
   /* Paso vertical de moveBody. Devuelve false si la única salida era atravesar el suelo. */
   function moveVertical(o, NB, prevY, subDt) {
     o.y += o.vy * subDt;
@@ -506,6 +513,9 @@ export function createWorld(getBoxes, getGround, getBound) {
       const sx = o.x;
       const sz = o.z;
 
+      const svx = o.vx;
+      const svz = o.vz;
+
       // 1. Horizontal movement
       o.x += o.vx * subDt;
       o.z += o.vz * subDt;
@@ -572,6 +582,18 @@ export function createWorld(getBoxes, getGround, getBound) {
           resolvedAny = true;
         }
         if (!resolvedAny) break;
+      }
+
+      // Un choque nunca aparta mucho más de lo andado: si lo hace, el cuerpo estaba a ras de un borde o entre cajas pegadas,
+      // y la «salida más corta» cruzaba el muro entero (hasta 8,8 m en un paso). Si antes estaba libre, se queda donde estaba.
+      const px = o.x - sx - svx * subDt;
+      const pz = o.z - sz - svz * subDt;
+      const lim = Math.hypot(svx, svz) * subDt + PUSH_MAX;
+      if (px * px + pz * pz > lim * lim && nearlyFree(o, sx, o.y, sz)) {
+        o.x = sx;
+        o.z = sz;
+        o.vx = 0;
+        o.vz = 0;
       }
 
       // 2. Vertical movement with swept thin-platform floor capture
