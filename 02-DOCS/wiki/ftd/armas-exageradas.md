@@ -1,7 +1,7 @@
 ---
 type: ftd
 title: Armas exageradas (r2-6)
-description: Golpes de combo nuevos para las siete armas cuerpo a cuerpo y cuerpo de arquero para el yumi, con la forma de moverse de Lost Ark como referencia.
+description: Golpes de combo, cargados y picados nuevos para las armas cuerpo a cuerpo y cuerpo de arquero para el yumi, con la forma de moverse de Lost Ark como referencia.
 tags: [animacion, armas, r2]
 timestamp: 2026-12-25T23:30:00+01:00
 author: Daniel
@@ -11,7 +11,7 @@ status: in-progress
 
 # Armas exageradas
 
-**Lo pidió Daniel (25 dic 2026):** le gustó la katana y pidió rehacer las demás «basándote en las animaciones del Lost Ark». Después: «El arco puedes hacerlo igual que el ranger de Lost Ark».
+**Lo pidió Daniel (25 dic 2026):** le gustó la katana y pidió rehacer las demás «basándote en las animaciones del Lost Ark». Después: «El arco puedes hacerlo igual que el ranger de Lost Ark». Y luego: «Dale con los golpes cargados y en el aire».
 
 ## Intent
 
@@ -19,8 +19,8 @@ Que cada arma se mueva con su propio carácter y sus golpes se lean de lejos.
 
 ## Scope
 
-- **Dentro:** los golpes del combo de maza, nitō, ōdachi, naginata, tekkō, kusarigama y kama; y el yumi entero (ráfagas, tensar, tiro cargado y ráfaga en el aire).
-- **Fuera:** la katana, los cargados, los del aire, los picados y los de pared de las demás, el resto de armas de disparo, el daño, los botones y `main`. Del arco, tampoco cambian las flechas ni su ritmo.
+- **Dentro:** los golpes del combo de maza, nitō, ōdachi, naginata, tekkō, kusarigama y kama; las posturas de carga, los golpes cargados y los picados de las ocho; y el yumi entero (ráfagas, tensar, tiro cargado y ráfaga en el aire).
+- **Fuera:** el combo de la katana, los golpes de pared, el resto de armas de disparo, el daño, los botones y `main`. Del arco, tampoco cambian las flechas ni su ritmo.
 - De Lost Ark solo se toma la forma de moverse. No se copia ningún archivo.
 
 ## Carácter de cada arma
@@ -54,6 +54,15 @@ Fuentes: [Destroyer](https://www.icy-veins.com/lost-ark/rage-hammer-destroyer-sk
 - Un cambio brusco de rumbo se funde en 0,14 s (`SRANIM`, `A.turned`). Vale para todas las armas.
 - La malla del arco tenía las palas curvadas al revés y la cuerda suelta. Corregida.
 
+## Cargados y en el aire
+
+- **Posturas de carga** (`arma:cg`, y alguna de una sola vez como `odachi:dl`): el cuerpo se encoge mientras mantienes y el golpe sale de esa misma postura. Al andar cargando, las piernas andan y el tronco aguanta.
+- **Lógica** en `src/engine/gestures.js` (`SRGES`), la misma en juego y editor. En `index.html`: `gstWant` (cuál toca), `gstStep` y `gstPose`. `GST_ON=false` vuelve a lo de antes, solo para comparar.
+- **Picados** (`arma:plunge`): brazos arriba al subir, estirado al caer y agachado al tocar suelo. En la caída se conserva el impulso del salto.
+- **Rodillas:** al levantarse desde muy abajo, la rodilla nunca pasa hacia atrás. Es una regla de `SRRIG.solve`, vale para todas las animaciones.
+- **Voltereta:** si atacas en plena voltereta, el cuerpo se desenrolla en 0,16 s.
+- El desenvaine (`ka`) era de Daniel. Su original y el del mazazo (`mc`) están en `animaciones/anim-20261206-234801.json`.
+
 ## Checklist
 
 - [x] Prueba que falla antes (`tests/e2e/verify-armas.mjs`)
@@ -63,6 +72,7 @@ Fuentes: [Destroyer](https://www.icy-veins.com/lost-ark/rage-hammer-destroyer-sk
 - [x] Kusarigama (`ku1`-`ku3`) y kama (`c1`-`c4` y `ck`, lanzar la hoz)
 - [x] La rodilla no salta al pasar a la postura final
 - [x] Yumi: prueba que falla antes (`tests/e2e/verify-arco.mjs`), seis animaciones, juego y editor iguales
+- [x] Cargados y picados: prueba que falla antes (`tests/e2e/verify-cargados.mjs`), 23 animaciones, juego y editor iguales
 - [ ] Daniel las prueba en el móvil
 
 ## Evidence
@@ -77,6 +87,9 @@ Fuentes: [Destroyer](https://www.icy-veins.com/lost-ark/rage-hammer-destroyer-sk
 - **Arco, cuerpo:** en 17 situaciones, huesos sin estirar, codos y rodillas del derecho, pies sin hundirse y sin saltos.
 - **Arco, controles:** `npm test` 449 de 449; pasan las 28 pruebas `verify-*.mjs`. `verify-editor-pantalla.mjs` falló una vez con cuatro pruebas a la vez (un toque tardó más de 2 s) y repetida pasa dos veces.
 - **Arco, dependencias:** `npm audit --omit=dev` sin avisos. Con las herramientas de desarrollo salen 4 (vitest, tinypool y esbuild), publicados después del control anterior y sin relación con este cambio: no llegan al juego. Arreglarlos pide saltar a vitest 5 y esbuild 0.28; queda pendiente aparte.
+- **Cargados y picados (25 dic 2026):** en 10 situaciones por arma, mismo ritmo, mismo recorrido y mismos enemigos (como mucho 2 de diferencia en 120). El cuerpo acaba más doblado o la cabeza al menos 10 cm más baja que antes.
+- **Lo que pilló la batería:** la postura del especial de la ōdachi se soltaba en un fotograma (74 cm de mano) y el golpe que sale de una voltereta daba un latigazo (91 cm). Corregidos.
+- **Cargados, controles:** `npm test` 455 de 455; pasan las 29 pruebas `verify-*.mjs`. `verify-xr.mjs` falló una vez con cuatro pruebas a la vez y repetida pasa dos veces. `npm audit --omit=dev` sin avisos y sin secretos en el cambio.
 - **No ejecutado:** Android, fps en móvil, gafas de verdad y multijugador.
 
 ## Vuelta atrás
@@ -85,4 +98,4 @@ Revertir el commit. Las animaciones anteriores, incluidas las de Daniel, siguen 
 
 ## Next
 
-Que Daniel las pruebe. Los cargados y los golpes en el aire de las armas cuerpo a cuerpo, y las demás armas de disparo (tanegashima, shuriken y ofuda), siguen con sus animaciones de antes.
+Que Daniel las pruebe. Las demás armas de disparo (tanegashima, shuriken y ofuda) y los golpes de pared siguen con sus animaciones de antes. Los efectos visuales van en `vfx-tinta`.

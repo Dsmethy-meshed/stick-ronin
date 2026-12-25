@@ -26,16 +26,17 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-25 23:30",
-    updatedBy: "Claude Code — cuerpo, manos y combos nuevos de las siete armas cuerpo a cuerpo (en dev)",
+    updatedAt: "2026-12-26 00:30",
+    updatedBy: "Claude Code — golpes cargados y en el aire de las ocho armas cuerpo a cuerpo (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "Que Daniel pruebe en el móvil el arco nuevo, las siete armas cuerpo a cuerpo y el cuerpo, y diga qué quiere más o menos exagerado. Falta su opinión del aguante en las paredes. Después, golpes cargados y en el aire o r2-7 (2 o 3 cámaras para que elija), y r2-8.",
+    whereWeLeftOff: "Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que Daniel pruebe en el móvil los golpes cargados y en el aire, junto con el arco, el cuerpo y los combos, y diga qué quiere más o menos exagerado. En marcha: rehacer todos los efectos con el estilo de la lámina de Daniel (ficha vfx-tinta). Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
     builtNow: [
+      "2026-12-25 · Claude Code: Golpes cargados y en el aire de las ocho armas cuerpo a cuerpo: postura de carga, golpe que sale de ella y picado que acaba agachado. 23 animaciones en el editor. Mismo daño y mismo ritmo. Las rodillas no se doblan al revés al levantarse.",
       "2026-12-25 · Claude Code: Yumi con cuerpo de arquero: de perfil, tres ráfagas distintas, cargado con retroceso, tiro en el aire, cuerda tirada de verdad y tronco que apunta mientras corres. Mismas flechas y mismo ritmo.",
       "2026-12-25 · Claude Code: Cuerpo del rōnin rehecho: malla y pesos nuevos, puños que agarran el mango, muñeca y codo naturales. Combos nuevos en maza, nitō, ōdachi, naginata, tekkō, kusarigama y kama con Lost Ark como referencia; cada mano sigue su propio recorrido.",
       "2026-12-25 · Claude Code: Katana exagerada: los tres tajos acaban abajo y abiertos, el tercero salta al girar, y el cuerpo sigue vivo tras el golpe hasta que haces algo. Mismo ritmo, distancia y enemigos alcanzados. El editor encuadra las zancadas largas.",
@@ -303,7 +304,7 @@ window.ROADMAP_DATA = {
           tag: "Armas",
           status: "in_progress",
           owner: "Daniel + Agente",
-          notes: "Katana aprobada por Daniel. Las otras siete cuerpo a cuerpo y el yumi, en dev (25 dic). Falta que Daniel las pruebe. Cargados y golpes en el aire cuerpo a cuerpo, tanegashima, shuriken y ofuda, sin tocar."
+          notes: "Katana aprobada por Daniel. Las otras siete cuerpo a cuerpo y el yumi, en dev (25 dic). Cargados y golpes en el aire cuerpo a cuerpo, en dev (25 dic). Falta que Daniel las pruebe. Tanegashima, shuriken, ofuda y golpes de pared, sin tocar."
         },
         {
           id: "r2-7",
@@ -667,6 +668,24 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-26 00:30",
+      agent: "Claude Code",
+      phase: "R2 · r2-6 (cargados y en el aire)",
+      done: "Posturas de carga, golpes cargados y picados nuevos en las ocho armas cuerpo a cuerpo, iguales en juego y editor. El golpe sale de la postura de carga. Regla general para que la rodilla no pase hacia atrás. Atacar desde la voltereta ya no da un tirón.",
+      notDone: "Sin probar en Android, gafas ni multijugador, ni medir fps en móvil. Tanegashima, shuriken, ofuda y golpes de pared, sin tocar.",
+      next: "Que Daniel pruebe en el móvil los golpes cargados y en el aire, junto con el arco, el cuerpo y los combos, y diga qué quiere más o menos exagerado. En marcha: rehacer todos los efectos con el estilo de la lámina de Daniel (ficha vfx-tinta). Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+      files: [
+        "src/engine/gestures.js",
+        "src/engine/ronin-rig.js",
+        "index.html",
+        "editor.html",
+        "animaciones/anim-20261225-233000.json",
+        "tests/unit/gestures.test.js",
+        "tests/e2e/verify-cargados.mjs",
+        "02-DOCS/wiki/ftd/armas-exageradas.md"
+      ]
+    },
     {
       date: "2026-12-25 23:30",
       agent: "Claude Code",

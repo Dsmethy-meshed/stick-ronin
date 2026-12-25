@@ -50,4 +50,14 @@ describe('SRRIG: esqueleto de 22 huesos del protagonista', () => {
   it('un cuerpo suelto boca abajo no da puntos inválidos', () => {
     const J = GUARD.map((p) => [p[0], 1.6 - p[1], p[2]]), S = R.solve(rig, J, { live: false }); bonesOK(S); for (const p of S.pos) for (const v of p) expect(Number.isFinite(v)).toBe(true);
   });
+  it('al levantarse de muy abajo, mezclando con el paso, ninguna rodilla se dobla al revés', () => {
+    /* postura de salida de un picado con la ōdachi (25 dic 2026): cadera a medio metro y pies muy abiertos; el giro de cadera del paso doblaba la de atrás al revés un instante */
+    const J = M([[0, 1.1, 0.5], [0, 0.98, 0.42], [0, 0.76, 0.26], [0, 0.53, 0.1], [-0.3, 0.8, 0.5], [-0.1, 0.7, 0.7], [0.3, 0.8, 0.5], [0.1, 0.7, 0.7], [-0.16, 0.11, -0.04], [-0.19, 0, -0.5], [0.24, 0.46, 0.5], [0.19, 0, 0.4]]);
+    const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; let low = 9, who = '', far = 0;
+    for (const n of ['correr', 'sprint', 'andar', 'guardia']) for (let i = 0; i < 12; i++) for (const w of [0.2, 0.5, 0.8]) for (const wL of [0.1, 0.4, 0.8]) {
+      const S = R.solve(rig, J, { ref: R.sample(rig, n, i / 12, R.newPose()), wT: w, wL, wA: [0, 0] }), H = sub(S.pos[14], S.pos[18]); bonesOK(S);
+      for (const [t, c, f] of R.LEG_B) { const u = sub(S.pos[c], S.pos[t]), v = sub(S.pos[f], S.pos[c]), k = dot(cr(u, v), H) / (Math.hypot(...u) * Math.hypot(...v) * Math.hypot(...H)); if (k < low) { low = k; who = [n, i, w, wL, c].join(' '); } }
+      far = Math.max(far, S.miss[2], S.miss[3]); }
+    expect(low, who).toBeGreaterThan(0); expect(far).toBeLessThan(0.05);
+  });
 });

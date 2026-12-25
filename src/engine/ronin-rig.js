@@ -222,8 +222,8 @@ export function solve(rig, J, o, out) {
   for (let s = 0; s < 2; s++) {
     const [t, c, f, q] = LEG_B[s], La = len(off[c]), Lb = len(off[f]), hip = add(P[0], qrot(get(G, 0), off[t])), fw = qrot(get(G, 0), [0, 0, 1]), bp = bendOf(live ? J[3] : hip, J[JL[s][0]], J[JL[s][1]]);
     let pole = bp ? nrm(mix3(fw, bp.d, bp.k)) : fw; if (wL > 0) pole = nrm(mix3(pole, qrot(RG(t), hinge(off[c], 1)), wL)); if (live && wL < 0.5 && dot(pole, fw) < 0.15) pole = nrm(add(pole, mul(fw, 0.4 - dot(pole, fw))));
-    /* arco, corriendo de lado con la cadera girada: la rodilla se abre, pero siempre algo hacia delante */
-    if (aim) { const ax = nrm(sub(ank[s], hip)), flat = (v) => nrm(sub(v, mul(ax, dot(v, ax)))), f0 = nrm(cross(ax, qrot(get(G, 0), [1, 0, 0]))), f1 = dot(f0, fw) < 0 ? mul(f0, -1) : f0, p1 = flat(pole), c = dot(p1, f1); if (c < 0.3) pole = nrm(add(p1, mul(f1, (0.3 - c) * aim.w))); }
+    /* la rodilla se abre lo que pida la postura, pero siempre algo hacia delante de la cadera (mezclas, cuerpos muy agachados y, sobre todo, el arco corriendo de lado) */
+    if (live) { const lo = 0.1 + (aim ? 0.2 * aim.w : 0), ax = nrm(sub(ank[s], hip)), flat = (v) => nrm(sub(v, mul(ax, dot(v, ax)))), f1 = nrm(cross(ax, qrot(get(G, 0), [1, 0, 0]))) /* delante de ESTA pierna: con la pierna hacia atrás, abajo; con el tronco muy doblado no vale el frente de la cadera */, p1 = flat(pole), c = dot(p1, f1); if (c < lo) pole = nrm(add(p1, mul(f1, lo - c))); }
     const k = twoBone(hip, ank[s], La, Lb, pole, fw), dt = nrm(sub(k.m, hip)), dc = nrm(sub(k.e, k.m));
     put(G, t, qframe(nrm(off[c]), [0, 0, 1], dt, k.p)); const Cq = qframe(nrm(off[f]), [0, 0, 1], dc, k.p); put(G, c, Cq); P[t] = hip; P[c] = k.m; P[f] = k.e;
     let Fq = foot[s] || Cq; { const w = qlimit(qmul(qinv(Cq), Fq), 1.25); Fq = qmul(Cq, w); } put(G, f, Fq); P[q] = add(k.e, qrot(Fq, off[q]));
