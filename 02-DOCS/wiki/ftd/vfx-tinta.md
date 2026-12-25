@@ -32,7 +32,7 @@ timestamp: 2026-12-25T19:00:00+01:00
 - En la Mesa AR se dibujan solo dentro de la ventana.
 
 ## Effekseer
-El juego ya no lo carga: sus nueve efectos no casaban con la lámina y costaban 1,5 MB de descarga. Los archivos (`engine/effekseer/`, `assets/vfx/efk/`, `engine/vfx-effekseer.js` y su prueba) siguen en el repositorio hasta que Daniel diga si se borran.
+El juego ya no lo carga: sus nueve efectos no casaban con la lámina y costaban 1,5 MB de descarga. Borrado del todo el 25 dic 2026, con el sí de Daniel: el motor, sus nueve efectos, su conversor, su prueba y el enganche `afterScene` de `sumie-post.js`. Si hiciera falta, está en el historial de git (hasta `2f7002b`).
 
 ## De paso: dos fallos de la ciudad
 Los encontró la batería al cambiar el azar de los recorridos. Ya estaban en la versión anterior.

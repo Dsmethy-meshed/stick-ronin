@@ -52,4 +52,4 @@
 ## 25 dic 2026
 - La rodilla nunca pasa hacia atrás: la regla está en `SRRIG.solve` y vale para todas las animaciones.
 - Los efectos siguen la lámina de tinta de Daniel. Salen de `SRINK`, iguales en el juego y en el editor.
-- El juego deja de cargar Effekseer. Sus archivos no se borran sin preguntar a Daniel.
+- Effekseer sale del juego y se borra del repositorio (Daniel dijo que sí).

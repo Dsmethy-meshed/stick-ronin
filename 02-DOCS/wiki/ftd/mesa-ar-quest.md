@@ -50,7 +50,7 @@ timestamp: 2026-12-10T22:30:00+01:00
   - sin sol de disco ni sombras;
   - se ocultan el cielo, el mar de nubes, las cascadas y los pétalos (sombreadores propios que no se recortan);
   - se pone `quality = 0`, que ya da gore barato (`GORE_B`) y tope de 70 vivos (`ALIVE_CAP`);
-  - sin `SUMIE`, sin Effekseer (`SRVFX`) y sin ajuste automático de calidad;
+  - sin `SUMIE` y sin ajuste automático de calidad;
   - `renderer.xr.setFoveation(1)`.
 - **Al salir** (`arExit`), todo vuelve: fondo `BGC`, niebla, piezas ocultas, `quality` y `applyQuality()`, `mapLook()` y otra vez `requestAnimationFrame`.
   - `scene.background.setHex` pasó a ser `BGC.setHex` para que `mapLook` e `inkApply` no fallen con el fondo a `null`.
@@ -102,7 +102,7 @@ Daniel pasó el PDF el 10 dic 2026. Es el dossier del bloque 2 de UNIVERSAE «De
 | 4. Iluminación y postproducción | Luz principal, sombras, AO/Bloom, HDRI/skybox | Sí en la versión normal (sol, sombras, SUMIE). **En la Mesa AR se quitan a propósito** el cielo, las sombras y el postprocesado: el fondo es la habitación real y hay que ir a 72 fps |
 | 5. Animación | Clips por fotogramas y máquina de estados | Sí: `editor.html` (fotogramas clave) y poses procedurales con IK. No hay Animator de Unity |
 | 6. Física | Colisión, rigidbody, joint, ragdoll | Sí: `SRPhysics`, ragdolls verlet, desmembrado (`GORE_B`) |
-| 7. Partículas | Fuego y un sistema importado | Sí: brasas y ceniza, y Effekseer (`SRVFX`, efectos importados). En la Mesa AR, Effekseer va apagado |
+| 7. Partículas | Fuego y un sistema importado | Sí: brasas, ceniza y los efectos de tinta (`SRINK`), también en la Mesa AR |
 | 8. Script | Funciones del jugador y de objetos | Sí (JS en lugar de C#) |
 | **9. AR** | **Modelo visto con la cámara del móvil y una imagen de referencia como origen (marcador)** | **En parte.** La Mesa AR pone el mundo en la realidad, pero en el **Quest 3** y anclado con **hit-test sobre una superficie**, no con un marcador impreso ni en el móvil. El seguimiento de imágenes de WebXR (`image-tracking`) solo existe tras una bandera experimental de Chrome para Android |
 | 10. VR (Oculus Rift + Cardboard) | Dos proyectos VR | No: la Mesa AR es realidad mixta (passthrough), no VR completa |
@@ -136,7 +136,7 @@ Usadas mientras faltaba el PDF; siguen valiendo como guía de comodidad en el Qu
 - [x] Mandos del Quest → mismas entradas que el mando; Bluetooth sigue igual — Vitest (`xrToPad`) + Playwright (menú → armería → carta → jugar)
 - [x] Adelante relativo a la cabeza — Vitest + Playwright (anda 1,9 m con 0° de desvío)
 - [x] HUD y menús en la mesa — Playwright (panel visible, capturas `xr-0*.png`)
-- [x] Sin temblor ni `fovKick` en la cabeza; sin `SUMIE` ni `SRVFX` en AR
+- [x] Sin temblor ni `fovKick` en la cabeza; sin `SUMIE` en AR
 - [x] Al salir se restaura todo y el bucle normal sigue — Playwright
 - [x] La versión normal no cambia — `verify-all.mjs`: 4 apps, 0 errores
 - [ ] **72 fps en la oleada 10 de la ciudad en el Quest 3**: sin medir; hay que medirlo en las gafas
