@@ -572,6 +572,10 @@
     const f = (o, d) => +(m < 0.1 ? o + (d - o) * m * 10 : d + (1 - d) * (m - 0.1) / 0.9).toFixed(3);
     return { legs: f(0, 0.1), pel: f(0, 0.35), chest: f(0.4, 0.7), head: f(0.5, 0.8) };
   }
+  function freeAt(a) {
+    const f = a.layer && a.layer.free;
+    return f ? Math.min(a.dur, Math.max(f, ...(a.hits || []).map((h) => h.e), ...(Array.isArray(a.fx) ? a.fx : []).map((e) => e.t + (e.type === "trail" ? e.dur || 0.1 : 0)))) : a.dur;
+  }
   function mix(base, atk, L, w, k) {
     const f = (m) => w * (1 + (m - 1) * k), W = { arms: f(L.arms), head: f(L.head), chest: f(L.chest), pel: f(L.pel), legs: f(L.legs) }, l3 = (a, b2, t) => [a[0] + (b2[0] - a[0]) * t, a[1] + (b2[1] - a[1]) * t, a[2] + (b2[2] - a[2]) * t];
     const of = { head: W.head, neck: W.head, pel: W.pel, hL: W.arms, hR: W.arms, fL: W.legs, fR: W.legs }, p = {};
@@ -590,5 +594,5 @@
     const q = st.slidePh, a = 0.16, h = 0.08, c = Math.PI;
     return { w: Math.max(0, Math.min(1, (slide - 1.2) / 2.5)), fL: [-0.13 + Math.sin(q) * a * lx, Math.max(0, Math.cos(q)) * h, Math.sin(q) * a * lz], fR: [0.13 + Math.sin(q + c) * a * lx, Math.max(0, Math.cos(q + c)) * h, Math.sin(q + c) * a * lz] };
   }
-  if (typeof window !== "undefined") window.SRKF = { TRAIL, trailU, trailFrames, HOLD, LAYER, layerAt, mix, steps, JN, JX, EASE, extDefaults, rotOf, bodyRot, bodyInv, bodyRotD, bodyInvD, applyBody, toW, dirToW, toL, ik3, finishPose, slerp3, cr3, cr3Mono, closestOnSeg, avoidBodyCollisions, pinModeOf, getFootPins, applyFootPin, prep, sampleRaw, sampleBase, sample, PHYS_DEF, PHYS_PRE, physFor, hasPhys, getPhys, samplePhys, centerOfMass };
+  if (typeof window !== "undefined") window.SRKF = { freeAt, TRAIL, trailU, trailFrames, HOLD, LAYER, layerAt, mix, steps, JN, JX, EASE, extDefaults, rotOf, bodyRot, bodyInv, bodyRotD, bodyInvD, applyBody, toW, dirToW, toL, ik3, finishPose, slerp3, cr3, cr3Mono, closestOnSeg, avoidBodyCollisions, pinModeOf, getFootPins, applyFootPin, prep, sampleRaw, sampleBase, sample, PHYS_DEF, PHYS_PRE, physFor, hasPhys, getPhys, samplePhys, centerOfMass };
 })();

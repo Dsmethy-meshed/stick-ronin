@@ -416,6 +416,8 @@ export function trailFrames(a, t0, t1, moving, of = sample) {
 export const LAYER = { arms: 1, head: 0.8, chest: 0.7, pel: 0.35, legs: 0.1, in: 0.08, out: 0.18, move: 0.5 };
 /* un solo mando para la mezcla: 0 = solo los brazos, 0,1 = lo de serie, 1 = el cuerpo entero */
 export function layerAt(m) { const f = (o, d) => +(m < 0.1 ? o + (d - o) * m * 10 : d + (1 - d) * (m - 0.1) / 0.9).toFixed(3); return { legs: f(0, 0.1), pel: f(0, 0.35), chest: f(0.4, 0.7), head: f(0.5, 0.8) }; }
+/* cuándo acaba el ataque de verdad: `layer.free`, o más tarde si queda algún golpe o efecto por salir. Lo que sobre de animación es solo postura */
+export function freeAt(a) { const f = a.layer && a.layer.free; return f ? Math.min(a.dur, Math.max(f, ...(a.hits || []).map((h) => h.e), ...(Array.isArray(a.fx) ? a.fx : []).map((e) => e.t + (e.type === 'trail' ? e.dur || 0.1 : 0)))) : a.dur; }
 /* ataque sobre la carrera: base y atk = { p, ext, blade }; w = cuánto ha entrado el ataque; k = cuánto corres (0 quieto, 1 corriendo) */
 export function mix(base, atk, L, w, k) {
   const f = (m) => w * (1 + (m - 1) * k), W = { arms: f(L.arms), head: f(L.head), chest: f(L.chest), pel: f(L.pel), legs: f(L.legs) }, l3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -431,4 +433,4 @@ export function steps(st, slide, lx, lz, dt) {
   return { w: Math.max(0, Math.min(1, (slide - 1.2) / 2.5)), fL: [-0.13 + Math.sin(q) * a * lx, Math.max(0, Math.cos(q)) * h, Math.sin(q) * a * lz], fR: [0.13 + Math.sin(q + c) * a * lx, Math.max(0, Math.cos(q + c)) * h, Math.sin(q + c) * a * lz] };
 }
 
-if (typeof window !== 'undefined') window.SRKF = { TRAIL, trailU, trailFrames, HOLD, LAYER, layerAt, mix, steps, JN, JX, EASE, extDefaults, rotOf, bodyRot, bodyInv, bodyRotD, bodyInvD, applyBody, toW, dirToW, toL, ik3, finishPose, slerp3, cr3, cr3Mono, closestOnSeg, avoidBodyCollisions, pinModeOf, getFootPins, applyFootPin, prep, sampleRaw, sampleBase, sample, PHYS_DEF, PHYS_PRE, physFor, hasPhys, getPhys, samplePhys, centerOfMass };
+if (typeof window !== 'undefined') window.SRKF = { freeAt, TRAIL, trailU, trailFrames, HOLD, LAYER, layerAt, mix, steps, JN, JX, EASE, extDefaults, rotOf, bodyRot, bodyInv, bodyRotD, bodyInvD, applyBody, toW, dirToW, toL, ik3, finishPose, slerp3, cr3, cr3Mono, closestOnSeg, avoidBodyCollisions, pinModeOf, getFootPins, applyFootPin, prep, sampleRaw, sampleBase, sample, PHYS_DEF, PHYS_PRE, physFor, hasPhys, getPhys, samplePhys, centerOfMass };

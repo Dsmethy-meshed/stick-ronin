@@ -28,17 +28,17 @@ ok(L.every((x) => x.cm < 1), `editor y juego, misma postura: diferencia máxima 
 /* 2) jugado: el ataque entero, quieto, sin enemigos. Se compara con el editor en el mismo instante de la animación, pasada la entrada desde la guardia (0,17 s) */
 await G.ev('window.requestAnimationFrame=()=>0;startGame()');
 const R = await G.ev(`kgHide();state='play';const out=[];
- for(const a0 of window.__a){const s=a0.slot||'';if(a0.loop||s==='none'||!s)continue;const a=JSON.parse(JSON.stringify(a0)),wp=s.includes(':')?s.split(':')[0]:a.weapon,key=s.includes(':')?s.split(':')[1]:s;if(!WT[wp]||key==='wall')continue;
+ for(const[ai,a0]of window.__a.entries()){const s=a0.slot||'';if(a0.loop||s==='none'||!s)continue;const a=JSON.parse(JSON.stringify(a0)),wp=s.includes(':')?s.split(':')[0]:a.weapon,key=s.includes(':')?s.split(':')[1]:s;if(!WT[wp]||key==='wall')continue;
   const air=/plunge|air|otp/.test(key)||(ATK[wp]&&ATK[wp][key]&&ATK[wp][key].plunge);if(air)continue;
   BOXES.length=0;BOXES.push(GROUND);BGN=-1;PHYS.invalidate();resetGame();kgHide();state='play';RUN.wpn=[genWeapon(wp,0),genWeapon('maza')];wIdx=0;refreshSM();
   P.x=P.z=P.y=0;P.vx=P.vy=P.vz=0;P.yaw=P.heading=P.ryaw=0;P.onGround=true;pad.lx=pad.ly=0;const calm=()=>{zs.length=0;waveQueue=0;waveBreak=99;waveSpawnT=yokaiT=spiderT=raidT=1e9;oniLeft=0;state='play';P.hp=999;hitstop=0;slowT=0;LOOT.length=MENAS.length=0};
   for(let i=0;i<20;i++){calm();step()}
   P.x=P.z=0;P.yaw=0;P.amv=[0,0];P.av=[0,0];const A=kfPrep(a);startKF(key,A,0);const at=P.atk,f0=[];for(let i=0;i<400&&P.atk===at;i++){calm();step();if(P.atk!==at)break;f0.push([Math.min(at.t,a.dur),at.age||0,...P.Jdraw.map(l=>toW(P,P.ryaw,l))])}
-  out.push({n:a.name,t0:0,f:f0})}
+  out.push({n:a.name,ai,t0:0,f:f0})/* por orden y no por nombre: la carpeta guarda también versiones anteriores con el mismo nombre */}
  return out`);
 await E.ev(`window.__a=${JSON.stringify(anims)}`);
 const P2 = [];
-for (const r of R) { const e = await E.evaluate(([n, ts]) => window.__e(`(()=>{const a=window.__a.find(x=>x.name===${JSON.stringify(n)});return ${JSON.stringify(ts)}.map(t=>{const f=liveData(a,t);return f.J.map(l=>toW(f,l))})})()`), [r.n, r.f.map((x) => x[0])]);
+for (const r of R) { const e = await E.evaluate(([n, ts]) => window.__e(`(()=>{const a=window.__a[${n}];return ${JSON.stringify(ts)}.map(t=>{const f=liveData(a,t);return f.J.map(l=>toW(f,l))})})()`), [r.ai, r.f.map((x) => x[0])]);
   /* el origen del ataque: la raíz al empezar (en «cargado» y «al soltar» la animación arranca a mitad) */
   let mx = 0, at = ''; r.f.forEach((x, i) => { if (x[1] < 0.17) return; const o = [x[5][0] - e[i][3][0], 0, x[5][2] - e[i][3][2]]; if (!r.o) r.o = o; for (let j = 0; j < 12; j++) { const d = D([x[2 + j][0] - r.o[0], x[2 + j][1], x[2 + j][2] - r.o[2]], e[i][j]); if (d > mx) { mx = d; at = N[j] + ' ' + x[0].toFixed(2) + 's'; } } });
   P2.push({ n: r.n, pasos: r.f.length, cm: +(mx * 100).toFixed(1), en: at }); }

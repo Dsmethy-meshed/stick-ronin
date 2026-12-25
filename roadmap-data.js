@@ -26,16 +26,17 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-24",
-    updatedBy: "Claude Code — andar por las paredes (en dev)",
+    updatedAt: "2026-12-25",
+    updatedBy: "Claude Code — katana exagerada (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "Que Daniel pruebe las paredes en el móvil y diga si el aguante le parece bien. Después sigue R2: r2-6 cuando apruebe la propuesta de katana, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+    whereWeLeftOff: "La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que Daniel pruebe la katana en el móvil y diga si la quiere así, más o menos exagerada. Si le gusta, r2-6 sigue con maza y nitō. También falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
     builtNow: [
+      "2026-12-25 · Claude Code: Katana exagerada: los tres tajos acaban abajo y abiertos, el tercero salta al girar, y el cuerpo sigue vivo tras el golpe hasta que haces algo. Mismo ritmo, distancia y enemigos alcanzados. El editor encuadra las zancadas largas.",
       "2026-12-24 · Claude Code: Andar por las paredes: corre por los muros con aguante, sube solo a bordes y tejados, ya no clava la espada; mejoras Pies de gato y Paso de sombra en el árbol; ventana bajo los aleros con el aro entero.",
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
       "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
@@ -58,7 +59,7 @@ window.ROADMAP_DATA = {
     ],
     notBuiltYet: [
       "Editor: pestañas comunes con shaders.html y modelo.html, aviso de cambios sin guardar en modelo.html y acceso desde el juego (A4-A6 de sdd/specs/editor-navegacion.md)",
-      "R2: ataques exagerados (r2-6), cámara más cerca (r2-7) y golpes con niveles (r2-8)",
+      "R2: ataques exagerados del resto de armas (r2-6), cámara más cerca (r2-7) y golpes con niveles (r2-8)",
       "R3: enemigos que alcanzan a quien corre y tope al poder del árbol",
       "Medir fps en el Android de Daniel",
       "Hoja de equilibrio sin actualizar"
@@ -298,9 +299,9 @@ window.ROADMAP_DATA = {
           id: "r2-6",
           title: "Ataques exagerados, arma por arma",
           tag: "Armas",
-          status: "pending",
+          status: "in_progress",
           owner: "Daniel + Agente",
-          notes: "Katana primero; Daniel la aprueba y se sigue con maza, nitō y el resto."
+          notes: "Katana en dev para que Daniel la pruebe (25 dic). Si la aprueba, se sigue con maza, nitō y el resto."
         },
         {
           id: "r2-7",
@@ -664,6 +665,22 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-25 14:00",
+      agent: "Claude Code",
+      phase: "R2 · r2-6 (katana)",
+      done: "Tres tajos de katana nuevos en el juego, el editor y la carpeta de animaciones: cuerpo a 58-60° tras el golpe (antes 11-12°), pies a 1,25-1,4 m, salto en el giro y final vivo que se corta al moverte. Mismo ritmo, distancia y enemigos alcanzados.",
+      notDone: "Sin probar en Android ni medir fps. Falta que Daniel la apruebe. Resto de armas, daños y botones sin tocar.",
+      next: "Que Daniel pruebe la katana en el móvil y diga si la quiere así, más o menos exagerada. Si le gusta, r2-6 sigue con maza y nitō. También falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+      files: [
+        "index.html",
+        "editor.html",
+        "animaciones/anim-20261225-130000.json",
+        "tests/e2e/verify-katana.mjs",
+        "tests/e2e/verify-editor-juego.mjs",
+        "02-DOCS/wiki/ftd/katana-exagerada.md"
+      ]
+    },
     {
       date: "2026-12-24 19:20",
       agent: "Claude Code",
