@@ -8,7 +8,7 @@ import { findChrome, noNet } from './chrome.mjs';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MIME = { html: 'text/html; charset=utf-8', js: 'application/javascript', json: 'application/json', wasm: 'application/wasm', css: 'text/css', mp3: 'audio/mpeg' };
-const HOOK = { 'index.html': 'requestAnimationFrame(frame)', 'editor.html': 'requestAnimationFrame(loop);\n\n}' };
+const HOOK = { 'index.html': 'requestAnimationFrame(frame)', 'editor.html': 'requestAnimationFrame(loop);\n\n}', 'modelo.html': 'window.__S=S;' };
 
 export async function open() {
   const srv = http.createServer((q, r) => {

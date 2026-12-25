@@ -23,7 +23,7 @@ def _axis(arm,pb,palm=PALM_T):
     # doblada, que apunta casi hacia la palma, el producto saldría casi nulo y el dedo se cerraría a medias: medido 0,043 m)
     M=arm.matrix_world;d=(M@pb.tail-M@pb.head).normalized();ax=d.cross(palm)
     return ax.normalized() if ax.length>1e-6 else None
-def apply_rest_pose(arm,apose=0,fist=0,thumb_in=25,thumb_curl=.7):
+def apply_rest_pose(arm,apose=0,fist=0,thumb_in=25,thumb_curl=.7,thumb_wrap=False):
     P=arm.pose.bones;mx=lambda n:'mixamorig:'+n
     if fist:
         f=math.radians(fist)
@@ -40,7 +40,14 @@ def apply_rest_pose(arm,apose=0,fist=0,thumb_in=25,thumb_curl=.7):
             t1=mx(side+'HandThumb1')
             if t1 in P:
                 ax=_axis(arm,P[t1])
-                if ax is not None:
+                if ax is not None and thumb_wrap:
+                    # pulgar que abraza el mango: la base baja hacia la palma y las dos falanges cruzan por encima de los dedos (hacia donde apuntan los dedos)
+                    _rot_arm_space(arm,P[t1],ax,math.radians(58))
+                    out=(arm.matrix_world.to_3x3()@(P[mx(side+'Hand')].tail-P[mx(side+'Hand')].head)).normalized();ax2=PALM_T.cross(out)
+                    for j,d in((1,20),(2,52),(3,42)):
+                        n=mx(side+'HandThumb'+str(j))
+                        if n in P:_rot_arm_space(arm,P[n],ax2,math.radians(d))
+                elif ax is not None:
                     _rot_arm_space(arm,P[t1],ax,math.radians(thumb_in))
                     for j in(2,3):
                         n=mx(side+'HandThumb'+str(j))

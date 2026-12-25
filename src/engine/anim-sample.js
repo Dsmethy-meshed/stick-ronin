@@ -40,7 +40,7 @@ export function applyBody(s) {
   const d = extDefaults(s.p), p = {};
   for (const j of JN) p[j] = bodyRot(s.p[j], rx, rz);
   for (const j of JX) p[j] = bodyRot(s.p[j] || d[j], rx, rz);
-  return { ...s, p, blade: bodyRotD(s.blade, rx, rz) };
+  return { ...s, p, blade: bodyRotD(s.blade, rx, rz), ...(s.b2 ? { b2: bodyRotD(s.b2, rx, rz) } : null) };
 }
 /* local del muñeco <-> espacio de la animación (raíz y giro aplicados) */
 export function toW(fr, l) { const r = (fr.ry || 0) * D2R, c = Math.cos(r), s = Math.sin(r), x = -l[0], z = l[2]; return [x * c + z * s + fr.root[0], l[1] + fr.root[1], -x * s + z * c + fr.root[2]]; }
@@ -260,9 +260,11 @@ export function sampleRaw(a, t) {
     S = segment(ks[i0 > 0 ? i0 - 1 : a.loop && n >= 3 ? (closed ? n - 2 : n - 1) : i0], k0, k1, ks[i1 < n - 1 ? i1 + 1 : a.loop && n >= 3 ? (closed ? 1 : 0) : i1]);
     if (fixed) SEG.set(k0, S);
   }
-  const { km, kp } = S, p = curve(S, e), num = (q) => lerp(k0[q] || 0, k1[q] || 0, e); arms(S, p, e);
-  return { p, blade: slerp3(k0.blade, k1.blade, e), root: cr3Mono(km.root, k0.root, k1.root, kp.root, e), ry: num('ry'), rx: num('rx'), rz: num('rz'), we: num('we'), wo: cr3(km.wo || Z3, k0.wo || Z3, k1.wo || Z3, kp.wo || Z3, e) };
+  const { km, kp } = S, p = curve(S, e), two = k0.b2 || k1.b2 ? { b2: slerp3(leftBlade(k0), leftBlade(k1), e) } : null, num = (q) => lerp(k0[q] || 0, k1[q] || 0, e); arms(S, p, e);
+  return { p, blade: slerp3(k0.blade, k1.blade, e), root: cr3Mono(km.root, k0.root, k1.root, kp.root, e), ry: num('ry'), rx: num('rx'), rz: num('rz'), we: num('we'), wo: cr3(km.wo || Z3, k0.wo || Z3, k1.wo || Z3, kp.wo || Z3, e), ...two };
 }
+/* arma de la mano izquierda (dos espadas, puños y hoces): `b2` si la animación la mueve aparte; si no, el reflejo de la derecha */
+export const leftBlade = (k) => k.b2 || [-k.blade[0], k.blade[1], k.blade[2]];
 /* moving: el cuerpo lo lleva la carrera, así que los pies no se clavan (mandan sus piernas). Sin física. */
 export function sampleBase(a, t, moving) {
   const s = applyBody(sampleRaw(a, t));
@@ -406,8 +408,8 @@ export const TRAIL = { deg: 4.8, m: 0.16, depth: 6, brush: 40 }; /* brush: grado
 /* cuánto avanza el dibujo del pincel al girar la hoja de u a v (direcciones) */
 export const trailU = (u, v) => Math.acos(clamp(u[0] * v[0] + u[1] * v[1] + u[2] * v[2], -1, 1)) / D2R / TRAIL.brush;
 const TR_COS = Math.cos(TRAIL.deg * D2R);
-export function trailFrames(a, t0, t1, moving, of = sample) {
-  const at = (t) => { const fr = of(a, t, moving), b = dirToW(fr, fr.blade), h = add3(toW(fr, fr.p.hR), fr.wo ? dirToW(fr, fr.wo) : Z3); return { t, fr, b, h: add3(h, mul3(b, 1 + (fr.we || 0))) }; };
+export function trailFrames(a, t0, t1, moving, of = sample, left = false) {
+  const at = (t) => { const fr = of(a, t, moving), b = dirToW(fr, left ? leftBlade(fr) : fr.blade), h = left ? toW(fr, fr.p.hL) : add3(toW(fr, fr.p.hR), fr.wo ? dirToW(fr, fr.wo) : Z3); return { t, fr, b, h: add3(h, mul3(b, 1 + (fr.we || 0))) }; };
   const out = [], cut = (u, v, n) => { if (n < TRAIL.depth && (n < 1 || u.b[0] * v.b[0] + u.b[1] * v.b[1] + u.b[2] * v.b[2] < TR_COS || dist3(u.h, v.h) > TRAIL.m)) { const m = at((u.t + v.t) / 2); cut(u, m, n + 1); cut(m, v, n + 1); } else out.push(v); };
   if (t1 > t0) cut(at(t0), at(t1), 0); else out.push(at(t1)); return out;
 }
@@ -424,7 +426,7 @@ export function mix(base, atk, L, w, k) {
   const of = { head: W.head, neck: W.head, pel: W.pel, hL: W.arms, hR: W.arms, fL: W.legs, fR: W.legs }, p = {}; for (const j in of) p[j] = l3(base.p[j], atk.p[j], of[j]);
   const b = l3(base.blade, atk.blade, W.arms), n = Math.hypot(b[0], b[1], b[2]) || 1; let ext = null;
   if (atk.ext) { const d = extDefaults(p); ext = {}; for (const j in atk.ext) ext[j] = l3((base.ext && base.ext[j]) || d[j], atk.ext[j], j === 'chest' ? W.chest : j[0] === 'e' ? W.arms : W.legs); }
-  return { ...W, p, ext, blade: [b[0] / n, b[1] / n, b[2] / n] };
+  return { ...W, p, ext, blade: [b[0] / n, b[1] / n, b[2] / n], ...(atk.b2 ? { b2: slerp3(leftBlade(base), atk.b2, Math.min(1, W.arms)) } : null) };
 }
 
 /* pasitos cuando el golpe te lleva más deprisa de lo que corres (slide, m/s; lx/lz = hacia dónde, en el cuerpo): así los pies no patinan */
@@ -433,4 +435,4 @@ export function steps(st, slide, lx, lz, dt) {
   return { w: Math.max(0, Math.min(1, (slide - 1.2) / 2.5)), fL: [-0.13 + Math.sin(q) * a * lx, Math.max(0, Math.cos(q)) * h, Math.sin(q) * a * lz], fR: [0.13 + Math.sin(q + c) * a * lx, Math.max(0, Math.cos(q + c)) * h, Math.sin(q + c) * a * lz] };
 }
 
-if (typeof window !== 'undefined') window.SRKF = { freeAt, TRAIL, trailU, trailFrames, HOLD, LAYER, layerAt, mix, steps, JN, JX, EASE, extDefaults, rotOf, bodyRot, bodyInv, bodyRotD, bodyInvD, applyBody, toW, dirToW, toL, ik3, finishPose, slerp3, cr3, cr3Mono, closestOnSeg, avoidBodyCollisions, pinModeOf, getFootPins, applyFootPin, prep, sampleRaw, sampleBase, sample, PHYS_DEF, PHYS_PRE, physFor, hasPhys, getPhys, samplePhys, centerOfMass };
+if (typeof window !== 'undefined') window.SRKF = { leftBlade, freeAt, TRAIL, trailU, trailFrames, HOLD, LAYER, layerAt, mix, steps, JN, JX, EASE, extDefaults, rotOf, bodyRot, bodyInv, bodyRotD, bodyInvD, applyBody, toW, dirToW, toL, ik3, finishPose, slerp3, cr3, cr3Mono, closestOnSeg, avoidBodyCollisions, pinModeOf, getFootPins, applyFootPin, prep, sampleRaw, sampleBase, sample, PHYS_DEF, PHYS_PRE, physFor, hasPhys, getPhys, samplePhys, centerOfMass };

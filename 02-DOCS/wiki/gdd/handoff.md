@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-25T14:00:00+01:00
+timestamp: 2026-12-25T18:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-25T14:00:00+01:00
 
 ---
 
-## Ahora mismo · Katana exagerada para probar (en `dev`, 25 dic 2026, Claude Code)
+## Ahora mismo · Cuerpo y manos nuevos, maza y dos espadas (en `dev`, 25 dic 2026, Claude Code)
+- **Daniel:** pidió rehacer las armas con Lost Ark como referencia, arreglar cómo se deforma el cuerpo y, después, las manos («están fatal»). Fichas: [ronin-deformaciones](../ftd/ronin-deformaciones.md) y [armas-exageradas](../ftd/armas-exageradas.md).
+- **Construido:** malla y pesos nuevos, puños modelados que agarran el mango, muñeca sin gancho, codo fuera del pecho y combos nuevos de maza y nitō, cada espada con su propio recorrido.
+- **No tocado:** katana, cargados, golpes en el aire, armas de disparo, daño, botones y `main`.
+- **Sin probar:** Android, fps en móvil, gafas y multijugador.
+- **Aviso:** si tocas la malla o la mano, sigue la ficha y pasa `ronin-malla.test.js`, `verify-ronin.mjs` y `verify-taller.mjs`. Si tocas un golpe, `verify-armas.mjs`.
+- **Siguiente paso exacto:** Que Daniel mire en el móvil el cuerpo y las manos nuevas, la maza y las dos espadas. Mientras, r2-6 sigue con ōdachi, naginata y tekkō, y después kusarigama y kama. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.
+
+## Antes · Katana exagerada para probar (en `dev`, 25 dic 2026, Claude Code)
 - **Daniel:** «Más exagerada y más fluida y dinámica, pero añádela directamente para probarla». Ficha: [katana-exagerada](../ftd/katana-exagerada.md).
 - **Construido:** los tres tajos de la katana acaban abajo y abiertos, el tercero salta al girar, y el cuerpo sigue moviéndose tras el golpe hasta que haces algo. El editor aleja la vista en las zancadas largas.
 - **No tocado:** ritmo, daño, distancia, a quién da, resto de armas, botones y `main`.

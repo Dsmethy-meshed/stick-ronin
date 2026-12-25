@@ -62,7 +62,7 @@
     const d = extDefaults(s.p), p = {};
     for (const j of JN) p[j] = bodyRot(s.p[j], rx, rz);
     for (const j of JX) p[j] = bodyRot(s.p[j] || d[j], rx, rz);
-    return { ...s, p, blade: bodyRotD(s.blade, rx, rz) };
+    return { ...s, p, blade: bodyRotD(s.blade, rx, rz), ...s.b2 ? { b2: bodyRotD(s.b2, rx, rz) } : null };
   }
   function toW(fr, l) {
     const r = (fr.ry || 0) * D2R, c = Math.cos(r), s = Math.sin(r), x = -l[0], z = l[2];
@@ -346,10 +346,11 @@
       S = segment(ks[i0 > 0 ? i0 - 1 : a.loop && n >= 3 ? closed ? n - 2 : n - 1 : i0], k0, k1, ks[i1 < n - 1 ? i1 + 1 : a.loop && n >= 3 ? closed ? 1 : 0 : i1]);
       if (fixed) SEG.set(k0, S);
     }
-    const { km, kp } = S, p = curve(S, e), num = (q) => lerp(k0[q] || 0, k1[q] || 0, e);
+    const { km, kp } = S, p = curve(S, e), two = k0.b2 || k1.b2 ? { b2: slerp3(leftBlade(k0), leftBlade(k1), e) } : null, num = (q) => lerp(k0[q] || 0, k1[q] || 0, e);
     arms(S, p, e);
-    return { p, blade: slerp3(k0.blade, k1.blade, e), root: cr3Mono(km.root, k0.root, k1.root, kp.root, e), ry: num("ry"), rx: num("rx"), rz: num("rz"), we: num("we"), wo: cr3(km.wo || Z3, k0.wo || Z3, k1.wo || Z3, kp.wo || Z3, e) };
+    return { p, blade: slerp3(k0.blade, k1.blade, e), root: cr3Mono(km.root, k0.root, k1.root, kp.root, e), ry: num("ry"), rx: num("rx"), rz: num("rz"), we: num("we"), wo: cr3(km.wo || Z3, k0.wo || Z3, k1.wo || Z3, kp.wo || Z3, e), ...two };
   }
+  var leftBlade = (k) => k.b2 || [-k.blade[0], k.blade[1], k.blade[2]];
   function sampleBase(a, t, moving) {
     const s = applyBody(sampleRaw(a, t));
     s.p = { ...s.p };
@@ -551,9 +552,9 @@
   var TRAIL = { deg: 4.8, m: 0.16, depth: 6, brush: 40 };
   var trailU = (u, v) => Math.acos(clamp(u[0] * v[0] + u[1] * v[1] + u[2] * v[2], -1, 1)) / D2R / TRAIL.brush;
   var TR_COS = Math.cos(TRAIL.deg * D2R);
-  function trailFrames(a, t0, t1, moving, of = sample) {
+  function trailFrames(a, t0, t1, moving, of = sample, left = false) {
     const at = (t) => {
-      const fr = of(a, t, moving), b = dirToW(fr, fr.blade), h = add3(toW(fr, fr.p.hR), fr.wo ? dirToW(fr, fr.wo) : Z3);
+      const fr = of(a, t, moving), b = dirToW(fr, left ? leftBlade(fr) : fr.blade), h = left ? toW(fr, fr.p.hL) : add3(toW(fr, fr.p.hR), fr.wo ? dirToW(fr, fr.wo) : Z3);
       return { t, fr, b, h: add3(h, mul3(b, 1 + (fr.we || 0))) };
     };
     const out = [], cut = (u, v, n) => {
@@ -587,12 +588,12 @@
       ext = {};
       for (const j in atk.ext) ext[j] = l3(base.ext && base.ext[j] || d[j], atk.ext[j], j === "chest" ? W.chest : j[0] === "e" ? W.arms : W.legs);
     }
-    return { ...W, p, ext, blade: [b[0] / n, b[1] / n, b[2] / n] };
+    return { ...W, p, ext, blade: [b[0] / n, b[1] / n, b[2] / n], ...atk.b2 ? { b2: slerp3(leftBlade(base), atk.b2, Math.min(1, W.arms)) } : null };
   }
   function steps(st, slide, lx, lz, dt) {
     st.slidePh = (st.slidePh || 0) + Math.min(slide, 8) * dt * 3.2;
     const q = st.slidePh, a = 0.16, h = 0.08, c = Math.PI;
     return { w: Math.max(0, Math.min(1, (slide - 1.2) / 2.5)), fL: [-0.13 + Math.sin(q) * a * lx, Math.max(0, Math.cos(q)) * h, Math.sin(q) * a * lz], fR: [0.13 + Math.sin(q + c) * a * lx, Math.max(0, Math.cos(q + c)) * h, Math.sin(q + c) * a * lz] };
   }
-  if (typeof window !== "undefined") window.SRKF = { freeAt, TRAIL, trailU, trailFrames, HOLD, LAYER, layerAt, mix, steps, JN, JX, EASE, extDefaults, rotOf, bodyRot, bodyInv, bodyRotD, bodyInvD, applyBody, toW, dirToW, toL, ik3, finishPose, slerp3, cr3, cr3Mono, closestOnSeg, avoidBodyCollisions, pinModeOf, getFootPins, applyFootPin, prep, sampleRaw, sampleBase, sample, PHYS_DEF, PHYS_PRE, physFor, hasPhys, getPhys, samplePhys, centerOfMass };
+  if (typeof window !== "undefined") window.SRKF = { leftBlade, freeAt, TRAIL, trailU, trailFrames, HOLD, LAYER, layerAt, mix, steps, JN, JX, EASE, extDefaults, rotOf, bodyRot, bodyInv, bodyRotD, bodyInvD, applyBody, toW, dirToW, toL, ik3, finishPose, slerp3, cr3, cr3Mono, closestOnSeg, avoidBodyCollisions, pinModeOf, getFootPins, applyFootPin, prep, sampleRaw, sampleBase, sample, PHYS_DEF, PHYS_PRE, physFor, hasPhys, getPhys, samplePhys, centerOfMass };
 })();

@@ -42,6 +42,7 @@ Reglas de cuerpo: codos atrás, abajo y algo afuera; rodillas delante; topes de 
 Los FBX originales de Mixamo **no** se suben al repositorio (es público).
 1. `blender -b --factory-startup --python models/tools/mixamo_ronin.py -- referencia.fbx salida/ a.fbx b.fbx…`
 2. `blender -b --factory-startup --python models/tools/prep_ronin.py -- …` → `models/ronin.glb` y `ronin_rig.json`
+   Desde el 25 dic 2026, después va `malla_ronin.py` (malla, pesos y manos): [ronin-deformaciones](ronin-deformaciones.md).
 3. Elegir en `models/tools/ronin_clips.json` y `python models/tools/ronin_pack.py salida/ models/ronin_rig.json models/tools/ronin_clips.json models/ronin-clips.js`
 4. Subir `AV` en `zmodel.js` y los `?v=` de las cuatro páginas.
 

@@ -27,15 +27,16 @@ window.ROADMAP_DATA = {
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
     updatedAt: "2026-12-25",
-    updatedBy: "Claude Code — katana exagerada (en dev)",
+    updatedBy: "Claude Code — cuerpo y manos nuevos, maza y nitō (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "Que Daniel pruebe la katana en el móvil y diga si la quiere así, más o menos exagerada. Si le gusta, r2-6 sigue con maza y nitō. También falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+    whereWeLeftOff: "El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos de maza y dos espadas (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que Daniel mire en el móvil el cuerpo y las manos nuevas, la maza y las dos espadas. Mientras, r2-6 sigue con ōdachi, naginata y tekkō, y después kusarigama y kama. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
     builtNow: [
+      "2026-12-25 · Claude Code: Cuerpo del rōnin rehecho: malla y pesos nuevos, puños que agarran el mango, muñeca y codo naturales. Combos nuevos de maza y nitō con Lost Ark como referencia; cada espada sigue su propio recorrido.",
       "2026-12-25 · Claude Code: Katana exagerada: los tres tajos acaban abajo y abiertos, el tercero salta al girar, y el cuerpo sigue vivo tras el golpe hasta que haces algo. Mismo ritmo, distancia y enemigos alcanzados. El editor encuadra las zancadas largas.",
       "2026-12-24 · Claude Code: Andar por las paredes: corre por los muros con aguante, sube solo a bordes y tejados, ya no clava la espada; mejoras Pies de gato y Paso de sombra en el árbol; ventana bajo los aleros con el aro entero.",
       "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
@@ -301,7 +302,7 @@ window.ROADMAP_DATA = {
           tag: "Armas",
           status: "in_progress",
           owner: "Daniel + Agente",
-          notes: "Katana en dev para que Daniel la pruebe (25 dic). Si la aprueba, se sigue con maza, nitō y el resto."
+          notes: "Katana aprobada por Daniel. Maza y nitō en dev (25 dic). Siguen ōdachi, naginata, tekkō, kusarigama y kama."
         },
         {
           id: "r2-7",
@@ -665,6 +666,29 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-25 18:00",
+      agent: "Claude Code",
+      phase: "R2 · r2-6 (cuerpo, manos, maza y nitō)",
+      done: "Malla y pesos nuevos del rōnin (hasta 4 huesos por vértice), puños modelados que agarran el mango, muñeca sin gancho y codo fuera del pecho. Combos nuevos de maza y nitō; el editor ya mueve la espada izquierda aparte. Taller de modelos adaptado.",
+      notDone: "Sin probar en Android, gafas ni multijugador, ni medir fps en móvil. Faltan ōdachi, naginata, tekkō, kusarigama y kama. Cargados, golpes en el aire y armas de disparo sin tocar.",
+      next: "Que Daniel mire en el móvil el cuerpo y las manos nuevas, la maza y las dos espadas. Mientras, r2-6 sigue con ōdachi, naginata y tekkō, y después kusarigama y kama. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+      files: [
+        "models/ronin.glb",
+        "models/tools/malla_ronin.py",
+        "models/tools/puno.py",
+        "models/zmodel.js",
+        "src/engine/ronin-rig.js",
+        "src/engine/anim-sample.js",
+        "index.html",
+        "editor.html",
+        "modelo.html",
+        "tests/unit/ronin-malla.test.js",
+        "tests/e2e/verify-armas.mjs",
+        "02-DOCS/wiki/ftd/ronin-deformaciones.md",
+        "02-DOCS/wiki/ftd/armas-exageradas.md"
+      ]
+    },
     {
       date: "2026-12-25 14:00",
       agent: "Claude Code",
