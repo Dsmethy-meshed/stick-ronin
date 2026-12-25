@@ -48,3 +48,8 @@
 - Editor: los puntos de codos y rodillas van activados de serie, con su botón a la vista (Daniel).
 - Editor y juego leen las animaciones con el mismo código. No se escribe otro en ninguno de los dos.
 - Editor: «Arcos» y «Pies» van siempre puestos, porque el juego siempre los usa.
+
+## 25 dic 2026
+- La rodilla nunca pasa hacia atrás: la regla está en `SRRIG.solve` y vale para todas las animaciones.
+- Los efectos siguen la lámina de tinta de Daniel. Salen de `SRINK`, iguales en el juego y en el editor.
+- El juego deja de cargar Effekseer. Sus archivos no se borran sin preguntar a Daniel.

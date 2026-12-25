@@ -1,0 +1,51 @@
+---
+type: ftd
+title: Efectos de tinta con el estilo de la lámina de Daniel
+description: Todos los efectos del juego y del editor salen de una sola hoja de dibujos de tinta (SRINK). Sustituye a los conos, esferas y anillos de antes y a los nueve efectos de Effekseer.
+tags: [ftd, vfx, tinta, estilo]
+timestamp: 2026-12-25T19:00:00+01:00
+---
+# Efectos de tinta
+
+## Intención (Daniel, 25 dic 2026)
+«Re hazme todos los vfx de nuevo también» y «¿no puedes hacer vfx más trabajados? Como así», con una lámina de seis estelas: tajo, tajo pesado, corte ascendente, torbellino, estocada e impacto. Paleta: negro sumi, carmesí, bermellón, gris de aguada y papel.
+
+## Alcance
+- **Entra:** estelas, golpes, sangre, chispas, polvo, humo, ondas, dash, poderes, estados de los enemigos, zonas, veneno, avisos de peligro, señales y los nueve momentos grandes. El editor enseña lo mismo.
+- **No entra:** daño, alcance, ritmo, botones, animaciones y mapas. Tampoco la ceniza ni los pétalos del decorado, que solo cambian de dibujo.
+
+## Cómo está hecho
+- **Dibujos:** `python tools/vfx/tinta.py` los genera por código (sin imágenes de otros) en `assets/vfx/tinta/`: `trazo.webp` (la pincelada) y `manchas.webp` (32 dibujos, 4 × 8). Con `--ver X.png` los pinta en papel para mirarlos. Rojo = tinta que queda; verde = negro; azul = tono, de carmesí a bermellón. Al secarse se borra primero donde hay poca tinta.
+- **Módulo:** `src/engine/ink-vfx.js` → `engine/ink-vfx.js` (`SRINK`), el mismo en el juego y en el editor.
+  - `ribbon`: la estela. Punta afilada, cola en hebras, vetas negras. La rareza y el afilado del arma se siguen reconociendo.
+  - `stamps`: dibujos sueltos en una sola llamada. `add` los deja vivir; `put` dura un fotograma.
+  - `points`: las partículas, cada una con su dibujo.
+  - `recipes`: `stroke` (el dibujo de cada golpe), `slam`, `ring`, `bolt`, `zone`, `state`, `peril`, `hero`…
+  - `hitKind` y `hitAt`: deciden qué dibujo toca mirando cómo se mueve la hoja, así que un golpe nuevo del editor ya tiene el suyo sin tocar nada.
+- **En `index.html`:** `INKV` (todo) e `INKG` (charcos, por debajo). `hvfx` llama a `INKV.hero`.
+
+## Reglas
+- Un efecto nuevo se hace con `INKV`; no se crean mallas ni conos nuevos.
+- Los avisos de peligro van con `pri:1`: entran aunque el tope esté lleno. Su borde exacto lo siguen pintando las líneas del juego, y la tinta lo rellena.
+- Un estado es un dibujo. No se apilan varios para decir lo mismo.
+- Topes: 170 dibujos en móvil y 260 en PC. Con calidad baja, solo lo principal. Con Destellos apagado o movimiento reducido, los momentos grandes son más sencillos.
+- En la Mesa AR se dibujan solo dentro de la ventana.
+
+## Effekseer
+El juego ya no lo carga: sus nueve efectos no casaban con la lámina y costaban 1,5 MB de descarga. Los archivos (`engine/effekseer/`, `assets/vfx/efk/`, `engine/vfx-effekseer.js` y su prueba) siguen en el repositorio hasta que Daniel diga si se borran.
+
+## De paso: dos fallos de la ciudad
+Los encontró la batería al cambiar el azar de los recorridos. Ya estaban en la versión anterior.
+- **El motor de choques te lanzaba a través de un muro** (hasta 8,8 m en un paso) si estabas a ras del borde de una terraza y subiendo. Ahora un choque nunca aparta más de 30 cm de lo andado (`PUSH_MAX`, `nearlyFree` en `src/engine/physics.js`).
+- **Aparecer donde la espada** (especial de la katana) podía dejarte en un muro o fuera del mapa. Sin sitio libre, te quedas donde estabas.
+
+## Comprobación
+- [x] `verify-ciudad.mjs`: choques y apariciones por toda la ciudad. La versión anterior falla en las dos.
+- [x] `tests/unit/ink-vfx.test.js`: cada golpe reconoce su dibujo, topes, sin números rotos.
+- [x] `tests/e2e/verify-tinta.mjs`: los dibujos salen en el juego y en el editor, desaparecen y los avisos entran siempre.
+- [x] Capturas de los cinco mapas, de una horda con todos los estados y del editor.
+- [x] Fluidez en este PC (móvil simulado, procesador ×4, oleada 6, 60 zombis): 39-44 fps ahora y 38-39 antes.
+- [ ] Android de Daniel y gafas de verdad.
+
+## Siguiente paso
+Que Daniel los vea en el móvil y diga cuáles quiere más fuertes o más suaves.

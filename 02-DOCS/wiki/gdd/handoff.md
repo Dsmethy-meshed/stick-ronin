@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-26T00:30:00+01:00
+timestamp: 2026-12-25T19:15:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,13 +13,21 @@ timestamp: 2026-12-26T00:30:00+01:00
 
 ---
 
-## Ahora mismo · Golpes cargados y en el aire (en `dev`, 25 dic 2026, Claude Code)
+## Ahora mismo · Efectos de tinta con el estilo de la lámina de Daniel (en `dev`, 25 dic 2026, Claude Code)
+- **Daniel:** «Re hazme todos los vfx de nuevo también», con una lámina de seis estelas de tinta. Ficha: [vfx-tinta](../ftd/vfx-tinta.md).
+- **Construido:** estelas, golpes, sangre, polvo, ondas, poderes, estados, zonas, avisos y los nueve momentos grandes, todos con la misma hoja de dibujos. El editor enseña los mismos. También dos fallos de la ciudad que ya existían: un choque podía lanzarte a través de un muro, y el especial de la katana podía dejarte dentro de uno.
+- **No tocado:** daño, alcance, ritmo, botones, animaciones, mapas y `main`.
+- **Sin probar:** Android, fps en móvil, gafas de verdad y multijugador.
+- **Aviso:** un efecto nuevo se hace con `INKV` (`SRINK`), no con mallas nuevas. Si lo cambias, pasa `verify-tinta.mjs` y `verify-estela.mjs`. El juego ya no carga Effekseer; sus archivos siguen en el repositorio hasta que Daniel diga si se borran.
+- **Siguiente paso exacto:** Que Daniel vea en el móvil los efectos y los golpes nuevos, y diga cuáles quiere más fuertes o más suaves. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.
+
+## Antes · Golpes cargados y en el aire (en `dev`, 25 dic 2026, Claude Code)
 - **Daniel:** «Dale con los golpes cargados y en el aire». Ficha: [armas-exageradas](../ftd/armas-exageradas.md).
 - **Construido:** posturas de carga, golpes cargados y picados nuevos en las ocho armas cuerpo a cuerpo (23 animaciones, todas en `editor.html`). El golpe sale de la postura de carga. Las rodillas ya no se doblan al revés al levantarse, con ninguna animación.
 - **No tocado:** ritmo, daño, alcance, botones, combo de la katana, golpes de pared y `main`. Los originales de Daniel (`ka` y `mc`) siguen en `animaciones/anim-20261206-234801.json`.
 - **Sin probar:** Android, fps en móvil, gafas de verdad y multijugador.
 - **Aviso:** `gstWant` decide la postura y `src/engine/gestures.js` (`SRGES`) la coloca; el editor usa el mismo archivo. Si cambias una carga, un picado o `SRRIG.solve`, pasa `verify-cargados.mjs`, `verify-ronin.mjs` y `verify-editor-corriendo.mjs`.
-- **Siguiente paso exacto:** Que Daniel pruebe en el móvil los golpes cargados y en el aire, junto con el arco, el cuerpo y los combos, y diga qué quiere más o menos exagerado. En marcha: rehacer todos los efectos con el estilo de la lámina de Daniel (ficha vfx-tinta). Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.
+- **Siguiente paso exacto:** Que Daniel pruebe en el móvil los golpes cargados y en el aire, junto con el arco, el cuerpo y los combos, y diga qué quiere más o menos exagerado. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.
 
 ## Antes · El yumi dispara con cuerpo de arquero (en `dev`, 25 dic 2026, Claude Code)
 - **Daniel:** «El arco puedes hacerlo igual que el ranger de Lost Ark». Ficha: [armas-exageradas](../ftd/armas-exageradas.md).
