@@ -7,6 +7,11 @@ import { open, checker, root } from './editor-page.mjs';
 const ARMAS = {
   maza: { m1: [50, 1.1], m2: [25, 1], m3: [50, 0.9] },
   nito: { d1: [40, 1.1], d2: [35, 1], d3: [30, 1], d4: [40, 1] },
+  odachi: { o1: [40, 1.1], o2: [35, 1], o3: [50, 0.95] },
+  naginata: { n1: [36, 1.1], n2: [32, 1], n3: [40, 1] },
+  tekko: { p1: [32, 0.95], p2: [32, 0.95], p3: [34, 0.95], p4: [16, 0.7] },
+  kusarigama: { ku1: [38, 1.1], ku2: [38, 1.1], ku3: [36, 1] },
+  kama: { c1: [42, 1], c2: [18, 0.8], c3: [40, 1], c4: [42, 1], ck: [40, 1.1] },
 };
 const only = process.argv[2] ? process.argv[2].split(',') : Object.keys(ARMAS), dir = path.join(root, 'animaciones'), read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).anims;
 const DUAL = { nito: 1, tekko: 1, kama: 1 }, SLOT = (w, k) => (w === 'maza' && /^m[12]$/.test(k) ? k : `${w}:${k}`), files = fs.readdirSync(dir).filter((f) => /^anim-.*\.json$/.test(f)).sort();

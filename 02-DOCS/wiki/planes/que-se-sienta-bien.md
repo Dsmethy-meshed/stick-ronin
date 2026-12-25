@@ -165,7 +165,7 @@ En vertical el rōnin mide entre 58 y 80 px de alto en una pantalla de 915, vist
 - **Arreglo:** empezar por katana y seguir con maza y nitō. Más inclinación, un paso real y sostener la postura final. Esa parte final se puede cancelar, para no bajar el ritmo ni el daño por segundo.
 - **Puerta:** Daniel aprueba la katana antes de seguir con las demás.
 - **Katana (25 dic 2026):** en `dev`. A Daniel le parece perfecta. Ficha: `02-DOCS/wiki/ftd/katana-exagerada.md`.
-- **Resto (25 dic 2026):** Daniel pidió rehacerlas con Lost Ark como referencia. Maza y nitō en `dev`; siguen las demás. Ficha: `02-DOCS/wiki/ftd/armas-exageradas.md`.
+- **Resto (25 dic 2026):** Daniel pidió rehacerlas con Lost Ark como referencia. Las siete cuerpo a cuerpo, en `dev`. Falta que las pruebe. Ficha: `02-DOCS/wiki/ftd/armas-exageradas.md`.
 - **Cuerpo:** malla, pesos, manos y muñecas nuevas. Ficha: `02-DOCS/wiki/ftd/ronin-deformaciones.md`.
 
 ### r2-7 · Cámara más cerca
