@@ -24,7 +24,8 @@ function ground(rig, A, s, out) {
   /* zancada de lo que va hacia delante */
   const Sf = C.andar.stride * wk + (1 - wk) * (C.correr.stride * (1 - fa) + fa * (C.sprint.stride * (1 - ninja) + C.ninja.stride * ninja)), Ss = C.izq.stride * (0.45 + 0.55 * ss(1.5, 4.5, sp));
   const af = Math.abs(f) / Sf, as = Math.abs(l) / Ss, side = af + as > 0 ? as / (af + as) : 0, stride = 1 / Math.max(1e-3, Math.hypot(af, as)) / (af + as > 0 ? (af + as) / Math.hypot(af, as) : 1);
-  const back = f < -0.25;
+  /* de espaldas o de frente: con margen, para no dudar; el cambio se funde (A.turned) porque la pierna que toca es otra */
+  const back = A.back ? f < -0.12 : f < -0.25; const jerk = A.dir && A.dir[0] * f + A.dir[1] * l < 0.8; /* un retroceso te cambia el rumbo en un paso */ if (A.back != null && (A.back !== back || jerk) && A.mv > 0.5) A.turned = true; A.back = back; A.dir = [f, l];
   A.cad = Math.min(CFG.maxCad, s.sp / Math.max(0.6, stride)); A.ph = (A.ph + (back ? -1 : 1) * A.cad * s.dt + 1) % 1;
   sample(rig, 'andar', A.ph, out);
   if (wk < 1) { sample(rig, 'correr', A.ph, A.a); if (fa > 0) { sample(rig, 'sprint', A.ph, A.b); if (ninja > 0) mixPose(A.b, A.b, sample(rig, 'ninja', A.ph, A.c), ninja); mixPose(A.a, A.a, A.b, fa); } mixPose(out, out, A.a, 1 - wk); }
@@ -87,6 +88,8 @@ export function step(rig, A, s) {
   if (key !== 'suelo') { A.mv += clamp(Math.min(s.sp, 8) - A.mv, -28 * dt, 28 * dt); A.idle = 1 - ss(0.25, 1.3, A.mv); }
   if (key !== 'rodar') gaze(O, key === 'suelo' ? 0.8 + 0.2 * ss(1, 4, s.sp) : 1);
   /* cambio de animación: se funde desde la última pose dibujada */
+  if (key === 'suelo' && A.key === key && A.turned) { copyPose(A.from, A.out); A.fadeT = A.fade = 0.14; }
+  A.turned = false;
   if (key !== A.key) { copyPose(A.from, A.out); const was = A.key; A.fadeT = A.fade = was === '' ? 0 : key === 'dash' ? 0.03 : key === 'aire' ? 0.08 : ONE[key] ? ONE[key].fade : key === 'derrape' ? 0.07 : was === 'aire' ? 0.09 : key === 'valla' ? 0.12 : 0.16; A.key = key; }
   if (A.fade > 0) { A.fade = Math.max(0, A.fade - dt); const k = 1 - A.fade / A.fadeT; mixPose(A.out, A.from, O, k * k * (3 - 2 * k)); } else copyPose(A.out, O);
   A.wasG = s.ground; return A.out;

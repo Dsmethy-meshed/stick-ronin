@@ -26,16 +26,17 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-25",
+    updatedAt: "2026-12-25 23:30",
     updatedBy: "Claude Code — cuerpo, manos y combos nuevos de las siete armas cuerpo a cuerpo (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "Que Daniel mire en el móvil las siete armas nuevas, el cuerpo y las manos, y diga cuáles quiere más o menos exageradas. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+    whereWeLeftOff: "El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que Daniel pruebe en el móvil el arco nuevo, las siete armas cuerpo a cuerpo y el cuerpo, y diga qué quiere más o menos exagerado. Falta su opinión del aguante en las paredes. Después, golpes cargados y en el aire o r2-7 (2 o 3 cámaras para que elija), y r2-8.",
     builtNow: [
+      "2026-12-25 · Claude Code: Yumi con cuerpo de arquero: de perfil, tres ráfagas distintas, cargado con retroceso, tiro en el aire, cuerda tirada de verdad y tronco que apunta mientras corres. Mismas flechas y mismo ritmo.",
       "2026-12-25 · Claude Code: Cuerpo del rōnin rehecho: malla y pesos nuevos, puños que agarran el mango, muñeca y codo naturales. Combos nuevos en maza, nitō, ōdachi, naginata, tekkō, kusarigama y kama con Lost Ark como referencia; cada mano sigue su propio recorrido.",
       "2026-12-25 · Claude Code: Katana exagerada: los tres tajos acaban abajo y abiertos, el tercero salta al girar, y el cuerpo sigue vivo tras el golpe hasta que haces algo. Mismo ritmo, distancia y enemigos alcanzados. El editor encuadra las zancadas largas.",
       "2026-12-24 · Claude Code: Andar por las paredes: corre por los muros con aguante, sube solo a bordes y tejados, ya no clava la espada; mejoras Pies de gato y Paso de sombra en el árbol; ventana bajo los aleros con el aro entero.",
@@ -302,7 +303,7 @@ window.ROADMAP_DATA = {
           tag: "Armas",
           status: "in_progress",
           owner: "Daniel + Agente",
-          notes: "Katana aprobada por Daniel. Las otras siete cuerpo a cuerpo, en dev (25 dic). Falta que Daniel las pruebe. Cargados, golpes en el aire y armas de disparo, sin tocar."
+          notes: "Katana aprobada por Daniel. Las otras siete cuerpo a cuerpo y el yumi, en dev (25 dic). Falta que Daniel las pruebe. Cargados y golpes en el aire cuerpo a cuerpo, tanegashima, shuriken y ofuda, sin tocar."
         },
         {
           id: "r2-7",
@@ -666,6 +667,25 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-25 23:30",
+      agent: "Claude Code",
+      phase: "R2 · r2-6 (yumi)",
+      done: "El yumi dispara de perfil, con tres ráfagas distintas, tensado, tiro cargado con retroceso y ráfaga en el aire. Corriendo, las piernas siguen la carrera y el tronco apunta. Cuerda y flecha en la mano. Seis animaciones editables, iguales en juego y editor. Los cambios bruscos de rumbo se funden.",
+      notDone: "Sin probar en Android, gafas ni multijugador, ni medir fps en móvil. Tanegashima, shuriken, ofuda, cargados y golpes en el aire cuerpo a cuerpo, sin tocar.",
+      next: "Que Daniel pruebe en el móvil el arco nuevo, las siete armas cuerpo a cuerpo y el cuerpo, y diga qué quiere más o menos exagerado. Falta su opinión del aguante en las paredes. Después, golpes cargados y en el aire o r2-7 (2 o 3 cámaras para que elija), y r2-8.",
+      files: [
+        "src/engine/bow.js",
+        "src/engine/ronin-rig.js",
+        "src/engine/ronin-anim.js",
+        "index.html",
+        "editor.html",
+        "animaciones/anim-20261225-230000.json",
+        "tests/unit/bow.test.js",
+        "tests/e2e/verify-arco.mjs",
+        "02-DOCS/wiki/ftd/armas-exageradas.md"
+      ]
+    },
     {
       date: "2026-12-25 21:00",
       agent: "Claude Code",

@@ -17,14 +17,18 @@ ok(mix.a.legs === 0 && mix.b.legs === 1 && mix.b.pel === 1 && Math.abs(mix.d.pel
 await E.ev(`$('bUndo').click()`); await E.tap('#bStill'); ok(!(await E.ev('return SB.on')), 'y «Quieto» vuelve a la edición');
 
 /* jugado de verdad */
-await G.ev('window.requestAnimationFrame=()=>0;startGame()'); const anims = await E.ev('return JSON.stringify(lib.anims)');
+await G.ev('window.requestAnimationFrame=()=>0;startGame();KGFX.pmodel=true;zmpBoot()'); await E.ev("if(zmKind!=='p')setModel('p')"); for (const q of [G, E]) await q.waitForFunction(() => window.__e('ZMP.ready||ZMP.failed'), null, { timeout: 60000 }); const anims = await E.ev('return JSON.stringify(lib.anims)');
 await G.ev(`window.__a=${anims}`);
 const R = await G.ev(`kgHide();state='play';const out=[];
  for(const a0 of window.__a){const s=a0.slot||'';if(a0.loop||s==='none'||!s)continue;const a=JSON.parse(JSON.stringify(a0)),wp=s.includes(':')?s.split(':')[0]:a.weapon,key=s.includes(':')?s.split(':')[1]:s;if(!WT[wp]||key==='wall')continue;
-  if(/plunge|air|otp/.test(key)||(ATK[wp]&&ATK[wp][key]&&ATK[wp][key].plunge))continue;
+  if(/plunge|air|otp/.test(key)||s==='yumi:ai'||(ATK[wp]&&ATK[wp][key]&&ATK[wp][key].plunge))continue;
   BOXES.length=0;BOXES.push(GROUND);BGN=-1;PHYS.invalidate();resetGame();kgHide();state='play';RUN.wpn=[genWeapon(wp,0),genWeapon('maza')];wIdx=0;refreshSM();
   P.x=P.z=P.y=0;P.vx=P.vy=P.vz=0;P.yaw=P.heading=P.ryaw=0;P.onGround=true;const calm=()=>{zs.length=0;waveQueue=0;waveBreak=99;waveSpawnT=yokaiT=spiderT=raidT=1e9;oniLeft=0;state='play';P.hp=999;hitstop=0;slowT=0;LOOT.length=MENAS.length=0;P.skx=P.skz=0;if(Math.abs(P.z)>12||Math.abs(P.x)>12){P.x=P.z=0;if(P.ik){P.ik.wL=P.ik.wR=null}}};
   pad.on=true;pad.lx=0;pad.ly=-1;for(let i=0;i<70;i++){calm();step()}
+  /* el arco no es un ataque con golpes: el gesto lo pone bowStep. Se dispara de verdad (o se mantiene, para tensar) a la misma velocidad que el editor */
+  if(SRBOW.SLOTS[key]&&wp==='yumi'){const v=Math.hypot(P.vx,P.vz),f=[],d=[P.vx,P.vz];let ph=null;/* aquí se sujeta la velocidad: sin esto el juego creería que frenas y echaría el tronco atrás */Object.defineProperty(P,'leanF',{get:()=>0,set(){},configurable:true});KF[s]=kfPrep(a);if(key==='ca'){press('atk');held.atk=true}else P.bwGo={k:key};let on=0;
+   for(let i=0;i<400;i++){calm();P.vx=d[0];P.vz=d[1];if(key==='ca'&&P.charge&&P.charge.t>1.4)break;const h=P.ani&&P.ani.ph;step();const X=P.bw;if(!X||X.k!==key){if(on)break;continue}/* al mantener, antes sale la ráfaga */if(!on)ph=h;on=1;if(X.end)break;f.push([X.t,X.age,...P.Jdraw.map(q=>q.slice())])}
+   held.atk=false;Object.defineProperty(P,'leanF',{value:0,writable:true,configurable:true,enumerable:true});out.push({n:a.name,wp,v,ph,key,f});continue}
   const v=Math.hypot(P.vx,P.vz),ph=P.ani&&P.ani.ph;const A=kfPrep(a),mf=({...LAYER_DEF,...(A.layer||{})}).move;P.amv=[P.vx*mf,P.vz*mf];P.av=[P.vx*(1-mf)*.5,P.vz*(1-mf)*.5];P.atkFade=null;P.slidePh=P.land=0;startKF(key,A,0);const at=P.atk,f=[];
   for(let i=0;i<400&&P.atk===at;i++){calm();step();if(P.atk!==at||P.land>.9)break;/* tras el impacto en el suelo la cadera se hunde por el golpe: es un efecto del juego, no de la animación */f.push([Math.min(at.t,a.dur),at.age||0,...P.Jdraw.map(q=>q.slice())])}
   out.push({n:a.name,wp,v,ph,key,f})}

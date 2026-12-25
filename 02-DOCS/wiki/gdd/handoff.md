@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-25T21:00:00+01:00
+timestamp: 2026-12-25T23:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-25T21:00:00+01:00
 
 ---
 
-## Ahora mismo · Cuerpo y manos nuevos, y combos de siete armas (en `dev`, 25 dic 2026, Claude Code)
+## Ahora mismo · El yumi dispara con cuerpo de arquero (en `dev`, 25 dic 2026, Claude Code)
+- **Daniel:** «El arco puedes hacerlo igual que el ranger de Lost Ark». Ficha: [armas-exageradas](../ftd/armas-exageradas.md).
+- **Construido:** de perfil y con zancada, tres ráfagas distintas por turnos, tensar bajando el cuerpo, tiro cargado con retroceso y ráfaga en el aire. Corriendo, las piernas siguen la carrera y el tronco sigue apuntando. La cuerda se tira de verdad hasta la mano y se ve la flecha puesta. Las seis animaciones se editan en `editor.html`. Los cambios bruscos de rumbo se funden, con cualquier arma.
+- **No tocado:** flechas, daño, ritmo, puntería, especial, botones, las demás armas y `main`.
+- **Sin probar:** Android, fps en móvil, gafas de verdad y multijugador.
+- **Aviso:** `bowStep` decide el gesto y `src/engine/bow.js` (`SRBOW`) lo coloca; el editor usa el mismo archivo. Si cambias el disparo del yumi, la carrera (`SRANIM`) o esas animaciones, pasa `verify-arco.mjs` y `verify-editor-corriendo.mjs`.
+- **Siguiente paso exacto:** Que Daniel pruebe en el móvil el arco nuevo, las siete armas cuerpo a cuerpo y el cuerpo, y diga qué quiere más o menos exagerado. Falta su opinión del aguante en las paredes. Después, golpes cargados y en el aire o r2-7 (2 o 3 cámaras para que elija), y r2-8.
+
+## Antes · Cuerpo y manos nuevos, y combos de siete armas (en `dev`, 25 dic 2026, Claude Code)
 - **Daniel:** pidió rehacer las armas con Lost Ark como referencia, arreglar cómo se deforma el cuerpo y, después, las manos («están fatal»). Fichas: [ronin-deformaciones](../ftd/ronin-deformaciones.md) y [armas-exageradas](../ftd/armas-exageradas.md).
 - **Construido:** malla y pesos nuevos, puños modelados que agarran el mango, muñeca sin gancho, codo fuera del pecho y combos nuevos en maza, nitō, ōdachi, naginata, tekkō, kusarigama y kama, cada mano con su propio recorrido. Al acabar un golpe, la rodilla ya no salta: el impulso que queda no cuenta como carrera.
 - **No tocado:** katana, cargados, golpes en el aire, armas de disparo, daño, botones y `main`.

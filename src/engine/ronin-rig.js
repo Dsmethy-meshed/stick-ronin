@@ -163,6 +163,7 @@ export function solve(rig, J, o, out) {
   /* --- tronco: giro de la animación + giro hacia las manos, y luego se inclina hasta que el cuello queda donde dicen los puntos --- */
   let tw = 0; const twK = live ? o.tw ?? 1 - wT : 0;
   if (twK > 0) { const m = sub(mul(add(J[5], J[7]), 0.5), J[1]), hd = Math.hypot(m[0], m[2]), f = Math.atan2(m[0], m[2]), a = Math.abs(f); tw = clamp(f * 0.55, -LIM.twist, LIM.twist) * clamp((hd - 0.08) / 0.2, 0, 1) * clamp((2.9 - a) / 0.8, 0, 1); }
+  const aim = o.aim || null; if (aim) tw += (aim.chest - tw) * aim.w; /* arco: el pecho y la cabeza miran al tiro aunque la cadera vaya a otro lado (SRBOW.twist) */
   const FR = [0.3, 0.5, 0.75, 1]; for (let b = 0; b < 4; b++) { let q = wT > 0 ? qmix(ID, RG(b), wT) : ID; if (twK > 0) q = qmix(q, qaxis([0, 1, 0], tw * FR[b]), twK); put(G, b, q); }
   let base = [J[3][0], J[3][1], J[3][2]]; const upTo = (from) => { let e = [0, 0, 0]; for (let b = from; b < 4; b++) e = add(e, qrot(get(G, b), off[b + 1])); return e; };
   const want = nrm(sub(J[1], J[3])); { const c = qbetween(nrm(upTo(0)), want); put(G, 0, qmul(qmix(ID, c, live ? 0.45 : 1), get(G, 0))); for (let b = 1; b < 4; b++) put(G, b, qmul(c, get(G, b))); }
@@ -183,7 +184,8 @@ export function solve(rig, J, o, out) {
   P[0] = base; for (let b = 1; b < 5; b++) P[b] = add(P[b - 1], qrot(get(G, b - 1), off[b]));
   /* --- cabeza: el cuello sigue a los puntos y la cara mira al frente (o a donde diga la animación) --- */
   {
-    const n = wT > 0 ? qmix(ID, RG(NECK), wT) : ID, h = wT > 0 ? qmix(ID, RG(HEAD), wT) : ID, d0 = nrm(add(qrot(n, off[HEAD]), qrot(h, mul(rig.top, 0.5)))), c = qbetween(d0, nrm(sub(J[0], J[1])));
+    let n = wT > 0 ? qmix(ID, RG(NECK), wT) : ID, h = wT > 0 ? qmix(ID, RG(HEAD), wT) : ID; if (aim) { n = qmul(qaxis([0, 1, 0], (aim.chest + aim.head) * 0.5 * aim.w), n); h = qmul(qaxis([0, 1, 0], aim.head * aim.w), h); }
+    const d0 = nrm(add(qrot(n, off[HEAD]), qrot(h, mul(rig.top, 0.5)))), c = qbetween(d0, nrm(sub(J[0], J[1])));
     const cn = qmix(ID, c, live ? 0.8 : 1), ch = qmix(ID, c, live ? 0.4 : 1); put(G, NECK, qmul(cn, n)); put(G, HEAD, qmul(ch, h)); P[HEAD] = add(P[NECK], qrot(get(G, NECK), off[HEAD]));
   }
   /* --- brazos --- */
@@ -220,6 +222,8 @@ export function solve(rig, J, o, out) {
   for (let s = 0; s < 2; s++) {
     const [t, c, f, q] = LEG_B[s], La = len(off[c]), Lb = len(off[f]), hip = add(P[0], qrot(get(G, 0), off[t])), fw = qrot(get(G, 0), [0, 0, 1]), bp = bendOf(live ? J[3] : hip, J[JL[s][0]], J[JL[s][1]]);
     let pole = bp ? nrm(mix3(fw, bp.d, bp.k)) : fw; if (wL > 0) pole = nrm(mix3(pole, qrot(RG(t), hinge(off[c], 1)), wL)); if (live && wL < 0.5 && dot(pole, fw) < 0.15) pole = nrm(add(pole, mul(fw, 0.4 - dot(pole, fw))));
+    /* arco, corriendo de lado con la cadera girada: la rodilla se abre, pero siempre algo hacia delante */
+    if (aim) { const ax = nrm(sub(ank[s], hip)), flat = (v) => nrm(sub(v, mul(ax, dot(v, ax)))), f0 = nrm(cross(ax, qrot(get(G, 0), [1, 0, 0]))), f1 = dot(f0, fw) < 0 ? mul(f0, -1) : f0, p1 = flat(pole), c = dot(p1, f1); if (c < 0.3) pole = nrm(add(p1, mul(f1, (0.3 - c) * aim.w))); }
     const k = twoBone(hip, ank[s], La, Lb, pole, fw), dt = nrm(sub(k.m, hip)), dc = nrm(sub(k.e, k.m));
     put(G, t, qframe(nrm(off[c]), [0, 0, 1], dt, k.p)); const Cq = qframe(nrm(off[f]), [0, 0, 1], dc, k.p); put(G, c, Cq); P[t] = hip; P[c] = k.m; P[f] = k.e;
     let Fq = foot[s] || Cq; { const w = qlimit(qmul(qinv(Cq), Fq), 1.25); Fq = qmul(Cq, w); } put(G, f, Fq); P[q] = add(k.e, qrot(Fq, off[q]));
