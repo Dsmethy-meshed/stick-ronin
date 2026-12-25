@@ -649,7 +649,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="models/heikegani-pose.js?v=20261215a"></script>
 <script src="models/umibozu-pose.js?v=20261215a"></script>
 <script src="models/shuten-pose.js?v=20261215a"></script>
-<script src="engine/sumie-post.js?v=20261213a"></script>
+<script src="engine/sumie-post.js?v=20261225a"></script>
 <script src="engine/xr-table.js?v=20261213t"></script>
 <script src="engine/puerto.js?v=20261214a"></script>
 <script src="engine/fragua.js?v=20261215a"></script>
@@ -8631,7 +8631,7 @@ function frame(now,xf){
  if(state==='play')deadShown=false;
  NET.dt=rdt;safeRun(XRS.on?arCamera:placeCamera,'cam');safeRun(draw,'draw');safeRun(hud,'hud');if(XRS.on)safeRun(arPanels,'xrhud');if(NET.on)safeRun(()=>mpTick(rdt),'net');
  pMat.uniforms.uScale.value=XRS.on?arPointScale():innerHeight*renderer.getPixelRatio()/(2*Math.tan(camera.fov*D2R/2));
- if(XRS.on){XRS.preRender(camera);renderer.render(scene,camera)}/* AR: sin postprocesado Sumi-e ni Effekseer (sus render targets no van con el framebuffer de WebXR); la tinta de los materiales sí */
+ if(XRS.on){XRS.preRender(camera);renderer.render(scene,camera)}/* AR: sin postprocesado Sumi-e (sus render targets no van con el framebuffer de WebXR); la tinta de los materiales sí */
  else if(window.SUMIE&&SUMIE.on&&!(MAP===1&&quality<=1))SUMIE.render();/* en el bosque y calidad baja, solo la tinta de los materiales: el postproceso costaba la mitad de los fps */else{renderer.render(scene,camera);}
 }
 /* «Probar en el juego» del addon de Blender: ?mapa=nombre carga mapas/nombre.json y entra en el dojo. Solo en el propio ordenador */

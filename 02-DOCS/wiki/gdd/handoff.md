@@ -18,7 +18,7 @@ timestamp: 2026-12-25T19:15:00+01:00
 - **Construido:** estelas, golpes, sangre, polvo, ondas, poderes, estados, zonas, avisos y los nueve momentos grandes, todos con la misma hoja de dibujos. El editor enseña los mismos. También dos fallos de la ciudad que ya existían: un choque podía lanzarte a través de un muro, y el especial de la katana podía dejarte dentro de uno.
 - **No tocado:** daño, alcance, ritmo, botones, animaciones, mapas y `main`.
 - **Sin probar:** Android, fps en móvil, gafas de verdad y multijugador.
-- **Aviso:** un efecto nuevo se hace con `INKV` (`SRINK`), no con mallas nuevas. Si lo cambias, pasa `verify-tinta.mjs` y `verify-estela.mjs`. El juego ya no carga Effekseer; sus archivos siguen en el repositorio hasta que Daniel diga si se borran.
+- **Aviso:** un efecto nuevo se hace con `INKV` (`SRINK`), no con mallas nuevas. Si lo cambias, pasa `verify-tinta.mjs` y `verify-estela.mjs`. Effekseer está borrado del repositorio, con el sí de Daniel.
 - **Siguiente paso exacto:** Que Daniel vea en el móvil los efectos y los golpes nuevos, y diga cuáles quiere más fuertes o más suaves. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.
 
 ## Antes · Golpes cargados y en el aire (en `dev`, 25 dic 2026, Claude Code)

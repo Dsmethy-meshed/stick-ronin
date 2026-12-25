@@ -6,7 +6,7 @@ timestamp: 2026-12-10T19:30:00+01:00
 
 # Hero VFX 墨 (EffekseerForWebGL)
 
-> **Sustituido el 25 dic 2026** por los efectos de tinta ([vfx-tinta](vfx-tinta.md)). El juego ya no carga Effekseer; los archivos siguen en el repositorio.
+> **Sustituido el 25 dic 2026** por los efectos de tinta ([vfx-tinta](vfx-tinta.md)). Effekseer se borró del repositorio ese mismo día, con el sí de Daniel; está en el historial de git (hasta `2f7002b`). Esta ficha queda solo como historia.
 
 **Intención:** una capa de efectos «héroe» para los momentos grandes (忍殺, 体幹, 避, rayo de Raijin, especiales, Henge, cofres, remates 危 y muertes de jefe) en estilo Sumi-e, sin sustituir las partículas del juego (sangre, ceniza, brasas, pétalos).
 

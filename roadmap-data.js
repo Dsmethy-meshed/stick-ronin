@@ -26,7 +26,7 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-25 19:15",
+    updatedAt: "2026-12-25 22:14",
     updatedBy: "Claude Code — efectos de tinta con el estilo de la lámina de Daniel (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
@@ -670,11 +670,20 @@ window.ROADMAP_DATA = {
 
   agentLog: [
     {
+      date: "2026-12-25 22:14",
+      agent: "Claude Code",
+      phase: "R2 · efectos de tinta",
+      done: "Borrado Effekseer del repositorio, con el sí de Daniel: motor, nueve efectos, conversor, prueba y su enganche en el postprocesado. El juego ya no lo usaba.",
+      notDone: "Sin probar en Android, gafas ni multijugador.",
+      next: "Que Daniel vea en el móvil los efectos y los golpes nuevos, y diga cuáles quiere más fuertes o más suaves. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+      files: ["src/engine/sumie-post.js", "scripts/build-engine.mjs", "CLAUDE.md"]
+    },
+    {
       date: "2026-12-25 19:15",
       agent: "Claude Code",
       phase: "R2 · efectos de tinta",
       done: "Todos los efectos rehechos con el estilo de la lámina de Daniel: estelas, golpes, sangre, polvo, ondas, poderes, estados, zonas, avisos y los nueve momentos grandes. Salen de una sola hoja de dibujos y son iguales en juego y editor. Effekseer ya no se descarga. Arreglados dos fallos viejos de la ciudad: un choque podía lanzarte a través de un muro y el especial de la katana podía dejarte dentro de uno.",
-      notDone: "Sin probar en Android, gafas ni multijugador, ni medir fps en móvil. Los archivos de Effekseer siguen en el repositorio hasta que Daniel diga si se borran.",
+      notDone: "Sin probar en Android, gafas ni multijugador, ni medir fps en móvil.",
       next: "Que Daniel vea en el móvil los efectos y los golpes nuevos, y diga cuáles quiere más fuertes o más suaves. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
       files: [
         "src/engine/ink-vfx.js",
