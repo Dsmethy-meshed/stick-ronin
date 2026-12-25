@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-24T19:20:00+01:00
+timestamp: 2026-12-25T14:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-24T19:20:00+01:00
 
 ---
 
-## Ahora mismo · Andar por las paredes y subir solo a los tejados (en `dev`, 24 dic 2026, Claude Code)
+## Ahora mismo · Katana exagerada para probar (en `dev`, 25 dic 2026, Claude Code)
+- **Daniel:** «Más exagerada y más fluida y dinámica, pero añádela directamente para probarla». Ficha: [katana-exagerada](../ftd/katana-exagerada.md).
+- **Construido:** los tres tajos de la katana acaban abajo y abiertos, el tercero salta al girar, y el cuerpo sigue moviéndose tras el golpe hasta que haces algo. El editor aleja la vista en las zancadas largas.
+- **No tocado:** ritmo, daño, distancia, a quién da, resto de armas, botones y `main`.
+- **Sin probar:** Android y fps. Falta que Daniel la apruebe.
+- **Aviso:** `layer.act` (cuándo se encadena) y `layer.free` (cuándo acaba el ataque) viajan en la animación; lo de después es solo dibujo (`P.rec`, `recStep`). Si cambias `updateKF`, `startKF` o esos tajos, pasa `verify-katana.mjs`. Los tajos anteriores siguen en `animaciones/anim-20261206-234800.json`.
+- **Siguiente paso exacto:** Que Daniel pruebe la katana en el móvil y diga si la quiere así, más o menos exagerada. Si le gusta, r2-6 sigue con maza y nitō. También falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.
+
+## Antes · Andar por las paredes y subir solo a los tejados (en `dev`, 24 dic 2026, Claude Code)
 - **Daniel:** pidió poder subir solo a los tejados, quitar lo de clavar la espada, andar por las paredes y poder mejorarlo. Ficha: [andar-por-paredes](../ftd/andar-por-paredes.md).
 - **Construido:** correr por las paredes con aguante, subida automática a bordes y aleros, dos mejoras en el árbol (62 en total), Sandalias con aguante, ventana bajo los aleros y aro entero.
 - **No tocado:** botones, mapas, gancho, daños ni las animaciones de Daniel.
