@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-26T15:00:00+01:00
+timestamp: 2026-12-27T00:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-26T15:00:00+01:00
 
 ---
 
-## Ahora mismo · Destellos del arma según rareza y afilado (en `dev`, 26 dic 2026, Claude Code)
+## Ahora mismo · Talismanes de papel según el dios y la rareza (en `dev`, 26 dic 2026, Claude Code)
+- **Daniel:** mandó láminas de talismanes hechas con Gemini. Ficha: [talismanes-papel](../ftd/talismanes-papel.md).
+- **Construido:** la ofuda lanza figuras de papel que aletean, una por dios. El borde dice la rareza y la estela lleva el color de la bendición. Sin dios: avión, grulla o fénix. Divina: fénix de oro. Terrorífica: cuervo con ojos en la estela. El golpe deja la mancha de su dios.
+- **No tocado:** daño, alcance, ritmo, botones, animaciones, la grulla del especial, mapas y `main`.
+- **Sin probar:** Android, fps en móvil, gafas de verdad y una sala con otra persona.
+- **Aviso:** las figuras están en `SHAPES` y sus colores en `GODS` (`src/engine/paper.js`). Pasa `verify-talismanes.mjs`.
+- **Siguiente paso exacto:** Que Daniel vea en el móvil los talismanes de cada dios y mande las láminas de las monturas; la primera, el dragón de Raijin. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.
+
+## Antes · Destellos del arma según rareza y afilado (en `dev`, 26 dic 2026, Claude Code)
 - **Daniel:** pidió destellos por rareza y afilado, y algo especial para la legendaria Divina y la Terrorífica. Ficha: [vfx-tinta](../ftd/vfx-tinta.md).
 - **Construido:** común nada; rara azules; épica morados; legendaria dorados y del color de la bendición, también en la estela. Mejor afilada, más destellos. Divina: destellos que suben y corona de rayos. Terrorífica: ojos en la estela, destellos que el arma se traga y zarpazo. La ayuda de la forja lo explica.
 - **No tocado:** daño, alcance, ritmo, botones, animaciones, mapas y `main`.

@@ -26,16 +26,17 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-26 15:00",
-    updatedBy: "Claude Code — destellos del arma según rareza y afilado (en dev)",
+    updatedAt: "2026-12-27 00:30",
+    updatedBy: "Claude Code — talismanes de papel según el dios y la rareza (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "Que Daniel vea en el móvil los destellos de cada rareza y las dos legendarias especiales, y diga si quiere más o menos. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+    whereWeLeftOff: "La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que Daniel vea en el móvil los talismanes de cada dios y mande las láminas de las monturas; la primera, el dragón de Raijin. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
     builtNow: [
+      "2026-12-26 · Claude Code: Talismanes de papel: la ofuda lanza una figura distinta por dios, con el borde de su rareza y la estela de su bendición. Divina, fénix de oro; Terrorífica, cuervo con ojos en la estela. Mismo daño y mismo ritmo.",
       "2026-12-26 · Claude Code: Destellos del arma: común nada, rara azules, épica morados, legendaria dorados y del color de la bendición. Mejor afilada, más destellos. La legendaria Divina abre una corona de rayos y la Terrorífica abre ojos en la estela.",
       "2026-12-26 · Claude Code: Efectos más transparentes, que se aclaran solos cuando hay muchos. Ataque, cargado, especial, dash y esquiva perfecta salen del color de su bendición, y el filtro de papel ya no los vuelve grises. Ondas de jefe siempre rojas.",
       "2026-12-25 · Claude Code: Efectos rehechos en tinta con la lámina de Daniel: estelas, golpes, sangre, ondas, poderes, estados, avisos y momentos grandes. Mismo daño y mismo alcance. El editor enseña los mismos. Ya no se descarga Effekseer.",
@@ -671,6 +672,15 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-27 00:30",
+      agent: "Claude Code",
+      phase: "R2 · efectos de tinta",
+      done: "Talismanes de papel de la ofuda según las láminas de Daniel: forma por dios, borde por rareza, estela del color de la bendición. También los pegados, el de aparecer en el suelo y los de otros jugadores. Ayuda del juego al día.",
+      notDone: "Sin probar en Android, gafas ni en una sala con otra persona. La grulla del especial sigue igual.",
+      next: "Que Daniel vea en el móvil los talismanes de cada dios y mande las láminas de las monturas; la primera, el dragón de Raijin. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+      files: ["src/engine/paper.js", "index.html", "tests/e2e/verify-talismanes.mjs", "tests/unit/paper.test.js"]
+    },
     {
       date: "2026-12-26 15:00",
       agent: "Claude Code",

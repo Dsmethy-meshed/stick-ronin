@@ -53,6 +53,7 @@
 - Los efectos se ven a través; los avisos de peligro no se aclaran (Daniel pidió lo primero).
 - Cada acción sale del color de su bendición. Lo de los enemigos, siempre en rojo.
 - El arma se reconoce por sus destellos: común ninguno, rara azules, épica morados, legendaria dorados y del color de la bendición; mejor afilada, más (Daniel). La legendaria Divina y la Terrorífica tienen remate propio.
+- Talismanes de la ofuda: la forma dice el dios y el borde, la rareza (láminas de Daniel). La estela, más fina que en las láminas, para ver la pelea.
 
 ## 25 dic 2026
 - La rodilla nunca pasa hacia atrás: la regla está en `SRRIG.solve` y vale para todas las animaciones.
