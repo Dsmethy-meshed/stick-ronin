@@ -12,6 +12,8 @@
  */
 
 export const SUMIE_LS_KEY = 'sumie_cfg_v2';
+/* viveza final del color de los efectos (1 = la suya). «Puro B/N/R» (colorKeep 0) los deja sin color, como promete su nombre */
+export const SUMIE_FX_KEEP = 1.5;
 
 export const SUMIE_DEFAULTS = {
   on: 1,
@@ -170,6 +172,7 @@ uniform float uFiber;
 uniform float uRedK;
 uniform float uVign;
 uniform float uEdges;
+uniform float uFxKeep;
 
 float linD(vec2 uv){
   float d = texture2D(tDep, uv).x;
@@ -187,7 +190,8 @@ void main(){
   // Hand-drawn brush wobble
   vec2 wob = (vec2(nzB.r, nzB.g) - 0.5) * uWobble * 2.0;
   vec2 uv = clamp(vUv + wob, vec2(0.001), vec2(0.999));
-  vec3 col = texture2D(tCol, uv).rgb;
+  vec4 src = texture2D(tCol, uv);
+  vec3 col = src.rgb;
   float L = lum(col);
 
   // Tonal ink wash with dry-brush grain
@@ -204,9 +208,16 @@ void main(){
   vec3 tintedWash = mix(monoWash, col * (0.45 + 0.65 * tq), effKeep);
   vec3 c = mix(col, tintedWash, uWashMix);
 
+  // Efectos (26 dic 2026): el color de la bendición sobrevive al papel. Dejan su huella en el alfa (ver fxMask);
+  // su color se suma a la aguada, y el naranja del fuego no se convierte en bermellón
+  float fx = smoothstep(0.02, 0.22, 1.0 - src.a) * uFxKeep;
+  float hi = max(col.r, max(col.g, col.b)), lo = min(col.r, min(col.g, col.b));
+  float orange = smoothstep(0.08, 0.24, (col.g - col.b) / max(0.02, hi - lo));
+  c += (col - vec3(L)) * step(0.001, fx) * max(0.0, fx - (1.0 - uWashMix + uWashMix * effKeep) * min(1.0, fx));
+
   // Selective vermilion red preservation (scarf, blood, crimson sun, danger cues)
   float mx = max(col.g, col.b);
-  float redness = clamp((col.r - mx * 1.22) * 3.2, 0.0, 1.0) * step(0.12, col.r);
+  float redness = clamp((col.r - mx * 1.22) * 3.2, 0.0, 1.0) * step(0.12, col.r) * (1.0 - min(1.0, fx) * orange);
   vec3 rc = mix(uRed, uRed * 0.45, clamp(1.0 - L * 1.6, 0.0, 1.0));
   c = mix(c, rc, redness * uRedK);
 
@@ -442,6 +453,7 @@ function createRuntime() {
         uRedK: { value: C.redK },
         uVign: { value: C.vign },
         uEdges: { value: 1 },
+        uFxKeep: { value: 0 },
       },
     });
 
@@ -469,6 +481,7 @@ function createRuntime() {
     u.uSoft.value = C.soft;
     u.uWashMix.value = C.washMix;
     u.uColorKeep.value = C.colorKeep;
+    u.uFxKeep.value = SR.fx && SR.fx.length && C.colorKeep > 0 ? SUMIE_FX_KEEP : 0;
     u.uEdge.value = C.edge;
     u.uEdgeTh.value = C.edgeTh;
     u.uWobble.value = C.wobble;
@@ -506,6 +519,20 @@ function createRuntime() {
     }
   }
 
+  /* Con el filtro puesto, los materiales de los efectos (SR.fx) restan en el alfa lo que cubren; todo lo demás lo deja en 1.
+     Se quita al acabar: en la Mesa AR el alfa es la habitación de verdad */
+  function fxMask(on) {
+    for (const m of SR.fx || []) {
+      if (m.blending !== THREE.CustomBlending) {
+        m.blending = THREE.CustomBlending;
+        m.blendSrc = THREE.SrcAlphaFactor;
+        m.blendDst = THREE.OneMinusSrcAlphaFactor;
+        m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+      }
+      m.blendSrcAlpha = on ? THREE.ZeroFactor : THREE.OneFactor;
+    }
+  }
+
   function render() {
     if (!ok || !SR) return;
     const r = SR.renderer;
@@ -527,10 +554,13 @@ function createRuntime() {
       postMat.uniforms.uFar.value = cam.far;
 
       r.setRenderTarget(rt);
+      fxMask(true);
       r.render(s, cam);
+      fxMask(false);
       r.setRenderTarget(null);
       r.render(postScene, postCam);
     } catch (e) {
+      fxMask(false);
       console.error('[sumie]', e);
       SUMIE.on = false;
       C.on = 0;

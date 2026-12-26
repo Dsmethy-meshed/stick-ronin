@@ -57,7 +57,8 @@ describe('despertar: enganches en el juego', () => {
   });
   it('la hoja y la estela cambian y el estado viaja con la partida', () => {
     expect(cut('function wpLook', 'const ATK={')).toContain('shinOn(W.id)');
-    expect(html).toContain('trMat.uniforms.uE.value.set(0xffc21f)');
+    expect(cut('function inkHue(', 'function inkRGB')).toContain("if(shinOn(W.id))return'#ffc21f'");
+    expect(html).toContain('U.uE.value.set(inkHue())');
     expect(cut('function kgNew', 'const kv=')).toContain('shin:{}');
   });
   it('está en el códice', () => expect(html).toContain('${shinCodex()}'));

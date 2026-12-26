@@ -49,6 +49,10 @@
 - Editor y juego leen las animaciones con el mismo código. No se escribe otro en ninguno de los dos.
 - Editor: «Arcos» y «Pies» van siempre puestos, porque el juego siempre los usa.
 
+## 26 dic 2026
+- Los efectos se ven a través; los avisos de peligro no se aclaran (Daniel pidió lo primero).
+- Cada acción sale del color de su bendición. Lo de los enemigos, siempre en rojo.
+
 ## 25 dic 2026
 - La rodilla nunca pasa hacia atrás: la regla está en `SRRIG.solve` y vale para todas las animaciones.
 - Los efectos siguen la lámina de tinta de Daniel. Salen de `SRINK`, iguales en el juego y en el editor.

@@ -3,7 +3,7 @@ type: ftd
 title: Efectos de tinta con el estilo de la lámina de Daniel
 description: Todos los efectos del juego y del editor salen de una sola hoja de dibujos de tinta (SRINK). Sustituye a los conos, esferas y anillos de antes y a los nueve efectos de Effekseer.
 tags: [ftd, vfx, tinta, estilo]
-timestamp: 2026-12-25T19:00:00+01:00
+timestamp: 2026-12-26T12:00:00+01:00
 ---
 # Efectos de tinta
 
@@ -24,7 +24,18 @@ timestamp: 2026-12-25T19:00:00+01:00
   - `hitKind` y `hitAt`: deciden qué dibujo toca mirando cómo se mueve la hoja, así que un golpe nuevo del editor ya tiene el suyo sin tocar nada.
 - **En `index.html`:** `INKV` (todo) e `INKG` (charcos, por debajo). `hvfx` llama a `INKV.hero`.
 
+## Transparencia y color (26 dic 2026)
+**Daniel:** «Yo los haría algo transparentes, los efectos tapan demasiado en pantalla qué está pasando, y no sé si le has metido variación de color según el estilo de bendición que eliges».
+
+- **Transparencia:** los números están en `OPA` (`src/engine/ink-vfx.js`): estela y dibujos 0,5, partículas 0,65, suelo 0,8. Con más de 16 dibujos a la vez se aclaran solos (`crowd`). `full:1` = no se aclara: avisos de peligro, señales de estado y columnas de luz de cofres y botín.
+- **Medido con una horda encima:** detrás de un efecto se veía un 19-38 %; ahora, alrededor del 50 %. Lo tapado del todo baja del 5-8 % de la pantalla al 1-3 %.
+- **Color:** `inkSrc()` dice qué acción pinta e `inkHue(ranura)` da su color. Ataque, cargado, especial, dash y esquiva perfecta usan cada uno el de su bendición. Cargado y especial sin bendición toman el del ataque; dash y esquiva, el rojo de siempre. Con fusión, el de la fusión. Arma despierta, oro.
+- **El filtro de papel se comía el color:** `sumie-post.js` volvía gris casi todo y convertía el naranja del fuego en rojo. Ahora los efectos dejan su huella en el canal alfa (`fxMask`, materiales de `SR.fx`) y el filtro les devuelve su color (`SUMIE_FX_KEEP` 1,5). El estilo «Puro B/N/R» los sigue dejando sin color, como dice su nombre.
+- **Los enemigos, siempre en rojo:** sus ondas usan `ringE`, nunca el color de tu bendición.
+
 ## Reglas
+- Lo tuyo, en el color de su bendición (`inkHue`); lo de los enemigos, en rojo (`ringE`).
+- Un material nuevo de efectos se añade a la lista `fx` de `SUMIE.init`; si no, el filtro lo pone gris.
 - Un efecto nuevo se hace con `INKV`; no se crean mallas ni conos nuevos.
 - Los avisos de peligro van con `pri:1`: entran aunque el tope esté lleno. Su borde exacto lo siguen pintando las líneas del juego, y la tinta lo rellena.
 - Un estado es un dibujo. No se apilan varios para decir lo mismo.
@@ -45,7 +56,9 @@ Los encontró la batería al cambiar el azar de los recorridos. Ya estaban en la
 - [x] `tests/e2e/verify-tinta.mjs`: los dibujos salen en el juego y en el editor, desaparecen y los avisos entran siempre.
 - [x] Capturas de los cinco mapas, de una horda con todos los estados y del editor.
 - [x] Fluidez en este PC (móvil simulado, procesador ×4, oleada 6, 60 zombis): 39-44 fps ahora y 38-39 antes.
+- [x] 26 dic: `verify-tinta.mjs` mide con una horda cuánto se ve a través, el color de las cinco acciones, el de las ocho bendiciones con el filtro puesto y las ondas de jefe rojas. La versión anterior falla.
+- [x] 26 dic: 509 pruebas rápidas y 33 pasadas del navegador, sin fallos. Fluidez en este PC (móvil simulado): 37 fps ahora y 32 antes, en la misma sesión.
 - [ ] Android de Daniel y gafas de verdad.
 
 ## Siguiente paso
-Que Daniel los vea en el móvil y diga cuáles quiere más fuertes o más suaves.
+Que Daniel los vea en el móvil y diga si los quiere aún más transparentes o con el color más vivo.

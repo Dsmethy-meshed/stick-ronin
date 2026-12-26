@@ -7,6 +7,9 @@ export const CELL = { burst: 0, burst2: 1, fan: 2, fan2: 3, lance: 4, cut: 5, li
 export const COLS = 4, ROWS = 8;
 /* tip/tail: cuánto se afina la pincelada por la punta y por la cola (1 = 40° de giro de la hoja); out: hebras sueltas por fuera del filo (la zona de daño no cambia) */
 export const TRAIL = { life: 0.3, tip: 0.55, tail: 2.2, out: 0.13, rep: 0.24, dry: 0.3 };
+/* transparencia de los efectos (Daniel, 26 dic 2026: tapaban la pelea). 1 = opaco. Los avisos de peligro y las señales pequeñas llevan full:1 y no se aclaran.
+   crowd: con más de `from` dibujos a la vez se aclaran poco a poco, hasta `min` */
+export const OPA = { trail: 0.5, stamp: 0.5, points: 0.65, ground: 0.8, crowd: { from: 16, per: 90, min: 0.6 } };
 export const RED = [0.863, 0.125, 0.137], INK = [0.067, 0.06, 0.07];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
@@ -40,9 +43,9 @@ export function ribbon(THREE, max, o = {}) {
   const T = textures(THREE, o.base, o.v), V = max * 6, pos = new Float32Array(V * 3), age = new Float32Array(V), trv = new Float32Array(V * 2), trk = new Float32Array(V * 3), g = new THREE.BufferGeometry();
   const at = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(a, k).setUsage(THREE.DynamicDrawUsage)); at('position', pos, 3); at('alpha', age, 1); at('trv', trv, 2); at('trk', trk, 3);
   const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { uTex: T.trazo, uC: { value: new THREE.Color(...INK) }, uE: { value: new THREE.Color(...RED) }, uBl: { value: 0 }, uRarity: { value: 0 }, uAfi: { value: 1 }, uT: { value: 0 } },
+    uniforms: { uTex: T.trazo, uC: { value: new THREE.Color(...INK) }, uE: { value: new THREE.Color(...RED) }, uBl: { value: 0 }, uRarity: { value: 0 }, uAfi: { value: 1 }, uT: { value: 0 }, uOp: { value: OPA.trail } },
     vertexShader: 'attribute float alpha;attribute vec2 trv;attribute vec3 trk;varying float vA;varying vec2 vT;varying vec3 vK;void main(){vA=alpha;vT=trv;vK=trk;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader: 'uniform sampler2D uTex;uniform vec3 uC,uE;uniform float uBl,uRarity,uAfi,uT;varying float vA;varying vec2 vT;varying vec3 vK;' + NOISE + HUE + 'void main(){'
+    fragmentShader: 'uniform sampler2D uTex;uniform vec3 uC,uE;uniform float uBl,uRarity,uAfi,uT,uOp;varying float vA;varying vec2 vT;varying vec3 vK;' + NOISE + HUE + 'void main(){'
       + 'float x=vT.x,age=smoothstep(.12,1.,1.-vA),tip=clamp(vK.x,0.,1.),tail=clamp(vK.y,0.,1.);'
       + 'float w=max(.02,min(1.-(1.-tip)*(1.-tip),pow(tail,.7))*(1.-.3*age));'                      /* ancho de la media luna: se pega al filo */
       + 'float t=(1.-x)/w,in1=step(0.,t)*step(t,1.);'
@@ -53,7 +56,7 @@ export function ribbon(THREE, max, o = {}) {
       + 'float over=max(smoothstep(0.,.03,-t)*smoothstep(-.17/w,-.02,t),smoothstep(1.,1.05,t)*smoothstep(1.7,1.1,t)*.9),hb=smoothstep(.8+.2*age,.93+.1*age,z.r+.12*z.g)*over*smoothstep(.1,.5,min(tip,tail));'
       + 'vec3 col=mix(tinta(uE,s.b),uC,smoothstep(.35,.7,s.g));'
       + 'col=mix(col,mix(uE*.7,uC,step(.45,z.b+z.g)),step(a,hb)*step(.01,hb));a=max(a,hb);'
-      + FORGE + 'if(a<.02)discard;gl_FragColor=vec4(col,clamp(a,0.,1.));}' });
+      + FORGE + 'a*=uOp;if(a<.02)discard;gl_FragColor=vec4(col,clamp(a,0.,1.));}' });
   const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.renderOrder = o.order ?? 3;
   /** now/life en segundos; k: anchura según la rareza del arma; in: parte que crece hacia la mano. Devuelve los puntos dibujados */
   function write(trail, now, life, k = 1, kin = 0.6) {
@@ -83,7 +86,7 @@ export function stamps(THREE, o = {}) {
       + 'float th=vD.y,hard=smoothstep(th-.14,th+.05,s.r)*smoothstep(.03,.3,s.r),a=mix(hard,s.r*smoothstep(th-.5,th+.1,s.r),soft)*vR.w*show;if(a<.015)discard;'
       + 'gl_FragColor=vec4(mix(mix(tinta(vR.rgb,s.b),vR.rgb,soft*.8),vK.rgb,s.g*mix(1.,.5,soft)),a);}' });
   const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.renderOrder = o.order ?? 4;
-  const S = { mesh, mat, max, list: [], now: [], n: 0, level: 2 };
+  const S = { mesh, mat, max, list: [], now: [], n: 0, level: 2, op: o.op ?? OPA.stamp, crowd: 1 };
   S.add = (e) => { if (S.list.length >= max * 0.8) { if (!e.pri) return null; let j = S.list.findIndex((q) => !q.pri); S.list.splice(j < 0 ? 0 : j, 1); } e.t = -(e.wait || 0); e.life = e.life || 0.35; if (e.rot == null) e.rot = 0; S.list.push(e); return e; };
   S.put = (e) => { if (S.now.length < max * (e.pri ? 0.95 : 0.7)) S.now.push(e); };
   S.step = (dt) => { for (let i = S.list.length - 1; i >= 0; i--) { const e = S.list[i]; e.t += dt; if (e.t >= e.life) { S.list[i] = S.list[S.list.length - 1]; S.list.pop(); continue; } if (e.t < 0) continue; if (e.v) { const p = e.p; p[0] += e.v[0] * dt; p[1] += e.v[1] * dt; p[2] += e.v[2] * dt; if (e.g) e.v[1] -= e.g * dt; if (e.drag) { const k = Math.exp(-e.drag * dt); e.v[0] *= k; e.v[1] *= k; e.v[2] *= k; } } if (e.spin) e.rot += e.spin * dt; } };
@@ -99,10 +102,10 @@ export function stamps(THREE, o = {}) {
     else for (let j = 0; j < 3; j++) { X[j] = m[j] * c + m[4 + j] * n; Y[j] = m[4 + j] * c - m[j] * n; }
     const fl = e.flip ? -1 : 1, dz = e.dz ?? 0.4, th = e.th ?? (k <= dz ? 0 : (k - dz) / (1 - dz)) * 1.12, R = e.r || RED, K = e.k || INK; i *= 4;
     A.iP[i] = p[0]; A.iP[i + 1] = p[1]; A.iP[i + 2] = p[2]; A.iP[i + 3] = e.c; A.iX[i] = X[0] * sx; A.iX[i + 1] = X[1] * sx; A.iX[i + 2] = X[2] * sx; A.iX[i + 3] = th; A.iY[i] = Y[0] * sy * fl; A.iY[i + 1] = Y[1] * sy * fl; A.iY[i + 2] = Y[2] * sy * fl; A.iY[i + 3] = e.rv ? Math.min(1.5, (k / e.rv) * 1.5) : 9;
-    A.iR[i] = R[0] ?? R.r; A.iR[i + 1] = R[1] ?? R.g; A.iR[i + 2] = R[2] ?? R.b; A.iR[i + 3] = (e.a ?? 1) * (e.soft ? 1 - Math.max(0, (k - 0.5) * 2) ** 2 : 1); A.iK[i] = K[0] ?? K.r; A.iK[i + 1] = K[1] ?? K.g; A.iK[i + 2] = K[2] ?? K.b; A.iK[i + 3] = (e.wipe || 0) + (e.soft ? 4 : 0);
+    A.iR[i] = R[0] ?? R.r; A.iR[i + 1] = R[1] ?? R.g; A.iR[i + 2] = R[2] ?? R.b; A.iR[i + 3] = (e.a ?? 1) * (e.full ? 1 : S.op * S.crowd) * (e.soft ? 1 - Math.max(0, (k - 0.5) * 2) ** 2 : 1); A.iK[i] = K[0] ?? K.r; A.iK[i + 1] = K[1] ?? K.g; A.iK[i + 2] = K[2] ?? K.b; A.iK[i + 3] = (e.wipe || 0) + (e.soft ? 4 : 0);
   }
   /** vuelca todo; m = camera.matrixWorld.elements */
-  S.draw = (m) => { let n = 0; for (const e of S.now) if (n < max) one(e, n++, m, e.q ?? 0); for (const e of S.list) if (n < max && e.t >= 0) one(e, n++, m, clamp(e.t / e.life, 0, 1)); S.now.length = 0; S.n = g.instanceCount = n; mesh.visible = n > 0; if (n) for (const k in A) g.attributes[k].needsUpdate = true; };
+  S.draw = (m) => { let n = 0; const c = OPA.crowd; S.crowd = Math.max(c.min, 1 - Math.max(0, S.list.length + S.now.length - c.from) / c.per); for (const e of S.now) if (n < max) one(e, n++, m, e.q ?? 0); for (const e of S.list) if (n < max && e.t >= 0) one(e, n++, m, clamp(e.t / e.life, 0, 1)); S.now.length = 0; S.n = g.instanceCount = n; mesh.visible = n > 0; if (n) for (const k in A) g.attributes[k].needsUpdate = true; };
   return S;
 }
 
@@ -110,12 +113,12 @@ export function stamps(THREE, o = {}) {
 export function points(THREE, u) {
   const T = textures(THREE);
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
-    uniforms: { ...u, uTex: T.manchas },
+    uniforms: { uOp: { value: OPA.points }, ...u, uTex: T.manchas },
     vertexShader: 'attribute vec3 pcol;attribute float palpha;attribute float psize;attribute vec2 ptype;uniform float uScale;uniform vec4 uWin;uniform vec2 uRot;varying vec3 vC;varying float vA;varying vec2 vT;void main(){vC=pcol;vA=palpha;vT=ptype;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=clamp(psize*uScale/max(0.1,-mv.z),1.5,120.0);gl_Position=projectionMatrix*mv;/* Mesa AR: solo dentro de la ventana */vec2 w=position.xz-uWin.xy;if(abs(uRot.x*w.x-uRot.y*w.y)>uWin.z||abs(uRot.y*w.x+uRot.x*w.y)>uWin.w)gl_Position=vec4(2.,2.,2.,1.);}',
-    fragmentShader: 'uniform sampler2D uTex;varying vec3 vC;varying float vA;varying vec2 vT;void main(){vec2 c=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);float sa=sin(vT.y),ca=cos(vT.y);vec2 r=vec2(c.x*sa+c.y*ca,c.y*sa-c.x*ca);if(max(abs(r.x),abs(r.y))>.497)discard;float cell=floor(vT.x+.5);'
+    fragmentShader: 'uniform sampler2D uTex;uniform float uOp;varying vec3 vC;varying float vA;varying vec2 vT;void main(){vec2 c=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);float sa=sin(vT.y),ca=cos(vT.y);vec2 r=vec2(c.x*sa+c.y*ca,c.y*sa-c.x*ca);if(max(abs(r.x),abs(r.y))>.497)discard;float cell=floor(vT.x+.5);'
       + 'if(cell>=100.){float g=1.-length(c)*2.;if(g<=0.)discard;gl_FragColor=vec4(vC*(g*g*.85+pow(g,6.)*2.)*vA,vA*g*g*.3);return;}'
       + 'float row=floor(cell/' + COLS + '.),cl=cell-row*' + COLS + '.;vec4 s=texture2D(uTex,vec2((cl+.5+r.x)/' + COLS + '.,1.-(row+.5-r.y)/' + ROWS + '.));float wash=step(8.5,cell)*step(cell,10.5)+step(26.5,cell)*step(cell,27.5);'
-      + 'float a=mix(smoothstep(.2,.45,s.r)*vA,s.r*vA,wash);if(a<.015)discard;vec3 col=mix(vC*mix(.55,1.12,s.b),vC*.18,s.g*mix(1.,.35,wash));gl_FragColor=vec4(col*a,a);}' });
+      + 'float a=mix(smoothstep(.2,.45,s.r)*vA,s.r*vA*.6,wash)*uOp;if(a<.015)discard;vec3 col=mix(vC*mix(.55,1.12,s.b),vC*.18,s.g*mix(1.,.35,wash));gl_FragColor=vec4(col*a,a);}' });
 }
 /** Qué dibujo pide un golpe, por cómo se mueve la hoja: L = [[mano, dirección de la hoja, punta], …] en orden.
     thrust = estocada · spin = torbellino · rise = de abajo arriba · fall = de arriba abajo · cut = tajo */
@@ -193,28 +196,28 @@ export function recipes(S) {
     else if (k === 'frozen') S.put({ c: C.hielo, p: at2(h * 0.55), face: UP, s: h * 0.72, sx: 0.8, r: [0.72, 0.93, 1], k: [0.12, 0.34, 0.5], a: 0.88 });
     else if (k === 'frost') S.put({ c: C.hielo, p: at2(0.24 * s), face: UP, s: (0.3 + 0.05 * Math.min(4, n)) * s, r: [0.74, 0.94, 1], k: [0.2, 0.45, 0.6], a: 0.95 });
     else if (k === 'shock') { const q = (t * 12 + sd) | 0, a = Math.sin(q * 57.3) * 2; S.put({ c: q % 2 ? C.rayo : C.rayo2, p: at2(h * (0.5 + 0.12 * Math.sin(q))), rot: 1.2 + a * 0.5, s: 0.62 * s, sy: 0.55, flip: q % 3 === 0, r: [1, 0.92, 0.35], k: [0.5, 0.36, 0.02] }); }
-    else if (k === 'wound') { S.put({ c: C.fino, p: at2(h * 0.55), s: (1.15 - 0.6 * n) * s, rot: t * 3, r: CRIM, th: 0.1 }); S.put({ c: C.gota, p: at2(top), rot: -1.571, s: (0.16 + 0.14 * n) * (0.9 + 0.15 * Math.sin(t * (10 + n * 20))), r: [0.9, 0.08, 0.14] }); }
-    else if (k === 'mark') S.put({ c: C.luna, p: at2(top + 0.1 + 0.06 * Math.sin(t * 3 + sd)), s: 0.36, rot: 0.5 + 0.12 * Math.sin(t * 2), r: [0.76, 0.6, 1], k: [0.16, 0.1, 0.28] });
-    else if (k === 'charm' || k === 'ally') { S.put({ c: C.corazon, p: at2(top + 0.08 + 0.06 * Math.sin(t * 4)), s: 0.3 * (1 + 0.1 * Math.sin(t * 6)), r: [1, 0.42, 0.66], k: CRIM }); if (k === 'ally') S.put({ c: C.aro2, p: at2(0.05), face: G, s: 0.8 * s, rot: t, r: [1, 0.42, 0.66], k: CRIM }); }
+    else if (k === 'wound') { S.put({ c: C.fino, p: at2(h * 0.55), s: (1.15 - 0.6 * n) * s, rot: t * 3, r: CRIM, th: 0.1 }); S.put({ c: C.gota, full: 1, p: at2(top), rot: -1.571, s: (0.16 + 0.14 * n) * (0.9 + 0.15 * Math.sin(t * (10 + n * 20))), r: [0.9, 0.08, 0.14] }); }
+    else if (k === 'mark') S.put({ c: C.luna, full: 1, p: at2(top + 0.1 + 0.06 * Math.sin(t * 3 + sd)), s: 0.36, rot: 0.5 + 0.12 * Math.sin(t * 2), r: [0.76, 0.6, 1], k: [0.16, 0.1, 0.28] });
+    else if (k === 'charm' || k === 'ally') { S.put({ c: C.corazon, full: 1, p: at2(top + 0.08 + 0.06 * Math.sin(t * 4)), s: 0.3 * (1 + 0.1 * Math.sin(t * 6)), r: [1, 0.42, 0.66], k: CRIM }); if (k === 'ally') S.put({ c: C.aro2, p: at2(0.05), face: G, s: 0.8 * s, rot: t, r: [1, 0.42, 0.66], k: CRIM }); }
     else if (k === 'push') S.put({ c: C.remolino, p: at2(h * 0.4), face: G, s: 0.85 * s, rot: -t * 14, r: [0.85, 0.96, 0.92], a: 0.9 }); };
   /* avisos de peligro: borde nítido lo pone el juego; esto es la tinta que lo va llenando. x = 0-1 */
-  S.peril = (k, p, x, o) => { const e = { face: G, pri: 1, r: [0.9, 0.14, 0.16], k: [0.5, 0.02, 0.06], ...o.c };
+  S.peril = (k, p, x, o) => { const e = { face: G, pri: 1, full: 1, r: [0.9, 0.14, 0.16], k: [0.5, 0.02, 0.06], ...o.c };
     if (k === 'circle') { S.put({ ...e, c: C.charco, p, s: (o.r * x) / 0.6, rot: 0.7, a: 0.3 }); S.put({ ...e, c: C.aro2, p, s: (o.r * x) / 0.75, rot: x * 2, a: 0.95 }); }
     else { const f = [Math.sin(o.yaw), 0, Math.cos(o.yaw)], sd = [f[2], 0, -f[0]], L = Math.max(0.05, o.len * x), w = k === 'cone' ? L * Math.sin(Math.min(1.4, o.half)) : o.w; S.put({ ...e, c: k === 'cone' ? C.fan2 : C.lines, p: at(p, f, L * (k === 'cone' ? 0.62 : 0.5)), face: 'plane', x: f, y: sd, s: 1, sx: L * (k === 'cone' ? 0.68 : 0.54), sy: w * (k === 'cone' ? 1.75 : 1.15), a: 0.7 }); } };
   /* columna de tinta que señala algo desde lejos (cofre, campana, zorro) */
-  S.beam = (p, y0, y1, t, o) => S.put({ c: C.cut, p: [p[0], p[1] + (y0 + y1) / 2, p[2]], dir: [0, 1, 0], face: 'dir', s: 1, sx: (y1 - y0) * 0.55, sy: 0.2 + 0.04 * Math.sin(t * 5 + p[0]), a: 0.9, ...o });
+  S.beam = (p, y0, y1, t, o) => S.put({ c: C.cut, full: 1, p: [p[0], p[1] + (y0 + y1) / 2, p[2]], dir: [0, 1, 0], face: 'dir', s: 1, sx: (y1 - y0) * 0.55, sy: 0.2 + 0.04 * Math.sin(t * 5 + p[0]), a: 0.9, ...o });
   /* momentos grandes y raros. o: { yaw, scale }; soft = sin destellos (Destellos apagado o movimiento reducido) */
-  S.hero = (id, p, o = {}) => { const q = o.scale || 1, lv = o.soft ? 0 : S.level, y = o.yaw || 0, f = [Math.sin(y), 0, Math.cos(y)], sd = [f[2], 0, -f[0]], P = { pri: 1 }, gold = { r: [1, 0.78, 0.2], k: [0.5, 0.28, 0.03] }, big = (c, s, s1, life, e) => S.add({ c, p: p.slice(), s: s * q, s1: s1 * q, rot: rnd(0, 6.3), life, dz: 0.25, ...P, ...col(), ...e }), flat = (c, s, s1, life, e) => big(c, s, s1, life, { p: [p[0], p[1] + 0.07, p[2]], face: G, ...e });
+  S.hero = (id, p, o = {}) => { const q = o.scale || 1, lv = o.soft ? 0 : S.level, y = o.yaw || 0, f = [Math.sin(y), 0, Math.cos(y)], sd = [f[2], 0, -f[0]], P = { pri: 1 }, gold = { r: [1, 0.78, 0.2], k: [0.5, 0.28, 0.03] }, big = (c, s, s1, life, e) => S.add({ c, p: p.slice(), s: s * q, s1: s1 * q, rot: rnd(0, 6.3), life, dz: 0.25, ...P, ...col(o), ...e }), flat = (c, s, s1, life, e) => big(c, s, s1, life, { p: [p[0], p[1] + 0.07, p[2]], face: G, ...e });
     const fans = (n, k, up, e) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + rnd(-0.3, 0.3); S.fan(p, [Math.sin(a), rnd(up * 0.6, up * 1.4), Math.cos(a)], k * q, e); } }, smoke = (n, s, e) => { if (lv) for (let i = 0; i < n; i++) S.wash([p[0] + rnd(-0.5, 0.5) * q, p[1] + rnd(0.1, 1), p[2] + rnd(-0.5, 0.5) * q], s * q, rnd(0.5, 0.9), e); };
-    if (id === 'zan') { const m = at(p, f, 0.9 * q); S.add({ c: C.luna, p: m, face: 'plane', x: f, y: sd, s: 0.9 * q, s1: 2 * q, life: 0.34, dz: 0.25, ...P, ...col() }); S.add({ c: C.lines, p: at(p, f, 0.6), dir: f, face: 'dir', s: 1, sx: 2.2 * q, sy: 1, life: 0.3, dz: 0.2, rv: 0.25, wipe: 1, ...col() }); for (const g of [-0.5, 0.5]) S.fan(m, at(f, sd, g), q, null); }
-    else if (id === 'tp') { big(C.burst2, 0.3, 1.1, 0.34); flat(C.remolino, 0.6, 1.7, 0.45, { spin: -7 }); S.add({ c: C.lines, p: [p[0], p[1] + 1.1, p[2]], dir: [0, -1, 0], face: 'dir', s: 1, sx: 1.6, sy: 0.7, life: 0.3, dz: 0.2, rv: 0.25, wipe: 1, ...col() }); smoke(4, 0.7); }
-    else if (id === 'boss') { S.slam(p, 4 * q, 1.4); flat(C.puas, 1.5, 5.5, 0.95, { spin: 1.6 }); for (let i = 0; i < 3; i++) S.add({ c: i % 2 ? C.burst : C.burst2, p: [p[0] + rnd(-0.7, 0.7), p[1] + 0.9 + i * 0.7, p[2] + rnd(-0.7, 0.7)], wait: i * 0.13, s: 0.4, s1: 1.9 * q, rot: rnd(0, 6), life: 0.5, dz: 0.2, ...P, ...col() }); smoke(7, 1.3, { r: [0.25, 0.22, 0.23], k: [0.06, 0.05, 0.06] }); }
+    if (id === 'zan') { const m = at(p, f, 0.9 * q); S.add({ c: C.luna, p: m, face: 'plane', x: f, y: sd, s: 0.9 * q, s1: 2 * q, life: 0.34, dz: 0.25, ...P, ...col(o) }); S.add({ c: C.lines, p: at(p, f, 0.6), dir: f, face: 'dir', s: 1, sx: 2.2 * q, sy: 1, life: 0.3, dz: 0.2, rv: 0.25, wipe: 1, ...col(o) }); for (const g of [-0.5, 0.5]) S.fan(m, at(f, sd, g), q, col(o)); }
+    else if (id === 'tp') { big(C.burst2, 0.3, 1.1, 0.34); flat(C.remolino, 0.6, 1.7, 0.45, { spin: -7 }); S.add({ c: C.lines, p: [p[0], p[1] + 1.1, p[2]], dir: [0, -1, 0], face: 'dir', s: 1, sx: 1.6, sy: 0.7, life: 0.3, dz: 0.2, rv: 0.25, wipe: 1, ...col(o) }); smoke(4, 0.7); }
+    else if (id === 'boss') { S.slam(p, 4 * q, 1.4); flat(C.puas, 1.5, 5.5, 0.95, { spin: 1.6 }); for (let i = 0; i < 3; i++) S.add({ c: i % 2 ? C.burst : C.burst2, p: [p[0] + rnd(-0.7, 0.7), p[1] + 0.9 + i * 0.7, p[2] + rnd(-0.7, 0.7)], wait: i * 0.13, s: 0.4, s1: 1.9 * q, rot: rnd(0, 6), life: 0.5, dz: 0.2, ...P, ...col(o) }); smoke(7, 1.3, { r: [0.25, 0.22, 0.23], k: [0.06, 0.05, 0.06] }); }
     else if (id === 'shinobi') { for (const g of [1, -1]) S.line([p[0] - sd[0] * 1.7 * q, p[1] + 1.1 * g * q, p[2] - sd[2] * 1.7 * q], [p[0] + sd[0] * 1.7 * q, p[1] - 1.1 * g * q, p[2] + sd[2] * 1.7 * q], 0.42, { wait: g < 0 ? 0.08 : 0 }); big(C.burst, 0.4, 1.5, 0.4); fans(lv > 1 ? 5 : 3, 1.1, 0.5); }
     else if (id === 'taikan') { S.ring(p, 2.6 * q, 0.5, { ...P, ...gold }); flat(C.grieta, 0.8, 2.6, 0.9, { wipe: 3, rv: 0.2, dz: 0.45 }); big(C.burst2, 0.4, 1.5, 0.4, { p: [p[0], p[1] + 1.3 * q, p[2]], ...gold }); big(C.puas, 0.6, 2, 0.5, { p: [p[0], p[1] + 1.3 * q, p[2]], spin: 3 }); smoke(3, 0.9); }
-    else if (id === 'hi') { S.add({ c: C.aro, p: p.slice(), s: 0.5, s1: 1.7 * q, rot: rnd(0, 6), spin: 5, life: 0.42, dz: 0.25, rv: 0.35, wipe: 2, ...P, ...col() }); flat(C.remolino, 0.8, 2, 0.5, { spin: -8, p: [p[0], p[1] - 0.9, p[2]] }); if (lv) big(C.petalos, 0.5, 1.6, 0.7, { spin: 2, r: [1, 0.45, 0.55], k: CRIM }); }
+    else if (id === 'hi') { S.add({ c: C.aro, p: p.slice(), s: 0.5, s1: 1.7 * q, rot: rnd(0, 6), spin: 5, life: 0.42, dz: 0.25, rv: 0.35, wipe: 2, ...P, ...col(o) }); flat(C.remolino, 0.8, 2, 0.5, { spin: -8, p: [p[0], p[1] - 0.9, p[2]] }); if (lv) big(C.petalos, 0.5, 1.6, 0.7, { spin: 2, r: [1, 0.45, 0.55], k: CRIM }); }
     else if (id === 'rai') { const c = { r: [1, 0.88, 0.3], k: [0.45, 0.32, 0.02] }; for (let i = 0; i < (lv > 1 ? 5 : 3); i++) { const a = i * 1.257 + rnd(-0.3, 0.3), x = p[0] + Math.sin(a) * 1.9, z = p[2] + Math.cos(a) * 1.9; S.bolt([x + rnd(-0.6, 0.6), p[1] + 6, z + rnd(-0.6, 0.6)], [x, p[1] + 0.05, z], 0.3, { wait: i * 0.05, ...P, ...c }); } flat(C.grieta, 0.8, 2.6, 0.8, { wipe: 3, rv: 0.2, ...c }); S.ring(p, 2.8 * q, 0.4, c); }
-    else if (id === 'henge') { flat(C.estrella, 1, 4.2, 0.9, { spin: 1.2, ...gold }); flat(C.aro, 0.8, 2.4, 0.8, { spin: -2, rv: 0.4, wipe: 2 }); S.add({ c: C.remolino, p: [p[0], p[1] + 0.9, p[2]], face: G, s: 0.7, s1: 2 * q, spin: -9, v: [0, 1.4, 0], life: 0.7, dz: 0.3, ...P, ...col() }); big(C.petalos, 0.6, 2, 0.9, { p: [p[0], p[1] + 1.2, p[2]], spin: 1.6, ...gold }); }
+    else if (id === 'henge') { flat(C.estrella, 1, 4.2, 0.9, { spin: 1.2, ...gold }); flat(C.aro, 0.8, 2.4, 0.8, { spin: -2, rv: 0.4, wipe: 2 }); S.add({ c: C.remolino, p: [p[0], p[1] + 0.9, p[2]], face: G, s: 0.7, s1: 2 * q, spin: -9, v: [0, 1.4, 0], life: 0.7, dz: 0.3, ...P, ...col(o) }); big(C.petalos, 0.6, 2, 0.9, { p: [p[0], p[1] + 1.2, p[2]], spin: 1.6, ...gold }); }
     else if (id === 'chest') { S.ring(p, 1.9 * q, 0.5, { ...P, ...gold }); big(C.destello, 0.3, 1.1, 0.34, { p: [p[0], p[1] + 0.7, p[2]], ...gold }); fans(lv ? 5 : 3, 0.75, 1.6, gold); if (lv) big(C.petalos, 0.4, 1.4, 0.8, { p: [p[0], p[1] + 1, p[2]], spin: 1.5 }); } };
   return S;
 }
-if (typeof window !== 'undefined') window.SRINK = { CELL, COLS, ROWS, TRAIL, RED, INK, WIPE, textures, ribbon, stamps, points, kind, hitKind, hitAt, rnd, recipes };
+if (typeof window !== 'undefined') window.SRINK = { CELL, COLS, ROWS, TRAIL, OPA, RED, INK, WIPE, textures, ribbon, stamps, points, kind, hitKind, hitAt, rnd, recipes };

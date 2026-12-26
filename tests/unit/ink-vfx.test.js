@@ -63,3 +63,11 @@ describe('recetas: todas dibujan, sin números rotos, y en calidad baja no más 
   it('cada golpe de la lámina usa dibujos distintos', () => { const sig = (k) => { const S = mk(); S.stroke(k, q()); return S.list.map((e) => e.c); }; expect(sig('spin')).toContain(CELL.puas); expect(sig('thrust')).toContain(CELL.lance); expect(sig('rise')).toContain(CELL.media); expect(sig('punch')).toContain(CELL.lance); expect(sig('cut').some((c) => c === CELL.fan || c === CELL.fan2)).toBe(true); });
   it('el aviso llena justo hasta el borde del golpe', () => { const S = mk(); S.peril('circle', [0, 0, 0], 1, { r: 2 }); const a = S.now.find((e) => e.c === CELL.aro2); expect(a.s * 0.75).toBeCloseTo(2); expect(S.now.every((e) => e.pri)).toBe(true); });
 });
+
+describe('los efectos dejan ver la pelea', () => {
+  const op = (S) => { S.draw(cam); return Array.from({ length: S.n }, (_, i) => S.mesh.geometry.attributes.iR.array[i * 4 + 3]); };
+  it('un golpe es transparente', () => { const S = mk(); S.stroke('spin', { p: [0, 0, 0], hand: [0, 1.2, 0], bd: Z, tip: [0, 1.2, 1.4], dir: X, fwd: Z, turn: 1, reach: 1.4, pow: 1 }); for (const a of op(S)) expect(a).toBeLessThanOrEqual(0.6); });
+  it('los avisos de peligro no se aclaran', () => { const S = mk(); S.peril('circle', [0, 0, 0], 0.5, { r: 2 }); expect(Math.max(...op(S))).toBeCloseTo(0.95); });
+  it('cuantos más dibujos a la vez, más transparentes, pero nunca desaparecen', () => { const f = (n) => { const S = mk(); for (let i = 0; i < n; i++) S.add({ c: 0, p: [0, 0, 0], s: 1 }); return op(S)[0]; }; expect(f(60)).toBeLessThan(f(5)); expect(f(170)).toBeGreaterThan(0.2); });
+  it('la estela y las partículas también', () => { expect(ribbon(THREE, 10).mat.uniforms.uOp.value).toBeLessThanOrEqual(0.65); expect(points(THREE, { uScale: { value: 1 } }).uniforms.uOp.value).toBeLessThan(1); });
+});
