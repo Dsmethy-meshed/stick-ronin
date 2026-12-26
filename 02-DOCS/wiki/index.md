@@ -4,7 +4,7 @@
 - GDD, Roadmap y Relevo Multi-Agente (Dirección v2.0): [Stick Rōnin 3D — GDD](gdd/stick-ronin-gdd.md) · [Roadmap por objetivos](gdd/roadmap.md) · [Handoff multi-agente](gdd/handoff.md) · [Métricas de nivel](stack/level-design.md) · Web visual: `roadmap.html` + `roadmap-data.js`
 - Mapas en Blender: guía `guias/mapas-blender.md`, especificación `sdd/specs/mapas-blender.md`, pruebas `sdd/verifications/mapas-blender-2026-12-01.md`
 - FTD armas bloqueadas y cartel de la forja: `ftd/armas-desbloqueo-y-cartel.md`
-- FTD efectos de tinta con el estilo de la lámina de Daniel: `ftd/vfx-tinta.md` (registro en `raw/worklog/2026-12-25-vfx-tinta.md`)
+- FTD efectos de tinta con el estilo de la lámina de Daniel: `ftd/vfx-tinta.md` (registros en `raw/worklog/2026-12-25-vfx-tinta.md` y `raw/worklog/2026-12-26-efectos-transparentes-color.md`)
 - FTD publicar la v1.9: `ftd/publicar-v1-9.md`
 - FTD cuerpo, manos y muñecas del rōnin: `ftd/ronin-deformaciones.md` · FTD armas exageradas (cuerpo a cuerpo y yumi): `ftd/armas-exageradas.md` (registro en `raw/worklog/2026-12-25-armas.md`)
 - FTD katana exagerada (r2-6, para que Daniel la pruebe): `ftd/katana-exagerada.md` (registro en `raw/worklog/2026-12-25-katana.md`)

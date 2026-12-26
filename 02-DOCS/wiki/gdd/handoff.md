@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-25T19:15:00+01:00
+timestamp: 2026-12-26T12:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-25T19:15:00+01:00
 
 ---
 
-## Ahora mismo · Efectos de tinta con el estilo de la lámina de Daniel (en `dev`, 25 dic 2026, Claude Code)
+## Ahora mismo · Efectos transparentes y con el color de su bendición (en `dev`, 26 dic 2026, Claude Code)
+- **Daniel:** los efectos tapaban demasiado y no sabía si el color cambiaba con la bendición. Ficha: [vfx-tinta](../ftd/vfx-tinta.md).
+- **Construido:** los efectos dejan ver la pelea y se aclaran solos cuando hay muchos. Ataque, cargado, especial, dash y esquiva perfecta salen cada uno del color de su bendición. El filtro de papel ya no los vuelve grises. Las ondas de los jefes son siempre rojas. La ayuda del juego lo explica.
+- **No tocado:** daño, alcance, ritmo, botones, animaciones, mapas y `main`.
+- **Sin probar:** Android, fps en móvil, gafas de verdad y multijugador.
+- **Aviso:** la transparencia está en `OPA` (`src/engine/ink-vfx.js`) y el color en `inkHue`. Un material nuevo de efectos va en `fx` de `SUMIE.init`. Pasa `verify-tinta.mjs`.
+- **Siguiente paso exacto:** Que Daniel vea en el móvil los efectos transparentes y con el color de cada bendición, y diga si los quiere más suaves o más vivos. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.
+
+## Antes · Efectos de tinta con el estilo de la lámina de Daniel (en `dev`, 25 dic 2026, Claude Code)
 - **Daniel:** «Re hazme todos los vfx de nuevo también», con una lámina de seis estelas de tinta. Ficha: [vfx-tinta](../ftd/vfx-tinta.md).
 - **Construido:** estelas, golpes, sangre, polvo, ondas, poderes, estados, zonas, avisos y los nueve momentos grandes, todos con la misma hoja de dibujos. El editor enseña los mismos. También dos fallos de la ciudad que ya existían: un choque podía lanzarte a través de un muro, y el especial de la katana podía dejarte dentro de uno.
 - **No tocado:** daño, alcance, ritmo, botones, animaciones, mapas y `main`.
