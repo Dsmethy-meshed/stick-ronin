@@ -11,6 +11,15 @@ export const TRAIL = { life: 0.3, tip: 0.55, tail: 2.2, out: 0.13, rep: 0.24, dr
    crowd: con más de `from` dibujos a la vez se aclaran poco a poco, hasta `min` */
 export const OPA = { trail: 0.5, stamp: 0.5, points: 0.65, ground: 0.8, crowd: { from: 16, per: 90, min: 0.6 } };
 export const RED = [0.863, 0.125, 0.137], INK = [0.067, 0.06, 0.07];
+/* destellos del arma (Daniel, 26 dic 2026). n = por metro que recorre la punta: común nada, rara muy pocos, épica más, legendaria más aún. afi = cuánto los multiplica cada afilado
+   (Mala, Normal, Buena, Afilada, Letal, Terrorífica, Divina). shot = lo que cuenta un metro de un disparo. max = tope de vivos a la vez (maxM en móvil) */
+export const GLINT = { n: [0, 0.22, 0.5, 0.75], afi: [0.5, 1, 1.25, 1.5, 1.8, 1.7, 2.2], shot: 0.35, max: 22, maxM: 14,
+  c: [[], [[0.2, 0.55, 1], [0.35, 0.7, 1]], [[0.62, 0.2, 1], [0.75, 0.4, 1]], [[1, 0.74, 0.12], [1, 0.86, 0.42]]], eat: [[0.5, 0.05, 1], [0.22, 0.02, 0.42]] };
+/** Qué suelta un arma: rar 0-3, afi 0-6, bl = color de su bendición. mode: fall (caen), rise (legendaria Divina: suben al cielo), eat (legendaria Terrorífica: vuelven al arma) */
+export function glint(rar, afi, bl) {
+  const mode = rar === 3 && afi === 6 ? 'rise' : rar === 3 && afi === 5 ? 'eat' : 'fall', c = mode === 'eat' ? GLINT.eat : GLINT.c[rar] || [];
+  return { n: (GLINT.n[rar] || 0) * (GLINT.afi[afi] ?? 1), c: rar === 3 && bl ? [...c, bl] : c, mode };
+}
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 let TEX = null;
@@ -34,10 +43,17 @@ const NOISE = 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.
 /* rareza y afilado se siguen reconociendo por la estela: épica y legendaria más cerdas; legendaria, vetas de oro; Terrorífica, filo negro-violeta que late; Divina, filo blanco con ribete de oro */
 const FORGE = [
   'float bd=smoothstep(.5,.66,x)*(1.-smoothstep(.8,.9,x))*in1;',
-  'if(uRarity>1.5)a=max(a,smoothstep(.62,.86,n(vec2(x*17.,vT.y*3.)+7.))*in1*(1.-age)*(uRarity-1.)*.4);',
+  'if(uRarity>1.5)a=max(a,smoothstep(.62,.86,n(vec2(x*17.,vT.y*3.)+7.))*in1*(1.-age)*(uRarity>2.5?.45:.4));',
   'if(uAfi>4.5&&uAfi<5.5){float pu=.55+.45*sin(uT*11.+vT.y*4.);col=mix(col,mix(vec3(.05,.0,.1),vec3(.42,.0,1.),pu*smoothstep(.3,.6,ink)),bd);a=max(a,bd*(1.-age)*(.8+.2*pu));}',
   'if(uAfi>5.5){float rm=smoothstep(.9,.95,x)*in1;col=mix(col,vec3(1.,.97,.88),bd);col=mix(col,vec3(1.,.85,.0),rm);a=max(a,max(bd*.95,rm)*smoothstep(age-.3,age+.1,ink));}',
-  'if(uRarity>2.5){float kv=abs(n(vec2(x*5.5,vT.y*2.6)+3.)-.5),kg=(1.-smoothstep(.02,.06,kv))*in1*(1.-age);col=mix(col,vec3(1.,.8,.1),kg);a=max(a,kg);}'].join('');
+  /* legendaria: el filo es luz dorada teñida del color de la bendición */
+  'if(uRarity>2.5&&(uAfi<4.5||uAfi>5.5))col=mix(col,mix(uE,vec3(1.,.84,.3),.5),smoothstep(.45,1.,x)*in1*.8*(1.-smoothstep(.35,.7,s.g)));',
+  'if(uRarity>2.5){float kv=abs(n(vec2(x*5.5,vT.y*2.6)+3.)-.5),kg=(1.-smoothstep(.02,.06,kv))*in1*(1.-age);col=mix(col,vec3(1.,.8,.1),kg);a=max(a,kg*.65)*.78;/* algo más transparente: así los destellos no suman tapado */}',
+  /* legendaria Divina, «Amanecer»: una luz corre por el filo y, al secarse la tinta, queda un hilo de oro */
+  'if(uRarity>2.5&&uAfi>5.5){a*=.68;/* es de luz: se ve más a través que las demás */float ru=fract(vT.y*1.6-uT*2.6),sh=smoothstep(.55,.98,ru)*(1.-smoothstep(.98,1.,ru))*smoothstep(.35,.9,x)*in1;col=mix(col,vec3(1.,.95,.72),sh);a=max(a,sh*(1.-age)*.7);float hi=smoothstep(.93,.965,x)*in1*smoothstep(.15,.45,age)*(1.-smoothstep(.8,1.,age));col=mix(col,vec3(1.,.72,.1),hi);a=max(a,hi*.7);}',
+  /* legendaria Terrorífica, «Hambre»: ojos que se abren dentro de la estela y la siguen mirando hasta que se seca */
+  'if(uRarity>2.5&&uAfi>4.5&&uAfi<5.5){float ey=vT.y*5.,id=floor(ey);vec2 q=vec2((fract(ey)-.5)*1.05,x-.52-.12*h(vec2(id,3.)));float op=smoothstep(.0,.2,age)*(1.-smoothstep(.7,.95,age))*step(.22,h(vec2(id,9.))),r=q.x/.36,ld=.15*op*max(0.,1.-r*r),in2=step(abs(q.y),ld)*in1,rim=step(abs(q.y),ld+.035*op)*step(abs(r),1.)*in1;'
+    + 'float ir=length(q*vec2(1.,1.15)),pu2=step(abs(q.x)*(1.+abs(q.y)*5.),.022);vec3 ec=mix(vec3(.93,.86,1.),vec3(.55,.05,1.),smoothstep(.15,.1,ir));ec=mix(ec,vec3(.04,.0,.08),pu2);col=mix(col,vec3(.05,.0,.09),rim);col=mix(col,ec,in2);a=max(a,rim*1.3);}'].join('');
 /** La estela del arma: una pincelada con la punta afilada, la cola deshecha en hebras, cuerpo rojo y vetas negras. trail = [{a:mano, b:filo, t, id, u?, w}] */
 export function ribbon(THREE, max, o = {}) {
   const T = textures(THREE, o.base, o.v), V = max * 6, pos = new Float32Array(V * 3), age = new Float32Array(V), trv = new Float32Array(V * 2), trk = new Float32Array(V * 3), g = new THREE.BufferGeometry();
@@ -118,7 +134,7 @@ export function points(THREE, u) {
     fragmentShader: 'uniform sampler2D uTex;uniform float uOp;varying vec3 vC;varying float vA;varying vec2 vT;void main(){vec2 c=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);float sa=sin(vT.y),ca=cos(vT.y);vec2 r=vec2(c.x*sa+c.y*ca,c.y*sa-c.x*ca);if(max(abs(r.x),abs(r.y))>.497)discard;float cell=floor(vT.x+.5);'
       + 'if(cell>=100.){float g=1.-length(c)*2.;if(g<=0.)discard;gl_FragColor=vec4(vC*(g*g*.85+pow(g,6.)*2.)*vA,vA*g*g*.3);return;}'
       + 'float row=floor(cell/' + COLS + '.),cl=cell-row*' + COLS + '.;vec4 s=texture2D(uTex,vec2((cl+.5+r.x)/' + COLS + '.,1.-(row+.5-r.y)/' + ROWS + '.));float wash=step(8.5,cell)*step(cell,10.5)+step(26.5,cell)*step(cell,27.5);'
-      + 'float a=mix(smoothstep(.2,.45,s.r)*vA,s.r*vA*.6,wash)*uOp;if(a<.015)discard;vec3 col=mix(vC*mix(.55,1.12,s.b),vC*.18,s.g*mix(1.,.35,wash));gl_FragColor=vec4(col*a,a);}' });
+      + 'float a=mix(smoothstep(.2,.45,s.r)*vA,s.r*vA*.6,wash)*uOp;if(a<.015)discard;vec3 col=mix(vC*mix(.55,1.12,s.b),vC*.18,s.g*mix(1.,.35,wash));/* destello del arma: corazón blanco y sin aclarar, que es pequeño */if(abs(cell-15.)<.5){a=min(.7,a/uOp);col=mix(vC,vec3(1.),smoothstep(.13,.02,length(c)));}gl_FragColor=vec4(col*a,a);}' });
 }
 /** Qué dibujo pide un golpe, por cómo se mueve la hoja: L = [[mano, dirección de la hoja, punta], …] en orden.
     thrust = estocada · spin = torbellino · rise = de abajo arriba · fall = de arriba abajo · cut = tajo */
@@ -171,6 +187,13 @@ export function recipes(S) {
     else if (kd === 'rise') { const f = unit([q.fwd[0], 0, q.fwd[2]]); S.add({ c: C.media, p: [q.p[0] + f[0] * 0.55, q.p[1] + 1.35, q.p[2] + f[2] * 0.55], face: 'plane', x: f, y: [0, 1, 0], s: 0.9, s1: 1.45 + 0.35 * pw, rot: 0.25, spin: 0.9, life: 0.34, dz: 0.35, pri: 1, ...c }); S.fan(q.tip, [f[0] * 0.3, 1, f[2] * 0.3], big, c); S.add({ c: C.burst2, p: [q.p[0] + f[0] * 0.5, q.p[1] + 0.06, q.p[2] + f[2] * 0.5], face: 'ground', s: 0.35, s1: 1.05 + 0.4 * pw, rot: rnd(0, 6), life: 0.42, dz: 0.3, rv: 0.2, wipe: 3, ...c }); if (S.level) for (const g of [-0.5, 0.5]) S.fan([q.p[0], q.p[1] + 0.1, q.p[2]], [f[0] * 0.4 + f[2] * g, 0.7, f[2] * 0.4 - f[0] * g], big * 0.7, c); }
     else if (kd === 'punch') { const d = unit(q.dir); S.burst(q.tip, 0.35 + 0.5 * pw, c); S.add({ c: C.lance, p: at(q.tip, d, -0.75), dir: d, face: 'dir', from: 1, s: 1, sx: 0.55 + 0.25 * pw, sy: 0.42 + 0.2 * pw, life: 0.2, dz: 0.3, rv: 0.25, wipe: 1, ...c }); }
     else { S.fan(q.tip, q.dir, big * (kd === 'fall' ? 1.1 : 0.85), c); if (pw > 0.5 || q.blunt) { S.fan(q.tip, at(q.dir, q.bd, 0.8), big, c); if (S.level) S.burst(q.tip, big * 0.7, c); } } };
+  /* remate de las dos legendarias especiales, en el golpe final. rise = una corona de rayos de sol a tu alrededor; eat = un zarpazo de tres garras */
+  S.finish = (m, q) => { const d = unit(q.dir), t = q.tip, f = unit([q.fwd[0], 0, q.fwd[2]]), R = Math.min(1.7, 0.7 + 0.5 * q.reach);
+    if (m === 'rise') { const g = { r: [1, 0.8, 0.2], k: [0.8, 0.45, 0.04] }, n = S.level ? 9 : 5, a0 = rnd(0, 6.3), o = [q.p[0], q.p[1] + 0.15, q.p[2]];
+      for (let i = 0; i < n; i++) { const w = a0 + (i / n) * 6.283, v = [Math.sin(w), 0, Math.cos(w)], l = i % 2 ? 0.75 : 1; S.line(at(o, v, R * 0.55), [o[0] + v[0] * R * (0.55 + 0.6 * l), o[1] + 2.1 * l, o[2] + v[2] * R * (0.55 + 0.6 * l)], 0.17, { wait: 0.012 * i, pri: 0, life: 0.42, ...g }); }
+      S.add({ c: C.destello, p: [t[0], t[1], t[2]], s: 0.35, s1: 1.1, spin: 0.8, life: 0.4, dz: 0.4, ...g }); }
+    else { const c = { r: [0.45, 0.04, 0.95], k: [0.05, 0, 0.09] }, up = unit([d[1] * f[2] - d[2] * f[1], d[2] * f[0] - d[0] * f[2], d[0] * f[1] - d[1] * f[0]]), o = [q.p[0] + f[0] * 1.15, q.p[1] + 1.15, q.p[2] + f[2] * 1.15], w = R * 0.85;
+      for (let i = -1; i < 2; i++) { const p = at(o, up, i * 0.3); S.line(at(p, d, -w), at(at(p, d, w), up, -0.22), 0.36, { wait: 0.07 + 0.045 * (i + 1), pri: 0, ...c }); } } };
   /* tajo que vuela, en su sitio de este fotograma: F = hacia dónde, w = medio ancho, d = recorrido, max = alcance, tilt = inclinación */
   S.wave = (q) => { const f = q.d / q.max, x = q.F, y = [-x[2], q.tilt || 0, x[0]], s = q.w * (1.18 + 0.3 * f), g = 0.5 + 0.5 * Math.min(1, q.d / 1.6), th = f < 0.55 ? 0 : ((f - 0.55) / 0.45) * 1.05, c = col();
     S.put({ c: C.luna, p: at(q.p, x, -s * 0.72), face: 'plane', x, y, s: s * g, pri: 1, ...c, th }); if (S.level) S.put({ c: C.media, p: at([q.p[0], q.p[1] + 0.03, q.p[2]], x, -s * 1.02), face: 'plane', x, y, s: s * 1.16 * g, ...c, th: Math.min(1, 0.34 + th) }); };
@@ -220,4 +243,4 @@ export function recipes(S) {
     else if (id === 'chest') { S.ring(p, 1.9 * q, 0.5, { ...P, ...gold }); big(C.destello, 0.3, 1.1, 0.34, { p: [p[0], p[1] + 0.7, p[2]], ...gold }); fans(lv ? 5 : 3, 0.75, 1.6, gold); if (lv) big(C.petalos, 0.4, 1.4, 0.8, { p: [p[0], p[1] + 1, p[2]], spin: 1.5 }); } };
   return S;
 }
-if (typeof window !== 'undefined') window.SRINK = { CELL, COLS, ROWS, TRAIL, OPA, RED, INK, WIPE, textures, ribbon, stamps, points, kind, hitKind, hitAt, rnd, recipes };
+if (typeof window !== 'undefined') window.SRINK = { CELL, COLS, ROWS, TRAIL, OPA, RED, INK, WIPE, textures, ribbon, stamps, points, kind, hitKind, hitAt, rnd, recipes, GLINT, glint };

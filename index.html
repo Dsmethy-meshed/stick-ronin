@@ -640,7 +640,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/ronin-anim.js?v=20261225b"></script>
 <script src="engine/bow.js?v=20261225a"></script>
 <script src="engine/gestures.js?v=20261225a"></script>
-<script src="engine/ink-vfx.js?v=20261226a"></script>
+<script src="engine/ink-vfx.js?v=20261226b"></script>
 <script src="engine/worm-boss.js?v=20261215a"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261224a"></script>
@@ -1826,6 +1826,8 @@ function updateParts(){
     else{p.x=nx;p.y=ny;p.z=nz}
    }else if(p.k==='s'){p.vx*=.9;p.vy=p.vy*.9-8*DT;p.vz*=.9;p.x+=p.vx*DT;p.y+=p.vy*DT;p.z+=p.vz*DT;p.ang=Math.atan2(p.vx,p.vy+.01)}
    else if(p.k==='f'){p.ph+=DT;p.vy=Math.min(p.vy+.6*DT,1.1);p.x+=(p.vx+Math.sin(p.ph*4+p.sd)*.35)*DT;p.y+=p.vy*DT;p.z+=(p.vz+Math.cos(p.ph*3.3+p.sd)*.35)*DT}
+   else if(p.k==='g'){/* destello del arma: cae, sube al cielo (Divina) o vuelve al arma (Terrorífica) */p.ph+=DT;if(p.m==='rise'){p.vy=Math.min(p.vy+3*DT,2.6);p.vx=p.vx*.95+Math.sin(p.ph*5)*.05;p.vz=p.vz*.95+Math.cos(p.ph*4)*.05}
+    else if(p.m==='eat'){const g=weapon().g.position,u=1-p.life/p.max,k=u<.3?0:Math.min(1,(u-.3)*DT*32);p.x+=(g.x-p.x)*k;p.y+=(g.y-p.y)*k;p.z+=(g.z-p.z)*k;p.vx*=.9;p.vy*=.9;p.vz*=.9}else{p.vx*=.95;p.vy-=2.6*DT;p.vz*=.95}p.x+=p.vx*DT;p.y+=p.vy*DT;p.z+=p.vz*DT}
    else if(p.k==='d'||p.k==='m'){p.vx*=.93;p.vy*=.95;p.vz*=.93;p.x+=p.vx*DT;p.y+=p.vy*DT;p.z+=p.vz*DT}
    else if(p.k==='p'){p.ph+=DT;p.x+=(p.vx+Math.sin(p.ph*1.3)*.4)*DT;p.y+=p.vy*DT;p.z+=(p.vz+Math.cos(p.ph)*.4)*DT;if(p.y<0||Math.abs(p.x-camTX)>16||Math.abs(p.z-camTZ)>16){p.x=camTX+rand(-15,15);p.z=camTZ+rand(-15,15);p.y=camTY+rand(5,10)}}
   }
@@ -1843,7 +1845,8 @@ function writeParts(){
   const p=parts[i],k=p.life/p.max,j=i*3,t2=i*2;
   pPos[j]=p.x;pPos[j+1]=p.y;pPos[j+2]=p.z;pCol[j]=p.c[0];pCol[j+1]=p.c[1];pCol[j+2]=p.c[2];
   pT[t2+1]=p.ang||0;
-  if(p.k==='f'){pT[t2]=IK.lasca;pA[i]=Math.min(1,k*2)*.92;pS[i]=p.size*1.6}
+  if(p.k==='g'){const s=Math.min(1,(1-k)*8+.35)*Math.min(1,k*1.8);/* salta de golpe y se apaga encogiendo */pT[t2]=IK.destello;pA[i]=Math.min(1,s*1.5)*(.8+.2*Math.sin(p.ph*9));pS[i]=p.size*(.25+.75*s)*1.7}
+  else if(p.k==='f'){pT[t2]=IK.lasca;pA[i]=Math.min(1,k*2)*.92;pS[i]=p.size*1.6}
   else if(p.k==='d'||p.k==='m'){pT[t2]=p.cl||(p.cl=NUBES[SRINK.rnd(0,3)|0]);pA[i]=Math.min(1,k*1.6)*(p.k==='d'?.6:.5);pS[i]=p.size*(p.k==='d'?2.5-1.2*k:2.3-1.1*k)}
   else if(p.k==='s'){pT[t2]=IK.cola;pT[t2+1]=A(p.vx,p.vy,p.vz);pA[i]=Math.min(1,k*2);pS[i]=p.size*2.2*(.4+.6*k)}
   else if(p.k==='p'){pT[t2]=IK.gota;pA[i]=.8;pS[i]=p.size*.8}
@@ -1873,6 +1876,17 @@ const TRW={rar:[1,1,1.15,1.35],in:.6,k:1}; // ancho por rareza: lo que crece va 
 const TR_LIFE=SRINK.TRAIL.life,TRR=SRINK.ribbon(THREE,TRM),trMat=TRR.mat,trMesh=TRR.mesh;scene.add(trMesh);
 let trail=[],trailId=0;
 function writeTrail(){trail=trail.filter(s=>time-s.t<TR_LIFE);TRR.write(trail,time,TR_LIFE,TRW.k,TRW.in)}
+/* destellos del arma (26 dic 2026, SRINK.GLINT, ficha vfx-tinta): nacen a lo largo del filo según los metros que recorre la punta. Solo dibujo; con Destellos apagado o movimiento reducido, ninguno */
+const GLN={acc:0,at:-9,g:null,k:''};
+function glintOf(){if(!KGFX.flash||HVR.matches||!kgOn())return null;const it=RUN&&RUN.wpn&&RUN.wpn[wIdx],r=it?it.rar||0:0;if(!r)return null;const a=it.afi??1,h=r===3?inkHue():'',k=r+'|'+a+h;if(GLN.k!==k){GLN.k=k;GLN.g=SRINK.glint(r,a,h&&inkCol(kcol(h)))}return GLN.g}
+function glintAt(G,x,y,z){let n=0;for(const p of parts)if(p.k==='g')n++;if(n>=(IS_MOBILE?SRINK.GLINT.maxM:SRINK.GLINT.max))return;const R=SRINK.rnd,l=G.mode==='rise'?R(.55,.85):G.mode==='eat'?R(.4,.55):R(.3,.5);
+ addP({k:'g',m:G.mode,x,y,z,vx:R(-.8,.8),vy:G.mode==='rise'?R(.8,1.8):R(-.3,.5),vz:R(-.8,.8),life:l,max:l,size:R(.24,.42),c:G.c[R(0,G.c.length)|0]||G.c[0],ang:R(-.35,.35),av:R(-1.5,1.5),ph:R(0,6.3)})}
+function glintStep(){const G=glintOf();if(!G)return;const lo=time-DT*2.5,qk=quality?1:.6;let i=trail.length;while(i>0&&!trail[i-1].g&&trail[i-1].t>lo)i--;
+ for(;i<trail.length;i++){const q=trail[i],p=trail[i-1];q.g=1;if(!p||p.id!==q.id)continue;GLN.acc+=Math.min(1.5,Math.hypot(q.b[0]-p.b[0],q.b[1]-p.b[1],q.b[2]-p.b[2]))*G.n*qk;while(GLN.acc>=1){GLN.acc--;const u=SRINK.rnd(.85,1.2);/* por fuera del filo, para que se vean */glintAt(G,lerp(q.a[0],q.b[0],u),lerp(q.a[1],q.b[1],u),lerp(q.a[2],q.b[2],u))}}
+ /* armas a distancia: los suelta lo que disparas */
+ const W=weapon();if(W.tap||W.charge==='stream')for(const p of PROJ){if(!p.direct||p.ghost)continue;p.gl=(p.gl??.6)+Math.min(1,Math.hypot(p.vx,p.vy||0,p.vz)*DT)*G.n*SRINK.GLINT.shot*qk;if(p.gl>=1){p.gl--;glintAt(G,p.x,p.y,p.z)}}}
+/* remate de la legendaria Divina (una corona de rayos de sol) y de la Terrorífica (un zarpazo): en el último golpe del combo, un cargado o un picado; uno por golpe */
+function glintFinish(a,q){const G=glintOf();if(!G||G.mode==='fall'||a&&a.gf||time-GLN.at<.3)return;if(a){const A=ATK[weapon().id];if(!(A&&a.type===A.seq[A.seq.length-1]||a.power>.5||a.type==='ka'||a.def.wave||a.def.slam||a.def.plunge))return;a.gf=1}GLN.at=time;INKV.finish(G.mode,q)}
 /* anillos e iaido */
 function ring(p,r,dur,o){INKV.ring(p,r,dur||.4,o)}
 /* onda de un enemigo o de un jefe: siempre roja, para no confundirla con las tuyas, que llevan el color de tu bendición */
@@ -2590,7 +2604,7 @@ function updateAttack(){
  }
  if(a.t>=T1){a.dirL=dirAt(a.ang,d.tilt);a.handL=add3(PIVOT,mul3(a.dirL,.4))}
  if(a.t>T1&&a.t-DT<=T2){
-  if(a.t-DT<=T1){/* el mismo dibujo que en los golpes con clip (inkHitStep) */const L=[d.a0,(d.a0+d.a1)/2,d.a1].map(an=>{const dl=dirAt(an,d.tilt);return[PIVOT,dl,add3(PIVOT,mul3(dl,d.reach))]}),kd=d.spin?'spin':SRINK.kind(L),bd=dirW(P.yaw,L[1][1]);INKV.stroke(kd,{p:[P.x,P.y,P.z],hand:toW(P,P.yaw,PIVOT),bd,tip:toW(P,P.yaw,L[1][2]),dir:dirW(P.yaw,nrm3(add3(L[2][2],mul3(L[0][2],-1)))),fwd:fwdW(),turn:1,reach:d.reach,pow:Math.max(a.power||0,W.blunt?.35:0),blunt:W.blunt})}
+  if(a.t-DT<=T1){/* el mismo dibujo que en los golpes con clip (inkHitStep) */const L=[d.a0,(d.a0+d.a1)/2,d.a1].map(an=>{const dl=dirAt(an,d.tilt);return[PIVOT,dl,add3(PIVOT,mul3(dl,d.reach))]}),kd=d.spin?'spin':SRINK.kind(L),bd=dirW(P.yaw,L[1][1]);INKV.stroke(kd,{p:[P.x,P.y,P.z],hand:toW(P,P.yaw,PIVOT),bd,tip:toW(P,P.yaw,L[1][2]),dir:dirW(P.yaw,nrm3(add3(L[2][2],mul3(L[0][2],-1)))),fwd:fwdW(),turn:1,reach:d.reach,pow:Math.max(a.power||0,W.blunt?.35:0),blunt:W.blunt});glintFinish(a,{p:[P.x,P.y,P.z],tip:toW(P,P.yaw,L[1][2]),dir:dirW(P.yaw,nrm3(add3(L[2][2],mul3(L[0][2],-1)))),fwd:fwdW(),reach:d.reach})}
   if(d.spin){
    const steps=Math.max(1,Math.ceil(Math.abs(a.spinOff-prevOff)/.07));
    for(let i=1;i<=steps;i++){const t=i/steps,off=lerp(prevOff,a.spinOff,t),dl=dirAt(lerp(prevAng,a.ang,t),d.tilt),yw=P.yaw+off;
@@ -3957,7 +3971,7 @@ function inkKind(A,h){let K=INKK.get(h);if(K)return K;const lf=h.shape!=='sphere
 function inkHitStep(a,h,hi,t){
  const K=inkKind(a.kf,h);if(t<SRINK.hitAt(K.k,h))return;const F=a.ink||(a.ink=new Set());if(F.has(hi))return;F.add(hi);if(t>h.e+.12)return;
  const W=weapon(),fr=a.fr,w=kfWorld(fr),lf=h.shape!=='sphere'&&h.joint==='hL',hand=w.J[lf?5:7],bd=lf?dirW(P.yaw+fr.ry*D2R,SRKF.leftBlade(fr)):w.bd,rc=h.shape==='sphere'?.2:Math.max(.3,h.reach*(SM.rng||1)-.4);
- INKV.stroke(K.k,{p:[P.x,P.y,P.z],hand,bd,tip:h.shape==='sphere'?w.J[KF_JI[h.joint]??7]:add3(hand,mul3(bd,rc)),dir:dirW(P.yaw,K.dir),fwd:fwdW(),turn:K.turn,reach:rc,pow:Math.max(a.power||0,a.def.plunge?.6:0,W.blunt?.35:0),blunt:W.blunt});
+ const q={p:[P.x,P.y,P.z],hand,bd,tip:h.shape==='sphere'?w.J[KF_JI[h.joint]??7]:add3(hand,mul3(bd,rc)),dir:dirW(P.yaw,K.dir),fwd:fwdW(),turn:K.turn,reach:rc,pow:Math.max(a.power||0,a.def.plunge?.6:0,W.blunt?.35:0),blunt:W.blunt};INKV.stroke(K.k,q);glintFinish(a,q);
 }
 /* estela de una animación (r2-5): sigue la curva de la hoja con un punto cada pocos grados (SRKF.trailFrames), también entre dos fotogramas del juego. h: golpe del que sale (null = efecto Estela). Solo dibujo: a quién da lo decide kfHits */
 function kfTrail(a,h,t0,t1,pt,t){
@@ -6884,7 +6898,7 @@ function kgCodex(){const kami=KAMI_IDS.map(k=>{const K=KAMI[k];return`<div class
  const hg=Object.keys(HENGE).map(s=>`<div class="cx" style="--kc:${HENGE[s].c}"><b>${HENGE[s].k} ${HENGE[s].n}</b><span>${HENGE[s].d}</span><small>${KAMON_IDS.filter(k=>KAMON[k].set===s).map(k=>KAMON[k].ico+' '+KAMON[k].n).join(' · ')}</small></div>`).join('');
  const ta=Object.keys(TATARI).map(t=>`<div class="cx" style="--kc:${TATARI[t].c}"><b>${TATARI[t].k} ${t==='o'?'Ō':t[0].toUpperCase()+t.slice(1)}</b><span>${TATARI[t].d}</span></div>`).join('');
  const ar=Object.keys(TYPE_N).map(t=>`<div class="cx"><b>${TYPE_N[t]} · ${KAI[t].sk}</b><span>会 ×${String(KAI[t].m).replace('.',',')}: ${KAI[t].d}</span><small>⚒ ${TSUCHI[t].map(h=>h[1]+': '+h[2]).join(' · ')}<br>流 ${RYU[t][1]}: ${RYU[t][2]}</small></div>`).join('');
- const fj=`<div class="cx"><b>福 Rareza</b><span>${FJ.rarN.map((n,i)=>`<b style="color:${FJ.rarC[i]}">${n}</b> ×${String(FJ.rarM[i]).replace('.',',')}`).join(' · ')}</span><small>La rareza sube el daño y además la velocidad de ataque, la carga y la recarga del especial (+6/12/20 %). En la ofuda también sube los talismanes por toque (1·1·3 → 1·1·4 → 1·2·4 → 2·2·5), su alcance y su explosión (+15/30/50 %). Las armas iguales llenan la barra de fusión; las de otro tipo se cambian, se venden o se funden en acero; el botón bajo el de cambiar arma elige qué pasa con las del suelo: ✋ Manual (las iguales se fusionan y el resto pregunta), 魂 Auto-venta (se vende todo lo que pisas) o ⛓ Auto-forja (las iguales se fusionan y el resto se hace acero). El arma que acabas de soltar sigue igual, con su afilado, y durante esa oleada siempre te pregunta. Las sueltan zombis, arañas, monstruos, minijefes, onis y jefes.</small></div>`+`<div class="cx"><b>研 Afilado</b><span>${FJ.afi.map(a=>(a.k?a.k+' ':'')+a.n).join(' · ')}</span><small>Terrorífica: una estadística +60 % y otra −30 %. Divina: +50 % de daño y +20 % a todo.</small></div>`+Object.keys(FJ.st).map(k=>`<div class="cx" style="--kc:${FJ.st[k].c}"><b>${FJ.st[k].k} ${FJ.st[k].n}</b><span>${FJ.st[k].d}</span></div>`).join('')+`<div class="cx"><b>⛏ Menas</b><span>Rocas con vetas incrustadas en las paredes de las terrazas, sin marca: hay que buscarlas. Cada oleada salen 2-3 más y se quedan hasta que las rompes (3 golpes, dash o disparo). Dentro puede haber piedra de afilar, almas, acero, oro… o nada. Las piedras también las dan los minijefes.</span></div>`;
+ const fj=`<div class="cx"><b>福 Rareza</b><span>${FJ.rarN.map((n,i)=>`<b style="color:${FJ.rarC[i]}">${n}</b> ×${String(FJ.rarM[i]).replace('.',',')}`).join(' · ')}</span><small>La rareza sube el daño y además la velocidad de ataque, la carga y la recarga del especial (+6/12/20 %). En la ofuda también sube los talismanes por toque (1·1·3 → 1·1·4 → 1·2·4 → 2·2·5), su alcance y su explosión (+15/30/50 %). Las armas iguales llenan la barra de fusión; las de otro tipo se cambian, se venden o se funden en acero; el botón bajo el de cambiar arma elige qué pasa con las del suelo: ✋ Manual (las iguales se fusionan y el resto pregunta), 魂 Auto-venta (se vende todo lo que pisas) o ⛓ Auto-forja (las iguales se fusionan y el resto se hace acero). El arma que acabas de soltar sigue igual, con su afilado, y durante esa oleada siempre te pregunta. Las sueltan zombis, arañas, monstruos, minijefes, onis y jefes. Se reconoce por los destellos al golpear: la común no suelta, la rara unos pocos azules, la épica morados, y la legendaria dorados y del color de tu bendición.</small></div>`+`<div class="cx"><b>研 Afilado</b><span>${FJ.afi.map(a=>(a.k?a.k+' ':'')+a.n).join(' · ')}</span><small>Terrorífica: una estadística +60 % y otra −30 %. Divina: +50 % de daño y +20 % a todo. Cuanto mejor afilada, más destellos. Legendaria y Divina: la estela lleva luz, los destellos suben al cielo y el golpe final abre una corona de rayos. Legendaria y Terrorífica: se abren ojos en la estela, el arma se traga los destellos y el golpe final deja un zarpazo.</small></div>`+Object.keys(FJ.st).map(k=>`<div class="cx" style="--kc:${FJ.st[k].c}"><b>${FJ.st[k].k} ${FJ.st[k].n}</b><span>${FJ.st[k].d}</span></div>`).join('')+`<div class="cx"><b>⛏ Menas</b><span>Rocas con vetas incrustadas en las paredes de las terrazas, sin marca: hay que buscarlas. Cada oleada salen 2-3 más y se quedan hasta que las rompes (3 golpes, dash o disparo). Dentro puede haber piedra de afilar, almas, acero, oro… o nada. Las piedras también las dan los minijefes.</span></div>`;
  const dg=`<div class="cx" style="--kc:#ffd23a"><b>箱 Cofres</b><span>Matar llena la barra 箱 del marcador; al llenarse aparece un cofre en el suelo (marca roja 箱). Pisarlo lo abre: un objeto 具 nuevo o uno que ya tienes sube de nivel (1-5, como mucho ${CH.slots} distintos). Los jefes dejan un cofre dorado con 3.</span><small>変 Transformación: dos objetos de la misma pareja a nivel ${CH.recLv} → te transformas, igual que con 3 emblemas. Solo 2 a la vez: un 3.º completo mejora al principal (+10 % de daño).</small></div>`+DOGU_IDS.map(id=>{const O=DOGU[id],s=chSet(id),o=DGREC[s].find(q=>q!==id);return`<div class="cx" style="--kc:${O.c}"><b>${O.ico} ${O.k} ${O.n}</b><span>${O.d} por nivel</span><small>Pareja: ${DOGU[o].ico} ${DOGU[o].n} → ${HENGE[s].k} ${HENGE[s].n}</small></div>`}).join('');
  return`<h3>⛩ Los 8 dioses</h3>${kami}<h3>結 Dúos</h3>${duo}<h3>変 Transformaciones</h3>${hg}<h3>箱 Cofres y objetos 具</h3>${dg}<h3>祟 Campeones</h3>${ta}<h3>⚔ Armas</h3>${ar}<h3>鍛 Forja</h3>${fj}<h3>極 Despertar</h3>${shinCodex()}<h3>難 Sellos de calamidad</h3>${calCodex()}${fusBook()}`}
 
@@ -7455,7 +7469,7 @@ function step(){
   comboT-=DT;if(comboT<=0)combo=0;if(state==='dead'){deadT+=DT;deadAct()}
  }
  bannerT=Math.max(0,bannerT-DT);
- updateParts();updFly();updDism();
+ glintStep();updateParts();updFly();updDism();
  for(const g of ghostsArr)g.life-=DT;ghostsArr=ghostsArr.filter(g=>g.life>0);
  INKV.step(DT);
  shake*=.88;fovKick*=.88;dmgFlash=Math.max(0,dmgFlash-DT);comboPop=Math.max(0,comboPop-DT*4);

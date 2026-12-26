@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import * as THREE from 'three';
 import fs from 'node:fs';
-import { CELL, COLS, ROWS, TRAIL, textures, ribbon, stamps, points, kind, hitKind, hitAt, recipes } from '../../src/engine/ink-vfx.js';
+import { CELL, COLS, ROWS, TRAIL, textures, ribbon, stamps, points, kind, hitKind, hitAt, recipes, glint, GLINT } from '../../src/engine/ink-vfx.js';
 
 /* barrido de la hoja: de a0 a a1 grados en un plano (u, v), con la mano quieta */
 const sweep = (a0, a1, u, v, n = 10, R = 1.4) => Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180, d = [0, 1, 2].map((j) => u[j] * Math.cos(a) + v[j] * Math.sin(a)), h = [0, 1.2, 0]; return [h, d, h.map((q, j) => q + d[j] * R)]; });
@@ -70,4 +70,23 @@ describe('los efectos dejan ver la pelea', () => {
   it('los avisos de peligro no se aclaran', () => { const S = mk(); S.peril('circle', [0, 0, 0], 0.5, { r: 2 }); expect(Math.max(...op(S))).toBeCloseTo(0.95); });
   it('cuantos más dibujos a la vez, más transparentes, pero nunca desaparecen', () => { const f = (n) => { const S = mk(); for (let i = 0; i < n; i++) S.add({ c: 0, p: [0, 0, 0], s: 1 }); return op(S)[0]; }; expect(f(60)).toBeLessThan(f(5)); expect(f(170)).toBeGreaterThan(0.2); });
   it('la estela y las partículas también', () => { expect(ribbon(THREE, 10).mat.uniforms.uOp.value).toBeLessThanOrEqual(0.65); expect(points(THREE, { uScale: { value: 1 } }).uniforms.uOp.value).toBeLessThan(1); });
+});
+
+describe('destellos del arma según su rareza y su afilado', () => {
+  const B = [0.2, 0.9, 0.4], near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 0.02);
+  it('la común no suelta ninguno, esté como esté de afilada', () => { for (let a = 0; a < 7; a++) expect(glint(0, a, B).n).toBe(0); });
+  it('cuanto más rara, más destellos', () => { for (let a = 0; a < 7; a++) { expect(glint(1, a).n).toBeGreaterThan(0); expect(glint(2, a).n).toBeGreaterThan(glint(1, a).n); expect(glint(3, a).n).toBeGreaterThan(glint(2, a).n); } });
+  it('cuanto mejor afilada, más destellos', () => { for (const r of [1, 2, 3]) { for (const a of [1, 2, 3, 4]) expect(glint(r, a).n).toBeGreaterThan(glint(r, a - 1).n); expect(glint(r, 6).n).toBeGreaterThan(glint(r, 4).n); } });
+  it('rara azul, épica morada, legendaria dorada y del color de la bendición', () => {
+    for (const c of glint(1, 1, B).c) expect(c[2]).toBeGreaterThan(c[0] + 0.3);
+    for (const c of glint(2, 1, B).c) { expect(c[2]).toBeGreaterThan(c[1]); expect(c[0]).toBeGreaterThan(c[1]); }
+    const L = glint(3, 1, B).c; expect(L.some((c) => near(c, B))).toBe(true); expect(L.some((c) => c[0] > 0.9 && c[1] > 0.6 && c[2] < 0.5)).toBe(true);
+    expect(glint(3, 1).c.every((c) => c.length === 3)).toBe(true);
+  });
+  it('solo la legendaria Divina y la Terrorífica tienen lo suyo', () => {
+    expect(glint(3, 6).mode).toBe('rise'); expect(glint(3, 5).mode).toBe('eat');
+    for (let r = 0; r < 4; r++) for (let a = 0; a < 7; a++) if (!(r === 3 && a > 4)) expect(glint(r, a).mode).toBe('fall');
+  });
+  it('hay un tope de destellos vivos, más bajo en móvil', () => { expect(GLINT.max).toBeLessThanOrEqual(60); expect(GLINT.maxM).toBeLessThan(GLINT.max); });
+  it('los dos remates: una corona de rayos y un zarpazo, sin números rotos', () => { for (const m of ['rise', 'eat']) { const S = mk(); S.level = 2; S.finish(m, { p: [0, 0, 0], tip: [0, 1.2, 1.4], dir: X, fwd: Z, reach: 1.4 }); expect(S.list.length).toBeGreaterThan(1); expect(S.list.length).toBeLessThanOrEqual(12); for (let i = 0; i < 20; i++) S.step(1 / 60); S.draw(cam); for (const k of ['iP', 'iX', 'iY', 'iR', 'iK']) expect([...S.mesh.geometry.attributes[k].array].every(Number.isFinite)).toBe(true); } });
 });
