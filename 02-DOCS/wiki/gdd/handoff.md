@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-26T12:00:00+01:00
+timestamp: 2026-12-26T15:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-26T12:00:00+01:00
 
 ---
 
-## Ahora mismo · Efectos transparentes y con el color de su bendición (en `dev`, 26 dic 2026, Claude Code)
+## Ahora mismo · Destellos del arma según rareza y afilado (en `dev`, 26 dic 2026, Claude Code)
+- **Daniel:** pidió destellos por rareza y afilado, y algo especial para la legendaria Divina y la Terrorífica. Ficha: [vfx-tinta](../ftd/vfx-tinta.md).
+- **Construido:** común nada; rara azules; épica morados; legendaria dorados y del color de la bendición, también en la estela. Mejor afilada, más destellos. Divina: destellos que suben y corona de rayos. Terrorífica: ojos en la estela, destellos que el arma se traga y zarpazo. La ayuda de la forja lo explica.
+- **No tocado:** daño, alcance, ritmo, botones, animaciones, mapas y `main`.
+- **Sin probar:** Android, fps en móvil, gafas de verdad y multijugador.
+- **Aviso:** los números están en `GLINT` (`src/engine/ink-vfx.js`). Pasa `verify-destellos.mjs`, `verify-tinta.mjs` y `verify-estela.mjs`.
+- **Siguiente paso exacto:** Que Daniel vea en el móvil los destellos de cada rareza y las dos legendarias especiales, y diga si quiere más o menos. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.
+
+## Antes · Efectos transparentes y con el color de su bendición (en `dev`, 26 dic 2026, Claude Code)
 - **Daniel:** los efectos tapaban demasiado y no sabía si el color cambiaba con la bendición. Ficha: [vfx-tinta](../ftd/vfx-tinta.md).
 - **Construido:** los efectos dejan ver la pelea y se aclaran solos cuando hay muchos. Ataque, cargado, especial, dash y esquiva perfecta salen cada uno del color de su bendición. El filtro de papel ya no los vuelve grises. Las ondas de los jefes son siempre rojas. La ayuda del juego lo explica.
 - **No tocado:** daño, alcance, ritmo, botones, animaciones, mapas y `main`.
