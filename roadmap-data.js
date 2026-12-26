@@ -26,15 +26,15 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-27 00:30",
-    updatedBy: "Claude Code — talismanes de papel según el dios y la rareza (en dev)",
+    updatedAt: "2026-12-27 00:26",
+    updatedBy: "Claude Code — joystick bloqueado en iPhone y grulla sin fin (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "Que Daniel vea en el móvil los talismanes de cada dios y mande las láminas de las monturas; la primera, el dragón de Raijin. Falta su opinión del aguante en las paredes. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+    whereWeLeftOff: "Arreglados el joystick que se quedaba empujando en iPhone y la grulla que no acababa al abrir el menú (en dev). La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que se pruebe en el iPhone que fallaba, con el enlace de dev. Daniel decide si la grulla Legendaria lleva tope. Después, lo de antes: talismanes en el móvil, láminas de las monturas, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
     builtNow: [
       "2026-12-26 · Claude Code: Talismanes de papel: la ofuda lanza una figura distinta por dios, con el borde de su rareza y la estela de su bendición. Divina, fénix de oro; Terrorífica, cuervo con ojos en la estela. Mismo daño y mismo ritmo.",
       "2026-12-26 · Claude Code: Destellos del arma: común nada, rara azules, épica morados, legendaria dorados y del color de la bendición. Mejor afilada, más destellos. La legendaria Divina abre una corona de rayos y la Terrorífica abre ojos en la estela.",
@@ -672,6 +672,15 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-27 00:26",
+      agent: "Claude Code",
+      phase: "Fallos de jugadores",
+      done: "El joystick, la cámara y los botones se sueltan solos si el navegador pierde el dedo (iPhone), y siempre al pausar o salir de la página. La cruceta del mando ya no se queda pulsada tras un menú. La grulla no se alarga por abrir el menú a medio vuelo.",
+      notDone: "Sin probar en un iPhone de verdad. verify-xr sin pasar (falta iwer). La grulla Legendaria sigue sin límite: decide Daniel.",
+      next: "Que se pruebe en el iPhone que fallaba, con el enlace de dev. Daniel decide si la grulla Legendaria lleva tope. Después, lo de antes: talismanes en el móvil, láminas de las monturas, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+      files: ["index.html", "tests/e2e/verify-dedos.mjs", "02-DOCS/wiki/ftd/joystick-y-grulla.md"]
+    },
     {
       date: "2026-12-27 00:30",
       agent: "Claude Code",

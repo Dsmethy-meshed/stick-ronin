@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T00:30:00+01:00
+timestamp: 2026-12-27T00:26:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-27T00:30:00+01:00
 
 ---
 
-## Ahora mismo · Talismanes de papel según el dios y la rareza (en `dev`, 26 dic 2026, Claude Code)
+## Ahora mismo · Joystick bloqueado en iPhone y grulla sin fin (en `dev`, 27 dic 2026, Claude Code)
+- **Daniel:** pasó dos fallos que le contaron. Ficha: [joystick-y-grulla](../ftd/joystick-y-grulla.md).
+- **Construido:** el joystick, la cámara y los botones se sueltan solos si el navegador pierde el dedo, y siempre al pausar o salir de la página. La cruceta del mando ya no se queda pulsada tras un menú. La grulla dura lo que marcaba al montar, abras el menú que abras.
+- **No tocado:** cuánto dura la grulla (Legendaria sigue sin límite), botones, daño y `main`.
+- **Sin probar:** un iPhone de verdad y `verify-xr` (faltan `iwer` y `@iwer/sem` en el equipo).
+- **Aviso:** un control táctil nuevo que se mantenga pulsado debe usar `fGrab` y `fDrop`. Pasa `verify-dedos.mjs`.
+- **Siguiente paso exacto:** Que se pruebe en el iPhone que fallaba, con el enlace de dev. Daniel decide si la grulla Legendaria lleva tope. Después, lo de antes: talismanes en el móvil, láminas de las monturas, r2-7 (2 o 3 cámaras para que elija) y r2-8.
+
+## Antes · Talismanes de papel según el dios y la rareza (en `dev`, 26 dic 2026, Claude Code)
 - **Daniel:** mandó láminas de talismanes hechas con Gemini. Ficha: [talismanes-papel](../ftd/talismanes-papel.md).
 - **Construido:** la ofuda lanza figuras de papel que aletean, una por dios. El borde dice la rareza y la estela lleva el color de la bendición. Sin dios: avión, grulla o fénix. Divina: fénix de oro. Terrorífica: cuervo con ojos en la estela. El golpe deja la mancha de su dios.
 - **No tocado:** daño, alcance, ritmo, botones, animaciones, la grulla del especial, mapas y `main`.

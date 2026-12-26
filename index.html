@@ -2106,9 +2106,25 @@ const COL={player:new THREE.Color(0xf1ebe2),scarf:new THREE.Color(0xd1242c),rope
 const input={x:0,y:0,jumpP:false,atkP:false,dashP:false,hookP:false};const held={};const keys={};
 let joy=null,look=null;
 function press(k){if(k==='atk')input.atkN=Math.min(4,(input.atkN||0)+1);if(k==='jump')input.jumpP=true;if(k==='dash')input.dashP=true;if(k==='hook')input.hookP=true}
+/* DEDOS (27 dic 2026): Safari de iPhone (iOS 27) a veces no avisa al levantar un dedo, ni con pointerup ni con pointercancel, y el joystick se quedaba empujando solo hasta recargar.
+   Lo que agarra un dedo (joystick, cámara, botón) se apunta aquí con cómo soltarlo, y se suelta en cuanto ese dedo no está en la lista de dedos del navegador (e.touches), al abrir la pausa y al salir de la página. Un control táctil nuevo que se mantenga pulsado debe usar fGrab/fDrop. */
+const FING=new Map();
+function fGrab(e,off){FING.set(e.pointerId,{touch:e.pointerType==='touch',tid:null,x:e.clientX,y:e.clientY,off})}
+function fDrop(id){const f=FING.get(id);if(f){FING.delete(id);f.off()}}
+function fSync(e){
+ if(e.type==='touchstart')for(const t of e.changedTouches){
+  for(const[id,f]of[...FING])if(f.tid===t.identifier)fDrop(id);/* número reutilizado: el dedo de antes ya no está */
+  for(const f of FING.values())if(f.touch&&f.tid===null&&Math.hypot(f.x-t.clientX,f.y-t.clientY)<24){f.tid=t.identifier;break}}
+ const live=new Set(Array.from(e.touches,t=>t.identifier));
+ for(const[id,f]of[...FING])if(f.touch&&(f.tid===null?!live.size:!live.has(f.tid)))fDrop(id);
+}
+for(const k of['touchstart','touchend','touchcancel'])addEventListener(k,fSync,{capture:true,passive:true});
+function fAll(){for(const id of[...FING.keys()])fDrop(id);for(const k in held)held[k]=false;for(const k in keys)keys[k]=false}
+addEventListener('blur',fAll);addEventListener('pagehide',fAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)fAll()});
 function bindBtn(el,k){
- el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();if(state!=='play')return;el.classList.add('on');press(k);held[k]=true;try{el.setPointerCapture(e.pointerId)}catch(_){}});
- const up=()=>{el.classList.remove('on');held[k]=false};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ const up=()=>{el.classList.remove('on');held[k]=false},end=e=>{FING.delete(e.pointerId);up()};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();if(state!=='play')return;el.classList.add('on');press(k);held[k]=true;fGrab(e,up);try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
 }
 bindBtn($('bAtk'),'atk');bindBtn($('bJump'),'jump');bindBtn($('bDash'),'dash');bindBtn($('bHook'),'hook');
 {const b=$('bDash');b.addEventListener('pointerdown',e=>{SPDRAG={x0:e.clientX,y0:e.clientY,dx:0,dy:0}});b.addEventListener('pointermove',e=>{if(SPDRAG&&held.dash){SPDRAG.dx=e.clientX-SPDRAG.x0;SPDRAG.dy=e.clientY-SPDRAG.y0}});b.addEventListener('pointerup',()=>{setTimeout(()=>{SPDRAG=null},50)})}
@@ -2117,16 +2133,16 @@ $('wbtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagatio
 const cvs=renderer.domElement;
 cvs.addEventListener('pointerdown',e=>{
  e.preventDefault();initAudio();if(state!=='play')return;const x=e.clientX,y=e.clientY;
- if(x<innerWidth*.45&&!joy){joy={id:e.pointerId,sx:x,sy:y,x,y};const j=$('joy');j.style.display='block';j.style.left=x+'px';j.style.top=y+'px';$('hint').style.display='none'}
- else if(!look){look={id:e.pointerId,x,y,sx:x,sy:y,t:performance.now()}}
+ if(x<innerWidth*.45&&!joy){joy={id:e.pointerId,sx:x,sy:y,x,y};const j=$('joy');j.style.display='block';j.style.left=x+'px';j.style.top=y+'px';$('hint').style.display='none';fGrab(e,()=>{joy=null;$('joy').style.display='none'})}
+ else if(!look){look={id:e.pointerId,x,y,sx:x,sy:y,t:performance.now()};fGrab(e,()=>{look=null})}
 },{passive:false});
 addEventListener('pointermove',e=>{
  if(joy&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}
  else if(look&&e.pointerId===look.id){const dx=e.clientX-look.x,dy=e.clientY-look.y;look.x=e.clientX;look.y=e.clientY;camYaw-=dx*.0075;camPitch=clamp(camPitch+dy*.004,.55,1.3);lastLook=time}
 });
 function endPtr(e){
- if(joy&&e.pointerId===joy.id){joy=null;$('joy').style.display='none'}
- if(look&&e.pointerId===look.id){if(performance.now()-look.t<220&&Math.hypot(look.x-look.sx,look.y-look.sy)<12)press('atk');look=null}
+ if(look&&e.pointerId===look.id&&performance.now()-look.t<220&&Math.hypot(look.x-look.sx,look.y-look.sy)<12)press('atk');
+ fDrop(e.pointerId);
 }
 addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);
 cvs.addEventListener('contextmenu',e=>e.preventDefault());
@@ -2249,7 +2265,7 @@ function pollPad0(gp){
  pad.lx=axV(gp,CTRL.ax.lx);pad.ly=axV(gp,CTRL.ax.ly);pad.rx=axV(gp,CTRL.ax.rx);pad.ry=axV(gp,CTRL.ax.ry);
  if(rebind&&rebind.dev==='pad'){const b=bs.findIndex((v,i)=>v&&!pad.prev[i]);if(b>=0){for(const a in CTRL.pad)if(CTRL.pad[a]===b)CTRL.pad[a]=-1;CTRL.pad[rebind.a]=b;CTRL.customPad=gp.id;rebind=null;saveCtrl();renderKeys()}pad.prev=bs;return}
  const keysOpen=$('keys').style.display==='block';if(keysOpen&&tick%10===0)updPadDiag();
- if(menuPad(gp,bs)){pad.lx=pad.ly=pad.rx=pad.ry=0;pad.prev=bs;return}
+ if(menuPad(gp,bs)){pad.lx=pad.ly=pad.rx=pad.ry=0;for(const a in CTRL.pad)if(('k_'+a)in pad)pad['k_'+a]=false;/* soltada dentro del menú, la cruceta se quedaba empujando */pad.prev=bs;return}
  if(CTRL.ax.hat>=0){const h=hatDir(gp.axes[CTRL.ax.hat]);pad.k_u=h===7||h===0||h===1;pad.k_r=h>=1&&h<=3;pad.k_d=h>=3&&h<=5;pad.k_l=h>=5&&h<=7}
  for(const a in CTRL.pad){const b=CTRL.pad[a];if(b<0||b>=bs.length)continue;const now=!!bs[b],was=!!pad.prev[b];
   if(now!==was){if(a==='u'||a==='d'||a==='l'||a==='r'||a==='cl'||a==='cr'||a==='cu'||a==='cd'){if(!(CTRL.ax.hat>=0&&'udlr'.includes(a)))pad['k_'+a]=now}
@@ -2257,7 +2273,7 @@ function pollPad0(gp){
    if(a==='jump'||a==='atk'||a==='dash'||a==='hook')held[a]=now||!!keys[a]}}
  pad.prev=bs}
 function updPadDiag(){const d=document.getElementById('padDiag');if(!d)return;d.textContent=pad.on?`${pad.id}\nmapeo: ${pad.map} · ${pad.nb} botones · ${pad.na} ejes\npulsados: ${pad.live&&pad.live.length?pad.live.join(', '):'—'}\nejes: ${(pad.axes||[]).join('  ')}`:(padErr?'Error del navegador: '+padErr:'No se detecta ningún mando. Pulsa un botón del mando con esta ventana activa.')}
-function pauseGame(){if(state!=='play')return;state='pause';for(const k in held)held[k]=false;for(const k in keys)keys[k]=false;hudShow(false);const o=$('ov');o.style.display='flex';
+function pauseGame(){if(state!=='play')return;state='pause';fAll();hudShow(false);const o=$('ov');o.style.display='flex';
  o.innerHTML=`<div class="sr-shell" style="width:min(360px,92vw)"><div class="sr-brand"><h1 style="font-size:clamp(30px,8vw,44px)">PAUSA</h1><span class="sr-hanko" aria-hidden="true">休</span></div><h2>${TRAIN&&TRAIN.mp?'Sala '+NET.code+(NET.host?' · Anfitrión':''):TRAIN?'Dojo de entrenamiento':'Oleada '+wave+' · '+kills+' bajas'}</h2><button class="sr-cta" id="bResume" type="button">${UI_ICO.play} CONTINUAR</button>${window.XRS&&XRS.on?'<button class="edl" id="bArPlace" type="button" style="width:100%">📍 Dibujar otra zona de juego</button><button class="edl" id="bArUp" type="button" style="width:100%">⬆ Subir el mapa</button><button class="edl" id="bArDn" type="button" style="width:100%">⬇ Bajar el mapa</button><button class="edl" id="bArScan" type="button" style="width:100%">🏠 Volver a escanear la habitación</button><button class="edl" id="bArFol" type="button" style="width:100%">👁 Seguir al rōnin: '+(XRS.followMode===false?'no':'sí')+'</button><button class="edl" id="bArExit" type="button" style="width:100%">🥽 Salir de la Mesa AR</button>':''}${TRAIN&&TRAIN.mp&&NET.host&&!(NET.match&&NET.match.on)?'<button class="edl primary" data-mp="hunt" type="button" style="width:100%">⚔ Empezar Cacería</button>':''}${TRAIN&&TRAIN.mp&&NET.host&&NET.match&&NET.match.on?'<button class="edl" data-mp="endhunt" type="button" style="width:100%">Terminar la Cacería</button>':''}<div class="sr-actions"><button class="edl" id="bKeys2" type="button">${UI_ICO.gear} Ajustes</button><button class="edl" id="bToMenu" type="button">${TRAIN&&TRAIN.mp?'Salir de la sala':'Menú principal'}</button></div>${verTag()}<p style="font-size:12px;color:var(--washi-muted);margin-top:6px">${TRAIN&&TRAIN.mp?(NET.host?'Si sales, la sala se cierra para todos.':''):TRAIN?'':'La partida se guarda al superar cada oleada.'}</p></div>`}
 function resumeGame(){if(state!=='pause')return;$('ov').style.display='none';state='play';hudShow(true)}
 function goMenu(){if(NET.on)mpLeave();if(SIEGE.on)siegeStop();SIEGE.held=null;SIEGE.feathers.length=0;SIEGE.hits.length=0;siegeUI(false);closeSettings();state='title';TRAIN=null;$('dojo').style.display='none';{const k=$('kgo');if(k)k.style.display='none'}resetGame();showTitle();hudShow(false)}
@@ -7179,7 +7195,7 @@ function otpBoom(fall,a){const q=ofuCur(),R=Math.min(OTP.rMax,OTP.r+fall*OTP.rF)
  ring(c,R,.4);ring(c,R*.55,.28);dust(c,12,2.5,true);sfx('boom');shake=Math.max(shake,.24);hitstop=Math.max(hitstop,.05);kgVib(20);
  for(const z of zs){if(!z.alive||z.iaiT>0)continue;const dx=z.x-c[0],dz=z.z-c[2],d=Math.hypot(dx,dz);if(d>R+(z.r||.3)||z.y>c[1]+2||z.y+(z.h||1.8)<c[1]-.6)continue;const k=1/(d||1);procKill(z,[dx*k*6,6,dz*k*6],true,true,dm)}}
 function otpDraw(){const O=P.otp;if(!O)return;const gy=otpGround(),u=clamp(O.t/O.T,0,1),y=P.y+1-(P.y+1-gy)*u*u,L=ofuLook(),sn=Math.sin(P.yaw),cs=Math.cos(P.yaw);PAP.put({p:[P.x,y,P.z],v:[sn*.6,-1,cs*.6],look:L,t:.2+O.t,sd:1,run:0,hist:[0,1,2,3,4,5].map(i=>[P.x-sn*.12*i,Math.min(P.y+1.3,y+.25*i),P.z-cs*.12*i])});INKV.put({c:IK.remolino,p:[P.x,gy+.06,P.z],face:'ground',s:.9+.6*u,rot:-time*7,r:L.ink,k:L.dk})}
-// ===== OFUDA: grulla de papel 折鶴 (especial). Vuela libre 4 s; especial otra vez = saltas y la grulla se lanza al enemigo más cercano y explota =====
+// ===== OFUDA: grulla de papel 折鶴 (especial). Vuela libre según su rareza (CRN.t); especial otra vez = saltas y la grulla se lanza al enemigo más cercano y explota =====
 /* vuelo por rareza (común, rara, épica, legendaria = sin límite); en la grulla solo los fx primeros básicos (un combo 1·1·3) llevan los efectos de impacto de las bendiciones */
 const CRN={t:[2,3,4.5,Infinity],fx:3,h:2.6,sp:11,acc:5,boomR:3.2,boomDmg:4.5,birdSp:18,birdT:2.5};
 const craneG=(()=>{const g=new THREE.Group(),paper=new THREE.MeshLambertMaterial({color:0xf3efe6,side:THREE.DoubleSide,flatShading:true}),red=new THREE.MeshLambertMaterial({color:0xc8102e,side:THREE.DoubleSide});
@@ -7191,13 +7207,13 @@ const craneG=(()=>{const g=new THREE.Group(),paper=new THREE.MeshLambertMaterial
  g.scale.setScalar(1.5);g.visible=false;scene.add(g);return g})();
 let BIRD=null;
 const craneT=()=>CRN.t[kgOn()&&RUN.wpn[wIdx]&&RUN.wpn[wIdx].type==='ofuda'?RUN.wpn[wIdx].rar||0:0];
-function craneStart(dir){P.ofC=0;P.crane={n:0,t:0,vx:Math.sin(dir)*4,vz:Math.cos(dir)*4};P.atk=null;P.charge=null;P.onGround=false;P.vy=7;P.dashT=0;craneG.visible=true;BIRD=null;
+function craneStart(dir){P.ofC=0;P.crane={n:0,t:0,T:craneT(),vx:Math.sin(dir)*4,vz:Math.cos(dir)*4};P.atk=null;P.charge=null;P.onGround=false;P.vy=7;P.dashT=0;craneG.visible=true;BIRD=null;
  ring([P.x,P.y,P.z],1.8,.35);for(let q=0;q<14;q++)addP({k:'s',x:P.x+rand(-.6,.6),y:P.y+rand(.2,1.2),z:P.z+rand(-.6,.6),vx:rand(-2,2),vy:rand(1,4),vz:rand(-2,2),life:.5,max:.5,size:.08,c:q%3?[.95,.93,.88]:[.8,.06,.12]});sfx('whoosh');sfx('ready');banner('鶴 GRULLA '+(craneT()===Infinity?'∞':String(craneT()).replace('.',',')+' s'))}
 function craneStep(md){const C=P.crane;C.t+=DT;if(P.dead||weapon().special!=='crane'){craneEnd(false);return}
  const tx=md.m>.2?md.x*CRN.sp:0,tz=md.m>.2?md.z*CRN.sp:0,k=Math.min(1,CRN.acc*DT);C.vx+=(tx-C.vx)*k;C.vz+=(tz-C.vz)*k;P.vx=C.vx;P.vz=C.vz;
  const gy=groundAt(P.x,P.y+.5,P.z),ty=gy+CRN.h+Math.sin(C.t*4)*.15;P.vy=(ty-P.y)*5;P.floatT=0;P.onGround=false;
  if(Math.hypot(C.vx,C.vz)>.8){const yw=Math.atan2(C.vx,C.vz);P.heading=yw;if(!P.atk&&!(P.shotT>0))P.yaw=turnTo(P.yaw,yw,10*DT)}
- if(C.t>=craneT())craneEnd(true)}
+ if(C.t>=Math.min(C.T,craneT()))craneEnd(true)}/* C.T: lo que duraba al montar; subir la rareza a medio vuelo (menú del dojo, forja) no la alarga */
 function craneEnd(jump){if(!P.crane)return;P.crane=null;if(jump!==false){P.vy=9;P.floatT=.5;P.jumping=true;sfx('jump')}
  const t=nearestAlive(P.x,P.z,25);BIRD={x:P.x,y:P.y-.2,z:P.z,yaw:P.yaw,t:0,tg:t};sfx('swish');craneG.visible=true}
 function birdStep(){const B=BIRD;if(!B)return;B.t+=DT;const t=B.tg&&B.tg.alive?B.tg:(B.tg=nearestAlive(B.x,B.z,25));
@@ -7483,6 +7499,7 @@ function step(){
  if(input.atkN>0){input.atkP=true;input.atkN--}
  if(state==='play'){if(P.knockT>0){P.vx=P.kv[0];P.vz=P.kv[1]}mpProxyPush();if(P.held&&input.atkP)siegeMash();if(P.ride)karuraRideInput();if(P.teAir&&!(P.held||P.carried||P.ride))teAirStep();else if(P.teT>time&&input.jumpP&&KS.sty==='te'&&P.teE&&P.teE.alive&&Math.hypot(P.teE.x-P.x,P.teE.z-P.z)<4.5&&!P.grap&&!P.fly)teStart();else if(P.fly&&!(P.held||P.carried))flyStep();else if(!((SIEGE.on&&P.dead)||P.held||P.ride||P.carried))updatePlayer();mpProxyPop();
   if(P.knockT>0){P.knockT-=DT;P.vx=P.kv[0];P.vz=P.kv[1];P.kv[0]*=.97;P.kv[1]*=.97;if(P.onGround&&P.knockT<.3)P.knockT=0}}
+ else if(state==='pause'&&NET.on&&P.crane)P.crane.t+=DT;/* en una sala el menú no para la partida: la grulla tampoco se guarda */
  input.jumpP=input.atkP=input.dashP=input.hookP=false;
  if(state!=='title'){
   if(SIEGE.on){siegeAI();siegeStep()}else{updateZombies();updateSpiders();updateYokai();bossFx()}updateFalls();mpProxyPush('proj');updateSlashes();updateProj();mpProxyPop();kgStep();if(state==='play')updateLoot();for(const r of rags)updateRag(r);rags=rags.filter(r=>!r.dead&&(r.keep||r.convert||r.life<8));
