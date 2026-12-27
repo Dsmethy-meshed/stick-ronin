@@ -175,6 +175,7 @@ uniform float uRedK;
 uniform float uVign;
 uniform float uEdges;
 uniform float uFxKeep;
+uniform float uKeepA; // 1 = conserva la marca de los efectos (alfa) para quien pinte encima
 
 float linD(vec2 uv){
   float d = texture2D(tDep, uv).x;
@@ -262,7 +263,7 @@ void main(){
   float vig = smoothstep(0.36, 0.86, length(v * vec2(1.0, 1.15)));
   c = mix(c, c * vec3(0.76, 0.65, 0.54), vig * uVign);
 
-  gl_FragColor = vec4(c, 1.0);
+  gl_FragColor = vec4(c, mix(1.0, src.a, uKeepA));
 }
 `;
 
@@ -461,6 +462,7 @@ function createRuntime() {
         uVign: { value: C.vign },
         uEdges: { value: 1 },
         uFxKeep: { value: 0 },
+        uKeepA: { value: 0 },
       },
     });
 
@@ -540,8 +542,9 @@ function createRuntime() {
     }
   }
 
-  function render() {
-    if (!ok || !SR) return;
+  /* to: dónde deja la imagen (sin nada, la pantalla). Devuelve la profundidad de la escena, para poner niebla encima */
+  function render(to) {
+    if (!ok || !SR) return null;
     const r = SR.renderer;
     const s = SR.scene;
     const cam = SR.camera;
@@ -559,13 +562,15 @@ function createRuntime() {
       postMat.uniforms.uSakuraMode.value = mapId === 1 ? 1.0 : 0.0;
       postMat.uniforms.uNear.value = cam.near;
       postMat.uniforms.uFar.value = cam.far;
+      postMat.uniforms.uKeepA.value = to ? 1 : 0;
 
       r.setRenderTarget(rt);
       fxMask(true);
       r.render(s, cam);
       fxMask(false);
-      r.setRenderTarget(null);
+      r.setRenderTarget(to || null);
       r.render(postScene, postCam);
+      return rt.depthTexture || null;
     } catch (e) {
       fxMask(false);
       console.error('[sumie]', e);
@@ -575,7 +580,8 @@ function createRuntime() {
         r.setRenderTarget(null);
       } catch (_) {}
       applyScene();
-      r.render(s, cam);
+      if (!to) r.render(s, cam);
+      return null;
     }
   }
 

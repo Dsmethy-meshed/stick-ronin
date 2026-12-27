@@ -52,7 +52,8 @@
 ## 27 dic 2026
 - El mapa 1 son cuatro islas flotantes según la lámina de Daniel; sustituye al bosque de sakura. El vacío es de verdad: caer quita un 10 % de vida y los enemigos que caen mueren (Daniel).
 - Andando no te caes nunca, tú ni los enemigos: solo con salto, dash, especial o un golpe (decidido por el agente, para que en el móvil no sea un castigo).
-- En las islas siempre es de día, aunque la noche de niebla esté encendida.
+- En las islas siempre es de día, aunque la noche de niebla esté encendida. Allí la niebla es clara y no oscurece (Daniel pidió niebla en ese mapa).
+- Las sombras del sol se rehacen una imagen sí y otra no (Daniel). Se queda porque la imagen sale igual y ahorra entre 0,7 y 2,3 ms en un móvil simulado.
 - El editor de mapas en Blender se retira: solo editaba el bosque. No se borra.
 - La niebla de la noche se queda en el suelo: al subir a un tejado o a una copa no sube contigo (Daniel). Arriba queda un velo fino.
 - Una mejora de rendimiento de la lógica solo se queda si la misma partida, con la misma semilla, sale idéntica y gana más que el ruido (15 %).

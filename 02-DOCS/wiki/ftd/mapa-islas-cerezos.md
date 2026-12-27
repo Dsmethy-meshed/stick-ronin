@@ -17,7 +17,7 @@ Rehacer el mapa de sakura a partir de la lámina de Daniel: islas de roca sobre 
 ## Alcance aprobado (27 dic 2026, «Vacío de verdad»)
 - 78 × 78 m, cuatro islas (aldea, pagoda, huertos, árbol casa), cinco puentes y el barco volador.
 - Caer quita un 10 % de la vida, nunca mata y te devuelve al borde. Los enemigos que caen mueren y cuentan como baja; los jefes vuelven a tierra.
-- Siempre de día, aunque la noche de niebla esté encendida.
+- Siempre de día, aunque la noche de niebla esté encendida. Desde el 27 dic 2026, con ella hay una niebla clara que no oscurece (Daniel): [noche-de-niebla](noche-de-niebla.md).
 - Se conservan la dificultad (`FORH`), los pétalos, los voladores y el desbloqueo en la oleada 20 de la ciudad.
 - sculta: puentes, muelles, barco, molinos, puestos, torii, vallas, faroles. Blender: terreno, casas, pagoda, árboles.
 - Rendimiento: no peor que el bosque anterior.

@@ -79,7 +79,7 @@ const rest = (async () => {
   /* 27 dic 2026, Daniel: también en las gafas. Allí va dentro de los materiales, sin esta pasada (se mira en verify-xr-efectos.mjs) */
   check('en la Mesa AR también, y sin la pasada de pantalla', x.a === true && x.b === true, JSON.stringify(x));
   await p.close();
-})();
+});
 
 /* 4 · la niebla se queda en el terreno: al subir a un tejado o a una copa no sube contigo; en las terrazas sí la hay */
 const high = (async () => {
@@ -96,16 +96,45 @@ const high = (async () => {
   }
   await p.close();
 });
-/* 5 · Islas de los cerezos (mapa 1): siempre de día, aunque la noche esté encendida (Daniel aprobó el plano así, 27 dic 2026) */
+/* 5 · Islas de los cerezos (mapa 1): allí la niebla es de día (Daniel la pidió el 27 dic 2026; el mapa sigue siendo siempre de día).
+   Se apoya en cada isla y rebosa por los bordes, sin tapar el vacío, los balcones ni el color de los golpes; con y sin filtro de papel */
 const day = (async () => {
-  const p = await start({ viewport: { width: 320, height: 220 } });
+  const p = await start({ viewport: { width: 480, height: 300 } });
   await p.waitForFunction(() => { window.__e('MAP!==1&&setMap(1)'); return window.__e('CER.ready'); }, null, { timeout: 30000 });
-  const r = await p.ev(`wave=6;zs.length=0;__run(5);const now=performance.now(),clk=performance.now,rnd=Math.random;performance.now=()=>now;Math.random=()=>.5;__mode(0,1);placeCamera();draw();__px();const a=__px();__mode(1,1);draw();const b=__px(),on=mistOn();performance.now=clk;Math.random=rnd;setMap(0);__mode(1,1);const city=mistOn();return{on,city,a:a.lum,b:b.lum,gl:b.gl,err:window.__errs.n}`);
-  check('mapa 1 (islas): siempre de día, y la noche vuelve al salir', r.on === false && r.city === true && Math.abs(r.a - r.b) < 0.02 && r.a > 0.3 && r.gl === 0 && r.err === 0, JSON.stringify(r));
+  await p.ev(`window.__at=(x,z)=>{MSB=null;P.x=x;P.z=z;P.y=CER.L.floorAt(x,z)};window.__still=()=>{const now=performance.now(),clk=performance.now,rnd=Math.random;performance.now=()=>now;Math.random=()=>.5;return()=>{performance.now=clk;Math.random=rnd}};
+   /* cuánto cambia la imagen y, en los píxeles del vacío, cuánto dibujo de nubes queda (desvío de la luz) */
+   window.__void=()=>{const g=renderer.getContext(),w=g.drawingBufferWidth,h=g.drawingBufferHeight,o=[],v=new THREE.Vector3();for(let y=4;y<h;y+=9)for(let x=4;x<w;x+=9){v.set((x/w)*2-1,(y/h)*2-1,.5).unproject(camera).sub(camera.position).normalize();let hit=0;for(let t=2;t<70&&!hit;t+=.5){const a=camera.position.x+v.x*t,b=camera.position.y+v.y*t,c=camera.position.z+v.z*t;if(b<-2)break;const f=CER.L.floorAt(a,c);if(f&&b<f+2)hit=1}if(!hit)o.push(y*w+x)}return o};
+   /* cuánto del dibujo de a queda en b (1 = todo, 0 = nada). Por parecido, no por contraste: los jirones de niebla también hacen contraste */
+   window.__left=(a,b,V)=>{const l=(d,i)=>d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;let x=0,y=0,xy=0,xx=0;for(const i of V){const p=l(a,i),q=l(b,i);x+=p;y+=q;xy+=p*q;xx+=p*p}const n=V.length;return(xy-x*y/n)/(xx-x*x/n)}`);
+  for (const q of [0, 1, 2]) {
+    const r = await p.ev(`KGFX.qual=quality=${q};applyQuality();wave=6;zs.length=0;__at(-4,-15.4);__run(20);placeCamera();draw();inkScan();for(let i=0;i<25;i++)draw();const end=__still();
+     __mode(0,1);draw();__px();const a=__px();__mode(1,1);draw();__px();const b=__px(),on=mistOn(),dark=nightOn(),V=__void(),W=[];let n=0;
+     /* la niebla se mueve: se mira en ocho momentos, no en uno */
+     for(let i=0;i<8;i++){const T=1e5+i*7300;performance.now=()=>T;W.push(__left(a.d,__px().d,V))}W.sort((x,y)=>x-y);performance.now=()=>1e5;
+     for(let i=0;i<a.d.length;i+=4)if(Math.abs(a.d[i]-b.d[i])+Math.abs(a.d[i+1]-b.d[i+1])+Math.abs(a.d[i+2]-b.d[i+2])>24)n++;
+     /* un golpe rojo sobre el puente: igual de rojo con niebla que sin ella */
+     INKV.clear();const hit=()=>{INKV.clear();INKV.burst([P.x,P.y+1,P.z],1.4,{r:SRINK.RED,k:[.3,0,0]});for(const e of INKV.list){e.t=e.life*.3;e.wait=0}draw();return __px().red};__mode(0,1);const r0=hit();__mode(1,1);const r1=hit();INKV.clear();
+     __mode(0,1);draw();const c=__px();end();return{on,dark,a:a.lum,b:b.lum,n:n/(a.d.length/4),v:V.length,s1:W.reduce((x,y)=>x+y)/8,sm:W[0],r0,r1,same:__diff(a.d,c.d),gl:b.gl+c.gl,err:window.__errs.n,ok:!!(NIGHT&&NIGHT.ok)}`);
+    check(`islas, calidad ${q}: hay niebla y sigue siendo de día`, r.on && !r.dark && r.ok && r.n > 0.08 && r.b > r.a - 0.01 && r.b < r.a + 0.14, `luz ${r.a.toFixed(2)} → ${r.b.toFixed(2)} · cambia el ${(r.n * 100).toFixed(0)} %`);
+    check(`islas, calidad ${q}: el vacío se sigue viendo bajo el puente`, r.v > 40 && r.s1 > 0.28 && r.sm > 0.2, `${r.v} puntos · queda el ${(r.s1 * 100).toFixed(0)} % del dibujo, y en el peor momento el ${(r.sm * 100).toFixed(0)} %`);
+    check(`islas, calidad ${q}: los golpes conservan su color`, r.r0 > 120 && r.r1 > r.r0 * 0.8, `${r.r0} → ${r.r1} px rojos`);
+    check(`islas, calidad ${q}: sin errores y al apagarla todo como antes`, r.same <= 2 && r.gl === 0 && r.err === 0, `diferencia ${r.same} · ${r.gl} · ${r.err}`);
+    if (SHOTS) { await p.ev('__mode(1,1);placeCamera();draw();renderView()'); await shot(p, `mapa1q${q}`); }
+  }
+  /* la altura: el suelo de cada isla y de cada terraza, nunca los balcones del árbol casa; sobre el vacío, la de la isla de la que sales */
+  const h = await p.ev(`KGFX.qual=quality=1;applyQuality();let off=0;for(const s of CER.L.safe)off=Math.max(off,Math.abs(mistBase(s[0],s[2],s[1])-s[2]));
+   const alto=BOXES.filter(b=>b.walk&&b.y1-CER.L.floorAt((b.x0+b.x1)/2,(b.z0+b.z1)/2)>3).map(b=>[(b.x0+b.x1)/2,b.y1,(b.z0+b.z1)/2]);let gap=99;for(const q of alto)gap=Math.min(gap,q[1]-mistBase(...q));
+   __mode(1,1);__at(...CER.L.safe[0]);for(let i=0;i<60;i++){placeCamera();if(!i)draw();nightView()}const a=NIGHT.base;const s=CER.L.safe[0];let vx=s[0],vz=s[1];for(let r=1;r<40&&CER.L.floorAt(vx,vz);r++)for(let k=0;k<16;k++){const x=s[0]+Math.cos(k*.39)*r,z=s[1]+Math.sin(k*.39)*r;if(!CER.L.floorAt(x,z)&&Math.abs(x)<38&&Math.abs(z)<38){vx=x;vz=z;break}}
+   P.x=vx;P.z=vz;P.y=a+1;for(let i=0;i<60;i++){placeCamera();nightView()}return{n:CER.L.safe.length,off,alto:alto.length,gap,a,floor:CER.L.floorAt(s[0],s[1]),v:CER.L.floorAt(vx,vz),b:NIGHT.base}`);
+  check('islas: la niebla se apoya en cada isla y terraza', h.n > 200 && h.off < 0.06 && Math.abs(h.a - h.floor) < 0.05, JSON.stringify(h));
+  check('islas: los balcones quedan por encima, y saltando sobre el vacío la niebla no se hunde', h.alto > 0 && h.gap > 3 && h.v === 0 && Math.abs(h.b - h.a) < 0.05, JSON.stringify(h));
+  const c = await p.ev(`setMap(0);__mode(1,1);return[mistOn(),nightOn()]`);
+  check('al volver a la ciudad es de noche otra vez', c[0] && c[1], String(c));
   await p.close();
 });
 
-await Promise.all([maps([0, 2]), maps([3, 4]), day(), eyes(0, 3), eyes(1, 3), eyes(2, 3), rest, high()]);
+/* PART=islas pasa solo las islas de los cerezos (unos segundos) */
+await (process.env.PART === 'islas' ? day() : Promise.all([maps([0, 2]), maps([3, 4]), day(), eyes(0, 3), eyes(1, 3), eyes(2, 3), rest(), high()]));
 check('sin errores en la página', O.errs.length === 0, O.errs.slice(0, 3).join(' | '));
 await O.close();
 end();

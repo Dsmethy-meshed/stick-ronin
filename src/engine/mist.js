@@ -29,10 +29,12 @@ export const EYES = {
 const EYE_K = 1.3; // tamaño de todos los ojos a la vez
 
 /** Aspecto de la noche en cada mapa: amb = luz de la noche, fog = color de la niebla, moon = luz de la luna en la niebla,
-    dens = cuánta, h = cómo de deprisa se acaba hacia arriba, thin = bruma general. */
+    dens = cuánta, h = cómo de deprisa se acaba hacia arriba, thin = bruma general.
+    day = 1: niebla de día. No oscurece ni cambia la escena (amb no cuenta), solo pone la niebla encima, clara; la usan las islas de los cerezos.
+    fall: la niebla rebosa por los bordes y se deshace hacia abajo, en vez de llenar el vacío (0 = lo llena). */
 export const LOOKS = [
   { name: 'ciudad', amb: [0.2, 0.235, 0.33], fog: [0.34, 0.4, 0.52], moon: [0.26, 0.31, 0.42], dens: 0.3, h: 0.62, thin: 0.02 },
-  { name: 'bosque', amb: [0.23, 0.2, 0.32], fog: [0.42, 0.36, 0.52], moon: [0.28, 0.22, 0.36], dens: 0.28, h: 0.55, thin: 0.02 },
+  { name: 'islas', day: 1, amb: [1, 1, 1], fog: [1.24, 1.17, 1.2], moon: [0.25, 0.22, 0.17], dens: 0.2, h: 0.6, thin: 0.008, fall: 1 },
   { name: 'puerto', amb: [0.2, 0.25, 0.31], fog: [0.3, 0.4, 0.46], moon: [0.2, 0.29, 0.33], dens: 0.32, h: 0.5, thin: 0.02 },
   { name: 'fragua', amb: [0.5, 0.41, 0.38], fog: [0.36, 0.22, 0.17], moon: [0.2, 0.1, 0.06], dens: 0.26, h: 0.6, thin: 0.02 },
   { name: 'eclipse', amb: [0.3, 0.25, 0.28], fog: [0.31, 0.25, 0.28], moon: [0.21, 0.13, 0.15], dens: 0.3, h: 0.58, thin: 0.02 },
@@ -45,11 +47,15 @@ export const LEVELS = [
   { fog: 3, steps: 7, bloom: 3, lamps: 3, shafts: 0 },
   { fog: 2, steps: 10, bloom: 4, lamps: 5, shafts: 1 },
 ];
+const DAY_GLOW = 0.4; // de día, lo que brilla apenas se nota
 const MAX_L = 6; // faroles + la luz tenue del rōnin
 
 /** Velo fino que queda alrededor cuando estás por encima de la capa de niebla (azoteas, copas del bosque): `up` = metros sobre su base.
     Sin él, en lo alto no quedaría niebla ninguna; con tope, para que el rōnin se siga viendo limpio. */
 export const veilAt = (look, up) => look.thin * (1 + 2 * Math.min(1, Math.max(0, (up - 2.5) / 8)));
+
+/** ¿Ese mapa lleva la niebla de día? */
+export const isDay = (map) => !!(LOOKS[map] && LOOKS[map].day);
 
 export const MIST_CFG = { fog: 1, glow: 1 };
 const num = (v, d, lo, hi) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, +v)) : d);
@@ -209,10 +215,10 @@ if(srN.w>0.){
   for(int i=0;i<${AR_L};i++){vec3 q=w-srLP[i].xyz;float d=dot(q,q),a=max(0.,1.-d/(srLP[i].w*srLP[i].w));q=srLC[i]*(a*a/(1.+d*.3));li+=q;if(i>0)lf+=q;}
   vec3 c=gl_FragColor.rgb,al=mix(vec3(dot(c,vec3(.299,.587,.114))),c,.78);
   /* la sangre y el rojo de peligro no se pierden en la oscuridad */
-  c=mix(al*mix(vec3(1.),al,.22)*li*1.12,c*.62,clamp((c.r-max(c.g,c.b)*1.5)*3.,0.,1.)*.7);
+  if(srN.w<1.5)c=mix(al*mix(vec3(1.),al,.22)*li*1.12,c*.62,clamp((c.r-max(c.g,c.b)*1.5)*3.,0.,1.)*.7);
   /* niebla: lo que atraviesa la mirada hasta este punto, en una sola cuenta (sin pasos ni pasadas), con manchas que se mueven */
   float up=max(.3,normalize(cameraPosition-w).y),n=sin(w.x*.42+srNw.x+1.6*sin(w.z*.31+srNw.y))*sin(w.z*.47-srNw.y+1.6*sin(w.x*.27-srNw.x));
-  float fo=mix(.3,1.,smoothstep(1.,4.5,length(w.xz-srLP[0].xz))),F=1.-exp(-(srN.z*exp(-max(w.y-srN.x,0.)*srN.y)*(.12+2.1*smoothstep(-.25,.8,n))*fo+srNw.z)/up);
+  float fo=mix(.3,1.,smoothstep(1.,4.5,length(w.xz-srLP[0].xz))),F=1.-exp(-(srN.z*exp(-max(w.y-srN.x,0.)*srN.y+(srN.w>1.5?min(w.y-srN.x,0.):0.))*(.12+2.1*smoothstep(-.25,.8,n))*fo+srNw.z)/up);
   gl_FragColor.rgb=mix(c,srNf+lf*.35,F);
 }
 #endif`;
@@ -227,14 +233,14 @@ export function arNight(THREE) {
   /** q = { look (LOOKS), base (altura del suelo), focus, time, fog, glow, lamps, hit: { p, c, k } } o null para volver al papel */
   return (C.__srNight = { u, set(q) {
     const N = u.srN.value, W = u.srNw.value, P = u.srLP.value, K = u.srLC.value; if (!q) { N.w = 0; return; }
-    const A = q.look, t = q.time || 0, [x, y, z] = q.focus; N.x = q.base; N.y = A.h; N.z = A.dens * q.fog * AR_NIGHT.fog; N.w = 1; W.x = t * 0.16; W.y = t * 0.11; W.z = A.thin * q.fog * 2;
+    const A = q.look, t = q.time || 0, [x, y, z] = q.focus; N.x = q.base; N.y = A.h; N.z = A.dens * q.fog * AR_NIGHT.fog * (A.day ? AR_NIGHT.day : 1); N.w = A.day ? 2 : 1; W.x = t * 0.16; W.y = t * 0.11; W.z = A.thin * q.fog * 2;
     rgb(u.srNa.value, A.amb, AR_NIGHT.amb); rgb(u.srNf.value, A.fog.map((v, i) => { const c = (q) => q[i] * 0.75 + (q[0] + q[1] + q[2]) / 12, m = c(A.fog) * 0.68 + c(A.moon) * 0.8; return m; })); /* algo menos azul que en la pantalla: aquí se ve junto a la habitación */ P[0].set(x, y + 1.5, z, 6.5); K[0].set(0.36, 0.35, 0.37);
     const h = q.hit, g = h ? h.k * q.glow * 1.6 : 0; if (g > 0.01) { P[1].set(h.p[0], h.p[1], h.p[2], 6); K[1].set(h.c[0] * g, h.c[1] * g, h.c[2] * g); } else K[1].set(0, 0, 0);
     const L = pickLamps(q.lamps, x, z, AR_L - 2); for (let i = 0; i < AR_L - 2; i++) { const l = L[i]; if (!l) { K[i + 2].set(0, 0, 0); continue; } const k = l.k * (l.L[3] || 1) * (1 + 0.07 * Math.sin(t * 7 + l.L[0] * 3)); P[i + 2].set(l.L[0], l.L[1], l.L[2], 8); K[i + 2].set(1.15 * k, 0.62 * k, 0.26 * k); }
   } });
 }
-/** amb: la habitación tiene luz, así que la noche de la mesa es algo más clara; fog: cuánta niebla */
-export const AR_NIGHT = { amb: 1.6, fog: 1.3 };
+/** amb: la habitación tiene luz, así que la noche de la mesa es algo más clara; fog: cuánta niebla; day: cuánta más de día (clara sobre suelo claro se ve menos) */
+export const AR_NIGHT = { amb: 1.6, fog: 1.3, day: 1.6 };
 
 const QUAD_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 const COMMON = `
@@ -247,11 +253,12 @@ float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.005
 /* lo que da luz propia: la huella de los efectos en el alfa + fuego, faroles y grietas al rojo vivo por su color */
 const EMIT = `
 uniform float uHotR; /* 1 en el Eclipse: allí el rojo puro son grietas que brillan */
+uniform float uDay; /* 1 = niebla de día: solo dan luz los efectos, no la madera ni las flores al sol */
 float emit(vec4 s){
   float mx = max(s.r, max(s.g, s.b)), mn = min(s.r, min(s.g, s.b)), sat = (mx - mn) / max(mx, 0.02);
   float warm = smoothstep(0.16, 0.34, (s.g - s.b) / max(0.02, mx - mn)) * step(s.g, s.r);
   float fire = smoothstep(0.42, 0.72, sat) * mix(smoothstep(0.8, 0.93, s.r) * step(s.b * 4.0, s.r) * uHotR, smoothstep(0.62, 0.86, mx), warm);
-  return clamp(max(smoothstep(0.03, 0.55, 1.0 - s.a), fire * mix(0.62, 1.0, warm)), 0.0, 1.0);
+  return clamp(max(smoothstep(0.03, 0.55, 1.0 - s.a), fire * mix(0.62, 1.0, warm) * (1.0 - uDay)), 0.0, 1.0);
 }
 /* lo que se ve del suelo a través de un efecto: es gris, y el alfa dice cuánto puede ser. Se separa para que un tajo rojo sobre suelo claro no brille rosa */
 float under(vec4 s){ return min(min(s.r, min(s.g, s.b)), s.a * 0.8) * step(s.a, 0.985); }`;
@@ -260,7 +267,7 @@ const FOG_FS = `${COMMON}
 precision highp sampler3D;
 uniform sampler2D tDep; uniform sampler3D tN;
 uniform vec3 uCam, uFoc, uFog, uMoon, uWind;
-uniform float uBase, uH, uDens, uThin;
+uniform float uBase, uH, uDens, uThin, uFall;
 uniform vec4 uLP[${MAX_L}]; uniform vec3 uLC[${MAX_L}];
 #ifdef SHAFTS
 #include <packing>
@@ -272,7 +279,7 @@ float moonlit(vec3 p){
 }
 #endif
 float dens(vec3 p){
-  float g = exp(-max(p.y - uBase, 0.0) * uH);
+  float up = p.y - uBase, g = exp(up > 0.0 ? -up * uH : up * uFall);
   float n = texture(tN, p * vec3(0.055, 0.1, 0.055) + uWind).r * 0.66 + texture(tN, p * vec3(0.15, 0.22, 0.15) - uWind * 1.9).r * 0.34;
   float c = length((p - uFoc) * vec3(1.0, 0.7, 1.0));
   return uDens * (g * (0.05 + 3.4 * smoothstep(0.43, 0.68, n)) * mix(0.1, 1.0, smoothstep(1.2, 6.0, c)) + uThin);
@@ -283,6 +290,7 @@ void main(){
   /* solo se recorre la capa donde hay niebla */
   float top = uBase + 5.2, t0 = 0.0, t1 = L;
   if (uCam.y > top) t0 = r.y < -0.001 ? min(L, (top - uCam.y) / r.y) : L; else if (r.y > 0.001) t1 = min(L, (top - uCam.y) / r.y);
+  if (uFall > 0.0 && r.y < -0.001) t1 = max(t0, min(t1, (uBase - 3.0 / uFall - uCam.y) / r.y));
   float T = exp(-uDens * uThin * (L - (t1 - t0))), dt = (t1 - t0) / float(STEPS), j = ign(gl_FragCoord.xy);
   vec3 S = uFog * (1.0 - T);
   if (dt > 0.001) for (int i = 0; i < STEPS; i++) {
@@ -290,7 +298,7 @@ void main(){
     float a = exp(-dens(p) * dt);
     float lit = 0.72;
     #ifdef SHAFTS
-    lit = mix(0.72, moonlit(p), uShOn);
+    lit = mix(0.72, uFall > 0.0 ? 0.55 + 0.45 * moonlit(p) : moonlit(p), uShOn); /* de día la sombra dentro de la niebla es suave: entera parecía una mancha en el cielo */
     #endif
     vec3 li = uFog + uMoon * lit;
     for (int k = 0; k < ${MAX_L}; k++) { vec3 q = p - uLP[k].xyz; float d2 = dot(q, q), f = max(0.0, 1.0 - d2 / (uLP[k].w * uLP[k].w)); li += uLC[k] * (f * f / (1.0 + d2 * 0.4)); }
@@ -362,12 +370,13 @@ void main(){
   float un = under(s);
   c = mix(c, vec3(un) * li * 0.6 + (col - un) * (1.0 + 0.3 * uGlow), em);
   if (d > 0.99999) c = mix(uFog * 0.7, c, em);
+  c = mix(c, col, uDay);
 
   c = c * mix(F.a, 1.0, em * 0.72) + F.rgb * (1.0 - em * 0.86) + wide / (1.0 + wide * 1.4) * (1.0 - F.a) * 0.8 * uGlow;
   glow *= uGlow * 1.25; c += glow / (1.0 + glow * 1.15); /* lo pequeño (ojos, chispas) brilla entero; lo grande no se quema a blanco */
   vec2 v = vUv - 0.5;
-  c *= 1.0 - 0.42 * smoothstep(0.34, 0.86, length(v * vec2(1.0, 1.12)));
-  c = mix(c, 1.0 - exp(-c), smoothstep(0.75, 1.4, max(c.r, max(c.g, c.b))) * 0.5); /* lo muy brillante no se quema de golpe */
+  c *= 1.0 - 0.42 * smoothstep(0.34, 0.86, length(v * vec2(1.0, 1.12))) * (1.0 - uDay);
+  c = mix(c, 1.0 - exp(-c), smoothstep(0.75, 1.4, max(c.r, max(c.g, c.b))) * 0.5 * (1.0 - uDay)); /* lo muy brillante no se quema de golpe */
   gl_FragColor = vec4(c + (ign(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
 }`;
 
@@ -388,12 +397,12 @@ export function noise3(N = 32, seed = 7) {
   return out;
 }
 
-/** La pasada de noche. o: { THREE, renderer, scene, camera, sun, fx: () => materiales de efectos, getQuality, getMap }. */
+/** La pasada de noche (o de niebla de día). o: { THREE, renderer, scene, camera, sun, fx: () => materiales de efectos, getQuality, getMap, paint: (rt) => profundidad o null }. */
 export function createNight(o) {
   const { THREE, renderer: r, scene, camera } = o, V2 = (x = 1, y = 1) => new THREE.Vector2(x, y), V3 = () => new THREE.Vector3();
   const N = { ok: true, cfg: normalizeMist(null), level: -1, focus: [0, 0, 0], base: 0, lamps: [], time: 0, passes: 0, error: null };
   const lp = Array.from({ length: MAX_L }, () => new THREE.Vector4(0, -999, 0, 1)), lc = Array.from({ length: MAX_L }, V3), ipv = new THREE.Matrix4(), sz = V2(0, 0), cur = V2(0, 0);
-  const hotR = { value: 0 };
+  const hotR = { value: 0 }, day = { value: 0 };
   let rt = null, fog = null, soft = null, chain = [], mats = null, noise = null, prevClear = true;
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(), qc = new THREE.Camera();
   quad.frustumCulled = false;
@@ -418,12 +427,12 @@ export function createNight(o) {
     for (let i = 0, a = 4; i < K.bloom; i++, a *= 2) chain.push(target(Math.max(2, Math.ceil(w / a)), Math.max(2, Math.ceil(h / a)), half));
     const U = { tCol: { value: rt.texture }, tDep: { value: rt.depthTexture }, uIPV: { value: ipv }, uCam: { value: V3() }, uFog: { value: V3() }, uLP: { value: lp }, uLC: { value: lc } };
     mats = {
-      fog: mat(FOG_FS, { ...U, tN: { value: noise }, uFoc: { value: V3() }, uMoon: { value: V3() }, uWind: { value: V3() }, uBase: { value: 0 }, uH: { value: 1 }, uDens: { value: 0 }, uThin: { value: 0 }, tSh: { value: null }, uShM: { value: new THREE.Matrix4() }, uShOn: { value: 0 } }, { STEPS: K.steps, ...(K.shafts ? { SHAFTS: 1 } : {}) }),
+      fog: mat(FOG_FS, { ...U, tN: { value: noise }, uFoc: { value: V3() }, uMoon: { value: V3() }, uWind: { value: V3() }, uBase: { value: 0 }, uH: { value: 1 }, uDens: { value: 0 }, uThin: { value: 0 }, uFall: { value: 0 }, tSh: { value: null }, uShM: { value: new THREE.Matrix4() }, uShOn: { value: 0 } }, { STEPS: K.steps, ...(K.shafts ? { SHAFTS: 1 } : {}) }),
       soft: mat(SOFT_FS, { tCol: { value: fog.texture }, uPx: { value: V2(1 / fw, 1 / fh) } }),
-      bright: mat(BRIGHT_FS, { tCol: { value: rt.texture }, uHotR: hotR, uPx: { value: V2(1 / w, 1 / h) } }),
+      bright: mat(BRIGHT_FS, { tCol: { value: rt.texture }, uHotR: hotR, uDay: day, uPx: { value: V2(1 / w, 1 / h) } }),
       down: mat(DOWN_FS, { tCol: { value: null }, uPx: { value: V2() } }),
       up: mat(UP_FS, { tCol: { value: null }, uPx: { value: V2() }, uK: { value: 1 } }),
-      final: mat(FINAL_FS, { ...U, uHotR: hotR, tFog: { value: soft.texture }, tGlow: { value: chain[0] ? chain[0].texture : null }, tWide: { value: chain.length ? chain[chain.length - 2].texture : null }, uFogPx: { value: V2(1 / fw, 1 / fh) }, uAmb: { value: V3() }, uGlow: { value: 1 }, uBloom: { value: chain.length ? 1 : 0 } }, q > 0 ? { SHARP: 1 } : {}),
+      final: mat(FINAL_FS, { ...U, uHotR: hotR, uDay: day, tFog: { value: soft.texture }, tGlow: { value: chain[0] ? chain[0].texture : null }, tWide: { value: chain.length ? chain[chain.length - 2].texture : null }, uFogPx: { value: V2(1 / fw, 1 / fh) }, uAmb: { value: V3() }, uGlow: { value: 1 }, uBloom: { value: chain.length ? 1 : 0 } }, q > 0 ? { SHARP: 1 } : {}),
     };
     mats.up.blending = THREE.CustomBlending; mats.up.blendSrc = mats.up.blendDst = THREE.OneFactor; mats.up.transparent = true;
     N.level = q; sz.set(w, h);
@@ -448,15 +457,15 @@ export function createNight(o) {
     ipv.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
     f.uCam.value.setFromMatrixPosition(camera.matrixWorld); z.uCam.value.copy(f.uCam.value);
     f.uFog.value.fromArray(A.fog).multiplyScalar(0.62); z.uFog.value.copy(f.uFog.value);
-    f.uMoon.value.fromArray(A.moon); f.uFoc.value.set(x, y + 0.9, w); f.uBase.value = N.base; f.uH.value = A.h; f.uDens.value = A.dens * c.fog; f.uThin.value = veilAt(A, y - N.base);
+    f.uMoon.value.fromArray(A.moon); f.uFoc.value.set(x, y + 0.9, w); f.uBase.value = N.base; f.uH.value = A.h; f.uFall.value = A.fall || 0; f.uDens.value = A.dens * c.fog; f.uThin.value = veilAt(A, y - N.base);
     f.uWind.value.set(N.time * 0.011, N.time * 0.004, N.time * 0.007);
-    z.uAmb.value.fromArray(A.amb); z.uGlow.value = c.glow;
-    hotR.value = A.name === 'eclipse' ? 1 : 0;
+    z.uAmb.value.fromArray(A.amb); z.uGlow.value = c.glow * (A.day ? DAY_GLOW : 1);
+    hotR.value = A.name === 'eclipse' ? 1 : 0; day.value = A.day ? 1 : 0;
     const S = o.sun && o.sun.shadow, on = !!(K.shafts && S && S.map && o.sun.castShadow);
     f.uShOn.value = on ? 1 : 0; f.tSh.value = on ? S.map.texture : null; if (on) f.uShM.value.copy(S.matrix);
     const L = pickLamps(N.lamps, x, w, K.lamps);
-    lp[0].set(x, y + 1.5, w, 6.5); lc[0].set(0.3, 0.29, 0.31); /* luz tenue que acompaña al rōnin: siempre se le ve */
-    for (let i = 1; i < MAX_L; i++) { const q = L[i - 1]; if (!q) { lp[i].set(0, -999, 0, 1); lc[i].set(0, 0, 0); continue; } const k = q.k * (q.L[3] || 1) * (1 + 0.07 * Math.sin(N.time * 7 + q.L[0] * 3) + 0.05 * Math.sin(N.time * 13 + q.L[2])); lp[i].set(q.L[0], q.L[1], q.L[2], 8); lc[i].set(1.15 * k, 0.62 * k, 0.26 * k); }
+    lp[0].set(x, y + 1.5, w, 6.5); lc[0].set(0.3, 0.29, 0.31).multiplyScalar(A.day ? 0 : 1); /* luz tenue que acompaña al rōnin: siempre se le ve */
+    for (let i = 1; i < MAX_L; i++) { const q = L[i - 1]; if (!q) { lp[i].set(0, -999, 0, 1); lc[i].set(0, 0, 0); continue; } const k = q.k * (q.L[3] || 1) * (1 + 0.07 * Math.sin(N.time * 7 + q.L[0] * 3) + 0.05 * Math.sin(N.time * 13 + q.L[2])) * (A.day ? DAY_GLOW : 1); lp[i].set(q.L[0], q.L[1], q.L[2], 8); lc[i].set(1.15 * k, 0.62 * k, 0.26 * k); }
   }
 
   /** Dibuja el fotograma. Devuelve false si la tarjeta no puede: el juego sigue con su estilo de siempre. */
@@ -469,9 +478,10 @@ export function createNight(o) {
       if (cur.x < 1 || cur.y < 1) return true;
       if (cur.x !== sz.x || cur.y !== sz.y || q !== N.level) build(cur.x, cur.y, q);
       N.passes = 0;
-      mask(true);
-      r.setRenderTarget(rt); r.render(scene, camera);
-      mask(false);
+      /* de día la escena puede llegar ya pintada con el filtro de papel (o.paint la deja en rt y devuelve su profundidad) */
+      const dep = isDay(o.getMap ? o.getMap() : 0) && o.paint ? o.paint(rt) : null;
+      if (!dep) { mask(true); r.setRenderTarget(rt); r.render(scene, camera); mask(false); }
+      mats.fog.uniforms.tDep.value = mats.final.uniforms.tDep.value = dep || rt.depthTexture;
       uniforms();
       pass(mats.fog, fog); pass(mats.soft, soft);
       if (chain.length) {
@@ -494,4 +504,4 @@ export function createNight(o) {
   return N;
 }
 
-if (typeof window !== 'undefined') window.SRMIST = { EYES, LOOKS, LEVELS, normalizeMist, pickLamps, eyeFrame, noise3, veilAt, createGlows, createNight, arNight, AR_NIGHT };
+if (typeof window !== 'undefined') window.SRMIST = { EYES, LOOKS, LEVELS, normalizeMist, pickLamps, eyeFrame, noise3, veilAt, isDay, createGlows, createNight, arNight, AR_NIGHT };

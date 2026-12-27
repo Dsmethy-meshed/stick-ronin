@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { arNight, EYES, LEVELS, LOOKS, eyeFrame, noise3, normalizeMist, pickLamps, veilAt } from '../../src/engine/mist.js';
+import { arNight, EYES, isDay, LEVELS, LOOKS, eyeFrame, noise3, normalizeMist, pickLamps, veilAt } from '../../src/engine/mist.js';
 
 const rig = (f) => JSON.parse(readFileSync(new URL(`../../models/${f}_rig.json`, import.meta.url), 'utf8'));
 const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
@@ -59,7 +59,7 @@ describe('noche en la Mesa AR', () => {
     expect(a.srN.value.x).toBe(3); expect(a.srN.value.w).toBe(1); expect(a.srLC.value[0].x).toBeGreaterThan(0); expect(a.srLP.value[1].x).toBe(1); expect(a.srLP.value[2].x).toBe(2);
     N.set(null); expect(a.srN.value.w).toBe(0);
   });
-  it('sin niebla (deslizador a 0) no queda niebla, pero sigue siendo de noche', () => { const N = arNight({ ShaderChunk: { fog_pars_fragment: '', fog_fragment: '' }, ShaderLib: { lambert: { uniforms: {} } }, Vector3: THREE.Vector3, Vector4: THREE.Vector4 }); N.set({ look: LOOKS[1], base: 0, focus: [0, 0, 0], time: 0, fog: 0, glow: 1, lamps: [] }); expect(N.u.srN.value.z).toBe(0); expect(N.u.srNw.value.z).toBe(0); expect(N.u.srN.value.w).toBe(1); });
+  it('sin niebla (deslizador a 0) no queda niebla, pero sigue siendo de noche', () => { const N = arNight({ ShaderChunk: { fog_pars_fragment: '', fog_fragment: '' }, ShaderLib: { lambert: { uniforms: {} } }, Vector3: THREE.Vector3, Vector4: THREE.Vector4 }); N.set({ look: LOOKS[2], base: 0, focus: [0, 0, 0], time: 0, fog: 0, glow: 1, lamps: [] }); expect(N.u.srN.value.z).toBe(0); expect(N.u.srNw.value.z).toBe(0); expect(N.u.srN.value.w).toBe(1); });
 });
 
 describe('faroles', () => {
@@ -89,6 +89,11 @@ describe('ajustes y niveles', () => {
     for (let q = 1; q < 3; q++) { expect(LEVELS[q].steps).toBeGreaterThan(LEVELS[q - 1].steps); expect(LEVELS[q].fog).toBeLessThan(LEVELS[q - 1].fog); expect(LEVELS[q].bloom).toBeGreaterThan(LEVELS[q - 1].bloom); }
     expect(LEVELS[0].bloom).toBe(0);
   });
+  it('solo las islas de los cerezos llevan niebla de día: clara, sin oscurecer y rebosando por los bordes', () => {
+    expect(LOOKS.map((_, i) => isDay(i))).toEqual([false, true, false, false, false]); expect(isDay(9)).toBe(false);
+    expect(LOOKS[1].amb).toEqual([1, 1, 1]); expect(Math.min(...LOOKS[1].fog)).toBeGreaterThan(1); expect(LOOKS[1].fall).toBeGreaterThan(0);
+  });
+  it('en la Mesa AR, la niebla de día avisa a los materiales de que no oscurezcan', () => { const C = { fog_pars_fragment: '', fog_fragment: '' }, N = arNight({ ShaderChunk: C, ShaderLib: { lambert: { uniforms: {} } }, Vector4: THREE.Vector4, Vector3: THREE.Vector3 }), q = { base: 0, focus: [0, 0, 0], time: 0, fog: 1, glow: 1, lamps: [] }; N.set({ ...q, look: LOOKS[1] }); expect(N.u.srN.value.w).toBe(2); N.set({ ...q, look: LOOKS[0] }); expect(N.u.srN.value.w).toBe(1); expect(C.fog_fragment).toContain('srN.w<1.5'); });
   it('hay un aspecto para cada mapa', () => { expect(LOOKS.length).toBe(5); for (const l of LOOKS) for (const v of [...l.amb, ...l.fog, ...l.moon, l.dens, l.h, l.thin]) expect(v).toBeGreaterThan(0); });
   it('arriba, lejos de la niebla, queda un velo fino que crece con la altura y tiene tope', () => {
     for (const l of LOOKS) { expect(veilAt(l, 0)).toBe(l.thin); expect(veilAt(l, 2)).toBe(l.thin); expect(veilAt(l, -3)).toBe(l.thin); expect(veilAt(l, 6)).toBeGreaterThan(l.thin); expect(veilAt(l, 40)).toBe(veilAt(l, 20)); }

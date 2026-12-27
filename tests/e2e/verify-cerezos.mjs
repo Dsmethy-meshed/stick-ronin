@@ -45,9 +45,9 @@ if (!SHOTS && !FPS) await ev(`window.requestAnimationFrame=()=>0`); // las prueb
 
 /* 1 · carga */
 if (part('carga')) {
-  let r = await ev(`const S=CER.L.start;return{map:MAP,ready:CER.ready,big:CER.big.length,boxes:BOXES.length,vis:CEREZOS.visible,start:__ok(S[0],S[1],S[2]),at:[P.x,P.y,P.z],S,safe:CER.L.safe.length,bound:BOUND,mh:MH().hp,name:MAPN[1],mist:mistOn(),errs:(window.__errs||{}).n||0}`);
+  let r = await ev(`const S=CER.L.start;return{map:MAP,ready:CER.ready,big:CER.big.length,boxes:BOXES.length,vis:CEREZOS.visible,start:__ok(S[0],S[1],S[2]),at:[P.x,P.y,P.z],S,safe:CER.L.safe.length,bound:BOUND,mh:MH().hp,name:MAPN[1],mist:nightOn(),day:SRMIST.isDay(MAP),errs:(window.__errs||{}).n||0}`);
   ok(r.map === 1 && r.ready && r.big > 20 && r.boxes > 400 && r.vis && r.start && Math.hypot(r.at[0] - r.S[0], r.at[2] - r.S[2]) < .5 && Math.abs(r.at[1] - r.S[1]) < .2 && r.safe > 200 && r.bound === 39 && r.mh > 2, 'las islas cargan: modelos, cajas, salida en tierra y dificultad propia', r);
-  ok(r.mist === false, 'siempre es de día: la noche de niebla no entra en este mapa', r);
+  ok(r.mist === false && r.day === true, 'siempre es de día: aquí la noche de niebla es solo niebla clara', r);
   r = await ev(`const miss=[...new Set(CER.L.P.map(q=>q.n))].filter(n=>!CER.names.has(n)&&!CER.names.has(n+'~copa'));return{miss,n:CER.names.size}`);
   ok(!r.miss.length && r.n > 40, 'todas las piezas del trazado están en el archivo de modelos', r);
 }
