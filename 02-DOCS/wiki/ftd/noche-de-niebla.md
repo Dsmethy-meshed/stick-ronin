@@ -40,12 +40,14 @@ Es una prueba de ambiente: tiene que poder encenderse y apagarse, y el estilo de
 - Si la tarjeta gráfica no puede con ella, vuelve sola al papel.
 
 ## Evidencia (27 dic 2026)
-- `tests/unit/mist.test.js`: 20 de 20. Todas las de módulos: 580 de 580.
+- `tests/unit/mist.test.js`: 20 de 20. Todas las de módulos, ya unidas con los modelos nuevos de armas: 642 de 642.
 - `node tests/e2e/verify-niebla.mjs`: 76 de 76. Cinco mapas sin errores; cada bicho, con la cámara delante, enseña ojos rojos de noche y con el papel; apagada, imagen idéntica (diferencia máxima 2 de 255); fallo simulado, vuelve al papel; en la Mesa AR no se usa.
-- Las que ya había, todas en verde: all, tinta, monturas, talismanes, destellos, ciudad, puerto, fragua, eclipse, c2, dojo-c2, marinos, laminas y despertar.
-- Fps en móvil simulado (412×915, CPU ×4, 90 zombis, calidad 1), alternando papel y noche tres veces: ciudad 36/63/52 con papel y 44/53/50 con noche; bosque 37/50/48 y 43/43/46. La primera medida de cada mapa es de arranque.
-- Coste gráfico a 2,7 millones de píxeles (RTX 3060 portátil): entre 0,1 y 0,6 ms más que el papel según la calidad.
-- **No ejecutado:** Android, iPhone y Quest de verdad; `verify-xr`; revisor independiente (repaso hecho por el mismo agente).
+- Las que ya había, todas en verde: all, tinta, monturas, talismanes, destellos, ciudad, puerto, fragua, eclipse, c2, dojo-c2, marinos, laminas, despertar, estela, katana y la Mesa AR (`verify-xr`).
+- **Coste en un móvil medio simulado** (412×915, calidad 1, CPU ×4, gráfica integrada Intel UHD, 60 zombis, misma escena congelada). Dibujar una imagen, papel → noche, en dos pasadas: ciudad 22,9 → 29,7 y 23,7 → 30,2 ms; bosque 30,2 → 33,9 y 24,7 → 32,3; Fragua 12,4 → 17,4 y 24,0 → 27,3; Puerto 15,6 → 21,2 y 33,0 → 29,2 (no concluyente); Eclipse 21,7 → 22,9 (una pasada). **La noche cuesta unos 3-8 ms por imagen.** En calidad 0, entre 0 y 3 ms.
+- La medida anterior (0,1-0,6 ms) era solo con una RTX 3060 de portátil: no vale para un móvil.
+- **En qué se va el tiempo** (ciudad, mismo equipo): cada paso de juego 7,9 ms (bosque 12,8) y se dan hasta 3 por imagen; preparar el dibujo 6,6 (9,7 con ojos); la escena 14,7, de los que unos 3 son las sombras; el papel 6,3 y la noche 7,9. Peleando sin parar salen unos 20 fps en la ciudad y 12 en el bosque, con noche o sin ella.
+- **Luces:** una ambiental y un sol con sombras, nada horneado. Las sombras se rehacen en cada imagen: unos 3 ms y 36-71 llamadas de dibujo.
+- **No ejecutado:** Android, iPhone y Quest de verdad; revisor independiente (repaso hecho por el mismo agente).
 
 ## Siguiente
 Que Daniel la pruebe en el móvil y diga si la quiere fija, solo en algunos mapas o fuera.
