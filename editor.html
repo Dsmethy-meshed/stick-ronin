@@ -294,7 +294,7 @@ nav button.on{color:var(--ink);box-shadow:inset 0 -2.5px 0 var(--acc);background
 <script src="engine/bow.js?v=20261225a"></script>
 <script src="engine/gestures.js?v=20261225a"></script>
 <script src="engine/ink-vfx.js?v=20261227a"></script>
-<script src="engine/kanabo.js?v=20261227"></script>
+<script src="engine/armas.js?v=20261227a"></script>
 <script src="engine/player-ik.js?v=20261224e"></script>
 <script src="models/zmodel.js?v=20261227a"></script>
 <script src="engine/sfx.js?v=20261207a"></script>
@@ -690,20 +690,8 @@ const physWpnMat=new THREE.MeshLambertMaterial({color:0x2ee6d6,transparent:true,
 const physWpn=new THREE.Mesh(cyl,physWpnMat);physWpn.renderOrder=9;physWpn.visible=false;scene.add(physWpn);
 const physComGeo=new THREE.BufferGeometry(),physComLine=new THREE.Line(physComGeo,new THREE.LineBasicMaterial({color:0x2ee6d6,transparent:true,opacity:.85,depthTest:false}));physComLine.renderOrder=19;physComLine.visible=false;scene.add(physComLine);
 const physComRing=new THREE.Mesh(new THREE.RingGeometry(.055,.085,32),new THREE.MeshBasicMaterial({color:0x2ee6d6,side:THREE.DoubleSide,depthTest:false,transparent:true,opacity:.9}));physComRing.rotation.x=-Math.PI/2;physComRing.renderOrder=19;physComRing.visible=false;scene.add(physComRing);
-const katana=new THREE.Group();{const h=new THREE.Mesh(new THREE.BoxGeometry(.04,.24,.04),new THREE.MeshLambertMaterial({color:0x2a1d16}));h.position.y=-.06;katana.add(h);const g=new THREE.Mesh(new THREE.BoxGeometry(.11,.016,.11),new THREE.MeshLambertMaterial({color:0xc9a24a}));g.position.y=.07;katana.add(g);const b=new THREE.Mesh(new THREE.BoxGeometry(.012,.98,.05),new THREE.MeshLambertMaterial({color:0xdfe6ea}));b.position.y=.57;katana.add(b)}scene.add(katana);
-const maza=SRKANABO.kanabo(THREE,0x4a4656);/* el mismo modelo que en el juego */scene.add(maza);
-function mkW(parts){const g=new THREE.Group();for(const[t,sz,pos,col,rot,met]of parts){const geo=t==='c'?new THREE.CylinderGeometry(sz[0],sz[1],sz[2],8):new THREE.BoxGeometry(sz[0],sz[1],sz[2]);
- const m=new THREE.Mesh(geo,met?new THREE.MeshStandardMaterial({color:col,metalness:.85,roughness:.25,emissive:0x1a1a1a}):new THREE.MeshLambertMaterial({color:col}));m.position.set(...pos);if(rot)m.rotation.set(...rot);g.add(m)}g.visible=false;scene.add(g);return g}
-const STEEL=0xe9eef2,WOOD=0x5a3a22,DARK=0x2a1d16,GOLD=0xc9a24a,sickle=(x)=>[['b',[.035,.42,.035],[x,.05,0],WOOD],['b',[.26,.022,.05],[x+.12,.26,0],STEEL,[0,0,-.25],1]];
-const WMESH={katana,maza,nito:katana,
- odachi:mkW([['b',[.045,.36,.045],[0,-.1,0],DARK],['b',[.12,.016,.12],[0,.09,0],GOLD],['b',[.014,1.55,.055],[0,.88,0],STEEL,null,1]]),
- naginata:mkW([['c',[.022,.022,1.75],[0,.18,0],WOOD],['b',[.05,.04,.05],[0,1.06,0],GOLD],['b',[.014,.55,.07],[.02,1.34,0],STEEL,[0,0,-.12],1]]),
- tekko:mkW([['b',[.11,.12,.12],[0,0,0],0x1d1b1f],['b',[.125,.035,.13],[0,.075,0],STEEL,null,1],['b',[.12,.05,.13],[0,-.08,0],0xb3261e]]),
- kusarigama:mkW(sickle(0)),kama:mkW(sickle(0)),
- ofuda:mkW([['b',[.085,.22,.008],[0,.13,0],0xf3efe6],['b',[.04,.1,.01],[0,.15,.005],0xc8102e]]),
- tanegashima:mkW([['c',[.02,.022,1.15],[0,.48,0],0x2b2b30,null,1],['b',[.06,.4,.085],[0,-.12,0],WOOD],['b',[.04,.06,.05],[0,.08,.04],GOLD]]),
- yumi:mkW([['b',[.03,.9,.035],[0,.44,-.05],0x3a2414,[-.13,0,0]],['b',[.03,.9,.035],[0,-.44,-.05],0x3a2414,[.13,0,0]],['b',[.045,.14,.05],[0,0,0],0xb3261e],['b',[.004,1.77,.004],[0,0,-.108],0xeeeeee]]),
- shuriken:mkW([['b',[.022,.13,.022],[0,-.02,0],0x151313],['b',[.012,.2,.04],[0,.15,0],STEEL,null,1],['c',[.03,.03,.01],[0,-.1,0],0x777777,[Math.PI/2,0,0]]])};
+/* las mismas armas que en el juego (SRARMAS, src/engine/armas.js), con algo de luz propia porque aquí el fondo es negro */
+const mkArma=id=>{const g=SRARMAS.make(THREE,id,{glow:id==='maza'?0x4a4656:0x2c2a33});g.visible=false;scene.add(g);return g},WMESH=Object.fromEntries(['maza',...SRARMAS.IDS].map(id=>[id,mkArma(id)]));
 const mB=new THREE.Matrix4(),vX=new THREE.Vector3(),vY=new THREE.Vector3(),vZ=new THREE.Vector3();
 // posición del arma: mano + separación a lo largo del arma (we) + desplazamiento libre (wo, en ejes del personaje)
 function wPos(fr,hand,bd){const we=fr.we||0,wo=fr.wo||Z3;let p=hand;if(we)p=add3(p,mul3(bd,we));if(wo[0]||wo[1]||wo[2])p=add3(p,dirToW(fr,wo));return p}
@@ -983,7 +971,7 @@ function liveData(a,t){const s=live(a,t);return{...s,J:bowJ(a,s)}}
 /* cuerda tirada hasta la mano y flecha puesta, como en el juego (bowDraw) */
 const bowLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([0,1,2,3,4].map(()=>new THREE.Vector3())),new THREE.LineBasicMaterial({color:0xeeeeee}));bowLine.visible=false;bowLine.frustumCulled=false;scene.add(bowLine);
 const bowArr=new THREE.Mesh(new THREE.BoxGeometry(.016,.016,1),new THREE.MeshBasicMaterial({color:0xc8102e}));bowArr.visible=false;scene.add(bowArr);
-function bowShow(m,hand){const q=v=>{const u=new THREE.Vector3(...v).applyQuaternion(m.quaternion);return[u.x,u.y,u.z]},f=q([0,0,1]),p=[m.position.x,m.position.y,m.position.z],S=SRBOW.string(p,q([0,1,0]),f,hand);m.children[3].visible=!S.held;bowLine.visible=bowArr.visible=S.held;if(!S.held)return;
+function bowShow(m,hand){const q=v=>{const u=new THREE.Vector3(...v).applyQuaternion(m.quaternion);return[u.x,u.y,u.z]},f=q([0,0,1]),p=[m.position.x,m.position.y,m.position.z],S=SRBOW.string(p,q([0,1,0]),f,hand);m.userData.str.visible=!S.held;bowLine.visible=bowArr.visible=S.held;if(!S.held)return;
  const L=bowLine.geometry.attributes.position;[S.pts[0],S.pts[1],S.pts[2],S.pts[2],S.pts[2]].forEach((v,i)=>L.setXYZ(i,...v));L.needsUpdate=true;const t=add3(p,mul3(f,.2)),d=sub3(t,hand);bowArr.position.set(...add3(hand,mul3(d,.5)));bowArr.scale.z=Math.hypot(...d);bowArr.lookAt(...t)}
 /* en pausa se ve (y se edita) tu postura; al reproducir y al mirar golpes o efectos, lo mismo que en el juego */
 const seeLive=()=>(playing||tab==='col'||tab==='fx')&&!physView.side;

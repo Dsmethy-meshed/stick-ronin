@@ -1,4 +1,4 @@
-/* Kanabō del rōnin (27 dic 2026, lámina de Daniel): porra de hierro de ocho caras con remaches, aros, mango trenzado y anilla. Lo usan el juego y el editor.
+/* Kanabō del rōnin (27 dic 2026, lámina de Daniel): porra de hierro de ocho caras con remaches, aros, mango trenzado y anilla. Lo monta src/engine/armas.js (SRARMAS), que es lo que cargan el juego y el editor.
    Mide lo mismo que el anterior (la mano en el 0, la punta en 1,19): solo cambia el dibujo. Tres piezas (hierro, remaches, mango) y su contorno de tinta. */
 export const LEN = 1.19;
 /* perfil del hierro: [altura, radio]. El aro de abajo, la porra que se ensancha y la cabeza con el canto matado */
@@ -37,4 +37,3 @@ export function kanabo(THREE, glow = 0x0c0b10) { /* glow: luz propia del hierro;
   g.userData.glow = basic({ color: 0xff5a2a, transparent: true, opacity: 0, depthWrite: false }); add(lathe([], [[0.33, 0], [0.34, 0.075], [0.4, 0.085], [1.08, 0.142], [1.2, 0.125], [1.24, 0]]), g.userData.glow);
   return g;
 }
-if (typeof window !== 'undefined') window.SRKANABO = { LEN, CLUB, parts, kanabo };

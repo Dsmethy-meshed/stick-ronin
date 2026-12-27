@@ -26,16 +26,17 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-27 16:26",
-    updatedBy: "Claude Code — kanabō nuevo del Ō-oni (en dev)",
+    updatedAt: "2026-12-27 17:28",
+    updatedBy: "Claude Code — modelos nuevos de todas las armas (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Los efectos de todas las armas siguen las láminas de Daniel y el kanabō tiene modelo nuevo, el tuyo y el del Ō-oni (en dev). En la ofuda los talismanes giran a tu alrededor: el básico los lanza, el que acierta vuelve y la rareza da más y con más seguimiento (en dev). La montura se acaba al básico 3, 4, 5 o 6 según la rareza, que la lanza contra el enemigo, o al acabar el tiempo: 8 s en Legendaria, antes sin límite (en dev). El especial de la ofuda monta un animal de papel distinto por dios, con el rōnin sentado (en dev). Arreglados el joystick que se quedaba empujando en iPhone y la grulla que no acababa al abrir el menú (en dev). La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "Que Daniel vea el kanabō nuevo y las láminas de cada arma en el móvil y diga cuál retocar (la katana y el kanabō siguen su lámina; las demás, la misma idea). Y que pruebe la ofuda: si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos. Falta que se pruebe el joystick en el iPhone que fallaba. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
+    whereWeLeftOff: "Los efectos de todas las armas siguen las láminas de Daniel y las doce armas tienen modelo e icono nuevos, igual que lo que se lanza y el kanabō del Ō-oni (en dev). En la ofuda los talismanes giran a tu alrededor: el básico los lanza, el que acierta vuelve y la rareza da más y con más seguimiento (en dev). La montura se acaba al básico 3, 4, 5 o 6 según la rareza, que la lanza contra el enemigo, o al acabar el tiempo: 8 s en Legendaria, antes sin límite (en dev). El especial de la ofuda monta un animal de papel distinto por dios, con el rōnin sentado (en dev). Arreglados el joystick que se quedaba empujando en iPhone y la grulla que no acababa al abrir el menú (en dev). La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que Daniel vea en el móvil los modelos y los efectos nuevos de cada arma y diga cuál retocar (la katana y el kanabō siguen su lámina; las demás, la misma idea). Y que pruebe la ofuda: si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos. Falta que se pruebe el joystick en el iPhone que fallaba. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
     builtNow: [
+      "2026-12-27 · Claude Code: Modelo nuevo de las otras once armas, con el estilo del kanabō. El nitō ya tiene sus propias espadas. Estrellas, kunai, flechas y hoces tienen forma. Iconos a juego. Mismo largo y mismos golpes.",
       "2026-12-27 · Claude Code: Kanabō nuevo del Ō-oni, con el estilo del rōnin: hierro oscuro, pinchos claros y mango rojo. Mismo largo y mismos golpes.",
       "2026-12-27 · Claude Code: Efectos de cada arma como en las láminas de Daniel: arcos abiertos con el filo que quema, un remate por rareza y una firma por arma. Kanabō con modelo nuevo. Yumi, tanegashima y shuriken estrenan estela. Mismo daño y mismo ritmo.",
       "2026-12-27 · Claude Code: Los zombis corpulentos ya no se quedan empujando una esquina (farol del puerto y 14 esquinas de la ciudad, el bosque y el eclipse).",
@@ -677,6 +678,15 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-27 17:28",
+      agent: "Claude Code",
+      phase: "Modelos nuevos de todas las armas",
+      done: "Once armas con modelo nuevo en un solo archivo que usan el juego y el editor, lo que se lanza con su forma e iconos de forja y armería a juego. 622 pruebas rápidas y 39 pasadas del navegador, sin fallos; misma fluidez.",
+      notDone: "El arma del suelo sigue siendo un palito de color. Sin probar en Android ni en gafas de verdad. main sin tocar.",
+      next: "Que Daniel vea en el móvil los modelos y los efectos nuevos de cada arma y diga cuál retocar (la katana y el kanabō siguen su lámina; las demás, la misma idea). Y que pruebe la ofuda: si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos. Falta que se pruebe el joystick en el iPhone que fallaba. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
+      files: ["src/engine/armas.js", "src/engine/kanabo.js", "index.html", "editor.html", "tests/unit/armas.test.js"]
+    },
     {
       date: "2026-12-27 16:26",
       agent: "Claude Code",

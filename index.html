@@ -641,7 +641,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/bow.js?v=20261225a"></script>
 <script src="engine/gestures.js?v=20261225a"></script>
 <script src="engine/ink-vfx.js?v=20261227a"></script>
-<script src="engine/kanabo.js?v=20261227"></script>
+<script src="engine/armas.js?v=20261227a"></script>
 <script src="engine/paper.js?v=20261226"></script>
 <script src="engine/mounts.js?v=20261227"></script>
 <script src="engine/worm-boss.js?v=20261215a"></script>
@@ -1901,38 +1901,10 @@ const RINGE={r:SRINK.RED,k:SRINK.INK};function ringE(p,r,dur){INKV.ring(p,r,dur|
 function flashLine(a,b,dur,o){INKV.line(a,b,dur,o)}
 
 /* ================= ARMAS ================= */
-function mkKatana(){const g=new THREE.Group();const dark=new THREE.MeshLambertMaterial({color:0x2a1d16}),gold=new THREE.MeshLambertMaterial({color:0xc9a24a});
- const h=new THREE.Mesh(new THREE.BoxGeometry(.04,.24,.04),dark);h.position.y=-.06;g.add(h);
- const gu=new THREE.Mesh(new THREE.BoxGeometry(.11,.016,.11),gold);gu.position.y=.07;g.add(gu);
- const bl=new THREE.Mesh(new THREE.BoxGeometry(.012,.98,.05),new THREE.MeshStandardMaterial({color:0xe9eef2,metalness:.85,roughness:.22,emissive:0x2a2a2a}));bl.position.y=.57;g.add(bl);
- const bm=new THREE.MeshBasicMaterial({color:0xa50d1c,transparent:true,opacity:0});const bb=new THREE.Mesh(new THREE.BoxGeometry(.016,.5,.054),bm);bb.position.y=.82;g.add(bb);g.userData.blood=bm;
- const sy=new THREE.Mesh(new THREE.BoxGeometry(.03,1.0,.07),new THREE.MeshLambertMaterial({color:0x1a1416}));sy.position.y=.58;sy.visible=false;g.add(sy);g.userData.saya=sy;
- const sg=new THREE.Mesh(new THREE.BoxGeometry(.034,.06,.074),gold);sg.position.y=.1;sy.add(sg);sg.position.y=-.45;
- g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g);return g}
-/* kanabō (27 dic 2026): el modelo está en SRKANABO, el mismo que en el editor; aquí solo se le pone el contorno de tinta */
-function mkMaza(){const g=SRKANABO.kanabo(THREE);scene.add(g);return g}
-const katanaG=mkKatana(),mazaG=mkMaza(),katanaG2=mkKatana();
-// constructor genérico de armas: [tipo,tamaño,pos,color,rot,metal]
-function mkW(parts,bloodPos,bloodSize){const g=new THREE.Group();
- for(const[t,sz,pos,col,rot,met]of parts){const geo=t==='c'?new THREE.CylinderGeometry(sz[0],sz[1],sz[2],8):new THREE.BoxGeometry(sz[0],sz[1],sz[2]);
-  const m=new THREE.Mesh(geo,met?new THREE.MeshStandardMaterial({color:col,metalness:.85,roughness:.25,emissive:0x1a1a1a}):new THREE.MeshLambertMaterial({color:col}));m.position.set(...pos);if(rot)m.rotation.set(...rot);m.castShadow=true;g.add(m)}
- const bm=new THREE.MeshBasicMaterial({color:0xa50d1c,transparent:true,opacity:0});const bb=new THREE.Mesh(new THREE.BoxGeometry(...bloodSize),bm);bb.position.set(...bloodPos);g.add(bb);g.userData.blood=bm;
- g.visible=false;scene.add(g);return g}
-const STEEL=0xe9eef2,WOOD=0x5a3a22,DARK=0x2a1d16,GOLD=0xc9a24a;
-const odachiG=mkW([['b',[.045,.36,.045],[0,-.1,0],DARK],['b',[.12,.016,.12],[0,.09,0],GOLD],['b',[.014,1.55,.055],[0,.88,0],STEEL,null,1]],[0,1.2,0],[.018,.7,.06]);
-const naginataG=mkW([['c',[.022,.022,1.75],[0,.18,0],WOOD],['b',[.05,.04,.05],[0,1.06,0],GOLD],['b',[.014,.55,.07],[.02,1.34,0],STEEL,[0,0,-.12],1]],[.02,1.38,0],[.018,.4,.075]);
-// Tekkō 鉄甲: guantelete de hierro con nudillos de acero (uno en cada mano)
-const tekkoParts=[['b',[.11,.12,.12],[0,.0,0],0x1d1b1f],['b',[.125,.035,.13],[0,.075,.0],STEEL,null,1],['b',[.13,.02,.02],[0,.1,.05],STEEL,null,1],['b',[.13,.02,.02],[0,.1,-.05],STEEL,null,1],['b',[.12,.05,.13],[0,-.08,0],0xb3261e]];
-const tekkoG=mkW(tekkoParts,[0,.06,0],[.13,.1,.13]),tekkoG2=mkW(tekkoParts,[0,.06,0],[.13,.1,.13]);
-const sickle=(x)=>[['b',[.035,.42,.035],[x,.05,0],WOOD],['b',[.26,.022,.05],[x+.12,.26,0],STEEL,[0,0,-.25],1]];
-const kusaG=mkW(sickle(0),[.12,.26,0],[.26,.03,.055]);
-const kamaG=mkW(sickle(0),[.12,.26,0],[.26,.03,.055]),kamaG2=mkW(sickle(0),[.12,.26,0],[.26,.03,.055]);
-// Ofuda 札: taco de talismanes de papel con el sello rojo
-const ofudaG=mkW([['b',[.085,.22,.008],[0,.13,0],0xf3efe6],['b',[.085,.22,.008],[.012,.125,.012],0xe8e1d4,[0,0,-.12]],['b',[.085,.22,.008],[-.012,.12,-.012],0xf3efe6,[0,0,.14]],['b',[.04,.1,.01],[0,.15,.005],0xc8102e],['b',[.087,.02,.01],[0,.06,.005],0x111111]],[0,.13,0],[.09,.2,.02]);
-const gunG=mkW([['c',[.02,.022,1.15],[0,.48,0],0x2b2b30,null,1],['b',[.06,.4,.085],[0,-.12,0],WOOD],['b',[.04,.06,.05],[0,.08,.04],GOLD]],[0,.8,0],[.03,.3,.03]);
-const yumiG=mkW([['b',[.03,.9,.035],[0,.44,-.05],0x3a2414,[-.13,0,0]],['b',[.03,.9,.035],[0,-.44,-.05],0x3a2414,[.13,0,0]],['b',[.045,.14,.05],[0,0,0],0xb3261e],['b',[.004,1.77,.004],[0,0,-.108],0xeeeeee]],[0,.4,-.05],[.034,.3,.04]);
-yumiG.userData.str=yumiG.children[3];
-const kunaiG=mkW([['b',[.022,.13,.022],[0,-.02,0],0x151313],['b',[.012,.2,.04],[0,.15,0],STEEL,null,1],['c',[.03,.03,.01],[0,-.1,0],0x777777,[Math.PI/2,0,0]]],[0,.17,0],[.016,.12,.045]);
+/* los modelos están en SRARMAS (src/engine/armas.js), los mismos que en el editor; el contorno de tinta es un solo material para todas */
+function mkArma(id){const g=SRARMAS.make(THREE,id);g.visible=false;scene.add(g);return g}
+const katanaG=mkArma('katana'),nitoG=mkArma('nito'),nitoG2=mkArma('nito'),mazaG=mkArma('maza'),odachiG=mkArma('odachi'),naginataG=mkArma('naginata'),tekkoG=mkArma('tekko'),tekkoG2=mkArma('tekko'),kusaG=mkArma('kusarigama'),kamaG=mkArma('kama'),kamaG2=mkArma('kama'),ofudaG=mkArma('ofuda'),gunG=mkArma('tanegashima'),yumiG=mkArma('yumi'),kunaiG=mkArma('shuriken');
+const WHULL=SRARMAS.hullMat(THREE),SHOTS=SRARMAS.shots(THREE,scene);INKS.patch(SHOTS.mat);
 const marker=new THREE.Mesh(new THREE.RingGeometry(.42,.52,40),new THREE.MeshBasicMaterial({color:0xd1242c,transparent:true,opacity:.75,depthWrite:false}));marker.rotation.x=-Math.PI/2;scene.add(marker);const MARK_Q=marker.quaternion.clone(),_wq=new THREE.Quaternion(),_wax=new THREE.Vector3();
 const pin=new THREE.Mesh(new THREE.ConeGeometry(.16,.32,4),new THREE.MeshBasicMaterial({color:0xd1242c,depthTest:false,transparent:true,opacity:.95}));pin.rotation.x=Math.PI;pin.renderOrder=30;pin.visible=false;scene.add(pin);
 const mB=new THREE.Matrix4(),vX=new THREE.Vector3(),vY=new THREE.Vector3(),vZ=new THREE.Vector3();
@@ -1961,14 +1933,14 @@ function wpBare(){for(const[o,q]of WLKm){o.material=q.m;o.scale.copy(q.s)}WLKm.c
 /* copia de un arma tal como sale de fábrica (suelo, bots, otros jugadores), aunque la lleves puesta y mejorada */
 function wpClone(src){const on=WLKm.size>0;if(on)wpBare();const c=src.clone(true);if(on)wpLook();return c}
 /* compila los dos programas (Standard y Lambert) al empezar, con dos triángulos invisibles que se dibujan una vez: así subir de rareza en plena pelea no da un tirón */
-let WLKw=false;function wpWarm(){WLKw=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(9),3));
- for(const M of[THREE.MeshStandardMaterial,THREE.MeshLambertMaterial]){const m=wpFxMat(new M({color:0}),{vein:0,rim:'#000000',scale:new THREE.Vector3(1,1,1),y0:0,y1:1}),o=new THREE.Mesh(g,m);WLKc.set('warm'+m.type,m);o.frustumCulled=false;o.onAfterRender=()=>{o.visible=false;setTimeout(()=>scene.remove(o),0)};scene.add(o)}}
+let WLKw=false;function wpWarm(){WLKw=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(9),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(9),3));
+ for(const M of[THREE.MeshStandardMaterial,THREE.MeshLambertMaterial]){const m=wpFxMat(new M({color:0,vertexColors:true}),{vein:0,rim:'#000000',scale:new THREE.Vector3(1,1,1),y0:0,y1:1}),o=new THREE.Mesh(g,m);WLKc.set('warm'+m.type,m);o.frustumCulled=false;o.onAfterRender=()=>{o.visible=false;setTimeout(()=>scene.remove(o),0)};scene.add(o)}}
 function wpLook(){if(!WLKw)wpWarm();const it=RUN&&RUN.wpn&&RUN.wpn[wIdx],kg=!!it&&kgOn(),r=kg?it.rar||0:0,a=kg?it.afi??1:1,W=weapon();
  const sh=kg&&shinOn(W.id)?1:0;if(W.id===WLKk.w&&r===WLKk.r&&a===WLKk.a&&sh===(WLKk.s|0))return;wpBare();WLKk.w=W.id;WLKk.r=r;WLKk.a=a;WLKk.s=sh;TRW.k=TRW.rar[r];trMat.uniforms.uRarity.value=r;trMat.uniforms.uAfi.value=a;TRR.form(W.id);if(!r&&a===1&&!sh)return;
  const A=WLK.afi[a];for(const g of[W.g,W.g2])if(g)g.traverse(o=>{if(!o.isMesh||o.material.isMeshBasicMaterial||g.userData.saya&&(o===g.userData.saya||o.parent===g.userData.saya))return;
-  const m0=o.material,metal=!!m0.isMeshStandardMaterial,ck=m0.uuid+o.uuid+r+a+(sh?'s':'');WLKm.set(o,{m:m0,s:o.scale.clone()});let m=WLKc.get(ck);
+  const m0=o.material,metal=!!(m0.isMeshStandardMaterial||o.userData.metal),ck=m0.uuid+o.uuid+r+a+(sh?'s':'');WLKm.set(o,{m:m0,s:o.scale.clone()});let m=WLKc.get(ck);
   if(!m){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;m=wpFxMat(m0,{vein:sh?1:WLK.vein[r],rim:sh?'#ffc21f':A&&A[3]||WLK.rim[r],scale:o.scale,y0:b.min.y,y1:b.max.y});if(A){m.color.lerp(new THREE.Color(A[0]),metal?A[1]:A[1]*.35);if(metal){m.emissive.lerp(new THREE.Color(A[0]),A[2]);if(a===5){m.metalness=.3;m.emissive.set(0)}}}WLKc.set(ck,m)}
-  o.material=m;if(metal&&!W.blunt)o.scale.set(WLK.fat[r],1+(WLK.fat[r]-1)*.08,WLK.fat[r])})}
+  o.material=m;if(metal&&!W.blunt){const f=WLK.fat[r]-1,q=o.userData.fat||[1,1];/* las hoces engordan, no se alargan */o.scale.set(1+f*q[0],1+f*.08,1+f*q[1])}})}
 const ATK={
  katana:{seq:['k1','k2','k3'],
   k1:{wind:.16,strike:.07,hold:.08,rec:.24,tilt:0,a0:155,a1:-45,reach:1.65,lunge:2.6,push:5,cut:'line',hs:.055,sh:.08},
@@ -2040,7 +2012,7 @@ const ATK={
 const WT={
  katana:{name:'KATANA',spd:6.8,acc:1,turn:1,jmp:1,g:katanaG,run:'ninja',cad:2.7,charge:'iai',iaiKey:'ka',special:'throw'},
  maza:{name:'KANABŌ',blunt:true,spd:4.6,acc:.5,turn:.65,jmp:.85,g:mazaG,run:'heavy',cad:1.9,charge:'slam',special:'charge'},
- nito:{name:'NITŌ',spd:7.6,acc:1.35,turn:1.25,jmp:1.02,g:katanaG,g2:katanaG2,run:'dual',cad:3.0,charge:'demon',special:'twin'},
+ nito:{name:'NITŌ',spd:7.6,acc:1.35,turn:1.25,jmp:1.02,g:nitoG,g2:nitoG2,run:'dual',cad:3.0,charge:'demon',special:'twin'},
  odachi:{name:'ŌDACHI',spd:6.3,acc:.8,turn:.85,jmp:.92,g:odachiG,run:'heavy',cad:2.0,charge:'cleave',special:'odive'},
  naginata:{name:'NAGINATA',spd:6.0,acc:.8,turn:.8,jmp:1.08,g:naginataG,run:'pole',cad:2.4,charge:'spin',spinR:2.8,special:'vault'},
  tekko:{name:'TEKKŌ',blunt:true,spd:7.4,acc:1.35,turn:1.3,jmp:1.15,g:tekkoG,g2:tekkoG2,run:'dual',cad:3.0,charge:'slam',special:'grab'},
@@ -5010,21 +4982,25 @@ const AR={
 const OFU_W=new THREE.Color(0xf3efe6),OFU_R=new THREE.Color(0xc8102e);
 const EFF_IDS=Object.keys(AR.eff),AR_RC=['#cfc6b8','#4aa3ff','#b65cff','#ffb020'].map(c=>new THREE.Color(c)),PCOL={wood:new THREE.Color(0x6b4a2a),dark:new THREE.Color(0x3a3a40),red:new THREE.Color(0xb3261e)};
 const TYPE_N={katana:'Katana',maza:'Kanabō',nito:'Nitō',odachi:'Ōdachi',naginata:'Naginata',tekko:'Tekkō',kusarigama:'Kusarigama',ofuda:'Ofuda',kama:'Kama',tanegashima:'Tanegashima',yumi:'Yumi',shuriken:'Shuriken'};
-const WICON=(()=>{const st='#dfe5ec',wd='#8a5a34',gd='#c9a24a';
- const kat=(x0,y0,x1,y1,cx,cy,hl)=>`<path d="M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}" stroke="${st}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}" stroke="#fff" stroke-width="1.2" fill="none" opacity=".7" transform="translate(-1.2 -1.2)"/><line x1="${x0}" y1="${y0}" x2="${x0-hl}" y2="${y0+hl}" stroke="C" stroke-width="5.5" stroke-linecap="round"/><line x1="${x0-3}" y1="${y0-3}" x2="${x0+3}" y2="${y0+3}" stroke="${gd}" stroke-width="4" stroke-linecap="round"/>`;
+const WICON=(()=>{const st='#dfe5ec',wd='#6d4a30',gd='#c9a24a',k='#1a1820',ir='#4a4654',bn='#e4dfd8',pp='#f3efe6';/* los mismos rasgos que los modelos (SRARMAS): tinta alrededor, hierro oscuro, hueso y cordón. C = color de la rareza */
+ const L=(d,c,w)=>`<path d="${d}" stroke="${k}" stroke-width="${w+2.2}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`,F=(d,c)=>`<path d="${d}" fill="${c}" stroke="${k}" stroke-width="1.6" stroke-linejoin="round"/>`,T=(d,c,w)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none"/>`,O=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${k}" stroke-width=".8"/>`;
+ /* espada: hoja curva con el lomo oscuro, guarda y mango con rombos */
+ const sw=(cord,gem,gu)=>F('M19 41 Q41 30 55 5 Q57 14 52 22 Q42 39 24 46 Z',st)+T('M20.5 42 Q42 31 54.6 7','#7d818e',2.2)+L('M8 57 L18 47',cord,4.6)+[[10.4,54.6],[13.4,51.6],[16.4,48.6]].map(([x,y])=>`<rect x="${x-1.2}" y="${y-1.2}" width="2.4" height="2.4" fill="${gem}"/>`).join('')+gu;
+ const gR=L('M16 40 L25 49',ir,2.6)+T('M17 41 L24 48',bn,1),gS=F('M15 42 L20 38 L27 45 L22 50 Z',ir);
+ const hz=(sh,cord)=>F('M34 13 Q50 8 58 27 Q46 18 36 22 Z',st)+T('M36 14.5 Q49 11 56 23','#7d818e',1.6)+L('M12 57 L34 17',sh,3.6)+L('M13 55 L22 39',cord,4.4)+L('M31 21 L35 14',ir,5);
  return{
- katana:kat(20,44,55,8,40,30,11),
- odachi:kat(17,47,60,4,44,30,14),
- nito:kat(20,44,55,8,40,30,11)+`<g transform="translate(64 0) scale(-1 1)">${kat(20,44,55,8,40,30,11)}</g>`,
+ katana:sw('C',bn,gR),
+ odachi:F('M23 38 Q47 26 61 1 Q62 11 57 20 Q46 36 27 43 Z',st)+T('M24.5 39 Q48 27 60.5 3','#7d818e',2.2)+L('M24.5 41 L32 36',pp,5)+L('M5 60 L21 44','C',4.6)+T('M8.4 53.6 L12 57.2 M13.4 48.6 L17 52.2',k,1.8)+L('M17 36 L28 47',ir,2.8)+T('M18 37 L27 46',bn,1),
+ nito:`<g transform="translate(64 0) scale(-1 1)">${sw(k,gd,gS)}</g>`+sw('C',bn,gR),
  maza:`<path d="M20 47 L17 44 L43 8 L50 5 L57 9 L59 16 L55 22 Z" fill="#4a4654" stroke="#1a1820" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 43 L45 10 L50 8" fill="none" stroke="#8d8898" stroke-width="1.6"/><path d="M20 40 L24 44 M39 14 L52 25" stroke="${st}" stroke-width="2.4"/>`+[[26,37],[32,35],[33,27],[39,29],[40,20],[46,24],[47,12],[53,16]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.9" fill="#e4dfd8" stroke="#1a1820" stroke-width=".7"/>`).join('')+`<line x1="8" y1="57" x2="18" y2="46" stroke="#1a1820" stroke-width="6.4" stroke-linecap="round"/><line x1="8" y1="57" x2="18" y2="46" stroke="C" stroke-width="4.6" stroke-linecap="round"/><path d="M8 53 L12 57 M11 50 L15 54 M14 47 L18 51" stroke="#1a1820" stroke-width="1"/><circle cx="5.5" cy="59.5" r="2.4" fill="none" stroke="${st}" stroke-width="1.3"/>`,
- naginata:`<line x1="6" y1="58" x2="42" y2="22" stroke="${wd}" stroke-width="3.5" stroke-linecap="round"/><path d="M41 23 Q54 16 58 4 Q50 10 44 16 Z" fill="${st}"/><line x1="38" y1="26" x2="44" y2="20" stroke="C" stroke-width="5" stroke-linecap="round"/>`,
- tekko:`<path d="M16 30 Q16 18 26 18 L44 18 Q52 18 52 28 L52 40 Q52 52 40 52 L26 52 Q16 52 16 42 Z" fill="#1d1b1f" stroke="${st}" stroke-width="2"/>`+[0,1,2,3].map(i=>`<rect x="${19+i*8.5}" y="12" width="6" height="9" rx="2" fill="${st}"/>`).join('')+`<rect x="16" y="46" width="36" height="8" fill="C"/>`,
- kusarigama:`<line x1="30" y1="54" x2="40" y2="40" stroke="${wd}" stroke-width="4" stroke-linecap="round"/><path d="M40 40 Q58 30 48 12 Q50 28 37 37 Z" fill="${st}"/><path d="M30 54 Q16 52 14 38 Q12 26 18 18" stroke="#9aa3ab" stroke-width="2" stroke-dasharray="2.5 2.5" fill="none"/><circle cx="18" cy="16" r="5" fill="C"/>`,
- ofuda:`<g transform="rotate(-12 32 32)"><rect x="14" y="8" width="20" height="46" fill="#e8e1d4" stroke="#111" stroke-width="1.5"/></g><rect x="24" y="10" width="22" height="48" fill="#f3efe6" stroke="#111" stroke-width="1.5"/><rect x="30" y="16" width="10" height="22" fill="C"/><line x1="28" y1="44" x2="42" y2="44" stroke="#111" stroke-width="2"/><line x1="28" y1="50" x2="42" y2="50" stroke="#111" stroke-width="2"/>`,
- kama:[0,1].map(i=>`<g transform="translate(${i?18:0} ${i?6:0})"><line x1="12" y1="56" x2="24" y2="36" stroke="${wd}" stroke-width="4" stroke-linecap="round"/><path d="M24 36 Q40 30 34 14 Q34 28 21 33 Z" fill="${st}"/><line x1="11" y1="58" x2="15" y2="51" stroke="C" stroke-width="5" stroke-linecap="round"/></g>`).join(''),
- tanegashima:`<line x1="14" y1="40" x2="60" y2="18" stroke="#3b3f45" stroke-width="4" stroke-linecap="round"/><path d="M4 54 L20 36 L30 34 L22 44 L10 58 Z" fill="${wd}"/><circle cx="26" cy="38" r="2.5" fill="C"/><line x1="56" y1="20" x2="60" y2="18" stroke="${gd}" stroke-width="5"/>`,
- yumi:`<path d="M14 6 Q44 30 14 58" stroke="${wd}" stroke-width="3.5" fill="none" stroke-linecap="round"/><line x1="14" y1="6" x2="14" y2="58" stroke="${st}" stroke-width="1"/><line x1="10" y1="32" x2="58" y2="32" stroke="${st}" stroke-width="2"/><path d="M58 32 L52 28 L52 36 Z" fill="${st}"/><line x1="10" y1="32" x2="16" y2="32" stroke="C" stroke-width="4"/>`,
- shuriken:`<path d="M32 4 L37 27 L60 32 L37 37 L32 60 L27 37 L4 32 L27 27 Z" fill="${st}" stroke="#7d868f" stroke-width="1"/><circle cx="32" cy="32" r="5" fill="C"/>`}})();
+ naginata:L('M5 59 L42 22','#2f2933',2.8)+L('M15 49 L24 40','C',3.6)+F('M40 21 Q50 14 53 2 Q62 11 57 20 Q52 26 45 26 Z',st)+T('M42 21 Q51 15 54 5','#7d818e',2)+L('M37 19 L46 28',ir,2.6)+T('M38 20 L45 27',gd,1)+O(5.5,58.5,2.2,bn),
+ tekko:F('M14 26 L50 26 L53 44 L48 50 L16 50 L11 44 Z',ir)+F('M12 21 L52 21 L52 28 L12 28 Z',st)+[15,24.4,33.8,43.2].map(x=>F(`M${x} 21 L${x+3} 8 L${x+6} 21 Z`,st)).join('')+[20,32,44].map(x=>F(`M${x-3} 38 L${x} 35 L${x+3} 38 L${x} 41 Z`,bn)).join('')+F('M15 49 L49 49 L47 59 L17 59 Z','C')+T('M16 54 L48 54',k,1.2),
+ kusarigama:hz(wd,'C')+[[9,51],[6,45.5],[6,39],[8,33],[11,27.5]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="${i%2?1.6:2.6}" ry="3.4" fill="none" stroke="${k}" stroke-width="2.6"/><ellipse cx="${x}" cy="${y}" rx="${i%2?1.6:2.6}" ry="3.4" fill="none" stroke="${bn}" stroke-width="1.2"/>`).join('')+F('M13 12 L18 16 L18 22 L13 26 L8 22 L8 16 Z',ir)+O(13,19,1.8,bn),
+ ofuda:[['-17 32 58',11,'#ddd5c6'],['15 32 58',33,'#ddd5c6'],['0 0 0',22,pp]].map(([r,x,c])=>`<g transform="rotate(${r})">${F(`M${x} 8 L${x+20} 8 L${x+18.5} 56 L${x+1.5} 56 Z`,c)}<circle cx="${x+10}" cy="21" r="5.6" fill="#c8102e"/>${T(`M${x+4.5} 33 H${x+15.5} M${x+6.5} 38.5 H${x+13.5} M${x+5} 44 H${x+15}`,k,2)}</g>`).join('')+F('M20 49 L44 49 L43 56 L21 56 Z','C')+`<rect x="29.5" y="49.5" width="5" height="6" fill="${gd}" stroke="${k}" stroke-width=".8"/>`,
+ kama:`<g transform="translate(64 0) scale(-1 1)">${hz('#2f2933','C')}</g>`+hz('#2f2933','C')+O(12,57,2.6,bn)+O(52,57,2.6,bn),
+ tanegashima:L('M20 40 L58 14','#5b5e6a',3.4)+F('M2 53 L11 60 L25 45 L44 31 L41 27 L20 38 Z',wd)+F('M2 53 L11 60 L13.5 57 L4.5 50 Z',ir)+T('M35 26.5 L40 33.5 M47 19 L50.5 24',gd,2.6)+L('M27 36 L30 41','C',3)+F('M21 37 L28 32.5 L30.5 36 L23.5 40.5 Z',gd)+T('M23 34 Q19 27 25 26',gd,2.2)+L('M55.5 12.5 L59 17.5',ir,3),
+ yumi:T('M15 5 L15 59',bn,1.1)+L('M15 5 Q20 8 25 16 Q34 32 25 48 Q20 56 15 59','#2f2933',3)+T('M20.6 9.6 L23.6 14 M27.6 21 L29 25 M29 39 L27.6 43 M23.6 50 L20.6 54.4',"C",3.6)+L('M29.7 28 L29.7 36','C',3.6)+L('M15 32 L52 32',wd,1.4)+F('M50 28 L61 32 L50 36 L53 32 Z',st)+F('M10 28.5 L19 28.5 L22 32 L19 35.5 L10 35.5 L13 32 Z',pp),
+ shuriken:F('M32 3 L38 26 L61 32 L38 38 L32 61 L26 38 L3 32 L26 26 Z',st)+`<path d="M32 3 L32 32 L38 26 Z M61 32 L32 32 L38 38 Z M32 61 L32 32 L26 38 Z M3 32 L32 32 L26 26 Z" fill="#7d818e"/>`+O(32,32,6,'C')+O(32,32,2,k)}})();
 function wIcon(type,col,sz){return`<svg viewBox="0 0 64 64" width="${sz||46}" height="${sz||46}" aria-hidden="true">${(WICON[type]||'').replace(/="C"/g,'="'+(col||'#d1242c')+'"')}</svg>`}
 const TYPE_I={katana:'刀',maza:'棒',nito:'双',odachi:'太',naginata:'薙',tekko:'拳',kusarigama:'鎖',ofuda:'符',kama:'鎌',tanegashima:'銃',yumi:'弓',shuriken:'星'};
 const WDESC={katana:'Equilibrada. Combo rápido de 3 tajos; el último gira y barre. Mantener: desenvaine. Especial: lanzar y teletransporte.',maza:'Pesada y lenta. Mantener: golpe al suelo. Especial: embestida que lanza.',
@@ -5099,16 +5075,18 @@ function drawArsenal(){chDraw();
  /* menas sin baliza (9 dic 2026): hay que encontrarlas en las paredes */
  for(const L of LOOT){const c=L.item.kind==='arma'?AR_RC[L.item.rar||0]:AR_RC[2],b=Math.sin(L.t*3)*.08;limb([L.x,L.y,L.z],[L.x,L.y+2.4,L.z],.025+.01*Math.sin(L.t*6),c);
   const y=L.y+.75+b,a=L.t*2;if(L.item.kind==='piedra'){head([L.x,y,L.z],.15,FJC[L.item.st]);head([L.x+.12,y-.06,L.z],.09,FJC[L.item.st])}else if(L.item.kind==='orb'){const oc=ORBC[L.item.ka]||(ORBC[L.item.ka]=new THREE.Color(KAMI[L.item.ka].c));head([L.x,y+.15,L.z],.26+.03*Math.sin(L.t*8),oc);limb([L.x,L.y,L.z],[L.x,L.y+3.2,L.z],.05,oc)}else if(L.item.kind==='kamon')head([L.x,y,L.z],.16,c);else{const d=[Math.cos(a)*.45,.25,Math.sin(a)*.45];limb([L.x-d[0],y-d[1],L.z-d[2]],[L.x+d[0],y+d[1],L.z+d[2]],L.item.type==='maza'?.06:.03,c)}}
- ofuDraw();for(const p of PROJ){if(p.k==='ofuda')continue;
+ SHOTS.begin();ofuDraw();for(const p of PROJ){if(p.k==='ofuda')continue;
   if(p.direct&&(p.k==='arrow'||p.k==='bullet'||p.k==='shur'||p.k==='kunai'))INKV.shot(p.k,[p.x,p.y,p.z],[p.vx,p.vy||0,p.vz],{t:time,big:p.big||p.fuma,hot:p.hot});
-  if(p.k==='shur'){const a=time*30,s=p.fuma?.62:.16,c=p.hot?SHR_HOT:AR_RC[0];limb([p.x-Math.cos(a)*s,p.y,p.z-Math.sin(a)*s],[p.x+Math.cos(a)*s,p.y,p.z+Math.sin(a)*s],.025,c);limb([p.x-Math.sin(a)*s,p.y,p.z+Math.cos(a)*s],[p.x+Math.sin(a)*s,p.y,p.z-Math.cos(a)*s],.025,c)}
+  if(p.k==='shur')SHOTS.put('shur',[p.x,p.y,p.z],time*30,p.fuma?.66:.2,p.hot?SHR_HOT:null);
   else if(p.k==='fire'){head([p.x,p.y,p.z],.17,AR_RC[1]);head([p.x,p.y,p.z],.08,AR_RC[0])}
   else if(p.k==='bullet'){const l=Math.hypot(p.vx,p.vz)||1;limb([p.x-p.vx/l*(p.big?1.2:.6),p.y,p.z-p.vz/l*(p.big?1.2:.6)],[p.x,p.y,p.z],p.big?.07:.035,AR_RC[3])}
+  else if((p.k==='arrow'&&!p.big||p.k==='kunai')&&SHOTS.put(p.k,[p.x,p.y,p.z],[p.vx,p.vy||0,p.vz],p.k==='arrow'?.85:.42)){}
   else if(p.k==='arrow'||p.k==='kunai'){const l=Math.hypot(p.vx,p.vy,p.vz)||1,L=p.big?2.2:p.k==='arrow'?.75:.35;limb([p.x-p.vx/l*L,p.y-p.vy/l*L,p.z-p.vz/l*L],[p.x,p.y,p.z],p.big?.09:.02,p.k==='arrow'?PCOL.wood:AR_RC[0]);head([p.x,p.y,p.z],p.big?.16:.035,p.big?[1,.85,.45]:AR_RC[0]);if(p.big&&tick%2===0)addP({k:'s',x:p.x,y:p.y,z:p.z,vx:0,vy:.4,vz:0,life:.35,max:.35,size:.16,c:[1,.8,.4]})}
   else if(p.k==='chain'||p.k==='chainfx'){const h=toW(P,P.ryaw,P.Jdraw[7]);limb(h,[p.x,p.y,p.z],.015,PCOL.dark);const a=time*25;limb([p.x,p.y,p.z],[p.x+Math.cos(a)*.28,p.y,p.z+Math.sin(a)*.28],.025,AR_RC[0])}
+  else if(p.k==='kama'&&SHOTS.put('kama',[p.x,p.y,p.z],-time*22,.36)){}
   else if(p.k==='fan'||p.k==='kama'){const a=time*22;for(let i=0;i<3;i++){const b=a+i*2.094,r=p.k==='fan'?.38:.3;limb([p.x,p.y,p.z],[p.x+Math.cos(b)*r,p.y,p.z+Math.sin(b)*r],.03,p.k==='fan'?PCOL.red:AR_RC[0])}}
   else{const l=Math.hypot(p.vx,p.vz)||1,nx=-p.vz/l*.6,nz=p.vx/l*.6;limb([p.x-nx,p.y,p.z-nz],[p.x+nx,p.y,p.z+nz],.04,AR_RC[0])}}
-}
+ SHOTS.end()}
 // ---- fin de oleada: bendiciones de los kami (modo normal, dojo y asedio) ----
 function openForge(){if(!kgOn())return;fjNear(null);if(SIEGE.on){mpPickUI(null);siegeUI(false);for(const b of SIEGE.bots)if(b.tag)b.tag.style.display='none'}try{submitScore(true)}catch(e){}state='forge';hudShow(false);if(TRAIN)RUN.kg.done={};refreshSM();kgEndQueue()}
 function closeForge(){hudShow(true);refreshSM();state='play';P.inv=Math.max(P.inv,1.5);P.trap=null;if(TRAIN){if(SIEGE.on)SIEGE.breakT=2;updWUI();return}wave++;waveQueue=waveCount(wave);waveSpawnT=.5;raidT=rand(...EV.raidAt);EV.last=time-EV.gap+EV.start;oniW=0;flyW=0;bossT=0;bossDone=wave%5!==0;banner('OLEADA '+wave);if(wave%5===0){waveQueue=Math.round(waveQueue*.5);DELAY.push({t:2,fn:()=>{if(state==='play'&&!P.dead)spBoss()}})}
@@ -7639,7 +7617,7 @@ function draw(){
  }
  drawSpiders();drawYokai();drawRocks();drawFly();flyDraw();drawDism(zmOn);drawArsenal();kgDrawFx();perilDraw();if(zmOn)ZM.end();if(zmOn&&CROWD)CROWD.end();else if(CROWD&&CROWD.ready){CROWD.begin(time,false);CROWD.end()}if(ZMO_ON)ZMO.end();bossMdlEnd();
  for(const g of ghostsArr)for(const[a,b]of BONES)ghost(g.J[a],g.J[b],.05*g.life/.25+.01);
- const W=weapon();BOWS[0].visible=BOWS[1].visible=false;marker.visible=false;pin.visible=false;ribM.visible=false;craneDraw();spGuide.visible=!!(P&&P.spAim&&!P.dead);if(spGuide.visible){spGuide.position.set(P.x,groundAt(P.x,P.y+.1,P.z)+.04,P.z);spGuide.rotation.y=P.spAim.d;spGuide.children[1].material.opacity=.65+.25*Math.sin(time*12)}for(const t in WT){WT[t].g.visible=false;if(WT[t].g2)WT[t].g2.visible=false}
+ const W=weapon();WHULL.visible=!!KGFX.ink&&quality>0;BOWS[0].visible=BOWS[1].visible=false;marker.visible=false;pin.visible=false;ribM.visible=false;craneDraw();spGuide.visible=!!(P&&P.spAim&&!P.dead);if(spGuide.visible){spGuide.position.set(P.x,groundAt(P.x,P.y+.1,P.z)+.04,P.z);spGuide.rotation.y=P.spAim.d;spGuide.children[1].material.opacity=.65+.25*Math.sin(time*12)}for(const t in WT){WT[t].g.visible=false;if(WT[t].g2)WT[t].g2.visible=false}
  if(!P.dead||P.act&&P.act.k==='death'){const SKX=P.skx||0,SKZ=P.skz||0;P.x+=SKX;P.z+=SKZ;try{/* piel del muro: el rōnin se dibuja fuera de la piedra (townSkin) */
   const blink=P.inv>0&&P.dashT<=0&&!P.teAir&&!(P.atk&&P.atk.type==='iai')&&((P.inv*24)|0)%2===0;
   const J=arBigJ(kgScaleJ(P.Jdraw.map(l=>toW(P,P.ryaw,l))));
@@ -7661,7 +7639,6 @@ function draw(){
   else if(W.g2&&!blink){const g2=W.g2;g2.visible=true;placeWeapon(g2,J[5],dirW(P.ryaw,wRot(P.blade2||[-P.bladeL[0],P.bladeL[1],P.bladeL[2]])),dirW(P.ryaw,wRot([-1,0,0])));g2.userData.blood.opacity=P.blade*.9}
   g.userData.blood.opacity=P.blade*.9;
   if(g.userData.saya)g.userData.saya.visible=!!(P.charge&&P.charge.kind==='iai'&&W.id==='katana'&&P.charge.t>.12);
-  if(g.userData.hull)g.userData.hull.visible=!!KGFX.ink&&quality>0;
   if(g.userData.glow)g.userData.glow.opacity=P.charge?clamp(P.charge.t,0,1)*(.35+.25*Math.sin(time*20)):0;
   // animación del editor con el arma separada de la mano
   if(!blink&&P.atk&&P.atk.kf&&P.atk.fr){const fr=P.atk.fr,sep=(fr.we||0)+Math.abs((fr.wo||KZ3)[0])+Math.abs((fr.wo||KZ3)[1])+Math.abs((fr.wo||KZ3)[2]);

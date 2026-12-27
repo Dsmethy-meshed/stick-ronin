@@ -84,6 +84,7 @@ timestamp: 2026-12-26T15:00:00+01:00
 | Ofuda | Sus talismanes, sin cambios |
 
 - **Números:** `FORM` (forma de cada arma) y `look(rareza, afilado, color)` en `src/engine/ink-vfx.js`. El juego lo da en `INKV.look`. La hoja tiene 48 dibujos: del 32 al 43 son de luz (el canal verde es lo que quema) y del 44 al 47, piedras.
+- **Modelos del resto de armas** (Daniel: «sigue con todo el resto de armas basándote en lo que ya hemos hecho»): `src/engine/armas.js`. Mismo estilo que el kanabō: pocas caras, hierro oscuro, filo claro, hueso, cordón rojo y contorno de tinta. El nitō estrena espadas propias (mango negro y guarda cuadrada); antes era la katana repetida. Estrellas, kunai, flechas y hoces lanzadas tienen su forma; antes eran dos palitos cruzados. Iconos de forja y armería a juego. Mismo largo, agarre y golpes. El arma del suelo sigue siendo un palito de color.
 - **Modelo del kanabō:** `src/engine/kanabo.js`: ocho caras, remaches claros, aros, mango rojo trenzado y anilla. Mismo largo y mismo agarre.
 - **Kanabō del Ō-oni** (Daniel: «sí, rehaz también el del Ō-oni»): `models/src/kanabo/kanabo_gen.py`, se genera con `python models/tools/criaturas.py kanabo`. Mismo estilo, más gordo, con seis filas de pinchos y una púa en la punta. Mide los 2,7 m de siempre: sus golpes no cambian.
 - **Fallo antiguo, arreglado:** con dos armas (nitō y kama) la estela salía a trozos, porque los puntos de las dos manos llegan mezclados.
@@ -119,6 +120,7 @@ Los encontró la batería al cambiar el azar de los recorridos. Ya estaban en la
 - [x] 26 dic: 516 pruebas rápidas y 34 pasadas del navegador, sin fallos. Fluidez en este PC (móvil simulado): 39 fps ahora y 40 antes, dentro de lo que varía la medida.
 - [x] 27 dic: `verify-laminas.mjs`: las seis versiones del kanabō, la firma de cada arma, los disparos y la estela a dos manos. La versión anterior falla en 23 puntos. 555 pruebas rápidas y 39 pasadas del navegador, sin fallos. Fluidez en este PC (móvil simulado, legendaria Divina): kama 29 fps ahora y 25 antes; kanabō 34 ahora y 36 antes (media de 5 medidas que van de 27 a 40, así que no se distingue de la variación).
 - [x] 27 dic: `tests/unit/kanabo-ooni.test.js`: tres colores, mismo largo, mango en la mano y pinchos que salen. El modelo de antes falla en cuatro de cinco. Capturas del jefe andando y golpeando. 560 pruebas rápidas y 39 pasadas del navegador, sin fallos.
+- [x] 27 dic: `tests/unit/armas.test.js`: cada arma mide lo de siempre, piezas cerradas, filo claro delante, cuerda y boca del cañón en su sitio. Capturas de las doce en la mano, en acción, en el editor y de los iconos. 622 pruebas rápidas y 39 pasadas del navegador, sin fallos. Fluidez en este PC (móvil simulado, media de 2 medidas): kunai 43 fps ahora y 45 antes; nitō 39 ahora y 34 antes: igual, dentro de lo que varía.
 - [ ] Android de Daniel y gafas de verdad.
 
 ## Siguiente paso
