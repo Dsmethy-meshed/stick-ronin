@@ -84,7 +84,8 @@ timestamp: 2026-12-26T15:00:00+01:00
 | Ofuda | Sus talismanes, sin cambios |
 
 - **Números:** `FORM` (forma de cada arma) y `look(rareza, afilado, color)` en `src/engine/ink-vfx.js`. El juego lo da en `INKV.look`. La hoja tiene 48 dibujos: del 32 al 43 son de luz (el canal verde es lo que quema) y del 44 al 47, piedras.
-- **Modelo del kanabō:** `src/engine/kanabo.js`: ocho caras, remaches claros, aros, mango rojo trenzado y anilla. Mismo largo y mismo agarre. El del Ō-oni es otro y no se ha tocado.
+- **Modelo del kanabō:** `src/engine/kanabo.js`: ocho caras, remaches claros, aros, mango rojo trenzado y anilla. Mismo largo y mismo agarre.
+- **Kanabō del Ō-oni** (Daniel: «sí, rehaz también el del Ō-oni»): `models/src/kanabo/kanabo_gen.py`, se genera con `python models/tools/criaturas.py kanabo`. Mismo estilo, más gordo, con seis filas de pinchos y una púa en la punta. Mide los 2,7 m de siempre: sus golpes no cambian.
 - **Fallo antiguo, arreglado:** con dos armas (nitō y kama) la estela salía a trozos, porque los puntos de las dos manos llegan mezclados.
 - **Solo es dibujo:** no cambia daño, alcance, ritmo ni animaciones.
 - **Editor:** misma forma por arma, sin rareza.
@@ -117,6 +118,7 @@ Los encontró la batería al cambiar el azar de los recorridos. Ya estaban en la
 - [x] 26 dic: `verify-destellos.mjs`: cuántos, de qué color, afilado, las dos especiales, ajustes, azar y cuánto tapan. La versión anterior falla.
 - [x] 26 dic: 516 pruebas rápidas y 34 pasadas del navegador, sin fallos. Fluidez en este PC (móvil simulado): 39 fps ahora y 40 antes, dentro de lo que varía la medida.
 - [x] 27 dic: `verify-laminas.mjs`: las seis versiones del kanabō, la firma de cada arma, los disparos y la estela a dos manos. La versión anterior falla en 23 puntos. 555 pruebas rápidas y 39 pasadas del navegador, sin fallos. Fluidez en este PC (móvil simulado, legendaria Divina): kama 29 fps ahora y 25 antes; kanabō 34 ahora y 36 antes (media de 5 medidas que van de 27 a 40, así que no se distingue de la variación).
+- [x] 27 dic: `tests/unit/kanabo-ooni.test.js`: tres colores, mismo largo, mango en la mano y pinchos que salen. El modelo de antes falla en cuatro de cinco. Capturas del jefe andando y golpeando. 560 pruebas rápidas y 39 pasadas del navegador, sin fallos.
 - [ ] Android de Daniel y gafas de verdad.
 
 ## Siguiente paso
