@@ -18,6 +18,7 @@ timestamp: 2026-12-27T18:10:00+01:00
 - **Construido:** los cinco mapas de noche con niebla que se mueve, golpes, faroles y lava que alumbran, y ojos rojos en todos los enemigos. Ajustes → Gráficos: interruptores «Noche de niebla» y «Ojos rojos» y dos deslizadores. Las dos cosas, encendidas en `dev` y apagadas en la web oficial. Al apagarla, el papel de siempre, igual que antes.
 - **No tocado:** daño, vida, ritmo, animaciones, botones, el editor, la Mesa AR y `main`.
 - **Sin probar:** Android, un iPhone y gafas de verdad.
+- **Rendimiento (móvil medio simulado, sin probar en uno real):** la noche cuesta unos 3-8 ms por imagen en calidad 1 y 0-3 en calidad 0. Lo que más frena es la lógica del juego (8-13 ms por paso, hasta 3 pasos por imagen), con noche o sin ella. Las sombras, unos 3 ms. Números en la ficha.
 - **Aviso:** está en `src/engine/mist.js` (`SRMIST`). Un modelo nuevo necesita su fila en `EYES`; un bicho dibujado con piezas, la suya en `EYP` (`index.html`). Pasa `verify-niebla.mjs`.
 - **Siguiente paso exacto:** Que Daniel pruebe la noche de niebla en el móvil y diga si la quiere fija, solo para algunos mapas o fuera, y si va fluida. Sigue pendiente: que vea los modelos y los efectos nuevos de cada arma y diga cuál retocar, que pruebe la ofuda (si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos) y el joystick en el iPhone que fallaba. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).
 

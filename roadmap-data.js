@@ -683,7 +683,7 @@ window.ROADMAP_DATA = {
       date: "2026-12-27 18:10",
       agent: "Claude Code",
       phase: "Noche de niebla (ambientación para probar)",
-      done: "Niebla con volumen en los cinco mapas, brillo en efectos, faroles y lava, y ojos rojos en zombis, monstruos y jefes. Dos interruptores y dos deslizadores en Ajustes → Gráficos. Al apagarla, la imagen es la de antes.",
+      done: "Niebla con volumen en los cinco mapas, brillo en efectos, faroles y lava, y ojos rojos en zombis, monstruos y jefes. Dos interruptores y dos deslizadores en Ajustes → Gráficos. Al apagarla, la imagen es la de antes. En un móvil medio simulado cuesta unos 3-8 ms por imagen; lo que más frena el juego, con noche o sin ella, es la lógica.",
       notDone: "Sin probar en un Android de verdad, iPhone ni gafas. El editor no la enseña. Nada en main.",
       next: "Que Daniel pruebe la noche de niebla en el móvil y diga si la quiere fija, solo para algunos mapas o fuera, y si va fluida. Sigue pendiente: que vea los modelos y los efectos nuevos de cada arma y diga cuál retocar, que pruebe la ofuda (si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos) y el joystick en el iPhone que fallaba. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
       files: ["src/engine/mist.js", "src/engine/gpu-crowd.js", "src/engine/worm-boss.js", "index.html", "tests/unit/mist.test.js", "tests/e2e/verify-niebla.mjs"]
