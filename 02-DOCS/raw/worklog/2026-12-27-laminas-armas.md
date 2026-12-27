@@ -13,3 +13,4 @@ timestamp: 2026-12-27T15:58:00+01:00
 - Con dos armas los puntos de las dos manos llegan mezclados y la estela solo unía vecinos: salía a trozos. Ahora cada punto se une con el anterior de su mano.
 - Los puñetazos directos cuentan como estocada: la firma del tekkō no salía hasta ponerla también ahí.
 - Al capturar, dibujar dos veces borra los dibujos de un solo fotograma. Parecía que los disparos no tenían estela.
+- El sombreado de los modelos de criaturas aclara los colores: para que el hierro del Ō-oni se vea como el del rōnin hay que darle un tono más oscuro.

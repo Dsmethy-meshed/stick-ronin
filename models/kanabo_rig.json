@@ -1,1 +1,1 @@
-{"RJ": [[0, 0, 0], [0, 1, 0]], "root": {}, "segs": [[0, 1]], "enc": 63, "tris": 246, "center": 0, "K": 2.7, "smin": 0.9, "smax": 1.1, "names": ["mango>punta"]}
+{"RJ": [[0, 0, 0], [0, 1, 0]], "root": {}, "segs": [[0, 1]], "enc": 63, "tris": 1158, "center": 0, "K": 2.7, "smin": 0.9, "smax": 1.1, "names": ["mango>punta"], "pal": ["#232126", "#c9c4bb", "#7d1a16"], "ink": 2}

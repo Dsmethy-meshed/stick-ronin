@@ -1,3 +1,4 @@
+# YA NO SE USA (27 dic 2026): el kanabō del Ō-oni sale de models/src/kanabo/kanabo_gen.py. Este es el de antes.
 # Stick Ronin · kanabō (porra de hierro con pinchos) de baja poligonalidad para el Ō-oni. Sale a lo largo de +Z (juego: +Y), 1 de largo:
 # mango en 0, punta en 1. Uso: blender -b --factory-startup --python make_kanabo.py -- salida.glb
 import bpy,bmesh,sys,math
