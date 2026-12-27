@@ -10,7 +10,7 @@
  * procedural limpio para no quedarse nunca en silencio.
  */
 
-export const SFX_VER = '20261207a';
+export const SFX_VER = '20261227a';
 
 export const SFX_MANIFEST = {
   swish: { files: ['audio/sfx/swish_1.mp3', 'audio/sfx/swish_2.mp3', 'audio/sfx/swish_3.mp3'], vol: 0.72, wet: 0.16, pitch: 0.06 },
@@ -36,6 +36,33 @@ export const SFX_MANIFEST = {
   hook: { files: ['audio/sfx/hook_1.mp3'], vol: 0.8, wet: 0.24, pitch: 0.05 },
   zip: { files: ['audio/sfx/zip_1.mp3'], vol: 0.72, wet: 0.2, pitch: 0.05 },
   morph: { files: ['audio/sfx/morph_1.mp3'], vol: 0.74, wet: 0.3, pitch: 0.05 },
+  /* Un sonido por significado (27 dic 2026): antes todo esto era 'ready' o 'charge' */
+  peril: { files: ['audio/sfx/charge_1.mp3'], vol: 0.58, wet: 0.28, pitch: 0.03 },  // un enemigo te va a pegar
+  omen: { files: ['audio/sfx/charge_1.mp3'], vol: 0.58, wet: 0.28, pitch: 0.03 },   // llega algo: jefe, incursión, marea, clima
+  prize: { files: ['audio/sfx/ready_1.mp3'], vol: 0.7, wet: 0.38, pitch: 0.02 },    // has ganado algo
+  tap: { files: ['audio/sfx/ready_1.mp3'], vol: 0.7, wet: 0.38, pitch: 0.02 },      // menús, vender
+  ally: { files: ['audio/sfx/ready_1.mp3'], vol: 0.7, wet: 0.38, pitch: 0.02 },     // compañeros y salas
+  spell: { files: ['audio/sfx/ready_1.mp3'], vol: 0.7, wet: 0.38, pitch: 0.02 },    // poder de un dios
+};
+
+/* Mezcla en las hordas. pri: 3 = siempre se oye (peligro y daño propio), 2 = momentos tuyos, 1 = golpes, 0 = aire.
+   fam: sonidos que se tapan entre sí; de cada familia suenan como mucho FAM_MAX a la vez.
+   duck: cuánto bajan los demás (0-1) y durante cuántos segundos. gap: espera mínima entre dos iguales. */
+export const SFX_MIX = {
+  swish: { pri: 0, fam: 'air' }, spin: { pri: 0, fam: 'air' }, whoosh: { pri: 0, fam: 'air' }, skid: { pri: 0, fam: 'air' },
+  dash: { pri: 1, fam: 'move' }, jump: { pri: 0, fam: 'move' }, land: { pri: 0, fam: 'move' }, zip: { pri: 1, fam: 'move' }, hook: { pri: 1, fam: 'move' },
+  slice: { pri: 1, fam: 'hit', gap: 0.028 }, splat: { pri: 1, fam: 'hit', gap: 0.028 }, blunt: { pri: 1, fam: 'hit' }, kick: { pri: 1, fam: 'hit' },
+  boom: { pri: 2, fam: 'big', duck: [0.7, 0.18] }, morph: { pri: 1, fam: 'big' }, spell: { pri: 1, fam: 'big' },
+  parry: { pri: 2, fam: 'steel', duck: [0.6, 0.16] }, iai: { pri: 2, fam: 'steel', duck: [0.7, 0.14] }, block: { pri: 1, fam: 'steel' },
+  unsheathe: { pri: 1, fam: 'steel' }, sheath: { pri: 1, fam: 'steel' },
+  ready: { pri: 2, fam: 'mine' }, charge: { pri: 2, fam: 'mine' }, prize: { pri: 2, fam: 'mine', gap: 0.08 }, tap: { pri: 2, fam: 'mine' }, ally: { pri: 2, fam: 'mine' },
+  hurt: { pri: 3, fam: 'alert', duck: [0.6, 0.2] }, omen: { pri: 3, fam: 'alert', duck: [0.7, 0.3] }, peril: { pri: 3, fam: 'alert', gap: 0.09, duck: [0.65, 0.22] },
+};
+export const FAM_MAX = { air: 3, move: 3, hit: 6, big: 4, steel: 4, mine: 4, alert: 4 };
+export const VOICES = { phone: 16, pc: 24 };
+const FADE = 0.02;
+const isPhone = () => {
+  try { return typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches; } catch (_) { return false; }
 };
 
 export const SFX_CUES = Object.keys(SFX_MANIFEST);
@@ -47,6 +74,7 @@ export const SFX_CATEGORIES = {
   ],
   move: [
     'dash', 'jump', 'land', 'skid', 'hook', 'zip', 'morph', 'ready', 'charge',
+    'peril', 'omen', 'prize', 'tap', 'ally', 'spell',
   ],
 };
 
@@ -84,11 +112,14 @@ function makeFallbackNoise(AC) {
   return buf;
 }
 
-export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
+export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices = 0 } = {}) {
   let AC = null;
   let MASTER = null;
   let DRY = null;
   let WET = null;
+  let REST = null;          // golpes, aire…: lo que baja cuando pasa algo importante
+  let LIVE = [];            // voces sonando: { name, fam, pri, t0, end, src, g }
+  const maxVoices = voices || (isPhone() ? VOICES.phone : VOICES.pc);
   let FALLBACK_BUF = null;
   let lastSource = null;
   let opts = { pitchVar: true, PITCH_VAR: 0.055, VOL_VAR: 0.09, MASTER_GAIN: 0.92 };
@@ -108,11 +139,14 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
   const decodedCache = {};  // url -> AudioBuffer
   const bufPools = {};      // cue -> AudioBuffer[]
 
-  const allUrls = [];
+  const allUrls = [];       // un archivo puede servir a varios sonidos y se baja una sola vez
+  const cuesOf = {};
   for (const cue of SFX_CUES) {
     bufPools[cue] = [];
     for (const f of SFX_MANIFEST[cue].files) {
-      allUrls.push({ cue, url: baseUrl + f });
+      const url = baseUrl + f;
+      if (!cuesOf[url]) { cuesOf[url] = []; allUrls.push(url); }
+      cuesOf[url].push(cue);
     }
   }
 
@@ -131,7 +165,13 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
     return pendingFetch[url];
   }
 
-  function decodeForCue(cue, url) {
+  function keep(url, decoded) {
+    if (!decoded || decodedCache[url]) return;
+    decodedCache[url] = decoded;
+    for (const cue of cuesOf[url]) bufPools[cue].push(decoded);
+  }
+
+  function decode(url) {
     if (!AC || decodedCache[url] || typeof AC.decodeAudioData !== 'function') return;
     fetchRaw(url).then((ab) => {
       if (!ab || !AC || decodedCache[url]) return;
@@ -140,21 +180,11 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
       try {
         const res = AC.decodeAudioData(
           copy,
-          (decoded) => {
-            if (decoded && !decodedCache[url]) {
-              decodedCache[url] = decoded;
-              bufPools[cue].push(decoded);
-            }
-          },
+          (decoded) => keep(url, decoded),
           () => {}
         );
         if (res && typeof res.then === 'function') {
-          res.then((decoded) => {
-            if (decoded && !decodedCache[url]) {
-              decodedCache[url] = decoded;
-              bufPools[cue].push(decoded);
-            }
-          }).catch(() => {});
+          res.then((decoded) => keep(url, decoded)).catch(() => {});
         }
       } catch (_) {}
     });
@@ -163,7 +193,7 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
   function prefetch() {
     if (typeof fetch !== 'function') return;
     if (typeof location !== 'undefined' && location.protocol === 'file:') return;
-    for (const item of allUrls) fetchRaw(item.url);
+    for (const url of allUrls) fetchRaw(url);
   }
 
   function init(juiceCfg) {
@@ -176,7 +206,7 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
       if (AC.state === 'suspended') AC.resume().catch(() => {});
       if (MASTER) MASTER.gain.value = effectiveMasterGain();
       if (WET) WET.gain.value = effectiveWetGain();
-      for (const item of allUrls) decodeForCue(item.cue, item.url);
+      for (const url of allUrls) decode(url);
       return true;
     }
     const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -198,6 +228,10 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
       DRY = AC.createGain();
       DRY.gain.value = 1.0;
       DRY.connect(comp);
+      REST = AC.createGain();
+      REST.gain.value = 1.0;
+      REST.connect(DRY);
+      LIVE = [];
 
       try {
         const conv = AC.createConvolver();
@@ -211,7 +245,7 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
 
       comp.connect(MASTER).connect(AC.destination);
 
-      for (const item of allUrls) decodeForCue(item.cue, item.url);
+      for (const url of allUrls) decode(url);
       return true;
     } catch (_) {
       AC = null;
@@ -266,13 +300,45 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
     return { ...audioCfg };
   }
 
-  function route(node, wetAmt) {
-    node.connect(DRY);
+  function route(node, wetAmt, pri = 3) {
+    node.connect(pri >= 2 ? DRY : REST);
     if (WET && wetAmt > 0.01) {
       const wg = AC.createGain();
       wg.gain.value = wetAmt;
       node.connect(wg).connect(WET);
     }
+  }
+
+  /* Hueco para una voz nueva. Si no cabe, calla la menos importante (y, entre iguales, la más vieja). */
+  function makeRoom(mix, now) {
+    LIVE = LIVE.filter((v) => v.end > now);
+    const worst = (list) => list.reduce((a, b) => (!a || b.pri < a.pri || (b.pri === a.pri && b.t0 < a.t0) ? b : a), null);
+    const fam = LIVE.filter((v) => v.fam === mix.fam);
+    let out = null;
+    if (fam.length >= FAM_MAX[mix.fam]) out = worst(fam);
+    else if (LIVE.length >= maxVoices) out = worst(LIVE);
+    if (!out) return true;
+    if (out.pri > mix.pri) return false;
+    LIVE.splice(LIVE.indexOf(out), 1);
+    try {
+      const p = out.g.gain;
+      if (p.cancelScheduledValues) p.cancelScheduledValues(now);
+      p.setValueAtTime(p.value, now);
+      p.linearRampToValueAtTime(0, now + FADE);
+      out.src.stop(now + FADE + 0.005);
+    } catch (_) {}
+    return true;
+  }
+
+  /* Baja un momento los golpes y el aire para que se oiga lo importante. */
+  function duck(d, now) {
+    if (!d || !REST) return;
+    const p = REST.gain;
+    if (p.cancelScheduledValues) p.cancelScheduledValues(now);
+    p.setValueAtTime(p.value, now);
+    p.linearRampToValueAtTime(d[0], now + 0.015);
+    p.setValueAtTime(d[0], now + 0.015 + d[1]);
+    p.linearRampToValueAtTime(1, now + 0.015 + d[1] + 0.25);
   }
 
   function pickTakeIndex(name, len) {
@@ -284,10 +350,12 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
     return idx;
   }
 
-  function playSample(name, spec, pool) {
-    const idx = pickTakeIndex(name, pool.length);
-    const buf = pool[idx];
+  function playSample(name, spec, pool, mix) {
+    const catG = cueCategoryGain(name);
+    if (audioCfg.muted || catG <= 0.001) return false;
     const t = AC.currentTime;
+    if (!makeRoom(mix, t)) return false;
+    const buf = pool[pickTakeIndex(name, pool.length)];
 
     const src = AC.createBufferSource();
     src.buffer = buf;
@@ -298,15 +366,15 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
       src.playbackRate.value = Math.max(0.5, 1 + (Math.random() * 2 - 1) * pVar);
     }
 
-    const catG = cueCategoryGain(name);
-    if (audioCfg.muted || catG <= 0.001) return false;
-
     const g = AC.createGain();
     g.gain.value = Math.max(0.005, (spec.vol || 0.8) * catG * (1 + (Math.random() * 2 - 1) * vVar));
 
     src.connect(g);
-    route(g, spec.wet || 0.16);
+    route(g, spec.wet || 0.16, mix.pri);
     src.start(t);
+    const rate = (src.playbackRate && src.playbackRate.value) || 1;
+    LIVE.push({ name, fam: mix.fam, pri: mix.pri, t0: t, end: t + (buf.duration || 0.5) / rate, src, g });
+    duck(mix.duck, t);
     lastSource = 'sample';
     return true;
   }
@@ -360,13 +428,14 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
     if (!spec || !AC) return false;
     if (AC.state === 'suspended') AC.resume().catch(() => {});
     const now = AC.currentTime;
-    const minGap = name === 'slice' || name === 'splat' ? 0.028 : 0.04;
+    const mix = SFX_MIX[name];
+    const minGap = mix.gap || 0.04;
     if (lastS[name] && now - lastS[name] < minGap) return false;
     lastS[name] = now;
 
     try {
       const pool = bufPools[name];
-      if (pool && pool.length > 0) return playSample(name, spec, pool);
+      if (pool && pool.length > 0) return playSample(name, spec, pool, mix);
       return playFallback(name, spec);
     } catch (_) {
       return false;
@@ -385,7 +454,16 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
       decoded,
       mode: decoded > 0 ? 'samples' : 'fallback',
       lastSource,
+      live: AC ? LIVE.filter((v) => v.end > AC.currentTime).map((v) => v.name) : [],
+      maxVoices,
     };
+  }
+
+  /* Para sonidos hechos al vuelo (cofre): mismo volumen, mismo limitador y un solo AudioContext. */
+  function bus() {
+    if (!AC && !init()) return null;
+    if (AC.state === 'suspended') AC.resume().catch(() => {});
+    return audioCfg.muted ? null : { ac: AC, out: DRY };
   }
 
   if (autoPrefetch && typeof window !== 'undefined') prefetch();
@@ -394,6 +472,7 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false } = {}) {
     init,
     prefetch,
     play,
+    bus,
     setVolume,
     setMuted,
     setReverb,

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createAudioEngine, SFX_CUES, SFX_MANIFEST, SFX_CATEGORIES } from '../../src/engine/sfx.js';
+import { createAudioEngine, SFX_CUES, SFX_MANIFEST, SFX_CATEGORIES, SFX_MIX, FAM_MAX } from '../../src/engine/sfx.js';
 
 function makeMockAudioContext() {
   const oscTypes = [];
@@ -12,6 +12,7 @@ function makeMockAudioContext() {
     setValueAtTime() {},
     linearRampToValueAtTime() {},
     exponentialRampToValueAtTime() {},
+    cancelScheduledValues() {},
   });
   let time = 1.0;
   return {
@@ -71,8 +72,8 @@ function makeMockAudioContext() {
 describe('SRSFX real CC0 Foley audio library engine', () => {
   it('ships every MP3 sample referenced in SFX_MANIFEST on disk and non-empty', () => {
     const root = path.resolve(process.cwd());
-    expect(SFX_CUES.length).toBe(23);
-    let totalFiles = 0;
+    expect(SFX_CUES.length).toBe(29);
+    const seen = new Set();
     for (const cue of SFX_CUES) {
       const files = SFX_MANIFEST[cue].files;
       expect(files.length).toBeGreaterThanOrEqual(1);
@@ -80,10 +81,10 @@ describe('SRSFX real CC0 Foley audio library engine', () => {
         const full = path.join(root, rel);
         expect(fs.existsSync(full), `Missing audio file: ${rel}`).toBe(true);
         expect(fs.statSync(full).size).toBeGreaterThan(500);
-        totalFiles++;
+        seen.add(rel);
       }
     }
-    expect(totalFiles).toBe(37);
+    expect(seen.size).toBe(37);
   });
 
   it('decodes sample pools, plays real samples without consecutive take repeats, and keeps zero square/sawtooth waves', async () => {
@@ -107,8 +108,9 @@ describe('SRSFX real CC0 Foley audio library engine', () => {
       expect(st.mode).toBe('samples');
       expect(st.decoded).toBe(37);
 
-      // Play all 23 cues via real decoded sample buffers
+      // Play every cue via real decoded sample buffers
       for (const cue of SFX_CUES) {
+        advance(1);
         expect(eng.play(cue)).toBe(true);
         expect(eng.stats().lastSource).toBe('sample');
       }
@@ -169,4 +171,56 @@ describe('SRSFX real CC0 Foley audio library engine', () => {
       globalThis.fetch = prevFetch;
     }
   });
+
+  const withEngine = async (voices, fn) => {
+    const { MockCtx, advance } = makeMockAudioContext(), prevCtx = globalThis.AudioContext, prevFetch = globalThis.fetch;
+    globalThis.AudioContext = MockCtx;
+    globalThis.fetch = async () => ({ ok: true, arrayBuffer: async () => new Uint8Array([1]).buffer });
+    try {
+      const eng = createAudioEngine({ voices });
+      eng.init();
+      await new Promise((r) => setTimeout(r, 15));
+      await fn(eng, advance);
+    } finally { globalThis.AudioContext = prevCtx; globalThis.fetch = prevFetch; }
+  };
+
+  it('every cue has a priority and a family with a limit', () => {
+    expect(Object.keys(SFX_MIX).sort()).toEqual([...SFX_CUES].sort());
+    for (const c of SFX_CUES) { expect(FAM_MAX[SFX_MIX[c].fam]).toBeGreaterThan(0); expect([0, 1, 2, 3]).toContain(SFX_MIX[c].pri); }
+  });
+
+  it('a horde never goes over the voice limit and danger is always heard', () => withEngine(8, (eng, advance) => {
+    const noisy = ['slice', 'swish', 'blunt', 'splat', 'parry', 'boom', 'jump', 'land', 'whoosh', 'kick'];
+    let top = 0;
+    for (let i = 0; i < 100; i++) {
+      eng.play(noisy[i % noisy.length]);
+      if (i % 20 === 19) { expect(eng.play('peril')).toBe(true); expect(eng.stats().live).toContain('peril'); }
+      const live = eng.stats().live;
+      top = Math.max(top, live.length);
+      for (const f in FAM_MAX) expect(live.filter((n) => SFX_MIX[n].fam === f).length).toBeLessThanOrEqual(FAM_MAX[f]);
+      advance(0.01);
+    }
+    expect(top).toBe(8);
+  }));
+
+  it('air never silences something more important', () => withEngine(3, (eng, advance) => {
+    for (const c of ['peril', 'hurt', 'omen']) { eng.play(c); advance(0.001); }
+    expect(eng.play('swish')).toBe(false);
+    expect(eng.stats().live).toEqual(['peril', 'hurt', 'omen']);
+    advance(1);
+    expect(eng.play('swish')).toBe(true);
+  }));
+
+  it('the game never warns of an enemy with one of your own sounds', () => {
+    const html = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+    const used = new Set([...html.matchAll(/sfx\('([a-z]+)'/g)].map((m) => m[1]));
+    for (const c of used) expect(SFX_CUES, c).toContain(c);
+    for (const l of html.split('\n')) if (/sfx\('(ready|charge)'\);(tell|peril)\(|(tell|peril)\([^;]*\);sfx\('(ready|charge)'\)/.test(l)) expect(l.slice(0, 120)).toBe('');
+  });
+
+  it('chest notes share the game mixer and respect mute', () => withEngine(0, (eng) => {
+    expect(eng.bus().ac).toBeTruthy();
+    eng.setMuted(true);
+    expect(eng.bus()).toBe(null);
+  }));
 });
