@@ -1285,7 +1285,7 @@ export function createTable(opts) {
   SMOKE.name = 'XR_SMOKE';
   SMOKE.visible = false;
   rig.add(SMOKE);
-  const smU = { uT: { value: 0 }, uH: { value: new THREE.Vector2(0.6, 0.6) }, uG: { value: 0 } };
+  const smU = { uN: { value: new THREE.Vector4(0, 0, 0, 0) }, uT: { value: 0 }, uH: { value: new THREE.Vector2(0.6, 0.6) }, uG: { value: 0 } };
   [
     { h: 0, a: 0.92, c: 0x15110f, k: 0 },
     { h: 0.45, a: 0.62, c: 0x2a2421, k: 1 },
@@ -1297,7 +1297,7 @@ export function createTable(opts) {
       new THREE.ShaderMaterial({
         uniforms: { ...smU, uA: { value: L.a }, uC: { value: new THREE.Color(L.c) }, uK: { value: L.k } },
         vertexShader: 'uniform vec2 uH;varying vec2 vP;void main(){float m=.22*min(uH.x,uH.y)*2.;vP=position.xz*(uH+m);gl_Position=projectionMatrix*modelViewMatrix*vec4(vP.x,0.,vP.y,1.);}',
-        fragmentShader: `uniform vec2 uH;uniform float uT,uG,uA,uK;uniform vec3 uC;varying vec2 vP;
+        fragmentShader: `uniform vec4 uN;uniform vec2 uH;uniform float uT,uG,uA,uK;uniform vec3 uC;varying vec2 vP;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
 void main(){float S=2.*min(uH.x,uH.y);vec2 a=abs(vP);float r=.2*S;vec2 q=a-uH+r;
@@ -1306,7 +1306,7 @@ vec2 p=vP*9.+vec2(uK*7.3,uK*3.1);float w=n(p*.8+vec2(uT*.11,-uT*.07));float f=n(
 float A;
 if(uK<.5)A=smoothstep(.09,-.12,e+(f-.5)*.16);
 else{float c=-.035+.02*uK;A=smoothstep(.15,.0,abs(e-c)+(.55-f)*.17)*smoothstep(.2,.62,f);}
-A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(uC*(.82+.36*f),A);
+A*=smoothstep(.2,.1,e)*uA*uG;if(A<.01)discard;gl_FragColor=vec4(mix(uC,uN.rgb*(uK<1.5?.35:1.),uN.a)*(.82+.36*f),A);/* uN: color de la noche de niebla */
 #include <colorspace_fragment>
 }`,
         transparent: true,
@@ -3095,6 +3095,8 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
   };
   T.hold = (v) => (T.held = v);
   /** tu cabeza en metros de juego: lo que mira a la cámara en la pantalla, en la mesa te mira a ti */
+  /** color del humo del borde: [r,g,b] (noche de niebla) o null (papel) */
+  T.smokeTint = (c) => { const v = smU.uN.value; if (c) v.set(c[0], c[1], c[2], 0.8); else v.w = 0; };
   T.headG = () => {
     const h = T.head || [0, 1.5, 0],
       b = T.board,

@@ -93,16 +93,20 @@ uniform float uMin; uniform vec4 uWin; uniform vec2 uRot;
 varying vec2 vQ; varying vec4 vC;
 void main(){
   vC = iC; vQ = position.xy * 2.0;
+  /* en la Mesa AR la vista va en metros de verdad y el juego en miniatura: K es esa escala (1 en la pantalla) */
+  float K = length(viewMatrix[0].xyz), R = iP.w * K;
   vec4 v = viewMatrix * vec4(iP.xyz, 1.0);
-  float dist = max(0.1, -v.z);
-  v.xyz += normalize(-v.xyz) * min(0.16 * dist, iP.w * 2.2); /* hacia la cámara: que no se lo coma la ceja */
-  float s = max(iP.w, uMin * dist);
+  float dist = max(0.1 * K, -v.z);
+  v.xyz += normalize(-v.xyz) * min(0.16 * dist, R * 2.2); /* hacia la cámara: que no se lo coma la ceja */
+  float s = max(R, uMin * dist);
   vec3 a = (viewMatrix * vec4(iR.xyz, 0.0)).xyz;
   float l = length(a.xy), w = iR.w;
   vec2 ax = l > 0.05 ? a.xy / l : vec2(1.0, 0.0);
   float asp = 1.0 + (w - 1.0) * min(1.0, l);
   v.xy += (ax * position.x * asp + vec2(-ax.y, ax.x) * position.y) * s * 6.0;
   gl_Position = projectionMatrix * v;
+  vec2 q = iP.xz - uWin.xy; /* Mesa AR: solo dentro de la ventana */
+  if (abs(uRot.x * q.x - uRot.y * q.y) > uWin.z || abs(uRot.y * q.x + uRot.x * q.y) > uWin.w) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const GLOW_FS = `
 uniform float uHalo; varying vec2 vQ; varying vec4 vC;
@@ -116,7 +120,7 @@ void main(){
 }`;
 
 /** Ojos y llamas: un cuadro por luz mirando a la cámara, todos en una llamada de dibujo. */
-export function createGlows(THREE, { max = 900 } = {}) {
+export function createGlows(THREE, { max = 900, uWin, uRot } = {}) {
   const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1);
   g.index = q.index;
   g.setAttribute('position', q.attributes.position);
@@ -129,7 +133,7 @@ export function createGlows(THREE, { max = 900 } = {}) {
   const mat = new THREE.ShaderMaterial({
     vertexShader: GLOW_VS, fragmentShader: GLOW_FS, transparent: true, depthWrite: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
-    uniforms: { uMin: { value: 0.0016 }, uHalo: { value: 0.5 }, uWin: { value: new THREE.Vector4() }, uRot: { value: new THREE.Vector2(1, 0) } },
+    uniforms: { uMin: { value: 0.0016 }, uHalo: { value: 0.5 }, uWin: uWin || { value: new THREE.Vector4(0, 0, 1e6, 1e6) }, uRot: uRot || { value: new THREE.Vector2(1, 0) } },
   });
   const mesh = new THREE.Mesh(g, mat);
   mesh.frustumCulled = false;
@@ -191,6 +195,46 @@ export function createGlows(THREE, { max = 900 } = {}) {
   };
   return G;
 }
+
+/* ---- la noche en la Mesa AR ---- */
+const AR_L = 4; // la luz del rōnin, el último golpe y dos faroles
+const AR_PARS = `
+#if NUM_CLIPPING_PLANES > 6 && defined( LAMBERT )
+uniform vec4 srN,srNw,srLP[${AR_L}];uniform vec3 srNa,srNf,srLC[${AR_L}];
+#endif`;
+const AR_FRAG = `
+#if NUM_CLIPPING_PLANES > 6 && defined( LAMBERT )
+if(srN.w>0.){
+  vec3 w=((-vClipPosition-viewMatrix[3].xyz)*mat3(viewMatrix))/dot(viewMatrix[0].xyz,viewMatrix[0].xyz),li=srNa,lf=vec3(0.);
+  for(int i=0;i<${AR_L};i++){vec3 q=w-srLP[i].xyz;float d=dot(q,q),a=max(0.,1.-d/(srLP[i].w*srLP[i].w));q=srLC[i]*(a*a/(1.+d*.3));li+=q;if(i>0)lf+=q;}
+  vec3 c=gl_FragColor.rgb,al=mix(vec3(dot(c,vec3(.299,.587,.114))),c,.78);
+  /* la sangre y el rojo de peligro no se pierden en la oscuridad */
+  c=mix(al*mix(vec3(1.),al,.22)*li*1.12,c*.62,clamp((c.r-max(c.g,c.b)*1.5)*3.,0.,1.)*.7);
+  /* niebla: lo que atraviesa la mirada hasta este punto, en una sola cuenta (sin pasos ni pasadas), con manchas que se mueven */
+  float up=max(.3,normalize(cameraPosition-w).y),n=sin(w.x*.42+srNw.x+1.6*sin(w.z*.31+srNw.y))*sin(w.z*.47-srNw.y+1.6*sin(w.x*.27-srNw.x));
+  float fo=mix(.3,1.,smoothstep(1.,4.5,length(w.xz-srLP[0].xz))),F=1.-exp(-(srN.z*exp(-max(w.y-srN.x,0.)*srN.y)*(.12+2.1*smoothstep(-.25,.8,n))*fo+srNw.z)/up);
+  gl_FragColor.rgb=mix(c,srNf+lf*.35,F);
+}
+#endif`;
+/** Noche de niebla para la Mesa AR. Allí no se puede copiar la pantalla para repintarla, así que cada material del mundo se pinta ya de noche y con su niebla.
+    Se cuela en el trozo de three que pinta la niebla y solo existe con los planos de recorte de la mesa: en la pantalla no cambia nada. Los efectos no son Lambert: siguen a plena luz y por eso brillan. */
+export function arNight(THREE) {
+  const C = THREE.ShaderChunk, V = (x = 0, y = 0, z = 0, w = 0) => ({ value: { x, y, z, w } }); /* objetos sueltos: three copia los suyos en cada material, estos los comparten todos */
+  if (C.__srNight) return C.__srNight;
+  const u = { srN: V(), srNw: V(), srNa: V(), srNf: V(), srLP: { value: Array.from({ length: AR_L }, () => new THREE.Vector4(0, -999, 0, 1)) }, srLC: { value: Array.from({ length: AR_L }, () => new THREE.Vector3()) } };
+  C.fog_pars_fragment += AR_PARS; C.fog_fragment += AR_FRAG; Object.assign(THREE.ShaderLib.lambert.uniforms, u);
+  const rgb = (q, a, k = 1) => { q.x = a[0] * k; q.y = a[1] * k; q.z = a[2] * k; };
+  /** q = { look (LOOKS), base (altura del suelo), focus, time, fog, glow, lamps, hit: { p, c, k } } o null para volver al papel */
+  return (C.__srNight = { u, set(q) {
+    const N = u.srN.value, W = u.srNw.value, P = u.srLP.value, K = u.srLC.value; if (!q) { N.w = 0; return; }
+    const A = q.look, t = q.time || 0, [x, y, z] = q.focus; N.x = q.base; N.y = A.h; N.z = A.dens * q.fog * AR_NIGHT.fog; N.w = 1; W.x = t * 0.16; W.y = t * 0.11; W.z = A.thin * q.fog * 2;
+    rgb(u.srNa.value, A.amb, AR_NIGHT.amb); rgb(u.srNf.value, A.fog.map((v, i) => { const c = (q) => q[i] * 0.75 + (q[0] + q[1] + q[2]) / 12, m = c(A.fog) * 0.68 + c(A.moon) * 0.8; return m; })); /* algo menos azul que en la pantalla: aquí se ve junto a la habitación */ P[0].set(x, y + 1.5, z, 6.5); K[0].set(0.36, 0.35, 0.37);
+    const h = q.hit, g = h ? h.k * q.glow * 1.6 : 0; if (g > 0.01) { P[1].set(h.p[0], h.p[1], h.p[2], 6); K[1].set(h.c[0] * g, h.c[1] * g, h.c[2] * g); } else K[1].set(0, 0, 0);
+    const L = pickLamps(q.lamps, x, z, AR_L - 2); for (let i = 0; i < AR_L - 2; i++) { const l = L[i]; if (!l) { K[i + 2].set(0, 0, 0); continue; } const k = l.k * (l.L[3] || 1) * (1 + 0.07 * Math.sin(t * 7 + l.L[0] * 3)); P[i + 2].set(l.L[0], l.L[1], l.L[2], 8); K[i + 2].set(1.15 * k, 0.62 * k, 0.26 * k); }
+  } });
+}
+/** amb: la habitación tiene luz, así que la noche de la mesa es algo más clara; fog: cuánta niebla */
+export const AR_NIGHT = { amb: 1.6, fog: 1.3 };
 
 const QUAD_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 const COMMON = `
@@ -450,4 +494,4 @@ export function createNight(o) {
   return N;
 }
 
-if (typeof window !== 'undefined') window.SRMIST = { EYES, LOOKS, LEVELS, normalizeMist, pickLamps, eyeFrame, noise3, veilAt, createGlows, createNight };
+if (typeof window !== 'undefined') window.SRMIST = { EYES, LOOKS, LEVELS, normalizeMist, pickLamps, eyeFrame, noise3, veilAt, createGlows, createNight, arNight, AR_NIGHT };

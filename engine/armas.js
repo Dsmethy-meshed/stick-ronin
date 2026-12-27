@@ -453,50 +453,67 @@
     return B;
   }
   function floor(THREE, scene, cap = 28) {
-    const S = {}, w = new THREE.Color(1, 1, 1), m = new THREE.Matrix4(), r = new THREE.Matrix4(), mat = new THREE.MeshBasicMaterial({ transparent: true }), beam = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false });
-    const mesh = (g2, t) => {
-      const a = new THREE.InstancedMesh(g2, t, cap);
-      a.setColorAt(0, w);
-      a.frustumCulled = false;
-      a.count = 0;
-      a.visible = false;
-      scene.add(a);
-      return a;
-    };
+    const S = {}, w = new THREE.Color(1, 1, 1), m = new THREE.Matrix4(), r = new THREE.Matrix4(), mat = new THREE.MeshBasicMaterial({ transparent: true, vertexColors: true }), beam = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false });
     for (const id in SIL) {
-      const [P, I] = SIL[id].map((t) => t.split(" ").map(Number)), g2 = new THREE.BufferGeometry(), p = [];
-      for (let i = 0; i < P.length; i += 2) p.push(P[i] / 1e3, P[i + 1] / 1e3, 0);
-      g2.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-      g2.setIndex(I);
-      S[id] = mesh(g2, mat);
+      const [P, I] = SIL[id].map((t) => t.split(" ").map(Number)), p = P.map((v) => v / 1e3);
+      S[id] = [p, I];
     }
+    const V = Math.max(...Object.values(S).map((s) => s[0].length / 2)) * cap, T = Math.max(...Object.values(S).map((s) => s[1].length)) * cap, G = new THREE.BufferGeometry(), pos = new Float32Array(V * 3), co = new Float32Array(V * 3), ix = new Uint16Array(T);
+    let nv = 0, ni = 0;
+    for (const [k, a] of [["position", pos], ["color", co]]) G.setAttribute(k, new THREE.BufferAttribute(a, 3).setUsage(THREE.DynamicDrawUsage));
+    G.setIndex(new THREE.BufferAttribute(ix, 1).setUsage(THREE.DynamicDrawUsage));
+    const sil = new THREE.Mesh(G, mat);
+    sil.frustumCulled = false;
+    sil.visible = false;
+    scene.add(sil);
+    const send = (a, n) => {
+      a.clearUpdateRanges();
+      a.addUpdateRange(0, n);
+      a.needsUpdate = true;
+    };
     const g = new THREE.CylinderGeometry(0.03, 0.13, 2.6, 8, 1, true);
     g.translate(0, 1.3, 0);
-    const light = mesh(g, beam), all = [...Object.values(S), light];
+    const light = new THREE.InstancedMesh(g, beam, cap);
+    light.setColorAt(0, w);
+    light.frustumCulled = false;
+    light.count = 0;
+    light.visible = false;
+    scene.add(light);
     return {
       mat,
       beam,
       light,
-      now: S,
+      sil,
+      ids: Object.keys(S),
       begin() {
-        for (const a of all) a.count = 0;
+        light.count = nv = ni = 0;
       },
       put(id, p, eye, sway, col, y = p[1], ray = col) {
         const a = S[id], n = light.count;
         if (!a || n >= cap) return false;
         const x = eye[0] - p[0], h = eye[1] - p[1], z = eye[2] - p[2];
         m.makeRotationY(Math.atan2(x, z)).multiply(r.makeRotationX(-Math.atan2(h, Math.hypot(x, z)))).multiply(r.makeRotationZ(sway));
-        m.setPosition(p[0], p[1], p[2]);
-        a.setMatrixAt(a.count, m);
-        a.setColorAt(a.count++, col);
+        const E = m.elements, [P, I] = a, v0 = nv;
+        for (const i of I) ix[ni++] = v0 + i;
+        for (let i = 0; i < P.length; i += 2, nv++) {
+          const j = nv * 3;
+          for (let k = 0; k < 3; k++) pos[j + k] = E[k] * P[i] + E[4 + k] * P[i + 1] + p[k];
+          co[j] = col.r;
+          co[j + 1] = col.g;
+          co[j + 2] = col.b;
+        }
         light.setMatrixAt(n, m.makeTranslation(p[0], y, p[2]));
         light.setColorAt(light.count++, ray);
         return true;
       },
       end() {
-        for (const a of all) if (a.visible = a.count > 0) {
-          a.instanceMatrix.needsUpdate = true;
-          a.instanceColor.needsUpdate = true;
+        G.setDrawRange(0, ni);
+        if (light.visible = sil.visible = ni > 0) {
+          light.instanceMatrix.needsUpdate = true;
+          light.instanceColor.needsUpdate = true;
+          send(G.attributes.position, nv * 3);
+          send(G.attributes.color, nv * 3);
+          send(G.index, ni);
         }
       }
     };

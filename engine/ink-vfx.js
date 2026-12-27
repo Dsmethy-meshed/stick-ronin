@@ -163,6 +163,15 @@
     /* legendaria Terrorífica, «Hambre»: el cuerpo entero es tinta negra y violeta, rota, con ojos que se abren y miran hasta que se seca */
     "if(uRarity>2.5&&uAfi>4.5&&uAfi<5.5){float vv=smoothstep(.35,.75,n(vec2(vT.y*7.,x*4.)));col=mix(vec3(.04,.0,.07),vec3(.36,.03,.8),vv*in1);float ey=vT.y*5.,id=floor(ey);vec2 q=vec2((fract(ey)-.5)*1.05,x-.6-.12*h(vec2(id,3.)));float op=smoothstep(.0,.2,age)*(1.-smoothstep(.7,.95,age))*step(.22,h(vec2(id,9.))),r=q.x/.36,ld=.15*op*max(0.,1.-r*r),in2=step(abs(q.y),ld)*in1,rim=step(abs(q.y),ld+.035*op)*step(abs(r),1.)*in1;float ir=length(q*vec2(1.,1.15)),pu2=step(abs(q.x)*(1.+abs(q.y)*5.),.022);vec3 ec=mix(vec3(.93,.86,1.),vec3(.55,.05,1.),smoothstep(.15,.1,ir));ec=mix(ec,vec3(.04,.0,.08),pu2);col=mix(col,vec3(.05,.0,.09),rim);col=mix(col,ec,in2);a=max(a,rim*1.3);}"
   ].join("");
+  var send = (g, n) => {
+    if (n > 0) for (const k in g.attributes) {
+      const a = g.attributes[k];
+      if (a.usage !== 35048) continue;
+      a.clearUpdateRanges();
+      a.addUpdateRange(0, n * a.itemSize);
+      a.needsUpdate = true;
+    }
+  };
   function ribbon(THREE, max, o = {}) {
     const T = textures(THREE, o.base, o.v), V = max * 6, pos = new Float32Array(V * 3), age = new Float32Array(V), trv = new Float32Array(V * 2), trk = new Float32Array(V * 3), g = new THREE.BufferGeometry();
     const at2 = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(a, k).setUsage(THREE.DynamicDrawUsage));
@@ -221,7 +230,8 @@
         last = q;
       }
       g.setDrawRange(0, v);
-      for (const a of ["position", "alpha", "trv", "trk"]) g.attributes[a].needsUpdate = true;
+      mesh.visible = v > 0;
+      send(g, v);
       return last ? v / 6 : 0;
     }
     return { mesh, mat, write, form };
@@ -246,7 +256,7 @@
     const mesh = new THREE.Mesh(g, mat);
     mesh.frustumCulled = false;
     mesh.renderOrder = o.order ?? 4;
-    const S = { mesh, mat, max, list: [], now: [], n: 0, level: 2, op: o.op ?? OPA.stamp, crowd: 1 };
+    const S = { mesh, mat, max, list: [], now: [], n: 0, level: 2, op: o.op ?? OPA.stamp, crowd: 1, zoom: 1 };
     S.add = (e) => {
       if (S.list.length >= max * 0.8) {
         if (!e.pri) return null;
@@ -293,7 +303,7 @@
     };
     const X = [0, 0, 0], Y = [0, 0, 0];
     function one(e, i, m, k) {
-      const f = 1 - (1 - k) * (1 - k) * (1 - k), s = e.s1 != null ? e.s + (e.s1 - e.s) * f : e.s, sx = s * (e.sx || 1), sy = s * (e.sy || 1), c = Math.cos(e.rot || 0), n = Math.sin(e.rot || 0);
+      const f = 1 - (1 - k) * (1 - k) * (1 - k), s = (e.s1 != null ? e.s + (e.s1 - e.s) * f : e.s) * S.zoom, sx = s * (e.sx || 1), sy = s * (e.sy || 1), c = Math.cos(e.rot || 0), n = Math.sin(e.rot || 0);
       let p = e.p;
       if (e.face === "ground") {
         X[0] = c;
@@ -354,7 +364,16 @@
       A.iK[i + 2] = K[2] ?? K.b;
       A.iK[i + 3] = (e.wipe || 0) + (e.soft ? 4 : 0);
     }
-    S.draw = (m) => {
+    const M = new Float64Array(16);
+    S.draw = (cam) => {
+      const m = M;
+      for (let i = 0; i < 16; i++) m[i] = cam[i];
+      for (let i = 0; i < 12; i += 4) {
+        const l = Math.hypot(m[i], m[i + 1], m[i + 2]) || 1;
+        m[i] /= l;
+        m[i + 1] /= l;
+        m[i + 2] /= l;
+      }
       let n = 0;
       const c = OPA.crowd;
       S.crowd = Math.max(c.min, 1 - Math.max(0, S.list.length + S.now.length - c.from) / c.per);
@@ -363,7 +382,7 @@
       S.now.length = 0;
       S.n = g.instanceCount = n;
       mesh.visible = n > 0;
-      if (n) for (const k in A) g.attributes[k].needsUpdate = true;
+      send(g, n);
     };
     return S;
   }
@@ -726,5 +745,5 @@
     };
     return S;
   }
-  if (typeof window !== "undefined") window.SRINK = { CELL, COLS, ROWS, TRAIL, OPA, RED, INK, WIPE, textures, ribbon, stamps, points, kind, hitKind, hitAt, rnd, recipes, GLINT, glint, FORM, look };
+  if (typeof window !== "undefined") window.SRINK = { send, CELL, COLS, ROWS, TRAIL, OPA, RED, INK, WIPE, textures, ribbon, stamps, points, kind, hitKind, hitAt, rnd, recipes, GLINT, glint, FORM, look };
 })();

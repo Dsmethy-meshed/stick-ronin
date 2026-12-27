@@ -99,7 +99,9 @@ timestamp: 2026-12-26T15:00:00+01:00
 - Los avisos de peligro van con `pri:1`: entran aunque el tope esté lleno. Su borde exacto lo siguen pintando las líneas del juego, y la tinta lo rellena.
 - Un estado es un dibujo. No se apilan varios para decir lo mismo.
 - Topes: 170 dibujos en móvil y 260 en PC. Con calidad baja, solo lo principal. Con Destellos apagado o movimiento reducido, los momentos grandes son más sencillos.
-- En la Mesa AR se dibujan solo dentro de la ventana.
+- En la Mesa AR se dibujan solo dentro de la ventana. **La cámara de las gafas lleva la escala de la mesa (×45):** un dibujo que use `camera.matrixWorld` para saber su tamaño tiene que quitarla (`draw` de `stamps` lo hace).
+- En la mesa van un 20 % más grandes y tapan más (`INKAR` en `index.html`): el rōnin mide 3-4 cm.
+- A la tarjeta gráfica solo se manda lo que se ve (`SRINK.send`), nunca la lista entera.
 
 ## Effekseer
 El juego ya no lo carga: sus nueve efectos no casaban con la lámina y costaban 1,5 MB de descarga. Borrado del todo el 25 dic 2026, con el sí de Daniel: el motor, sus nueve efectos, su conversor, su prueba y el enganche `afterScene` de `sumie-post.js`. Si hiciera falta, está en el historial de git (hasta `2f7002b`).
@@ -123,6 +125,7 @@ Los encontró la batería al cambiar el azar de los recorridos. Ya estaban en la
 - [x] 27 dic: `tests/unit/kanabo-ooni.test.js`: tres colores, mismo largo, mango en la mano y pinchos que salen. El modelo de antes falla en cuatro de cinco. Capturas del jefe andando y golpeando. 560 pruebas rápidas y 39 pasadas del navegador, sin fallos.
 - [x] 27 dic: `tests/unit/armas.test.js`: cada arma mide lo de siempre, piezas cerradas, filo claro delante, cuerda y boca del cañón en su sitio. Capturas de las doce en la mano, en acción, en el editor y de los iconos. 622 pruebas rápidas y 39 pasadas del navegador, sin fallos. Fluidez en este PC (móvil simulado, media de 2 medidas): kunai 43 fps ahora y 45 antes; nitō 39 ahora y 34 antes: igual, dentro de lo que varía.
 - [x] 27 dic: armas del suelo: `armas.test.js` (silueta plana, ligera, de cara a la cámara, las doce distintas y al día con los modelos) y `verify-laminas.mjs` (salen las doce, se van al cogerlas y la rareza se distingue con el filtro de tinta y en la noche de niebla). Capturas de día, de noche y en calidad baja. 644 pruebas rápidas y 40 pasadas del navegador, sin fallos (la de la malla y la Mesa AR fallaron una vez con el equipo cargado; a solas pasan). Coste de seis armas en el suelo: 507 triángulos y 7 dibujados, frente a 9.408 y 14 con el modelo entero. Fps con siete, por turnos en la misma partida (móvil simulado, CPU ×4): de día 18,9 con ellas y 20,0 sin ellas, y 18,5 y 17,3 en la segunda medida; de noche 17,6 y 19,8, y 17,7 y 19,3.
+- [x] 27 dic, Mesa AR: los que miran a la cámara (estallidos, sangre, destellos, impactos) salían 45 veces más grandes, fuera de la ventana, y no se veían. `verify-xr-efectos.mjs` mira los píxeles en las gafas simuladas; la versión de antes falla. Aligerados: seis armas en el suelo, 4 llamadas de dibujo en vez de 14 (los dos ojos), y sin partículas no se envía nada (antes, unos 95 KB por imagen).
 - [ ] Android de Daniel y gafas de verdad.
 
 ## Siguiente paso

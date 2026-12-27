@@ -120,18 +120,22 @@ export function shots(THREE, scene, cap = 96) {
   return B;
 }
 /* ---- las armas del suelo ---- */
-/** Solo la silueta (siluetas.js), plana y del color de la rareza, de cara a la cámara, con un haz de luz fino. put(id, sitio, ojo de la cámara, vaivén, color, altura del suelo, color del haz).
+/** Solo la silueta (siluetas.js), plana y del color de la rareza, de cara a la cámara, con un haz de luz fino. Todas en una malla: 2 llamadas de dibujo, haya las armas que haya. put(id, sitio, ojo de la cámara, vaivén, color, altura del suelo, color del haz).
     mat y beam van en los `fx` de SUMIE y de la noche: si no, sus filtros apagan la rareza */
 export function floor(THREE, scene, cap = 28) {
-  const S = {}, w = new THREE.Color(1, 1, 1), m = new THREE.Matrix4(), r = new THREE.Matrix4(), mat = new THREE.MeshBasicMaterial({ transparent: true }), beam = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false }); /* de una cara: con dos y transparentes, three dibuja dos veces y rehace el material en cada fotograma (costaba hasta 7 fps) */
-  const mesh = (g, t) => { const a = new THREE.InstancedMesh(g, t, cap); a.setColorAt(0, w); a.frustumCulled = false; a.count = 0; a.visible = false; scene.add(a); return a; };
-  for (const id in SIL) { const [P, I] = SIL[id].map((t) => t.split(' ').map(Number)), g = new THREE.BufferGeometry(), p = []; for (let i = 0; i < P.length; i += 2) p.push(P[i] / 1000, P[i + 1] / 1000, 0); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(I); S[id] = mesh(g, mat); }
-  const g = new THREE.CylinderGeometry(0.03, 0.13, 2.6, 8, 1, true); g.translate(0, 1.3, 0); const light = mesh(g, beam), all = [...Object.values(S), light];
-  return { mat, beam, light, now: S, begin() { for (const a of all) a.count = 0; },
+  const S = {}, w = new THREE.Color(1, 1, 1), m = new THREE.Matrix4(), r = new THREE.Matrix4(), mat = new THREE.MeshBasicMaterial({ transparent: true, vertexColors: true }), beam = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false }); /* de una cara: con dos y transparentes, three dibuja dos veces y rehace el material en cada fotograma (costaba hasta 7 fps) */
+  for (const id in SIL) { const [P, I] = SIL[id].map((t) => t.split(' ').map(Number)), p = P.map((v) => v / 1000); S[id] = [p, I]; }
+  const V = Math.max(...Object.values(S).map((s) => s[0].length / 2)) * cap, T = Math.max(...Object.values(S).map((s) => s[1].length)) * cap, G = new THREE.BufferGeometry(), pos = new Float32Array(V * 3), co = new Float32Array(V * 3), ix = new Uint16Array(T); let nv = 0, ni = 0;
+  for (const [k, a] of [['position', pos], ['color', co]]) G.setAttribute(k, new THREE.BufferAttribute(a, 3).setUsage(THREE.DynamicDrawUsage)); G.setIndex(new THREE.BufferAttribute(ix, 1).setUsage(THREE.DynamicDrawUsage));
+  const sil = new THREE.Mesh(G, mat); sil.frustumCulled = false; sil.visible = false; scene.add(sil);
+  const send = (a, n) => { a.clearUpdateRanges(); a.addUpdateRange(0, n); a.needsUpdate = true; };
+  const g = new THREE.CylinderGeometry(0.03, 0.13, 2.6, 8, 1, true); g.translate(0, 1.3, 0); const light = new THREE.InstancedMesh(g, beam, cap); light.setColorAt(0, w); light.frustumCulled = false; light.count = 0; light.visible = false; scene.add(light);
+  return { mat, beam, light, sil, ids: Object.keys(S), begin() { light.count = nv = ni = 0; },
     put(id, p, eye, sway, col, y = p[1], ray = col) {
       const a = S[id], n = light.count; if (!a || n >= cap) return false; const x = eye[0] - p[0], h = eye[1] - p[1], z = eye[2] - p[2];
-      m.makeRotationY(Math.atan2(x, z)).multiply(r.makeRotationX(-Math.atan2(h, Math.hypot(x, z)))).multiply(r.makeRotationZ(sway)); m.setPosition(p[0], p[1], p[2]); a.setMatrixAt(a.count, m); a.setColorAt(a.count++, col);
+      m.makeRotationY(Math.atan2(x, z)).multiply(r.makeRotationX(-Math.atan2(h, Math.hypot(x, z)))).multiply(r.makeRotationZ(sway)); const E = m.elements, [P, I] = a, v0 = nv; for (const i of I) ix[ni++] = v0 + i;
+      for (let i = 0; i < P.length; i += 2, nv++) { const j = nv * 3; for (let k = 0; k < 3; k++) pos[j + k] = E[k] * P[i] + E[4 + k] * P[i + 1] + p[k]; co[j] = col.r; co[j + 1] = col.g; co[j + 2] = col.b; }
       light.setMatrixAt(n, m.makeTranslation(p[0], y, p[2])); light.setColorAt(light.count++, ray); return true; },
-    end() { for (const a of all) if ((a.visible = a.count > 0)) { a.instanceMatrix.needsUpdate = true; a.instanceColor.needsUpdate = true; } } };
+    end() { G.setDrawRange(0, ni); if ((light.visible = sil.visible = ni > 0)) { light.instanceMatrix.needsUpdate = true; light.instanceColor.needsUpdate = true; send(G.attributes.position, nv * 3); send(G.attributes.color, nv * 3); send(G.index, ni); } } };
 }
 if (typeof window !== 'undefined') window.SRARMAS = { IDS, pieces, parts, make, hullMat, shot, shots, floor };

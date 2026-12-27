@@ -125,5 +125,11 @@ describe('estilo de las láminas', () => {
     for (const [w, k] of [['yumi', 'arrow'], ['tanegashima', 'bullet'], ['shuriken', 'shur']]) { const S = mk(); S.look = K[0]; S.shot(k, [0, 1, 0], [0, 0, 20], { t: 0.1 }); expect(S.now.some((e) => e.c === CELL.estela), w).toBe(true); expect(S.now.some((e) => e.c === CELL.espiral), w).toBe(k === 'shur'); }
     expect(cells(go((S) => S.muzzle([0, 1, 0], Z, 1), K[0]))).toContain(CELL.fogon); expect(cells(go((S) => S.release([0, 1, 0], Z, 1), K[0]))).toContain(CELL.fino);
   });
+  /* en la Mesa AR la cámara cuelga de un grupo con la escala de la mesa (×45): los dibujos no pueden heredarla */
+  it('el tamaño del dibujo no depende de la escala de la cámara (Mesa AR)', () => {
+    const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-0.5, 0.4, 0.1)).setPosition(3, 5, 8), size = (k) => { const S = mk(); S.put({ c: CELL.nube, p: [0, 1, 0], s: 0.8, rot: 0.6 }); S.draw(m.clone().scale(new THREE.Vector3(k, k, k)).elements); const A = S.mesh.geometry.attributes; return ['iX', 'iY'].map((q) => Math.hypot(...A[q].array.slice(0, 3))); };
+    for (const k of [1, 20, 45, 110]) for (const l of size(k)) expect(l, 'cámara ×' + k).toBeCloseTo(0.8, 3);
+  });
+  it('se pueden agrandar todos a la vez, para leerlos en miniatura', () => { const S = mk(); S.zoom = 1.5; S.put({ c: CELL.nube, p: [0, 1, 0], s: 1 }); S.draw(cam); expect(Math.hypot(...S.mesh.geometry.attributes.iX.array.slice(0, 3))).toBeCloseTo(1.5); });
   it('en calidad baja salen menos dibujos', () => { for (const L of K) { const n = [0, 2].map((lv) => { const S = mk(); S.look = L; S.level = lv; S.slam([0, 0, 0], 4, 1, { yaw: 0 }); return S.list.length; }); expect(n[0]).toBeLessThan(n[1]); } });
 });

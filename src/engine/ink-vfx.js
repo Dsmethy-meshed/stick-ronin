@@ -82,6 +82,8 @@ const FORGE = [
   /* legendaria Terrorífica, «Hambre»: el cuerpo entero es tinta negra y violeta, rota, con ojos que se abren y miran hasta que se seca */
   'if(uRarity>2.5&&uAfi>4.5&&uAfi<5.5){float vv=smoothstep(.35,.75,n(vec2(vT.y*7.,x*4.)));col=mix(vec3(.04,.0,.07),vec3(.36,.03,.8),vv*in1);float ey=vT.y*5.,id=floor(ey);vec2 q=vec2((fract(ey)-.5)*1.05,x-.6-.12*h(vec2(id,3.)));float op=smoothstep(.0,.2,age)*(1.-smoothstep(.7,.95,age))*step(.22,h(vec2(id,9.))),r=q.x/.36,ld=.15*op*max(0.,1.-r*r),in2=step(abs(q.y),ld)*in1,rim=step(abs(q.y),ld+.035*op)*step(abs(r),1.)*in1;'
     + 'float ir=length(q*vec2(1.,1.15)),pu2=step(abs(q.x)*(1.+abs(q.y)*5.),.022);vec3 ec=mix(vec3(.93,.86,1.),vec3(.55,.05,1.),smoothstep(.15,.1,ir));ec=mix(ec,vec3(.04,.0,.08),pu2);col=mix(col,vec3(.05,.0,.09),rim);col=mix(col,ec,in2);a=max(a,rim*1.3);}'].join('');
+/** A la tarjeta gráfica solo va lo que se ve (n puntos), no la lista entera: en las gafas eran ~95 KB por fotograma sin nada en pantalla */
+export const send = (g, n) => { if (n > 0) for (const k in g.attributes) { const a = g.attributes[k]; if (a.usage !== 35048) continue; /* 35048 = DynamicDrawUsage: lo que cambia */ a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } };
 /** La estela del arma: una media luna abierta con el filo que quema, el color pegado a él y pinceladas secas que se transparentan hacia la mano. trail = [{a:mano, b:filo, t, id, u?, w}] */
 export function ribbon(THREE, max, o = {}) {
   const T = textures(THREE, o.base, o.v), V = max * 6, pos = new Float32Array(V * 3), age = new Float32Array(V), trv = new Float32Array(V * 2), trk = new Float32Array(V * 3), g = new THREE.BufferGeometry();
@@ -118,7 +120,7 @@ export function ribbon(THREE, max, o = {}) {
       const S = tot.get(p.id), L = Math.max(1e-3, S.hi - S.lo), tp = Math.min(TRAIL.tip, L * 0.3), tl = Math.min(TRAIL.tail, L * 0.72);
       const e = (s, j) => ({ i: mix(s, wI), o: mix(s, wO + TRAIL.out), a: 1 - (now - s.t) / life, u: U[j] * TRAIL.rep + (+s.id % 97 || String(s.id).length) * 0.37, h: (S.hi - U[j]) / tp, k: (U[j] - S.lo) / tl, w: s.w ?? 1 }), A = e(p, h), B = e(q, i);
       for (const [E, P, tx] of [[A, A.i, x0], [A, A.o, x1], [B, B.o, x1], [A, A.i, x0], [B, B.o, x1], [B, B.i, x0]]) { pos.set(P, v * 3); age[v] = E.a; trv[v * 2] = tx; trv[v * 2 + 1] = E.u; trk[v * 3] = E.h; trk[v * 3 + 1] = E.k; trk[v * 3 + 2] = E.w; v++; } last = q; }
-    g.setDrawRange(0, v); for (const a of ['position', 'alpha', 'trv', 'trk']) g.attributes[a].needsUpdate = true; return last ? v / 6 : 0;
+    g.setDrawRange(0, v); mesh.visible = v > 0; send(g, v); return last ? v / 6 : 0;
   }
   return { mesh, mat, write, form };
 }
@@ -140,7 +142,7 @@ export function stamps(THREE, o = {}) {
       + 'if(luz>.5){if(cell<' + (LUZ + 0.5) + '){float br=texture2D(uTrz,vec2(length(vU)*.35,fract(atan(vU.y,vU.x)*1.9+.5))).r;s.r=mix(s.r*smoothstep(.2,.62,br+.5*s.r-.12),s.r,s.g);}a=s.r*smoothstep(th-.45,th+.12,s.r+.3*s.g)*(1.-smoothstep(.55,1.1,th))*mix(vR.w*1.15,min(1.,vR.w*1.8),s.g)*show;if(a<.015)discard;gl_FragColor=vec4(mix(tinta(vR.rgb,s.b),vK.rgb,smoothstep(.1,.75,s.g)),min(1.,a));return;}if(a<.015)discard;'
       + 'gl_FragColor=vec4(mix(mix(tinta(vR.rgb,s.b),vR.rgb,soft*.8),vK.rgb,s.g*mix(1.,.5,soft)),a);}' });
   const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.renderOrder = o.order ?? 4;
-  const S = { mesh, mat, max, list: [], now: [], n: 0, level: 2, op: o.op ?? OPA.stamp, crowd: 1 };
+  const S = { mesh, mat, max, list: [], now: [], n: 0, level: 2, op: o.op ?? OPA.stamp, crowd: 1, zoom: 1 };
   S.add = (e) => { if (S.list.length >= max * 0.8) { if (!e.pri) return null; let j = S.list.findIndex((q) => !q.pri); S.list.splice(j < 0 ? 0 : j, 1); } e.t = -(e.wait || 0); e.life = e.life || 0.35; if (e.rot == null) e.rot = 0; S.list.push(e); return e; };
   S.put = (e) => { if (S.now.length < max * (e.pri ? 0.95 : 0.7)) S.now.push(e); };
   S.step = (dt) => { for (let i = S.list.length - 1; i >= 0; i--) { const e = S.list[i]; e.t += dt; if (e.t >= e.life) { S.list[i] = S.list[S.list.length - 1]; S.list.pop(); continue; } if (e.t < 0) continue; if (e.v) { const p = e.p; p[0] += e.v[0] * dt; p[1] += e.v[1] * dt; p[2] += e.v[2] * dt; if (e.g) e.v[1] -= e.g * dt; if (e.drag) { const k = Math.exp(-e.drag * dt); e.v[0] *= k; e.v[1] *= k; e.v[2] *= k; } } if (e.spin) e.rot += e.spin * dt; } };
@@ -148,7 +150,7 @@ export function stamps(THREE, o = {}) {
   const X = [0, 0, 0], Y = [0, 0, 0];
   function one(e, i, m, k) {
     /* tamaño: s → s1 con salida rápida; un dibujo «dir» va de a hacia dir y se orienta a la cámara girando sobre ese eje */
-    const f = 1 - (1 - k) * (1 - k) * (1 - k), s = e.s1 != null ? e.s + (e.s1 - e.s) * f : e.s, sx = s * (e.sx || 1), sy = s * (e.sy || 1), c = Math.cos(e.rot || 0), n = Math.sin(e.rot || 0); let p = e.p;
+    const f = 1 - (1 - k) * (1 - k) * (1 - k), s = (e.s1 != null ? e.s + (e.s1 - e.s) * f : e.s) * S.zoom, sx = s * (e.sx || 1), sy = s * (e.sy || 1), c = Math.cos(e.rot || 0), n = Math.sin(e.rot || 0); let p = e.p;
     if (e.face === 'ground') { X[0] = c; X[1] = 0; X[2] = n; Y[0] = -n; Y[1] = 0; Y[2] = c; }
     else if (e.face === 'dir') { const d = e.dir, l = Math.hypot(d[0], d[1], d[2]) || 1, cx = m[12] - p[0], cy = m[13] - p[1], cz = m[14] - p[2]; X[0] = d[0] / l; X[1] = d[1] / l; X[2] = d[2] / l; Y[0] = cy * X[2] - cz * X[1]; Y[1] = cz * X[0] - cx * X[2]; Y[2] = cx * X[1] - cy * X[0]; const q = Math.hypot(Y[0], Y[1], Y[2]) || 1; Y[0] /= q; Y[1] /= q; Y[2] /= q; if (e.from) p = [p[0] + X[0] * sx, p[1] + X[1] * sx, p[2] + X[2] * sx]; }
     else if (e.face === 'plane') for (let j = 0; j < 3; j++) { X[j] = e.x[j] * c + e.y[j] * n; Y[j] = e.y[j] * c - e.x[j] * n; }
@@ -158,8 +160,9 @@ export function stamps(THREE, o = {}) {
     A.iP[i] = p[0]; A.iP[i + 1] = p[1]; A.iP[i + 2] = p[2]; A.iP[i + 3] = e.c; A.iX[i] = X[0] * sx; A.iX[i + 1] = X[1] * sx; A.iX[i + 2] = X[2] * sx; A.iX[i + 3] = th; A.iY[i] = Y[0] * sy * fl; A.iY[i + 1] = Y[1] * sy * fl; A.iY[i + 2] = Y[2] * sy * fl; A.iY[i + 3] = e.rv ? Math.min(1.5, (k / e.rv) * 1.5) : 9;
     A.iR[i] = R[0] ?? R.r; A.iR[i + 1] = R[1] ?? R.g; A.iR[i + 2] = R[2] ?? R.b; A.iR[i + 3] = (e.a ?? 1) * (e.full ? 1 : S.op * S.crowd) * (e.soft ? 1 - Math.max(0, (k - 0.5) * 2) ** 2 : 1); A.iK[i] = K[0] ?? K.r; A.iK[i + 1] = K[1] ?? K.g; A.iK[i + 2] = K[2] ?? K.b; A.iK[i + 3] = (e.wipe || 0) + (e.soft ? 4 : 0);
   }
-  /** vuelca todo; m = camera.matrixWorld.elements */
-  S.draw = (m) => { let n = 0; const c = OPA.crowd; S.crowd = Math.max(c.min, 1 - Math.max(0, S.list.length + S.now.length - c.from) / c.per); for (const e of S.now) if (n < max) one(e, n++, m, e.q ?? 0); for (const e of S.list) if (n < max && e.t >= 0) one(e, n++, m, clamp(e.t / e.life, 0, 1)); S.now.length = 0; S.n = g.instanceCount = n; mesh.visible = n > 0; if (n) for (const k in A) g.attributes[k].needsUpdate = true; };
+  /** vuelca todo; m = camera.matrixWorld.elements. En la Mesa AR esa matriz lleva la escala de la mesa (×45): se quita, o cada dibujo saldría 45 veces más grande, fuera de la ventana, y no se vería */
+  const M = new Float64Array(16);
+  S.draw = (cam) => { const m = M; for (let i = 0; i < 16; i++) m[i] = cam[i]; for (let i = 0; i < 12; i += 4) { const l = Math.hypot(m[i], m[i + 1], m[i + 2]) || 1; m[i] /= l; m[i + 1] /= l; m[i + 2] /= l; } let n = 0; const c = OPA.crowd; S.crowd = Math.max(c.min, 1 - Math.max(0, S.list.length + S.now.length - c.from) / c.per); for (const e of S.now) if (n < max) one(e, n++, m, e.q ?? 0); for (const e of S.list) if (n < max && e.t >= 0) one(e, n++, m, clamp(e.t / e.life, 0, 1)); S.now.length = 0; S.n = g.instanceCount = n; mesh.visible = n > 0; send(g, n); };
   return S;
 }
 
@@ -317,4 +320,4 @@ export function recipes(S) {
     else if (id === 'chest') { S.ring(p, 1.9 * q, 0.5, { ...P, ...gold }); big(C.destello, 0.3, 1.1, 0.34, { p: [p[0], p[1] + 0.7, p[2]], ...gold }); fans(lv ? 5 : 3, 0.75, 1.6, gold); if (lv) big(C.petalos, 0.4, 1.4, 0.8, { p: [p[0], p[1] + 1, p[2]], spin: 1.5 }); } };
   return S;
 }
-if (typeof window !== 'undefined') window.SRINK = { CELL, COLS, ROWS, TRAIL, OPA, RED, INK, WIPE, textures, ribbon, stamps, points, kind, hitKind, hitAt, rnd, recipes, GLINT, glint, FORM, look };
+if (typeof window !== 'undefined') window.SRINK = { send, CELL, COLS, ROWS, TRAIL, OPA, RED, INK, WIPE, textures, ribbon, stamps, points, kind, hitKind, hitAt, rnd, recipes, GLINT, glint, FORM, look };

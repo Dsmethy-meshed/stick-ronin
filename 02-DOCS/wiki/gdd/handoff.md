@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T19:31:00+01:00
+timestamp: 2026-12-27T21:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-27T19:31:00+01:00
 
 ---
 
-## Ahora mismo · Lógica más ligera y niebla que se queda abajo (en `dev`, 27 dic 2026, Claude Code)
+## Ahora mismo · Efectos y noche de niebla en las gafas (en `dev`, 27 dic 2026, Claude Code)
+- **Daniel:** «en VR no se ven los VFX nuevos ni la fog» y «aligéralos para VR». Fichas: [vfx-tinta](../ftd/vfx-tinta.md), [noche-de-niebla](../ftd/noche-de-niebla.md) y [mesa-ar-quest](../ftd/mesa-ar-quest.md).
+- **Construido:** los efectos salían 45 veces más grandes y se recortaban enteros; ya se ven, algo más grandes que en la pantalla. Noche, niebla y ojos rojos dentro de la mesa, en los cinco mapas y con los mismos ajustes. Las armas del suelo van en 2 llamadas de dibujo (también en el móvil) y las partículas solo mandan lo que se ve.
+- **No tocado:** daño, vida, ritmo, animaciones, botones, la imagen de la pantalla y `main`.
+- **Sin probar:** gafas de verdad (el MCP de Meta no las encontró) y Android. Todo está mirado y medido en unas Quest 3 simuladas.
+- **Aviso:** un dibujo nuevo que use `camera.matrixWorld` tiene que quitarle la escala. Pasa `verify-xr-efectos.mjs`.
+- **Siguiente paso exacto:** que Daniel lo pruebe en las Quest con `?ardebug=1` y diga los fps, si la noche se ve oscura con su habitación y si los efectos tapan. Con las gafas por USB, medirlo con el MCP de Meta.
+
+## Antes · Lógica más ligera y niebla que se queda abajo (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** «aligera la lógica y deja la niebla abajo». Fichas: [logica-mas-ligera](../ftd/logica-mas-ligera.md) y [noche-de-niebla](../ftd/noche-de-niebla.md).
 - **Construido:** cada paso de la lógica cuesta un 45 % menos en la ciudad, un 33-40 % en el bosque y entre un 11 y un 47 % en los demás. La partida sale idéntica (60 de 60 comparadas). La niebla se apoya en la calle o la terraza y no sube a los tejados ni a las copas.
 - **No tocado:** daño, vida, ritmo, movimiento, animaciones, botones, sombras y `main`.
@@ -24,7 +32,7 @@ timestamp: 2026-12-27T19:31:00+01:00
 ## Antes · Noche de niebla: otra ambientación, para probar (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** niebla con volumen, efectos que brillan y ojos rojos en todos los zombis y bichos, «para probar otra ambientación y otro estilo». Ficha: [noche-de-niebla](../ftd/noche-de-niebla.md).
 - **Construido:** los cinco mapas de noche con niebla que se mueve, golpes, faroles y lava que alumbran, y ojos rojos en todos los enemigos. Ajustes → Gráficos: interruptores «Noche de niebla» y «Ojos rojos» y dos deslizadores. Las dos cosas, encendidas en `dev` y apagadas en la web oficial. Al apagarla, el papel de siempre, igual que antes.
-- **No tocado:** daño, vida, ritmo, animaciones, botones, el editor, la Mesa AR y `main`.
+- **No tocado:** daño, vida, ritmo, animaciones, botones, el editor y `main` (la Mesa AR entró después, arriba).
 - **Sin probar:** Android, un iPhone y gafas de verdad.
 - **Rendimiento (móvil medio simulado, sin probar en uno real):** la noche cuesta unos 3-8 ms por imagen en calidad 1 y 0-3 en calidad 0. Lo que más frenaba era la lógica del juego (8-13 ms por paso); ya está aligerada. Las sombras, unos 3 ms. Números en la ficha.
 - **Aviso:** está en `src/engine/mist.js` (`SRMIST`). Un modelo nuevo necesita su fila en `EYES`; un bicho dibujado con piezas, la suya en `EYP` (`index.html`). Pasa `verify-niebla.mjs`.

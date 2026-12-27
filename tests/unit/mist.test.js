@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { EYES, LEVELS, LOOKS, eyeFrame, noise3, normalizeMist, pickLamps, veilAt } from '../../src/engine/mist.js';
+import { arNight, EYES, LEVELS, LOOKS, eyeFrame, noise3, normalizeMist, pickLamps, veilAt } from '../../src/engine/mist.js';
 
 const rig = (f) => JSON.parse(readFileSync(new URL(`../../models/${f}_rig.json`, import.meta.url), 'utf8'));
 const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
@@ -48,6 +49,17 @@ describe('eyeFrame', () => {
     expect(a.fz).toBeCloseTo(1, 5);
   });
   it('sin ojos en una cabeza cortada', () => { const m = I(); m[15] = 0; expect(eyeFrame(m, 0, EYES.zombie.p, 1)).toBeNull(); expect(eyeFrame(null, 0, EYES.zombie.p, 1)).toBeNull(); });
+});
+
+describe('noche en la Mesa AR', () => {
+  it('se cuela en los materiales del mundo una sola vez y todos comparten los mismos números', () => {
+    const T = { ShaderChunk: { fog_pars_fragment: 'A', fog_fragment: 'B' }, ShaderLib: { lambert: { uniforms: {} } }, Vector3: THREE.Vector3, Vector4: THREE.Vector4, UniformsUtils: THREE.UniformsUtils }, N = arNight(T);
+    expect(T.ShaderChunk.fog_fragment.startsWith('B')).toBe(true); expect(T.ShaderChunk.fog_fragment).toContain('NUM_CLIPPING_PLANES > 6'); const once = T.ShaderChunk.fog_fragment; arNight(T); expect(T.ShaderChunk.fog_fragment).toBe(once);
+    const a = THREE.UniformsUtils.clone(T.ShaderLib.lambert.uniforms); N.set({ look: LOOKS[0], base: 3, focus: [1, 4, 2], time: 5, fog: 1, glow: 1, lamps: [[2, 5, 2, 1]], hit: { p: [1, 5, 1], c: [1, 0.2, 0.1], k: 1 } });
+    expect(a.srN.value.x).toBe(3); expect(a.srN.value.w).toBe(1); expect(a.srLC.value[0].x).toBeGreaterThan(0); expect(a.srLP.value[1].x).toBe(1); expect(a.srLP.value[2].x).toBe(2);
+    N.set(null); expect(a.srN.value.w).toBe(0);
+  });
+  it('sin niebla (deslizador a 0) no queda niebla, pero sigue siendo de noche', () => { const N = arNight({ ShaderChunk: { fog_pars_fragment: '', fog_fragment: '' }, ShaderLib: { lambert: { uniforms: {} } }, Vector3: THREE.Vector3, Vector4: THREE.Vector4 }); N.set({ look: LOOKS[1], base: 0, focus: [0, 0, 0], time: 0, fog: 0, glow: 1, lamps: [] }); expect(N.u.srN.value.z).toBe(0); expect(N.u.srNw.value.z).toBe(0); expect(N.u.srN.value.w).toBe(1); });
 });
 
 describe('faroles', () => {

@@ -75,8 +75,9 @@ const rest = (async () => {
   const f = await p.ev(`document.querySelector('#keys').style.display='none';__mode(1,1);draw();const er=console.error,wa=console.warn,sr=renderer.setRenderTarget;let n=0,th=0;console.error=console.warn=()=>0;
      renderer.setRenderTarget=function(...a){if(n++===2)throw Error('prueba');return sr.apply(this,a)};try{renderView()}catch(_){th=1}renderer.setRenderTarget=sr;console.error=er;console.warn=wa;const ok=NIGHT.ok;draw();const a=__px();__mode(0,1);draw();const b=__px();return{th,n,ok,on:mistOn(),lum:a.lum,pap:b.lum,gl:a.gl}`);
   check('si la noche falla, el juego sigue con su estilo de siempre', f.th === 0 && f.ok === false && Math.abs(f.lum - f.pap) < 0.02 && f.gl === 0, JSON.stringify(f));
-  const x = await p.ev(`NIGHT=null;__mode(1,1);const a=mistOn();const o=XRS.on;let b;try{Object.defineProperty(XRS,'on',{value:true,configurable:true,writable:true});b=mistOn()}finally{Object.defineProperty(XRS,'on',{value:o,configurable:true,writable:true})}return{a,b}`);
-  check('en la Mesa AR no se usa', x.a === true && x.b === false, JSON.stringify(x));
+  const x = await p.ev(`NIGHT=null;__mode(1,1);const a=mistOn();const o=XRS.on;let b;try{Object.defineProperty(XRS,'on',{value:true,configurable:true,writable:true});b=mistOn()&&!NIGHT}finally{Object.defineProperty(XRS,'on',{value:o,configurable:true,writable:true})}return{a,b}`);
+  /* 27 dic 2026, Daniel: también en las gafas. Allí va dentro de los materiales, sin esta pasada (se mira en verify-xr-efectos.mjs) */
+  check('en la Mesa AR también, y sin la pasada de pantalla', x.a === true && x.b === true, JSON.stringify(x));
   await p.close();
 })();
 
