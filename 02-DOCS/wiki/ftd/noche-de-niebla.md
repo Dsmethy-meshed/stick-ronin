@@ -29,19 +29,21 @@ Es una prueba de ambiente: tiene que poder encenderse y apagarse, y el estilo de
 - [x] Pruebas: unitarias, `verify-niebla.mjs`, las que ya había.
 - [x] Fps antes y después (412×915, CPU ×4).
 - [x] Ayuda del juego, guía de estilo, CLAUDE.md, roadmap y relevo.
+- [x] La niebla se queda abajo al subir a un tejado (Daniel, 27 dic 2026).
 - [ ] Daniel la prueba en su Android y decide.
 
 ## Cómo funciona
 - Mientras está encendida, la noche sustituye a la pasada de papel (`renderView` en `index.html`). No cambia luces ni materiales: por eso al apagarla la imagen vuelve igual.
 - **Brillo:** lo que es efecto deja una marca de luz; el resto de la escena se oscurece. Cuatro pasadas pequeñas reparten ese brillo, y la más ancha alumbra el suelo y la niebla.
 - **Niebla:** se calcula en pequeño, a trozos por la profundidad, y se abre alrededor del rōnin.
+- **Altura (`mistBase` en `index.html`):** la capa se apoya en el terreno: calle, terraza, colina o cubierta (`tH` en la ciudad, cajas `walk` en Puerto, Fragua y Eclipse, el suelo en el bosque). Nunca en un tejado, una caja o una copa: al subir, se queda abajo. Arriba queda un velo fino (`veilAt`).
 - **Ojos:** una sola llamada de dibujo para todos. Se apagan si la cara mira hacia otro lado, brillan más cuando va a atacar y se apagan al morir.
 - **Calidad:** 0 sin brillo y con niebla mínima; 1 y 2 completas (`LEVELS`).
 - Si la tarjeta gráfica no puede con ella, vuelve sola al papel.
 
 ## Evidencia (27 dic 2026)
 - `tests/unit/mist.test.js`: 20 de 20. Todas las de módulos, ya unidas con los modelos nuevos de armas: 642 de 642.
-- `node tests/e2e/verify-niebla.mjs`: 76 de 76. Cinco mapas sin errores; cada bicho, con la cámara delante, enseña ojos rojos de noche y con el papel; apagada, imagen idéntica (diferencia máxima 2 de 255); fallo simulado, vuelve al papel; en la Mesa AR no se usa.
+- `node tests/e2e/verify-niebla.mjs`: 85 de 85, con la niebla que se queda abajo en los cinco mapas. Cinco mapas sin errores; cada bicho, con la cámara delante, enseña ojos rojos de noche y con el papel; apagada, imagen idéntica (diferencia máxima 2 de 255); fallo simulado, vuelve al papel; en la Mesa AR no se usa.
 - Las que ya había, todas en verde: all, tinta, monturas, talismanes, destellos, ciudad, puerto, fragua, eclipse, c2, dojo-c2, marinos, laminas, despertar, estela, katana y la Mesa AR (`verify-xr`).
 - **Coste en un móvil medio simulado** (412×915, calidad 1, CPU ×4, gráfica integrada Intel UHD, 60 zombis, misma escena congelada). Dibujar una imagen, papel → noche, en dos pasadas: ciudad 22,9 → 29,7 y 23,7 → 30,2 ms; bosque 30,2 → 33,9 y 24,7 → 32,3; Fragua 12,4 → 17,4 y 24,0 → 27,3; Puerto 15,6 → 21,2 y 33,0 → 29,2 (no concluyente); Eclipse 21,7 → 22,9 (una pasada). **La noche cuesta unos 3-8 ms por imagen.** En calidad 0, entre 0 y 3 ms.
 - La medida anterior (0,1-0,6 ms) era solo con una RTX 3060 de portátil: no vale para un móvil.
