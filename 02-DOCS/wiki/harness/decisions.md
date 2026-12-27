@@ -50,7 +50,7 @@
 - Editor: «Arcos» y «Pies» van siempre puestos, porque el juego siempre los usa.
 
 ## 27 dic 2026
-- Monturas de la ofuda: el animal lo da el dios de la bendición del especial; sin dios, la grulla (lámina de Daniel). Solo cambia el aspecto. Jabalí para Hachiman y carpa para Benzaiten, propuestos por el agente porque no salían en la lámina.
+- Monturas de la ofuda: el animal lo da el dios de la bendición del especial; sin dios, la grulla (lámina de Daniel). Solo cambia el aspecto. Jabalí para Hachiman y carpa para Benzaiten, propuestos por el agente porque no salían en la lámina y aprobados por Daniel.
 - El básico de la ofuda está medido y aparcado; no se toca hasta que Daniel lo pida (`ftd/ofuda-equilibrio.md`).
 
 ## 26 dic 2026

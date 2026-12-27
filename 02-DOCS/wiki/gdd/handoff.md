@@ -19,7 +19,7 @@ timestamp: 2026-12-27T01:40:00+01:00
 - **No tocado:** velocidad, altura, duración, daño, botones, mapas y `main`. El básico de la ofuda está estudiado y **aparcado** en [ofuda-equilibrio](../ftd/ofuda-equilibrio.md).
 - **Sin probar:** Android, fps en móvil, gafas de verdad y una sala con otra persona.
 - **Aviso:** los animales están en `MOUNTS` y sus colores en `PAL` (`src/engine/mounts.js`). Pasa `verify-monturas.mjs`.
-- **Siguiente paso exacto:** Que Daniel vea en el móvil las nueve monturas y diga cuáles retocar (el jabalí y la carpa no salían en su lámina). El básico de la ofuda está estudiado y aparcado en ftd/ofuda-equilibrio.md: no tocarlo sin su sí. Con sus láminas: katana y demás armas. Falta que se pruebe el joystick en el iPhone que fallaba, decidir si la montura Legendaria lleva tope, r2-7 (2 o 3 cámaras para que elija) y r2-8.
+- **Siguiente paso exacto:** Que Daniel vea en el móvil las nueve monturas y diga cuáles retocar (el jabalí y la carpa ya los aprobó). El básico de la ofuda está estudiado y aparcado en ftd/ofuda-equilibrio.md: no tocarlo sin su sí. Con sus láminas: katana y demás armas. Falta que se pruebe el joystick en el iPhone que fallaba, decidir si la montura Legendaria lleva tope, r2-7 (2 o 3 cámaras para que elija) y r2-8.
 
 ## Antes · Joystick bloqueado en iPhone y grulla sin fin (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** pasó dos fallos que le contaron. Ficha: [joystick-y-grulla](../ftd/joystick-y-grulla.md).
