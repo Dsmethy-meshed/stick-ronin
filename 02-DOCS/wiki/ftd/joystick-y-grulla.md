@@ -1,7 +1,7 @@
 ---
 type: ftd
 title: Joystick que se queda empujando y límite de la grulla
-description: En iPhone el joystick táctil se quedaba bloqueado hasta recargar, y la grulla de la ofuda podía no acabar nunca. Causas, arreglo, límite nuevo (8 s y tres básicos) y pruebas.
+description: En iPhone el joystick táctil se quedaba bloqueado hasta recargar, y la grulla de la ofuda podía no acabar nunca. Causas, arreglo, límite nuevo (8 s y de 3 a 6 básicos) y pruebas.
 tags: [ftd, bug, tactil, ios, ofuda]
 timestamp: 2026-12-27T12:15:00+01:00
 ---
@@ -29,10 +29,10 @@ timestamp: 2026-12-27T12:15:00+01:00
 «Y limita la grulla». «Podemos hacer que después de mandar 3 básicos te bajes obligado y lances la grulla».
 
 Se acaba con lo primero que pase (`CRN`):
-- [x] **Tres básicos** (`n`): al soltar el tercero saltas y la montura sale contra el enemigo más cercano. Vale para todas las rarezas y para Abe-ryū.
+- [x] **Básicos** (`n`): 3, 4 Rara, 5 Épica y 6 Legendaria; al soltar el último saltas y la montura sale contra el enemigo más cercano. Vale también para Abe-ryū. Empezó siendo 3 para todas; ese mismo día Daniel pidió que la rareza diera más (ficha [ofuda-equilibrio](ofuda-equilibrio.md)).
 - [x] **Tiempo** (`t`): 2 s, 3 Rara, 4,5 Épica y 8 Legendaria, que antes no tenía límite. El 8 lo propuso Claude.
 - [x] **Descanso** (`rest`): 3 s por cada 8 volados. La recarga empieza al montar (5,8 s en Legendaria), así que sin esto se podría volver a montar en cuanto bajas. Común, Rara y Épica conservan su recarga, salvo con mucha velocidad de recarga.
-- [x] Fuera `nofx`: quitaba los efectos de las bendiciones desde el cuarto básico, y ya no hay cuarto.
+- [x] Fuera `nofx`: quitaba los efectos de las bendiciones desde el cuarto básico, y la montura acaba como mucho en el sexto.
 - [x] Ayuda del arma y hoja de equilibrio («Progreso», filas 50 y 51).
 
 ## No tocado
@@ -46,4 +46,4 @@ Botones, daño, velocidad, altura y `main` (Daniel, 27 dic 2026: solo `dev`). En
 - [ ] Un iPhone de verdad.
 
 ## Siguiente
-Que quien sufrió lo del joystick lo pruebe en el enlace de `dev`, y que Daniel pruebe la montura: si 8 s y tres básicos se sienten bien.
+Que quien sufrió lo del joystick lo pruebe en el enlace de `dev`, y que Daniel pruebe la montura: si 8 s y de 3 a 6 básicos se sienten bien.

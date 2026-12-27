@@ -28,16 +28,18 @@ describe('c2-2 armas', () => {
     expect(SHOTSLOW.tanegashima).toBe(0.52);
     expect(SHOTSLOW.tanegashima).toBeGreaterThan(0.35); /* frena menos */
   });
-  it('ofuda: el apilado multiplicativo baja de ×7 a ~×3,3 y siguen viéndose los talismanes', () => {
+  it('ofuda: la rareza da más talismanes y más seguimiento, y no se apila como antes', () => {
     const { ofuSt, OFU, FJ } = load(['FJ', 'OFU', 'ofuSt'], 'ofuSt,OFU,FJ', 'const kgOn=()=>true;const mtOn=()=>false,MTS={};');
-    const base = ofuSt({ type: 'ofuda', rar: 0, afi: 1 });
-    const div = ofuSt({ type: 'ofuda', rar: 3, afi: 6 });
-    const sum = (o) => o.n.reduce((a, b) => a + b, 0);
-    const stack = (o, rar) => (sum(o) / sum(base)) * o.boom * o.cad * OFU.rarM[rar];
-    expect(stack(div, 3)).toBeLessThan(3.5);
-    expect(stack(div, 3)).toBeGreaterThan(2.8);
-    expect(sum(div)).toBeGreaterThanOrEqual(8); /* talismanes visibles */
-    expect(FJ.afi[6].d).toBe(0.5);
+    const st = (rar, afi = 1) => ofuSt({ type: 'ofuda', rar, afi });
+    expect([0, 1, 2, 3].map((r) => st(r).n)).toEqual([3, 4, 5, 6]);
+    /* lo que suman un combo entero (1 · 1 · todos) por lo que sube el daño de la rareza y del afilado */
+    const combo = (n) => 2 + Math.min(n, OFU.full) + Math.max(0, n - OFU.full) * OFU.extra;
+    const stack = (rar, afi) => (combo(st(rar, afi).n) / combo(3)) * FJ.rarM[rar] * (1 + FJ.afi[afi].d);
+    expect(stack(3, 6)).toBeLessThan(2.8);
+    expect(stack(3, 6)).toBeGreaterThan(2.25);
+    for (let r = 1; r < 4; r++) { expect(st(r).cone).toBeGreaterThan(st(r - 1).cone); expect(st(r).turn[0]).toBeGreaterThanOrEqual(st(r - 1).turn[0]); }
+    expect([0, 1, 2, 3].map((r) => st(r).find > 0)).toEqual([false, false, false, true]);
+    expect(st(2, 6)).toEqual(st(2, 0)); /* el afilado solo sube el daño, como en las demás armas */
   });
   it('tekkō: −25 % de daño de jefes en el uppercut y el agarre', () => {
     const deps = 'var P={grabZ:null,atk:null};const weapon=()=>({id:"tekko"});';

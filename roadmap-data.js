@@ -26,16 +26,17 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-27 12:20",
-    updatedBy: "Claude Code — límite de la montura de la ofuda (en dev)",
+    updatedAt: "2026-12-27 13:15",
+    updatedBy: "Claude Code — la bandada de la ofuda (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "La montura de la ofuda se acaba al tercer básico, que la lanza contra el enemigo, o al acabar el tiempo: 8 s en Legendaria, antes sin límite (en dev). El especial de la ofuda monta un animal de papel distinto por dios, con el rōnin sentado (en dev). Arreglados el joystick que se quedaba empujando en iPhone y la grulla que no acababa al abrir el menú (en dev). La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "Que Daniel pruebe la montura en el móvil: se acaba al tercer básico o a los 8 s en Legendaria. Y que vea las nueve y diga cuáles retocar (el jabalí y la carpa ya los aprobó). Falta que se pruebe el joystick en el iPhone que fallaba. El básico de la ofuda está estudiado y aparcado en ftd/ofuda-equilibrio.md: no tocarlo sin su sí. Con sus láminas: katana y demás armas. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
+    whereWeLeftOff: "En la ofuda los talismanes giran a tu alrededor: el básico los lanza, el que acierta vuelve y la rareza da más y con más seguimiento (en dev). La montura se acaba al básico 3, 4, 5 o 6 según la rareza, que la lanza contra el enemigo, o al acabar el tiempo: 8 s en Legendaria, antes sin límite (en dev). El especial de la ofuda monta un animal de papel distinto por dios, con el rōnin sentado (en dev). Arreglados el joystick que se quedaba empujando en iPhone y la grulla que no acababa al abrir el menú (en dev). La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que Daniel pruebe la ofuda en el móvil: si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos. Y que vea las nueve monturas y diga cuáles retocar (el jabalí y la carpa ya los aprobó). Falta que se pruebe el joystick en el iPhone que fallaba. Con sus láminas: katana y demás armas. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
     builtNow: [
+      "2026-12-27 · Claude Code: La bandada de la ofuda: 3, 4, 5 o 6 talismanes girando según la rareza, que salen con el básico y vuelven si aciertan. Más seguimiento y más básicos montado cuanto mejor es el arma. La Legendaria deja de ser la más rota.",
       "2026-12-27 · Claude Code: Monturas de papel en el especial de la ofuda: dragón, corcel, león, ciervo, jabalí, conejo, carpa y zorro según el dios, y grulla nueva sin dios. Rōnin sentado, aura y explosión de su color. Mismo vuelo y mismo daño.",
       "2026-12-26 · Claude Code: Talismanes de papel: la ofuda lanza una figura distinta por dios, con el borde de su rareza y la estela de su bendición. Divina, fénix de oro; Terrorífica, cuervo con ojos en la estela. Mismo daño y mismo ritmo.",
       "2026-12-26 · Claude Code: Destellos del arma: común nada, rara azules, épica morados, legendaria dorados y del color de la bendición. Mejor afilada, más destellos. La legendaria Divina abre una corona de rayos y la Terrorífica abre ojos en la estela.",
@@ -673,6 +674,15 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-27 13:15",
+      agent: "Claude Code",
+      phase: "La bandada de la ofuda",
+      done: "Idea de Daniel: los talismanes giran a tu alrededor, el básico los lanza y el que acierta vuelve. La rareza da 3, 4, 5 o 6, más seguimiento y más básicos montado. En común casi hay que apuntar. Medido: Legendaria Letal de 230 a 176 contra uno y de 1005 a 629 en grupo. Forja, ayuda, códice y hoja de equilibrio al día.",
+      notDone: "Sin probar en Android, gafas de verdad ni sala con otra persona. Nada en main.",
+      next: "Que Daniel pruebe la ofuda en el móvil: si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos. Y que vea las nueve monturas y diga cuáles retocar (el jabalí y la carpa ya los aprobó). Falta que se pruebe el joystick en el iPhone que fallaba. Con sus láminas: katana y demás armas. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
+      files: ["index.html", "tests/e2e/verify-bandada.mjs", "02-DOCS/wiki/ftd/ofuda-equilibrio.md"]
+    },
     {
       date: "2026-12-27 12:20",
       agent: "Claude Code",

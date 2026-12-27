@@ -61,10 +61,10 @@ const M = await p.ev(`return[3,2].map(r=>{__fly(r);let up=0,run=0,top=0;for(let 
 T.ok(M[0][0] < .8 && M[0][1] < 8.2 && M[0][0] >= M[1][0] - .05, 'pulsando siempre que se puede, no se vuela sin parar', M);
 const V = await p.ev(`__fly(3);refreshSM();const c=SM.cd;SM.cd=4;P.spCd=specCdOf(RUN.wpn[0]);__left();const a=P.spCd;SM.cd=c;return+a.toFixed(1)`);
 T.ok(Math.abs(V - 3) < .11, 'ni con mucha velocidad de recarga', V);
-/* tres básicos y abajo: machacando el botón, al soltar el tercero saltas y la montura sale lanzada */
+/* 3, 4, 5 o 6 básicos según la rareza y abajo: machacando el botón, al soltar el último saltas y la montura sale lanzada */
 const K = await p.ev(`return[[0],[1],[2],[3],[3,'abe']].map(([r,sty])=>{__fly(r);if(sty)KS.sty=sty;addZombie(P.x,groundAt(P.x,30,P.z+6),P.z+6);const e=zs[zs.length-1];e.rise=e.spawnT=0;e.hp=e.maxhp=1e4;let n=0,t=0,last=P.ofT;while(P.crane&&t<12){press('atk');hitstop=slowT=0;step();t+=DT;if(P.ofT!==last){n++;last=P.ofT}}const o={r,n,t:+t.toFixed(2),up:P.vy>0,bird:!!BIRD,tg:!!BIRD&&BIRD.tg===e},h=e.hp;let g=0;while(BIRD&&g++<200){PROJ.length=0;hitstop=slowT=0;step()}o.hit=e.hp<h;zs.length=0;return o})`);
-T.ok(K.every((k) => k.n === 3 && k.up && k.bird && k.tg && k.hit), 'al tercer básico te bajas saltando y la montura sale contra el enemigo', K);
-T.ok(K.every((k) => k.t < 1.7), 'y pasa en cuanto lanzas el tercero, no al acabar el tiempo', K.map((k) => k.t));
+T.ok(K.every((k) => k.n === 3 + k.r && k.up && k.bird && k.tg && k.hit), 'al último básico (3, 4, 5 o 6 según la rareza) te bajas saltando y la montura sale contra el enemigo', K);
+T.ok(K.every((k) => k.t < [1.7, 2.6, 3.4, 4][k.r]), 'y pasa en cuanto lanzas el último, no al acabar el tiempo', K.map((k) => k.t));
 const W2 = await p.ev(`__fly(2);let n=0,last=P.ofT,t=0;while(P.crane&&t<12){if(n<2)press('atk');__run(1);t+=DT;if(P.ofT!==last){n++;last=P.ofT}}return[n,+t.toFixed(1)]`);
 T.ok(W2[0] === 2 && Math.abs(W2[1] - 4.5) < .11, 'con dos básicos sigues volando hasta que acabe el tiempo', W2);
 const D = await p.ev(`return[()=>{pauseGame();resumeGame()},()=>{openDojo();closeDojo()},()=>{openDojo();RUN.wpn[0].rar=3;closeDojo()},()=>{openDojo();dojoShin();closeDojo()},()=>{openDojo();RUN.wpn[0]=genWeapon('ofuda');RUN.wpn[0].rar=3;closeDojo()}].map(f=>{__fly(0);__run(30);f();return __left()})`);

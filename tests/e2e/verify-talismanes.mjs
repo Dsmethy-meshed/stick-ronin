@@ -19,8 +19,8 @@ T.ok(R.map((r) => r[0]).join() === 'avion,grulla,grulla,fenix,fenix,cuervo', 'si
 T.ok(new Set(R.slice(0, 4).map((r) => r[2])).size === 4, 'cada rareza, su borde', R);
 
 /* sin números rotos y vuelto a vaciar: la estela se seca */
-const D = await p.ev(`__set('hachi',2);__z(5,0);__tap();__run(1);const a=OFG.length;let g=0;while(PROJ.length&&g++<90)__run(1);const b=OFG.length,h=PROJ.length;__run(20);draw();return{a,b,h,c:OFG.length,vis:PAP.mesh.visible||PAP.trail.visible}`);
-T.ok(D.a >= 1 && D.b >= 1 && D.h === 0 && D.c === 0 && !D.vis, 'al dar, la figura desaparece y la estela se seca y se borra', D);
+const D = await p.ev(`__set('hachi',2);__z(5,0);__tap();__run(1);const a=OFG.length;let g=0;while(PROJ.length&&g++<90)__run(1);const b=OFG.length,h=PROJ.length;__run(20);draw();return{a,b,h,c:OFG.length,vis:PAP.trail.visible,n:PAP.n,left:P.ofB.filter(s=>s.s===0||s.s===2).length}`);
+T.ok(D.a >= 1 && D.b >= 1 && D.h === 0 && D.c === 0 && !D.vis && D.n === D.left, 'al dar, la figura desaparece, la estela se seca y solo quedan los que giran', D);
 
 /* mismo golpe con y sin dibujo: el dibujo no toca la partida. El azar se cuenta dentro de las tres funciones de dibujo (el total de la partida cambia solo de una vez a otra) */
 const S = await p.ev(`const o=[ofuStep,ofuDraw,ofuHit],R0=Math.random;let inside=0,calls=0,used=0;const w=f=>(...a)=>{inside++;calls++;try{return f(...a)}finally{inside--}};
