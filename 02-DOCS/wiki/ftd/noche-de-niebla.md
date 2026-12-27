@@ -17,7 +17,7 @@ Es una prueba de ambiente: tiene que poder encenderse y apagarse, y el estilo de
 
 ## Alcance
 - **Entra:** niebla con volumen en los cinco mapas; brillo en estelas, golpes, chispas, brasas, poderes, faroles y lava; ojos rojos en zombis, onis, monstruos y jefes; interruptores y deslizadores en Ajustes → Gráficos; ayuda del juego.
-- **No entra:** daño, vida, ritmo, animaciones, botones táctiles, `main`, el editor y la Mesa AR (allí se ve la habitación de verdad).
+- **No entra:** daño, vida, ritmo, animaciones, botones táctiles, `main` y el editor. La Mesa AR quedó fuera al principio; entró el 27 dic a petición de Daniel (apartado de abajo).
 
 ## Lista
 - [x] Capturas de «antes» con la misma escena.
@@ -43,13 +43,22 @@ Es una prueba de ambiente: tiene que poder encenderse y apagarse, y el estilo de
 
 ## Evidencia (27 dic 2026)
 - `tests/unit/mist.test.js`: 20 de 20. Todas las de módulos, ya unidas con los modelos nuevos de armas: 642 de 642.
-- `node tests/e2e/verify-niebla.mjs`: 85 de 85, con la niebla que se queda abajo en los cinco mapas. Cinco mapas sin errores; cada bicho, con la cámara delante, enseña ojos rojos de noche y con el papel; apagada, imagen idéntica (diferencia máxima 2 de 255); fallo simulado, vuelve al papel; en la Mesa AR no se usa.
+- `node tests/e2e/verify-niebla.mjs`: 85 de 85, con la niebla que se queda abajo en los cinco mapas. Cinco mapas sin errores; cada bicho, con la cámara delante, enseña ojos rojos de noche y con el papel; apagada, imagen idéntica (diferencia máxima 2 de 255); fallo simulado, vuelve al papel; en la Mesa AR va por otro camino (`verify-xr-efectos.mjs`).
 - Las que ya había, todas en verde: all, tinta, monturas, talismanes, destellos, ciudad, puerto, fragua, eclipse, c2, dojo-c2, marinos, laminas, despertar, estela, katana y la Mesa AR (`verify-xr`).
 - **Coste en un móvil medio simulado** (412×915, calidad 1, CPU ×4, gráfica integrada Intel UHD, 60 zombis, misma escena congelada). Dibujar una imagen, papel → noche, en dos pasadas: ciudad 22,9 → 29,7 y 23,7 → 30,2 ms; bosque 30,2 → 33,9 y 24,7 → 32,3; Fragua 12,4 → 17,4 y 24,0 → 27,3; Puerto 15,6 → 21,2 y 33,0 → 29,2 (no concluyente); Eclipse 21,7 → 22,9 (una pasada). **La noche cuesta unos 3-8 ms por imagen.** En calidad 0, entre 0 y 3 ms.
 - La medida anterior (0,1-0,6 ms) era solo con una RTX 3060 de portátil: no vale para un móvil.
 - **En qué se va el tiempo** (ciudad, mismo equipo): cada paso de juego 7,9 ms (bosque 12,8) y se dan hasta 3 por imagen; preparar el dibujo 6,6 (9,7 con ojos); la escena 14,7, de los que unos 3 son las sombras; el papel 6,3 y la noche 7,9. Peleando sin parar salen unos 20 fps en la ciudad y 12 en el bosque, con noche o sin ella.
 - **Luces:** una ambiental y un sol con sombras, nada horneado. Las sombras se rehacen en cada imagen: unos 3 ms y 36-71 llamadas de dibujo.
 - **No ejecutado:** Android, iPhone y Quest de verdad; revisor independiente (repaso hecho por el mismo agente).
+
+## En la Mesa AR (27 dic 2026)
+- **Daniel:** «en VR no se ven los VFX nuevos ni la niebla».
+- **Por qué va aparte:** en las gafas no se puede copiar la imagen, oscurecerla y volver a pintarla. Cada material del mundo se pinta ya de noche y con su niebla (`arNight`, `AR_FRAG` en `mist.js`; `arMist()` en `index.html`).
+- **Cómo:** una sola cuenta por punto, sin pasadas ni pasos. Es más densa abajo, se mueve a manchas y se abre alrededor del rōnin. Alumbran el rōnin, el último golpe y los dos faroles más cercanos.
+- Los efectos no se oscurecen: por eso resaltan. El humo del borde toma el color de la noche.
+- Los ojos rojos también salen (`createGlows` ya cuenta con la escala de la mesa).
+- Los mismos ajustes que en la pantalla. Números propios en `AR_NIGHT`: `amb` (luz) y `fog` (cuánta).
+- **Coste en este PC, gafas simuladas:** 4,3 → 4,4 ms por imagen. **En unas Quest de verdad, sin medir.**
 
 ## Siguiente
 Que Daniel la pruebe en el móvil y diga si la quiere fija, solo en algunos mapas o fuera.

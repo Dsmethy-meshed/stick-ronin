@@ -266,6 +266,14 @@ Daniel: «ahora mismo no puedo jugar desde una silla enfrente de la cama», «un
 
 - [x] En móviles y tabletas no sale el botón (`isPhone`): Chrome en Android también ofrece AR, pero sin los mandos no se puede jugar. `?ar=1` lo fuerza para pruebas. Jugar en AR con el móvil sería otra función, con controles táctiles.
 
+## Efectos y noche de niebla en la mesa (27 dic 2026)
+
+- [x] Los efectos de tinta se ven en las gafas (salían 45 veces más grandes y se recortaban enteros).
+- [x] Noche de niebla y ojos rojos dentro de la mesa, con los mismos ajustes que en la pantalla. Ficha: [noche-de-niebla](noche-de-niebla.md).
+- [x] Efectos más ligeros: menos llamadas de dibujo y menos datos por imagen.
+- [x] `verify-xr-efectos.mjs` (con `xr-page.mjs`): mira los píxeles de verdad. `verify-xr.mjs` pasaba aunque no se viera nada. Con la prueba nueva, la versión de antes falla en 12 puntos. 653 rápidas, 37 de la batería, `verify-xr`, ciudad y editor, en verde. Volver atrás: revertir el commit.
+- [ ] Medirlo en las Quest 3: el MCP de Meta (`metavr`) no encontró las gafas. Hace falta el modo desarrollador y el cable USB.
+
 ## Siguiente paso
 
 Daniel lo prueba en las Quest 3 con el enlace de `dev`: comodidad del tamaño, si el rōnin se ve bien, fps en la oleada 10 y si quiere `depth-sensing`.
