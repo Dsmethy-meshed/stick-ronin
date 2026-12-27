@@ -99,7 +99,7 @@ Ahora mismo (para comparar): niebla y cielo `FOG = #d4b199` (arena), luz hemisf�
 
 ## Efectos: la lámina de Daniel (25 dic 2026)
 Todos los efectos siguen su lámina de seis estelas. Ficha: [vfx-tinta](../ftd/vfx-tinta.md).
-- **Trazo:** punta afilada, cuerpo con vetas negras, cola que se deshace en hebras de pincel seco.
+- **Trazo (láminas del 27 dic 2026):** arco abierto con el filo casi blanco, el color pegado a él y hebras secas hacia dentro. Un anillo cerrado es de un enemigo.
 - **Color:** del carmesí al bermellón dentro de la misma pincelada. El negro acompaña, no manda. El color de un dios solo aparece en sus poderes.
 - **Salpicaduras:** hebras y gotas sueltas, nunca una punta maciza.
 - **Cómo se van:** se secan, no se apagan. Se borra primero donde hay poca tinta.

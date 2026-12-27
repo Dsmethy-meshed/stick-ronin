@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import * as THREE from 'three';
 import fs from 'node:fs';
-import { CELL, COLS, ROWS, TRAIL, textures, ribbon, stamps, points, kind, hitKind, hitAt, recipes, glint, GLINT } from '../../src/engine/ink-vfx.js';
+import { CELL, COLS, ROWS, TRAIL, textures, ribbon, stamps, points, kind, hitKind, hitAt, recipes, glint, GLINT, FORM, look } from '../../src/engine/ink-vfx.js';
 
 /* barrido de la hoja: de a0 a a1 grados en un plano (u, v), con la mano quieta */
 const sweep = (a0, a1, u, v, n = 10, R = 1.4) => Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180, d = [0, 1, 2].map((j) => u[j] * Math.cos(a) + v[j] * Math.sin(a)), h = [0, 1.2, 0]; return [h, d, h.map((q, j) => q + d[j] * R)]; });
@@ -31,6 +31,7 @@ describe('hoja de dibujos', () => {
 
 describe('SRINK.ribbon: la estela', () => {
   const T = (id, n = 20) => Array.from({ length: n }, (_, i) => ({ a: [0, 1, 0], b: [Math.sin(i * 0.1), 1, Math.cos(i * 0.1)], t: i * 0.005, id, w: 1 }));
+  it('dos manos a la vez: los puntos llegan mezclados y cada estela sigue entera, sin huecos', () => { const A = T(7), B = T(7.0005), M = []; for (let i = 0; i < A.length; i += 4) M.push(...A.slice(i, i + 4), ...B.slice(i, i + 4)); expect(ribbon(THREE, 60).write(M, 0.1, TRAIL.life)).toBe(ribbon(THREE, 60).write(A, 0.1, TRAIL.life) * 2); });
   it('sin números rotos, tampoco con nombres de letras (torbellino de la kusarigama)', () => { const R = ribbon(THREE, 60), g = R.mesh.geometry; for (const id of [7, 7.0005, 'wh3_2']) { expect(R.write(T(id), 0.1, TRAIL.life)).toBe(19); for (const k of ['position', 'alpha', 'trv', 'trk']) for (let i = 0; i < g.drawRange.count * g.attributes[k].itemSize; i++) expect(Number.isFinite(g.attributes[k].array[i])).toBe(true); } });
   it('dos golpes no se unen y nunca se pasa de su tope', () => { const R = ribbon(THREE, 25); expect(R.write([...T(1, 10), ...T(2, 10)], 0.1, TRAIL.life)).toBe(18); expect(R.write(T(1, 200), 0.1, TRAIL.life)).toBeLessThanOrEqual(25); expect(R.write([], 0, TRAIL.life)).toBe(0); });
 });
@@ -89,4 +90,40 @@ describe('destellos del arma según su rareza y su afilado', () => {
   });
   it('hay un tope de destellos vivos, más bajo en móvil', () => { expect(GLINT.max).toBeLessThanOrEqual(60); expect(GLINT.maxM).toBeLessThan(GLINT.max); });
   it('los dos remates: una corona de rayos y un zarpazo, sin números rotos', () => { for (const m of ['rise', 'eat']) { const S = mk(); S.level = 2; S.finish(m, { p: [0, 0, 0], tip: [0, 1.2, 1.4], dir: X, fwd: Z, reach: 1.4 }); expect(S.list.length).toBeGreaterThan(1); expect(S.list.length).toBeLessThanOrEqual(12); for (let i = 0; i < 20; i++) S.step(1 / 60); S.draw(cam); for (const k of ['iP', 'iX', 'iY', 'iR', 'iK']) expect([...S.mesh.geometry.attributes[k].array].every(Number.isFinite)).toBe(true); } });
+});
+
+/* láminas de Daniel (27 dic 2026): la onda del kanabō queda abierta, con el filo que quema, y cada arma y cada rareza tienen lo suyo */
+describe('estilo de las láminas', () => {
+  const FIRE = [1, 0.416, 0.165], W12 = ['katana', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kusarigama', 'ofuda', 'kama', 'tanegashima', 'yumi', 'shuriken'], RING = [CELL.aro, CELL.aro2, CELL.fino];
+  const q = (o) => ({ p: [0, 0, 0], hand: [0, 1.2, 0], bd: Z, tip: [0, 1.2, 1.4], dir: X, fwd: Z, turn: 1, reach: 1.4, pow: 0.4, ...o });
+  const go = (f, L) => { const S = mk(); S.look = L; f(S); return S.list; }, cells = (l) => new Set(l.map((e) => e.c)), K = [[0, 1], [1, 1], [2, 1], [3, 4], [3, 6], [3, 5]].map(([r, a]) => look(r, a, FIRE, true));
+  it('el filo quema (casi blanco) en todas menos en la Terrorífica, que es negra', () => { K.forEach((L, i) => (i < 5 ? expect(Math.min(...L.k)).toBeGreaterThan(0.7) : expect(Math.max(...L.k)).toBeLessThan(0.2))); });
+  it('el color de la bendición manda hasta la legendaria; la Divina es de oro y la Terrorífica violeta', () => {
+    for (let i = 0; i < 4; i++) expect(K[i].r).toEqual(FIRE); expect(K[4].r[1]).toBeGreaterThan(0.6); expect(K[4].r[2]).toBeLessThan(0.45); expect(K[5].r[2]).toBeGreaterThan(K[5].r[1] + 0.3);
+  });
+  it('chispas: ninguna en la común, azules en la rara, moradas en la épica; con Destellos apagado, ninguna', () => {
+    expect(K[0].sp.length).toBe(0); for (const c of K[1].sp) expect(c[2]).toBeGreaterThan(c[0] + 0.3); for (const c of K[2].sp) expect(c[2]).toBeGreaterThan(c[1] + 0.3); expect(K[3].sp.length).toBeGreaterThan(1);
+    for (const [r, a] of [[1, 1], [2, 1], [3, 4], [3, 6], [3, 5]]) expect(look(r, a, FIRE, false).sp.length).toBe(0);
+  });
+  it('mazazo: onda abierta y grietas con luz, sin anillos cerrados', () => { for (const L of K) { const c = cells(go((S) => S.slam([0, 0, 0], 4, 1, { yaw: 0 }), L)); expect(c).toContain(CELL.onda); expect(c).toContain(CELL.magma); for (const r of RING) expect(c.has(r)).toBe(false); } });
+  it('la abertura queda a la espalda, mire a donde mire', () => { for (const yaw of [0, 1, -2.5]) { const e = go((S) => S.slam([0, 0, 0], 4, 1, { yaw }), K[0]).find((e) => e.c === CELL.onda); expect(Math.cos(e.rot)).toBeCloseTo(Math.sin(yaw)); expect(Math.sin(e.rot)).toBeCloseTo(Math.cos(yaw)); } });
+  it('cada rareza cambia el mazazo: borde de energía, oro, columnas de luz y ojos', () => {
+    const G = K.map((L) => go((S) => S.slam([0, 0, 0], 4, 1, { yaw: 0 }), L)), C = G.map(cells);
+    expect(C[0].has(CELL.chispa)).toBe(false); expect(C[1].has(CELL.chispa)).toBe(true); expect(C[1].has(CELL.energia)).toBe(false); expect(C[2].has(CELL.energia)).toBe(true); expect(G[3].filter((e) => e.c === CELL.onda).length).toBe(2); expect(C[4].has(CELL.columna)).toBe(true); expect(C[5].has(CELL.ojo)).toBe(true);
+    for (const l of G) expect(l.length).toBeLessThan(34);
+  });
+  it('los dos remates salen del punto del golpe: un sol y tres garras hacia delante', () => {
+    const r = go((S) => S.finish('rise', q()), K[4]), e = go((S) => S.finish('eat', q()), K[5]); const s = r.find((e) => e.c === CELL.sol); expect(s.p).toEqual([0, 1.2, 1.4]); const g = e.filter((e) => e.c === CELL.garra); expect(g.length).toBe(3); for (const x of g) expect(x.dir[2]).toBeGreaterThan(0.5);
+  });
+  it('las doce armas tienen su forma, y no hay dos iguales', () => {
+    expect(Object.keys(FORM).sort()).toEqual([...W12].sort()); const sig = W12.map((w) => JSON.stringify([FORM[w].rib, FORM[w].sig, FORM[w].shot])); expect(new Set(sig).size).toBe(12);
+  });
+  it('cada arma cuerpo a cuerpo firma sus golpes con un dibujo propio', () => {
+    const has = (w, k, c) => expect(cells(go((S) => S.stroke(k, q({ wp: w })), K[0])), w).toContain(c); has('nito', 'cut', CELL.cut); expect([CELL.nube, CELL.nube2, CELL.nube3].some((c) => cells(go((S) => S.stroke('cut', q({ wp: 'odachi' })), K[0])).has(c))).toBe(true); has('kama', 'cut', CELL.garra); has('tekko', 'punch', CELL.magma); has('kusarigama', 'cut', CELL.espiral); has('naginata', 'cut', CELL.filo); has('katana', 'spin', CELL.filo);
+  });
+  it('los disparos llevan su estela: flecha, bala y estrella', () => {
+    for (const [w, k] of [['yumi', 'arrow'], ['tanegashima', 'bullet'], ['shuriken', 'shur']]) { const S = mk(); S.look = K[0]; S.shot(k, [0, 1, 0], [0, 0, 20], { t: 0.1 }); expect(S.now.some((e) => e.c === CELL.estela), w).toBe(true); expect(S.now.some((e) => e.c === CELL.espiral), w).toBe(k === 'shur'); }
+    expect(cells(go((S) => S.muzzle([0, 1, 0], Z, 1), K[0]))).toContain(CELL.fogon); expect(cells(go((S) => S.release([0, 1, 0], Z, 1), K[0]))).toContain(CELL.fino);
+  });
+  it('en calidad baja salen menos dibujos', () => { for (const L of K) { const n = [0, 2].map((lv) => { const S = mk(); S.look = L; S.level = lv; S.slam([0, 0, 0], 4, 1, { yaw: 0 }); return S.list.length; }); expect(n[0]).toBeLessThan(n[1]); } });
 });

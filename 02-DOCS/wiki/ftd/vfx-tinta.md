@@ -53,6 +53,42 @@ timestamp: 2026-12-26T15:00:00+01:00
 - **Cuánto tapan:** con una horda, lo nuevo suma menos de 1 punto. La Divina ya tapaba más que la común (3,2 % frente a 1,8 %), porque pega más lejos.
 - **Editor:** usa la misma estela, pero sin rareza, así que no enseña destellos.
 
+## Las láminas de cada arma (27 dic 2026)
+**Daniel:** mandó la lámina del kanabō en seis versiones y dijo «prosigue con el resto de armas» y «haz de nuevo el modelado del kanabō». La de la katana la había mandado antes.
+
+- **La idea común:** arco abierto en vez de anillo cerrado, filo casi blanco que quema, el color pegado a él y pinceladas secas hacia dentro. El centro queda limpio.
+- **Mazazo:** media luna abierta por tu espalda, grietas con luz y piedras que saltan. Los anillos cerrados son solo de los enemigos.
+
+| Versión | Qué añade |
+|---|---|
+| Común | Nada más |
+| Rara | Chispas azules de cuatro puntas |
+| Épica | Borde de energía violeta con púas |
+| Legendaria | Segundo filo de oro |
+| Divina, «Amanecer» | Todo oro, columnas de luz y un sol en el golpe |
+| Terrorífica, «Hambre» | Tinta negra y violeta con ojos, y tres garras hacia delante |
+
+| Arma | Cómo se reconoce |
+|---|---|
+| Katana | Estela fina y arco afilado |
+| Kanabō | Estela gruesa y rota, y grieta en cada golpe |
+| Nitō | Dos cortes en cruz |
+| Ōdachi | Estela larga y polvo |
+| Naginata | Solo pinta la punta, con un arco pequeño |
+| Tekkō | Estallido corto en el puño |
+| Kusarigama | Látigo fino y espiral |
+| Kama | Estela en tres tiras y tres zarpazos |
+| Yumi | Flecha con estela recta y anillos de aire |
+| Tanegashima | Fogonazo y bala con estela |
+| Shuriken | Estela corta que gira |
+| Ofuda | Sus talismanes, sin cambios |
+
+- **Números:** `FORM` (forma de cada arma) y `look(rareza, afilado, color)` en `src/engine/ink-vfx.js`. El juego lo da en `INKV.look`. La hoja tiene 48 dibujos: del 32 al 43 son de luz (el canal verde es lo que quema) y del 44 al 47, piedras.
+- **Modelo del kanabō:** `src/engine/kanabo.js`: ocho caras, remaches claros, aros, mango rojo trenzado y anilla. Mismo largo y mismo agarre. El del Ō-oni es otro y no se ha tocado.
+- **Fallo antiguo, arreglado:** con dos armas (nitō y kama) la estela salía a trozos, porque los puntos de las dos manos llegan mezclados.
+- **Solo es dibujo:** no cambia daño, alcance, ritmo ni animaciones.
+- **Editor:** misma forma por arma, sin rareza.
+
 ## Reglas
 - Lo tuyo, en el color de su bendición (`inkHue`); lo de los enemigos, en rojo (`ringE`).
 - Un material nuevo de efectos se añade a la lista `fx` de `SUMIE.init`; si no, el filtro lo pone gris.
@@ -80,7 +116,8 @@ Los encontró la batería al cambiar el azar de los recorridos. Ya estaban en la
 - [x] 26 dic: 509 pruebas rápidas y 33 pasadas del navegador, sin fallos. Fluidez en este PC (móvil simulado): 37 fps ahora y 32 antes, en la misma sesión.
 - [x] 26 dic: `verify-destellos.mjs`: cuántos, de qué color, afilado, las dos especiales, ajustes, azar y cuánto tapan. La versión anterior falla.
 - [x] 26 dic: 516 pruebas rápidas y 34 pasadas del navegador, sin fallos. Fluidez en este PC (móvil simulado): 39 fps ahora y 40 antes, dentro de lo que varía la medida.
+- [x] 27 dic: `verify-laminas.mjs`: las seis versiones del kanabō, la firma de cada arma, los disparos y la estela a dos manos. La versión anterior falla en 23 puntos. 555 pruebas rápidas y 39 pasadas del navegador, sin fallos. Fluidez en este PC (móvil simulado, legendaria Divina): kama 29 fps ahora y 25 antes; kanabō 34 ahora y 36 antes (media de 5 medidas que van de 27 a 40, así que no se distingue de la variación).
 - [ ] Android de Daniel y gafas de verdad.
 
 ## Siguiente paso
-Que Daniel vea en el móvil los destellos y las dos legendarias especiales, y diga si quiere más o menos.
+Que Daniel vea en el móvil cada arma y diga cuál retocar.

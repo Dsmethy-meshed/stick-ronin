@@ -1,7 +1,8 @@
 """Pincel de tinta de todos los efectos (ficha 02-DOCS/wiki/ftd/vfx-tinta.md). Todo sale de aquí por código: no hay imágenes de otros.
    python tools/vfx/tinta.py            escribe assets/vfx/tinta/trazo.webp y manchas.webp
    python tools/vfx/tinta.py --ver X.png  además pinta las dos en color sobre papel, para mirarlas
-Canales (iguales en las dos): R = tinta que queda (el efecto se seca borrando primero lo que tiene poca) · G = negro · B = tono (0 carmesí, 1 bermellón)."""
+Canales (iguales en las dos): R = tinta que queda (el efecto se seca borrando primero lo que tiene poca) · G = negro · B = tono (0 carmesí, 1 bermellón).
+   Los dibujos 32 a 43 (láminas del 27 dic 2026) son de luz: G es lo que quema."""
 import sys
 from pathlib import Path
 import numpy as np
@@ -270,10 +271,128 @@ def puas():
     return spray(c, 30, 0, 9, .5, .95, .02, .35).out()
 
 
+# ---- Láminas de Daniel (27 dic 2026): dibujos de luz. Aquí G no es negro sino lo que QUEMA (el juego lo pinta casi blanco; en la Terrorífica, negro) y R es suave: el halo se transparenta ----
+def luz(i, hot, t, seed=0, edge=True):
+    global rng; rng = np.random.default_rng(900 + seed); e = S(1, .93, np.maximum(np.abs(X), np.abs(Y))) if edge else 1; return pack(np.clip(i, 0, 1) * e, np.clip(hot, 0, 1), np.clip(t, 0, 1), 2)
+
+
+def ang_noise(a, n, seed):
+    """ruido que solo cambia con el ángulo (n picos en la vuelta)"""
+    g = np.random.default_rng(seed).random(n + 1); q = (a / 6.2832 + .5) * n; i = np.clip(q.astype(int), 0, n - 1); u = q - i; return g[i] * (1 - u) + g[i + 1] * u
+
+
+def onda(R=.86, A=2.36):
+    """mazazo: media luna abierta (270°) con el filo que quema y pinceladas secas que apuntan hacia dentro. La abertura queda hacia -x"""
+    u = np.clip(np.abs(AA) / A, 0, 1.2); body = np.clip(1 - u ** 3.2, 0, 1); r0 = R + .008 * np.sin(AA * 5 + 1) + .006 * np.sin(AA * 11); d = r0 - RR
+    sp = .5 * ang_noise(AA, 46, 1) + .3 * ang_noise(AA, 120, 2) + .35 * ang_noise(AA, 300, 3) ** 2; w = body * (.045 + .31 * sp) + 1e-3; v = np.maximum(d, 0) / w
+    f = np.clip(1.15 - v ** 1.6, 0, 1) * (d > 0) * (.62 + .5 * ang_noise(AA + .3 * RR, 420, 4)) * S(0, .3, body)
+    halo = np.exp(-(np.minimum(d, 0) / .03) ** 2) * (d <= 0) * .55 * S(0, .25, body); lw = .006 + .013 * body; line = np.exp(-((d - .006) / lw) ** 2) * S(0, .12, body)
+    return luz(np.maximum(np.maximum(f * .95, halo), line), line, .95 - .75 * S(.15, 1, v) + .3 * line, 1)
+
+
+def energia(R=.86, A=2.36):
+    """borde de energía: el mismo arco, un hilo que quema con púas hacia fuera y gotas"""
+    global rng; rng = np.random.default_rng(951); u = np.clip(np.abs(AA) / A, 0, 1.2); body = np.clip(1 - u ** 3.2, 0, 1); d = R - RR + .008 * np.sin(AA * 5 + 1) + .006 * np.sin(AA * 11); c = C()
+    line = np.exp(-(d / (.008 + .008 * body)) ** 2) * S(0, .12, body); c.i = line; c.k = line
+    for _ in range(26):
+        a = rng.uniform(-A, A) * .96; l = rng.uniform(.04, .15) * (1.9 if rng.random() < .22 else 1); b = a + rng.choice((-1, 1)) * rng.uniform(.5, 1.25); x, y = np.cos(a) * R, np.sin(a) * R; c.line(x, y, x + np.cos(b) * l, y + np.sin(b) * l, .011, .001, 1, 1, 1)
+        c.line(x, y, x - np.cos(b) * l * .6, y - np.sin(b) * l * .6, .009, .001, 1, 1, .9)
+    core = c.i.copy()
+    for _ in range(46): a = rng.uniform(-A, A); q = R + rng.normal() * .08; c.drop(np.cos(a) * q, np.sin(a) * q, rng.uniform(.004, .014), 0, .8, .8)
+    return luz(np.maximum(c.i, G(core, 9) * 1.5 * .8), G(core, 1) * 1.1, np.full((Q, Q), .8), 2)
+
+
+def magma():
+    """grietas con luz: ramas quebradas que salen del golpe, blancas por dentro y con halo"""
+    global rng; rng = np.random.default_rng(962); c = C()
+    def rama(x, y, a, l, w, n):
+        k = max(2, int(l / .13)); b = a
+        for s in range(k):
+            w1 = w * (1 - .75 * (s + 1) / k); nx, ny = x + np.cos(b) * l / k, y + np.sin(b) * l / k; c.line(x, y, nx, ny, w * (1 - .75 * s / k), w1, 1, 1, 1); x, y = nx, ny
+            if n and rng.random() < .55: rama(x, y, b + rng.choice((-1, 1)) * rng.uniform(.5, 1.0), l * rng.uniform(.28, .5), w1 * .8, n - 1)
+            b = a + rng.choice((-1, 1)) * rng.uniform(.12, .5)
+    m = 9
+    for i in range(m): rama(0, 0, i / m * 6.283 + rng.normal() * .16, rng.uniform(.5, .86), .034, 2)
+    core = np.clip(c.i, 0, 1); b = .1 * (1 + .3 * np.sin(AA * 7) + .2 * np.sin(AA * 4 + 1)); core = np.maximum(core, np.clip(1.4 - (RR / b) ** 3, 0, 1)); mid = np.clip(G(core, 4) * 1.6, 0, 1); far = np.clip(G(core, 13) * 1.5, 0, 1); glow = np.exp(-(RR / .2) ** 2) * .75
+    return luz(np.maximum(np.maximum(core, mid * .8), np.maximum(far * .42, glow)) * S(.97, .8, RR), np.maximum(G(core, 1.2) * 1.05, np.exp(-(RR / .11) ** 2)), .55 + .45 * mid, 3)
+
+
+def sol():
+    """amanecer: estallido de rayos finos de largos distintos, con el centro que quema"""
+    global rng; rng = np.random.default_rng(963); i = np.zeros((Q, Q)); h = np.zeros((Q, Q))
+    for j in range(54):
+        a = j / 54 * 6.283 + rng.normal() * .05; l = rng.uniform(.3, .62) if j % 5 else rng.uniform(.8, .97); w = rng.uniform(.012, .026); ca, sa = np.cos(a), np.sin(a); p = X * ca + Y * sa; q = np.abs(Y * ca - X * sa); u = np.clip(p / l, 0, 1); m = np.exp(-(q / (w * (1 - .7 * u) + .001)) ** 2) * (p > 0) * (1 - u) ** .45; i = np.maximum(i, m * rng.uniform(.7, 1)); h = np.maximum(h, m * (1 - u) ** 1.5)
+    g = np.exp(-(RR / .3) ** 2) * .6 + np.exp(-(RR / .1) ** 2); return luz(np.maximum(i, g), np.maximum(h * .9, np.exp(-(RR / .13) ** 2) * 1.2), .7 + .3 * i, 4)
+
+
+def chispa():
+    """destello limpio de cuatro puntas"""
+    a = lambda u, v, l: np.exp(-(np.abs(v) / (.045 * np.clip(1 - np.abs(u) / l, 0, 1) ** 1.3 + .002)) ** 2) * np.clip(1 - np.abs(u) / l, 0, 1) ** .35
+    m = np.maximum(a(X, Y, .7), a(Y, X, .97)); g = np.exp(-(RR / .2) ** 2) * .7 + np.exp(-(RR / .42) ** 2) * .22; return luz(np.maximum(m, g), np.maximum(m * 1.1 - .25 * RR, np.exp(-(RR / .12) ** 2) * 1.2), np.full((Q, Q), .85), 5)
+
+
+def ojo():
+    """el ojo de Hambre: almendra con borde negro, iris y pupila rasgada"""
+    h = .36 * np.clip(1 - np.abs(X / .86) ** 1.8, 0, 1) + 1e-3; v = np.abs(Y + .05 * X) / h; iris = np.hypot(X, Y * 1.05); pup = np.clip(1.5 - np.abs(X) / (.06 * np.clip(1 - np.abs(Y) / .34, .02, 1)), 0, 1)
+    m = S(1.35, 1.2, v) * (np.abs(X) < .93); g = np.exp(-((RR - .3) / .3) ** 2) * .35; return luz(np.maximum(m, g), np.clip(S(.85, 1.0, v) * m + pup * (v < 1), 0, 1), np.clip(1.15 - iris * 1.3, .15, 1), 6)
+
+
+def garra():
+    """un zarpazo hacia +x: largo, roto y afilado, con el borde encendido"""
+    global rng; rng = np.random.default_rng(964); i, k, t = bristles(Q, Q, 90, 1., False, .2); u = np.clip((X + .97) / 1.94, 0, 1); w = .3 * u ** .55 * (1 - u) ** .9 * 1.5 + 1e-3; y = Y - .1 * np.sin(u * np.pi) + .05 + .02 * (noise(Q, Q, 3, 18) - .5); v = np.abs(y) / (w * (.75 + .5 * noise(Q, Q, 4, 26)))
+    m = S(1.1, .85, v) * (np.abs(X) < .97); br = S(.12, .3, i + .55 * (1 - v)); return luz(np.maximum(m * br, np.exp(-(np.maximum(v - 1, 0) / .5) ** 2) * .3 * (np.abs(X) < .95) * S(0, .1, u) * S(1, .85, u)), S(.72, .5, v) * m, .9 - .3 * v, 7)
+
+
+def fogon():
+    """fogonazo del mosquete hacia +x: lenguas de fuego que salen de la boca"""
+    global rng; rng = np.random.default_rng(965); c = C(); h = C()
+    for j in range(30):
+        a = rng.normal() * .3; l = rng.uniform(.5, 1.8) * np.exp(-(a / .5) ** 2); w = rng.uniform(.03, .09); x1, y1 = -.92 + np.cos(a) * l, np.sin(a) * l * .9; c.line(-.9, 0, x1, y1, w * .6, .002, 0, 1, rng.uniform(.6, 1), .35, rng.normal() * .05); h.line(-.92, 0, -.92 + np.cos(a) * l * .6, y1 * .5, w * .8, .002, 1, 1, 1)
+    for s in (1, -1):
+        for a in (1.15, .85): c.line(-.86, 0, -.86 + np.cos(a) * .5, s * np.sin(a) * .5, .045, .002, 0, 1, .9, .2)
+    g = np.exp(-(np.hypot(X + .72, Y) / .3) ** 2); return luz(np.maximum(np.maximum(c.i, G(c.i, 8) * .5), g), np.maximum(G(h.i, 3), g * 1.1), .55 + .5 * G(h.i, 14), 8)
+
+
+def columna():
+    """columna de luz suave, hacia arriba (Y): nace en el suelo y se pierde"""
+    n = noise(Q, Q, 1, 14); a = np.exp(-(np.abs(X) / .5) ** 3.5) * (.45 + .75 * n) * S(1, -.5, Y) * S(-1, -.86, Y); return luz(a * .85, np.exp(-(X / .16) ** 2) * S(.4, -1, Y) * .6, .7 + .3 * n, 9)
+
+
+def espiral():
+    """hilos de aire en espiral"""
+    i = np.zeros((Q, Q)); h = np.zeros((Q, Q))
+    for j in range(3):
+        for u in np.linspace(0, 1, 260):
+            a = j * 2.094 + u * 4.4; r = .14 + .74 * u; w = .02 * np.sin(np.pi * min(1, u * .92 + .06)) + .004; x, y = np.cos(a) * r, np.sin(a) * r; f = lambda v: int(np.clip((v + 1) / 2 * Q, 0, Q)); s_ = (slice(f(-y - w * 4), f(-y + w * 4) + 1), slice(f(x - w * 4), f(x + w * 4) + 1)); d = np.hypot(X[s_] - x, Y[s_] - y) / w; al = (1 - .55 * u); i[s_] = np.maximum(i[s_], np.exp(-d ** 2 * .6) * al); h[s_] = np.maximum(h[s_], np.exp(-d ** 2 * 2.5) * al)
+    return luz(i, h, np.full((Q, Q), .75), 10)
+
+
+def estela():
+    """estela recta de un disparo: la cabeza en +x, un hilo que quema y cerdas que se quedan atrás"""
+    global rng; rng = np.random.default_rng(966); i, k, t = bristles(Q, Q, 80, 1., False, .1); u = np.clip((X + .97) / 1.9, 0, 1); w = .2 * u ** .9 * np.sqrt(np.clip(1 - u ** 6, 0, 1)) + 1e-3; v = np.abs(Y) / w
+    b = np.clip(1.1 - v ** 1.5, 0, 1) * S(.1, .75, i + .35 * u) * (.25 + .75 * u); l = np.exp(-(Y / (.012 + .05 * u ** 2)) ** 2) * u ** .6 * S(1, .93, u); return luz(np.maximum(b * .8, l), l * S(0, .3, u) * 1.1, .4 + .6 * u, 11)
+
+
+def filo(R=.87):
+    """hoja que gira: arco abierto de 300°, fino, con el filo que quema y cerdas a lo largo. Empieza grueso y se afila por la cola"""
+    global rng; rng = np.random.default_rng(967); i, k, t = bristles(Q, Q, 80, 1., False, .1); u = np.clip((AA + np.pi - .52) / 5.24, 0, 1); on = (AA + np.pi > .52) & (AA + np.pi < 5.76); w = .2 * np.sin(np.pi * u ** 1.6) ** .8 + 1e-3; d = R - RR; v = np.maximum(d, 0) / w
+    f = map_coordinates(i, [np.clip(v * Q, 0, Q - 1), u * (Q - 1)], order=1); b = np.clip(1.15 - v ** 1.3, 0, 1) * (d > 0) * S(.2, .8, f + .3 * (1 - v)) * on; e = S(0, .12, u) * S(1, .97, u) * on; l = np.exp(-((d - .004) / (.005 + .01 * np.sin(np.pi * u))) ** 2) * e; g = np.exp(-(np.minimum(d, 0) / .025) ** 2) * (d <= 0) * .45 * e * u
+    return luz(np.maximum(np.maximum(b * .9, l), g), l, .95 - .6 * v, 12)
+
+
+def piedra(seed):
+    """cascote de suelo: polígono con canto negro y una cara más clara"""
+    rg = np.random.default_rng(seed); n = 7; a = np.sort(rg.uniform(0, 6.283, n) * .35 + np.arange(n) / n * 6.283 * .65); r = rg.uniform(.55, .82, n); P = np.stack([np.cos(a) * r, np.sin(a) * r * .8], 1); d = np.full((Q, Q), 9.)
+    for i in range(n): p, q = P[i], P[(i + 1) % n]; e = q - p; l = np.hypot(*e); d = np.minimum(d, ((X - p[0]) * -e[1] + (Y - p[1]) * e[0]) / l)
+    c0 = P.mean(0) + rg.uniform(-.1, .1, 2); v = np.minimum(np.abs((X - c0[0]) * .8 + (Y - c0[1]) * .6), 1); face = ((X - c0[0]) * .8 + (Y - c0[1]) * .6 < 0); rng_ = noise(Q, Q, 14, 14)
+    return pack(S(-.01, .01, d), np.maximum(S(.085, .05, d), S(.03, .012, v) * .8 * (d > 0)), np.clip(np.where(face, .95, .35) + .3 * (rng_ - .5), 0, 1), 2)
+
+
 CELDAS = [lambda: burst(11, .2), lambda: burst(12, .45), lambda: fan(13), lambda: fan(14), lance, tajo, lineas, lambda: aro(51, .15, .75, .2, 0),
           lambda: aro(52, .1, .1, .35, 46), lambda: nube(53), lambda: nube(54), grieta, gota, cola, lasca, destello,
           lambda: rayo(80), llama, hielo, remolino, lambda: media(.86, .34, -.34, 1.7, 84), petalos, corazon, lambda: media(.86, .3, -.06, 1.35, 87),
-          lambda: charco(91), lambda: charco(92), estrella, lambda: nube(55), burbujas, lambda: rayo(93), lambda: aro(94, .035, .3, .2, 0), puas]
+          lambda: charco(91), lambda: charco(92), estrella, lambda: nube(55), burbujas, lambda: rayo(93), lambda: aro(94, .035, .3, .2, 0), puas,
+          onda, magma, sol, chispa, ojo, garra, fogon, columna, energia, espiral, estela, filo, *[lambda j=j: piedra(970 + j) for j in range(4)]]
 
 
 def color(a, mode='rojo'):
@@ -283,6 +402,7 @@ def color(a, mode='rojo'):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True); T = trazo(); cells = [f() for f in CELDAS]
-    H = np.concatenate([np.concatenate(cells[r * 4:r * 4 + 4], 1) for r in range(8)], 0)
+    H = np.concatenate([np.concatenate(cells[r * 4:r * 4 + 4], 1) for r in range(len(CELDAS) // 4)], 0)
     for n, a in (('trazo', T), ('manchas', H)): Image.fromarray((a * 255 + .5).astype(np.uint8)).save(OUT / f'{n}.webp', quality=86, method=6); print(n, a.shape, (OUT / f'{n}.webp').stat().st_size // 1024, 'KB')
+    if '--luz' in sys.argv: L = np.concatenate([np.concatenate(cells[32 + r * 4:36 + r * 4], 1) for r in range(4)], 0); base = np.full(L.shape, .72) * [1, .97, .92]; i, h, t = L[..., :1], L[..., 1:2], L[..., 2:]; c = np.array([1, .416, .165]) * (.35 + .65 * t); c = c * (1 - h) + np.array([1, .96, .86]) * h; al = np.clip(i * (.6 + .4 * h), 0, 1); Image.fromarray(((base * (1 - al) + c * al) * 255).astype(np.uint8)).save(sys.argv[sys.argv.index('--luz') + 1])
     if '--ver' in sys.argv: Image.fromarray(np.concatenate([color(T), color(H)], 0)).save(sys.argv[sys.argv.index('--ver') + 1])

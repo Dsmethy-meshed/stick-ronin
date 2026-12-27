@@ -293,7 +293,8 @@ nav button.on{color:var(--ink);box-shadow:inset 0 -2.5px 0 var(--acc);background
 <script src="engine/ronin-anim.js?v=20261225b"></script>
 <script src="engine/bow.js?v=20261225a"></script>
 <script src="engine/gestures.js?v=20261225a"></script>
-<script src="engine/ink-vfx.js?v=20261226b"></script>
+<script src="engine/ink-vfx.js?v=20261227a"></script>
+<script src="engine/kanabo.js?v=20261227"></script>
 <script src="engine/player-ik.js?v=20261224e"></script>
 <script src="models/zmodel.js?v=20261225a"></script>
 <script src="engine/sfx.js?v=20261207a"></script>
@@ -690,7 +691,7 @@ const physWpn=new THREE.Mesh(cyl,physWpnMat);physWpn.renderOrder=9;physWpn.visib
 const physComGeo=new THREE.BufferGeometry(),physComLine=new THREE.Line(physComGeo,new THREE.LineBasicMaterial({color:0x2ee6d6,transparent:true,opacity:.85,depthTest:false}));physComLine.renderOrder=19;physComLine.visible=false;scene.add(physComLine);
 const physComRing=new THREE.Mesh(new THREE.RingGeometry(.055,.085,32),new THREE.MeshBasicMaterial({color:0x2ee6d6,side:THREE.DoubleSide,depthTest:false,transparent:true,opacity:.9}));physComRing.rotation.x=-Math.PI/2;physComRing.renderOrder=19;physComRing.visible=false;scene.add(physComRing);
 const katana=new THREE.Group();{const h=new THREE.Mesh(new THREE.BoxGeometry(.04,.24,.04),new THREE.MeshLambertMaterial({color:0x2a1d16}));h.position.y=-.06;katana.add(h);const g=new THREE.Mesh(new THREE.BoxGeometry(.11,.016,.11),new THREE.MeshLambertMaterial({color:0xc9a24a}));g.position.y=.07;katana.add(g);const b=new THREE.Mesh(new THREE.BoxGeometry(.012,.98,.05),new THREE.MeshLambertMaterial({color:0xdfe6ea}));b.position.y=.57;katana.add(b)}scene.add(katana);
-const maza=new THREE.Group();{const h=new THREE.Mesh(new THREE.CylinderGeometry(.03,.036,1.05,8),new THREE.MeshLambertMaterial({color:0x4a3222}));h.position.y=.42;maza.add(h);const hd=new THREE.Mesh(new THREE.BoxGeometry(.24,.34,.24),new THREE.MeshLambertMaterial({color:0x34333a}));hd.position.y=1.02;maza.add(hd)}scene.add(maza);
+const maza=SRKANABO.kanabo(THREE,0x4a4656);/* el mismo modelo que en el juego */scene.add(maza);
 function mkW(parts){const g=new THREE.Group();for(const[t,sz,pos,col,rot,met]of parts){const geo=t==='c'?new THREE.CylinderGeometry(sz[0],sz[1],sz[2],8):new THREE.BoxGeometry(sz[0],sz[1],sz[2]);
  const m=new THREE.Mesh(geo,met?new THREE.MeshStandardMaterial({color:col,metalness:.85,roughness:.25,emissive:0x1a1a1a}):new THREE.MeshLambertMaterial({color:col}));m.position.set(...pos);if(rot)m.rotation.set(...rot);g.add(m)}g.visible=false;scene.add(g);return g}
 const STEEL=0xe9eef2,WOOD=0x5a3a22,DARK=0x2a1d16,GOLD=0xc9a24a,sickle=(x)=>[['b',[.035,.42,.035],[x,.05,0],WOOD],['b',[.26,.022,.05],[x+.12,.26,0],STEEL,[0,0,-.25],1]];
@@ -1077,12 +1078,12 @@ let trail=[],shakeV=0,holdT=0,slowT=0,clock=0;
 function fxPoint(fr,Jw,j){const hand=Jw[7],bd=dirToW(fr,fr.blade);if(j==='tip')return add3(hand,mul3(bd,1.0));if(j==='root')return[fr.root[0],0,fr.root[2]];const ji={head:0,pel:3,hL:5,hR:7,fL:9,fR:11}[j];return Jw[ji??7]}
 function dustFx(p,amt){for(let i=0;i<4+8*amt;i++){const g=rnd(0,6.28),v=(1.5+2.5*amt)*rnd(.5,1);INKV.wash([p[0]+Math.sin(g)*.2,.15,p[2]+Math.cos(g)*.2],.4+.4*amt,rnd(.5,.85),{v:[Math.sin(g)*v,rnd(.3,1),Math.cos(g)*v],drag:3})}}
 /* el dibujo que acompaña a cada golpe, elegido como en el juego por cómo se mueve la hoja (SRINK.hitKind, hitAt). t0-t1: tramo de animación que se acaba de reproducir */
-function strokeStep(a,t0,t1,now){/* el mazazo que el juego añade solo a los cargados de golpe y a los picados que no llevan el suyo */{const h=a.hits[0];if(h&&/(^|:)(mc|plunge)$/.test(a.slot||'')&&h.e>t0&&h.e<=t1&&!a.fx.some(e=>e.type==='slam')){const fr=now||frameData(a,h.e),tip=add3(toW(fr,fr.J[7]),mul3(dirToW(fr,fr.blade),FX_BLUNT[a.weapon]?1.1:.8)),bl=FX_BLUNT[a.weapon];INKV.slam([tip[0],0,tip[2]],bl?3.6:1.7,bl?.6:.35)}}
+function strokeStep(a,t0,t1,now){/* el mazazo que el juego añade solo a los cargados de golpe y a los picados que no llevan el suyo */{const h=a.hits[0];if(h&&/(^|:)(mc|plunge)$/.test(a.slot||'')&&h.e>t0&&h.e<=t1&&!a.fx.some(e=>e.type==='slam')){const fr=now||frameData(a,h.e),tip=add3(toW(fr,fr.J[7]),mul3(dirToW(fr,fr.blade),FX_BLUNT[a.weapon]?1.1:.8)),bl=FX_BLUNT[a.weapon];INKV.slam([tip[0],0,tip[2]],bl?3.6:1.7,bl?.6:.35,{yaw:(fr.ry||0)*D2R})}}
  a.hits.forEach(h=>{if(h.s>t1||h.e+.02<t0)return;const pu=h.shape==='sphere',lf=!pu&&h.joint==='hL',ji={head:0,pel:3,hL:5,hR:7,fL:9,fR:11},rc=pu?.2:Math.max(.3,h.reach-.4),
   see=(fr,W=l=>toW(fr,l))=>{const bd=dirToW(fr,lf?lBlade(fr):fr.blade),hd=lf?W(fr.J[5]):wPos(fr,W(fr.J[7]),bd);return[hd,bd,pu?W(fr.J[ji[h.joint]??7]):add3(hd,mul3(bd,rc))]};
   const L=[];for(let i=0;i<=10;i++)L.push(see(frameData(a,h.s+(h.e-h.s)*i/10)));const K=SRINK.hitKind(L,pu),tk=SRINK.hitAt(K.k,h);if(tk<=t0||tk>t1)return;
   const fr=now||frameData(a,tk),[hand,bd,tip]=see(fr),y=(fr.ry||0)*D2R-(frameData(a,tk).ry||0)*D2R,c=Math.cos(y),n=Math.sin(y),bl=FX_BLUNT[a.weapon];
-  INKV.stroke(K.k,{p:[fr.root[0],fr.root[1]||0,fr.root[2]],hand,bd,tip,dir:[K.dir[0]*c+K.dir[2]*n,K.dir[1],K.dir[2]*c-K.dir[0]*n],fwd:[n,0,c],turn:K.turn,reach:rc,pow:/^(mc|ka|cg|cga)$/.test(a.slot||'')?.8:bl?.35:0,blunt:bl})})}
+  INKV.stroke(K.k,{wp:a.weapon,p:[fr.root[0],fr.root[1]||0,fr.root[2]],hand,bd,tip,dir:[K.dir[0]*c+K.dir[2]*n,K.dir[1],K.dir[2]*c-K.dir[0]*n],fwd:[n,0,c],turn:K.turn,reach:rc,pow:/^(mc|ka|cg|cga)$/.test(a.slot||'')?.8:bl?.35:0,blunt:bl})})}
 function fireFx(e){
  const a=A(),fr=SB.on&&SB.fr?SB.fr:seeLive()?liveData(a,T):frameData(a,T),Jw=fr.J.map(l=>toW(fr,l)),amt=e.amt??.5,p=fxPoint(fr,Jw,e.j||'tip'),bd=dirToW(fr,fr.blade);
  switch(e.type){
@@ -1096,7 +1097,7 @@ function fireFx(e){
   case'slowmo':slowT=Math.max(slowT,e.dur||.3);break;
   case'sound':sfx(e.snd||'swish');break;
   case'wave':{const yaw=fr.ry*D2R;waveS={x:fr.root[0],z:fr.root[2],yaw,d:0,max:3+5*amt,w:1+.6*amt};sfx('unsheathe');shakeV=Math.max(shakeV,.15+.15*amt);break}
-  case'slam':{const tip=add3(Jw[7],mul3(bd,1.1));const bl=FX_BLUNT[a.weapon];INKV.slam([tip[0],0,tip[2]],bl?2.4+2.8*amt:1.7,bl?amt:.35);dustFx(tip,amt);if(bl)burst([tip[0],.1,tip[2]],[0,1,0],Math.round(10+20*amt),6,[.22,.19,.2],.24,1,1,.9,IK.lasca);shakeV=Math.max(shakeV,.25+.25*amt);holdT=Math.max(holdT,.1+.08*amt);sfx('boom');break}
+  case'slam':{const tip=add3(Jw[7],mul3(bd,1.1));const bl=FX_BLUNT[a.weapon];INKV.slam([tip[0],0,tip[2]],bl?2.4+2.8*amt:1.7,bl?amt:.35,{yaw:(fr.ry||0)*D2R});dustFx(tip,amt);if(bl)burst([tip[0],.1,tip[2]],[0,1,0],Math.round(10+20*amt),6,[.5,.47,.44],.24,1,1,.9,IK.piedra+(Math.random()*4|0));shakeV=Math.max(shakeV,.25+.25*amt);holdT=Math.max(holdT,.1+.08*amt);sfx('boom');break}
  }
 }
 /* estela: la misma cuenta que en el juego (SRKF.trailFrames), un punto cada pocos grados aunque el móvil vaya lento. Con efecto «Estela» sale en sus tramos; sin él, en los golpes de hoja */
@@ -1123,7 +1124,7 @@ function fxStep(dt){
  shakeV*=Math.pow(.02,dt);
  // estela
  trailStep(dt);
- trail=trail.filter(q=>clock-q.t<TR_LIFE);TRR.mat.uniforms.uBl.value=FX_BLUNT[(SB.on&&SB.curA||A()).weapon]?1:0;TRR.write(trail,clock,TR_LIFE);camera.updateMatrixWorld();INKV.draw(camera.matrixWorld.elements);
+ trail=trail.filter(q=>clock-q.t<TR_LIFE);TRR.mat.uniforms.uBl.value=FX_BLUNT[(SB.on&&SB.curA||A()).weapon]?1:0;TRR.form((SB.on&&SB.curA||A()).weapon);TRR.write(trail,clock,TR_LIFE);camera.updateMatrixWorld();INKV.draw(camera.matrixWorld.elements);
 }
 function fireBetween(t0,t1){for(const e of A().fx){if(t1>=t0?(e.t>t0&&e.t<=t1):(e.t>t0||e.t<=t1))fireFx(e)}}
 
