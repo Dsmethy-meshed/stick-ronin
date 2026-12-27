@@ -22,4 +22,22 @@ describe('modelos de las armas', () => {
   it('la katana trae su vaina y el arco su cuerda', () => { expect(A.make(THREE, 'katana').userData.saya.visible).toBe(false); expect(A.make(THREE, 'yumi').userData.str.isMesh).toBe(true); });
   it('lo que se lanza tiene su forma: estrella, kunai, hoz y flecha', () => { for (const k of ['shur', 'kunai', 'kama', 'arrow']) { const P = A.shot(k); expect(P.length).toBeGreaterThan(7); expect(P.length).toBeLessThan(200); expect(vol(P)).toBeGreaterThan(0); } const s = pts(A.shot('shur')); expect(rng(s, 1)[1]).toBeLessThan(0.1); expect(rng(s, 0)[1]).toBeCloseTo(1, 1); const a = pts(A.shot('arrow')); expect(rng(a, 1)[1]).toBeCloseTo(0, 1); expect(rng(a, 1)[0]).toBeCloseTo(-1, 1); });
   it('el juego y el editor usan los mismos, sin copias propias', () => { for (const f of ['index.html', 'editor.html']) { const s = fs.readFileSync(f, 'utf8'); expect([f, s.includes('SRARMAS.make(THREE'), s.includes('engine/armas.js?v='), /function mkW\(|function mkKatana\(/.test(s)]).toEqual([f, true, true, false]); } });
+  it('en el suelo cada arma es su silueta: plana, de un solo color, ligera, de frente a la cámara y distinta de las demás', () => {
+    const sc = new THREE.Scene(), F = A.floor(THREE, sc), all = ['maza', ...A.IDS], red = new THREE.Color(1, 0, 0), m = new THREE.Matrix4(), v = new THREE.Vector3(), c = new THREE.Color(), seen = new Set();
+    expect(Object.keys(F.now).sort()).toEqual([...all].sort()); expect([F.mat.type, F.mat.vertexColors, F.mat.transparent]).toEqual(['MeshBasicMaterial', false, true]);
+    for (const t of [F.mat, F.beam]) expect(t.side, 'transparente y de dos caras: three lo dibuja dos veces y rehace el material en cada fotograma').toBe(THREE.FrontSide);
+    for (const id of all) for (const eye of [[3, 12, -9], [-6, 6, 4]]) {
+      F.begin(); expect(F.put(id, [3, 5, -2], eye, 0, red, 4)).toBe(true); F.end();
+      const a = F.now[id], P = a.geometry.attributes.position; expect([id, a.count, a.visible, F.light.count, F.light.visible]).toEqual([id, 1, true, 1, true]);
+      expect(a.geometry.index.count / 3, id + ' triángulos').toBeLessThan(160); a.getMatrixAt(0, m);
+      const B = new THREE.Box3(); for (let j = 0; j < P.count; j++) B.expandByPoint(v.fromBufferAttribute(P, j).applyMatrix4(m)); const d = B.getSize(new THREE.Vector3()).length();
+      expect(d, id + ' tamaño').toBeGreaterThan(0.6); expect(d, id + ' tamaño').toBeLessThan(1.9); expect(B.min.y, id + ' bajo').toBeGreaterThan(5 - 0.75);
+      v.set(0, 0, 1).transformDirection(m); const e = new THREE.Vector3(eye[0] - 3, eye[1] - 5, eye[2] + 2).normalize(); expect(v.dot(e), id + ' de frente').toBeGreaterThan(0.9);
+      const [x, y, z] = a.geometry.index.array, q = [x, y, z].map((i) => new THREE.Vector3().fromBufferAttribute(P, i)); expect(q[1].sub(q[0]).cross(q[2].sub(q[0])).z).toBeGreaterThan(0);
+      a.getColorAt(0, c); expect(c.getHex()).toBe(0xff0000); seen.add(P.array.join());
+    }
+    expect(seen.size).toBe(12); F.begin(); F.end(); for (const id of all) expect(F.now[id].visible).toBe(false); expect(F.light.visible).toBe(false);
+    F.begin(); expect(F.put('nada', [0, 0, 0], [0, 1, 1], 0, red)).toBe(false);
+  });
+  it('las siluetas guardadas son las de los modelos de ahora', async () => { const { build } = await import('../../tools/armas/siluetas.mjs'), { SIL } = await import('../../src/engine/siluetas.js'); expect(build()).toEqual(SIL); });
 });

@@ -641,7 +641,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/bow.js?v=20261225a"></script>
 <script src="engine/gestures.js?v=20261225a"></script>
 <script src="engine/ink-vfx.js?v=20261227a"></script>
-<script src="engine/armas.js?v=20261227a"></script>
+<script src="engine/armas.js?v=20261227c"></script>
 <script src="engine/paper.js?v=20261226"></script>
 <script src="engine/mounts.js?v=20261227"></script>
 <script src="engine/worm-boss.js?v=20261227a"></script>
@@ -1905,7 +1905,7 @@ function flashLine(a,b,dur,o){INKV.line(a,b,dur,o)}
 /* los modelos están en SRARMAS (src/engine/armas.js), los mismos que en el editor; el contorno de tinta es un solo material para todas */
 function mkArma(id){const g=SRARMAS.make(THREE,id);g.visible=false;scene.add(g);return g}
 const katanaG=mkArma('katana'),nitoG=mkArma('nito'),nitoG2=mkArma('nito'),mazaG=mkArma('maza'),odachiG=mkArma('odachi'),naginataG=mkArma('naginata'),tekkoG=mkArma('tekko'),tekkoG2=mkArma('tekko'),kusaG=mkArma('kusarigama'),kamaG=mkArma('kama'),kamaG2=mkArma('kama'),ofudaG=mkArma('ofuda'),gunG=mkArma('tanegashima'),yumiG=mkArma('yumi'),kunaiG=mkArma('shuriken');
-const WHULL=SRARMAS.hullMat(THREE),SHOTS=SRARMAS.shots(THREE,scene);INKS.patch(SHOTS.mat);
+const WHULL=SRARMAS.hullMat(THREE),SHOTS=SRARMAS.shots(THREE,scene),FLOORW=SRARMAS.floor(THREE,scene);INKS.patch(SHOTS.mat);
 const marker=new THREE.Mesh(new THREE.RingGeometry(.42,.52,40),new THREE.MeshBasicMaterial({color:0xd1242c,transparent:true,opacity:.75,depthWrite:false}));marker.rotation.x=-Math.PI/2;scene.add(marker);const MARK_Q=marker.quaternion.clone(),_wq=new THREE.Quaternion(),_wax=new THREE.Vector3();
 const pin=new THREE.Mesh(new THREE.ConeGeometry(.16,.32,4),new THREE.MeshBasicMaterial({color:0xd1242c,depthTest:false,transparent:true,opacity:.95}));pin.rotation.x=Math.PI;pin.renderOrder=30;pin.visible=false;scene.add(pin);
 const mB=new THREE.Matrix4(),vX=new THREE.Vector3(),vY=new THREE.Vector3(),vZ=new THREE.Vector3();
@@ -5081,10 +5081,10 @@ function updateLoot(){
  LOOT=LOOT.filter(L=>!L.got&&(L.t<60||L.item.kind==='arma'&&L.t<90));
 }
 const ORBC={};
-function drawArsenal(){chDraw();
+function drawArsenal(){chDraw();FLOORW.begin();FLOORW.mat.color.setScalar(mistOn()?.62:1);/* de noche brillan solas: a tope salían blancas */const cm=camera.matrixWorld.elements,eye=[cm[12],cm[13],cm[14]];
  /* menas sin baliza (9 dic 2026): hay que encontrarlas en las paredes */
- for(const L of LOOT){const c=L.item.kind==='arma'?AR_RC[L.item.rar||0]:AR_RC[2],b=Math.sin(L.t*3)*.08;limb([L.x,L.y,L.z],[L.x,L.y+2.4,L.z],.025+.01*Math.sin(L.t*6),c);
-  const y=L.y+.75+b,a=L.t*2;if(L.item.kind==='piedra'){head([L.x,y,L.z],.15,FJC[L.item.st]);head([L.x+.12,y-.06,L.z],.09,FJC[L.item.st])}else if(L.item.kind==='orb'){const oc=ORBC[L.item.ka]||(ORBC[L.item.ka]=new THREE.Color(KAMI[L.item.ka].c));head([L.x,y+.15,L.z],.26+.03*Math.sin(L.t*8),oc);limb([L.x,L.y,L.z],[L.x,L.y+3.2,L.z],.05,oc)}else if(L.item.kind==='kamon')head([L.x,y,L.z],.16,c);else{const d=[Math.cos(a)*.45,.25,Math.sin(a)*.45];limb([L.x-d[0],y-d[1],L.z-d[2]],[L.x+d[0],y+d[1],L.z+d[2]],L.item.type==='maza'?.06:.03,c)}}
+ for(const L of LOOT){const c=L.item.kind==='arma'?AR_RC[L.item.rar||0]:AR_RC[2],b=Math.sin(L.t*3)*.08;if(L.item.kind!=='arma')limb([L.x,L.y,L.z],[L.x,L.y+2.4,L.z],.025+.01*Math.sin(L.t*6),c);
+  const y=L.y+.75+b,a=L.t*2;if(L.item.kind==='piedra'){head([L.x,y,L.z],.15,FJC[L.item.st]);head([L.x+.12,y-.06,L.z],.09,FJC[L.item.st])}else if(L.item.kind==='orb'){const oc=ORBC[L.item.ka]||(ORBC[L.item.ka]=new THREE.Color(KAMI[L.item.ka].c));head([L.x,y+.15,L.z],.26+.03*Math.sin(L.t*8),oc);limb([L.x,L.y,L.z],[L.x,L.y+3.2,L.z],.05,oc)}else if(L.item.kind==='kamon')head([L.x,y,L.z],.16,c);else FLOORW.put(L.item.type,[L.x,y,L.z],eye,Math.sin(L.t*1.7)*.12,L.item.rar||mistOn()?c:PCOL.dark/* la común, en gris tinta: su beis se pierde en el suelo claro */,L.y,c)}FLOORW.end();
  SHOTS.begin();ofuDraw();for(const p of PROJ){if(p.k==='ofuda')continue;
   if(p.direct&&(p.k==='arrow'||p.k==='bullet'||p.k==='shur'||p.k==='kunai'))INKV.shot(p.k,[p.x,p.y,p.z],[p.vx,p.vy||0,p.vz],{t:time,big:p.big||p.fuma,hot:p.hot});
   if(p.k==='shur')SHOTS.put('shur',[p.x,p.y,p.z],time*30,p.fuma?.66:.2,p.hot?SHR_HOT:null);
@@ -5392,7 +5392,7 @@ function lampList(){let L=LAMPS[MAP];if(L)return L;L=[];
  else if(MAP===3){if(FRA.L)for(const g of FRA.L.glows)L.push([g[0],g[1],g[2],1.1])}
  return LAMPS[MAP]=L}
 /* materiales que dan luz: los de los efectos y todo lo que ya se suma a la imagen (halos, brillo del arma…). Se repasa cada 45 fotogramas, por si se ha creado alguno */
-function mistFx(){const n=ARS.fr||0;if(MSFXN<0||n-MSFXN>45||n<MSFXN){MSFXN=n;const S=new Set([INKV.mat,trMat,pMat,emMat,PAP.mesh.material,PAP.trail.material,MNT.mesh.material,GLOW.mat,GLS.mesh?GLS.mesh.material:null,GLP.mesh?GLP.mesh.material:null]);
+function mistFx(){const n=ARS.fr||0;if(MSFXN<0||n-MSFXN>45||n<MSFXN){MSFXN=n;const S=new Set([INKV.mat,trMat,pMat,emMat,PAP.mesh.material,PAP.trail.material,MNT.mesh.material,FLOORW.mat,FLOORW.beam,GLOW.mat,GLS.mesh?GLS.mesh.material:null,GLP.mesh?GLP.mesh.material:null]);
   scene.traverse(o=>{for(const m of o.material?Array.isArray(o.material)?o.material:[o.material]:[])if(m.transparent&&m.blending===THREE.AdditiveBlending)S.add(m)});S.delete(null);S.delete(undefined);MSFX=[...S]}return MSFX}
 /* llamas de los faroles cercanos (los de la ciudad no tenían brillo propio) */
 function lampDraw(){if(MAP!==0)return;for(const L of lampList()){const d=Math.hypot(L[0]-camTX,L[2]-camTZ);if(d<24)GLOW.lamp(L[0],L[1],L[2],.085*L[3],Math.min(1,(24-d)/5)*(.8+.12*Math.sin(time*7+L[0]*3)))}}
@@ -5403,7 +5403,7 @@ function nightView(){if(!NIGHT)NIGHT=SRMIST.createNight({THREE,renderer,scene,ca
 function renderView(){
  if(mistOn()&&nightView())return;
  if(window.SUMIE&&SUMIE.on&&!(MAP===1&&quality<=1))SUMIE.render();/* en el bosque y calidad baja, solo la tinta de los materiales: el postproceso costaba la mitad de los fps */else renderer.render(scene,camera)}
-if(window.SUMIE)safeRun(()=>{SUMIE.init({THREE,renderer,scene,camera,fx:[INKV.mat,trMat,pMat,emMat,PAP.mesh.material,PAP.trail.material,MNT.mesh.material].concat(GLOW?[GLOW.mat]:[]),COL,matGround,getQuality:()=>quality,getMap:()=>MAP});if(SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(!!KGFX.smBtn)},'sumie');
+if(window.SUMIE)safeRun(()=>{SUMIE.init({THREE,renderer,scene,camera,fx:[INKV.mat,trMat,pMat,emMat,PAP.mesh.material,PAP.trail.material,MNT.mesh.material,FLOORW.mat,FLOORW.beam].concat(GLOW?[GLOW.mat]:[]),COL,matGround,getQuality:()=>quality,getMap:()=>MAP});if(SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(!!KGFX.smBtn)},'sumie');
 let vibT=0;function kgVib(p,force){const xr=window.XRS&&XRS.on;if(!KGFX.vib||!('vibrate' in navigator)&&!xr)return;const n=performance.now();if(!force&&n-vibT<100)return;vibT=n;try{if(xr)XRS.pulse(Array.isArray(p)?p.reduce((a,b)=>a+b,0):p,.7);else navigator.vibrate(p)}catch(_){}}/* en AR vibran los mandos */
 function kgOn(){return!!RUN&&!NET.on&&!(TRAIN&&TRAIN.mp)}
 /* ¿partida «de verdad» para la progresión? la normal y, desde el 10 dic 2026, también el Asedio (forja, cofres, tienda, martillos, menas, oro y árbol iguales) */

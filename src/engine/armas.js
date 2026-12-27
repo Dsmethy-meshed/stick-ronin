@@ -2,6 +2,7 @@
    Los usan el juego y el editor. Solo son dibujo: el largo, el agarre y la boca del cañón son los de siempre. La mano está en el 0, el arma sube por +y, el filo mira a +z (en las hoces, la hoja sale por +x).
    Cada arma son dos mallas con el color en los vértices: `metal` (la hoja, que engorda con la rareza) y `body` (todo lo demás). El contorno lo comparten todas: hullMat(THREE).visible lo apaga de una vez. */
 import { kanabo } from './kanabo.js';
+import { SIL } from './siluetas.js';
 const C = { edge: 0xf3f4f6, flat: 0x7d818e, back: 0x3a3843, iron: 0x3f3c48, bone: 0xd6d2cc, red: 0x9c2b22, dark: 0x241f26, gold: 0xc9a24a, wood: 0x573a26, paper: 0xf3efe6, paper2: 0xddd5c6, seal: 0xc8102e };
 const TAU = Math.PI * 2, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = (a) => Math.hypot(...a), nrm = (a) => { const l = len(a) || 1; return a.map((v) => v / l); };
 /* ---- piezas: cada una es una lista de triángulos { p: [a, b, c], c: color }, cerrada y mirando hacia fuera ---- */
@@ -74,8 +75,8 @@ export const IDS = Object.keys(DEF);
 export const pieces = (id) => { const d = DEF[id](); return [...d.metal, ...d.body]; };
 export const parts = (id) => { const d = DEF[id](); return { ...d, metal: d.metal.flat(), body: d.body.flat() }; };
 /* infla una lista de triángulos: cada punto se aparta k por la media de sus caras (contorno y sangre) */
-function puff(L, k) { const N = new Map(), key = (p) => p.map((v) => Math.round(v * 1e5)).join(); for (const { p } of L) { const n = cross(sub(p[1], p[0]), sub(p[2], p[0])); for (const v of p) { const h = key(v), q = N.get(h) || [0, 0, 0]; N.set(h, add(q, n)); } } return L.map(({ p, c }) => ({ p: p.map((v) => add(v, nrm(N.get(key(v))), k)), c })); }
-function geom(THREE, L, o = [0, 0, 0], colors = true) { const n = L.length * 3, a = new Float32Array(n * 3), q = colors && new Float32Array(n * 3), k = new THREE.Color(); L.forEach((t, i) => { if (q) k.set(t.c); t.p.forEach((v, j) => { const s = (i * 3 + j) * 3; a[s] = v[0] - o[0]; a[s + 1] = v[1] - o[1]; a[s + 2] = v[2] - o[2]; if (q) { q[s] = k.r; q[s + 1] = k.g; q[s + 2] = k.b; } }); }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); if (q) g.setAttribute('color', new THREE.BufferAttribute(q, 3)); g.computeVertexNormals(); return g; }
+function puff(L, k) { const N = new Map(), q = (v) => Math.round(v * 1e4) + 65536, key = (p) => (q(p[0]) * 131072 + q(p[1])) * 131072 + q(p[2]); for (const { p: [a, b, c] } of L) { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; for (const v of [a, b, c]) { const h = key(v), n = N.get(h); if (n) { n[0] += x; n[1] += y; n[2] += z; } else N.set(h, [x, y, z]); } } for (const n of N.values()) { const l = k / (Math.hypot(n[0], n[1], n[2]) || 1); n[0] *= l; n[1] *= l; n[2] *= l; } return L.map(({ p, c }) => ({ p: p.map((v) => { const n = N.get(key(v)); return [v[0] + n[0], v[1] + n[1], v[2] + n[2]]; }), c })); }
+function geom(THREE, L, o = [0, 0, 0], colors = true) { const n = L.length * 3, a = new Float32Array(n * 3), q = colors && new Float32Array(n * 3), K = new Map(); L.forEach((t, i) => { let k = K.get(t.c); if (q && !k) K.set(t.c, k = new THREE.Color(t.c)); t.p.forEach((v, j) => { const s = (i * 3 + j) * 3; a[s] = v[0] - o[0]; a[s + 1] = v[1] - o[1]; a[s + 2] = v[2] - o[2]; if (q) { q[s] = k.r; q[s + 1] = k.g; q[s + 2] = k.b; } }); }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); if (q) g.setAttribute('color', new THREE.BufferAttribute(q, 3)); g.computeVertexNormals(); return g; }
 let HM = null;
 /** El contorno de tinta de todas las armas, también las copias del suelo y de otros jugadores: un solo material */
 export const hullMat = (THREE) => HM || (HM = new THREE.MeshBasicMaterial({ color: 0x0f0d10, side: THREE.BackSide }));
@@ -103,12 +104,34 @@ const SHOT = {
   kama: () => { const f = ([x, y, z]) => [(x - 0.08) * 4.1, z * 4.1, -(y - 0.1) * 4.1]; return [...DEF.kama().metal, lathe([[-0.16, 0.017], [0.29, 0.019]], C.dark, 5), lathe([[-0.12, 0.025], [0.05, 0.025]], C.red, 5)].flatMap((P) => P.map((t) => ({ p: t.p.map(f), c: t.c }))); },
 };
 export const shot = (k) => SHOT[k]();
-/** Los proyectiles: una malla repetida por tipo, con su contorno. put(tipo, sitio, giro o [dirección], tamaño, color que multiplica) */
-export function shots(THREE, scene, cap = 96) {
-  const S = {}, m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), w = new THREE.Color(1, 1, 1), mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x101014 }); let cold = 1;
-  for (const k in SHOT) { const L = SHOT[k](), a = new THREE.InstancedMesh(geom(THREE, L), mat, cap), b = new THREE.InstancedMesh(geom(THREE, puff(L, k === 'shur' || k === 'kama' ? 0.07 : 0.016), [0, 0, 0], false), hullMat(THREE), cap); a.setColorAt(0, w); b.instanceMatrix = a.instanceMatrix; for (const q of [a, b]) { q.frustumCulled = false; q.count = 0; q.visible = false; scene.add(q); } S[k] = { a, b, n: 0 }; }
-  return { mat, now: S, begin() { for (const k in S) S[k].n = 0; },
-    put(k, p, dir, s, col, thick = s) { const q = S[k]; if (!q || q.n >= cap) return false; if (typeof dir === 'number') m.makeRotationY(dir); else { Y.set(dir[0], dir[1], dir[2]).normalize(); X.set(Y.z, 0, -Y.x); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); X.normalize(); Z.crossVectors(X, Y); m.makeBasis(X, Y, Z); } X.set(thick, s, thick); m.scale(X); m.setPosition(p[0], p[1], p[2]); q.a.setMatrixAt(q.n, m); q.a.setColorAt(q.n, col || w); q.n++; return true; },
-    end() { for (const k in S) { const { a, b } = S[k], n = S[k].n || cold; /* la primera vez se dibuja una vacía: así lanzar por primera vez no da un tirón */ a.count = b.count = n; a.visible = b.visible = n > 0; if (n) { a.instanceMatrix.needsUpdate = true; a.instanceColor.needsUpdate = true; } } cold = 0; } };
+/* una malla repetida por tipo, con su contorno: D = { tipo: [triángulos, grosor del contorno] }. tint: el color de cada una va al contorno en vez de al cuerpo */
+function bank(THREE, scene, D, cap, mat, hull) {
+  const S = {}, w = new THREE.Color(1, 1, 1); let cold = 1;
+  for (const k in D) { const [L, t] = D[k], a = new THREE.InstancedMesh(geom(THREE, L), mat, cap), b = new THREE.InstancedMesh(geom(THREE, puff(L, t), [0, 0, 0], false), hull, cap); a.setColorAt(0, w); b.instanceMatrix = a.instanceMatrix; for (const q of [a, b]) { q.frustumCulled = false; q.count = 0; q.visible = false; scene.add(q); } S[k] = { a, b, n: 0 }; }
+  return { mat, hull, now: S, begin() { for (const k in S) S[k].n = 0; },
+    add(k, m, col) { const q = S[k]; if (!q || q.n >= cap) return false; q.a.setMatrixAt(q.n, m); q.a.setColorAt(q.n, col || w); q.n++; return true; },
+    end() { for (const k in S) { const { a, b } = S[k], n = S[k].n || cold; /* la primera vez se dibuja una vacía: así estrenarla no da un tirón */ a.count = b.count = n; a.visible = b.visible = n > 0; if (n) { a.instanceMatrix.needsUpdate = true; a.instanceColor.needsUpdate = true; } } cold = 0; } };
 }
-if (typeof window !== 'undefined') window.SRARMAS = { IDS, pieces, parts, make, hullMat, shot, shots };
+/** Los proyectiles. put(tipo, sitio, giro o [dirección], tamaño, color que multiplica) */
+export function shots(THREE, scene, cap = 96) {
+  const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), D = {}; for (const k in SHOT) D[k] = [SHOT[k](), k === 'shur' || k === 'kama' ? 0.07 : 0.016];
+  const B = bank(THREE, scene, D, cap, new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x101014 }), hullMat(THREE));
+  B.put = (k, p, dir, s, col, thick = s) => { if (typeof dir === 'number') m.makeRotationY(dir); else { Y.set(dir[0], dir[1], dir[2]).normalize(); X.set(Y.z, 0, -Y.x); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); X.normalize(); Z.crossVectors(X, Y); m.makeBasis(X, Y, Z); } X.set(thick, s, thick); m.scale(X); m.setPosition(p[0], p[1], p[2]); return B.add(k, m, col); };
+  return B;
+}
+/* ---- las armas del suelo ---- */
+/** Solo la silueta (siluetas.js), plana y del color de la rareza, de cara a la cámara, con un haz de luz fino. put(id, sitio, ojo de la cámara, vaivén, color, altura del suelo, color del haz).
+    mat y beam van en los `fx` de SUMIE y de la noche: si no, sus filtros apagan la rareza */
+export function floor(THREE, scene, cap = 28) {
+  const S = {}, w = new THREE.Color(1, 1, 1), m = new THREE.Matrix4(), r = new THREE.Matrix4(), mat = new THREE.MeshBasicMaterial({ transparent: true }), beam = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false }); /* de una cara: con dos y transparentes, three dibuja dos veces y rehace el material en cada fotograma (costaba hasta 7 fps) */
+  const mesh = (g, t) => { const a = new THREE.InstancedMesh(g, t, cap); a.setColorAt(0, w); a.frustumCulled = false; a.count = 0; a.visible = false; scene.add(a); return a; };
+  for (const id in SIL) { const [P, I] = SIL[id].map((t) => t.split(' ').map(Number)), g = new THREE.BufferGeometry(), p = []; for (let i = 0; i < P.length; i += 2) p.push(P[i] / 1000, P[i + 1] / 1000, 0); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(I); S[id] = mesh(g, mat); }
+  const g = new THREE.CylinderGeometry(0.03, 0.13, 2.6, 8, 1, true); g.translate(0, 1.3, 0); const light = mesh(g, beam), all = [...Object.values(S), light];
+  return { mat, beam, light, now: S, begin() { for (const a of all) a.count = 0; },
+    put(id, p, eye, sway, col, y = p[1], ray = col) {
+      const a = S[id], n = light.count; if (!a || n >= cap) return false; const x = eye[0] - p[0], h = eye[1] - p[1], z = eye[2] - p[2];
+      m.makeRotationY(Math.atan2(x, z)).multiply(r.makeRotationX(-Math.atan2(h, Math.hypot(x, z)))).multiply(r.makeRotationZ(sway)); m.setPosition(p[0], p[1], p[2]); a.setMatrixAt(a.count, m); a.setColorAt(a.count++, col);
+      light.setMatrixAt(n, m.makeTranslation(p[0], y, p[2])); light.setColorAt(light.count++, ray); return true; },
+    end() { for (const a of all) if ((a.visible = a.count > 0)) { a.instanceMatrix.needsUpdate = true; a.instanceColor.needsUpdate = true; } } };
+}
+if (typeof window !== 'undefined') window.SRARMAS = { IDS, pieces, parts, make, hullMat, shot, shots, floor };
