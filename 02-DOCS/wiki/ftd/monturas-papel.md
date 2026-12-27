@@ -12,7 +12,7 @@ timestamp: 2026-12-27T01:40:00+01:00
 
 ## Alcance
 - **Entra:** los nueve animales, cómo se mueven, el rōnin sentado, el aura, la explosión de su color, los demás jugadores de una sala y la Mesa AR.
-- **No entra:** velocidad, altura, duración, daño ni botones. Sin láminas de vistas: el jabalí y la carpa son propuesta mía, porque no salían en la lámina.
+- **No entra:** velocidad, altura, duración, daño ni botones. Sin láminas de vistas: el jabalí y la carpa no salían en la lámina; Daniel los aprobó el 27 dic 2026.
 
 ## Reglas
 | Dios del especial | Montura | Aura |
