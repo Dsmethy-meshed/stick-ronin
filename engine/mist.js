@@ -28,6 +28,7 @@
     { fog: 2, steps: 10, bloom: 4, lamps: 5, shafts: 1 }
   ];
   var MAX_L = 6;
+  var veilAt = (look, up) => look.thin * (1 + 2 * Math.min(1, Math.max(0, (up - 2.5) / 8)));
   var MIST_CFG = { fog: 1, glow: 1 };
   var num = (v, d, lo, hi) => Number.isFinite(+v) && v !== null && v !== "" ? Math.min(hi, Math.max(lo, +v)) : d;
   function normalizeMist(c) {
@@ -462,7 +463,7 @@ void main(){
       f.uBase.value = N.base;
       f.uH.value = A.h;
       f.uDens.value = A.dens * c.fog;
-      f.uThin.value = A.thin;
+      f.uThin.value = veilAt(A, y - N.base);
       f.uWind.value.set(N.time * 0.011, N.time * 4e-3, N.time * 7e-3);
       z.uAmb.value.fromArray(A.amb);
       z.uGlow.value = c.glow;
@@ -539,5 +540,5 @@ void main(){
     N.info = () => ({ level: N.level, w: sz.x, h: sz.y, fog: fog ? [fog.width, fog.height] : null, bloom: chain.length, passes: N.passes });
     return N;
   }
-  if (typeof window !== "undefined") window.SRMIST = { EYES, LOOKS, LEVELS, normalizeMist, pickLamps, eyeFrame, noise3, createGlows, createNight };
+  if (typeof window !== "undefined") window.SRMIST = { EYES, LOOKS, LEVELS, normalizeMist, pickLamps, eyeFrame, noise3, veilAt, createGlows, createNight };
 })();

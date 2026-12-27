@@ -80,7 +80,23 @@ const rest = (async () => {
   await p.close();
 })();
 
-await Promise.all([maps([0, 1, 2]), maps([3, 4]), eyes(0, 3), eyes(1, 3), eyes(2, 3), rest]);
+/* 4 · la niebla se queda en el terreno: al subir a un tejado o a una copa no sube contigo; en las terrazas sí la hay */
+const high = (async () => {
+  const p = await start({ viewport: { width: 320, height: 220 } });
+  for (const m of [0, 1, 2, 3, 4]) {
+    const r = await p.ev(`setMap(${m});wave=6;zs.length=0;__mode(1,1);const big=b=>b!==GROUND&&!b.edge&&(b.x1-b.x0)*(b.z1-b.z0)>5,C=b=>[(b.x0+b.x1)/2,b.y1,(b.z0+b.z1)/2],free=q=>Math.abs(groundAt(q[0],q[1]+.3,q[2])-q[1])<.05&&mapIn(q[0],q[2],1);
+     const roofs=(MAP===1?FOR.tops.map(t=>[t[0],groundAt(t[0],t[1]+.4,t[2]),t[2]]):BOXES.filter(b=>big(b)&&(MAP===0?!b.ter&&b.y1-tH((b.x0+b.x1)/2,(b.z0+b.z1)/2)>2:b.roof&&!b.walk&&b.y1>2.6)).map(C)).filter(free),
+      floor=(MAP===0?TOWN.T.filter(b=>!b.cave):MAP>1?BOXES.filter(b=>big(b)&&b.walk&&b.y1>1):[]).map(C).filter(free);
+     let gap=99,off=0;for(const q of roofs)gap=Math.min(gap,q[1]-mistBase(...q));for(const q of floor)off=Math.max(off,Math.abs(q[1]-mistBase(...q)));
+     /* y de verdad, dibujando: de la calle a lo alto */
+     const q=roofs.sort((a,b)=>b[1]-a[1])[0];MSB=null;const go=(y,n)=>{P.x=q[0];P.y=y;P.z=q[2];for(let i=0;i<n;i++){placeCamera();if(!i)draw();nightView()}return NIGHT.base};const lo=mistBase(...q),a=go(lo,2),b=go(q[1],90);return{n:roofs.length,f:floor.length,gap,off,lo,a,b,y:q[1],err:window.__errs.n}`);
+    check(`mapa ${m}: en lo alto la niebla se queda abajo`, r.n >= 2 && r.gap > 1 && Math.abs(r.b - r.lo) < 0.05 && r.y - r.b > 1.5 && r.err === 0, `${r.n} sitios altos, el que menos ${r.gap.toFixed(1)} m por encima · a ${r.y.toFixed(1)} m, niebla a ${r.b.toFixed(1)}`);
+    if (m !== 1) check(`mapa ${m}: en terrazas y cubiertas sigue habiendo niebla`, r.f >= 2 && r.off < 0.06, `${r.f} sitios · desvío ${r.off.toFixed(2)}`);
+  }
+  await p.close();
+});
+
+await Promise.all([maps([0, 1, 2]), maps([3, 4]), eyes(0, 3), eyes(1, 3), eyes(2, 3), rest, high()]);
 check('sin errores en la página', O.errs.length === 0, O.errs.slice(0, 3).join(' | '));
 await O.close();
 end();

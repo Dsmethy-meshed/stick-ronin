@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T18:36:28+01:00
+timestamp: 2026-12-27T19:31:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,12 +13,20 @@ timestamp: 2026-12-27T18:36:28+01:00
 
 ---
 
-## Ahora mismo · Noche de niebla: otra ambientación, para probar (en `dev`, 27 dic 2026, Claude Code)
+## Ahora mismo · Lógica más ligera y niebla que se queda abajo (en `dev`, 27 dic 2026, Claude Code)
+- **Daniel:** «aligera la lógica y deja la niebla abajo». Fichas: [logica-mas-ligera](../ftd/logica-mas-ligera.md) y [noche-de-niebla](../ftd/noche-de-niebla.md).
+- **Construido:** cada paso de la lógica cuesta un 45 % menos en la ciudad, un 33-40 % en el bosque y entre un 11 y un 47 % en los demás. La partida sale idéntica (60 de 60 comparadas). La niebla se apoya en la calle o la terraza y no sube a los tejados ni a las copas.
+- **No tocado:** daño, vida, ritmo, movimiento, animaciones, botones, sombras y `main`.
+- **Sin probar:** Android, iPhone y gafas de verdad.
+- **Aviso:** un campo nuevo de zombi se apunta en `Z0` (`index.html`); si no, vuelve a ir lento. Pasa `zombi-campos.test.js`.
+- **Siguiente paso exacto:** Que Daniel juegue en su Android a la oleada 6 y a la 15 y diga si va más fluido, y si le gusta que la niebla se quede abajo. Después, lo que más pesa es dibujar: sombras una imagen sí y otra no. Sigue pendiente lo del apartado de abajo.
+
+## Antes · Noche de niebla: otra ambientación, para probar (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** niebla con volumen, efectos que brillan y ojos rojos en todos los zombis y bichos, «para probar otra ambientación y otro estilo». Ficha: [noche-de-niebla](../ftd/noche-de-niebla.md).
 - **Construido:** los cinco mapas de noche con niebla que se mueve, golpes, faroles y lava que alumbran, y ojos rojos en todos los enemigos. Ajustes → Gráficos: interruptores «Noche de niebla» y «Ojos rojos» y dos deslizadores. Las dos cosas, encendidas en `dev` y apagadas en la web oficial. Al apagarla, el papel de siempre, igual que antes.
 - **No tocado:** daño, vida, ritmo, animaciones, botones, el editor, la Mesa AR y `main`.
 - **Sin probar:** Android, un iPhone y gafas de verdad.
-- **Rendimiento (móvil medio simulado, sin probar en uno real):** la noche cuesta unos 3-8 ms por imagen en calidad 1 y 0-3 en calidad 0. Lo que más frena es la lógica del juego (8-13 ms por paso, hasta 3 pasos por imagen), con noche o sin ella. Las sombras, unos 3 ms. Números en la ficha.
+- **Rendimiento (móvil medio simulado, sin probar en uno real):** la noche cuesta unos 3-8 ms por imagen en calidad 1 y 0-3 en calidad 0. Lo que más frenaba era la lógica del juego (8-13 ms por paso); ya está aligerada. Las sombras, unos 3 ms. Números en la ficha.
 - **Aviso:** está en `src/engine/mist.js` (`SRMIST`). Un modelo nuevo necesita su fila en `EYES`; un bicho dibujado con piezas, la suya en `EYP` (`index.html`). Pasa `verify-niebla.mjs`.
 - **Siguiente paso exacto:** Que Daniel pruebe la noche de niebla en el móvil y diga si la quiere fija, solo para algunos mapas o fuera, y si va fluida. Sigue pendiente: que vea los modelos y los efectos nuevos de cada arma y diga cuál retocar, que pruebe la ofuda (si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos) y el joystick en el iPhone que fallaba. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).
 

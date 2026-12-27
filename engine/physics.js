@@ -191,6 +191,8 @@
     let navHead = 0;
     let navTail = 0;
     let navDrop = false;
+    let navNb = null;
+    let navDr = null;
     const scratchMove = [];
     const scratchQuery = [];
     const scratchLos = [];
@@ -516,6 +518,8 @@
       navT = new Float32Array(nn).fill(1e9);
       navJD = new Int16Array(nn * 2);
       navJP = new Int32Array(nn * 2);
+      navNb = new Int32Array(nn * 16).fill(-2);
+      navDr = new Int32Array(nn * 16).fill(-2);
       const near0 = new Float32Array(nn).fill(NAV_NONE);
       const cell = (v) => (v - navO) / NAV_C - 0.5;
       const sorted = boxes.filter((b) => b !== (getGround && getGround())).sort((p, q) => p.y1 - q.y1);
@@ -552,6 +556,30 @@
       return navH[m] === NAV_NONE ? -1 : m;
     }
     const navOk = (from, to) => navH[to] - navH[from] <= NAV_UP && navH[from] - navH[to] <= NAV_DOWN;
+    function navSides(k) {
+      for (let q = 0; q < 8; q++) {
+        const o = navSide(k, q);
+        navNb[k * 8 + q] = o >= 0 && navOk(o, k) ? o : -1;
+      }
+    }
+    function navDrops(k) {
+      const nn = navN * navN;
+      const i = Math.floor(k % nn / navN);
+      const j = k % navN;
+      for (let q = 0; q < 8; q++) {
+        navDr[k * 8 + q] = -1;
+        for (let l = 1; l <= 2; l++) {
+          const oi = i + (q % 4 === 0 ? -l : q % 4 === 1 ? l : 0);
+          const oj = j + (q % 4 === 2 ? -l : q % 4 === 3 ? l : 0);
+          if (oi < 0 || oj < 0 || oi >= navN || oj >= navN) break;
+          const o = oi * navN + oj + (q < 4 ? 0 : nn);
+          if (navH[o] === NAV_NONE) continue;
+          const fall = navH[o] - navH[k];
+          if (!(k < nn && navT[k] < navH[o] + NAV_HEAD) && fall > NAV_DOWN && fall <= NAV_DROP) navDr[k * 8 + q] = o;
+          break;
+        }
+      }
+    }
     function navCell(x, y, z, reached) {
       const nn = navN * navN;
       const ci = Math.floor((x - navO) / NAV_C);
@@ -602,32 +630,24 @@
         }
         const k = navQ[navHead++];
         if (navJD[k] >= NAV_MAX) continue;
-        for (let q = 0; q < 8; q++) {
-          const o = navSide(k, q);
-          if (o < 0 || navJD[o] >= 0 || !navOk(o, k)) continue;
-          navJD[o] = navJD[k] + 1;
+        const c = k * 8;
+        if (navNb[c] === -2) navSides(k);
+        const d = navJD[k];
+        for (let q = c; q < c + 8; q++) {
+          const o = navNb[q];
+          if (o < 0 || navJD[o] >= 0) continue;
+          navJD[o] = d + 1;
           navJP[o] = k;
           navQ[navTail++] = o;
         }
         if (!navDrop) continue;
-        const i = Math.floor(k % nn / navN);
-        const j = k % navN;
-        for (let q = 0; q < 8; q++) {
-          for (let l = 1; l <= 2; l++) {
-            const oi = i + (q % 4 === 0 ? -l : q % 4 === 1 ? l : 0);
-            const oj = j + (q % 4 === 2 ? -l : q % 4 === 3 ? l : 0);
-            if (oi < 0 || oj < 0 || oi >= navN || oj >= navN) break;
-            const o = oi * navN + oj + (q < 4 ? 0 : nn);
-            if (navH[o] === NAV_NONE) continue;
-            const fall = navH[o] - navH[k];
-            if (k < nn && navT[k] < navH[o] + NAV_HEAD) break;
-            if (navJD[o] < 0 && fall > NAV_DOWN && fall <= NAV_DROP) {
-              navJD[o] = navJD[k] + NAV_DROPC;
-              navJP[o] = k;
-              navQ[navTail++] = o;
-            }
-            break;
-          }
+        if (navDr[c] === -2) navDrops(k);
+        for (let q = c; q < c + 8; q++) {
+          const o = navDr[q];
+          if (o < 0 || navJD[o] >= 0) continue;
+          navJD[o] = d + NAV_DROPC;
+          navJP[o] = k;
+          navQ[navTail++] = o;
         }
       }
       return navS >= 0;
@@ -668,8 +688,11 @@
     function collidePt(p) {
       const bound = (getBound ? getBound() : 28) + 0.3;
       const list = near(p.x, p.z);
+      const r = p.r + 1e-6;
       for (let i = 0; i < list.length; i++) {
-        sphereBoxResolve(p, list[i]);
+        const b = list[i];
+        if (p.x >= b.x1 + r || p.x <= b.x0 - r || p.z >= b.z1 + r || p.z <= b.z0 - r || p.y >= b.y1 + r) continue;
+        sphereBoxResolve(p, b);
       }
       if (Math.abs(p.x) > bound) {
         p.x = clamp(p.x, -bound, bound);

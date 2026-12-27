@@ -628,7 +628,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 </script>
 <script src="https://js-de.sentry-cdn.com/2ee0b5df1a5d131e84907b778cece4d0.min.js" crossorigin="anonymous"></script>
 <script src="engine/three-runtime.js?v=20261205a"></script>
-<script src="engine/physics.js?v=20261225a"></script>
+<script src="engine/physics.js?v=20261227b"></script>
 <script src="engine/gore-budget.js?v=20261206a"></script>
 <script src="engine/sfx.js?v=20261207a"></script>
 <script src="engine/gpu-crowd.js?v=20261227a"></script>
@@ -653,7 +653,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="models/umibozu-pose.js?v=20261215a"></script>
 <script src="models/shuten-pose.js?v=20261215a"></script>
 <script src="engine/sumie-post.js?v=20261226a"></script>
-<script src="engine/mist.js?v=20261227a"></script>
+<script src="engine/mist.js?v=20261227b"></script>
 <script src="engine/xr-table.js?v=20261213t"></script>
 <script src="engine/puerto.js?v=20261214a"></script>
 <script src="engine/fragua.js?v=20261215a"></script>
@@ -3526,9 +3526,12 @@ const MAX_TOTAL=300,MAX_RAGS=15;let ragBornTick=-1,ragBornN=0;let delayedMinis=[
 const ALIVE_CAP=()=>Math.min([70,110,160][quality],kgOn()&&!horde300?KG.cap:999),zCap=()=>Math.min(MAX_TOTAL,Math.round(ALIVE_CAP()*1.7));
 function queueMini(sp){if(zs.length<zCap())spawnMiniAt(sp);else miniQueue.push(sp)}
 function flushMiniQueue(){let n=0;while(miniQueue.length&&zs.length<zCap()&&n<6){spawnMiniAt(miniQueue.shift());n++}}
+/* todos los campos que un zombi puede llegar a tener, ya desde que nace y en el mismo orden: así el navegador los lee por la vía rápida.
+ Con campos añadidos sobre la marcha había 28-44 «formas» de zombi a los 4 s y cada lectura iba por la lenta (27 dic 2026). Un campo nuevo de zombi se apunta aquí; vacío = undefined, como si no estuviera. */
+const Z0={shp:undefined,maxHp:undefined,hp:undefined,zt:undefined,glow:undefined,glT:undefined,hitN:undefined,hitBox:undefined,yrMax:undefined,yr:undefined,arT:undefined,stumT:undefined,stumS:undefined,life:undefined,leapT:undefined,gx:undefined,wcol:undefined,nb1:undefined,nb2:undefined,dense:undefined,navT:undefined,nvX:undefined,nvY:undefined,nvZ:undefined,nvD:undefined,nvP:undefined,navL:undefined,dirX:undefined,dirZ:undefined,spdNow:undefined,mass:undefined,scr:undefined,pitch:undefined,fallFrom:undefined,yrS:undefined,shT:undefined,ks:undefined,slowK:undefined,skX:undefined,skZ:undefined,skD:undefined,skL:undefined,skP:undefined,skT:undefined,arS:undefined,wc:undefined,inRag:undefined,nvN:undefined,navR:undefined,mirror:undefined,gz:undefined,wcT:undefined,wcA:undefined,wcR:undefined,_loco:undefined,allyCd:undefined,frzIcd:undefined,parried:undefined,hurtT:undefined,_wHit:undefined,pullT:undefined,turnT:undefined,stT:undefined,smkT:undefined,slagged:undefined,slT:undefined,slS:undefined,slN:undefined,slA:undefined,niji:undefined,kyo:undefined,kgMarkT:undefined,icT:undefined,fusT:undefined,disT:undefined,dcy:undefined,champ:undefined,brkT:undefined,arrN:undefined,spider:undefined,starT:undefined,teDn:undefined};
 function addZombie(x,y,z,mini){ZID++;
  const s=(mini?.55:1)*rand(.88,1.12);
- zs.push({...mkVariety(mini),zid:ZID,seed:Math.random()*100,offA:Math.random()*Math.PI*2,offR:rand(.6,2.6),lean:Math.random()<.25?rand(.18,.32):rand(-.06,.14),arms:Math.random(),gait:rand(.8,1.25),x,y,z,vx:0,vy:0,vz:0,s,mini:!!mini,r:.25*s,h:1.8*s,yaw:Math.atan2(P.x-x,P.z-z),speed:mini?rand(3,3.6):rand(1.7,2.5),walkT:rand(0,6),alive:true,spawnT:mini?.35:.55,atkCd:.8,atkWind:0,atkAnim:0,climbing:null,overT:0,overDir:[0,0],blocked:null,prevBlocked:null,blockT:0,standingOn:null,iaiT:0,iaiYaw:0,grounded:false,onGround:false,hopCd:0,reachUp:false,stun:0,tumble:0,tumbleV:0,col:mini?COL.mini:pick(COL.z)});
+ zs.push({...Z0,...mkVariety(mini),zid:ZID,seed:Math.random()*100,offA:Math.random()*Math.PI*2,offR:rand(.6,2.6),lean:Math.random()<.25?rand(.18,.32):rand(-.06,.14),arms:Math.random(),gait:rand(.8,1.25),x,y,z,vx:0,vy:0,vz:0,s,mini:!!mini,r:.25*s,h:1.8*s,yaw:Math.atan2(P.x-x,P.z-z),speed:mini?rand(3,3.6):rand(1.7,2.5),walkT:rand(0,6),alive:true,spawnT:mini?.35:.55,atkCd:.8,atkWind:0,atkAnim:0,climbing:null,overT:0,overDir:[0,0],blocked:null,prevBlocked:null,blockT:0,standingOn:null,iaiT:0,iaiYaw:0,grounded:false,onGround:false,hopCd:0,reachUp:false,stun:0,tumble:0,tumbleV:0,col:mini?COL.mini:pick(COL.z)});
  if(mini)ashRise([x,y,z]);else smoke([x,y,z],12);{const zh=SIEGE.on?Z_HP+Math.floor((Math.max(1,wave)-1)/3):1+Math.floor((Math.max(1,wave)-1)/4);if(zh>1)zs[zs.length-1].shp=mini?Math.ceil(zh/2):zh} // la vida de los zombis sube con las oleadas
  if(kgOn())kgSpawnZ(zs[zs.length-1]);
  if(MAP===1)zs[zs.length-1].speed*=mini?FORZ.mini:FORZ.spd;/* en el bosque corren más */
@@ -5396,8 +5399,10 @@ function mistFx(){const n=ARS.fr||0;if(MSFXN<0||n-MSFXN>45||n<MSFXN){MSFXN=n;con
   scene.traverse(o=>{for(const m of o.material?Array.isArray(o.material)?o.material:[o.material]:[])if(m.transparent&&m.blending===THREE.AdditiveBlending)S.add(m)});S.delete(null);S.delete(undefined);MSFX=[...S]}return MSFX}
 /* llamas de los faroles cercanos (los de la ciudad no tenían brillo propio) */
 function lampDraw(){if(MAP!==0)return;for(const L of lampList()){const d=Math.hypot(L[0]-camTX,L[2]-camTZ);if(d<24)GLOW.lamp(L[0],L[1],L[2],.085*L[3],Math.min(1,(24-d)/5)*(.8+.12*Math.sin(time*7+L[0]*3)))}}
+/* dónde se apoya la niebla: en el terreno (calle, terraza, colina, cubierta), nunca en un tejado, una caja o una copa. Así, al subir, se queda abajo (27 dic 2026, Daniel) */
+function mistBase(x,y,z){let t=0;if(MAP===0)t=tH(x,z);else if(MAP>1)for(const b of near(x,z))if(b.walk&&b.y1>t&&b.y1<=y+.35&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)t=b.y1;return t?Math.min(t,groundAt(x,y+.3,z)):0}
 function nightView(){if(!NIGHT)NIGHT=SRMIST.createNight({THREE,renderer,scene,camera,sun,fx:mistFx,getQuality:()=>quality,getMap:()=>MAP});
- const N=NIGHT,y=P?groundAt(P.x,P.y+.3,P.z):0,x=P?P.x:camTX,z=P?P.z:camTZ;N.cfg=SRMIST.normalizeMist({fog:KGFX.mistF,glow:KGFX.mistG});N.focus[0]=x;N.focus[1]=P?P.y:0;N.focus[2]=z;
+ const N=NIGHT,y=P?mistBase(P.x,P.y,P.z):0,x=P?P.x:camTX,z=P?P.z:camTZ;N.cfg=SRMIST.normalizeMist({fog:KGFX.mistF,glow:KGFX.mistG});N.focus[0]=x;N.focus[1]=P?P.y:0;N.focus[2]=z;
  MSB=MSB==null||Math.abs(MSB-y)>14?y:MSB+(y-MSB)*.04;N.base=MSB;N.time=performance.now()/1000;N.lamps=lampList();return N.render()}
 /* lo que se ve en pantalla: noche de niebla, papel o la escena tal cual (lo usan frame y las pruebas) */
 function renderView(){
@@ -7781,7 +7786,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Bendiciones 護:</b> cada oleada aparece un santuario (dos cada 3 oleadas) que ofrece 1 de 3 cartas por botón, incluyendo esquiva perfecta 避 (cámara lenta, siguiente golpe ×2 y una carga de dash de vuelta). <b>El color dice quién actúa:</b> tu ataque, cargado, especial, dash y esquiva perfecta pintan cada uno con el color de su dios; las ondas de los jefes son siempre rojas. 2 dioses abren dúos 結; 3 bendiciones del mismo, su legendaria ★. Los <b>emblemas 鬼</b> (3 del mismo juego) te transforman, y las <b>almas 魂</b> se gastan en la tienda del tanuki, en cambios de cartas o curación.</p>
    <p><b>Ciudad de la montaña:</b> pueblo abajo, terraza de la torre a 4 m, castillo a 8 m, colina de la pagoda al otro lado del barranco (puentes cubiertos) y santuario de los arcos rojos, rodeado por una valla de tablas y bambú con el bosque detrás. Sube por las escalinatas, por las paredes o con el gancho; los zombis trepan por las rocas y las esquinas de las casas. Hay 4 secretos 秘 (rombo rojo): el primero de cada sitio en cada partida da un cofre dorado, oro y una medalla 印.</p>
    <p><b>Puerto Fantasma:</b> se abre al superar la oleada 20 del bosque. Playa en el centro, muelles a los lados y dos barcos encallados con mástiles para dar la vuelta con el gancho. Cada 5 oleadas sube la <b>marea carmesí 波</b>: en el agua todos van un 20 % más lentos y los rayos saltan más lejos; los muelles y las cubiertas quedan secos. La plancha entre los barcos se rompe con mucho peso.</p>
-   ${GLOW?`<p><b>🌫️ Noche de niebla:</b> otra ambientación, de noche y con niebla: los golpes, los faroles y la lava alumbran, y los enemigos tienen los ojos rojos, que brillan más justo antes de un ataque avisado. Se quita, o se gradúa, en Ajustes → Gráficos.</p>`:''}
+   ${GLOW?`<p><b>🌫️ Noche de niebla:</b> otra ambientación, de noche y con niebla: los golpes, los faroles y la lava alumbran, y los enemigos tienen los ojos rojos, que brillan más justo antes de un ataque avisado. La niebla se queda en el suelo: desde un tejado la ves por debajo. Se quita, o se gradúa, en Ajustes → Gráficos.</p>`:''}
    <h3>Enemigos, jefes y progresión</h3>
    <p><b>Monstruos y campeones:</b> aparecen arañas, onis de colores, variantes de minijefes desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. Los enemigos rodean casas y muros para llegar hasta ti. El arquero de tejados huye con gancho (tráelo con el tuyo), la mujer serpiente escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte). Desde la oleada 6 cazan manadas de lobos 狼: te rodean y saltan a morder de uno en uno; el aviso 危 en línea marca su salto, apártate de lado.</p>
    <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni, que salta hasta el tejado donde te subas, Karura, que vuela hasta ti si no puede llegar andando, y el ciempiés gigante <b>Ōmukade 百</b>, que trepa las terrazas para alcanzarte y se estrella contra la pared si esquivas su embestida) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de cerezos</b> y el mapa de prestigio.</p>

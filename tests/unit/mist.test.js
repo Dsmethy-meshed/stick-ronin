@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { EYES, LEVELS, LOOKS, eyeFrame, noise3, normalizeMist, pickLamps } from '../../src/engine/mist.js';
+import { EYES, LEVELS, LOOKS, eyeFrame, noise3, normalizeMist, pickLamps, veilAt } from '../../src/engine/mist.js';
 
 const rig = (f) => JSON.parse(readFileSync(new URL(`../../models/${f}_rig.json`, import.meta.url), 'utf8'));
 const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
@@ -78,6 +78,11 @@ describe('ajustes y niveles', () => {
     expect(LEVELS[0].bloom).toBe(0);
   });
   it('hay un aspecto para cada mapa', () => { expect(LOOKS.length).toBe(5); for (const l of LOOKS) for (const v of [...l.amb, ...l.fog, ...l.moon, l.dens, l.h, l.thin]) expect(v).toBeGreaterThan(0); });
+  it('arriba, lejos de la niebla, queda un velo fino que crece con la altura y tiene tope', () => {
+    for (const l of LOOKS) { expect(veilAt(l, 0)).toBe(l.thin); expect(veilAt(l, 2)).toBe(l.thin); expect(veilAt(l, -3)).toBe(l.thin); expect(veilAt(l, 6)).toBeGreaterThan(l.thin); expect(veilAt(l, 40)).toBe(veilAt(l, 20)); }
+    /* el rōnin, a 14 m de la cámara, se sigue viendo limpio */
+    for (const l of LOOKS) expect(Math.exp(-l.dens * veilAt(l, 40) * 14)).toBeGreaterThan(0.75);
+  });
   it('el ruido se repite sin costuras y usa casi todo el margen', () => {
     const N = 32, d = noise3(N), at = (x, y, z) => d[z * N * N + y * N + x];
     let seam = 0, inner = 0;

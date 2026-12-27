@@ -145,6 +145,26 @@ describe('SRPhysics 3D Collision & Physics Engine', () => {
   });
 
   /* r0-1: encajado entre muros altos, la salida más corta era hacia abajo y atravesaba el suelo */
+  it('descartar las cajas lejanas no cambia ni una cifra, tampoco en un punto apoyado justo en el límite', () => {
+    let sd = 5;
+    const rnd = (a, b) => { sd = (sd * 16807) % 2147483647; return a + ((sd - 1) / 2147483646) * (b - a); };
+    const GROUND = { x0: -20, x1: 20, z0: -20, z1: 20, y0: -1, y1: 0 };
+    const boxes = [GROUND];
+    for (let i = 0; i < 60; i++) { const x = rnd(-15, 15), z = rnd(-15, 15), y = rnd(0, 3); boxes.push({ x0: x, x1: x + rnd(0.3, 4), z0: z, z1: z + rnd(0.3, 4), y0: y, y1: y + rnd(0.2, 3) }); }
+    const world = createWorld(() => boxes, () => GROUND, () => 20);
+    let rest = 0;
+    for (let i = 0; i < 20000; i++) {
+      const b = boxes[Math.floor(rnd(0, boxes.length))], r = rnd(0.04, 0.16), on = i % 3 === 0;
+      const x = rnd(b.x0, b.x1), z = rnd(b.z0, b.z1), y = on ? b.y1 + r : rnd(-0.2, 6);
+      const p = { x, y, z, r, px: x + rnd(-0.1, 0.1), py: y + rnd(-0.2, 0.1), pz: z + rnd(-0.1, 0.1) }, q = { ...p };
+      if (Math.abs(x) > 20 || Math.abs(z) > 20) continue;
+      for (const o of world.near(p.x, p.z)) if (sphereBoxResolve(q, o) && on) rest++;
+      world.collidePt(p);
+      expect(p).toEqual(q);
+    }
+    expect(rest).toBeGreaterThan(100);
+  });
+
   it('nunca empuja un cuerpo bajo el suelo entre dos muros altos', () => {
     const GROUND = { x0: -39, x1: 39, z0: -39, z1: 39, y0: -1, y1: 0 };
     const boxes = [GROUND, { x0: -9, x1: -0.2, z0: -5, z1: 5, y0: 0, y1: 8 }, { x0: 0.2, x1: 9, z0: -5, z1: 5, y0: 0, y1: 8 }];

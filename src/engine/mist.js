@@ -47,6 +47,10 @@ export const LEVELS = [
 ];
 const MAX_L = 6; // faroles + la luz tenue del rōnin
 
+/** Velo fino que queda alrededor cuando estás por encima de la capa de niebla (azoteas, copas del bosque): `up` = metros sobre su base.
+    Sin él, en lo alto no quedaría niebla ninguna; con tope, para que el rōnin se siga viendo limpio. */
+export const veilAt = (look, up) => look.thin * (1 + 2 * Math.min(1, Math.max(0, (up - 2.5) / 8)));
+
 export const MIST_CFG = { fog: 1, glow: 1 };
 const num = (v, d, lo, hi) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, +v)) : d);
 /** Ajustes del jugador (niebla y brillo, 0-2) siempre dentro de su margen. */
@@ -400,7 +404,7 @@ export function createNight(o) {
     ipv.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
     f.uCam.value.setFromMatrixPosition(camera.matrixWorld); z.uCam.value.copy(f.uCam.value);
     f.uFog.value.fromArray(A.fog).multiplyScalar(0.62); z.uFog.value.copy(f.uFog.value);
-    f.uMoon.value.fromArray(A.moon); f.uFoc.value.set(x, y + 0.9, w); f.uBase.value = N.base; f.uH.value = A.h; f.uDens.value = A.dens * c.fog; f.uThin.value = A.thin;
+    f.uMoon.value.fromArray(A.moon); f.uFoc.value.set(x, y + 0.9, w); f.uBase.value = N.base; f.uH.value = A.h; f.uDens.value = A.dens * c.fog; f.uThin.value = veilAt(A, y - N.base);
     f.uWind.value.set(N.time * 0.011, N.time * 0.004, N.time * 0.007);
     z.uAmb.value.fromArray(A.amb); z.uGlow.value = c.glow;
     hotR.value = A.name === 'eclipse' ? 1 : 0;
@@ -446,4 +450,4 @@ export function createNight(o) {
   return N;
 }
 
-if (typeof window !== 'undefined') window.SRMIST = { EYES, LOOKS, LEVELS, normalizeMist, pickLamps, eyeFrame, noise3, createGlows, createNight };
+if (typeof window !== 'undefined') window.SRMIST = { EYES, LOOKS, LEVELS, normalizeMist, pickLamps, eyeFrame, noise3, veilAt, createGlows, createNight };

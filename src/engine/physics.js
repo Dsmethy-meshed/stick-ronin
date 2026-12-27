@@ -230,6 +230,8 @@ export function createWorld(getBoxes, getGround, getBound) {
   let navHead = 0;
   let navTail = 0;
   let navDrop = false;
+  let navNb = null; /* por casilla: sus 8 vecinas (-1 = no se pasa, -2 = sin calcular) */
+  let navDr = null; /* por casilla: las 8 a las que alguien se deja caer desde arriba */
 
   // Reusable scratch buffers to avoid GC pressure during 60Hz gameplay
   const scratchMove = [];
@@ -647,6 +649,8 @@ export function createWorld(getBoxes, getGround, getBound) {
     navT = new Float32Array(nn).fill(1e9);
     navJD = new Int16Array(nn * 2);
     navJP = new Int32Array(nn * 2);
+    navNb = new Int32Array(nn * 16).fill(-2);
+    navDr = new Int32Array(nn * 16).fill(-2);
     const near0 = new Float32Array(nn).fill(NAV_NONE); /* lo más alto a menos de medio cuerpo: ahí no cabe quien va por abajo */
     const cell = (v) => (v - navO) / NAV_C - 0.5;
     const sorted = boxes.filter((b) => b !== (getGround && getGround())).sort((p, q) => p.y1 - q.y1);
@@ -685,6 +689,36 @@ export function createWorld(getBoxes, getGround, getBound) {
   }
 
   const navOk = (from, to) => navH[to] - navH[from] <= NAV_UP && navH[from] - navH[to] <= NAV_DOWN;
+
+  /* Apunta desde qué vecinas se llega andando a k. Se busca al revés: el enemigo irá de o a k, así que cuenta lo que sube y baja él */
+  function navSides(k) {
+    for (let q = 0; q < 8; q++) {
+      const o = navSide(k, q);
+      navNb[k * 8 + q] = o >= 0 && navOk(o, k) ? o : -1;
+    }
+  }
+
+  /* Apunta desde qué casillas de arriba se puede dejar caer alguien hasta k */
+  function navDrops(k) {
+    const nn = navN * navN;
+    const i = Math.floor((k % nn) / navN);
+    const j = k % navN;
+    for (let q = 0; q < 8; q++) {
+      navDr[k * 8 + q] = -1;
+      /* al pie de un muro no cabe nadie: el borde queda a dos casillas */
+      for (let l = 1; l <= 2; l++) {
+        const oi = i + (q % 4 === 0 ? -l : q % 4 === 1 ? l : 0);
+        const oj = j + (q % 4 === 2 ? -l : q % 4 === 3 ? l : 0);
+        if (oi < 0 || oj < 0 || oi >= navN || oj >= navN) break;
+        const o = oi * navN + oj + (q < 4 ? 0 : nn);
+        if (navH[o] === NAV_NONE) continue;
+        const fall = navH[o] - navH[k];
+        /* desde ahí arriba no puede dar con la cabeza en un techo */
+        if (!(k < nn && navT[k] < navH[o] + NAV_HEAD) && fall > NAV_DOWN && fall <= NAV_DROP) navDr[k * 8 + q] = o;
+        break;
+      }
+    }
+  }
 
   /* Casilla pisable más cercana a un punto (pegado a un muro, el centro de la suya cae dentro del margen) */
   function navCell(x, y, z, reached) {
@@ -737,34 +771,24 @@ export function createWorld(getBoxes, getGround, getBound) {
       }
       const k = navQ[navHead++];
       if (navJD[k] >= NAV_MAX) continue;
-      for (let q = 0; q < 8; q++) {
-        const o = navSide(k, q);
-        /* se busca al revés: el enemigo irá de o a k, así que cuenta lo que sube y baja él */
-        if (o < 0 || navJD[o] >= 0 || !navOk(o, k)) continue;
-        navJD[o] = navJD[k] + 1;
+      const c = k * 8;
+      if (navNb[c] === -2) navSides(k);
+      const d = navJD[k];
+      for (let q = c; q < c + 8; q++) {
+        const o = navNb[q];
+        if (o < 0 || navJD[o] >= 0) continue;
+        navJD[o] = d + 1;
         navJP[o] = k;
         navQ[navTail++] = o;
       }
       if (!navDrop) continue;
-      const i = Math.floor((k % nn) / navN);
-      const j = k % navN;
-      for (let q = 0; q < 8; q++) {
-        /* al pie de un muro no cabe nadie: el borde queda a dos casillas */
-        for (let l = 1; l <= 2; l++) {
-          const oi = i + (q % 4 === 0 ? -l : q % 4 === 1 ? l : 0);
-          const oj = j + (q % 4 === 2 ? -l : q % 4 === 3 ? l : 0);
-          if (oi < 0 || oj < 0 || oi >= navN || oj >= navN) break;
-          const o = oi * navN + oj + (q < 4 ? 0 : nn);
-          if (navH[o] === NAV_NONE) continue;
-          const fall = navH[o] - navH[k];
-          if (k < nn && navT[k] < navH[o] + NAV_HEAD) break; /* desde ahí arriba da con la cabeza en ese techo */
-          if (navJD[o] < 0 && fall > NAV_DOWN && fall <= NAV_DROP) {
-            navJD[o] = navJD[k] + NAV_DROPC;
-            navJP[o] = k;
-            navQ[navTail++] = o;
-          }
-          break;
-        }
+      if (navDr[c] === -2) navDrops(k);
+      for (let q = c; q < c + 8; q++) {
+        const o = navDr[q];
+        if (o < 0 || navJD[o] >= 0) continue;
+        navJD[o] = d + NAV_DROPC;
+        navJP[o] = k;
+        navQ[navTail++] = o;
       }
     }
     return navS >= 0;
@@ -817,8 +841,12 @@ export function createWorld(getBoxes, getGround, getBound) {
   function collidePt(p) {
     const bound = (getBound ? getBound() : 28) + 0.3;
     const list = near(p.x, p.z);
+    const r = p.r + 1e-6; /* con margen: un punto apoyado queda justo en el límite y sin él perdería el roce con el suelo */
     for (let i = 0; i < list.length; i++) {
-      sphereBoxResolve(p, list[i]);
+      const b = list[i];
+      /* la mayoría de cajas de la casilla quedan lejos: se descartan antes de hacer cuentas */
+      if (p.x >= b.x1 + r || p.x <= b.x0 - r || p.z >= b.z1 + r || p.z <= b.z0 - r || p.y >= b.y1 + r) continue;
+      sphereBoxResolve(p, b);
     }
     if (Math.abs(p.x) > bound) {
       p.x = clamp(p.x, -bound, bound);

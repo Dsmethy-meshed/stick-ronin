@@ -50,6 +50,8 @@
 - Editor: «Arcos» y «Pies» van siempre puestos, porque el juego siempre los usa.
 
 ## 27 dic 2026
+- La niebla de la noche se queda en el suelo: al subir a un tejado o a una copa no sube contigo (Daniel). Arriba queda un velo fino.
+- Una mejora de rendimiento de la lógica solo se queda si la misma partida, con la misma semilla, sale idéntica y gana más que el ruido (15 %).
 - Efectos de las armas según las láminas de Daniel: arco abierto con el filo que quema; la rareza añade cosas al borde y cada arma tiene su firma. Los anillos cerrados quedan para los enemigos.
 - El kanabō del rōnin tiene modelo nuevo (Daniel). El del Ō-oni se queda igual.
 - Monturas de la ofuda: el animal lo da el dios de la bendición del especial; sin dios, la grulla (lámina de Daniel). Solo cambia el aspecto. Jabalí para Hachiman y carpa para Benzaiten, propuestos por el agente porque no salían en la lámina y aprobados por Daniel.
