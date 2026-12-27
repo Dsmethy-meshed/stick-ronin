@@ -13,6 +13,8 @@
 - FTD el editor enseña lo que hace el juego (R1): `ftd/editor-fiel-al-juego.md` (registro en `raw/worklog/2026-12-23-r1-editor.md`)
 - FTD el rōnin con esqueleto y animaciones de Mixamo: `ftd/ronin-esqueleto-mixamo.md` (registro en `raw/worklog/2026-12-23-ronin-esqueleto-mixamo.md`)
 - FTD joystick bloqueado en iPhone y grulla sin fin: `ftd/joystick-y-grulla.md`
+- FTD monturas de papel según el dios del especial: `ftd/monturas-papel.md` (registro en `raw/worklog/2026-12-27-monturas-papel.md`)
+- FTD equilibrio del básico de la ofuda, **aparcado** (medidas y propuesta «la bandada»): `ftd/ofuda-equilibrio.md`
 - FTD talismanes de papel según el dios y la rareza: `ftd/talismanes-papel.md` (registro en `raw/worklog/2026-12-26-talismanes-papel.md`)
 - FTD Hero VFX con EffekseerForWebGL (sustituido por `ftd/vfx-tinta.md`): `ftd/hero-vfx-effekseer.md`
 - Especificaciones: `sdd/specs/` — ronin-foot-ik (pendiente de aprobar), editor-navegacion (pantalla construida; faltan A4-A6), ramas-dev-main, estilos-ryu (12 estilos construidos; `sdd/verifications/estilos-ryu-2026-11-30.md`; registro en `raw/worklog/2026-11-30-progreso-bosque-estilos.md`)
