@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T21:00:00+01:00
+timestamp: 2026-12-27T23:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-27T21:00:00+01:00
 
 ---
 
-## Ahora mismo · Efectos y noche de niebla en las gafas (en `dev`, 27 dic 2026, Claude Code)
+## Ahora mismo · El rōnin tiene peso al moverse, fase 1 (en `dev`, 27 dic 2026, Claude Code)
+- **Daniel:** traer la forma de moverse de su proyecto de zombis, adaptada al estilo de aquí. Aprobó el diseño: [ronin-peso-y-transiciones](../sdd/specs/ronin-peso-y-transiciones.md).
+- **Construido:** el giro coge y suelta velocidad; cabeza y pecho se adelantan y el cuerpo se tumba hacia dentro. Giro de 90°: 0,27 s (antes 0,35). De 30°: 0,28 s (antes 0,15). Los pies patinan menos en curva. `?peso=0` deja el giro de antes para comparar.
+- **No tocado:** velocidad, arranque, frenada, dash, salto, ataques, daño, botones y `main`. Disparando el arco, el giro es el de siempre.
+- **Sin probar:** Android y Mesa AR (en este PC falta `iwer` para `verify-xr.mjs`).
+- **Aviso:** los números están en `CFG` de `src/engine/ronin-motor.js`. Si se tocan, pasa `verify-peso.mjs` y `verify-arco.mjs`.
+- **Siguiente paso exacto:** que Daniel compare en su Android con y sin `?peso=0` y diga si las correcciones pequeñas le molestan al esquivar. Si molestan, dejar el muelle solo en el cuerpo. Después, fases 2 y 3: arranque y media vuelta con animación propia. Sigue pendiente lo del apartado de abajo.
+
+## Antes · Efectos y noche de niebla en las gafas (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** «en VR no se ven los VFX nuevos ni la fog» y «aligéralos para VR». Fichas: [vfx-tinta](../ftd/vfx-tinta.md), [noche-de-niebla](../ftd/noche-de-niebla.md) y [mesa-ar-quest](../ftd/mesa-ar-quest.md).
 - **Construido:** los efectos salían 45 veces más grandes y se recortaban enteros; ya se ven, algo más grandes que en la pantalla. Noche, niebla y ojos rojos dentro de la mesa, en los cinco mapas y con los mismos ajustes. Las armas del suelo van en 2 llamadas de dibujo (también en el móvil) y las partículas solo mandan lo que se ve.
 - **No tocado:** daño, vida, ritmo, animaciones, botones, la imagen de la pantalla y `main`.

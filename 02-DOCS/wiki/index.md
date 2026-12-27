@@ -19,7 +19,7 @@
 - FTD la bandada, básico de la ofuda (talismanes que giran, vuelven y persiguen según la rareza; medidas): `ftd/ofuda-equilibrio.md` (registro en `raw/worklog/2026-12-27-bandada-ofuda.md`)
 - FTD talismanes de papel según el dios y la rareza: `ftd/talismanes-papel.md` (registro en `raw/worklog/2026-12-26-talismanes-papel.md`)
 - FTD Hero VFX con EffekseerForWebGL (sustituido por `ftd/vfx-tinta.md`): `ftd/hero-vfx-effekseer.md`
-- Especificaciones: `sdd/specs/` — ronin-peso-y-transiciones (pendiente de aprobar), ronin-foot-ik (pendiente de aprobar), editor-navegacion (pantalla construida; faltan A4-A6), ramas-dev-main, estilos-ryu (12 estilos construidos; `sdd/verifications/estilos-ryu-2026-11-30.md`; registro en `raw/worklog/2026-11-30-progreso-bosque-estilos.md`)
+- Especificaciones: `sdd/specs/` — ronin-peso-y-transiciones (aprobada; fase 1 construida, plan en `sdd/plans/ronin-peso-fase1.md`), ronin-foot-ik (pendiente de aprobar), editor-navegacion (pantalla construida; faltan A4-A6), ramas-dev-main, estilos-ryu (12 estilos construidos; `sdd/verifications/estilos-ryu-2026-11-30.md`; registro en `raw/worklog/2026-11-30-progreso-bosque-estilos.md`)
 - Planes: `sdd/plans/` — mesa-ar-inmersion (escaneo, zona, zoom, popping y borde del mapa en el Quest; construido, falta probar en las gafas; acta en `sdd/verifications/mesa-ar-inmersion-2026-12-13.md`), ronin-foot-ik (borrador), editor-navegacion
 - FTD: `ftd/`
 - Arte: `arte/estilo-visual.md`

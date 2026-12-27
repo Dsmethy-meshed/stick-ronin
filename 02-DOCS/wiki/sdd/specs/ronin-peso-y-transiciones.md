@@ -2,7 +2,7 @@
 type: spec
 title: Rōnin — peso al moverse y transiciones con animación propia
 description: Giro con inercia, tronco que se inclina y se retuerce con muelles, y arranque, frenada y media vuelta con animación propia, sobre el esqueleto de 22 huesos que ya existe.
-status: pendiente de aprobar
+status: approved (27 dic 2026, Daniel: «dale, empieza la fase 1»)
 tags: [spec, animacion, protagonista, locomocion, r2]
 timestamp: 2026-12-27
 slug: ronin-peso-y-transiciones
@@ -49,17 +49,18 @@ Lo que Daniel aprobó («pasar las animaciones a los puntos del muñeco») ya no
 
 ### 1 · Peso
 - Módulo nuevo `src/engine/ronin-motor.js` (`SRMOTOR`): lógica pura, con rumbo, velocidad, giro del cuerpo e inclinación. `updateLocomotion` lo llama y conserva sus casos especiales (hielo, arco, cargas, aire).
-- **Giro con muelle** sin rebote, a 120 Hz y con tope de 420°/s. Rapidez de partida: 14 corriendo y 18 despacio.
+- **Giro con muelle** sin rebote, a 120 Hz y con tope de 420°/s. Rapidez 14 corriendo y 28 casi parado (con 18, el primer paso salía tarde). Casi parado el tope es 630°/s, como hoy. La velocidad de giro sube con límite: sin él, un giro grande arrancaba tan de golpe como antes.
 
 | Giro corriendo (hasta el 90 %) | Hoy | Con muelle |
 |---|---|---|
 | 30° | 0,15 s | 0,28 s |
 | 60° | 0,28 s | 0,28 s |
-| 90° | 0,35 s | 0,28 s |
-| 120° | 0,35 s | 0,33 s |
+| 90° | 0,35 s | 0,27 s |
+| 120° | 0,35 s | 0,30 s |
 
   Los giros grandes salen antes y las correcciones pequeñas, más redondas y 0,13 s más lentas. Es el precio del peso. **Lo decide Daniel jugando:** `?peso=0` deja el giro de hoy para comparar. Si molesta al esquivar, el muelle se queda solo en el cuerpo y la trayectoria sigue como hoy.
-- **Cuerpo:** inclinación en curva y al acelerar con muelle (topes 15° y 9°). El pecho se adelanta al giro (tope 34°) y la cabeza un poco más. Con un ataque, una carga o apuntando, esta capa se apaga en 0,08 s.
+- **Cuerpo:** inclinación en curva y al acelerar con muelle (topes 15° y 10°). El pecho se adelanta al giro (tope 34°) y la cabeza un poco más. Con un ataque, una carga o apuntando, esta capa se apaga en 0,08 s y vuelve la inclinación de siempre. Disparando el arco, el giro es el de siempre.
+- **Pies en curva:** el pie apoyado se agarra donde pisó (`grip` en `SRPIK.feet`).
 - Se conservan 0,45 s para llegar al 90 % de la carrera y 0,38 s para parar.
 
 ### 2 · Animaciones
@@ -90,7 +91,7 @@ Lo que Daniel aprobó («pasar las animaciones a los puntos del muñeco») ya no
 - **No se tocan los ataques.** Los exagerados son r2-6 y ya van por su lado.
 
 ## Cómo se comprueba
-- [ ] `tests/unit/ronin-motor.test.js`: tiempos de la tabla ±0,03 s, sin pasarse del rumbo, mismo resultado a 30, 60 y 120 Hz, y arranque y frenada como hoy.
+- [x] `tests/unit/ronin-motor.test.js`: tiempos de la tabla ±0,03 s, sin pasarse del rumbo, mismo resultado a 30, 60 y 120 Hz, y arranque y frenada como hoy.
 - [ ] `ronin-anim.test.js` ampliada: pie apoyado por debajo de los topes de hoy, también al arrancar y dar la vuelta; sin tirones; espejo correcto con los dos pies.
 - [ ] Rodillas delante y codos atrás en cada fotograma de lo nuevo. La prueba debe fallar si se invierte uno a propósito.
 - [ ] Atacar, saltar y hacer dash en mitad de cada transición responde en el mismo fotograma que hoy.
