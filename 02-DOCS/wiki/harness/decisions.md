@@ -53,6 +53,7 @@
 - Efectos de las armas según las láminas de Daniel: arco abierto con el filo que quema; la rareza añade cosas al borde y cada arma tiene su firma. Los anillos cerrados quedan para los enemigos.
 - El kanabō del rōnin tiene modelo nuevo (Daniel). El del Ō-oni se queda igual.
 - Monturas de la ofuda: el animal lo da el dios de la bendición del especial; sin dios, la grulla (lámina de Daniel). Solo cambia el aspecto. Jabalí para Hachiman y carpa para Benzaiten, propuestos por el agente porque no salían en la lámina y aprobados por Daniel.
+- La noche de niebla es una prueba de ambiente que pidió Daniel: opcional, encendida solo en `dev`. El estilo de papel no cambia hasta que él elija.
 - Básico de la ofuda: los talismanes giran a tu alrededor, el que acierta vuelve y el que falla tarda más; en común casi hay que apuntar (idea de Daniel). Números en `ftd/ofuda-equilibrio.md`.
 
 ## 26 dic 2026

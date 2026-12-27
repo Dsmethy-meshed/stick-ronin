@@ -383,7 +383,7 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 .lgl{display:flex;flex-direction:column;gap:4px;margin:6px 0;max-height:46vh;overflow-y:auto}.lgr{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;background:var(--sumi-2);border:1px solid var(--sumi-line)}.lgr.done{border-color:var(--gold-hi)}
 .lgr>b{width:38px;text-align:center;font:800 30px/1 var(--f-disp);color:var(--gold-hi)}.lgr>div{flex:1;min-width:0}.lgr span{font:700 12px var(--f-ui);color:var(--washi)}.lgr s{position:relative;display:block;height:14px;border-radius:4px;background:var(--sumi);overflow:hidden;text-decoration:none}.lgr s i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8a6a20,var(--gold-hi))}.lgr s em{position:absolute;inset:0;font:700 10px/14px var(--f-ui);font-style:normal;text-align:center;color:var(--washi)}
 .lgr u{text-decoration:none;color:var(--gold-hi);font-size:11px;letter-spacing:1px}.lgr small{width:44px;text-align:right;font:700 11px var(--f-ui);color:var(--gold-hi)}
-#lgT{position:fixed;left:50%;top:13%;z-index:60;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:rgba(14,10,8,.92);border:1.5px solid var(--gold-hi,#e2c275);color:#f3ead8;font:700 14px system-ui,sans-serif;pointer-events:none;opacity:0;transform:translate(-50%,-10px)}
+#lgT{position:fixed;left:50%;top:13%;z-index:60;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:rgba(14,10,8,.92);border:1.5px solid var(--gold-hi,#e2c275);color:#f3ead8;font:700 14px "SR Dibujos",system-ui,sans-serif;pointer-events:none;opacity:0;transform:translate(-50%,-10px)}
 #lgT b{font-size:22px;color:#c8102e}#lgT em{font-style:normal;color:#e2c275}#lgT.go{animation:lgIn 2.2s ease forwards}@keyframes lgIn{0%{opacity:0;transform:translate(-50%,-14px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1.04)}20%{transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px)}}
 .mtn{position:relative;width:62px;height:62px;border-radius:50%;background:var(--sumi-2);border:2px solid var(--sumi-line-hi);color:var(--washi);padding:0;cursor:pointer;transition:transform .12s,border-color .12s}
 .mtn i{font:normal 32px/1 var(--f-ui);display:block}.mtn.lk i{filter:grayscale(1)}.mtg .mtn::before{content:'';position:absolute;z-index:-1;inset:-30px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 34% 40%,color-mix(in srgb,var(--kc) 34%,transparent) 0 24px,transparent 25px),radial-gradient(circle at 68% 34%,color-mix(in srgb,var(--kc) 26%,transparent) 0 27px,transparent 28px),radial-gradient(circle at 54% 66%,color-mix(in srgb,var(--kc) 22%,transparent) 0 25px,transparent 26px);opacity:0}.mtg .mtn.on::before{opacity:.8}.mtg{isolation:isolate}
@@ -631,7 +631,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/physics.js?v=20261225a"></script>
 <script src="engine/gore-budget.js?v=20261206a"></script>
 <script src="engine/sfx.js?v=20261207a"></script>
-<script src="engine/gpu-crowd.js?v=20261209a"></script>
+<script src="engine/gpu-crowd.js?v=20261227a"></script>
 <script src="engine/procedural-locomotion.js?v=20261209a"></script>
 <script src="engine/anim-sample.js?v=20261225b"></script>
 <script src="engine/player-ik.js?v=20261224e"></script>
@@ -644,7 +644,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/armas.js?v=20261227a"></script>
 <script src="engine/paper.js?v=20261226"></script>
 <script src="engine/mounts.js?v=20261227"></script>
-<script src="engine/worm-boss.js?v=20261215a"></script>
+<script src="engine/worm-boss.js?v=20261227a"></script>
 <script src="models/inkstyle.js?v=20261205a"></script>
 <script src="anim-sync.js?v=20261224a"></script>
 <script src="models/zmodel.js?v=20261227a"></script>
@@ -653,6 +653,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="models/umibozu-pose.js?v=20261215a"></script>
 <script src="models/shuten-pose.js?v=20261215a"></script>
 <script src="engine/sumie-post.js?v=20261226a"></script>
+<script src="engine/mist.js?v=20261227a"></script>
 <script src="engine/xr-table.js?v=20261213t"></script>
 <script src="engine/puerto.js?v=20261214a"></script>
 <script src="engine/fragua.js?v=20261215a"></script>
@@ -1152,7 +1153,7 @@ function forestBuild(){
   const cv=document.createElement('canvas');cv.width=cv.height=64;const x2=cv.getContext('2d'),gd=x2.createRadialGradient(32,32,2,32,32,32);gd.addColorStop(0,'rgba(255,205,120,.85)');gd.addColorStop(.35,'rgba(255,170,90,.32)');gd.addColorStop(1,'rgba(255,150,80,0)');x2.fillStyle=gd;x2.fillRect(0,0,64,64);const hp=[];
   lanG.forEach((q,i)=>{T3.rotation.set(0,rr(0,6),0);T3.scale.setScalar(q[3]);T3.position.set(q[0],q[1],q[2]);T3.updateMatrix();ms.setMatrixAt(i,T3.matrix);T3.position.y+=1.06*q[3];T3.updateMatrix();ml.setMatrixAt(i,T3.matrix);hp.push(T3.position.x,T3.position.y,T3.position.z)});
   lanH.forEach((q,i)=>{T3.rotation.set(0,rr(0,6),0);T3.scale.setScalar(1);T3.position.set(q[0],q[1]-q[3]-.3,q[2]);T3.updateMatrix();mh.setMatrixAt(i,T3.matrix);ml.setMatrixAt(ng+i,T3.matrix);hp.push(T3.position.x,T3.position.y,T3.position.z)});
-  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(hp,3));const pt=new THREE.Points(pg,new THREE.PointsMaterial({map:new THREE.CanvasTexture(cv),size:3.4,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));for(const m of[ms,mh,ml,pt]){m.frustumCulled=false;G0.add(m)}ms.castShadow=true}
+  G0.userData.halo=hp;const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(hp,3));const pt=new THREE.Points(pg,new THREE.PointsMaterial({map:new THREE.CanvasTexture(cv),size:3.4,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));for(const m of[ms,mh,ml,pt]){m.frustumCulled=false;G0.add(m)}ms.castShadow=true}
  /* ===== cielo violeta, mar de nubes y cascadas ===== */
  {const sky=new THREE.Mesh(new THREE.SphereGeometry(150,20,14),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',uniforms:{sOn:INKS.u.on},fragmentShader:'varying vec3 vP;uniform float sOn;'+SUMI_N+'void main(){float h=vP.y/150.;vec3 d0=normalize(vP);if(sOn>.5){float w=(sN(d0*vec3(5.,16.,5.))-.5)*.1+(sN(d0*vec3(14.,60.,14.))-.5)*.03;h=floor((h+w)*9.)/9.+.04;}vec3 a=vec3(.97,.82,.88),b=vec3(.82,.68,.90),c=vec3(.50,.50,.84),d=vec3(.80,.70,.90);vec3 k=h<0.?mix(a,d,clamp(-h*2.2,0.,1.)):h<.25?mix(a,b,h/.25):mix(b,c,clamp((h-.25)/.5,0.,1.));if(sOn>.5){k=mix(vec3(dot(k,vec3(.3,.59,.11))),k,.78);k=mix(k,vec3(.95,.91,.86),.3);k*=.975+.05*sN(d0*190.);}gl_FragColor=vec4(k,1.);}'}));sky.renderOrder=-10;sky.frustumCulled=false;G0.add(sky);G0.userData.sky=sky;
   const cv=document.createElement('canvas');cv.width=cv.height=128;const x2=cv.getContext('2d');x2.globalCompositeOperation='lighten';for(const[X,Y,w]of[[64,60,30],[38,70,24],[92,70,25],[20,82,17],[110,82,16],[50,48,20],[80,50,21],[64,84,30],[40,88,22],[88,88,22]]){const g=x2.createRadialGradient(X,Y,w*.35,X,Y,w);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x2.fillStyle=g;x2.fillRect(0,0,128,128)}
@@ -2301,13 +2302,21 @@ function renderSettings(){
    <div class="st-sl"><div class="st-sl-h"><label for="fxn_winR">Tamaño de la ventana</label><span id="fxnv_winR">${(+KGFX.winR).toFixed(2)} m</span></div><input id="fxn_winR" type="range" data-fxn="winR" data-u=" m" min="1" max="3" step="0.05" value="${KGFX.winR}"></div>
    <div class="st-sl"><div class="st-sl-h"><label for="fxn_silA">Intensidad de la silueta</label><span id="fxnv_silA">${Math.round(KGFX.silA*100)} %</span></div><input id="fxn_silA" type="range" data-fxn="silA" data-u=" %" min="0.2" max="1.6" step="0.05" value="${KGFX.silA}"></div>
    </div>
+   ${GLOW?`<div class="st-card"><h4>🌫️ Noche de niebla</h4><p class="st-sub">Otra ambientación: de noche, con niebla que se mueve y golpes que alumbran. Al apagarla vuelve el papel de siempre. Los ojos rojos van aparte.</p>
+   <div class="st-grid">
+    ${tog('fx','mist','Noche de niebla',!!KGFX.mist,true)}
+    ${tog('fx','eyes','Ojos rojos',!!KGFX.eyes,true)}
+   </div>
+   <div class="st-sl"><div class="st-sl-h"><label for="fxn_mistF">Niebla</label><span id="fxnv_mistF">${Math.round(KGFX.mistF*100)} %</span></div><input id="fxn_mistF" type="range" data-fxn="mistF" data-u=" %" min="0" max="2" step="0.05" value="${KGFX.mistF}"></div>
+   <div class="st-sl"><div class="st-sl-h"><label for="fxn_mistG">Brillo de los efectos</label><span id="fxnv_mistG">${Math.round(KGFX.mistG*100)} %</span></div><input id="fxn_mistG" type="range" data-fxn="mistG" data-u=" %" min="0" max="2" step="0.05" value="${KGFX.mistG}"></div>
+   </div>`:''}
    <div class="st-card"><h4>Efectos de combate</h4><p class="st-sub">Respuesta visual y táctil al golpear o recibir daño.</p>
    <div class="st-grid">
     ${tog('fx','shake','Temblor',!!KGFX.shake)}
     ${tog('fx','flash','Destellos',!!KGFX.flash)}
     ${tog('fx','vib','Vibración',!!KGFX.vib)}
    </div></div>
-   <div class="st-card"><h4>Shaders y estilo Sumi-e</h4><p class="st-sub">Postprocesado de tinta japonesa, contornos, papel washi y presets rápidos.</p>
+   <div class="st-card"><h4>Shaders y estilo Sumi-e</h4><p class="st-sub">Postprocesado de tinta japonesa, contornos, papel washi y presets rápidos.${mistOn()?' <b>Se ve al apagar la «Noche de niebla».</b>':''}</p>
    <div class="st-grid" style="margin-bottom:8px">
     ${tog('sumieOn',null,'Postprocesado Sumi-e',smOn,true)}
     ${tog('fx','ink','Estilo tinta (materiales)',!!KGFX.ink,true)}
@@ -4142,6 +4151,7 @@ function drawSpiders(){
   const ab=[body[0]-fr.F[0]*.32+fr.U[0]*.06,body[1]-fr.F[1]*.32+fr.U[1]*.06,body[2]-fr.F[2]*.32+fr.U[2]*.06],hd=[body[0]+fr.F[0]*.22,body[1]+fr.F[1]*.22,body[2]+fr.F[2]*.22];
   head(ab,.26,SP_COL);head(body,.17,SP_COL);head(hd,.11,SP_COL);
   for(const sd of[-1,1])for(const k of[0,1]){const e=[hd[0]+fr.F[0]*.08+fr.Rr[0]*sd*(.035+k*.04)+fr.U[0]*(.05-k*.02),hd[1]+fr.F[1]*.08+fr.Rr[1]*sd*(.035+k*.04)+fr.U[1]*(.05-k*.02),hd[2]+fr.F[2]*.08+fr.Rr[2]*sd*(.035+k*.04)+fr.U[2]*(.05-k*.02)];head(e,.022-k*.006,SP_EYE)}
+  if(EYO)GLOW.head(hd,fr.Rr,fr.U,fr.F,[.05,.05,.1],.02);
   for(const L of S.legs){const[f,l]=SP_LEG[L.j];
    const hip=[body[0]+fr.F[0]*f*.35+fr.Rr[0]*L.side*.13,body[1]+fr.F[1]*f*.35+fr.Rr[1]*L.side*.13,body[2]+fr.F[2]*f*.35+fr.Rr[2]*L.side*.13];
    const ft=L.foot,mid=lerp3(hip,ft,.45),dl=Math.hypot(ft[0]-hip[0],ft[1]-hip[1],ft[2]-hip[2]),lift=Math.sqrt(Math.max(0,.7*.7-(dl*.5)**2))+.06;
@@ -4888,7 +4898,7 @@ YK.orochi={
   SRWorm.stepHydra(Hd,DT,time,{tips,faces,ks,jaws,limp:lim,groundAtFn:(x,z)=>groundAt(x,S.y+4,z),pos:[S.x,S.y,S.z,S.yaw]});
   for(const h of S.hd){if(h.dead)continue;const t=Hd.heads[h.i].tip;h.H.x=t[0];h.H.z=t[2];h.H.y=t[1]-.75;h.H.yaw=S.yaw}},
  draw(S){const Hd=S.hydra;if(!Hd||!S.hd||!window.SRWorm)return;if(!ORR)ORR=SRWorm.createHydraRenderer({THREE,scene});ORO.on=1;blobShadow(S.x,S.y,S.z,3.6);
-  const hit=S.hurtT>.15;ORR.sync(Hd,S.hd.map(h=>({col:ORO.col[h.el],tel:h.st==='tell'||h.st==='spitW',hit})),{hurt:hit,stunned:S.poT>time,ink:!!KGFX.ink&&quality>0,time})}};
+  const hit=S.hurtT>.15;ORR.sync(Hd,S.hd.map(h=>({col:ORO.col[h.el],tel:h.st==='tell'||h.st==='spitW',hit})),{hurt:hit,stunned:S.poT>time,ink:!!KGFX.ink&&quality>0,time,redEyes:EYO})}};
 /* las cabezas: objetivos que siguen a su cuello; los golpes pasan al jefe (oroFwd) */
 YK.orohead={update(S){const B=S.oroB;if(!B||!B.alive){S.alive=false;return}S.vx=S.vy=S.vz=0;S.stun=0},pose(){},draw(){}};
 function oroFrame(){if(!ORR)return;if(ORO.on){ORO.on=0;return}if(ORD.length){const D=ORD[0];ORR.sync(D.H,[],{fade:clamp((D.t-1.2)/2.2,0,1),time});return}ORR.hide()}
@@ -4932,7 +4942,7 @@ function drawYokai(){let kk=null,kd=1e9;for(const S of zs){if(!S.kind||!S.alive)
  kikenSp.visible=!!kk&&state==='play';if(kk)kikenSp.position.set(kk.x,kk.y+kk.h*(kk.kind==='oni'?1.25*(kk.s/1.45):kk.kind==='ooni'?1.1:kk.kind==='karura'?1.25:1.4)+.4+Math.sin(time*20)*.04,kk.z);
 if(WORM_R&&!zs.some(S=>S.alive&&S.kind==='omukade'))WORM_R.hide();
 for(const S of zs){if(!S.kind||!S.alive)continue;if(!S.J&&S.kind!=='kasa'&&S.kind!=='omukade'&&S.kind!=='orochi'&&S.kind!=='orohead')YK[S.kind].pose(S);
- const col=S.hurtT>.18?YCOL.eye:YK_BODY(S);YK[S.kind].draw(S,col)}if(OKD.length)okDeadDraw();if(HKD.length)hkDeadDraw();if(UMD.length)umiDeadDraw();if(SHD.length)shuDeadDraw();oroFrame()}
+ const col=S.hurtT>.18?YCOL.eye:YK_BODY(S),M=EYO&&EYM[S.kind]?EYM[S.kind]():null,n0=M?M.n:0;YK[S.kind].draw(S,col);if(EYO)eyYk(S,M,n0)}if(OKD.length)okDeadDraw();if(HKD.length)hkDeadDraw();if(UMD.length)umiDeadDraw();if(SHD.length)shuDeadDraw();oroFrame()}
 /* ================= OLEADAS ================= */
 // menos zombis que antes (había 8·1,6ⁿ); a cambio, más onis y jefes
 const waveCount=n=>Math.min(220,Math.round(6*Math.pow(1.5,n-1))),maxAlive=n=>Math.min(MAX_TOTAL,waveCount(n));
@@ -5240,7 +5250,7 @@ const ZTYPE={yoroi:{n:'Zombi acorazado',w:4,p:.08,c:'#6d737c'},yumi:{n:'Zombi ar
 let KS={slot:{},st:{},pas:{},duo:{},sp:{},ham:{},hg:{},kam:{},sty:null,styLv:1,pr:{},critCh:0,air:0,kb:1,tamaK:1,on:false};
 let ZN=[],EP=[],CLONES=[],TUR=[],KNUM=[],KST=new Set();
 // interruptores de efectos; los números de daño y el protagonista 3D vienen encendidos en pruebas (dev) y apagados por defecto en la web oficial (github.io)
-const KGFX=(()=>{let o={full:true,shake:true,flash:true,vib:true,model:true,pmodel:!/github\.io$/.test(location.hostname),ink:true,inkV:1,num:!/github\.io$/.test(location.hostname),qual:'auto',smBtn:false,win:true,winR:1.75,sil:true,silA:1};try{const r=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r){o.shake=false;o.flash=false}const s=JSON.parse(localStorage.getItem('stickronin_fx')||'{}');if(!s.inkV)delete s.ink;/* 14 dic 2026: la tinta se enciende una vez para todos; si luego la apagas, se respeta */Object.assign(o,s)}catch(_){}return o})();
+const KGFX=(()=>{let o={full:true,shake:true,flash:true,vib:true,model:true,pmodel:!/github\.io$/.test(location.hostname),ink:true,inkV:1,num:!/github\.io$/.test(location.hostname),mist:!/github\.io$/.test(location.hostname),mistF:1,mistG:1,eyes:!/github\.io$/.test(location.hostname),qual:'auto',smBtn:false,win:true,winR:1.75,sil:true,silA:1};try{const r=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r){o.shake=false;o.flash=false}const s=JSON.parse(localStorage.getItem('stickronin_fx')||'{}');if(!s.inkV)delete s.ink;/* 14 dic 2026: la tinta se enciende una vez para todos; si luego la apagas, se respeta */Object.assign(o,s);for(const k of['mistF','mistG'])o[k]=Number.isFinite(+o[k])?Math.min(2,Math.max(0,+o[k])):1;const q=new URLSearchParams(location.search).get('niebla');if(q==='0'||q==='1')o.mist=q==='1'/* ?niebla=0/1: para probar sin entrar en Ajustes */}catch(_){}return o})();
 const KAUD_DEF={muted:false,volume:.92,combat:1,move:1,reverb:.5,pitchVar:true};
 const KAUD=(()=>{const o={...KAUD_DEF};try{Object.assign(o,JSON.parse(localStorage.getItem('stickronin_audio')||'{}'))}catch(_){}return o})();
 function kgAudSave(){try{localStorage.setItem('stickronin_audio',JSON.stringify(KAUD))}catch(_){}}
@@ -5350,7 +5360,50 @@ inkApply();
 /* momentos grandes y raros (ejecución, jefe, cofre…): dibujos de tinta (INKV.hero, ficha vfx-tinta). Sustituyen a los nueve de Effekseer desde el 25 dic 2026: mismo estilo que el resto y 1,5 MB menos de descarga */
 const HVR=window.matchMedia?matchMedia('(prefers-reduced-motion:reduce)'):{matches:false};
 function hvfx(id,x,y,z,o){INKV.hero(id,[x,y,z],{...o,soft:!KGFX.flash||HVR.matches})}
-if(window.SUMIE)safeRun(()=>{SUMIE.init({THREE,renderer,scene,camera,fx:[INKV.mat,trMat,pMat,emMat,PAP.mesh.material,PAP.trail.material,MNT.mesh.material],COL,matGround,getQuality:()=>quality,getMap:()=>MAP});if(SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(!!KGFX.smBtn)},'sumie');
+/* ================= NOCHE DE NIEBLA (27 dic 2026, engine/mist.js, ficha ftd/noche-de-niebla.md) =================
+   Ambientación aparte, con interruptor (KGFX.mist): niebla con volumen, efectos que dan luz y noche; sustituye a la pasada de papel y no toca luces ni materiales.
+   Los ojos rojos (KGFX.eyes) van sueltos: se ven también con el estilo de papel. En la Mesa AR, nada de esto. */
+const GLOW=window.SRMIST?SRMIST.createGlows(THREE,{max:IS_MOBILE?600:900}):null;if(GLOW)scene.add(GLOW.mesh);
+let NIGHT=null,EYO=false,MSB=null,MSFX=[],MSFXN=-1;
+const mistOn=()=>!!(GLOW&&KGFX.mist&&!XRS.on&&!(NIGHT&&!NIGHT.ok));
+/* modelo 3D de cada monstruo: si se ha dibujado con él, los ojos salen de la matriz de su cabeza */
+const EYM={oni:()=>ZMO,ooni:()=>ZMG,kappa:()=>ZMC,tengu:()=>ZMT,karura:()=>ZMK,okami:()=>ZMW,heikegani:()=>ZMH,umibozu:()=>ZMU,shuten:()=>ZMS};
+/* los que se dibujan con piezas: [centro de la cabeza, delante, arriba, separación, radio]; null = no tiene cara (manos del Umibōzu, cabezas de la hidra: las lleva el jefe) */
+const EYP={umite:()=>null,orohead:()=>null,umibozu:S=>S.WJ?[S.WJ[4],1.2,.1,.5,.2]:null,karura:S=>[kP(S,1.95,0,2.86),.07,0,.14,.07],
+ nureonna:S=>[S.J[0],.13,.03,.055,.022],amanojaku:S=>[S.J[0],.14,.02,0,.04],oni:S=>[S.J[0],.27,.04,.08,.04],
+ kurage:S=>[[S.x,S.y+.36*(S.s||1),S.z],.4*(S.s||1),0,.13*(S.s||1),.045*(S.s||1)],
+ kasa:S=>{const k=S.s||1,two=S.var==='ao'||S.var==='mini';return[[S.x,S.y+1.08*k,S.z],.5*k,0,two?.13*k:0,(two?.04:.062)*k]},
+ rokuro:S=>[S.headW||S.J[1],.16,.02,.055,.021],karasu:S=>[[S.x,S.y+.25,S.z],.4,.14,.06,.028],ittan:S=>[[S.x,S.y+.4,S.z],.2,.08,.1,.045]};
+function eyFlare(S){for(const q of PERIL)if(q.S===S)return 1.55;return 1}/* avisa del golpe: los ojos se encienden más */
+/* ojos de un monstruo recién dibujado; n0 = cuerpos que tenía su modelo antes de dibujarlo */
+function eyYk(S,M,n0){const k=S.kind,f=eyFlare(S);
+ if(M&&M.n>n0){GLOW.model(M,M.n-1,k==='tengu'&&S.var==='karasu'?'karasu':k,1,f);return}
+ if(k==='omukade'){const h=S.worm&&S.worm.aliveCount>0&&S.worm.segs[0];if(h){const r=h.r*.9;GLOW.head([h.x,h.y,h.z],h.Rt,h.U,h.F,[.55*r,.27*r,.66*r],.085*r,1,f)}return}
+ if(k==='orochi'){const H=S.hydra;if(H)for(const h of H.heads){if(h.dead)continue;const F=h.dir,s=H.scale,l=Math.hypot(F[0],F[2])||1,R=[F[2]/l,0,-F[0]/l],U=[F[1]*R[2]-F[2]*R[1],F[2]*R[0]-F[0]*R[2],F[0]*R[1]-F[1]*R[0]];GLOW.head(h.tip,R,U,F,[.45*s,.3*s,.44*s],.085*s,1,f)}return}
+ const d=EYP[k]?EYP[k](S):S.J&&S.J[0]?[S.J[0],.14*(S.s||1),.02,.05*(S.s||1),.026*(S.s||1)]:null;if(d&&d[0])GLOW.pair(d[0],S.yaw||0,d[1],d[2],d[3],d[4],1,f)}
+/* zombis: con el modelo de cerca, con la horda lejana o con palos */
+function eyZ(e,J,how){const f=e.atkWind>0?1.5:1;if(how===2){const m=CROWD.segMatrix(2);if(m)GLOW.at(m,0,'zombie',1,f)}else if(how===1)GLOW.model(ZM,ZM.n-1,'zombie',1,f);else if(J&&J[0]){const s=e.s;GLOW.pair(J[0],e.yaw,.135*s,.02*s,.05*s,.024*s,1,f)}}
+/* faroles que alumbran en cada mapa: [x, y, z, fuerza]; se calculan una vez y solo se usan con la noche puesta */
+const LAMPS=[null,null,null,null,null];
+function lampList(){let L=LAMPS[MAP];if(L)return L;L=[];
+ if(MAP===0){for(const p of TOWN.P){const k=p.s?p.s[0]:1;if(p.n==='toro')L.push([p.x,p.y+1.5*k,p.z,.9]);else if(p.n==='farol_suelo')L.push([p.x,p.y+.45*k,p.z,.7])}for(const[a,c]of TOWN.ropes)for(const t of[.28,.72])L.push([lerp(a[0],c[0],t),lerp(a[1],c[1],t)-.55,lerp(a[2],c[2],t),.8])}
+ else if(MAP===1){const h=FOREST&&FOREST.userData.halo;if(h)for(let i=0;i<h.length;i+=3)L.push([h[i],h[i+1],h[i+2],1])}
+ else if(MAP===2){if(PTO.L)for(const q of PTO.L.lamps)L.push([q[0],q[1],q[2],1])}
+ else if(MAP===3){if(FRA.L)for(const g of FRA.L.glows)L.push([g[0],g[1],g[2],1.1])}
+ return LAMPS[MAP]=L}
+/* materiales que dan luz: los de los efectos y todo lo que ya se suma a la imagen (halos, brillo del arma…). Se repasa cada 45 fotogramas, por si se ha creado alguno */
+function mistFx(){const n=ARS.fr||0;if(MSFXN<0||n-MSFXN>45||n<MSFXN){MSFXN=n;const S=new Set([INKV.mat,trMat,pMat,emMat,PAP.mesh.material,PAP.trail.material,MNT.mesh.material,GLOW.mat,GLS.mesh?GLS.mesh.material:null,GLP.mesh?GLP.mesh.material:null]);
+  scene.traverse(o=>{for(const m of o.material?Array.isArray(o.material)?o.material:[o.material]:[])if(m.transparent&&m.blending===THREE.AdditiveBlending)S.add(m)});S.delete(null);S.delete(undefined);MSFX=[...S]}return MSFX}
+/* llamas de los faroles cercanos (los de la ciudad no tenían brillo propio) */
+function lampDraw(){if(MAP!==0)return;for(const L of lampList()){const d=Math.hypot(L[0]-camTX,L[2]-camTZ);if(d<24)GLOW.lamp(L[0],L[1],L[2],.085*L[3],Math.min(1,(24-d)/5)*(.8+.12*Math.sin(time*7+L[0]*3)))}}
+function nightView(){if(!NIGHT)NIGHT=SRMIST.createNight({THREE,renderer,scene,camera,sun,fx:mistFx,getQuality:()=>quality,getMap:()=>MAP});
+ const N=NIGHT,y=P?groundAt(P.x,P.y+.3,P.z):0,x=P?P.x:camTX,z=P?P.z:camTZ;N.cfg=SRMIST.normalizeMist({fog:KGFX.mistF,glow:KGFX.mistG});N.focus[0]=x;N.focus[1]=P?P.y:0;N.focus[2]=z;
+ MSB=MSB==null||Math.abs(MSB-y)>14?y:MSB+(y-MSB)*.04;N.base=MSB;N.time=performance.now()/1000;N.lamps=lampList();return N.render()}
+/* lo que se ve en pantalla: noche de niebla, papel o la escena tal cual (lo usan frame y las pruebas) */
+function renderView(){
+ if(mistOn()&&nightView())return;
+ if(window.SUMIE&&SUMIE.on&&!(MAP===1&&quality<=1))SUMIE.render();/* en el bosque y calidad baja, solo la tinta de los materiales: el postproceso costaba la mitad de los fps */else renderer.render(scene,camera)}
+if(window.SUMIE)safeRun(()=>{SUMIE.init({THREE,renderer,scene,camera,fx:[INKV.mat,trMat,pMat,emMat,PAP.mesh.material,PAP.trail.material,MNT.mesh.material].concat(GLOW?[GLOW.mat]:[]),COL,matGround,getQuality:()=>quality,getMap:()=>MAP});if(SUMIE.setFloatingVisible)SUMIE.setFloatingVisible(!!KGFX.smBtn)},'sumie');
 let vibT=0;function kgVib(p,force){const xr=window.XRS&&XRS.on;if(!KGFX.vib||!('vibrate' in navigator)&&!xr)return;const n=performance.now();if(!force&&n-vibT<100)return;vibT=n;try{if(xr)XRS.pulse(Array.isArray(p)?p.reduce((a,b)=>a+b,0):p,.7);else navigator.vibrate(p)}catch(_){}}/* en AR vibran los mandos */
 function kgOn(){return!!RUN&&!NET.on&&!(TRAIN&&TRAIN.mp)}
 /* ¿partida «de verdad» para la progresión? la normal y, desde el 10 dic 2026, también el Asedio (forja, cofres, tienda, martillos, menas, oro y árbol iguales) */
@@ -7564,12 +7617,12 @@ function crowdSamplePose(ph,variant){
  return finishPose(head,neck,pel,hL,hR,fL,fR).map(p=>[-p[0],p[1],p[2]]);
 }
 function draw(){
- poolBegin();const gb=GORE_B.current;const zmOn=KGFX.model&&window.ZM;const inkO=!!KGFX.ink&&quality>0;for(const m of INK_B)m.visible=inkO;if(zmOn){zmBoot();ZM.begin();ZM.ink=inkO;if(ZM.lodAt)ZM.lodAt(camTX,camTZ,gb.lodScale);if(!CROWD&&window.SRCrowd){CROWD=SRCrowd.createCrowd({THREE,scene,ZM,frames:32,variants:SRCrowd.DEFAULT_GAIT_COUNT||6,maxInstances:320});window.CROWD=CROWD}if(CROWD){CROWD.tryInit(crowdSamplePose);CROWD.begin(time,inkO)}}ZMO_ON=!!(zmOn&&window.ZMO&&ZMO.ready);if(ZMO_ON){ZMO.begin();ZMO.ink=inkO;ZMO.lodAt(camTX,camTZ,gb.lodScale)}else if(window.ZMO&&ZMO.ready){ZMO.begin();ZMO.end()}/* apagado: vaciar (si no, quedaban onis congelados) */bossMdl(!!zmOn,inkO);const zmpOn=KGFX.pmodel&&window.ZMP;if(zmpOn){zmpBoot();ZMP.begin();ZMP.ink=inkO||XRS.on;if(ZMP.xrayU)ZMP.xrayU.value=XRS.on?1.2:KGFX.sil?+KGFX.silA||1:0;if(ZMP.xrayZ)ZMP.xrayZ.value=XRS.on?.5*XRS.board.scale:.5}/* AR: contorno y silueta del rōnin siempre */if(KGFX.ink&&tick%90===0)inkScan(); // contornos fuera en calidad 0
+ poolBegin();EYO=!!(GLOW&&KGFX.eyes&&!XRS.on);if(GLOW)GLOW.begin(camera.position);const gb=GORE_B.current;const zmOn=KGFX.model&&window.ZM;const inkO=!!KGFX.ink&&quality>0;for(const m of INK_B)m.visible=inkO;if(zmOn){zmBoot();ZM.begin();ZM.ink=inkO;if(ZM.lodAt)ZM.lodAt(camTX,camTZ,gb.lodScale);if(!CROWD&&window.SRCrowd){CROWD=SRCrowd.createCrowd({THREE,scene,ZM,frames:32,variants:SRCrowd.DEFAULT_GAIT_COUNT||6,maxInstances:320});window.CROWD=CROWD}if(CROWD){CROWD.tryInit(crowdSamplePose);CROWD.begin(time,inkO)}}ZMO_ON=!!(zmOn&&window.ZMO&&ZMO.ready);if(ZMO_ON){ZMO.begin();ZMO.ink=inkO;ZMO.lodAt(camTX,camTZ,gb.lodScale)}else if(window.ZMO&&ZMO.ready){ZMO.begin();ZMO.end()}/* apagado: vaciar (si no, quedaban onis congelados) */bossMdl(!!zmOn,inkO);const zmpOn=KGFX.pmodel&&window.ZMP;if(zmpOn){zmpBoot();ZMP.begin();ZMP.ink=inkO||XRS.on;if(ZMP.xrayU)ZMP.xrayU.value=XRS.on?1.2:KGFX.sil?+KGFX.silA||1:0;if(ZMP.xrayZ)ZMP.xrayZ.value=XRS.on?.5*XRS.board.scale:.5}/* AR: contorno y silueta del rōnin siempre */if(KGFX.ink&&tick%90===0)inkScan(); // contornos fuera en calidad 0
  for(const r of rags){
   const ak=r.ash?ashKRange(r.life,r.ashT0??ASH.t0,r.ashT1??ASH.t1):1,k=(r.keep||r.convert?1:clamp(1-(r.life-7)/1,0,1))*ak;if(k<=.02)continue;const rc=ashCol(r.col,ak);
   const rad=r.hr<.15?.035:.05;
-  let zI=false,headFree=false;const pr=r.keep&&!r.bot&&!r.zombie,M_=pr?(zmpOn&&ZMP.ready?ZMP:null):r.ykm?YKM[r.ykm]:r.ooni?(ZMG_ON?ZMG:null):r.oni?(ZMO_ON?ZMO:null):(zmOn&&ZM.ready&&gb.corpseUseModel&&ZM.n<95?ZM:null); // el ragdoll del jugador usa su modelo; el del oni, el del oni (ZMO); en hordas grandes los cadáveres liberan los slots 3D de ZM para zombis vivos
-  if(M_&&r.sticks.length){const J=r.pts.map(q=>[q.x,q.y,q.z]);if(r.yaw==null)r.yaw=r.zombie?r.zombie.yaw:pr?P.ryaw:zmYaw(J,0);
+  let zI=false,headFree=false,en0=0;const pr=r.keep&&!r.bot&&!r.zombie,M_=pr?(zmpOn&&ZMP.ready?ZMP:null):r.ykm?YKM[r.ykm]:r.ooni?(ZMG_ON?ZMG:null):r.oni?(ZMO_ON?ZMO:null):(zmOn&&ZM.ready&&gb.corpseUseModel&&ZM.n<95?ZM:null); // el ragdoll del jugador usa su modelo; el del oni, el del oni (ZMO); en hordas grandes los cadáveres liberan los slots 3D de ZM para zombis vivos
+  if(M_&&r.sticks.length){en0=M_.n;const J=r.pts.map(q=>[q.x,q.y,q.z]);if(r.yaw==null)r.yaw=r.zombie?r.zombie.yaw:pr?P.ryaw:zmYaw(J,0);
    const sc=pr?1:r.oni?r.oni:(r.hr<.15?.55:1)*(r.zombie?r.zombie.s/(r.zombie.mini?.55:1):1),tc=pr?null:r.oni?ONI_TC.set(rc):inkTone(r.col),dis=r.ash?1-ak:0;
    if(r.cuts>0&&(M_===ZM||M_===ZMO)){
     let okAny=false;
@@ -7582,6 +7635,7 @@ function draw(){
     zI=r.ykm?ykMdl(r.ykm,J,r.yaw,r.yks,rc,-.5,false,zmVis(r.sticks),dis,true,r.ykv):r.ooni?ooniRag(r,J,dis):M_.add(J,r.yaw,sc,zmVis(r.sticks),tc,dis);
    }
   }
+  if(EYO&&zI&&!pr&&r.life<.6)for(let q=en0;q<M_.n;q++)GLOW.model(M_,q,r.ykm?(r.ykv==='karasu'?'karasu':r.ykm):r.ooni?'ooni':r.oni?'oni':'zombie',1-r.life/.6);/* al morir, los ojos se apagan */
   if(!zI)for(const s of r.sticks){const A=r.pts[s.a],B=r.pts[s.b];bSeg(ZB_SEG,[A.x,A.y,A.z],[B.x,B.y,B.z],rad*k,rc)}
   const h=r.pts[0];if(!zI||headFree)bSph(ZB_SPH,[h.x,h.y,h.z],r.hr*k,rc);
   for(let i=1;i<r.pts.length;i++){const p=r.pts[i];if(p.stump)bSph(ZB_SPH,[p.x,p.y,p.z],(r.hr<.15?.04:.058)*k,REDC)}
@@ -7596,14 +7650,14 @@ function draw(){
   const ms=e.mass||0,ec=inkTone(e.col);
   if(zmOn&&CROWD&&CROWD.ready&&!e.climbing&&!e.wc&&e.grounded&&!(e.atkAnim>0)&&!(e.atkWind>0)&&!(e.stun>0)&&!(e.spawnT>0)&&!(e.iaiT>0)&&!e.ks&&!e.parried&&(dd>=11||ZM.n>=88)){
    blobShadow(e.x,e.y,e.z,.36*e.s*(1+.5*ms));
-   if(CROWD.add(e.x,e.y,e.z,e.yaw,e.s*(1+.15*ms),e.walkT,0,(e.zid||0)%6,ec))continue;
+   if(CROWD.add(e.x,e.y,e.z,e.yaw,e.s*(1+.15*ms),e.walkT,0,(e.zid||0)%6,ec)){if(EYO)eyZ(e,null,2);continue}
   }
   let J=zombieWorld(e,!near&&!zmOn);
   if(e.iaiT>0){const j=(Math.random()-.5)*.05;J=J.map(p=>p&&[p[0]+j,p[1],p[2]-j])}
   if(e.spawnT>0){const k=1-e.spawnT/(e.mini?.35:.55);J=J.map(p=>p&&[p[0],e.y+(p[1]-e.y)*k,p[2]])}
   const rad=.048*(e.mini?.8:1)*(1+.7*ms)*(e.bw||1),hr=.145*e.s*(1+.25*ms)*(e.hs||1);
   blobShadow(e.x,e.y,e.z,.36*e.s*(1+.5*ms));
-  if(zmOn&&ZM.add(J,e.yaw,e.s*(1+.15*ms),null,e.ks?kgTint(e,ec):ec)){if(near)nNear++;continue}
+  if(zmOn&&ZM.add(J,e.yaw,e.s*(1+.15*ms),null,e.ks?kgTint(e,ec):ec)){if(near)nNear++;if(EYO)eyZ(e,J,1);continue}if(EYO)eyZ(e,J,0);
   const zc=e.ks?kgTint(e,ec):ec;if(near){nNear++;drawCharZ(J,zc,rad,hr);
    const F=dirW(e.yaw,[0,0,1]),R=dirW(e.yaw,[1,0,0]),h=J[0],es=.12*e.s;
    bSph(ZB_SPH,[h[0]+F[0]*es+R[0]*.05*e.s,h[1]+.02,h[2]+F[2]*es+R[2]*.05*e.s],.025,REDC);bSph(ZB_SPH,[h[0]+F[0]*es-R[0]*.05*e.s,h[1]+.02,h[2]+F[2]*es-R[2]*.05*e.s],.025,REDC);
@@ -7656,7 +7710,7 @@ function draw(){
  if(NET.on)mpDraw(NET.dt||1/60);if(SIEGE.on)siegeDraw();else if(state==='play'||state==='dead'){karuraFeathersDraw();siegeUI(state==='play')}
  // indicador del gancho
  if(state==='play'&&hookTarget&&!P.grap&&!P.dead){const g=hookTarget;hookInd.visible=true;hookInd.position.set(g.x,g.y+.45,g.z);const c=XRS.on?XRS.headG():[camera.position.x,camera.position.y,camera.position.z];hookInd.lookAt(c[0],c[1],c[2]);const s=1+Math.sin(time*6)*.1;hookInd.scale.setScalar(s*(XRS.on?/* en la mesa: ~1,7 cm a un brazo de distancia, sea cual sea el zoom */.024*clamp(Math.hypot(g.x-c[0],g.y-c[1],g.z-c[2])*XRS.board.scale/.7,.6,2)/XRS.board.scale:Math.max(.8,Math.hypot(g.x-c[0],g.z-c[2])/9)))}else hookInd.visible=false;
- if(zmpOn)ZMP.end();PAP.end();poolEnd();flushDecals();INKV.level=quality;INKV.draw(camera.matrixWorld.elements);INKG.draw(camera.matrixWorld.elements);
+ if(zmpOn)ZMP.end();PAP.end();if(GLOW){if(mistOn())lampDraw();GLOW.end(3*Math.tan(camera.fov*D2R/2)/Math.max(1,innerHeight*renderer.getPixelRatio()))}poolEnd();flushDecals();INKV.level=quality;INKV.draw(camera.matrixWorld.elements);INKG.draw(camera.matrixWorld.elements);
  {const U=trMat.uniforms,ink=!!KGFX.ink;U.uC.value.set(ink?(W.blunt?0x2a221c:0x111015):(W.blunt?0xffd2a8:0xf4f1ea));U.uE.value.set(inkHue());U.uBl.value=W.blunt?1:0}
  trMat.uniforms.uT.value=time;INKV.k=inkCol(trMat.uniforms.uC.value);writeTrail();slashDraw();writeParts();
 }
@@ -7727,6 +7781,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Bendiciones 護:</b> cada oleada aparece un santuario (dos cada 3 oleadas) que ofrece 1 de 3 cartas por botón, incluyendo esquiva perfecta 避 (cámara lenta, siguiente golpe ×2 y una carga de dash de vuelta). <b>El color dice quién actúa:</b> tu ataque, cargado, especial, dash y esquiva perfecta pintan cada uno con el color de su dios; las ondas de los jefes son siempre rojas. 2 dioses abren dúos 結; 3 bendiciones del mismo, su legendaria ★. Los <b>emblemas 鬼</b> (3 del mismo juego) te transforman, y las <b>almas 魂</b> se gastan en la tienda del tanuki, en cambios de cartas o curación.</p>
    <p><b>Ciudad de la montaña:</b> pueblo abajo, terraza de la torre a 4 m, castillo a 8 m, colina de la pagoda al otro lado del barranco (puentes cubiertos) y santuario de los arcos rojos, rodeado por una valla de tablas y bambú con el bosque detrás. Sube por las escalinatas, por las paredes o con el gancho; los zombis trepan por las rocas y las esquinas de las casas. Hay 4 secretos 秘 (rombo rojo): el primero de cada sitio en cada partida da un cofre dorado, oro y una medalla 印.</p>
    <p><b>Puerto Fantasma:</b> se abre al superar la oleada 20 del bosque. Playa en el centro, muelles a los lados y dos barcos encallados con mástiles para dar la vuelta con el gancho. Cada 5 oleadas sube la <b>marea carmesí 波</b>: en el agua todos van un 20 % más lentos y los rayos saltan más lejos; los muelles y las cubiertas quedan secos. La plancha entre los barcos se rompe con mucho peso.</p>
+   ${GLOW?`<p><b>🌫️ Noche de niebla:</b> otra ambientación, de noche y con niebla: los golpes, los faroles y la lava alumbran, y los enemigos tienen los ojos rojos, que brillan más justo antes de un ataque avisado. Se quita, o se gradúa, en Ajustes → Gráficos.</p>`:''}
    <h3>Enemigos, jefes y progresión</h3>
    <p><b>Monstruos y campeones:</b> aparecen arañas, onis de colores, variantes de minijefes desde la oleada 3, incursiones de onis desde la 4 y campeones 祟 con barra amarilla de armadura. Los enemigos rodean casas y muros para llegar hasta ti. El arquero de tejados huye con gancho (tráelo con el tuyo), la mujer serpiente escupe veneno y las medusas dejan nubes tóxicas (el dash las atraviesa sin envenenarte). Desde la oleada 6 cazan manadas de lobos 狼: te rodean y saltan a morder de uno en uno; el aviso 危 en línea marca su salto, apártate de lado.</p>
    <p><b>Jefes y árbol del rōnin:</b> cada 5 oleadas llega un jefe (Ō-oni, que salta hasta el tejado donde te subas, Karura, que vuela hasta ti si no puede llegar andando, y el ciempiés gigante <b>Ōmukade 百</b>, que trepa las terrazas para alcanzarte y se estrella contra la pared si esquivas su embestida) y en las 4, 9, 14 y 19 el martillo de Amatsumara. Al morir inviertes oro y los demás recursos en el <b>Árbol</b> (7 ramas permanentes) y subes tu prestigio 威. Superar la oleada 20 desbloquea el <b>Bosque de cerezos</b> y el mapa de prestigio.</p>
@@ -8708,7 +8763,7 @@ function frame(now,xf){
  NET.dt=rdt;safeRun(XRS.on?arCamera:placeCamera,'cam');safeRun(draw,'draw');safeRun(hud,'hud');if(XRS.on)safeRun(arPanels,'xrhud');if(NET.on)safeRun(()=>mpTick(rdt),'net');
  pMat.uniforms.uScale.value=XRS.on?arPointScale():innerHeight*renderer.getPixelRatio()/(2*Math.tan(camera.fov*D2R/2));
  if(XRS.on){XRS.preRender(camera);renderer.render(scene,camera)}/* AR: sin postprocesado Sumi-e (sus render targets no van con el framebuffer de WebXR); la tinta de los materiales sí */
- else if(window.SUMIE&&SUMIE.on&&!(MAP===1&&quality<=1))SUMIE.render();/* en el bosque y calidad baja, solo la tinta de los materiales: el postproceso costaba la mitad de los fps */else{renderer.render(scene,camera);}
+ else renderView();
 }
 /* «Probar en el juego» del addon de Blender: ?mapa=nombre carga mapas/nombre.json y entra en el dojo. Solo en el propio ordenador */
 {const q=new URLSearchParams(location.search).get('mapa');if(q&&/^[\w-]{1,40}$/.test(q)&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))fetch('mapas/'+q+'.json?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('no encuentro el mapa ('+r.status+')');return r.json()}).then(J=>{const e=mapBad(J);if(e)throw new Error(e);MAPJ=J;startDojo();closeDojo();setMap(1);const i=Array.isArray(J.ini)&&J.ini.every(Number.isFinite)?J.ini:[0,0,2];P.x=i[0];P.z=i[2];P.y=groundAt(i[0],i[1]+.5,i[2]);P.vx=P.vy=P.vz=0;window.__mapa='ok';banner('🗺 '+(J.name||q)+' · '+J.pieces.length+' piezas')}).catch(e=>{window.__mapa='error: '+e.message;const d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:200;background:#c8102e;color:#fff;font:800 16px system-ui;padding:14px;text-align:center';d.textContent='No se pudo cargar el mapa: '+e.message;document.body.appendChild(d)})}

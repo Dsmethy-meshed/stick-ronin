@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T17:28:19
+timestamp: 2026-12-27T18:10:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-27T17:28:19
 
 ---
 
-## Ahora mismo · Efectos de cada arma como en las láminas (en `dev`, 27 dic 2026, Claude Code)
+## Ahora mismo · Noche de niebla: otra ambientación, para probar (en `dev`, 27 dic 2026, Claude Code)
+- **Daniel:** niebla con volumen, efectos que brillan y ojos rojos en todos los zombis y bichos, «para probar otra ambientación y otro estilo». Ficha: [noche-de-niebla](../ftd/noche-de-niebla.md).
+- **Construido:** los cinco mapas de noche con niebla que se mueve, golpes, faroles y lava que alumbran, y ojos rojos en todos los enemigos. Ajustes → Gráficos: interruptores «Noche de niebla» y «Ojos rojos» y dos deslizadores. Las dos cosas, encendidas en `dev` y apagadas en la web oficial. Al apagarla, el papel de siempre, igual que antes.
+- **No tocado:** daño, vida, ritmo, animaciones, botones, el editor, la Mesa AR y `main`.
+- **Sin probar:** Android, un iPhone y gafas de verdad.
+- **Aviso:** está en `src/engine/mist.js` (`SRMIST`). Un modelo nuevo necesita su fila en `EYES`; un bicho dibujado con piezas, la suya en `EYP` (`index.html`). Pasa `verify-niebla.mjs`.
+- **Siguiente paso exacto:** Que Daniel pruebe la noche de niebla en el móvil y diga si la quiere fija, solo para algunos mapas o fuera, y si va fluida. Sigue pendiente: que vea los modelos y los efectos nuevos de cada arma y diga cuál retocar, que pruebe la ofuda (si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos) y el joystick en el iPhone que fallaba. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).
+
+## Antes · Efectos de cada arma como en las láminas (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** lámina del kanabō en seis versiones, «prosigue con el resto de armas» y «haz de nuevo el modelado del kanabō». Ficha: [vfx-tinta](../ftd/vfx-tinta.md).
 - **Construido:** arcos abiertos con el filo que quema, mazazo con grietas de luz, un remate por rareza y una firma por arma. Yumi, tanegashima y shuriken estrenan estela. Modelo nuevo de las doce armas (`src/engine/armas.js`), de lo que se lanza y de los iconos, con el estilo del kanabō; el del Ō-oni también es nuevo, más gordo y con pinchos. El arma del suelo sigue siendo un palito. La estela de nitō y kama ya no sale a trozos.
 - **No tocado:** daño, alcance, ritmo, animaciones, botones, la ofuda y `main`.

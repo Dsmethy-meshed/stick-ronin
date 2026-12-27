@@ -1709,7 +1709,7 @@ export function createHydraRenderer({ THREE, scene, maxHeads = HYDRA.heads, link
   /**
    * hd: [{col: 0xrrggbb de los ojos y la boca, tel: bool (aviso)}] por cabeza. opts: hurt, stunned, ink, time, fade (0-1, encoge al morir).
    */
-  function sync(H, hd = [], { hurt = false, stunned = false, ink = true, time = 0, fade = 0 } = {}) {
+  function sync(H, hd = [], { hurt = false, stunned = false, ink = true, time = 0, fade = 0, redEyes = false } = {}) {
     if (!H) {
       root.visible = false;
       return;
@@ -1800,7 +1800,7 @@ export function createHydraRenderer({ THREE, scene, maxHeads = HYDRA.heads, link
           const ep = offs(p, f, up, 0.35 * hs, 0.28 * hs, sd * 0.42 * hs);
           mat4.compose(tmpP.set(ep[0], ep[1], ep[2]), tmpQ.identity(), sc.set(0.14 * hs, 0.14 * hs, 0.14 * hs));
           eyes.setMatrixAt(ne, mat4);
-          eyes.setColorAt(ne, C(info.col || 0xff2a2a));
+          eyes.setColorAt(ne, C(redEyes ? 0xff2a1c : info.col || 0xff2a2a));
           ne++;
           const fp = offs(p, f, up, 0.95 * hs, -0.12 * hs, sd * 0.22 * hs);
           mat4.compose(tmpP.set(fp[0], fp[1], fp[2]), tmpQ.identity(), sc.set(0.07 * hs, 0.34 * hs, 0.07 * hs));

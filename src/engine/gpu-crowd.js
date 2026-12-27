@@ -292,6 +292,7 @@ export function createCrowd({
   let outline = null;
   let animAttr = null;
   let batTex = null;
+  let batData = null;
   let mat = null;
   let omat = null;
   let count = 0;
@@ -418,6 +419,7 @@ vec3 objectTangent = vec3(tangent.xyz);
         frames,
         variants
       );
+      batData = atlas.data;
       batTex = new THREE.DataTexture(
         atlas.data,
         atlas.width,
@@ -498,6 +500,17 @@ vec3 objectTangent = vec3(tangent.xyz);
     return true;
   }
 
+  /** Matriz 4×4 (por columnas) de un tramo del último zombi añadido: la misma cuenta que hace el sombreador. La usan los ojos (mist.js). */
+  const segM = new Float32Array(16);
+  function segMatrix(seg) {
+    if (!count || !batData) return null;
+    const i = count - 1, a = animAttr.array, f = ((uTime.value * a[i * 3 + 1] + a[i * 3]) % frames + frames) % frames;
+    const b = ((a[i * 3 + 2] + Math.floor(f)) * TEX_WIDTH + seg * 4) * 4, M = mesh.instanceMatrix.array, m = i * 16;
+    for (let c = 0; c < 4; c++)
+      for (let r = 0; r < 4; r++) segM[c * 4 + r] = M[m + r] * batData[b + c * 4] + M[m + 4 + r] * batData[b + c * 4 + 1] + M[m + 8 + r] * batData[b + c * 4 + 2] + M[m + 12 + r] * batData[b + c * 4 + 3];
+    return segM;
+  }
+
   function end() {
     if (!ready || !mesh) return;
     const gl = inkOn
@@ -538,6 +551,7 @@ vec3 objectTangent = vec3(tangent.xyz);
     tryInit,
     begin,
     add,
+    segMatrix,
     end,
     stats,
   };

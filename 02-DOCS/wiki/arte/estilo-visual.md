@@ -59,6 +59,9 @@ Ahora mismo (para comparar): niebla y cielo `FOG = #d4b199` (arena), luz hemisf�
 
 **Presupuesto móvil:** como mucho **una** pasada a pantalla completa, y solo en calidad 2. Todo lo demás, en los materiales y en los lotes. Referencia de rendimiento actual: ~46 fps con CPU ×4 en la oleada 6 (prueba t26).
 
+## Ambientación opcional: noche de niebla (27 dic 2026)
+Daniel la pidió para probar otro estilo; el papel sigue siendo el de siempre y vuelve al apagarla. Reglas: noche fría y gris, y el rojo es lo que alumbra (ojos, tajos, brasas). La niebla se abre alrededor del rōnin para ver la pelea. El brillo es de verdad (varias pasadas a baja resolución), solo en calidad 1 y 2. Ficha: [noche-de-niebla](../ftd/noche-de-niebla.md).
+
 ## Cómo lo probaríamos
 1. Interruptor «🖌 Estilo tinta» en la armería (`KGFX.ink`), para comparar con el aspecto actual.
 2. Pasos 1-5 de la tabla primero; capturas antes/después (en color y en escala de grises) y prueba de rendimiento t26.
