@@ -30,13 +30,14 @@ Es una prueba de ambiente: tiene que poder encenderse y apagarse, y el estilo de
 - [x] Fps antes y después (412×915, CPU ×4).
 - [x] Ayuda del juego, guía de estilo, CLAUDE.md, roadmap y relevo.
 - [x] La niebla se queda abajo al subir a un tejado (Daniel, 27 dic 2026).
+- [x] Niebla de día en las Islas de los cerezos (Daniel, 27 dic 2026).
 - [ ] Daniel la prueba en su Android y decide.
 
 ## Cómo funciona
 - Mientras está encendida, la noche sustituye a la pasada de papel (`renderView` en `index.html`). No cambia luces ni materiales: por eso al apagarla la imagen vuelve igual.
 - **Brillo:** lo que es efecto deja una marca de luz; el resto de la escena se oscurece. Cuatro pasadas pequeñas reparten ese brillo, y la más ancha alumbra el suelo y la niebla.
 - **Niebla:** se calcula en pequeño, a trozos por la profundidad, y se abre alrededor del rōnin.
-- **Altura (`mistBase` en `index.html`):** la capa se apoya en el terreno: calle, terraza, colina o cubierta (`tH` en la ciudad, cajas `walk` en Puerto, Fragua y Eclipse, el suelo en el bosque). Nunca en un tejado, una caja o una copa: al subir, se queda abajo. Arriba queda un velo fino (`veilAt`).
+- **Altura (`mistBase` en `index.html`):** la capa se apoya en el terreno: calle, terraza, colina o cubierta (`tH` en la ciudad, cajas `walk` en Puerto, Fragua y Eclipse, el suelo de cada isla en los cerezos). Nunca en un tejado, una caja o una copa: al subir, se queda abajo. Arriba queda un velo fino (`veilAt`).
 - **Ojos:** una sola llamada de dibujo para todos. Se apagan si la cara mira hacia otro lado, brillan más cuando va a atacar y se apagan al morir.
 - **Calidad:** 0 sin brillo y con niebla mínima; 1 y 2 completas (`LEVELS`).
 - Si la tarjeta gráfica no puede con ella, vuelve sola al papel.
@@ -59,6 +60,16 @@ Es una prueba de ambiente: tiene que poder encenderse y apagarse, y el estilo de
 - Los ojos rojos también salen (`createGlows` ya cuenta con la escala de la mesa).
 - Los mismos ajustes que en la pantalla. Números propios en `AR_NIGHT`: `amb` (luz) y `fog` (cuánta).
 - **Coste en este PC, gafas simuladas:** 4,3 → 4,4 ms por imagen. **En unas Quest de verdad, sin medir.**
+
+## De día en las Islas de los cerezos (27 dic 2026)
+- **Daniel:** «añade la fog al nuevo mapa de sakura». Antes había aprobado que ese mapa fuera siempre de día. Se cumplen las dos cosas: hay niebla y no oscurece.
+- **Cómo:** `LOOKS[1]` lleva `day:1` (`isDay`). La escena se queda tal cual y solo se pone encima una niebla clara. El brillo de los efectos baja al 40 % (`DAY_GLOW`) y no hay bordes oscuros. `nightOn()` dice si está oscuro; `mistOn()`, si hay niebla.
+- **El vacío se ve:** la niebla rebosa por los bordes y se deshace hacia abajo (`fall`). Llenándolo todo, el mar de nubes desaparecía y no se distinguía dónde se cae. Con `fall` 1 queda visible bajo el puente entre el 33 y el 39 % del dibujo (media de ocho momentos); con 0,3 quedaba el 20-27 %, y con 0, entre el 2 y el 18 %.
+- **Papel en calidad alta:** primero se pinta con el filtro de papel y la niebla va encima (`paint`, `SUMIE.render(destino)`). El filtro conserva la marca de los efectos; si no, los tajos salían lavados.
+- **Altura:** la de cada isla y terraza, nunca los balcones. Saltando sobre el vacío se queda en la última isla.
+- **Mesa AR:** la misma niebla clara, sin oscurecer la mesa y algo más densa (`AR_NIGHT.day`), porque clara sobre suelo claro se nota menos.
+- **Coste en móvil simulado** (calidad 1): 14,0 → 18,2 ms por imagen, unos 4 ms más. Se quita en Ajustes → Gráficos.
+- **Prueba:** `PART=islas node tests/e2e/verify-niebla.mjs` (17 s). La prueba entera: 94 de 94. Falla si la niebla llena el vacío o si se pierde la marca de los efectos.
 
 ## Siguiente
 Que Daniel la pruebe en el móvil y diga si la quiere fija, solo en algunos mapas o fuera.

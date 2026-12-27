@@ -57,4 +57,4 @@ Misma partida con la misma semilla, versión de antes y nueva por turnos, 60 zom
 - **No ejecutado:** Android, iPhone y Quest de verdad; revisor independiente (repaso hecho por el mismo agente).
 
 ## Siguiente
-Lo que más pesa ahora es dibujar: preparar los cuerpos y las sombras (unos 3 ms). Lo más barato, rehacer las sombras una imagen sí y otra no.
+Lo que más pesa ahora es dibujar: preparar los cuerpos y las sombras (unos 3 ms). Las sombras ya se rehacen una imagen sí y otra no: [sombras-alternas](sombras-alternas.md).

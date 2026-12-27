@@ -13,7 +13,15 @@ timestamp: 2026-12-27T23:59:00+01:00
 
 ---
 
-## Ahora mismo · Islas de los cerezos, mapa nuevo (en `dev`, 27 dic 2026, Claude Code)
+## Ahora mismo · Sombras más ligeras y niebla de día en las islas (en `dev`, 27 dic 2026, Claude Code)
+- **Daniel:** «prueba las sombras una imagen sí y otra no y añade la fog al nuevo mapa de sakura». Fichas: [sombras-alternas](../ftd/sombras-alternas.md) y [noche-de-niebla](../ftd/noche-de-niebla.md).
+- **Construido:** las sombras del sol se rehacen la mitad de veces y se ven igual; ahorra entre 0,7 y 2,3 ms por imagen en un móvil simulado. Las Islas de los cerezos tienen niebla clara: sigue siendo de día, se apoya en cada isla y rebosa por los bordes. También en la Mesa AR.
+- **No tocado:** daño, vida, ritmo, animaciones, botones, los modelos del mapa y `main`.
+- **Sin probar:** Android, iPhone y gafas de verdad.
+- **Aviso:** `renderer.shadowMap.autoUpdate` está apagado. `mistOn()` dice si hay niebla y `nightOn()` si está oscuro: en las islas no son lo mismo. Pasa `verify-sombras.mjs` y `PART=islas verify-niebla.mjs`.
+- **Siguiente paso exacto:** que Daniel vea las islas con niebla (dojo → «Ir a las islas»), diga si la quiere más suave o más densa, y juegue en su Android por si nota algo en las sombras. Siguen pendientes los apartados de abajo.
+
+## Antes · Islas de los cerezos, mapa nuevo (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** «rehacer el mapa sakura basándote en este concept», con «vacío de verdad», y «haz los árboles más orgánicos». Ficha: [mapa-islas-cerezos](../ftd/mapa-islas-cerezos.md).
 - **Construido:** cuatro islas sobre las nubes (aldea, pagoda, huertos y árbol casa con dos balcones), cinco puentes y un barco. Caer quita un 10 % de vida y te devuelve al borde; los enemigos que caen mueren. Árboles con tronco de hebras y copa de ramilletes. Textos, dojo, Info y Mesa AR al día.
 - **No tocado:** dificultad del mapa, desbloqueo, armas, enemigos, botones, los otros cuatro mapas y `main`.
