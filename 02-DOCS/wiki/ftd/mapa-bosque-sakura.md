@@ -5,6 +5,8 @@ fecha: 2026-11-30
 
 # Mapa «Bosque de sakura», voladores con gancho y oleada 20
 
+> **Sustituido el 27 dic 2026** por las [Islas de los cerezos](mapa-islas-cerezos.md). El bosque ya no está en el juego. Los voladores, el gancho y la oleada 20 siguen igual.
+
 ## Intención
 Daniel: en la oleada 20 dos jefes a la vez y superarla desbloquea el mapa de prestigio. Mapa nuevo, algo más grande y vertical, con sakuras gigantes que sueltan pétalos. Muchos enemigos voladores, a los que se lanza el gancho y te llevan volando hasta que los matas. Pide una prueba. Imagen de referencia: islas flotantes sobre nubes, árboles retorcidos con raíces y musgo, farolillos, torii y cielo violeta.
 

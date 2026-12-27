@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T23:45:00+01:00
+timestamp: 2026-12-27T23:59:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,16 @@ timestamp: 2026-12-27T23:45:00+01:00
 
 ---
 
-## Ahora mismo · Sonidos más agradables: mezcla hecha, falta elegir estilo (en `dev`, 27 dic 2026, Claude Code)
+## Ahora mismo · Islas de los cerezos, mapa nuevo (en `dev`, 27 dic 2026, Claude Code)
+- **Daniel:** «rehacer el mapa sakura basándote en este concept», con «vacío de verdad», y «haz los árboles más orgánicos». Ficha: [mapa-islas-cerezos](../ftd/mapa-islas-cerezos.md).
+- **Construido:** cuatro islas sobre las nubes (aldea, pagoda, huertos y árbol casa con dos balcones), cinco puentes y un barco. Caer quita un 10 % de vida y te devuelve al borde; los enemigos que caen mueren. Árboles con tronco de hebras y copa de ramilletes. Textos, dojo, Info y Mesa AR al día.
+- **No tocado:** dificultad del mapa, desbloqueo, armas, enemigos, botones, los otros cuatro mapas y `main`.
+- **Retirado:** el bosque de sakura y, con él, el editor de mapas en Blender (`?mapa=`). El addon y `mapas/bosque.json` siguen en el repositorio.
+- **Sin probar:** Android, iPhone y gafas de verdad.
+- **Aviso:** el suelo de las islas está a 10 m. Para alturas usa `footH()`, no `P.y`; para poner algo en el mapa, `cerSpot`. Pasa `verify-cerezos.mjs`.
+- **Siguiente paso exacto:** que Daniel lo juegue (dojo → «Ir a las islas») y diga qué retocar y si caer se siente justo. Siguen pendientes los apartados de abajo.
+
+## Antes · Sonidos más agradables: mezcla hecha, falta elegir estilo (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** regenerar los sonidos y los efectos para que gusten más, con skills y herramientas. Aprobó el plan. Ficha: [sonidos-y-vfx](../ftd/sonidos-y-vfx.md).
 - **Construido:** en las hordas suenan como mucho 16 voces en móvil y 24 en PC, y el peligro se oye siempre. Los avisos de enemigos, los premios, los menús y los compañeros ya no comparten sonido con tu carga (89 usos repartidos). El cofre pasa por la misma mezcla.
 - **No tocado:** las grabaciones (aún son las de antes), los efectos visuales (ya estaban rehechos en tinta), daño, ritmo, botones y `main`.
@@ -490,7 +499,6 @@ timestamp: 2026-12-27T23:45:00+01:00
 - **Limitación honesta:** en vault/over el salto sube al rōnin ~1 m sobre la caja, así que la mano solo apoya 1-2 frames al despegar y en climb unos 9 frames; luego se suelta y vuelve a la animación. Para que apoye todo el salto hay que bajar la curva de altura de `updateVault`/`vaultPose` (no tocada para no cambiar el movimiento).
 - **No tocado:** `editor.html`, clips BUILTIN, `wallRun`, gancho, `updateVault`, `main`. Sin botones nuevos.
 - **Siguiente:** Daniel prueba en Android subiendo y bajando las escalinatas, parado en un escalón y saltando desde las terrazas. Si gusta, bajar la altura del vault para que la mano apoye más.
-
 
 ### 2026-12-10 07:30 · Claude Code
 - **Fase:** F2 · asedio con la progresión del modo normal y Ciudad de la montaña en asedio y Cacería (pedido de Daniel: «este mapa y la progresión igual en el modo asedio y multiplayer en pvp»; eligió «Asedio = normal», la Cacería solo el mapa).

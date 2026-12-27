@@ -7,6 +7,8 @@ timestamp: 2026-12-01T00:00:00Z
 ---
 # Editar mapas en Blender
 
+> **Retirado el 27 dic 2026.** Editaba el bosque de sakura, que ya no está en el juego. El addon y `mapas/bosque.json` se conservan por si se rehace para otro mapa.
+
 ## Instalar (una vez)
 1. Descarga `stickronin_mapas.py` (botón de descarga, arriba a la derecha): https://github.com/Dsmethy-meshed/stick-ronin/blob/dev/tools/blender/stickronin_mapas.py
 2. Blender → Editar → Preferencias → Complementos → flecha de arriba a la derecha → **Instalar desde disco** → ese archivo.
