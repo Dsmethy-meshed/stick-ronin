@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T23:59:00+01:00
+timestamp: 2026-12-28T02:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-27T23:59:00+01:00
 
 ---
 
-## Ahora mismo · Sombras más ligeras y niebla de día en las islas (en `dev`, 27 dic 2026, Claude Code)
+## Ahora mismo · Voces de los bichos, pisadas y efectos rehechos (en `dev`, 28 dic 2026, Claude Code)
+- **Daniel:** «generar sonidos de los bichos que aparecen, las pisadas sobre madera de los tejados o sobre los adoquines» y «los VFX son malísimos». Fichas: [sonidos-y-vfx](../ftd/sonidos-y-vfx.md) y [vfx-tinta](../ftd/vfx-tinta.md).
+- **Construido:** 157 sonidos nuevos. Cada bicho tiene voz al aparecer, atacar y morir; las pisadas cambian con el suelo (adoquín, madera, tierra, agua) y los onis pisan fuerte. Golpes, avisos, premios y menús también son nuevos; solo quedan los cortes de espada. Tajo nuevo: pincelada negra con filo blanco. Fogonazo al acertar y mucha menos sangre.
+- **No tocado:** daño, alcance, ritmo, animaciones, botones y `main`.
+- **Sin probar:** Android, iPhone, gafas y fps. El agente mide los sonidos, pero no los oye.
+- **Aviso:** un enemigo nuevo necesita su fila en `VOZ` (`src/engine/sfx.js`). Las filas de la hoja de dibujos salen de `SRINK.ROWS`. Pasa `verify-voces.mjs`.
+- **Siguiente paso exacto:** que Daniel juegue en `dev` (en el dojo, cada botón de monstruo deja oír su voz) y diga qué voces o sonidos no le gustan y si los efectos van por buen camino. Siguen pendientes los apartados de abajo.
+
+## Antes · Sombras más ligeras y niebla de día en las islas (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** «prueba las sombras una imagen sí y otra no y añade la fog al nuevo mapa de sakura». Fichas: [sombras-alternas](../ftd/sombras-alternas.md) y [noche-de-niebla](../ftd/noche-de-niebla.md).
 - **Construido:** las sombras del sol se rehacen la mitad de veces y se ven igual; ahorra entre 0,7 y 2,3 ms por imagen en un móvil simulado. Las Islas de los cerezos tienen niebla clara: sigue siendo de día, se apoya en cada isla y rebosa por los bordes. También en la Mesa AR.
 - **No tocado:** daño, vida, ritmo, animaciones, botones, los modelos del mapa y `main`.
