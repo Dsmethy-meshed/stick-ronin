@@ -85,6 +85,10 @@ describe('SRPIK.feet: pies sobre el suelo real y pelvis compensada', () => {
     expect(maxSlide).toBeLessThanOrEqual(0.02 + 1e-9);
   });
 
+  it('en curva corriendo, el pie apoyado se agarra donde pisó; el agarre dura toda la pisada', () => {
+    const slip = (grip) => { const P = { x: 0, y: 0, z: 0, yaw: 0 }, st = createState(); let p = null, sum = 0, top = 0; for (let i = 0; i < 24; i++) { const on = i > 9; if (on) P.yaw += 0.1; const f = [0.12, 0, 0.25], r = feet(st, pose([-0.15, 0.3, 0], f), ctx(P, () => 0, { speed: 6, stance: [false, i > 7], grip: i > 13 ? 0 : grip })); const w = toW(P)(r.fR); if (p && i > 9 && i < 17) { const d = Math.hypot(w[0] - p[0], w[2] - p[2]); sum += d; top = Math.max(top, d); } p = w; } return [sum, top]; };
+    const [a] = slip(0), [b, t] = slip(0.85); expect(b).toBeLessThan(a * 0.55); expect(t).toBeLessThan(0.03);
+  });
   it('el combate manda: con legW = 0 los pies no se clavan; en el aire el IK se apaga', () => {
     const st = createState(), P = body(0, 0, 0, 0);
     const r = feet(st, pose(), ctx(P, flat, { legW: 0 }));

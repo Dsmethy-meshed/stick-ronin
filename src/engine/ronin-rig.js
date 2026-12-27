@@ -155,6 +155,7 @@ function gripTurn(f0, bl, out, s, smooth) {
   return qmul(R, qmul(qlimit(qbetween(qrot(h2, h), b), LIM.flex), h2));
 }
 /* J: 12 puntos (espacio modelo, metros). o: { ref: pose de la animación, wT, wA:[izq,der], wL (cuánto manda ref en tronco, brazos y piernas),
+ *   lead: { chest, head } giro añadido al pecho y a la cabeza (radianes, + = a su izquierda); quien lo use gira también las manos (SRMOTOR.applyBody),
  *   smooth: codos con memoria entre llamadas (el juego),
  *   tw (0..1: cuánto gira el pecho hacia las manos), live (vivo: pisa el suelo; false = cuerpo suelto), blade:[izq,der] (dirección de la hoja de cada mano, o null) } */
 export function solve(rig, J, o, out) {
@@ -164,7 +165,8 @@ export function solve(rig, J, o, out) {
   let tw = 0; const twK = live ? o.tw ?? 1 - wT : 0;
   if (twK > 0) { const m = sub(mul(add(J[5], J[7]), 0.5), J[1]), hd = Math.hypot(m[0], m[2]), f = Math.atan2(m[0], m[2]), a = Math.abs(f); tw = clamp(f * 0.55, -LIM.twist, LIM.twist) * clamp((hd - 0.08) / 0.2, 0, 1) * clamp((2.9 - a) / 0.8, 0, 1); }
   const aim = o.aim || null; if (aim) tw += (aim.chest - tw) * aim.w; /* arco: el pecho y la cabeza miran al tiro aunque la cadera vaya a otro lado (SRBOW.twist) */
-  const FR = [0.3, 0.5, 0.75, 1]; for (let b = 0; b < 4; b++) { let q = wT > 0 ? qmix(ID, RG(b), wT) : ID; if (twK > 0) q = qmix(q, qaxis([0, 1, 0], tw * FR[b]), twK); put(G, b, q); }
+  const lead = o.lead || null, LF = [0, 0.3, 0.7, 1]; /* al girar corriendo el pecho y la cabeza se adelantan a la cadera (SRMOTOR.body); la cadera no se mueve */
+  const FR = [0.3, 0.5, 0.75, 1]; for (let b = 0; b < 4; b++) { let q = wT > 0 ? qmix(ID, RG(b), wT) : ID; if (twK > 0) q = qmix(q, qaxis([0, 1, 0], tw * FR[b]), twK); if (lead && b) q = qmul(qaxis([0, 1, 0], lead.chest * LF[b]), q); put(G, b, q); }
   let base = [J[3][0], J[3][1], J[3][2]]; const upTo = (from) => { let e = [0, 0, 0]; for (let b = from; b < 4; b++) e = add(e, qrot(get(G, b), off[b + 1])); return e; };
   const want = nrm(sub(J[1], J[3])); { const c = qbetween(nrm(upTo(0)), want); put(G, 0, qmul(qmix(ID, c, live ? 0.45 : 1), get(G, 0))); for (let b = 1; b < 4; b++) put(G, b, qmul(c, get(G, b))); }
   { const s = add(J[3], qrot(get(G, 0), off[1])), c = qbetween(nrm(upTo(1)), nrm(sub(J[1], s))); for (let b = 1; b < 4; b++) put(G, b, qmul(c, get(G, b))); }
@@ -185,6 +187,7 @@ export function solve(rig, J, o, out) {
   /* --- cabeza: el cuello sigue a los puntos y la cara mira al frente (o a donde diga la animación) --- */
   {
     let n = wT > 0 ? qmix(ID, RG(NECK), wT) : ID, h = wT > 0 ? qmix(ID, RG(HEAD), wT) : ID; if (aim) { n = qmul(qaxis([0, 1, 0], (aim.chest + aim.head) * 0.5 * aim.w), n); h = qmul(qaxis([0, 1, 0], aim.head * aim.w), h); }
+    if (lead) { n = qmul(qaxis([0, 1, 0], (lead.chest + lead.head) * 0.5), n); h = qmul(qaxis([0, 1, 0], lead.head), h); }
     const d0 = nrm(add(qrot(n, off[HEAD]), qrot(h, mul(rig.top, 0.5)))), c = qbetween(d0, nrm(sub(J[0], J[1])));
     const cn = qmix(ID, c, live ? 0.8 : 1), ch = qmix(ID, c, live ? 0.4 : 1); put(G, NECK, qmul(cn, n)); put(G, HEAD, qmul(ch, h)); P[HEAD] = add(P[NECK], qrot(get(G, NECK), off[HEAD]));
   }
@@ -201,7 +204,7 @@ export function solve(rig, J, o, out) {
     const need = len(sub(T, sh)) - (La + Lb + Lg) * 0.985; if (need > 0) { const cl = qbetween(nrm(sub(sh, P[c])), nrm(sub(T, P[c]))), a = qang(cl); if (a > 1e-3) C = qmul(qmix(ID, cl, Math.min(1, Math.min(LIM.clav, need * 9) / a)), C); sh = add(P[c], qrot(C, off[u])); }
     put(G, c, C); P[u] = sh;
     /* codo: hacia donde dicen los puntos o la animación; si van rectos, atrás, abajo y algo afuera */
-    const back = qrot(S2, nrm([0.45 * sg, -0.5, -0.75])), bp = bendOf(live ? J[1] : sh, J[JA[s][0]], T); let pole = bp ? nrm(mix3(back, bp.d, bp.k)) : back; if (wA[s] > 0) pole = nrm(mix3(pole, qrot(RG(u), hinge(off[f], -1)), wA[s]));
+    const back = qrot(S2, nrm([0.45 * sg, -0.5, -0.75])), bp = bendOf(live ? J[1] : sh, J[JA[s][0]], T); let pole = bp ? nrm(mix3(back, bp.d, bp.k)) : back; if (wA[s] > 0) { const ap = qrot(RG(u), hinge(off[f], -1)); pole = nrm(mix3(pole, lead ? qrot(qaxis([0, 1, 0], lead.chest), ap) : ap, wA[s])); }
     if (live && wA[s] < 1) pole = clearTorso(sh, sub(T, mul(nrm(sub(T, sh)), Lg)), La, Lb, pole, back, P[0], P[NECK], S2, 1 - wA[s], o.smooth && out.pole && out.pole[s] ? qrot(S2, out.pole[s]) : null);
     /* o.smooth: el codo no cambia de lado de golpe (tope de giro por fotograma, visto desde el pecho) */
     if (o.smooth) { const st = out.pole || (out.pole = []), q = qrot(qinv(S2), pole), was = st[s]; if (was) { const c = qbetween(was, q), a = qang(c); const m = torsoDepth(twoBone(sh, sub(T, mul(nrm(sub(T, sh)), Lg)), La, Lb, qrot(S2, was), back).m, P[0], P[NECK], S2) ? LIM.pole * 2.5 : LIM.pole; st[s] = a > m ? nrm(qrot(qmix(ID, c, m / a), was)) : q; pole = qrot(S2, st[s]); } else st[s] = q; }

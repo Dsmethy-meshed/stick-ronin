@@ -34,11 +34,12 @@ function onePlant(st, side, anim, g, ctx, can) {
   const stance = can && g != null && con;
   if (!stance) { if (st[pk] && (ctx.stance || anim[1] > RELEASE_Y)) st[pk] = null; if (!can || g == null) st[pk] = null; return { f, snap: false }; }
   f[1] = g * st.w; /* apoyado: en el suelo, sin la holgura de la animación */
-  if (!st[pk]) { st[pk] = ctx.toWorld(f); return { f, snap: true }; }
+  if (!st[pk]) { st['g' + pk] = 0; st[pk] = ctx.toWorld(f); return { f, snap: true }; }
   const l = ctx.toLocal(st[pk]);
   if (Math.hypot(l[0] - f[0], l[2] - f[2]) > RELEASE_D || Math.abs(l[1] - f[1]) > 0.5) { st[pk] = null; st[lk] = LIFT_T; return { f, snap: false }; }
   /* corriendo rápido el ciclo ya cuadra con el avance: solo se fija la altura */
-  if ((ctx.speed || 0) > PLANT_FAST) { st[pk] = ctx.toWorld(f); return { f, snap: true }; } /* altura del suelo bajo el pie animado, sin muelle */
+  /* en curva no cuadra: el cuerpo gira y arrastraría el pie. grip (0..1) = cuánto se agarra al sitio donde pisó */
+  if ((ctx.speed || 0) > PLANT_FAST) { const q = st['g' + pk] = Math.max(st['g' + pk] || 0, clamp(ctx.grip || 0, 0, 1)); /* dura toda la pisada: soltarlo a medias haría saltar el pie */ if (q) f = [f[0] + (l[0] - f[0]) * q, f[1], f[2] + (l[2] - f[2]) * q]; st[pk] = ctx.toWorld(f); return { f, snap: true }; } /* altura del suelo bajo el pie animado, sin muelle */
   return { f: l, snap: true };
 }
 

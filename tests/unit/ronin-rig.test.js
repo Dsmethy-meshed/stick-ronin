@@ -39,6 +39,17 @@ describe('SRRIG: esqueleto de 22 huesos del protagonista', () => {
     const J = GUARD.map((p) => p.slice()); J[5] = [0.5, 1.3, 0.2]; J[7] = [0.45, 1.25, 0.25]; const S = R.solve(rig, J, {}), yaw = (b) => { const v = R.qrot(q(S.G, b), [0, 0, 1]); return Math.atan2(v[0], v[2]); };
     expect(yaw(3)).toBeGreaterThan(0.35); expect(Math.abs(yaw(0))).toBeLessThan(yaw(3) * 0.5);
   });
+  it('el pecho y la cabeza se adelantan al giro (lead): la cadera no, y los huesos no cambian de largo', () => {
+    const yaw = (S, b) => { const v = R.qrot(q(S.G, b), [0, 0, 1]); return Math.atan2(v[0], v[2]); };
+    for (const s of [1, -1]) for (const u of [0, 0.25, 0.5, 0.75]) {
+      const ref = R.sample(rig, 'correr', u, R.newPose()), J = R.joints(rig, ref), n = J[1], c = Math.cos(0.5 * s), k = Math.sin(0.5 * s);
+      for (const i of [4, 5, 6, 7]) { const x = J[i][0] - n[0], z = J[i][2] - n[2]; J[i] = [n[0] + x * c + z * k, J[i][1], n[2] - x * k + z * c]; }
+      const A = R.solve(rig, R.joints(rig, ref), { ref }), S = R.solve(rig, J, { ref, lead: { chest: 0.5 * s, head: 0.7 * s } }); bonesOK(S);
+      expect(yaw(S, 3) - yaw(A, 3)).toBeCloseTo(0.5 * s, 1); expect(yaw(S, 5) - yaw(A, 5)).toBeCloseTo(0.7 * s, 0); expect(yaw(S, 0) - yaw(A, 0)).toBeCloseTo(0, 1);
+      for (const m of S.miss) expect(m).toBeLessThan(0.03);
+      for (let a = 0; a < 2; a++) { const [, b, f] = R.ARM_B[a]; const T = (Q) => !!R.torsoDepth(Q.pos[f], Q.pos[0], Q.pos[4], q(Q.G, 3)); if (!T(A)) expect(T(S), `codo ${a} ${u}`).toBe(false); }
+    }
+  });
   it('el espejo cambia izquierda por derecha sin tocar nada más, y dos veces devuelve la misma pose', () => {
     const TW = [0, 1, 2, 3, 6, 7, 4, 5, 10, 11, 8, 9];
     for (const u of [0, 0.3, 0.6, 1]) {

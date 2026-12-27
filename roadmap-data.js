@@ -26,16 +26,17 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-27 21:00",
-    updatedBy: "Claude Code — efectos y noche de niebla en las gafas (en dev)",
+    updatedAt: "2026-12-27 23:30",
+    updatedBy: "Claude Code — peso al moverse, fase 1 (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "En la Mesa AR ya se ven los efectos nuevos, la noche de niebla y los ojos rojos, y pesan menos (en dev, sin probar en gafas de verdad). La lógica del juego cuesta entre un 11 y un 47 % menos por paso, con la partida idéntica, y la niebla se queda abajo al subir a un tejado (en dev). Hay una ambientación nueva para probar: noche con niebla, efectos que brillan y ojos rojos en todos los enemigos; se apaga en Ajustes (en dev). Los efectos de todas las armas siguen las láminas de Daniel y las doce armas tienen modelo e icono nuevos, igual que lo que se lanza, las armas del suelo y el kanabō del Ō-oni (en dev). En la ofuda los talismanes giran a tu alrededor: el básico los lanza, el que acierta vuelve y la rareza da más y con más seguimiento (en dev). La montura se acaba al básico 3, 4, 5 o 6 según la rareza, que la lanza contra el enemigo, o al acabar el tiempo: 8 s en Legendaria, antes sin límite (en dev). El especial de la ofuda monta un animal de papel distinto por dios, con el rōnin sentado (en dev). Arreglados el joystick que se quedaba empujando en iPhone y la grulla que no acababa al abrir el menú (en dev). La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "Que Daniel pruebe la Mesa AR en las Quest con ?ardebug=1 y diga los fps y si la noche y los efectos se ven bien. Que Daniel juegue en su Android a la oleada 6 y a la 15 y diga si va más fluido, y si le gusta que la niebla se quede abajo. Que Daniel pruebe la noche de niebla en el móvil y diga si la quiere fija, solo para algunos mapas o fuera, y si va fluida. Sigue pendiente: que vea los modelos y los efectos nuevos de cada arma y diga cuál retocar, que pruebe la ofuda (si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos) y el joystick en el iPhone que fallaba. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
+    whereWeLeftOff: "El rōnin tiene peso al moverse: gira con inercia y la cabeza y el pecho se adelantan (en dev, sin probar en Android; ?peso=0 deja el giro de antes). En la Mesa AR ya se ven los efectos nuevos, la noche de niebla y los ojos rojos, y pesan menos (en dev, sin probar en gafas de verdad). La lógica del juego cuesta entre un 11 y un 47 % menos por paso, con la partida idéntica, y la niebla se queda abajo al subir a un tejado (en dev). Hay una ambientación nueva para probar: noche con niebla, efectos que brillan y ojos rojos en todos los enemigos; se apaga en Ajustes (en dev). Los efectos de todas las armas siguen las láminas de Daniel y las doce armas tienen modelo e icono nuevos, igual que lo que se lanza, las armas del suelo y el kanabō del Ō-oni (en dev). En la ofuda los talismanes giran a tu alrededor: el básico los lanza, el que acierta vuelve y la rareza da más y con más seguimiento (en dev). La montura se acaba al básico 3, 4, 5 o 6 según la rareza, que la lanza contra el enemigo, o al acabar el tiempo: 8 s en Legendaria, antes sin límite (en dev). El especial de la ofuda monta un animal de papel distinto por dios, con el rōnin sentado (en dev). Arreglados el joystick que se quedaba empujando en iPhone y la grulla que no acababa al abrir el menú (en dev). La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que Daniel compare en su Android el giro con peso y con ?peso=0, y diga si le molesta al esquivar. Después, arranque y media vuelta con animación propia (r2-10, fases 2 y 3). Que Daniel pruebe la Mesa AR en las Quest con ?ardebug=1 y diga los fps y si la noche y los efectos se ven bien. Que Daniel juegue en su Android a la oleada 6 y a la 15 y diga si va más fluido, y si le gusta que la niebla se quede abajo. Que Daniel pruebe la noche de niebla en el móvil y diga si la quiere fija, solo para algunos mapas o fuera, y si va fluida. Sigue pendiente: que vea los modelos y los efectos nuevos de cada arma y diga cuál retocar, que pruebe la ofuda (si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos) y el joystick en el iPhone que fallaba. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
     builtNow: [
+      "2026-12-27 · Claude Code: Peso al moverse: el giro coge y suelta velocidad, la cabeza y el pecho se adelantan, el cuerpo se tumba en la curva y los pies patinan menos.",
       "2026-12-27 · Claude Code: Mesa AR: los efectos nuevos se ven en las gafas (salían 45 veces más grandes y se recortaban), con noche de niebla y ojos rojos en los cinco mapas. Más ligeros: las armas del suelo, en 2 llamadas de dibujo.",
       "2026-12-27 · Claude Code: Lógica del juego más ligera: un 45 % menos por paso en la ciudad y un 33-40 % en el bosque, con la partida idéntica. La niebla se queda en la calle cuando subes a un tejado.",
       "2026-12-27 · Claude Code: Las armas del suelo son su silueta, del color de la rareza. Se reconocen de lejos, de día y de noche.",
@@ -343,6 +344,14 @@ window.ROADMAP_DATA = {
           status: "done",
           owner: "Claude Code",
           notes: "Hecho, a petición de Daniel antes de R1. Esqueleto y animaciones de Mixamo; saltar obstáculos pequeños con mano izquierda o derecha. Falta que lo pruebe en su Android."
+        },
+        {
+          id: "r2-10",
+          title: "Peso al moverse y transiciones propias",
+          tag: "Animación",
+          status: "in_progress",
+          owner: "Claude Code",
+          notes: "Fase 1 hecha en dev: giro con inercia y cuerpo que acompaña. Faltan arranque, media vuelta, frenar con el pie que toca y volver del golpe a la carrera."
         }
       ]
     },
@@ -682,6 +691,14 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-27 23:30",
+      agent: "Claude Code",
+      phase: "R2 · Peso al moverse, fase 1",
+      done: "Módulo SRMOTOR: giro con muelle y límite de aceleración, pecho y cabeza que se adelantan, inclinación con muelle y pie agarrado en curva. Con ?peso=0 el juego sale idéntico al de antes, fotograma a fotograma. Prueba nueva: verify-peso.mjs, con las 12 armas.",
+      notDone: "Sin probar en Android ni en la Mesa AR. Faltan las fases 2, 3 y 4. Nada en main.",
+      next: "Que Daniel compare con y sin ?peso=0. Después, arranque y media vuelta con animación propia."
+    },
     {
       date: "2026-12-27 21:00",
       agent: "Claude Code",
