@@ -6,7 +6,7 @@
 
 ## 29 nov 2026
 - Los clips del editor cambian pose y golpes; el poder del ataque sale siempre de `ATK`.
-- En la ofuda, la rareza y el afilado mejoran también talismanes, alcance, explosión y cadencia (Daniel).
+- En la ofuda, la rareza da más talismanes a tu alrededor, más seguimiento y más básicos montado; el afilado solo sube el daño (Daniel, 27 dic 2026; antes subían también alcance, explosión y cadencia).
 - Exportar animaciones a GitHub sin guardar claves en el navegador.
 - El giratorio de katana de Daniel se queda sin corte de viento.
 
@@ -51,7 +51,7 @@
 
 ## 27 dic 2026
 - Monturas de la ofuda: el animal lo da el dios de la bendición del especial; sin dios, la grulla (lámina de Daniel). Solo cambia el aspecto. Jabalí para Hachiman y carpa para Benzaiten, propuestos por el agente porque no salían en la lámina y aprobados por Daniel.
-- El básico de la ofuda está medido y aparcado; no se toca hasta que Daniel lo pida (`ftd/ofuda-equilibrio.md`).
+- Básico de la ofuda: los talismanes giran a tu alrededor, el que acierta vuelve y el que falla tarda más; en común casi hay que apuntar (idea de Daniel). Números en `ftd/ofuda-equilibrio.md`.
 
 ## 26 dic 2026
 - Los efectos se ven a través; los avisos de peligro no se aclaran (Daniel pidió lo primero).

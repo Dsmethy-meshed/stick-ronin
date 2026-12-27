@@ -61,13 +61,13 @@ Simulación con Playwright (fuera del repo): el jugador machaca atacar 20 s rode
 - [x] Picado editado que se quedaba en el aire. Causa: `startKF` perdía el poder del ataque. Con el clip editado: vy −8, 2-4 ataques en el aire y 0 impactos. Ahora, en 8 armas y 2 alturas (menos la ōdachi desde 6 m, que usa su propio especial): mismo tiempo de caída que el de serie, 1 ataque y 1 impacto. Clips raros (sin golpes, golpe en 0 o al final, 0,1 s, 3 s): caen y acaban.
 - [x] Lo mismo se perdía en el uppercut del tekkō (lanzar), la onda de `oka` y la armadura de `ocl`. Arreglado en la raíz.
 - [x] Ofuda en 3D. Antes 0/6 en salto, 6 m, azotea, enemigo en alto y enemigo corriendo; ahora 6/6 en todos. Control con la versión anterior.
-- [x] Mejoras de la ofuda por rareza y afilado (talismanes, alcance, explosión, cadencia) y textos: forja, tarjeta del suelo, descripción, códice, Renju.
+- [x] (Sustituido el 27 dic 2026 por [la bandada](ofuda-equilibrio.md)) Mejoras de la ofuda por rareza y afilado (talismanes, alcance, explosión, cadencia) y textos: forja, tarjeta del suelo, descripción, códice, Renju.
 - [ ] Equilibrio: contra un solo enemigo quieto, daño total respecto a Común Normal: Rara ×1,4, Épica ×2,0, Legendaria ×3,2, Legendaria Divina ×7,5 (en las demás armas, solo daño y velocidad: Legendaria ×1,8). Por decidir con Daniel si es demasiado.
 - [ ] Sin probar en móvil real.
 
 ## Ofuda y grulla (30 nov 2026, petición de Daniel)
 - [x] En el aire no dispara, salvo subido en la grulla. **Prueba:** `hard.js` con 5 kami y una fusión.
-- [x] Desde el 27 dic 2026 (Daniel): 2 / 3 / 4,5 / 8 s por rareza, y al tercer básico te bajas y la montura sale lanzada. Al bajar, 3 s de descanso por cada 8 volados. Antes la Legendaria no tenía límite. **Prueba:** `verify-dedos.mjs`.
+- [x] Desde el 27 dic 2026 (Daniel): 2 / 3 / 4,5 / 8 s por rareza, y al básico 3 / 4 / 5 / 6 te bajas y la montura sale lanzada. Al bajar, 3 s de descanso por cada 8 volados. Antes la Legendaria no tenía límite. **Prueba:** `verify-dedos.mjs`.
 
 ### Ataque en el aire: teletransporte (30 nov 2026, petición de Daniel)
 - [x] Sin grulla, atacar en el aire lanza un talismán al suelo, te teletransporta a él y suelta una onda (radio 2,6 m +0,16 por metro de altura, tope 5; daño 2,4 +0,14 por metro, tope 4; recarga 0,6 s; la rareza y Bakufu agrandan la onda). En la grulla se dispara igual. **Prueba:** 18 de 18 (salto real, mantener, tejado, pared, bosque, bendición, rareza, Abe-ryū, 30 saltos seguidos).

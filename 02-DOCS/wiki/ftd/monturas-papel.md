@@ -29,7 +29,7 @@ timestamp: 2026-12-27T01:40:00+01:00
 
 - Manda la bendición del **especial**, no la de ataque. Con fusión, el primer dios da el animal y la fusión tiñe el color.
 - El botón dice «MONTURA» y al montar sale el nombre del animal.
-- Al tercer básico te bajas y la montura sale lanzada; también al acabar el tiempo. Detalle en [joystick-y-grulla](joystick-y-grulla.md).
+- Al último básico (3, 4, 5 o 6 según la rareza) te bajas y la montura sale lanzada; también al acabar el tiempo. Detalle en [joystick-y-grulla](joystick-y-grulla.md).
 - Al disparar a los lados o atrás giran el tronco y los brazos; las piernas siguen a la montura.
 - La silueta roja del rōnin no se pinta sobre su montura.
 
