@@ -1,4 +1,4 @@
-/* Dedos que se pierden y grulla sin fin (27 dic 2026, 02-DOCS/wiki/ftd/joystick-y-grulla.md).
+/* Dedos que se pierden, y cuándo se acaba la montura de la ofuda: segundos, tercer básico y descanso (27 dic 2026, 02-DOCS/wiki/ftd/joystick-y-grulla.md).
    En iOS 27, Safari a veces no manda ni pointerup ni pointercancel al levantar un dedo: aquí se imita tirando esos avisos a la basura. */
 import { open, checker } from './editor-page.mjs';
 const T = checker(), O = await open(), p = await O.page('index.html', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, store: {} });
@@ -53,13 +53,28 @@ await clean();
 await p.ev(`window.__fly=r=>{NET.on=false;resetGame();TRAIN={god:true,freeze:false,slot:0};state='play';RUN.wpn[0]=genWeapon('ofuda');RUN.wpn[0].rar=r;wIdx=0;refreshSM();__run(10);press('dash');__run(1);if(!P.crane)throw Error('no monta')};
 window.__left=(max=12)=>{let t=0;while(P.crane&&t<max){__run(1);t+=DT}return+t.toFixed(1)}`);
 const C = await p.ev(`return[0,1,2,3].map(r=>{__fly(r);return __left()})`);
-T.ok(C[0] === 2 && C[1] === 3 && C[2] === 4.5 && C[3] >= 12, 'la grulla dura lo de su rareza', C);
+T.ok(C[0] === 2 && C[1] === 3 && C[2] === 4.5 && C[3] === 8, 'la grulla dura lo de su rareza: 2, 3, 4,5 y 8 s', C);
+/* el tope no se salta volviendo a montar: al bajar queda un descanso según lo volado; las otras rarezas siguen con su recarga de siempre */
+const R = await p.ev(`return[0,1,2,3].map(r=>{__fly(r);const cd=specCdOf(RUN.wpn[0]);__left();return[+P.spCd.toFixed(1),+(cd-CRN.t[r]).toFixed(1)]})`);
+T.ok(R.slice(0, 3).every(([a, b]) => Math.abs(a - b) < .11) && Math.abs(R[3][0] - 3) < .11, 'al bajar, la Legendaria descansa 3 s y las demás lo de siempre', R);
+const M = await p.ev(`return[3,2].map(r=>{__fly(r);let up=0,run=0,top=0;for(let i=0;i<60/DT;i++){if(!P.crane&&specOK())press('dash');__run(1);if(P.crane){up+=DT;run+=DT;top=Math.max(top,run)}else run=0}return[+(up/60).toFixed(2),+top.toFixed(1)]})`);
+T.ok(M[0][0] < .8 && M[0][1] < 8.2 && M[0][0] >= M[1][0] - .05, 'pulsando siempre que se puede, no se vuela sin parar', M);
+const V = await p.ev(`__fly(3);refreshSM();const c=SM.cd;SM.cd=4;P.spCd=specCdOf(RUN.wpn[0]);__left();const a=P.spCd;SM.cd=c;return+a.toFixed(1)`);
+T.ok(Math.abs(V - 3) < .11, 'ni con mucha velocidad de recarga', V);
+/* tres básicos y abajo: machacando el botón, al soltar el tercero saltas y la montura sale lanzada */
+const K = await p.ev(`return[[0],[1],[2],[3],[3,'abe']].map(([r,sty])=>{__fly(r);if(sty)KS.sty=sty;addZombie(P.x,groundAt(P.x,30,P.z+6),P.z+6);const e=zs[zs.length-1];e.rise=e.spawnT=0;e.hp=e.maxhp=1e4;let n=0,t=0,last=P.ofT;while(P.crane&&t<12){press('atk');hitstop=slowT=0;step();t+=DT;if(P.ofT!==last){n++;last=P.ofT}}const o={r,n,t:+t.toFixed(2),up:P.vy>0,bird:!!BIRD,tg:!!BIRD&&BIRD.tg===e},h=e.hp;let g=0;while(BIRD&&g++<200){PROJ.length=0;hitstop=slowT=0;step()}o.hit=e.hp<h;zs.length=0;return o})`);
+T.ok(K.every((k) => k.n === 3 && k.up && k.bird && k.tg && k.hit), 'al tercer básico te bajas saltando y la montura sale contra el enemigo', K);
+T.ok(K.every((k) => k.t < 1.7), 'y pasa en cuanto lanzas el tercero, no al acabar el tiempo', K.map((k) => k.t));
+const W2 = await p.ev(`__fly(2);let n=0,last=P.ofT,t=0;while(P.crane&&t<12){if(n<2)press('atk');__run(1);t+=DT;if(P.ofT!==last){n++;last=P.ofT}}return[n,+t.toFixed(1)]`);
+T.ok(W2[0] === 2 && Math.abs(W2[1] - 4.5) < .11, 'con dos básicos sigues volando hasta que acabe el tiempo', W2);
 const D = await p.ev(`return[()=>{pauseGame();resumeGame()},()=>{openDojo();closeDojo()},()=>{openDojo();RUN.wpn[0].rar=3;closeDojo()},()=>{openDojo();dojoShin();closeDojo()},()=>{openDojo();RUN.wpn[0]=genWeapon('ofuda');RUN.wpn[0].rar=3;closeDojo()}].map(f=>{__fly(0);__run(30);f();return __left()})`);
 T.ok(D.every((t) => Math.abs(t - 1.5) < .11), 'abrir el menú a medio vuelo no la alarga, ni subiendo el arma a legendaria', D);
 const L = await p.ev(`__fly(3);__run(30);openDojo();RUN.wpn[0].rar=0;closeDojo();return __left()`);
 T.ok(Math.abs(L - 1.5) < .11, 'y si el arma baja a común, tampoco se queda sin fin', L);
 const N = await p.ev(`__fly(0);NET.on=true;try{__run(30);pauseGame();__run(300);const m=state;resumeGame();return[m,__left()]}finally{NET.on=false}`);
 T.ok(N[0] === 'pause' && N[1] < .1, 'en una sala, con el menú abierto el tiempo sigue contando', N);
+const Q = await p.ev(`__fly(3);NET.on=true;try{__run(30);pauseGame();__run(60/DT);resumeGame();__left();return+P.spCd.toFixed(1)}finally{NET.on=false}`);
+T.ok(Q < 5.9, 'y un minuto de menú no alarga el descanso más allá de la recarga normal', Q);
 
 const X = await p.ev(`return window.__errs.n`); T.ok(X === 0 && !O.errs.length, 'sin errores', [X, O.errs]);
 await O.close(); T.end();

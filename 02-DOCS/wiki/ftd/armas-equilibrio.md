@@ -66,7 +66,8 @@ Simulación con Playwright (fuera del repo): el jugador machaca atacar 20 s rode
 - [ ] Sin probar en móvil real.
 
 ## Ofuda y grulla (30 nov 2026, petición de Daniel)
-- [x] En el aire no dispara, salvo subido en la grulla. Grulla 2 / 3 / 4,5 s / sin límite por rareza. Montado, solo el primer combo (3 básicos) aplica efectos de impacto de bendiciones y fusiones; el resto hace daño. **Prueba:** `hard.js` con 5 kami y una fusión.
+- [x] En el aire no dispara, salvo subido en la grulla. **Prueba:** `hard.js` con 5 kami y una fusión.
+- [x] Desde el 27 dic 2026 (Daniel): 2 / 3 / 4,5 / 8 s por rareza, y al tercer básico te bajas y la montura sale lanzada. Al bajar, 3 s de descanso por cada 8 volados. Antes la Legendaria no tenía límite. **Prueba:** `verify-dedos.mjs`.
 
 ### Ataque en el aire: teletransporte (30 nov 2026, petición de Daniel)
 - [x] Sin grulla, atacar en el aire lanza un talismán al suelo, te teletransporta a él y suelta una onda (radio 2,6 m +0,16 por metro de altura, tope 5; daño 2,4 +0,14 por metro, tope 4; recarga 0,6 s; la rareza y Bakufu agrandan la onda). En la grulla se dispara igual. **Prueba:** 18 de 18 (salto real, mantener, tejado, pared, bosque, bendición, rareza, Abe-ryū, 30 saltos seguidos).

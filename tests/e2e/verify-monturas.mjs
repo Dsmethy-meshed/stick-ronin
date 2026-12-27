@@ -19,7 +19,7 @@ const SIT = `const q=l=>{const w=toW(P,P.ryaw,l),dx=w[0]-P.x,dz=w[2]-P.z,h=P.cra
 for (const k of [null, 'raijin', 'benzai']) { const s = await p.ev(`__ride(${JSON.stringify(k)});${SIT}`), d = s.pel[1] - s.sad, sd = (a) => Math.sign(a[0]);
   T.ok(d > 0.02 && d < 0.2 && Math.abs(s.pel[0]) < 0.06, 'cadera apoyada en el lomo: ' + k, s); T.ok(sd(s.fL) !== sd(s.fR) && Math.abs(s.fL[0]) > 0.22 && Math.abs(s.fR[0]) > 0.22 && s.fL[1] < s.sad && s.fR[1] < s.sad, 'una pierna a cada lado: ' + k, s);
   T.ok(s.kL[2] > s.pel[2] + 0.1 && s.kR[2] > s.pel[2] + 0.1 && s.kL[1] > s.fL[1] && s.kR[1] > s.fR[1], 'rodillas delante y por encima del pie: ' + k, s); T.ok(s.hd[1] > s.nk[1] && s.nk[1] > s.pel[1] + 0.35, 'tronco erguido: ' + k, s); }
-const B = await p.ev(`const o=[];for(const a of[1.5,3,-1.5]){__ride('kagu');__z(Math.sin(a)*6,Math.cos(a)*6);let sh=0;__run(40,i=>{P.shotCd=0;if(i%6===0)press('atk');sh=Math.max(sh,PROJ.length)});P.shotT=.2;__run(1);const r=(()=>{${SIT}})();r.sh=sh;o.push(r)}return o`);
+const B = await p.ev(`const o=[];for(const a of[1.5,3,-1.5]){__ride('kagu');__z(Math.sin(a)*6,Math.cos(a)*6);let sh=0;__run(40,i=>{P.shotCd=0;if(i===0||i===12)press('atk');sh=Math.max(sh,PROJ.length)});P.shotT=.2;__run(1);const r=(()=>{${SIT}})();r.sh=sh;o.push(r)}return o`);
 T.ok(B.every((s) => s.sh > 0 && Math.sign(s.fL[0]) !== Math.sign(s.fR[0]) && s.kL[2] > 0.05 && s.kR[2] > 0.05), 'dispara a los lados y atrás sin girar las piernas sobre la montura', B);
 
 /* el dibujo no toca la partida: mismo vuelo, mismo golpe y ni un número al azar */

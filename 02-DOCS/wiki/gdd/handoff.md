@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T01:40:00+01:00
+timestamp: 2026-12-27T12:20:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-27T01:40:00+01:00
 
 ---
 
-## Ahora mismo · Monturas de papel según el dios del especial (en `dev`, 27 dic 2026, Claude Code)
+## Ahora mismo · Límite de la montura de la ofuda (en `dev`, 27 dic 2026, Claude Code)
+- **Daniel:** «limita la grulla» y «después de mandar 3 básicos te bajes obligado y lances la grulla». Lo del joystick y la grulla, solo en `dev`: no publicar en `main`. Ficha: [joystick-y-grulla](../ftd/joystick-y-grulla.md).
+- **Construido:** al tercer básico saltas y la montura sale lanzada. La Legendaria dura 8 s, antes sin límite. Al bajar, 3 s de descanso por cada 8 volados. Ayuda del arma y hoja de equilibrio al día.
+- **No tocado:** botones, daño, velocidad, dibujo de las monturas y `main`.
+- **Sin probar:** Android, un iPhone de verdad, `verify-xr` y una sala con otra persona.
+- **Aviso:** los números están en `CRN`. Pasa `verify-dedos.mjs` y `verify-monturas.mjs`.
+- **Siguiente paso exacto:** Que Daniel pruebe la montura en el móvil: se acaba al tercer básico o a los 8 s en Legendaria. Y que vea las nueve y diga cuáles retocar (el jabalí y la carpa ya los aprobó). Falta que se pruebe el joystick en el iPhone que fallaba. El básico de la ofuda está estudiado y aparcado en ftd/ofuda-equilibrio.md: no tocarlo sin su sí. Con sus láminas: katana y demás armas. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).
+
+## Antes · Monturas de papel según el dios del especial (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** «Ponte con las monturas primero», con su lámina de seis animales. Ficha: [monturas-papel](../ftd/monturas-papel.md).
 - **Construido:** el especial de la ofuda monta un animal de papel, uno por dios: dragón, corcel, león, ciervo, jabalí, conejo, carpa y zorro; sin dios, una grulla nueva. El rōnin va sentado y dispara girando el tronco. Aura y explosión del color del dios. Los demás jugadores de una sala también la ven.
 - **No tocado:** velocidad, altura, duración, daño, botones, mapas y `main`. El básico de la ofuda está estudiado y **aparcado** en [ofuda-equilibrio](../ftd/ofuda-equilibrio.md).

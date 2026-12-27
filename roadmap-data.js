@@ -26,15 +26,15 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-27 01:40",
-    updatedBy: "Claude Code — monturas de papel por dios (en dev)",
+    updatedAt: "2026-12-27 12:20",
+    updatedBy: "Claude Code — límite de la montura de la ofuda (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "El especial de la ofuda monta un animal de papel distinto por dios, con el rōnin sentado (en dev). Arreglados el joystick que se quedaba empujando en iPhone y la grulla que no acababa al abrir el menú (en dev). La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "Que Daniel vea en el móvil las nueve monturas y diga cuáles retocar (el jabalí y la carpa ya los aprobó). El básico de la ofuda está estudiado y aparcado en ftd/ofuda-equilibrio.md: no tocarlo sin su sí. Con sus láminas: katana y demás armas. Falta que se pruebe el joystick en el iPhone que fallaba, decidir si la montura Legendaria lleva tope, r2-7 (2 o 3 cámaras para que elija) y r2-8.",
+    whereWeLeftOff: "La montura de la ofuda se acaba al tercer básico, que la lanza contra el enemigo, o al acabar el tiempo: 8 s en Legendaria, antes sin límite (en dev). El especial de la ofuda monta un animal de papel distinto por dios, con el rōnin sentado (en dev). Arreglados el joystick que se quedaba empujando en iPhone y la grulla que no acababa al abrir el menú (en dev). La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que Daniel pruebe la montura en el móvil: se acaba al tercer básico o a los 8 s en Legendaria. Y que vea las nueve y diga cuáles retocar (el jabalí y la carpa ya los aprobó). Falta que se pruebe el joystick en el iPhone que fallaba. El básico de la ofuda está estudiado y aparcado en ftd/ofuda-equilibrio.md: no tocarlo sin su sí. Con sus láminas: katana y demás armas. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
     builtNow: [
       "2026-12-27 · Claude Code: Monturas de papel en el especial de la ofuda: dragón, corcel, león, ciervo, jabalí, conejo, carpa y zorro según el dios, y grulla nueva sin dios. Rōnin sentado, aura y explosión de su color. Mismo vuelo y mismo daño.",
       "2026-12-26 · Claude Code: Talismanes de papel: la ofuda lanza una figura distinta por dios, con el borde de su rareza y la estela de su bendición. Divina, fénix de oro; Terrorífica, cuervo con ojos en la estela. Mismo daño y mismo ritmo.",
@@ -673,6 +673,15 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-27 12:20",
+      agent: "Claude Code",
+      phase: "Límite de la montura",
+      done: "A petición de Daniel: al tercer básico te bajas y la montura sale lanzada contra el enemigo más cercano. La Legendaria dura 8 s, antes sin límite. Al bajar, 3 s de descanso por cada 8 volados, para que no se vuelva a montar en el acto. Ayuda del arma y hoja de equilibrio al día.",
+      notDone: "Sin probar en Android, en un iPhone de verdad ni en una sala con otra persona. verify-xr sin pasar (falta iwer). main no se toca: Daniel dijo «solo dev».",
+      next: "Que Daniel pruebe la montura en el móvil: se acaba al tercer básico o a los 8 s en Legendaria. Y que vea las nueve y diga cuáles retocar (el jabalí y la carpa ya los aprobó). Falta que se pruebe el joystick en el iPhone que fallaba. El básico de la ofuda está estudiado y aparcado en ftd/ofuda-equilibrio.md: no tocarlo sin su sí. Con sus láminas: katana y demás armas. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
+      files: ["index.html", "tests/e2e/verify-dedos.mjs", "tests/e2e/verify-monturas.mjs", "02-DOCS/wiki/ftd/joystick-y-grulla.md"]
+    },
     {
       date: "2026-12-27 01:40",
       agent: "Claude Code",
