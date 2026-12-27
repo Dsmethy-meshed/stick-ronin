@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T00:26:00+01:00
+timestamp: 2026-12-27T01:40:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-27T00:26:00+01:00
 
 ---
 
-## Ahora mismo · Joystick bloqueado en iPhone y grulla sin fin (en `dev`, 27 dic 2026, Claude Code)
+## Ahora mismo · Monturas de papel según el dios del especial (en `dev`, 27 dic 2026, Claude Code)
+- **Daniel:** «Ponte con las monturas primero», con su lámina de seis animales. Ficha: [monturas-papel](../ftd/monturas-papel.md).
+- **Construido:** el especial de la ofuda monta un animal de papel, uno por dios: dragón, corcel, león, ciervo, jabalí, conejo, carpa y zorro; sin dios, una grulla nueva. El rōnin va sentado y dispara girando el tronco. Aura y explosión del color del dios. Los demás jugadores de una sala también la ven.
+- **No tocado:** velocidad, altura, duración, daño, botones, mapas y `main`. El básico de la ofuda está estudiado y **aparcado** en [ofuda-equilibrio](../ftd/ofuda-equilibrio.md).
+- **Sin probar:** Android, fps en móvil, gafas de verdad y una sala con otra persona.
+- **Aviso:** los animales están en `MOUNTS` y sus colores en `PAL` (`src/engine/mounts.js`). Pasa `verify-monturas.mjs`.
+- **Siguiente paso exacto:** Que Daniel vea en el móvil las nueve monturas y diga cuáles retocar (el jabalí y la carpa no salían en su lámina). El básico de la ofuda está estudiado y aparcado en ftd/ofuda-equilibrio.md: no tocarlo sin su sí. Con sus láminas: katana y demás armas. Falta que se pruebe el joystick en el iPhone que fallaba, decidir si la montura Legendaria lleva tope, r2-7 (2 o 3 cámaras para que elija) y r2-8.
+
+## Antes · Joystick bloqueado en iPhone y grulla sin fin (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** pasó dos fallos que le contaron. Ficha: [joystick-y-grulla](../ftd/joystick-y-grulla.md).
 - **Construido:** el joystick, la cámara y los botones se sueltan solos si el navegador pierde el dedo, y siempre al pausar o salir de la página. La cruceta del mando ya no se queda pulsada tras un menú. La grulla dura lo que marcaba al montar, abras el menú que abras.
 - **No tocado:** cuánto dura la grulla (Legendaria sigue sin límite), botones, daño y `main`.

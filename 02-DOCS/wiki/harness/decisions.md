@@ -49,6 +49,10 @@
 - Editor y juego leen las animaciones con el mismo código. No se escribe otro en ninguno de los dos.
 - Editor: «Arcos» y «Pies» van siempre puestos, porque el juego siempre los usa.
 
+## 27 dic 2026
+- Monturas de la ofuda: el animal lo da el dios de la bendición del especial; sin dios, la grulla (lámina de Daniel). Solo cambia el aspecto. Jabalí para Hachiman y carpa para Benzaiten, propuestos por el agente porque no salían en la lámina.
+- El básico de la ofuda está medido y aparcado; no se toca hasta que Daniel lo pida (`ftd/ofuda-equilibrio.md`).
+
 ## 26 dic 2026
 - Los efectos se ven a través; los avisos de peligro no se aclaran (Daniel pidió lo primero).
 - Cada acción sale del color de su bendición. Lo de los enemigos, siempre en rojo.
