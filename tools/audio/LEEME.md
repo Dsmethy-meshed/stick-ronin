@@ -13,3 +13,14 @@ Pasos, desde la raíz del repo:
 3. `python tools/audio/pagina.py CARPETA/r1 CARPETA/pagina.html`
 
 El agente mide volumen y brillo, pero no oye: si suena bien lo decide Daniel.
+
+## Los sonidos del juego
+
+- `juego.py`: la receta de los 157 sonidos del juego (voces, pisadas y golpes).
+- `exportar.py`: los pasa a `audio/sfx/*.mp3` y compara su volumen con los cortes de espada.
+- `sucesos.py`: dice en qué segundo está cada paso o gruñido dentro de una grabación.
+
+1. `python tools/audio/juego.py CARPETA/juego.json`
+2. `python .claude/skills/sound-effects/scripts/sfx.py render CARPETA/juego.json --output CARPETA/r1 --no-page --samples F:\sfx-biblioteca\library` (la carpeta tiene que ser nueva)
+3. `python tools/audio/exportar.py CARPETA/r1/master`
+4. Subir `SFX_VER` en `src/engine/sfx.js` y el `?v=` en `index.html` y `editor.html`.

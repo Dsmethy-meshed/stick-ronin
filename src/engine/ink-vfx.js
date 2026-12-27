@@ -9,7 +9,7 @@ export const CELL = { burst: 0, burst2: 1, fan: 2, fan2: 3, lance: 4, cut: 5, li
 const LUZ = 32, LUZ1 = 43;
 export const COLS = 4, ROWS = 12;
 /* tip/tail: cuánto se afina la pincelada por la punta y por la cola (1 = 40° de giro de la hoja); out: hebras sueltas por fuera del filo (la zona de daño no cambia) */
-export const TRAIL = { life: 0.3, tip: 0.55, tail: 2.2, out: 0.13, rep: 0.24, dry: 0.3 };
+export const TRAIL = { life: 0.22, tip: 0.55, tail: 2.2, out: 0.13, rep: 0.24, dry: 0.3 };
 /* transparencia de los efectos (Daniel, 26 dic 2026: tapaban la pelea). 1 = opaco. Los avisos de peligro y las señales pequeñas llevan full:1 y no se aclaran.
    crowd: con más de `from` dibujos a la vez se aclaran poco a poco, hasta `min` */
 export const OPA = { trail: 0.5, stamp: 0.5, points: 0.65, ground: 0.8, crowd: { from: 16, per: 90, min: 0.6 } };
@@ -101,12 +101,12 @@ export function ribbon(THREE, max, o = {}) {
       + 'float bn=uF.z>1.5?smoothstep(.42,.26,abs(fract(t*uF.z-.02)-.5)):1.;'                      /* la kama se parte en tiras, como garras */
       + 'float a=smoothstep(dry-.1,dry+.08,ink+.1)*in1*bn;'
       + 'float over=smoothstep(1.,1.05,t)*smoothstep(1.7,1.1,t)*.9,hb=smoothstep(.8+.2*age,.93+.1*age,z.r+.12*z.g)*over*smoothstep(.1,.5,min(tip,tail));'
-      + 'vec3 col=tinta(uE,clamp(1.-.75*t+.5*(s.b-.5),0.,1.));col=mix(col,uE*.3,smoothstep(.35,.7,s.g)*.55*smoothstep(.2,.6,t));'
+      + 'vec3 col=mix(uE,uE*.5,smoothstep(.06,.3,t));col=mix(col,uC,smoothstep(.16,.42,t+.35*(s.g-.4)));'  /* color vivo junto al filo; detrás, pincelada negra: así no se confunde con la sangre */
       + 'col=mix(col,uE*.6,step(a,hb)*step(.01,hb));a=max(a,hb);'
-      + 'float ew=uF.x*(1.-.6*age),dn=uF.z>1.5?fract(t*uF.z-.02)/uF.z*w:t*w,hl=smoothstep(ew,ew*.3,dn)*in1*bn*smoothstep(0.,.3,min(tip,tail))*(1.-smoothstep(.5,.95,age));'  /* el filo que quema */
-      + 'float gl=step(t,0.)*exp(t*w*26.)*.5*(1.-age)*smoothstep(0.,.3,min(tip,tail));col=mix(col,uE,step(t,0.));a=max(a,max(gl,hl));'                     /* su resplandor, por fuera */
+      + 'float ew=(uF.x*1.5+.035)*(1.-.7*age),dn=uF.z>1.5?fract(t*uF.z-.02)/uF.z*w:t*w,hl=smoothstep(ew,ew*.3,dn)*in1*bn*smoothstep(0.,.3,min(tip,tail))*(1.-smoothstep(.5,.95,age));'  /* el filo que quema */
+      + 'float gl=step(t,0.)*exp(t*w*34.)*.3*(1.-age)*smoothstep(0.,.3,min(tip,tail));col=mix(col,uE,step(t,0.));a=max(a,max(gl,hl));'                     /* su resplandor, por fuera */
       + FORGE + 'if(uAfi<4.5||uAfi>5.5)col=mix(col,mix(uRarity>2.5?vec3(1.,.86,.5):uE,vec3(1.,.98,.93),.84),hl);'
-      + 'a*=mix(uOp,min(1.,uOp*1.75),hl);if(a<.02)discard;gl_FragColor=vec4(col,clamp(a,0.,1.));}' });
+      + 'a*=mix(uOp*mix(1.9,1.05,smoothstep(.1,.95,t)),min(1.,uOp*1.96),hl);if(a<.02)discard;gl_FragColor=vec4(col,clamp(a,0.,1.));}' });
   const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.renderOrder = o.order ?? 3;
   /** now/life en segundos; k: anchura según la rareza del arma; in: parte que crece hacia la mano. Devuelve los puntos dibujados */
   let from = 0;
@@ -205,6 +205,11 @@ export function recipes(S) {
   S.fan = (p, d, k, o) => S.add({ c: pick(C.fan, C.fan2), p: p.slice(), dir: unit(d), face: 'dir', from: 1, s: 0.32 + 0.3 * k, s1: 0.55 + 0.62 * k, sy: 0.85, flip: random() < 0.5, life: 0.26 + 0.14 * k, dz: 0.22, rv: 0.22, wipe: 1, ...col(o), ...o });
   /* estallido */
   S.burst = (p, k, o) => S.add({ c: pick(C.burst, C.burst2), p: p.slice(), s: 0.16 + 0.2 * k, s1: 0.36 + 0.55 * k, rot: rnd(0, 6.3), life: 0.2 + 0.16 * k, dz: 0.18, ...col(o), ...o });
+  /* impacto: fogonazo blanco y la raya del corte sobre el enemigo. Dura un parpadeo y es lo que dice «le has dado» */
+  S.hit = (p, d, k = 1) => { const u = unit(d), W = [1, 0.97, 0.9], n = 0.55 + 0.35 * k;
+    S.add({ c: C.sol, p: p.slice(), s: 0.14, s1: 0.4 + 0.3 * k, rot: rnd(0, 6.3), life: 0.12, dz: 0.35, full: 1, a: 1, r: W, k: W });
+    S.add({ c: C.estela, p: at(p, u, -n), dir: u, face: 'dir', from: 1, s: 1, sx: n, sy: 0.1 + 0.05 * k, life: 0.15, dz: 0.3, rv: 0.3, wipe: 1, full: 1, a: 1, r: W, k: W });
+    if (S.level) S.add({ c: C.puas, p: p.slice(), s: 0.2, s1: 0.55 + 0.3 * k, rot: rnd(0, 6.3), life: 0.16, dz: 0.2, r: INK, k: INK, a: 1.4 }); };
   /* onda en el suelo. Las tuyas son un arco abierto con el filo que quema; las que traen su negro (enemigos), un anillo cerrado, para no confundirlas */
   S.ring = (p, r, dur, o) => { if (!(o && o.k)) { const L = lk(), c = (o && o.r) || L.r; return S.add({ c: C.filo, p: [p[0], p[1] + 0.06, p[2]], face: 'ground', s: r * 0.45, s1: r * 1.15, rot: rnd(0, 6.3), spin: 1.5, life: dur * 1.15, dz: 0.25, a: 1.1, k: o && o.r ? hotOf([c[0] ?? c.r, c[1] ?? c.g, c[2] ?? c.b]) : L.k, r: c, ...o }); } S.add({ c: pick(C.aro2, C.fino), p: [p[0], p[1] + 0.06, p[2]], face: 'ground', s: r * 0.35, s1: r * 1.24, rot: rnd(0, 6.3), life: dur * 1.05, dz: 0.12, rv: 0.4, wipe: 2, ...col(o), ...o }); };
   /* corte recto de a hasta b */
@@ -248,11 +253,11 @@ export function recipes(S) {
     else if (kd === 'spin') { const R = q.reach * 1.02, y = mid[1] + 0.05, s = q.turn < 0 ? -1 : 1, a0 = Math.atan2(q.bd[2], q.bd[0]);
       /* arco abierto: la cabeza va con la hoja y la cola queda detrás */
       const arc = (cell, r, dy, wt, e) => S.add({ c: cell, p: [q.p[0], y + dy, q.p[2]], face: G0, flip: s > 0, s: r * 0.8, s1: r, rot: a0, spin: -s * 9, wait: wt, life: 0.42, dz: 0.35, ...h, ...e });
-      arc(C.filo, R * 1.22, 0.05, 0, { pri: 1, a: 1.15 }); if (S.level) arc(C.filo, R * 0.92, 0.26, 0.05, { rot: a0 + 2.4, a: 0.8 }); if (L.rim && L.mode !== 'rise') arc(C.energia, R * 1.3, 0.08, 0.02, { r: L.rim, k: L.mode === 'eat' ? L.k : hotOf(L.rim), a: 1.1 });
-      if (S.level) S.add({ c: C.puas, p: [q.p[0], y, q.p[2]], face: G0, s: R * 0.7, s1: R * 1.6, spin: s * 4, life: 0.42, dz: 0.2, a: 0.8, ...c }); if (q.wp && FORM[q.wp].sig !== 'punta') firma(q.wp, q, L, pw); }
+      arc(C.filo, R * 1.16, 0.05, 0, { pri: 1, a: 0.7, life: 0.24 }); if (L.rim && L.mode !== 'rise') arc(C.energia, R * 1.3, 0.08, 0.02, { r: L.rim, k: L.mode === 'eat' ? L.k : hotOf(L.rim), a: 1.1 });
+      if (S.level) S.add({ c: C.puas, p: [q.p[0], y, q.p[2]], face: G0, s: R * 0.7, s1: R * 1.6, spin: s * 4, life: 0.3, dz: 0.2, a: 0.7, r: S.k || INK, k: INK }); if (q.wp && FORM[q.wp].sig !== 'punta') firma(q.wp, q, L, pw); }
     else if (kd === 'rise') { const f = unit([q.fwd[0], 0, q.fwd[2]]); S.add({ c: C.media, p: [q.p[0] + f[0] * 0.55, q.p[1] + 1.35, q.p[2] + f[2] * 0.55], face: 'plane', x: f, y: [0, 1, 0], s: 0.9, s1: 1.45 + 0.35 * pw, rot: 0.25, spin: 0.9, life: 0.34, dz: 0.35, pri: 1, ...h }); S.fan(q.tip, [f[0] * 0.3, 1, f[2] * 0.3], big, c); S.add({ c: C.magma, p: [q.p[0] + f[0] * 0.5, q.p[1] + 0.06, q.p[2] + f[2] * 0.5], face: G0, s: 0.35, s1: 1 + 0.4 * pw, rot: rnd(0, 6), life: 0.42, dz: 0.3, rv: 0.2, wipe: 3, ...h }); if (S.level) for (const g of [-0.5, 0.5]) S.fan([q.p[0], q.p[1] + 0.1, q.p[2]], [f[0] * 0.4 + f[2] * g, 0.7, f[2] * 0.4 - f[0] * g], big * 0.7, c); }
     else if (kd === 'punch') { const d = unit(q.dir); S.burst(q.tip, 0.3 + 0.4 * pw, { a: 0.85, ...c }); S.add({ c: C.lance, p: at(q.tip, d, -0.75), dir: d, face: 'dir', from: 1, s: 1, sx: 0.55 + 0.25 * pw, sy: 0.42 + 0.2 * pw, life: 0.2, dz: 0.3, rv: 0.25, wipe: 1, ...c }); firma(q.wp || 'tekko', q, L, pw); if (S.level) S.add({ c: C.lines, p: at(q.tip, d, -0.9), dir: d, face: 'dir', s: 1, sx: 0.7, sy: 0.4, life: 0.18, dz: 0.2, ...c }); chispas(L, L.sp.length ? [at(q.tip, d, 0.15)] : [], 0.8); }
-    else { S.fan(q.tip, q.dir, big * (kd === 'fall' ? 1 : 0.7), { a: 0.9, ...c }); if (pw > 0.5 || q.blunt) { S.fan(q.tip, at(q.dir, q.bd, 0.8), big, c); if (S.level) S.burst(q.tip, big * 0.55, c); } if (q.wp) firma(q.wp, q, L, pw); } };
+    else { S.fan(q.tip, q.dir, big * (kd === 'fall' ? 0.8 : 0.45), { a: 0.9, ...c }); if (pw > 0.5 || q.blunt) { S.fan(q.tip, at(q.dir, q.bd, 0.8), big, c); if (S.level) S.burst(q.tip, big * 0.55, c); } if (q.wp) firma(q.wp, q, L, pw); } };
   /* remate de las dos legendarias especiales, en el golpe final y desde el punto del golpe. rise = sale el sol y suben columnas de luz; eat = tres garras hacia delante y dos ojos que miran */
   S.finish = (m, q) => { const t = q.tip, f = unit([q.fwd[0], 0, q.fwd[2]]), x = [f[2], 0, -f[0]], R = Math.min(1.7, 0.7 + 0.5 * q.reach), base = lk().base;
     if (m === 'rise') { const g = { r: [1, 0.76, 0.16], k: [1, 0.98, 0.82] };

@@ -56,7 +56,7 @@
   var LUZ1 = 43;
   var COLS = 4;
   var ROWS = 12;
-  var TRAIL = { life: 0.3, tip: 0.55, tail: 2.2, out: 0.13, rep: 0.24, dry: 0.3 };
+  var TRAIL = { life: 0.22, tip: 0.55, tail: 2.2, out: 0.13, rep: 0.24, dry: 0.3 };
   var OPA = { trail: 0.5, stamp: 0.5, points: 0.65, ground: 0.8, crowd: { from: 16, per: 90, min: 0.6 } };
   var RED = [0.863, 0.125, 0.137];
   var INK = [0.067, 0.06, 0.07];
@@ -185,7 +185,7 @@
       side: THREE.DoubleSide,
       uniforms: { uTex: T.trazo, uC: { value: new THREE.Color(...INK) }, uE: { value: new THREE.Color(...RED) }, uBl: { value: 0 }, uRarity: { value: 0 }, uAfi: { value: 1 }, uT: { value: 0 }, uOp: { value: OPA.trail }, uF: { value: new THREE.Vector4(0.05, 0.75, 1, 0) } },
       vertexShader: "attribute float alpha;attribute vec2 trv;attribute vec3 trk;varying float vA;varying vec2 vT;varying vec3 vK;void main(){vA=alpha;vT=trv;vK=trk;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-      fragmentShader: "uniform sampler2D uTex;uniform vec3 uC,uE;uniform vec4 uF;uniform float uBl,uRarity,uAfi,uT,uOp;varying float vA;varying vec2 vT;varying vec3 vK;" + NOISE + HUE + "void main(){float x=vT.x,age=smoothstep(.12,1.,1.-vA),tip=clamp(vK.x,0.,1.),tail=clamp(vK.y,0.,1.);float w=max(.02,min(1.-(1.-tip)*(1.-tip),pow(tail,.7))*(1.-.3*age));float t=(1.-x)/w,in1=step(0.,t)*step(t,1.);vec4 s=texture2D(uTex,vec2(vT.y,clamp(1.-t*mix(1.,w,.55),.01,.99)));vec4 z=texture2D(uTex,vec2(vT.y*.7+.41,fract(x*2.3+.13)));float ink=s.r,dry=.1+.8*age+uF.y*smoothstep(.1,1.,t)+.5*(1.-smoothstep(0.,.7,tail))+.5*(1.-vK.z)+uF.w*smoothstep(.45,.8,n(vec2(vT.y*9.,x*2.5)))-.1*uBl;float bn=uF.z>1.5?smoothstep(.42,.26,abs(fract(t*uF.z-.02)-.5)):1.;float a=smoothstep(dry-.1,dry+.08,ink+.1)*in1*bn;float over=smoothstep(1.,1.05,t)*smoothstep(1.7,1.1,t)*.9,hb=smoothstep(.8+.2*age,.93+.1*age,z.r+.12*z.g)*over*smoothstep(.1,.5,min(tip,tail));vec3 col=tinta(uE,clamp(1.-.75*t+.5*(s.b-.5),0.,1.));col=mix(col,uE*.3,smoothstep(.35,.7,s.g)*.55*smoothstep(.2,.6,t));col=mix(col,uE*.6,step(a,hb)*step(.01,hb));a=max(a,hb);float ew=uF.x*(1.-.6*age),dn=uF.z>1.5?fract(t*uF.z-.02)/uF.z*w:t*w,hl=smoothstep(ew,ew*.3,dn)*in1*bn*smoothstep(0.,.3,min(tip,tail))*(1.-smoothstep(.5,.95,age));float gl=step(t,0.)*exp(t*w*26.)*.5*(1.-age)*smoothstep(0.,.3,min(tip,tail));col=mix(col,uE,step(t,0.));a=max(a,max(gl,hl));" + FORGE + "if(uAfi<4.5||uAfi>5.5)col=mix(col,mix(uRarity>2.5?vec3(1.,.86,.5):uE,vec3(1.,.98,.93),.84),hl);a*=mix(uOp,min(1.,uOp*1.75),hl);if(a<.02)discard;gl_FragColor=vec4(col,clamp(a,0.,1.));}"
+      fragmentShader: "uniform sampler2D uTex;uniform vec3 uC,uE;uniform vec4 uF;uniform float uBl,uRarity,uAfi,uT,uOp;varying float vA;varying vec2 vT;varying vec3 vK;" + NOISE + HUE + "void main(){float x=vT.x,age=smoothstep(.12,1.,1.-vA),tip=clamp(vK.x,0.,1.),tail=clamp(vK.y,0.,1.);float w=max(.02,min(1.-(1.-tip)*(1.-tip),pow(tail,.7))*(1.-.3*age));float t=(1.-x)/w,in1=step(0.,t)*step(t,1.);vec4 s=texture2D(uTex,vec2(vT.y,clamp(1.-t*mix(1.,w,.55),.01,.99)));vec4 z=texture2D(uTex,vec2(vT.y*.7+.41,fract(x*2.3+.13)));float ink=s.r,dry=.1+.8*age+uF.y*smoothstep(.1,1.,t)+.5*(1.-smoothstep(0.,.7,tail))+.5*(1.-vK.z)+uF.w*smoothstep(.45,.8,n(vec2(vT.y*9.,x*2.5)))-.1*uBl;float bn=uF.z>1.5?smoothstep(.42,.26,abs(fract(t*uF.z-.02)-.5)):1.;float a=smoothstep(dry-.1,dry+.08,ink+.1)*in1*bn;float over=smoothstep(1.,1.05,t)*smoothstep(1.7,1.1,t)*.9,hb=smoothstep(.8+.2*age,.93+.1*age,z.r+.12*z.g)*over*smoothstep(.1,.5,min(tip,tail));vec3 col=mix(uE,uE*.5,smoothstep(.06,.3,t));col=mix(col,uC,smoothstep(.16,.42,t+.35*(s.g-.4)));col=mix(col,uE*.6,step(a,hb)*step(.01,hb));a=max(a,hb);float ew=(uF.x*1.5+.035)*(1.-.7*age),dn=uF.z>1.5?fract(t*uF.z-.02)/uF.z*w:t*w,hl=smoothstep(ew,ew*.3,dn)*in1*bn*smoothstep(0.,.3,min(tip,tail))*(1.-smoothstep(.5,.95,age));float gl=step(t,0.)*exp(t*w*34.)*.3*(1.-age)*smoothstep(0.,.3,min(tip,tail));col=mix(col,uE,step(t,0.));a=max(a,max(gl,hl));" + FORGE + "if(uAfi<4.5||uAfi>5.5)col=mix(col,mix(uRarity>2.5?vec3(1.,.86,.5):uE,vec3(1.,.98,.93),.84),hl);a*=mix(uOp*mix(1.9,1.05,smoothstep(.1,.95,t)),min(1.,uOp*1.96),hl);if(a<.02)discard;gl_FragColor=vec4(col,clamp(a,0.,1.));}"
     });
     const mesh = new THREE.Mesh(g, mat);
     mesh.frustumCulled = false;
@@ -445,6 +445,12 @@
     const C = CELL, col = (o) => ({ r: o && o.r || S.r || RED, k: o && o.k || S.k || INK });
     S.fan = (p, d, k, o) => S.add({ c: pick(C.fan, C.fan2), p: p.slice(), dir: unit(d), face: "dir", from: 1, s: 0.32 + 0.3 * k, s1: 0.55 + 0.62 * k, sy: 0.85, flip: random() < 0.5, life: 0.26 + 0.14 * k, dz: 0.22, rv: 0.22, wipe: 1, ...col(o), ...o });
     S.burst = (p, k, o) => S.add({ c: pick(C.burst, C.burst2), p: p.slice(), s: 0.16 + 0.2 * k, s1: 0.36 + 0.55 * k, rot: rnd(0, 6.3), life: 0.2 + 0.16 * k, dz: 0.18, ...col(o), ...o });
+    S.hit = (p, d, k = 1) => {
+      const u = unit(d), W = [1, 0.97, 0.9], n = 0.55 + 0.35 * k;
+      S.add({ c: C.sol, p: p.slice(), s: 0.14, s1: 0.4 + 0.3 * k, rot: rnd(0, 6.3), life: 0.12, dz: 0.35, full: 1, a: 1, r: W, k: W });
+      S.add({ c: C.estela, p: at(p, u, -n), dir: u, face: "dir", from: 1, s: 1, sx: n, sy: 0.1 + 0.05 * k, life: 0.15, dz: 0.3, rv: 0.3, wipe: 1, full: 1, a: 1, r: W, k: W });
+      if (S.level) S.add({ c: C.puas, p: p.slice(), s: 0.2, s1: 0.55 + 0.3 * k, rot: rnd(0, 6.3), life: 0.16, dz: 0.2, r: INK, k: INK, a: 1.4 });
+    };
     S.ring = (p, r, dur, o) => {
       if (!(o && o.k)) {
         const L = lk(), c = o && o.r || L.r;
@@ -524,10 +530,9 @@
       } else if (kd === "spin") {
         const R = q.reach * 1.02, y = mid[1] + 0.05, s = q.turn < 0 ? -1 : 1, a0 = Math.atan2(q.bd[2], q.bd[0]);
         const arc = (cell, r, dy, wt, e) => S.add({ c: cell, p: [q.p[0], y + dy, q.p[2]], face: G0, flip: s > 0, s: r * 0.8, s1: r, rot: a0, spin: -s * 9, wait: wt, life: 0.42, dz: 0.35, ...h, ...e });
-        arc(C.filo, R * 1.22, 0.05, 0, { pri: 1, a: 1.15 });
-        if (S.level) arc(C.filo, R * 0.92, 0.26, 0.05, { rot: a0 + 2.4, a: 0.8 });
+        arc(C.filo, R * 1.16, 0.05, 0, { pri: 1, a: 0.7, life: 0.24 });
         if (L.rim && L.mode !== "rise") arc(C.energia, R * 1.3, 0.08, 0.02, { r: L.rim, k: L.mode === "eat" ? L.k : hotOf(L.rim), a: 1.1 });
-        if (S.level) S.add({ c: C.puas, p: [q.p[0], y, q.p[2]], face: G0, s: R * 0.7, s1: R * 1.6, spin: s * 4, life: 0.42, dz: 0.2, a: 0.8, ...c });
+        if (S.level) S.add({ c: C.puas, p: [q.p[0], y, q.p[2]], face: G0, s: R * 0.7, s1: R * 1.6, spin: s * 4, life: 0.3, dz: 0.2, a: 0.7, r: S.k || INK, k: INK });
         if (q.wp && FORM[q.wp].sig !== "punta") firma(q.wp, q, L, pw);
       } else if (kd === "rise") {
         const f = unit([q.fwd[0], 0, q.fwd[2]]);
@@ -543,7 +548,7 @@
         if (S.level) S.add({ c: C.lines, p: at(q.tip, d, -0.9), dir: d, face: "dir", s: 1, sx: 0.7, sy: 0.4, life: 0.18, dz: 0.2, ...c });
         chispas(L, L.sp.length ? [at(q.tip, d, 0.15)] : [], 0.8);
       } else {
-        S.fan(q.tip, q.dir, big * (kd === "fall" ? 1 : 0.7), { a: 0.9, ...c });
+        S.fan(q.tip, q.dir, big * (kd === "fall" ? 0.8 : 0.45), { a: 0.9, ...c });
         if (pw > 0.5 || q.blunt) {
           S.fan(q.tip, at(q.dir, q.bd, 0.8), big, c);
           if (S.level) S.burst(q.tip, big * 0.55, c);

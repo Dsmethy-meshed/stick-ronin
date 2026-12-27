@@ -1,7 +1,8 @@
 /**
  * Stick Rōnin 3D · Motor de Audio con Librería Real CC0 (Web Audio API · SRSFX)
  *
- * Reproduce samples reales grabados (Foley CC0 en audio/sfx/*.mp3, ~175 KB en total)
+ * Reproduce samples reales grabados (Foley CC0 en audio/sfx/*.mp3). Al empezar se baja lo
+ * común (~430 KB); la voz de cada bicho se baja la primera vez que aparece (voice / need).
  * con precarga anticipada (prefetch antes del primer toque), piscinas multi-toma sin
  * repetición consecutiva, variación sutil de tono/volumen, reverberación de patio de
  * piedra y limitador dinámico en el bus maestro.
@@ -10,40 +11,73 @@
  * procedural limpio para no quedarse nunca en silencio.
  */
 
-export const SFX_VER = '20261227a';
+export const SFX_VER = '20261228a';
 
+const F = (n, k) => Array.from({ length: k }, (_, i) => `audio/sfx/${n}_${i + 1}.mp3`);
+/* vol: nivela todo contra los cortes de espada (lo mide tools/audio/exportar.py). Recetas en tools/audio/juego.py */
 export const SFX_MANIFEST = {
-  swish: { files: ['audio/sfx/swish_1.mp3', 'audio/sfx/swish_2.mp3', 'audio/sfx/swish_3.mp3'], vol: 0.72, wet: 0.16, pitch: 0.06 },
-  spin: { files: ['audio/sfx/spin_1.mp3', 'audio/sfx/spin_2.mp3'], vol: 0.82, wet: 0.22, pitch: 0.05 },
-  whoosh: { files: ['audio/sfx/whoosh_1.mp3', 'audio/sfx/whoosh_2.mp3'], vol: 0.84, wet: 0.18, pitch: 0.05 },
-  slice: { files: ['audio/sfx/slice_1.mp3', 'audio/sfx/slice_2.mp3', 'audio/sfx/slice_3.mp3'], vol: 0.92, wet: 0.14, pitch: 0.065 },
-  splat: { files: ['audio/sfx/splat_1.mp3', 'audio/sfx/splat_2.mp3'], vol: 0.86, wet: 0.12, pitch: 0.07 },
-  blunt: { files: ['audio/sfx/blunt_1.mp3', 'audio/sfx/blunt_2.mp3'], vol: 0.96, wet: 0.2, pitch: 0.055 },
-  boom: { files: ['audio/sfx/boom_1.mp3'], vol: 1.0, wet: 0.34, pitch: 0.04 },
-  parry: { files: ['audio/sfx/parry_1.mp3', 'audio/sfx/parry_2.mp3'], vol: 0.98, wet: 0.38, pitch: 0.045 },
-  block: { files: ['audio/sfx/block_1.mp3', 'audio/sfx/block_2.mp3'], vol: 0.85, wet: 0.24, pitch: 0.05 },
-  unsheathe: { files: ['audio/sfx/unsheathe_1.mp3', 'audio/sfx/unsheathe_2.mp3'], vol: 0.88, wet: 0.36, pitch: 0.04 },
-  sheath: { files: ['audio/sfx/sheath_1.mp3'], vol: 0.72, wet: 0.22, pitch: 0.04 },
-  iai: { files: ['audio/sfx/iai_1.mp3'], vol: 0.95, wet: 0.36, pitch: 0.04 },
-  ready: { files: ['audio/sfx/ready_1.mp3'], vol: 0.7, wet: 0.38, pitch: 0.02 },
-  charge: { files: ['audio/sfx/charge_1.mp3'], vol: 0.58, wet: 0.28, pitch: 0.03 },
-  hurt: { files: ['audio/sfx/hurt_1.mp3', 'audio/sfx/hurt_2.mp3'], vol: 0.92, wet: 0.14, pitch: 0.06 },
-  dash: { files: ['audio/sfx/dash_1.mp3', 'audio/sfx/dash_2.mp3'], vol: 0.68, wet: 0.14, pitch: 0.06 },
-  jump: { files: ['audio/sfx/jump_1.mp3'], vol: 0.54, wet: 0.12, pitch: 0.06 },
-  land: { files: ['audio/sfx/land_1.mp3', 'audio/sfx/land_2.mp3'], vol: 0.68, wet: 0.16, pitch: 0.06 },
-  kick: { files: ['audio/sfx/kick_1.mp3'], vol: 0.86, wet: 0.16, pitch: 0.05 },
-  skid: { files: ['audio/sfx/skid_1.mp3'], vol: 0.6, wet: 0.15, pitch: 0.05 },
-  hook: { files: ['audio/sfx/hook_1.mp3'], vol: 0.8, wet: 0.24, pitch: 0.05 },
-  zip: { files: ['audio/sfx/zip_1.mp3'], vol: 0.72, wet: 0.2, pitch: 0.05 },
-  morph: { files: ['audio/sfx/morph_1.mp3'], vol: 0.74, wet: 0.3, pitch: 0.05 },
-  /* Un sonido por significado (27 dic 2026): antes todo esto era 'ready' o 'charge' */
-  peril: { files: ['audio/sfx/charge_1.mp3'], vol: 0.58, wet: 0.28, pitch: 0.03 },  // un enemigo te va a pegar
-  omen: { files: ['audio/sfx/charge_1.mp3'], vol: 0.58, wet: 0.28, pitch: 0.03 },   // llega algo: jefe, incursión, marea, clima
-  prize: { files: ['audio/sfx/ready_1.mp3'], vol: 0.7, wet: 0.38, pitch: 0.02 },    // has ganado algo
-  tap: { files: ['audio/sfx/ready_1.mp3'], vol: 0.7, wet: 0.38, pitch: 0.02 },      // menús, vender
-  ally: { files: ['audio/sfx/ready_1.mp3'], vol: 0.7, wet: 0.38, pitch: 0.02 },     // compañeros y salas
-  spell: { files: ['audio/sfx/ready_1.mp3'], vol: 0.7, wet: 0.38, pitch: 0.02 },    // poder de un dios
+  swish: { files: F('swish', 3), vol: 0.72, wet: 0.16, pitch: 0.06 },
+  spin: { files: F('spin', 2), vol: 0.82, wet: 0.22, pitch: 0.05 },
+  slice: { files: F('slice', 3), vol: 0.92, wet: 0.14, pitch: 0.065 },
+  unsheathe: { files: F('unsheathe', 2), vol: 0.88, wet: 0.36, pitch: 0.04 },
+  sheath: { files: F('sheath', 1), vol: 0.72, wet: 0.22, pitch: 0.04 },
+  iai: { files: F('iai', 1), vol: 0.95, wet: 0.36, pitch: 0.04 },
+  /* 28 dic 2026: todo lo que sigue es nuevo; los de arriba son los cortes de siempre */
+  whoosh: { files: F('whoosh', 2), vol: 1.7, wet: 0.18, pitch: 0.06 },
+  splat: { files: F('splat', 3), vol: 1.5, wet: 0.12, pitch: 0.07 },
+  blunt: { files: F('blunt', 4), vol: 1.3, wet: 0.16, pitch: 0.055 },
+  boom: { files: F('boom', 2), vol: 1.2, wet: 0.34, pitch: 0.05 },
+  parry: { files: F('parry', 3), vol: 1.25, wet: 0.3, pitch: 0.03 },
+  block: { files: F('block', 2), vol: 1.1, wet: 0.2, pitch: 0.05 },
+  ready: { files: F('ready', 1), vol: 1.6, wet: 0.3, pitch: 0.01 },
+  charge: { files: F('charge', 1), vol: 1.8, wet: 0.2, pitch: 0.03 },
+  hurt: { files: F('hurt', 2), vol: 1.4, wet: 0.12, pitch: 0.05 },
+  dash: { files: F('dash', 2), vol: 1.7, wet: 0.14, pitch: 0.06 },
+  jump: { files: F('jump', 2), vol: 1.6, wet: 0.1, pitch: 0.07 },
+  land: { files: F('land', 2), vol: 1.4, wet: 0.12, pitch: 0.07 },
+  kick: { files: F('kick', 2), vol: 1.35, wet: 0.14, pitch: 0.06 },
+  skid: { files: F('skid', 1), vol: 1.9, wet: 0.1, pitch: 0.07 },
+  hook: { files: F('hook', 1), vol: 1.8, wet: 0.24, pitch: 0.05 },
+  zip: { files: F('zip', 1), vol: 1.9, wet: 0.2, pitch: 0.05 },
+  morph: { files: F('morph', 1), vol: 1.4, wet: 0.3, pitch: 0.03 },
+  /* un sonido por significado */
+  peril: { files: F('peril', 2), vol: 1.3, wet: 0.2, pitch: 0.02 },  // un enemigo te va a pegar
+  omen: { files: F('omen', 1), vol: 1.3, wet: 0.3, pitch: 0.02 },    // llega algo: jefe, incursión, marea, clima
+  prize: { files: F('prize', 2), vol: 1.5, wet: 0.2, pitch: 0.01 },  // has ganado algo
+  tap: { files: F('tap', 1), vol: 1.5, wet: 0.06, pitch: 0.03 },     // menús, vender
+  ally: { files: F('ally', 1), vol: 1.6, wet: 0.2, pitch: 0.01 },    // compañeros y salas
+  spell: { files: F('spell', 2), vol: 1.5, wet: 0.3, pitch: 0.03 },  // poder de un dios
+  /* pisadas: según el suelo que pisas (sueloDe en index.html) */
+  paso_piedra: { files: F('paso_piedra', 6), vol: 1.35, wet: 0.08, pitch: 0.07 },
+  paso_madera: { files: F('paso_madera', 6), vol: 1.25, wet: 0.08, pitch: 0.07 },
+  paso_crujido: { files: F('paso_crujido', 2), vol: 1.7, wet: 0.08, pitch: 0.12 },
+  paso_tierra: { files: F('paso_tierra', 5), vol: 1.6, wet: 0.03, pitch: 0.08 },
+  paso_agua: { files: F('paso_agua', 4), vol: 1.7, wet: 0.08, pitch: 0.08 },
+  paso_pesado: { files: F('paso_pesado', 3), vol: 1.4, wet: 0.2, pitch: 0.08 },
 };
+
+/* Voces de los bichos: cuántas tomas tiene de «ve» (te ha visto, gruñe), «at» (ataca) y «mu» (muere), volumen y si es jefe */
+const BICHOS = {
+  zombi: [6, 4, 4, 1.4], arana: [0, 2, 2, 1.7], oni: [2, 3, 2, 1.35], kappa: [2, 2, 1, 1.6], kasa: [1, 2, 1, 1.6], rokuro: [1, 2, 1, 1.5],
+  cuervo: [2, 3, 2, 1.6], tela: [1, 1, 1, 1.8], sierpe: [1, 2, 1, 1.7], medusa: [1, 1, 1, 1.7], duende: [2, 1, 1, 1.7], lobo: [2, 3, 2, 1.45], cangrejo: [1, 2, 1, 1.4],
+  jefe: [1, 2, 1, 1.25, 1], shuten: [1, 0, 0, 1.25, 1], karura: [1, 2, 1, 1.25, 1], ciempies: [1, 2, 1, 1.25, 1], marino: [1, 1, 1, 1.25, 1], hidra: [1, 2, 1, 1.25, 1],
+};
+/* de qué bicho del juego (kind) es cada voz. Un enemigo nuevo necesita su fila; lo vigila tests/unit/sfx.test.js */
+export const VOZ = {
+  zombi: 'zombi', arana: 'arana', oni: 'oni', kappa: 'kappa', kasa: 'kasa', rokuro: 'rokuro', tengu: 'cuervo', karasu: 'cuervo', ittan: 'tela', nureonna: 'sierpe', kurage: 'medusa',
+  amanojaku: 'duende', okami: 'lobo', heikegani: 'cangrejo', ooni: 'jefe', shuten: 'shuten', karura: 'karura', omukade: 'ciempies', umibozu: 'marino', umite: 'marino', orochi: 'hidra', orohead: 'hidra',
+};
+const VOICE_CUES = {};
+for (const b in BICHOS) {
+  const [ve, at, mu, vol, boss] = BICHOS[b];
+  for (const [q, n] of [['ve', ve], ['at', at], ['mu', mu]]) {
+    if (!n) continue;
+    SFX_MANIFEST[`${b}_${q}`] = { files: F(`${b}_${q}`, n), vol, wet: boss ? 0.36 : 0.22, pitch: boss ? 0.03 : 0.08, quiet: 1, lazy: b === 'zombi' ? 0 : 1 };
+    VOICE_CUES[`${b}_${q}`] = boss ? { pri: 2, fam: 'jefe', gap: 0.6, duck: q === 'at' ? null : [0.7, 0.7] } : { pri: 1, fam: 'voz', gap: q === 've' ? 0.4 : 0.16 };
+  }
+}
+const PASOS = Object.keys(SFX_MANIFEST).filter((c) => c.startsWith('paso_'));
+for (const c of PASOS) SFX_MANIFEST[c].quiet = 1;  // sin archivo, mejor callado que un ruido de repuesto
 
 /* Mezcla en las hordas. pri: 3 = siempre se oye (peligro y daño propio), 2 = momentos tuyos, 1 = golpes, 0 = aire.
    fam: sonidos que se tapan entre sí; de cada familia suenan como mucho FAM_MAX a la vez.
@@ -57,8 +91,9 @@ export const SFX_MIX = {
   unsheathe: { pri: 1, fam: 'steel' }, sheath: { pri: 1, fam: 'steel' },
   ready: { pri: 2, fam: 'mine' }, charge: { pri: 2, fam: 'mine' }, prize: { pri: 2, fam: 'mine', gap: 0.08 }, tap: { pri: 2, fam: 'mine' }, ally: { pri: 2, fam: 'mine' },
   hurt: { pri: 3, fam: 'alert', duck: [0.6, 0.2] }, omen: { pri: 3, fam: 'alert', duck: [0.7, 0.3] }, peril: { pri: 3, fam: 'alert', gap: 0.09, duck: [0.65, 0.22] },
+  ...Object.fromEntries(PASOS.map((c) => [c, { pri: 0, fam: 'paso', gap: 0.07 }])), ...VOICE_CUES,
 };
-export const FAM_MAX = { air: 3, move: 3, hit: 6, big: 4, steel: 4, mine: 4, alert: 4 };
+export const FAM_MAX = { air: 3, move: 3, hit: 6, big: 4, steel: 4, mine: 4, alert: 4, voz: 4, jefe: 2, paso: 3 };
 export const VOICES = { phone: 16, pc: 24 };
 const FADE = 0.02;
 const isPhone = () => {
@@ -70,11 +105,11 @@ export const SFX_CUES = Object.keys(SFX_MANIFEST);
 export const SFX_CATEGORIES = {
   combat: [
     'swish', 'spin', 'whoosh', 'slice', 'splat', 'blunt', 'boom',
-    'parry', 'block', 'unsheathe', 'sheath', 'iai', 'hurt', 'kick',
+    'parry', 'block', 'unsheathe', 'sheath', 'iai', 'hurt', 'kick', ...Object.keys(VOICE_CUES),
   ],
   move: [
     'dash', 'jump', 'land', 'skid', 'hook', 'zip', 'morph', 'ready', 'charge',
-    'peril', 'omen', 'prize', 'tap', 'ally', 'spell',
+    'peril', 'omen', 'prize', 'tap', 'ally', 'spell', ...PASOS,
   ],
 };
 
@@ -139,13 +174,14 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices =
   const decodedCache = {};  // url -> AudioBuffer
   const bufPools = {};      // cue -> AudioBuffer[]
 
+  const coreUrls = [];      // lo que se baja al empezar
   const allUrls = [];       // un archivo puede servir a varios sonidos y se baja una sola vez
   const cuesOf = {};
   for (const cue of SFX_CUES) {
     bufPools[cue] = [];
     for (const f of SFX_MANIFEST[cue].files) {
       const url = baseUrl + f;
-      if (!cuesOf[url]) { cuesOf[url] = []; allUrls.push(url); }
+      if (!cuesOf[url]) { cuesOf[url] = []; allUrls.push(url); if (!SFX_MANIFEST[cue].lazy) coreUrls.push(url); }
       cuesOf[url].push(cue);
     }
   }
@@ -172,8 +208,8 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices =
   }
 
   function decode(url) {
-    if (!AC || decodedCache[url] || typeof AC.decodeAudioData !== 'function') return;
-    fetchRaw(url).then((ab) => {
+    if (!AC || decodedCache[url] || typeof AC.decodeAudioData !== 'function') return Promise.resolve();
+    return fetchRaw(url).then((ab) => {
       if (!ab || !AC || decodedCache[url]) return;
       // slice(0) avoids detached ArrayBuffer errors across contexts
       const copy = ab.slice ? ab.slice(0) : ab;
@@ -184,16 +220,42 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices =
           () => {}
         );
         if (res && typeof res.then === 'function') {
-          res.then((decoded) => keep(url, decoded)).catch(() => {});
+          return res.then((decoded) => keep(url, decoded)).catch(() => {});
         }
       } catch (_) {}
     });
   }
 
+  /* La voz de un bicho se baja la primera vez que hace falta y se queda. */
+  const needed = {};
+  const wanted = () => coreUrls.concat(...Object.keys(needed).map((b) => needed[b].urls));
+  function need(kind) {
+    const b = VOZ[kind];
+    if (!b) return Promise.resolve(false);
+    if (needed[b] && (needed[b].ok || !AC)) return needed[b].ok || Promise.resolve(false);
+    const urls = allUrls.filter((u) => cuesOf[u].some((c) => c.startsWith(b + '_') && VOICE_CUES[c]));
+    needed[b] = { urls, ok: AC ? Promise.all(urls.map(decode)).then(() => true) : null };
+    if (!AC) urls.forEach(fetchRaw);
+    return needed[b].ok || Promise.resolve(false);
+  }
+
+  /* what: 've' (te ha visto), 'at' (ataca), 'mu' (muere). Shuten y los que no tengan una usan la del jefe. */
+  function voice(kind, what, o) {
+    const b = VOZ[kind];
+    if (!b) return false;
+    let cue = `${b}_${what}`;
+    if (!SFX_MANIFEST[cue]) { if (!BICHOS[b][4]) return false; need('ooni'); cue = `jefe_${what}`; }
+    if (bufPools[cue].length) return play(cue, o);
+    const p = need(kind);
+    /* todavía se está bajando: el aviso de llegada espera; un ataque tarde confundiría */
+    if (what === 've' && AC) { const t = AC.currentTime; p.then(() => { if (AC && bufPools[cue].length && AC.currentTime - t < 2.5) play(cue, o); }); }
+    return false;
+  }
+
   function prefetch() {
     if (typeof fetch !== 'function') return;
     if (typeof location !== 'undefined' && location.protocol === 'file:') return;
-    for (const url of allUrls) fetchRaw(url);
+    for (const url of coreUrls) fetchRaw(url);
   }
 
   function init(juiceCfg) {
@@ -206,7 +268,7 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices =
       if (AC.state === 'suspended') AC.resume().catch(() => {});
       if (MASTER) MASTER.gain.value = effectiveMasterGain();
       if (WET) WET.gain.value = effectiveWetGain();
-      for (const url of allUrls) decode(url);
+      for (const url of wanted()) decode(url);
       return true;
     }
     const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -245,7 +307,7 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices =
 
       comp.connect(MASTER).connect(AC.destination);
 
-      for (const url of allUrls) decode(url);
+      for (const url of wanted()) decode(url);
       return true;
     } catch (_) {
       AC = null;
@@ -350,7 +412,7 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices =
     return idx;
   }
 
-  function playSample(name, spec, pool, mix) {
+  function playSample(name, spec, pool, mix, o) {
     const catG = cueCategoryGain(name);
     if (audioCfg.muted || catG <= 0.001) return false;
     const t = AC.currentTime;
@@ -363,14 +425,16 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices =
     const pVar = opts.pitchVar ? (spec.pitch != null ? spec.pitch : opts.PITCH_VAR) : 0;
     const vVar = opts.pitchVar ? (opts.VOL_VAR || 0.09) : 0;
     if (src.playbackRate) {
-      src.playbackRate.value = Math.max(0.5, 1 + (Math.random() * 2 - 1) * pVar);
+      src.playbackRate.value = Math.max(0.5, (o.rate || 1) * (1 + (Math.random() * 2 - 1) * pVar));
     }
 
     const g = AC.createGain();
-    g.gain.value = Math.max(0.005, (spec.vol || 0.8) * catG * (1 + (Math.random() * 2 - 1) * vVar));
+    g.gain.value = Math.max(0.005, (spec.vol || 0.8) * (o.vol ?? 1) * catG * (1 + (Math.random() * 2 - 1) * vVar));
 
+    let out = g;
+    if (o.pan && AC.createStereoPanner) { out = AC.createStereoPanner(); out.pan.value = o.pan; g.connect(out); }
     src.connect(g);
-    route(g, spec.wet || 0.16, mix.pri);
+    route(out, spec.wet || 0.16, mix.pri);
     src.start(t);
     const rate = (src.playbackRate && src.playbackRate.value) || 1;
     LIVE.push({ name, fam: mix.fam, pri: mix.pri, t0: t, end: t + (buf.duration || 0.5) / rate, src, g });
@@ -423,7 +487,8 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices =
     return true;
   }
 
-  function play(name) {
+  /* o: { vol, rate, pan } para lo que suena lejos, más agudo o a un lado */
+  function play(name, o = {}) {
     const spec = SFX_MANIFEST[name];
     if (!spec || !AC) return false;
     if (AC.state === 'suspended') AC.resume().catch(() => {});
@@ -435,8 +500,8 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices =
 
     try {
       const pool = bufPools[name];
-      if (pool && pool.length > 0) return playSample(name, spec, pool, mix);
-      return playFallback(name, spec);
+      if (pool && pool.length > 0) return playSample(name, spec, pool, mix, o);
+      return spec.quiet ? false : playFallback(name, spec);
     } catch (_) {
       return false;
     }
@@ -472,6 +537,8 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices =
     init,
     prefetch,
     play,
+    voice,
+    need,
     bus,
     setVolume,
     setMuted,

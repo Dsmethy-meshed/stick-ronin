@@ -130,3 +130,13 @@ Los encontró la batería al cambiar el azar de los recorridos. Ya estaban en la
 
 ## Siguiente paso
 Que Daniel vea en el móvil cada arma y diga cuál retocar.
+
+## Vuelta del 28 dic 2026
+**Daniel:** «los VFX son malísimos».
+
+- **Tajo:** pincelada negra, filo blanco y el color de la bendición solo junto al filo. Dura 0,22 s (antes 0,3). El giro ya no repite arcos encima de la estela.
+- **Impacto:** `INKV.hit`, un fogonazo blanco y la raya del corte durante 0,12-0,16 s. Como mucho 4 por paso.
+- **Sangre:** menos gotas, más pequeñas y oscuras; manchas con borde suave y tope de 420 (antes 1200).
+- **Arreglado:** las manchas enseñaban trozos de otros dibujos. Las filas de la hoja salen de `SRINK.ROWS`, nunca de un número fijo.
+- **Filtro de papel:** donde hay un efecto manda su propio color y no se dibuja contorno negro (`cover` en `sumie-post.js`).
+- **No cambia:** daño, alcance, ritmo, avisos de peligro ni lo que añaden la rareza y el afilado.

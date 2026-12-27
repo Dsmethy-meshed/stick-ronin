@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createAudioEngine, SFX_CUES, SFX_MANIFEST, SFX_CATEGORIES, SFX_MIX, FAM_MAX } from '../../src/engine/sfx.js';
+import { createAudioEngine, SFX_CUES, SFX_MANIFEST, SFX_CATEGORIES, SFX_MIX, FAM_MAX, VOZ } from '../../src/engine/sfx.js';
 
 function makeMockAudioContext() {
   const oscTypes = [];
@@ -72,7 +72,7 @@ function makeMockAudioContext() {
 describe('SRSFX real CC0 Foley audio library engine', () => {
   it('ships every MP3 sample referenced in SFX_MANIFEST on disk and non-empty', () => {
     const root = path.resolve(process.cwd());
-    expect(SFX_CUES.length).toBe(29);
+    expect(SFX_CUES.length).toBeGreaterThan(80);
     const seen = new Set();
     for (const cue of SFX_CUES) {
       const files = SFX_MANIFEST[cue].files;
@@ -84,7 +84,8 @@ describe('SRSFX real CC0 Foley audio library engine', () => {
         seen.add(rel);
       }
     }
-    expect(seen.size).toBe(37);
+    // ni falta ninguno ni sobra ninguno en la carpeta
+    expect(seen.size).toBe(fs.readdirSync(path.join(root, 'audio/sfx')).filter((f) => f.endsWith('.mp3')).length);
   });
 
   it('decodes sample pools, plays real samples without consecutive take repeats, and keeps zero square/sawtooth waves', async () => {
@@ -106,7 +107,11 @@ describe('SRSFX real CC0 Foley audio library engine', () => {
 
       const st = eng.stats();
       expect(st.mode).toBe('samples');
-      expect(st.decoded).toBe(37);
+      const core = new Set(SFX_CUES.filter((c) => !SFX_MANIFEST[c].lazy).flatMap((c) => SFX_MANIFEST[c].files));
+      expect(st.decoded).toBe(core.size);
+      for (const k in VOZ) await eng.need(k);
+      await new Promise((r) => setTimeout(r, 20));
+      expect(eng.stats().decoded).toBe(st.totalFiles);
 
       // Play every cue via real decoded sample buffers
       for (const cue of SFX_CUES) {
@@ -223,4 +228,31 @@ describe('SRSFX real CC0 Foley audio library engine', () => {
     eng.setMuted(true);
     expect(eng.bus()).toBe(null);
   }));
+});
+
+describe('voces de los bichos y pisadas (28 dic 2026)', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const size = (cues) => [...new Set(cues.flatMap((c) => SFX_MANIFEST[c].files))].reduce((n, f) => n + fs.statSync(f).size, 0);
+  it('todos los enemigos del juego tienen voz', () => {
+    const kinds = [...html.match(/const D=\{nureonna:[^\n]*/)[0].matchAll(/([a-z]+):\{s:/g)].map((m) => m[1]);
+    expect(kinds.length).toBeGreaterThan(14);
+    for (const k of kinds) expect(VOZ[k], `sin voz: ${k}`).toBeTruthy();
+    for (const k in VOZ) if (k !== 'shuten') for (const q of ['at', 'mu']) expect(SFX_MANIFEST[`${VOZ[k]}_${q}`], `${k} ${q}`).toBeTruthy();
+  });
+  it('al empezar se baja poco: los bichos, cuando aparecen', () => {
+    expect(size(SFX_CUES.filter((c) => !SFX_MANIFEST[c].lazy))).toBeLessThan(520 * 1024);
+    expect(size(SFX_CUES)).toBeLessThan(1600 * 1024);
+  });
+  it('la primera vez espera a bajarse, y después suena al momento', async () => {
+    const { MockCtx, advance, playedBuffers } = makeMockAudioContext(), prev = [globalThis.AudioContext, globalThis.fetch], asked = [];
+    globalThis.AudioContext = MockCtx; globalThis.fetch = async (u) => { asked.push(u); return { ok: true, arrayBuffer: async () => new Uint8Array([1]).buffer }; };
+    try {
+      const eng = createAudioEngine({ autoPrefetch: false }); eng.init({}); await new Promise((r) => setTimeout(r, 10));
+      expect(asked.some((u) => /lobo/.test(u))).toBe(false);
+      const n = playedBuffers.length; expect(eng.voice('okami', 've')).toBe(false); await new Promise((r) => setTimeout(r, 10));
+      expect(asked.some((u) => /lobo/.test(u))).toBe(true); expect(playedBuffers.length).toBe(n + 1);
+      advance(1); expect(eng.voice('okami', 'at', { vol: 0.5, rate: 1.2, pan: 0.3 })).toBe(true); expect(eng.voice('ecl', 'at')).toBe(false);
+      eng.voice('shuten', 'at'); await new Promise((r) => setTimeout(r, 10)); advance(1); expect(eng.voice('shuten', 'at')).toBe(true);
+    } finally { [globalThis.AudioContext, globalThis.fetch] = prev; }
+  });
 });

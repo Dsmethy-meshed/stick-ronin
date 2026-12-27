@@ -228,6 +228,10 @@ void main(){
   vec3 rc = mix(uRed, uRed * 0.45, clamp(1.0 - L * 1.6, 0.0, 1.0));
   c = mix(c, rc, redness * uRedK);
 
+  // Los efectos se ven con SU color (28 dic 2026): el papel los volvía a todos del mismo rojo y les ponía borde negro dentado
+  float cover = clamp((1.0 - src.a - 0.03) * 1.03, 0.0, 1.0) * step(0.001, uFxKeep);
+  c = mix(c, col, smoothstep(0.05, 0.7, cover) * 0.92);
+
   // 2nd-derivative depth brush outlines (avoids false striping on slanted floors!)
   float dc = uHasDepth > 0.5 ? linD(uv) : 10.0;
   float sky = uHasDepth > 0.5 ? step(uFar * 0.98, dc) : 0.0;
@@ -245,7 +249,7 @@ void main(){
     float leaf = max(leafK(src.a), max(leafK(cl.a), leafK(cr.a)));
     e = max(e, smoothstep(0.24, 0.48, abs(lum(cl.rgb) - lum(cr.rgb))) * 0.55 * (1.0 - leaf));
     e *= 1.0 - smoothstep(45.0, 110.0, dc);
-    e *= smoothstep(0.14, 0.44, nz.g + 0.25);
+    e *= smoothstep(0.14, 0.44, nz.g + 0.25) * (1.0 - 0.95 * smoothstep(0.02, 0.3, cover));
     c = mix(c, mix(uInk, c * vec3(0.62, 0.46, 0.52), leaf), e * mix(0.88, 0.6, leaf));
   }
 

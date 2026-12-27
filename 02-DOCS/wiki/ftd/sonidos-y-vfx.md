@@ -49,12 +49,14 @@ Cifras marcadas con (p) = propuesta.
 - [x] **T1 · Mezcla.** En `src/engine/sfx.js`: tope de voces (p: 16 en móvil, 24 en PC) y por familia, prioridad (peligro y daño propio > esquiva y ejecución > golpes > aire), bajada breve del resto en los momentos grandes, y el cofre dentro del mismo motor. Los avisos siguen en el deslizador «Movimiento y avisos»: no hace falta otro. *Hecho cuando:* una prueba lanza 100 golpes en un segundo, no se pasa del tope y el aviso de peligro suena siempre.
 - [x] **T2 · Un sonido por significado.** Los 89 usos de `ready` y `charge`, repartidos: `charge` y `ready` (tu carga), `peril` (te van a pegar), `omen` (llega algo), `prize` (premio), `tap` (menú), `ally` (compañero) y `spell` (poder). De momento comparten grabación; la propia llega en T4. *Hecho cuando:* ningún aviso de enemigo comparte sonido con algo tuyo.
 - [x] **T3 · Prueba de escucha.** Tajo, golpe, esquiva perfecta, salto, peligro y premio en 3 estilos: **A** seco y natural, **B** tinta y madera (suave, con taiko), **C** arcade con pegada. Una página con el sonido actual al lado.
-- [ ] **PUERTA 1 · Daniel elige estilo.**
-- [ ] **T4 · Todos los sonidos.** Lo que más se repite, con 4-6 tomas. *Hecho cuando:* pico ≤ -1 dBTP; cada familia dentro de ±2 LUFS; golpes con el pico antes de 30 ms (p); cortes con menos del 60 % por encima de 2,5 kHz (p); menos de 700 KB en total (p); procedencia en `audio/sfx/LICENSES.md`.
-- [ ] **T7 · Todo lo relacionado.** Editor (mismos sonidos), Ajustes, textos de ayuda, `CLAUDE.md`, `roadmap-data.js`, `handoff.md` y `?v=` de los archivos.
-- [ ] **T8 · Comprobación final** y subida a `dev`. A `main`, solo con el sí de Daniel.
+- [x] **PUERTA 1 · Cambiada por Daniel (28 dic).** No quiere otra prueba: quiere sonidos nuevos dentro del juego, voces de los bichos y pisadas según el suelo. De lo de antes solo le gustan algunos tajos.
+- [x] **T4 · Todos los sonidos.** (Solo se conservan los cortes de espada. El límite de 700 KB queda para lo que se baja al empezar.) Lo que más se repite, con 4-6 tomas. *Hecho cuando:* pico ≤ -1 dBTP; cada familia dentro de ±2 LUFS; golpes con el pico antes de 30 ms (p); cortes con menos del 60 % por encima de 2,5 kHz (p); menos de 700 KB en total (p); procedencia en `audio/sfx/LICENSES.md`.
+- [x] **T5 · Voces de los 18 monstruos, zombis y arañas**: al aparecer, atacar y morir.
+- [x] **T6 · Pisadas**: adoquín, madera, tierra y agua; pasos pesados de onis y jefes; los tablones crujen a veces.
+- [x] **T7 · Todo lo relacionado.** Editor (mismos sonidos), Ajustes, textos de ayuda, `CLAUDE.md`, `roadmap-data.js`, `handoff.md` y `?v=` de los archivos.
+- [x] **T8 · Comprobación final** y subida a `dev`. A `main`, solo con el sí de Daniel.
 
-T4 espera a la puerta 1.
+
 
 ## Cómo se prueba
 - **Unitarias:** `tests/unit/sfx.test.js` (tope, prioridad, categorías, que no falte ningún archivo).
@@ -72,3 +74,13 @@ T4 espera a la puerta 1.
 - Volumen, pico y brillo de `audio/sfx/*.mp3` con ffmpeg y numpy.
 - T1-T2: `npm test` 670 de 670, `verify-all.mjs` y `verify-c2.mjs` bien. Horda real de 47 enemigos: 14 voces a la vez como mucho (tope 24 en PC, 16 en móvil), 12 avisos de peligro sonados y sin errores.
 - T3: 18 sonidos (54 tomas) medidos con la skill. La primera versión de tajo y mazazo perdía unos 20 dB en el altavoz de un móvil por ser casi todo grave; rehecha, pierde 0-8 dB. Página probada en móvil y PC, sin errores. **Nadie los ha oído aún.**
+
+## Segunda vuelta (28 dic 2026)
+**Daniel:** «no hay sonidos nuevos», «los VFX son malísimos los que hay ahora».
+
+- **Error del agente:** entregar otra prueba en vez de meter los sonidos en el juego, y dar por buenos los efectos mirándolos sueltos y sin el filtro de papel. Los efectos se juzgan en pelea.
+- **Sonidos:** 157 nuevos, con 92 grabaciones CC0 (`tools/audio/juego.py`). En `audio/sfx/` hay 169 archivos y 1,3 MB; al empezar se bajan unos 430 KB y la voz de cada bicho, la primera vez que aparece.
+- **Efectos:** las «hojas rojas» eran un fallo: `addDecal` leía la hoja de dibujos como si tuviera 8 filas y tiene 12. Además, el filtro de papel ponía borde negro a los efectos y los volvía todos del mismo rojo. Detalle en [vfx-tinta](vfx-tinta.md).
+- **Comprobado:** pruebas unitarias, 16 `verify-*.mjs` y `verify-voces.mjs`, nueva. Con 90 enemigos, el paso de voces y pisadas cuesta 0,002 ms.
+- **Gafas simuladas (IWER):** `verify-xr.mjs` y `verify-xr-efectos.mjs` bien.
+- **Sin probar:** Android, iPhone, gafas de verdad y los fps. Nadie los ha oído: el agente solo mide.
