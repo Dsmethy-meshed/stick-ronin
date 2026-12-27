@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T14:10:00+01:00
+timestamp: 2026-12-27T15:58:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-27T14:10:00+01:00
 
 ---
 
-## Ahora mismo · La bandada de la ofuda (en `dev`, 27 dic 2026, Claude Code)
+## Ahora mismo · Efectos de cada arma como en las láminas (en `dev`, 27 dic 2026, Claude Code)
+- **Daniel:** lámina del kanabō en seis versiones, «prosigue con el resto de armas» y «haz de nuevo el modelado del kanabō». Ficha: [vfx-tinta](../ftd/vfx-tinta.md).
+- **Construido:** arcos abiertos con el filo que quema, mazazo con grietas de luz, un remate por rareza y una firma por arma. Yumi, tanegashima y shuriken estrenan estela. Kanabō nuevo. La estela de nitō y kama ya no sale a trozos.
+- **No tocado:** daño, alcance, ritmo, animaciones, botones, el kanabō del Ō-oni, la ofuda y `main`.
+- **Sin probar:** Android, gafas de verdad y una sala con otra persona.
+- **Aviso:** los números están en `FORM` y `look` (`src/engine/ink-vfx.js`). Pasa `verify-laminas.mjs`, `verify-tinta.mjs`, `verify-destellos.mjs` y `verify-estela.mjs`.
+- **Siguiente paso exacto:** Que Daniel vea el kanabō nuevo y las láminas de cada arma en el móvil y diga cuál retocar (la katana y el kanabō siguen su lámina; las demás, la misma idea). Y que pruebe la ofuda: si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos. Falta que se pruebe el joystick en el iPhone que fallaba. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).
+
+## Antes · La bandada de la ofuda (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** talismanes que giran a tu alrededor, que los básicos lanzan y que vuelven; en común casi hay que apuntar, y mejorar el arma da más talismanes, más seguimiento y más básicos montado. Ficha: [ofuda-equilibrio](../ftd/ofuda-equilibrio.md).
 - **Construido:** 3, 4, 5 o 6 talismanes girando según la rareza. Toques 1 · 1 · todos. El que acierta vuelve; el que falla tarda más. Montado, 3, 4, 5 o 6 básicos antes de bajarte. La Legendaria Letal baja de 230 a 176 contra uno y de 1005 a 629 en grupo; la común queda casi igual.
 - **No tocado:** segundos de la montura, cargado, estilos, martillos, las demás armas, botones y `main`.
