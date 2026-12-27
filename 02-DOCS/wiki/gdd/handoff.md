@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T23:30:00+01:00
+timestamp: 2026-12-27T23:45:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-27T23:30:00+01:00
 
 ---
 
-## Ahora mismo · El rōnin tiene peso al moverse, fase 1 (en `dev`, 27 dic 2026, Claude Code)
+## Ahora mismo · Sonidos más agradables: mezcla hecha, falta elegir estilo (en `dev`, 27 dic 2026, Claude Code)
+- **Daniel:** regenerar los sonidos y los efectos para que gusten más, con skills y herramientas. Aprobó el plan. Ficha: [sonidos-y-vfx](../ftd/sonidos-y-vfx.md).
+- **Construido:** en las hordas suenan como mucho 16 voces en móvil y 24 en PC, y el peligro se oye siempre. Los avisos de enemigos, los premios, los menús y los compañeros ya no comparten sonido con tu carga (89 usos repartidos). El cofre pasa por la misma mezcla.
+- **No tocado:** las grabaciones (aún son las de antes), los efectos visuales (ya estaban rehechos en tinta), daño, ritmo, botones y `main`.
+- **Sin probar:** Android, iPhone y gafas. El agente mide, pero no oye.
+- **Aviso:** un sonido nuevo necesita su fila en `SFX_MANIFEST` y en `SFX_MIX` (`src/engine/sfx.js`). Pasa `tests/unit/sfx.test.js`.
+- **Siguiente paso exacto:** que Daniel escuche la prueba de 6 sonidos en 3 estilos y elija. Después, rehacer todos en ese estilo (T4 de la ficha; herramientas en `tools/audio/`). Sigue pendiente lo del apartado de abajo.
+
+## Antes · El rōnin tiene peso al moverse, fase 1 (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** traer la forma de moverse de su proyecto de zombis, adaptada al estilo de aquí. Aprobó el diseño: [ronin-peso-y-transiciones](../sdd/specs/ronin-peso-y-transiciones.md).
 - **Construido:** el giro coge y suelta velocidad; cabeza y pecho se adelantan y el cuerpo se tumba hacia dentro. Giro de 90°: 0,27 s (antes 0,35). De 30°: 0,28 s (antes 0,15). Los pies patinan menos en curva. `?peso=0` deja el giro de antes para comparar.
 - **No tocado:** velocidad, arranque, frenada, dash, salto, ataques, daño, botones y `main`. Disparando el arco, el giro es el de siempre.
