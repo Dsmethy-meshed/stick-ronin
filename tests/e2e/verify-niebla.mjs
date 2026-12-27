@@ -84,20 +84,28 @@ const rest = (async () => {
 /* 4 · la niebla se queda en el terreno: al subir a un tejado o a una copa no sube contigo; en las terrazas sí la hay */
 const high = (async () => {
   const p = await start({ viewport: { width: 320, height: 220 } });
-  for (const m of [0, 1, 2, 3, 4]) {
+  for (const m of [0, 2, 3, 4]) {
     const r = await p.ev(`setMap(${m});wave=6;zs.length=0;__mode(1,1);const big=b=>b!==GROUND&&!b.edge&&(b.x1-b.x0)*(b.z1-b.z0)>5,C=b=>[(b.x0+b.x1)/2,b.y1,(b.z0+b.z1)/2],free=q=>Math.abs(groundAt(q[0],q[1]+.3,q[2])-q[1])<.05&&mapIn(q[0],q[2],1);
-     const roofs=(MAP===1?FOR.tops.map(t=>[t[0],groundAt(t[0],t[1]+.4,t[2]),t[2]]):BOXES.filter(b=>big(b)&&(MAP===0?!b.ter&&b.y1-tH((b.x0+b.x1)/2,(b.z0+b.z1)/2)>2:b.roof&&!b.walk&&b.y1>2.6)).map(C)).filter(free),
+     const roofs=(BOXES.filter(b=>big(b)&&(MAP===0?!b.ter&&b.y1-tH((b.x0+b.x1)/2,(b.z0+b.z1)/2)>2:b.roof&&!b.walk&&b.y1>2.6)).map(C)).filter(free),
       floor=(MAP===0?TOWN.T.filter(b=>!b.cave):MAP>1?BOXES.filter(b=>big(b)&&b.walk&&b.y1>1):[]).map(C).filter(free);
      let gap=99,off=0;for(const q of roofs)gap=Math.min(gap,q[1]-mistBase(...q));for(const q of floor)off=Math.max(off,Math.abs(q[1]-mistBase(...q)));
      /* y de verdad, dibujando: de la calle a lo alto */
      const q=roofs.sort((a,b)=>b[1]-a[1])[0];MSB=null;const go=(y,n)=>{P.x=q[0];P.y=y;P.z=q[2];for(let i=0;i<n;i++){placeCamera();if(!i)draw();nightView()}return NIGHT.base};const lo=mistBase(...q),a=go(lo,2),b=go(q[1],90);return{n:roofs.length,f:floor.length,gap,off,lo,a,b,y:q[1],err:window.__errs.n}`);
     check(`mapa ${m}: en lo alto la niebla se queda abajo`, r.n >= 2 && r.gap > 1 && Math.abs(r.b - r.lo) < 0.05 && r.y - r.b > 1.5 && r.err === 0, `${r.n} sitios altos, el que menos ${r.gap.toFixed(1)} m por encima · a ${r.y.toFixed(1)} m, niebla a ${r.b.toFixed(1)}`);
-    if (m !== 1) check(`mapa ${m}: en terrazas y cubiertas sigue habiendo niebla`, r.f >= 2 && r.off < 0.06, `${r.f} sitios · desvío ${r.off.toFixed(2)}`);
+    check(`mapa ${m}: en terrazas y cubiertas sigue habiendo niebla`, r.f >= 2 && r.off < 0.06, `${r.f} sitios · desvío ${r.off.toFixed(2)}`);
   }
   await p.close();
 });
+/* 5 · Islas de los cerezos (mapa 1): siempre de día, aunque la noche esté encendida (Daniel aprobó el plano así, 27 dic 2026) */
+const day = (async () => {
+  const p = await start({ viewport: { width: 320, height: 220 } });
+  await p.waitForFunction(() => { window.__e('MAP!==1&&setMap(1)'); return window.__e('CER.ready'); }, null, { timeout: 30000 });
+  const r = await p.ev(`wave=6;zs.length=0;__run(5);const now=performance.now(),clk=performance.now,rnd=Math.random;performance.now=()=>now;Math.random=()=>.5;__mode(0,1);placeCamera();draw();__px();const a=__px();__mode(1,1);draw();const b=__px(),on=mistOn();performance.now=clk;Math.random=rnd;setMap(0);__mode(1,1);const city=mistOn();return{on,city,a:a.lum,b:b.lum,gl:b.gl,err:window.__errs.n}`);
+  check('mapa 1 (islas): siempre de día, y la noche vuelve al salir', r.on === false && r.city === true && Math.abs(r.a - r.b) < 0.02 && r.a > 0.3 && r.gl === 0 && r.err === 0, JSON.stringify(r));
+  await p.close();
+});
 
-await Promise.all([maps([0, 1, 2]), maps([3, 4]), eyes(0, 3), eyes(1, 3), eyes(2, 3), rest, high()]);
+await Promise.all([maps([0, 2]), maps([3, 4]), day(), eyes(0, 3), eyes(1, 3), eyes(2, 3), rest, high()]);
 check('sin errores en la página', O.errs.length === 0, O.errs.slice(0, 3).join(' | '));
 await O.close();
 end();

@@ -26,16 +26,17 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-27 23:45",
-    updatedBy: "Claude Code — mezcla de sonido (en dev)",
+    updatedAt: "2026-12-27 23:59",
+    updatedBy: "Claude Code — islas de los cerezos, mapa nuevo (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
 
   handoff: {
-    whereWeLeftOff: "Sonido: en las hordas hay tope de voces y el peligro se oye siempre; los avisos, premios y menús ya no comparten sonido con tu carga (en dev). Las grabaciones siguen siendo las de antes hasta que Daniel elija estilo. El rōnin tiene peso al moverse: gira con inercia y la cabeza y el pecho se adelantan (en dev, sin probar en Android; ?peso=0 deja el giro de antes). En la Mesa AR ya se ven los efectos nuevos, la noche de niebla y los ojos rojos, y pesan menos (en dev, sin probar en gafas de verdad). La lógica del juego cuesta entre un 11 y un 47 % menos por paso, con la partida idéntica, y la niebla se queda abajo al subir a un tejado (en dev). Hay una ambientación nueva para probar: noche con niebla, efectos que brillan y ojos rojos en todos los enemigos; se apaga en Ajustes (en dev). Los efectos de todas las armas siguen las láminas de Daniel y las doce armas tienen modelo e icono nuevos, igual que lo que se lanza, las armas del suelo y el kanabō del Ō-oni (en dev). En la ofuda los talismanes giran a tu alrededor: el básico los lanza, el que acierta vuelve y la rareza da más y con más seguimiento (en dev). La montura se acaba al básico 3, 4, 5 o 6 según la rareza, que la lanza contra el enemigo, o al acabar el tiempo: 8 s en Legendaria, antes sin límite (en dev). El especial de la ofuda monta un animal de papel distinto por dios, con el rōnin sentado (en dev). Arreglados el joystick que se quedaba empujando en iPhone y la grulla que no acababa al abrir el menú (en dev). La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
-    nextExactStep: "Que Daniel compare en su Android el giro con peso y con ?peso=0, y diga si le molesta al esquivar. Después, arranque y media vuelta con animación propia (r2-10, fases 2 y 3). Que Daniel pruebe la Mesa AR en las Quest con ?ardebug=1 y diga los fps y si la noche y los efectos se ven bien. Que Daniel juegue en su Android a la oleada 6 y a la 15 y diga si va más fluido, y si le gusta que la niebla se quede abajo. Que Daniel pruebe la noche de niebla en el móvil y diga si la quiere fija, solo para algunos mapas o fuera, y si va fluida. Sigue pendiente: que vea los modelos y los efectos nuevos de cada arma y diga cuál retocar, que pruebe la ofuda (si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos) y el joystick en el iPhone que fallaba. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
+    whereWeLeftOff: "El bosque de sakura es ahora las Islas de los cerezos: cuatro islas sobre las nubes con vacío de verdad y árboles rehechos (en dev, sin probar en un móvil de verdad). Sonido: en las hordas hay tope de voces y el peligro se oye siempre; los avisos, premios y menús ya no comparten sonido con tu carga (en dev). Las grabaciones siguen siendo las de antes hasta que Daniel elija estilo. El rōnin tiene peso al moverse: gira con inercia y la cabeza y el pecho se adelantan (en dev, sin probar en Android; ?peso=0 deja el giro de antes). En la Mesa AR ya se ven los efectos nuevos, la noche de niebla y los ojos rojos, y pesan menos (en dev, sin probar en gafas de verdad). La lógica del juego cuesta entre un 11 y un 47 % menos por paso, con la partida idéntica, y la niebla se queda abajo al subir a un tejado (en dev). Hay una ambientación nueva para probar: noche con niebla, efectos que brillan y ojos rojos en todos los enemigos; se apaga en Ajustes (en dev). Los efectos de todas las armas siguen las láminas de Daniel y las doce armas tienen modelo e icono nuevos, igual que lo que se lanza, las armas del suelo y el kanabō del Ō-oni (en dev). En la ofuda los talismanes giran a tu alrededor: el básico los lanza, el que acierta vuelve y la rareza da más y con más seguimiento (en dev). La montura se acaba al básico 3, 4, 5 o 6 según la rareza, que la lanza contra el enemigo, o al acabar el tiempo: 8 s en Legendaria, antes sin límite (en dev). El especial de la ofuda monta un animal de papel distinto por dios, con el rōnin sentado (en dev). Arreglados el joystick que se quedaba empujando en iPhone y la grulla que no acababa al abrir el menú (en dev). La ofuda lanza figuras de papel, una por dios, con el borde de su rareza (en dev). El arma suelta destellos según su rareza y su afilado, y la legendaria Divina y la Terrorífica tienen efectos propios (en dev). Los efectos dejan ver la pelea y cada acción sale del color de su bendición (en dev). Todos los efectos están rehechos en tinta, con el estilo de la lámina de Daniel, iguales en el juego y en el editor (en dev). Las ocho armas cuerpo a cuerpo tienen posturas de carga, golpes cargados y picados nuevos (en dev). El yumi dispara con cuerpo de arquero, con la arquera de Lost Ark como referencia (en dev). El rōnin tiene cuerpo y manos nuevos que se doblan bien, y combos nuevos en las siete armas cuerpo a cuerpo (en dev). La katana tiene tres tajos nuevos, exagerados y sin postura congelada, para que Daniel los pruebe en dev. El rōnin anda por las paredes y sube solo a los tejados (en dev, a petición de Daniel). Fase R2 empezada en dev. Recibir un golpe tiene postura propia según la dirección y la fuerza, y la estela de la espada sale curva. R1 cerrada por Daniel.",
+    nextExactStep: "Que Daniel juegue las Islas de los cerezos (dojo → «Ir a las islas») y diga qué árbol, isla o puente retocar y si caer se siente justo. Que Daniel compare en su Android el giro con peso y con ?peso=0, y diga si le molesta al esquivar. Después, arranque y media vuelta con animación propia (r2-10, fases 2 y 3). Que Daniel pruebe la Mesa AR en las Quest con ?ardebug=1 y diga los fps y si la noche y los efectos se ven bien. Que Daniel juegue en su Android a la oleada 6 y a la 15 y diga si va más fluido, y si le gusta que la niebla se quede abajo. Que Daniel pruebe la noche de niebla en el móvil y diga si la quiere fija, solo para algunos mapas o fuera, y si va fluida. Sigue pendiente: que vea los modelos y los efectos nuevos de cada arma y diga cuál retocar, que pruebe la ofuda (si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos) y el joystick en el iPhone que fallaba. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).",
     builtNow: [
+      "2026-12-27 · Claude Code: Islas de los cerezos, mapa nuevo con la lámina de Daniel: aldea, pagoda, huertos y un árbol casa con dos balcones, unidos por puentes. Caer quita un 10 % de vida; los enemigos que tiras al vacío mueren. Sustituye al bosque de sakura.",
       "2026-12-27 · Claude Code: Peso al moverse: el giro coge y suelta velocidad, la cabeza y el pecho se adelantan, el cuerpo se tumba en la curva y los pies patinan menos.",
       "2026-12-27 · Claude Code: Mesa AR: los efectos nuevos se ven en las gafas (salían 45 veces más grandes y se recortaban), con noche de niebla y ojos rojos en los cinco mapas. Más ligeros: las armas del suelo, en 2 llamadas de dibujo.",
       "2026-12-27 · Claude Code: Lógica del juego más ligera: un 45 % menos por paso en la ciudad y un 33-40 % en el bosque, con la partida idéntica. La niebla se queda en la calle cuando subes a un tejado.",
@@ -424,7 +425,7 @@ window.ROADMAP_DATA = {
       title: "Rendimiento móvil",
       subtitle: "Fluido en Android con hordas grandes.",
       status: "pending",
-      gate: "45–60 fps en el Android de Daniel en la oleada 15 del bosque.",
+      gate: "45–60 fps en el Android de Daniel en la oleada 15 de las islas.",
       metrics: [
         "≥45 fps con unos 90 enemigos",
         "Sin tirones al morir muchos a la vez"
@@ -436,7 +437,7 @@ window.ROADMAP_DATA = {
           tag: "Rendimiento",
           status: "pending",
           owner: "Daniel + Agente",
-          notes: "Oleadas 6 y 15, bosque y Fragua. Decide qué se optimiza."
+          notes: "Oleadas 6 y 15, islas y Fragua. Decide qué se optimiza."
         },
         {
           id: "r4-2",
@@ -691,6 +692,15 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-27 23:59",
+      agent: "Claude Code",
+      phase: "Mapa nuevo a petición de Daniel",
+      done: "Islas de los cerezos (mapa 1): trazado con vacío real, terreno, casas, pagoda y árboles de Blender, puentes y barco de sculta. Los enemigos cruzan puentes y suben a los balcones sin caerse. Tronco de hebras y copa de ramilletes pintados. Textos, dojo, Info y Mesa AR al día. En móvil simulado, el doble de fps que la ciudad.",
+      notDone: "Sin probar en un móvil ni en gafas de verdad. El bosque de sakura y el editor de mapas en Blender quedan retirados. Nada en main.",
+      next: "Que Daniel lo juegue (dojo → «Ir a las islas») y diga qué retocar y si caer se siente justo.",
+      files: ["index.html", "src/engine/cerezos.js", "src/engine/sumie-post.js", "src/engine/xr-table.js", "models/cerezos/", "models/src/cerezos/", "tests/unit/cerezos.test.js", "tests/e2e/verify-cerezos.mjs", "02-DOCS/wiki/ftd/mapa-islas-cerezos.md"]
+    },
     {
       date: "2026-12-27 23:45",
       agent: "Claude Code",

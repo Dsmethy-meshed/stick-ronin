@@ -27,7 +27,7 @@ Survivor 3D de stickmans con armas japonesas, en tinta sumi-e (blanco, negro y r
 
 ## 3. Bucle de juego
 1. **Partida:** eliges 2 armas en la armería y juegas oleadas. Entre oleadas hay cartas Kago, forja y tienda. Cada 5 oleadas sale un jefe. Las bajas llenan la barra 箱: cada vez que se llena aparece un cofre con un objeto pasivo 道具; dos objetos de la misma pareja a nivel 3 te transforman (Henge). Desde la oleada 10 la dificultad sube más rápido (`KG.late`).
-2. **Meta:** al morir, el oro va al árbol del rōnin. Superar la oleada 20 abre el bosque de sakura y el prestigio.
+2. **Meta:** al morir, el oro va al árbol del rōnin. Superar la oleada 20 abre las islas de los cerezos y el prestigio.
 
 ## 4. Combate (decisiones vigentes)
 - **Un solo botón para especial y dash (8 dic 2026):**

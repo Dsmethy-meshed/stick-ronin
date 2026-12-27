@@ -50,6 +50,10 @@
 - Editor: «Arcos» y «Pies» van siempre puestos, porque el juego siempre los usa.
 
 ## 27 dic 2026
+- El mapa 1 son cuatro islas flotantes según la lámina de Daniel; sustituye al bosque de sakura. El vacío es de verdad: caer quita un 10 % de vida y los enemigos que caen mueren (Daniel).
+- Andando no te caes nunca, tú ni los enemigos: solo con salto, dash, especial o un golpe (decidido por el agente, para que en el móvil no sea un castigo).
+- En las islas siempre es de día, aunque la noche de niebla esté encendida.
+- El editor de mapas en Blender se retira: solo editaba el bosque. No se borra.
 - La niebla de la noche se queda en el suelo: al subir a un tejado o a una copa no sube contigo (Daniel). Arriba queda un velo fino.
 - Una mejora de rendimiento de la lógica solo se queda si la misma partida, con la misma semilla, sale idéntica y gana más que el ruido (15 %).
 - Efectos de las armas según las láminas de Daniel: arco abierto con el filo que quema; la rareza añade cosas al borde y cada arma tiene su firma. Los anillos cerrados quedan para los enemigos.

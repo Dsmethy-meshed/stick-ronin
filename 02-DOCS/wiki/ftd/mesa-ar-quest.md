@@ -217,7 +217,7 @@ Evidencia (emulador IWER, no las gafas):
 
 - Vitest 139/139. `verify-all.mjs`: 4 apps, 0 errores.
 - `verify-xr.mjs` sin fallos: escaneo simulado, dibujar, toda la mesa, jugar desde 4 lados, barrido de cabeza en 7 posturas, 3 zooms y 2 mapas con las mismas mallas del escenario.
-- Llamadas de dibujo, dos ojos: 182 de lejos (antes ~658) y ~152 en zoom medio. Bosque: hasta 238 llamadas y 655k triángulos, lo más pesado.
+- Llamadas de dibujo, dos ojos: 182 de lejos (antes ~658) y ~152 en zoom medio. Bosque (retirado el 27 dic 2026): hasta 238 llamadas y 655k triángulos, lo más pesado. Las islas que lo sustituyen apoyan en la mesa el suelo de las islas, no el vacío (`hooks.base`).
 - Capturas en `tests/e2e/shots/`: `xr-01b-zona`, `xr-05-zoom-*`, `xr-06-borde`, `xr-07-bosque`.
 - **Sin probar en las gafas:** escaneo real, fps, popping con la cabeza de verdad y rendimiento del humo.
 

@@ -57,3 +57,7 @@
 # dependencias de desarrollo y capturas temporales de pruebas
 node_modules/
 tests/e2e/shots/
+
+# Islas de los cerezos: salidas intermedias (se rehacen con los generadores)
+models/src/cerezos/.build/
+__pycache__/

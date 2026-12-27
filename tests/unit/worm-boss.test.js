@@ -85,6 +85,16 @@ describe('SRWorm — Ōmukade 大百足 Procedural Boss', () => {
     expect(mid.legR.knee.every(Number.isFinite)).toBe(true);
   });
 
+  it('crawlHead slides along the map edge only with slideBounds (narrow bridges), and never leaves it', () => {
+    const go = (slideBounds) => {
+      const h = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
+      for (let i = 0; i < 60; i++) { h.vx = -0.6; h.vz = 5; crawlHead(h, 1 / 60, { inBoundsFn: (x) => x >= -0.1, slideBounds, wantClimb: false }); expect(h.x).toBeGreaterThanOrEqual(-0.1); }
+      return h.z;
+    };
+    expect(go(true)).toBeGreaterThan(4.5);
+    expect(go(false)).toBeLessThan(1.5);
+  });
+
   it('crawlHead slides along a wall when it must not climb, and never enters the box', () => {
     const pillar = { x0: -1.5, x1: 1.5, z0: -1.5, z1: 1.5, y0: 0, y1: 6 };
     const W = world([pillar]);

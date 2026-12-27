@@ -175,10 +175,10 @@ async function main() {
     await page.screenshot({ path: path.join(shotsDir, '01-juego-azoteas.png') });
     console.log('[E2E] Saved 01-juego-azoteas.png');
 
-    // Open Dojo -> switch to Bosque de Sakura -> close Dojo
+    // Open Dojo -> switch to Islas de los cerezos -> close Dojo
     await page.click('#bDojo');
     await sleep(250);
-    const sakuraBtn = page.locator('#dojo button', { hasText: /Bosque|Sakura/i }).first();
+    const sakuraBtn = page.locator('#dojo button', { hasText: /islas/i }).first();
     await sakuraBtn.click();
     await sleep(300);
     if (await page.locator('#dojo .dh [data-d="close"]').isVisible()) {
@@ -186,8 +186,8 @@ async function main() {
     }
     await sleep(800);
 
-    await page.screenshot({ path: path.join(shotsDir, '02-juego-bosque-sakura.png') });
-    console.log('[E2E] Saved 02-juego-bosque-sakura.png');
+    await page.screenshot({ path: path.join(shotsDir, '02-juego-islas-cerezos.png') });
+    console.log('[E2E] Saved 02-juego-islas-cerezos.png');
 
     // Open Pause -> Ajustes -> Gráficos (integrated Sumi-e shader controls), test toggling Sumi-e off & back on, and check Sonido/Controles tabs
     await page.keyboard.press('Escape');

@@ -83,10 +83,10 @@ ok(r.map === 2 && r.w === 7 && r.ok && r.vis, 'guardar y continuar en el puerto'
 r = await ev(`const s=JSON.parse(localStorage.getItem(MT.key));return{f20:s.f20}`);
 ok(r.f20 === 1, 'el desbloqueo del puerto se guarda en META', r);
 
-/* cambiar 0→2→1→0 deja la ciudad y el bosque como estaban */
-r = await ev(`clearSave();const o=[];for(const m of [0,2,1,0,2,0]){setMap(m);__at(m===0?[0,-2]:[0,2]);zs.length=0;waveQueue=4;waveSpawnT=0;yokaiT=spiderT=raidT=1e9;__run(90);
+/* cambiar 0→2→1→0 deja la ciudad y las islas como estaban */
+r = await ev(`clearSave();const o=[];for(const m of [0,2,1,0,2,0]){setMap(m);__at(m===0?[0,-2]:m===1?[CER.L.start[0],CER.L.start[2]]:[0,2]);zs.length=0;waveQueue=4;waveSpawnT=0;yokaiT=spiderT=raidT=1e9;__run(90);
   const bx=BOXES.length===MAP_BOX[m].length&&MAP_BOX[m].every(b=>BOXES.includes(b));
-  o.push({m,map:MAP,bx,n:zs.length,town:!!TOWN.g&&TOWN.g.visible===(m===0),forest:!FOREST||FOREST.visible===(m===1),pto:PUERTO.visible===(m===2),pl:__ok(P.x,P.y,P.z,.25),lv:+PTO.lvl.toFixed(2)})}
+  o.push({m,map:MAP,bx,n:zs.length,town:!!TOWN.g&&TOWN.g.visible===(m===0),forest:!CEREZOS||CEREZOS.visible===(m===1),pto:PUERTO.visible===(m===2),pl:__ok(P.x,P.y,P.z,.25),lv:+PTO.lvl.toFixed(2)})}
  zs.length=0;return o`);
 ok(r.every((q) => q.map === q.m && q.bx && q.town && q.forest && q.pto && q.pl && q.lv < 0), 'cambiar de mapa 0→2→1→0→2→0 deja cada mapa bien', r);
 
@@ -94,9 +94,9 @@ ok(r.every((q) => q.map === q.m && q.bx && q.town && q.forest && q.pto && q.pl &
 r = await ev(`META.p20=1;META.f20=0;KARM.map=0;const s=[];for(let i=0;i<3;i++){KGH.mapT();s.push(KARM.map)}META.f20=1;const t=[];for(let i=0;i<3;i++){KGH.mapT();t.push(KARM.map)}kgHide();state='play';return{s,t}`);
 ok(r.s.join() === '1,0,1' && r.t.join() === '2,0,1', 'el botón del mapa recorre los mapas abiertos', r);
 
-/* desbloqueo: superar la oleada 20 en el bosque lo abre; en la ciudad no */
+/* desbloqueo: superar la oleada 20 en las islas lo abre; en la ciudad no */
 r = await ev(`META.f20=0;setMap(0);wave=20;mtWave();const c=META.f20|0;setMap(1);wave=20;mtWave();const f=META.f20|0;const s=JSON.parse(localStorage.getItem(MT.key));setMap(0);wave=1;return{c,f,saved:s.f20|0}`);
-ok(r.c === 0 && r.f === 1 && r.saved === 1, 'la oleada 20 del bosque abre el puerto y se guarda', r);
+ok(r.c === 0 && r.f === 1 && r.saved === 1, 'la oleada 20 de las islas abre el puerto y se guarda', r);
 
 /* dojo: deja mirar los tres mapas sin ganarlos y subir la marea a mano */
 r = await ev(`META.f20=0;startDojo();setMap(0);openDojo();const m=[];const btn=d=>({target:{closest:()=>({dataset:{d}})}});for(let i=0;i<4;i++){dojoAct(btn('map'));m.push(MAP)}

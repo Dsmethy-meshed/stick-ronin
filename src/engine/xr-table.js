@@ -2571,6 +2571,8 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     } else if (a === 'up' || a === 'down') T.liftBy(a === 'up' ? cfg.liftStep : -cfg.liftStep);
     else T.replace();
   }
+  /* altura del suelo del mapa que se apoya en la mesa: 0, salvo en las islas, que flotan (27 dic 2026) */
+  const baseY = () => (hooks.base ? hooks.base() : 0);
   function startPlay(xf, ref) {
     const Z = ZN.Z;
     T.zone = { w: Z.w, d: Z.d, yaw: Z.yaw };
@@ -2588,6 +2590,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     const h = halfNow(),
       b = hooks.bound();
     T.board.center = followCenter(T.board.center, hooks.focus(), 10, 10, h, b, followOn(T.followMode, Math.min(...h), b), edgeMargin(h));
+    T.board.center[1] = baseY();
     makeAnchor(xf, ref, null);
     hooks.onPlaced && hooks.onPlaced();
   }
@@ -2703,6 +2706,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     const who = hooks.focus();
     T.board.center = followCenter(T.board.center, T.held ? T.board.center : fon || T.followMode !== false ? who : T.board.center, dt, cfg.followK, turnedHalf(half, T.rot), bound, fon || T.followMode === false, edgeMargin(half));
     if (!T.held && !T.placing) T.board.center = keepIn(T.board.center, who, half, bound, T.rot);
+    T.board.center[1] = baseY(); // el mapa puede haber cambiado
 
     /* temblor: mueve un poco el tablero, nunca la cabeza (mareo) */
     const sk = (hooks.shake ? hooks.shake() : 0) * cfg.shakeK * T.board.scale;
@@ -2720,7 +2724,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       ge = 1 - Math.pow(1 - T.grow, 3);
     T.half = [half[0] * ge, half[1] * ge];
     const see = hooks.see && !T.placing ? hooks.see() : null;
-    const pl = clipPlanes(c, T.half, -bd - 0.2, see ? see.p : who, T.rot, see ? see.r : 0);
+    const pl = clipPlanes(c, T.half, c[1] - bd - 0.2, see ? see.p : who, T.rot, see ? see.r : 0);
     if (!T.planes) T.planes = Array.from({ length: pl.length }, () => new THREE.Plane());
     renderer.clippingPlanes = T.planes;
     for (let i = 0; i < pl.length; i++) {

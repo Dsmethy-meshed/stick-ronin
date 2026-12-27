@@ -7,6 +7,8 @@ timestamp: 2026-12-01T00:00:00Z
 ---
 # Mapas editables en Blender
 
+> **Retirado el 27 dic 2026** con el bosque de sakura: el juego ya no lee `?mapa=`.
+
 ## Qué pide Daniel (1 dic 2026)
 Tocar la escena en Blender y moverse rápido por ella con el personaje. «Dale con plan del addon»: aprobado el plan por fases; no se rehace el juego en un motor.
 

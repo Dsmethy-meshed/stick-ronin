@@ -187,6 +187,7 @@ export function crawlHead(h, dt, {
   groundBox = null,
   bound = 39,
   inBoundsFn = null,
+  slideBounds = false,
   wantClimb = true,
   radius = 0.7,
   climbSpeed = 5.5,
@@ -199,9 +200,17 @@ export function crawlHead(h, dt, {
   let nx = h.x + (h.vx || 0) * dt;
   let nz = h.z + (h.vz || 0) * dt;
   if (inBoundsFn && !inBoundsFn(nx, nz)) {
-    nx = h.x;
-    nz = h.z;
-    out.blocked = true;
+    // slideBounds: resbala por el borde (puentes estrechos); sin él, o si no puede, se para
+    const zFirst = Math.abs(h.vz || 0) >= Math.abs(h.vx || 0);
+    const okX = slideBounds && nx !== h.x && inBoundsFn(nx, h.z);
+    const okZ = slideBounds && nz !== h.z && inBoundsFn(h.x, nz);
+    if (okZ && (zFirst || !okX)) nx = h.x;
+    else if (okX) nz = h.z;
+    else {
+      nx = h.x;
+      nz = h.z;
+      out.blocked = true;
+    }
   }
 
   // Remate de la trepada: a menos de un escalón del borde, se sube encima

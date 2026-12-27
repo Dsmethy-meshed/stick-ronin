@@ -683,7 +683,7 @@ try {
       let cut = 0; // descartadas por la cámara común: debe ser 0 siempre
       const walk = (o, env) => {
         if (!o.visible) return;
-        env = env || o.name === 'CIUDAD' || o.name === 'BOSQUE';
+        env = env || o.name === 'CIUDAD' || o.name === 'CEREZOS';
         if (o.isMesh && o.layers.mask & 1) {
           if (o.frustumCulled && !F.intersectsObject(o)) cut++;
           else if (env) out.push(o.id + ':' + (o.userData.arT ? o.count : ''));
@@ -739,7 +739,7 @@ try {
   st.errs === 0 ? ok('0 errores en window.__errs') : fail('__errs: ' + JSON.stringify(st.last));
   await page.screenshot({ path: path.join(shotsDir, 'xr-04-fuera.png') });
 
-  /* segunda entrada: habitación sin escanear (se lanza el escaneo una vez) y mapa del bosque elegido dentro de AR */
+  /* segunda entrada: habitación sin escanear (se lanza el escaneo una vez) y mapa de las islas elegido dentro de AR */
   {
     const r = await page.evaluate(async () => {
       const F = XRFrame.prototype, D = Object.getOwnPropertyDescriptor(F, 'detectedPlanes');
@@ -765,14 +765,14 @@ try {
     await page.waitForFunction(() => XRS.grow >= 1, null, { timeout: 60000 }).catch(() => {});
     await page.evaluate(() => { XRS.setScale((XRS.range.min + XRS.range.max) / 2); const b = XRS.board.pos, d = window.__xrd; d.position.set(b[0], b[1] + 0.6, b[2] + 0.95); d.quaternion.set(-0.3, 0, 0, 0.954); });
     await frames(60);
-    await page.screenshot({ path: path.join(shotsDir, 'xr-07-bosque.png') });
+    await page.screenshot({ path: path.join(shotsDir, 'xr-07-islas.png') });
     const q = await page.evaluate(() => ({ st: XRS.stats(), stage: XRS.stage, vis: XRS.dbgVis() }));
-    q.stage === 'play' && q.vis.sky === false && q.vis.halo < 0.3 ? ok('bosque en la mesa: ' + q.st.calls + ' llamadas, ' + (q.st.tris / 1000).toFixed(0) + 'k triángulos, sin cielo flotando por la habitación') : fail('bosque: ' + JSON.stringify(q));
-    await sweep('bosque');
+    q.stage === 'play' && q.vis.sky === false && q.vis.halo < 0.3 ? ok('islas en la mesa: ' + q.st.calls + ' llamadas, ' + (q.st.tris / 1000).toFixed(0) + 'k triángulos, sin cielo flotando por la habitación') : fail('islas: ' + JSON.stringify(q));
+    await sweep('islas');
     await page.evaluate(() => { XRS.hold(false); XRS.exit(); });
     await page.waitForTimeout(700);
     const z = await page.evaluate(() => ({ ...XRS.dbgVis(), errs: XRS.dbg().errs, last: XRS.dbg().last }));
-    z.sky && !z.city && !z.box && z.halo > 1 && z.errs === 0 ? ok('al salir, el bosque vuelve a tener cielo y la ciudad sigue oculta') : fail('salir del bosque: ' + JSON.stringify({ ...z, lp: await page.evaluate(() => ({ p: XRS.lastPress, st: XRS.dbg().state, kgo: XRS.dbg().kgo })) }));
+    z.sky && !z.city && !z.box && z.halo > 1 && z.errs === 0 ? ok('al salir, las islas vuelven a tener cielo y la ciudad sigue oculta') : fail('salir de las islas: ' + JSON.stringify({ ...z, lp: await page.evaluate(() => ({ p: XRS.lastPress, st: XRS.dbg().state, kgo: XRS.dbg().kgo })) }));
   }
 } finally {
   await browser.close();

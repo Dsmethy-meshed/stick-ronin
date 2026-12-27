@@ -20,7 +20,7 @@ status: agreed-v4
 | **R1 · Editor** | Lo que ves es lo que hace el juego, y se maneja con el dedo. | Daniel retoca un ataque en Android y se ve igual en el juego |
 | **R2 · Animaciones** | Pegar, moverse y recibir golpes tiene vida. | Daniel dice que ya no es soso |
 | **R3 · Dificultad** | Correr no basta y el árbol no regala las primeras oleadas. | Daniel dice que ya no es fácil y que las muertes son justas |
-| **R4 · Rendimiento** | Fluido con hordas grandes. | 45–60 fps en su Android, oleada 15 del bosque |
+| **R4 · Rendimiento** | Fluido con hordas grandes. | 45–60 fps en su Android, oleada 15 de las islas |
 | **R5 · Después** | Botones, metas largas, Mesa AR y contenido nuevo. | Se decide al cerrar R3 |
 
 ## Qué pasó con las fases anteriores

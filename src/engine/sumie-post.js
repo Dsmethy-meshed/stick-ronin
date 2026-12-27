@@ -14,6 +14,8 @@
 export const SUMIE_LS_KEY = 'sumie_cfg_v2';
 /* viveza final del color de los efectos (1 = la suya). «Puro B/N/R» (colorKeep 0) los deja sin color, como promete su nombre */
 export const SUMIE_FX_KEEP = 1.5;
+/* alfa con la que un material de hojas o flores se da a conocer: demasiado cerca de 1 para contar como efecto */
+export const SUMIE_LEAF = 0.984;
 
 export const SUMIE_DEFAULTS = {
   on: 1,
@@ -180,6 +182,7 @@ float linD(vec2 uv){
   return (2.0 * uNear * uFar) / max(0.0001, (uFar + uNear - z * (uFar - uNear)));
 }
 float lum(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
+float leafK(float a){ return step(0.008, 1.0 - a) * step(1.0 - a, 0.0195); }
 
 void main(){
   vec2 px = 1.0 / max(vec2(1.0), uRes);
@@ -204,8 +207,9 @@ void main(){
   vec3 monoWash = mix(uPaper, uInk, a);
 
   // Preserve scene hue gently (higher automatically in Bosque de Sakura so pink blossoms & lanterns glow like an ukiyo-e print!)
-  float effKeep = max(uColorKeep, uSakuraMode * 0.62);
-  vec3 tintedWash = mix(monoWash, col * (0.45 + 0.65 * tq), effKeep);
+  // Islas de los cerezos (27 dic 2026): acuarela clara, como la lámina; las flores (leafK) conservan todo su rosa
+  float effKeep = max(uColorKeep, uSakuraMode * mix(0.86, 1.0, leafK(src.a)));
+  vec3 tintedWash = mix(monoWash, col * mix(0.45 + 0.65 * tq, 0.8 + 0.3 * tq, uSakuraMode), effKeep);
   vec3 c = mix(col, tintedWash, uWashMix);
 
   // Efectos (26 dic 2026): el color de la bendición sobrevive al papel. Dejan su huella en el alfa (ver fxMask);
@@ -215,9 +219,11 @@ void main(){
   float orange = smoothstep(0.08, 0.24, (col.g - col.b) / max(0.02, hi - lo));
   c += (col - vec3(L)) * step(0.001, fx) * max(0.0, fx - (1.0 - uWashMix + uWashMix * effKeep) * min(1.0, fx));
 
+  // Hojas y flores (27 dic 2026): sus materiales dejan el alfa en 0,984 (SUMIE_LEAF); su contorno es de su propio color, no tinta negra
+  // En las islas de los cerezos el umbral del rojo es más alto: los marrones de la madera y el rosa en sombra salían granates
   // Selective vermilion red preservation (scarf, blood, crimson sun, danger cues)
   float mx = max(col.g, col.b);
-  float redness = clamp((col.r - mx * 1.22) * 3.2, 0.0, 1.0) * step(0.12, col.r) * (1.0 - min(1.0, fx) * orange);
+  float redness = clamp((col.r - mx * mix(1.22, 1.75, uSakuraMode)) * 3.2, 0.0, 1.0) * step(0.12, col.r) * (1.0 - min(1.0, fx) * orange);
   vec3 rc = mix(uRed, uRed * 0.45, clamp(1.0 - L * 1.6, 0.0, 1.0));
   c = mix(c, rc, redness * uRedK);
 
@@ -233,12 +239,13 @@ void main(){
     float dd = linD(uv - vec2(0.0, o.y));
     float g = max(abs(dl + dr - 2.0 * dc), abs(du + dd - 2.0 * dc)) / max(dc, 0.001);
     float e = smoothstep(uEdgeTh, uEdgeTh * 2.2, g);
-    float ll = lum(texture2D(tCol, uv - vec2(o.x, 0.0)).rgb);
-    float lr = lum(texture2D(tCol, uv + vec2(o.x, 0.0)).rgb);
-    e = max(e, smoothstep(0.24, 0.48, abs(ll - lr)) * 0.55);
+    vec4 cl = texture2D(tCol, uv - vec2(o.x, 0.0));
+    vec4 cr = texture2D(tCol, uv + vec2(o.x, 0.0));
+    float leaf = max(leafK(src.a), max(leafK(cl.a), leafK(cr.a)));
+    e = max(e, smoothstep(0.24, 0.48, abs(lum(cl.rgb) - lum(cr.rgb))) * 0.55 * (1.0 - leaf));
     e *= 1.0 - smoothstep(45.0, 110.0, dc);
     e *= smoothstep(0.14, 0.44, nz.g + 0.25);
-    c = mix(c, uInk, e * 0.88);
+    c = mix(c, mix(uInk, c * vec3(0.62, 0.46, 0.52), leaf), e * mix(0.88, 0.6, leaf));
   }
 
   // Clean paper sky (unless Sakura mode keeps its lila-paper sky)
