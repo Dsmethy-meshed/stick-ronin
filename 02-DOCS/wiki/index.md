@@ -13,6 +13,7 @@
 - FTD el editor enseña lo que hace el juego (R1): `ftd/editor-fiel-al-juego.md` (registro en `raw/worklog/2026-12-23-r1-editor.md`)
 - FTD el rōnin con esqueleto y animaciones de Mixamo: `ftd/ronin-esqueleto-mixamo.md` (registro en `raw/worklog/2026-12-23-ronin-esqueleto-mixamo.md`)
 - FTD joystick bloqueado en iPhone y límite de la montura (8 s, de 3 a 6 básicos): `ftd/joystick-y-grulla.md` (registro en `raw/worklog/2026-12-27-joystick-y-grulla.md`)
+- FTD noche de niebla, ambientación opcional con brillo y ojos rojos: `ftd/noche-de-niebla.md` (registro en `raw/worklog/2026-12-27-noche-de-niebla.md`)
 - FTD monturas de papel según el dios del especial: `ftd/monturas-papel.md` (registro en `raw/worklog/2026-12-27-monturas-papel.md`)
 - FTD la bandada, básico de la ofuda (talismanes que giran, vuelven y persiguen según la rareza; medidas): `ftd/ofuda-equilibrio.md` (registro en `raw/worklog/2026-12-27-bandada-ofuda.md`)
 - FTD talismanes de papel según el dios y la rareza: `ftd/talismanes-papel.md` (registro en `raw/worklog/2026-12-26-talismanes-papel.md`)
