@@ -48,7 +48,7 @@ Cifras marcadas con (p) = propuesta.
 
 - [x] **T1 · Mezcla.** En `src/engine/sfx.js`: tope de voces (p: 16 en móvil, 24 en PC) y por familia, prioridad (peligro y daño propio > esquiva y ejecución > golpes > aire), bajada breve del resto en los momentos grandes, y el cofre dentro del mismo motor. Los avisos siguen en el deslizador «Movimiento y avisos»: no hace falta otro. *Hecho cuando:* una prueba lanza 100 golpes en un segundo, no se pasa del tope y el aviso de peligro suena siempre.
 - [x] **T2 · Un sonido por significado.** Los 89 usos de `ready` y `charge`, repartidos: `charge` y `ready` (tu carga), `peril` (te van a pegar), `omen` (llega algo), `prize` (premio), `tap` (menú), `ally` (compañero) y `spell` (poder). De momento comparten grabación; la propia llega en T4. *Hecho cuando:* ningún aviso de enemigo comparte sonido con algo tuyo.
-- [ ] **T3 · Prueba de escucha.** Tajo, golpe, esquiva perfecta, salto, peligro y premio en 3 estilos: **A** seco y natural, **B** tinta y madera (suave, con taiko), **C** arcade con pegada. Una página con el sonido actual al lado.
+- [x] **T3 · Prueba de escucha.** Tajo, golpe, esquiva perfecta, salto, peligro y premio en 3 estilos: **A** seco y natural, **B** tinta y madera (suave, con taiko), **C** arcade con pegada. Una página con el sonido actual al lado.
 - [ ] **PUERTA 1 · Daniel elige estilo.**
 - [ ] **T4 · Todos los sonidos.** Lo que más se repite, con 4-6 tomas. *Hecho cuando:* pico ≤ -1 dBTP; cada familia dentro de ±2 LUFS; golpes con el pico antes de 30 ms (p); cortes con menos del 60 % por encima de 2,5 kHz (p); menos de 700 KB en total (p); procedencia en `audio/sfx/LICENSES.md`.
 - [ ] **T7 · Todo lo relacionado.** Editor (mismos sonidos), Ajustes, textos de ayuda, `CLAUDE.md`, `roadmap-data.js`, `handoff.md` y `?v=` de los archivos.
@@ -71,3 +71,4 @@ T4 espera a la puerta 1.
 ## Evidencia
 - Volumen, pico y brillo de `audio/sfx/*.mp3` con ffmpeg y numpy.
 - T1-T2: `npm test` 670 de 670, `verify-all.mjs` y `verify-c2.mjs` bien. Horda real de 47 enemigos: 14 voces a la vez como mucho (tope 24 en PC, 16 en móvil), 12 avisos de peligro sonados y sin errores.
+- T3: 18 sonidos (54 tomas) medidos con la skill. La primera versión de tajo y mazazo perdía unos 20 dB en el altavoz de un móvil por ser casi todo grave; rehecha, pierde 0-8 dB. Página probada en móvil y PC, sin errores. **Nadie los ha oído aún.**

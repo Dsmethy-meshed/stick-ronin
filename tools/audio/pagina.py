@@ -39,8 +39,8 @@ for k, (cue, vol) in HOY.items():
     D.append({'id': k, 'name': TXT[k][0], 'note': TXT[k][1], 's': s})
 m = float(np.mean(nivel['hoy']) / np.mean(nivel['n']))   # mismo volumen medio que hoy: que no gane el más fuerte
 for d in D:
-    for e in 'abc':
-        d['s'][e]['g'] = round(m, 3)
+    for e in d['s']:   # todo por debajo de 0 dB para que la página no sature
+        d['s'][e]['g'] = round((d['s'][e]['g'] if e == 'hoy' else m) / max(1, m), 3)
 h = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pagina.html'), encoding='utf8').read()
 open(salida, 'w', encoding='utf8', newline='\n').write(h.replace('/*DATOS*/null', json.dumps(D, ensure_ascii=False)))
 print(salida, os.path.getsize(salida) // 1024, 'KB · ganancia', round(m, 2))
