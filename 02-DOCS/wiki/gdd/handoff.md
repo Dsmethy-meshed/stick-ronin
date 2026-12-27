@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T18:10:00+01:00
+timestamp: 2026-12-27T18:36:28+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -24,7 +24,7 @@ timestamp: 2026-12-27T18:10:00+01:00
 
 ## Antes · Efectos de cada arma como en las láminas (en `dev`, 27 dic 2026, Claude Code)
 - **Daniel:** lámina del kanabō en seis versiones, «prosigue con el resto de armas» y «haz de nuevo el modelado del kanabō». Ficha: [vfx-tinta](../ftd/vfx-tinta.md).
-- **Construido:** arcos abiertos con el filo que quema, mazazo con grietas de luz, un remate por rareza y una firma por arma. Yumi, tanegashima y shuriken estrenan estela. Modelo nuevo de las doce armas (`src/engine/armas.js`), de lo que se lanza y de los iconos, con el estilo del kanabō; el del Ō-oni también es nuevo, más gordo y con pinchos. El arma del suelo sigue siendo un palito. La estela de nitō y kama ya no sale a trozos.
+- **Construido:** arcos abiertos con el filo que quema, mazazo con grietas de luz, un remate por rareza y una firma por arma. Yumi, tanegashima y shuriken estrenan estela. Modelo nuevo de las doce armas (`src/engine/armas.js`), de lo que se lanza y de los iconos, con el estilo del kanabō; el del Ō-oni también es nuevo, más gordo y con pinchos. Las armas del suelo son su silueta, del color de la rareza (`src/engine/siluetas.js`, generado con `tools/armas/siluetas.mjs`). La estela de nitō y kama ya no sale a trozos.
 - **No tocado:** daño, alcance, ritmo, animaciones, botones, la ofuda y `main`.
 - **Sin probar:** Android, gafas de verdad y una sala con otra persona.
 - **Aviso:** los números están en `FORM` y `look` (`src/engine/ink-vfx.js`). Pasa `verify-laminas.mjs`, `verify-tinta.mjs`, `verify-destellos.mjs` y `verify-estela.mjs`.
