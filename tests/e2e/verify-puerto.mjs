@@ -61,6 +61,11 @@ r = await ev(`const out=[];__at([0,2]);wave=1;RUN.kg.tanW=1;/* zombis normales: 
   out.push({tr:m<1.8?0:tr,k,s:+(i/60).toFixed(1),m:+m.toFixed(1),from:[+q[0].toFixed(1),+q[1].toFixed(1)],at:[+e.x.toFixed(1),+e.y.toFixed(1),+e.z.toFixed(1)]})}zs.length=0;return out`);
 ok(r.every((q) => q.m < 1.8 && q.s < 30), 'los zombis llegan desde 8 puntos lejanos en menos de 30 s', r);
 
+/* 27 dic 2026: los corpulentos (28 cm de radio; el camino deja 25) se quedaban empujando la esquina del farol de piedra si llegaban parados */
+r = await ev(`const out=[];__at([0,2]);for(const s of [1,1.06,1.12,1.18]){zs.length=0;waveQueue=5;waveSpawnT=1e9;yokaiT=spiderT=raidT=1e9;addZombie(-9.25,.3825,-9.7825-.25*s,false);const e=zs[0];e.zt=null;e.spawnT=0;e.speed=2.6;e.s=s;e.r=.25*s;e.h=1.8*s;
+  const z0=e.z;for(let i=0;i<45;i++){e.x=-9.25;e.y=.3825;e.z=z0;e.vx=e.vy=e.vz=0;e.navT=time+3;P.inv=1;P.x=0;P.z=2;step()}/* parado, con el camino ya calculado */let i=0,m=1e9;for(;i<60*15;i++){P.hp=P.hpMax;P.inv=1;P.x=0;P.z=2;P.vx=P.vz=0;e.skT=0;step();m=Math.min(m,Math.hypot(e.x-P.x,e.z-P.z));if(m<1.7)break}out.push([s,+(i/60).toFixed(1),+m.toFixed(1)])}zs.length=0;return out`);
+ok(r.every((q) => q[2] < 1.8), 'ninguno se queda empujando la esquina de un farol', r);
+
 /* marea carmesí: sube en las oleadas múltiplo de 5 y frena a quien está dentro */
 r = await ev(`zs.length=0;state='play';waveBreak=0;__at([0,2]);const lv=w=>{wave=w;PTO.w=-1;PTO.lvl=SRPUERTO.TIDE.low;waveQueue=50;waveSpawnT=1e9;yokaiT=spiderT=raidT=1e9;__run(60*9);zs.length=0;return+PTO.lvl.toFixed(2)};
  const l4=lv(4),l6=lv(6),l5=lv(5),l10=lv(10);

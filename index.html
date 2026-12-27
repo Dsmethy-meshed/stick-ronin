@@ -3761,7 +3761,9 @@ function navStep(e,dxz,wx,wz){
  const q=NAV.ok&&PHYS.navNext(e.x,e.y,e.z);if(!q){e.navL=0;return null}
  e.navL=q[2]*.5;if(e.navL>NAV.far)e.navR=time+4;let x=q[0]-e.x,z=q[1]-e.z,l=Math.hypot(x,z)||1;x/=l;z/=l;
  /* si choca con algo y el hueco queda a un lado, primero se aparta */
- const n=e.hitN;if(n&&n[1]===0){const k=x*n[0]+z*n[2],a=x-n[0]*k,b=z-n[2]*k,m=Math.hypot(a,b);if(k<0&&m>.2){x=a/m;z=b/m}}
+ const n=e.hitN;if(n&&n[1]===0){const k=x*n[0]+z*n[2],a=x-n[0]*k,b=z-n[2]*k,m=Math.hypot(a,b);if(k<0&&m>.2){x=a/m;z=b/m}
+  /* de frente, pero solo roza la esquina (el camino deja 25 cm a cada lado y los corpulentos miden 28): sale por el lado que asoma. Parado, se quedaba empujándola (27 dic 2026) */
+  else if(k<0&&e.hitBox){const c=e.hitBox,s=n[0]?(e.z>c.z1?1:e.z<c.z0?-1:0):e.x>c.x1?1:e.x<c.x0?-1:0;if(s){x=n[0]?0:s;z=n[0]?s:0}}}
  return[x+(wx||0),z+(wz||0)]}
 function updateZombies(){
  if(NAV.want>=tick&&NAV.want<=tick+30)NAV.ok=PHYS.navTo(P.x,groundAt(P.x,P.y+.3,P.z),P.z,NAV.max);

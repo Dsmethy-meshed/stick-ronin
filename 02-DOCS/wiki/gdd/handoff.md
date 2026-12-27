@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-27T13:15:00+01:00
+timestamp: 2026-12-27T14:10:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -18,7 +18,7 @@ timestamp: 2026-12-27T13:15:00+01:00
 - **Construido:** 3, 4, 5 o 6 talismanes girando según la rareza. Toques 1 · 1 · todos. El que acierta vuelve; el que falla tarda más. Montado, 3, 4, 5 o 6 básicos antes de bajarte. La Legendaria Letal baja de 230 a 176 contra uno y de 1005 a 629 en grupo; la común queda casi igual.
 - **No tocado:** segundos de la montura, cargado, estilos, martillos, las demás armas, botones y `main`.
 - **Sin probar:** Android, fps en móvil, gafas de verdad y una sala con otra persona.
-- **Fallo de antes, sin arreglar:** en el puerto, un zombi que sale por el oeste a veces se atasca en (−9,2, −10,1). `verify-puerto.mjs` falla por eso 1 de cada 10 veces, también con la versión anterior.
+- **Zombi atascado, arreglado (mismo día):** el camino deja 25 cm a cada lado y los zombis corpulentos miden hasta 29. Si uno quedaba parado rozando una esquina de frente, la empujaba para siempre. `navStep` lo saca ahora por el lado que asoma. Había 14 esquinas así en la ciudad, el bosque y el eclipse, y el farol de piedra del puerto; quedan 0. Prueba en `verify-puerto.mjs`.
 - **Aviso:** los números están en `OFU` y `CRN`. Pasa `verify-bandada.mjs`, `verify-dedos.mjs` y `verify-talismanes.mjs`, y mide con `tools/equilibrio/basicos.mjs`.
 - **Siguiente paso exacto:** Que Daniel pruebe la ofuda en el móvil: si se entiende que los talismanes vuelven, si la común se siente torpe y si montado bastan 3, 4, 5 y 6 básicos. Y que vea las nueve monturas y diga cuáles retocar (el jabalí y la carpa ya los aprobó). Falta que se pruebe el joystick en el iPhone que fallaba. Con sus láminas: katana y demás armas. Después, r2-7 (2 o 3 cámaras para que elija) y r2-8. No publicar en main: Daniel dijo «solo dev» (27 dic).
 
