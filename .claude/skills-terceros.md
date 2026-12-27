@@ -23,5 +23,8 @@ Copiadas el 26 nov 2026 desde GitHub. Revisadas antes de instalar: sin red, sin 
 | `threejs-game-ui-designer` | [majidmanzarpour/threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) | `8286774` | MIT |
 | `threejs-aaa-graphics-builder` | [majidmanzarpour/threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) | `8286774` | MIT |
 | `threejs-debug-profiler` | [majidmanzarpour/threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) | `8286774` | MIT |
+| `sound-effects` | [owoevan-dev/sfx-skill](https://github.com/owoevan-dev/sfx-skill) | `d03796a` | MIT |
 | `balance-check` | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | `abc0de7` | MIT |
 | `roguelike-game-designer` | [Hanjo92/roguelike-game-designer-skill](https://github.com/Hanjo92/roguelike-game-designer-skill) | `3605336` | MIT |
+
+`sound-effects` se añadió el 27 dic 2026. Trae scripts Python; solo usan la red si se pide la descarga de grabaciones CC0 de FSD50K (GitHub o Zenodo, con suma de comprobación).
