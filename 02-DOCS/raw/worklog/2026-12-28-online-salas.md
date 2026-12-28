@@ -1,0 +1,7 @@
+# 2026-12-28 · Online y salas
+
+- **Qué:** las salas conectan con datos móviles, 1 contra 1 y todos contra todos en cinco mapas, Asedio con mapa, dificultad y 1-4 jugadores, y milisegundos en la sala.
+- **Por qué:** lo pidió Daniel. Los relevos gratuitos de PeerJS ya no existen y el dibujo fallaba en cada partida entre jugadores.
+- **Archivos:** `index.html`, `src/engine/net-link.js`, `src/engine/sala.js`, `scripts/build-engine.mjs`, `tests/unit/net-link.test.js`, `tests/unit/sala.test.js`, `tests/e2e/verify-salas.mjs`, `tests/e2e/verify-asedio.mjs`.
+- **Resultado:** en `dev` (e9c84c8 y bc46f61). 701 pruebas unitarias, `verify-all`, `verify-salas` y `verify-asedio` pasan. Sin probar con dos móviles de verdad.
+- **Siguiente:** Asedio entre amigos.

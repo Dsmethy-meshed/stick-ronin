@@ -22,6 +22,7 @@
 - FTD talismanes de papel según el dios y la rareza: `ftd/talismanes-papel.md` (registro en `raw/worklog/2026-12-26-talismanes-papel.md`)
 - FTD Hero VFX con EffekseerForWebGL (sustituido por `ftd/vfx-tinta.md`): `ftd/hero-vfx-effekseer.md`
 - Especificaciones: `sdd/specs/` — ronin-peso-y-transiciones (aprobada; fase 1 construida, plan en `sdd/plans/ronin-peso-fase1.md`), ronin-foot-ik (pendiente de aprobar), editor-navegacion (pantalla construida; faltan A4-A6), ramas-dev-main, estilos-ryu (12 estilos construidos; `sdd/verifications/estilos-ryu-2026-11-30.md`; registro en `raw/worklog/2026-11-30-progreso-bosque-estilos.md`)
+- FTD salas online: conexión con datos móviles, 1 contra 1, todos contra todos y Asedio a medida (28 dic 2026): `ftd/salas-online.md`
 - FTD sonidos más agradables: voces de los bichos, pisadas según el suelo, mezcla para hordas y un sonido por significado (28 dic 2026): `ftd/sonidos-y-vfx.md`
 - Planes: `sdd/plans/` — mesa-ar-inmersion (escaneo, zona, zoom, popping y borde del mapa en el Quest; construido, falta probar en las gafas; acta en `sdd/verifications/mesa-ar-inmersion-2026-12-13.md`), ronin-foot-ik (borrador), editor-navegacion
 - FTD: `ftd/`

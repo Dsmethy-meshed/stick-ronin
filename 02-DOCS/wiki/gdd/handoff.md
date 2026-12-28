@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-28T02:00:00+01:00
+timestamp: 2026-12-28T13:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,16 @@ timestamp: 2026-12-28T02:00:00+01:00
 
 ---
 
-## Ahora mismo · Voces de los bichos, pisadas y efectos rehechos (en `dev`, 28 dic 2026, Claude Code)
+## Ahora mismo · Salas online con datos móviles, modos y mapas (en `dev`, 28 dic 2026, Claude Code)
+- **Daniel:** arreglar el online, Asedio con dificultad y de 1 a 4 jugadores, 1 contra 1 y todos contra todos eligiendo mapa, y que funcione con datos móviles. Ficha: [salas-online](../ftd/salas-online.md).
+- **Construido:** dos caminos de conexión (directo y relevo cifrado) que se eligen solos y vuelven tras un corte. Sala con modo, mapa y milisegundos de cada uno. 1 contra 1 a 5 bajas y todos contra todos a 10, en los cinco mapas. Asedio con mapa, 4 dificultades y 1-4 jugadores. Arreglado el fallo que dejaba de dibujar en las partidas entre jugadores.
+- **No construido:** el Asedio entre amigos; los compañeros siguen siendo la máquina.
+- **No tocado:** partida normal, botones de combate y `main`.
+- **Sin probar:** dos móviles de verdad, con datos o con zona wifi.
+- **Aviso:** las reglas de la sala están en `src/engine/sala.js` y la conexión en `src/engine/net-link.js`. Pasa `verify-salas.mjs` y `verify-asedio.mjs`.
+- **Siguiente paso exacto:** Asedio entre amigos (T7 de la ficha). Siguen pendientes los apartados de abajo.
+
+## Antes · Voces de los bichos, pisadas y efectos rehechos (en `dev`, 28 dic 2026, Claude Code)
 - **Daniel:** «generar sonidos de los bichos que aparecen, las pisadas sobre madera de los tejados o sobre los adoquines» y «los VFX son malísimos». Fichas: [sonidos-y-vfx](../ftd/sonidos-y-vfx.md) y [vfx-tinta](../ftd/vfx-tinta.md).
 - **Construido:** 157 sonidos nuevos. Cada bicho tiene voz al aparecer, atacar y morir; las pisadas cambian con el suelo (adoquín, madera, tierra, agua) y los onis pisan fuerte. Golpes, avisos, premios y menús también son nuevos; solo quedan los cortes de espada. Tajo nuevo: pincelada negra con filo blanco. Fogonazo al acertar y mucha menos sangre.
 - **No tocado:** daño, alcance, ritmo, animaciones, botones y `main`.

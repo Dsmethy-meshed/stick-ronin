@@ -73,3 +73,8 @@
 - La rodilla nunca pasa hacia atrás: la regla está en `SRRIG.solve` y vale para todas las animaciones.
 - Los efectos siguen la lámina de tinta de Daniel. Salen de `SRINK`, iguales en el juego y en el editor.
 - Effekseer sale del juego y se borra del repositorio (Daniel dijo que sí).
+
+## 28 dic 2026
+- Las salas usan servidores MQTT públicos como relevo, con lo enviado cifrado con el código de la sala. Sin cuentas ni claves guardadas.
+- Entre jugadores se puede elegir cualquier mapa; en el Asedio, solo los abiertos.
+- En el Asedio entre amigos mandará el anfitrión.

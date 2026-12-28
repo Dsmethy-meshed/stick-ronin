@@ -102,7 +102,7 @@ Versión publicada: **v1.9 (23 dic 2026)**, en GitHub Pages: repositorio `Dsmeth
 | `models/` | Modelos 3D: `ronin.glb` (protagonista, 22 huesos + 10 de ayuda, hasta 4 por vértice, `ZM_4` con cuaterniones duales; malla de `tools/malla_ronin.py` y manos de `tools/puno.py`, ficha `02-DOCS/wiki/ftd/ronin-deformaciones.md`; `player.glb` es el anterior y ya no se carga), `zombie.glb`/`oni.glb` (+ LOD1/LOD2 troceados en 11 piezas rígidas independientes con tapas de corte carmesí mediante `tools/slice_parts.py`, modo rápido `ZM_RIGID` de 1 hueso por vértice y cabezas 3D decapitables), `zmodel.js`, `src/` y `tools/prep_tripo.py`. |
 
 Servicios externos que usa el juego:
-- **PeerJS 1.5.4** (jsdelivr) para el multijugador WebRTC. Con `?bc=1` usa BroadcastChannel para probar en local.
+- **PeerJS 1.5.4** para el camino directo (WebRTC) y **servidores MQTT públicos** (HiveMQ, EMQX) como relevo cifrado cuando no se puede ir directo, como con datos móviles (`engine/net-link.js`). Con `?bc=1` usa BroadcastChannel para probar en local.
 - **Ranking:** Google Apps Script `https://script.google.com/macros/s/AKfycbwB36PZrlqC5Rz6z1eIVKgliHAo6LobhkVDa8JLKvHVfVlh1vEZuni2rf7wWfY-g7hrQw/exec`. `submitScore` no envía desde localhost.
   - Solo se usa desde `*.github.io` (main). Desde el enlace de pruebas de `dev` o localhost se guarda solo en el dispositivo.
   - Sentry marca el entorno como `github`, `claude` o `dev` según el dominio.
@@ -287,17 +287,17 @@ Sustituyó a la forja vieja (bolsa, huecos, metal). Desde el 28 nov 2026 hay una
 - Prueba en el juego real: `node tests/e2e/verify-c2.mjs`.
 
 ### Multijugador (`NET`)
-- PeerJS con el anfitrión como relevo.
+- El anfitrión reparte los mensajes. **Conexión (28 dic 2026):** `SRNET` (`src/engine/net-link.js`), dos caminos a la vez: directo ⚡ y relevo 📡. **Salas:** `SRSALA` (`src/engine/sala.js`, reglas puras), `CFG` (lo elegido por el anfitrión), `CFGN` (lo recibido), `mpLobby`, `mpSolo`, `mpMs`, `mpSpots`. Modos `duel` (1 contra 1), `ffa` y `siege`; `MODES_ON` dice cuáles salen en la sala. Ficha `02-DOCS/wiki/ftd/salas-online.md`; pruebas `verify-salas.mjs` y `verify-asedio.mjs`.
 - **Cacería (PvP):**
   - Armas en el suelo con menú ✔/✖ sobre el botón especial. Desde el 27 nov 2026 traen bendiciones (`item.bl=[{ka,lv}]`, `huntBless`): por cuartos de partida 1·2·2·3 bendiciones de nivel 1·2·3·4 (tabla `HB`). El atacante manda `bl` en el mensaje `hit` (`hbAttack`: +5 % de daño por nivel, crítico lunar, robo de vida de Inari); el golpeado se aplica los estados en su móvil (`hbHit`/`hbTick`: quemadura, lentitud, rayo, herida, controles al revés, empuje). Los estados viajan en `st.fx` y el brillo del arma en `st.bk` (`hbDraw`). Una sola arma: solo se coge al empezar y tras reaparecer (`NET.canPick`); vivo te quedas con ella (menú 🔒, ⇄ desactivado en la Cacería).
   - Parry que lanza al rival, con 1 s de recarga. Anti-machaque (27 nov 2026): ventana `HUNT.win` 0,18 s; si vuelves a pulsar antes de `HUNT.mash` (0,35 s) solo `HUNT.mashWin` 0,05 s; si la ventana se acaba sin parar nada, `P.parryLock` 0,45 s sin poder intentarlo. Solo fuera de Kago (`!kgOn()`).
   - Flechas con 0,1 s de retraso, desviables atacando (menos los ataques cargados).
-- **Asedio (cooperativo):** de momento solo con 3 bots IA (`SIEGE`, `botStep`, `siegeAI`).
+- **Asedio (cooperativo):** con mapa, dificultad (`SRSALA.DIF`) y 1-4 jugadores; de momento los compañeros son bots IA (`SIEGE`, `botStep`, `siegeAI`).
   - Los enemigos atacan al objetivo más cercano.
   - Revivir: estar 1,5 s encima del caído.
-  - **Misma progresión que el modo normal (10 dic 2026, a petición de Daniel):** `kgReal()` (= `!TRAIN||TRAIN.siege`) sustituye a `!TRAIN`/`!SIEGE.on` en lo que es progresión. `siegeStart` abre la armería (`kgArmeria`, sin mapa, prestigio, salida ni retos; botón «🏯 EMPEZAR EL ASEDIO»), siempre en la Ciudad de la montaña. Hay forja con piedras y armas del suelo de la forja normal (`fjOnKill`, una junto a ti al superar cada oleada; `siegePickSpawn` ya no se llama), menas, cofres 箱, orbe del kami, martillos (oleadas 4, 9, 14, 19), trato del oni y tienda (oleadas múltiplo de 5), oro 🪙 y recursos para el árbol (`mtWave` al superar oleada, `mtEnd` en `siegeEnd` abre el árbol; `siegeStop` ingresa con `mtBank`), bonos del árbol (`mtOn`), bajas para desbloquear armas y logros. No hay prestigio, islas ni bestiario (salen todos los enemigos de `siegeWaveList`).
+  - **Misma progresión que el modo normal (10 dic 2026, a petición de Daniel):** `kgReal()` (= `!TRAIN||TRAIN.siege`) sustituye a `!TRAIN`/`!SIEGE.on` en lo que es progresión. `siegeStart` abre la armería (`kgArmeria`, sin mapa, prestigio, salida ni retos; botón «🏯 EMPEZAR EL ASEDIO»), en el mapa elegido en `mpSolo`. Hay forja con piedras y armas del suelo de la forja normal (`fjOnKill`, una junto a ti al superar cada oleada; `siegePickSpawn` ya no se llama), menas, cofres 箱, orbe del kami, martillos (oleadas 4, 9, 14, 19), trato del oni y tienda (oleadas múltiplo de 5), oro 🪙 y recursos para el árbol (`mtWave` al superar oleada, `mtEnd` en `siegeEnd` abre el árbol; `siegeStop` ingresa con `mtBank`), bonos del árbol (`mtOn`), bajas para desbloquear armas y logros. No hay prestigio, islas ni bestiario (salen todos los enemigos de `siegeWaveList`).
   - Zombis con ×`KG.siegeHp` de vida; los golpes de los bots hacen daño fijo (`kgAbs`, mata en `KG.botHits` golpes) y no activan tus bendiciones.
-  - Jefe cada 3 oleadas, por turnos: Karura, Ō-oni y Ōmukade.
+  - Jefe cada 3 oleadas, por turnos: Karura, Ō-oni y Ōmukade; en la Fragua, Ō-oni, Shuten-dōji y Karura; en el Puerto y el Eclipse, Karura y Ō-oni.
   - Apariciones comprobadas en la ciudad (jugador, bots, sala y Cacería caen fuera de cajas y dentro del borde); `spawnYokai` pasa por `mapPull` y las armas de la Cacería (`mpPickSpawn`) solo caen dentro del mapa y fuera de las cajas.
 
 ---
