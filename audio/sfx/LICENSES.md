@@ -13,99 +13,95 @@ Los cortes de espada (`swish`, `spin`, `slice`, `iai`, `unsheathe`, `sheath`) ha
 
 ## Voces, pisadas y resto de sonidos (28 dic 2026)
 
-Todo lo demás está hecho con `tools/audio/juego.py`: capas de síntesis propia y estas 92 grabaciones de Freesound, todas **CC0 1.0 (Dominio Público)**, sacadas de FSD50K (https://zenodo.org/records/4060432).
+Todo lo demás está hecho con `tools/audio/juego.py`, solo con grabaciones **CC0 1.0 (Dominio Público)**.
+
+Paquetes de **rubberduck** en OpenGameArt.org:
+
+| Paquete | Archivos usados | Fuente |
+|---|---|---|
+| 80 CC0 creature SFX | cute_04, grunt_04, grunt_05, hurt_01, misc_04, misc_05, misc_08, monster_01, monster_05, monster_06, monster_07, roar_02, roar_03, spit_02, troll_01, troll_03 | https://opengameart.org/content/80-cc0-creature-sfx |
+| 80 CC0 creature SFX #2 | attack_03, bug_08, die_02, grunt_07, grunt_09, human_01, human_04, human_05, human_06, human_07, human_08, misc_10, misc_14, misc_17, monster_09, monster_10, monster_14, monster_18, roar_04, roar_05, roar_06, weird_07 | https://opengameart.org/content/80-cc0-creture-sfx-2 |
+| 80 CC0 RPG SFX | creature_roar_01, creature_roar_02, creature_roar_03, item_stone_02, misc_02, spell_01, wood_05 | https://opengameart.org/content/80-cc0-rpg-sfx |
+| 100 CC0 SFX | bell_01, bell_02, door_open, paper_02, switch_01 | https://opengameart.org/content/100-cc0-sfx |
+| 100 CC0 SFX #2 | door_03, hit_01, hit_02, items_01, metal_01, misc_32, switch_02, wood_hit_03 | https://opengameart.org/content/100-cc0-sfx-2 |
+| 40 CC0 water / splash / slime SFX | bubble_01, loop_bubbles_1, slime_06, splash_06, splash_14 | https://opengameart.org/content/40-cc0-water-splash-slime-sfx |
+| 100 CC0 metal and wood SFX | metal_hit_01, metal_hit_02, misc_10, wood_breaking_01, wood_cracking_02, wood_cracking_04, wood_hit_04 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
+
+Y 74 grabaciones de Freesound, sacadas de FSD50K (https://zenodo.org/records/4060432):
 
 | Grabación | Autor | Fuente |
 |---|---|---|
-| Throat 3.wav | Schulze | https://freesound.org/s/23499/ |
-| rujido 3.wav | pepingrillin | https://freesound.org/s/53759/ |
-| rujido dos.wav | pepingrillin | https://freesound.org/s/53760/ |
-| crow1.wav | davidworksonline | https://freesound.org/s/54973/ |
-| Swipe Whoosh | qubodup | https://freesound.org/s/60007/ |
-| Clean Whoosh Sound | qubodup | https://freesound.org/s/60013/ |
-| DOG 5.WAV | smokum | https://freesound.org/s/89213/ |
-| chajchas.wav | MarleneAyni | https://freesound.org/s/89606/ |
-| Explosion.wav | Nbs Dark | https://freesound.org/s/94185/ |
-| Shk3.wav | menegass | https://freesound.org/s/99843/ |
-| Shk6.wav | menegass | https://freesound.org/s/99846/ |
-| Wood_Knocks_2.aif | RutgerMuller | https://freesound.org/s/103999/ |
-| Wooden Door Squeaking Opened Slowly 3.aif | RutgerMuller | https://freesound.org/s/104096/ |
-| Fast Snore .wav | bsmacbride | https://freesound.org/s/108519/ |
-| Dog Whine 4.wav | esperri | https://freesound.org/s/118969/ |
+| Chime2.wav | Neotone | https://freesound.org/s/75337/ |
+| Super Slow Snore.wav | bsmacbride | https://freesound.org/s/108525/ |
+| dog howling.wav | simcotter | https://freesound.org/s/115357/ |
 | kazulaugh.wav | Noscainum | https://freesound.org/s/127032/ |
-| d#2.WAV | stomachache | https://freesound.org/s/130531/ |
+| Necksnap_build.wav | danielrutterfilms | https://freesound.org/s/134025/ |
+| kaak.wav | Calcuttan | https://freesound.org/s/136259/ |
 | Drain glug.wav | majorasflask | https://freesound.org/s/137028/ |
-| Squelch_4.wav | Adam_N | https://freesound.org/s/148972/ |
-| Clearing throat.aif | carroll27 | https://freesound.org/s/151921/ |
+| walking_footsteps_flat_shoes_tile_floor_5.wav | daboy291 | https://freesound.org/s/138093/ |
+| tinkling_brass_bells.wav | mannhawks | https://freesound.org/s/147898/ |
+| Frogs | lepolainyann | https://freesound.org/s/149092/ |
 | Bird-Cry-Spooky8.aif | timgormly | https://freesound.org/s/152715/ |
-| Dog Extended Howl.wav | Jace | https://freesound.org/s/155315/ |
-| Zipper.flac | husky70 | https://freesound.org/s/157288/ |
-| Water splash 4.wav | Adam_N | https://freesound.org/s/164591/ |
 | Water splash 1.wav | Adam_N | https://freesound.org/s/164594/ |
-| Water splash 6.wav | Adam_N | https://freesound.org/s/164595/ |
-| Laugh_old_man_2.wav | Adam_N | https://freesound.org/s/166139/ |
-| Female scream 02 | missozzy | https://freesound.org/s/169811/ |
-| RippingCloth3.wav | FrogPrince79 | https://freesound.org/s/172623/ |
-| RippingCloth1.wav | FrogPrince79 | https://freesound.org/s/172625/ |
-| RippingCloth7.wav | FrogPrince79 | https://freesound.org/s/172627/ |
-| Male Death Scream | EagleClaw | https://freesound.org/s/178313/ |
-| Wood Crack 4 | corkscr3w | https://freesound.org/s/183451/ |
-| Splash-eau-goudron2.wav | rombart | https://freesound.org/s/186747/ |
-| Splash-eau-goudron1.wav | rombart | https://freesound.org/s/186748/ |
-| BodyFall.wav | 000600 | https://freesound.org/s/187136/ |
-| Cat Screams | StormMiguel | https://freesound.org/s/191938/ |
-| Grasshopper01.WAV | ThePriest909 | https://freesound.org/s/209330/ |
-| Grasshopper05.WAV | ThePriest909 | https://freesound.org/s/209331/ |
-| Phased Tubular Bell | ani_music | https://freesound.org/s/209988/ |
-| Cow - Moan 1 - 96kHz.wav | JarredGibb | https://freesound.org/s/233141/ |
-| Cow - Moan 2 - 96kHz.wav | JarredGibb | https://freesound.org/s/233146/ |
-| Pig - Grunt 5 (deep) - 96kHz.wav | JarredGibb | https://freesound.org/s/233173/ |
-| Pig - Grunt and Squeal 4 - 96kHz.wav | JarredGibb | https://freesound.org/s/233177/ |
-| Pig - Multiple Snorts 3 (2 pigs) - 96kHz.wav | JarredGibb | https://freesound.org/s/233182/ |
-| heh heh ha.wav | Reitanna | https://freesound.org/s/241160/ |
-| human male scream 2 | JohnsonBrandEditing | https://freesound.org/s/243376/ |
-| human male scream 4 | JohnsonBrandEditing | https://freesound.org/s/243380/ |
-| Corbeau 2.wav | trouxel | https://freesound.org/s/250094/ |
+| seagull 2 fx.wav | Snapper4298 | https://freesound.org/s/166710/ |
+| Slap_004.wav | jamesabels | https://freesound.org/s/166970/ |
+| Wind Chime (G-006) +.wav | GnoteSoundz | https://freesound.org/s/169853/ |
+| U.S. National Park Service - American Crow.flac | qubodup | https://freesound.org/s/182090/ |
+| grito_mujer4.wav | ritola27 | https://freesound.org/s/220646/ |
+| Girl_Two_Screams.wav | tcrocker68 | https://freesound.org/s/235595/ |
+| laugh12.wav | Reitanna | https://freesound.org/s/241494/ |
+| woosh.wav | freakinbehemoth | https://freesound.org/s/243400/ |
+| gong whirl close 1.wav | thma | https://freesound.org/s/245875/ |
+| floorboards creaking | stondi | https://freesound.org/s/248258/ |
 | Corbeau 1.wav | trouxel | https://freesound.org/s/250095/ |
-| Throat clear 2.mp3 | fattirewhitey | https://freesound.org/s/259513/ |
-| creak7.wav | Reitanna | https://freesound.org/s/264155/ |
-| paving_07c_leathersandals_run.wav | sturmankin | https://freesound.org/s/273112/ |
-| paving_17c_boots_run.wav | sturmankin | https://freesound.org/s/273116/ |
-| wood_17c_boots_run.wav | sturmankin | https://freesound.org/s/273399/ |
-| Bird Flap B 05.wav | Adam_N | https://freesound.org/s/330967/ |
-| Dog_Bark_Agressive.wav | ivolipa | https://freesound.org/s/332176/ |
-| muahaha Evil Laughter | yummie | https://freesound.org/s/332627/ |
-| shell crunch - wide 01.wav | Anthousai | https://freesound.org/s/336619/ |
-| throat_clear_female.wav | merrygreen | https://freesound.org/s/336672/ |
-| clear throat17.wav | Reitanna | https://freesound.org/s/343904/ |
+| BOOMING PUNCHY EXPLOSION - close, big SCHOEPS MK41.wav | misosound | https://freesound.org/s/251759/ |
+| swish whip.wav | blukotek | https://freesound.org/s/254871/ |
+| bird in oostduinen 8 - STE-017.wav | EduFigg | https://freesound.org/s/266352/ |
+| Swing.mp3 | XxChr0nosxX | https://freesound.org/s/268227/ |
+| water splash 1.wav | lwdickens | https://freesound.org/s/269004/ |
+| lino_02c_socks_run.wav | sturmankin | https://freesound.org/s/272539/ |
+| lino_01c_barefeet_run.wav | sturmankin | https://freesound.org/s/272540/ |
+| paving_16c_trekkingshoes_run.wav | sturmankin | https://freesound.org/s/273106/ |
+| wood_10c_startassneakers_run.wav | sturmankin | https://freesound.org/s/273407/ |
+| stray dog.wav | rsn267 | https://freesound.org/s/276085/ |
+| soil_16c_trekkingshoes_run.wav | sturmankin | https://freesound.org/s/278929/ |
+| Sigh_5_Female | Drkvixn91 | https://freesound.org/s/318086/ |
+| Sigh_3_Male_Deep | Drkvixn91 | https://freesound.org/s/318087/ |
+| Sigh_3_Male | Drkvixn91 | https://freesound.org/s/318088/ |
+| Running Dirt Tennis Shoes.wav | worthahep88 | https://freesound.org/s/319225/ |
+| Splash bathroom | cabled_mess | https://freesound.org/s/333351/ |
+| shell crunch - wide 08.wav | Anthousai | https://freesound.org/s/336630/ |
+| Growling Beast | pnthr | https://freesound.org/s/341178/ |
+| hiss2.wav | Reitanna | https://freesound.org/s/343927/ |
 | SCREAMAH.wav | Reitanna | https://freesound.org/s/343954/ |
-| troll heh.wav | Reitanna | https://freesound.org/s/343981/ |
-| Deep Roar Burp.wav | noahpardo | https://freesound.org/s/345731/ |
-| Body fall_04.wav | Adam_N | https://freesound.org/s/346692/ |
-| Body fall_03.wav | Adam_N | https://freesound.org/s/346693/ |
-| 000_crow.wav | konstantinusz | https://freesound.org/s/348192/ |
-| PUNCH-BOXING-01.wav | newagesoup | https://freesound.org/s/348244/ |
-| Coin on coins_03.wav | Adam_N | https://freesound.org/s/349275/ |
-| Coin on coins_07.wav | Adam_N | https://freesound.org/s/349279/ |
-| Frog croaking sound effect | betterchinese | https://freesound.org/s/354132/ |
-| splat.ogg | gprosser | https://freesound.org/s/360942/ |
-| splat2.ogg | gprosser | https://freesound.org/s/361030/ |
-| 01-30 Footsteps, Wood, Barefoot, Running 2.wav | SpliceSound | https://freesound.org/s/369638/ |
-| CreepyLaugh.wav | eurekaliza94 | https://freesound.org/s/370166/ |
-| Dog Shih Tzu Growling 01.wav | Glitchedtones | https://freesound.org/s/372531/ |
+| evil laugh2.wav | Reitanna | https://freesound.org/s/343987/ |
+| Body fall_01.wav | Adam_N | https://freesound.org/s/346695/ |
+| Small dog.wav | apolloaiello | https://freesound.org/s/351876/ |
+| Water Splashes | alegemaate | https://freesound.org/s/364701/ |
+| Female sobbing | MadamVicious | https://freesound.org/s/368388/ |
+| VSH-03-fist-thump-concrete wall-long.wav | newagesoup | https://freesound.org/s/369074/ |
 | Dog Shih Tzu Growling 04.wav | Glitchedtones | https://freesound.org/s/372535/ |
-| Dog Shih Tzu Growling 05.wav | Glitchedtones | https://freesound.org/s/372536/ |
-| Dog Shih Tzu Growling 03.wav | Glitchedtones | https://freesound.org/s/372537/ |
 | frog croak.wav | benjibeastr | https://freesound.org/s/377109/ |
+| Howl_Echo.wav | taure | https://freesound.org/s/380156/ |
+| Fabric Flap.wav | akennedybrewer | https://freesound.org/s/389170/ |
+| Geese-Clean_mixdown.wav | 16coreyn | https://freesound.org/s/389607/ |
 | Crows-Clean_mixdown.wav | 16coreyn | https://freesound.org/s/389609/ |
-| Cry of fear - Man.wav | guamorims | https://freesound.org/s/391362/ |
-| Sword Movement Single 3 | deleted_user_6479820 | https://freesound.org/s/395264/ |
-| Sword Movement Single 2 | deleted_user_6479820 | https://freesound.org/s/395265/ |
-| Very angry cat | locontrario23 | https://freesound.org/s/395917/ |
-| cloves 02.wav | Anthousai | https://freesound.org/s/398880/ |
-| soda - can - crunch 01.wav | Anthousai | https://freesound.org/s/398984/ |
-| SFX_Steps_Gravel_Run.wav | GiocoSound | https://freesound.org/s/401346/ |
-| Live Swoosh_09.wav | s-cheremisinov | https://freesound.org/s/402181/ |
-| open_bottle_gas_1.wav | joseph.larralde | https://freesound.org/s/405425/ |
-| WaterVariations-004.wav | kretopi | https://freesound.org/s/406757/ |
+| Running with leather bag filled with rocks | Ephisus | https://freesound.org/s/391882/ |
+| coins dropped on wood | ssierra1202 | https://freesound.org/s/391951/ |
+| Arrows Fly By.mp3 | DigPro120 | https://freesound.org/s/394004/ |
+| Woosh 7 | ihitokage | https://freesound.org/s/395342/ |
+| Woosh 8 | ihitokage | https://freesound.org/s/395352/ |
+| Woosh 9 | ihitokage | https://freesound.org/s/395353/ |
+| tear3.bi.wav | yotamorimoto | https://freesound.org/s/397449/ |
+| Explosion (Pas).wav | studiomandragore | https://freesound.org/s/401628/ |
+| Simple Swoosh_22.wav | s-cheremisinov | https://freesound.org/s/402194/ |
+| Wood_Bones_Break_Quick_Dry - 01.wav | LamaMakesMusic | https://freesound.org/s/403645/ |
+| footsteps - ice 02.wav | Anthousai | https://freesound.org/s/405633/ |
+| found matress hit.wav | apinasaundi | https://freesound.org/s/405705/ |
 | WaterVariations-020.wav | kretopi | https://freesound.org/s/406775/ |
+| Evil Exhale | Mafon2 | https://freesound.org/s/414693/ |
+| crow call Field recording with zoom h2n | Garuda1982 | https://freesound.org/s/418181/ |
+| Dogs Barking.wav | Mrthenoronha | https://freesound.org/s/420451/ |
+| chimes.wav | MootMcnoodles | https://freesound.org/s/426595/ |
+| dog growls.wav | klangfabrik | https://freesound.org/s/434049/ |
+| Watery.mp3 | mouse85224 | https://freesound.org/s/434570/ |

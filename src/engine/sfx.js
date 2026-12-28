@@ -11,10 +11,10 @@
  * procedural limpio para no quedarse nunca en silencio.
  */
 
-export const SFX_VER = '20261228a';
+export const SFX_VER = '20261228b';
 
 const F = (n, k) => Array.from({ length: k }, (_, i) => `audio/sfx/${n}_${i + 1}.mp3`);
-/* vol: nivela todo contra los cortes de espada (lo mide tools/audio/exportar.py). Recetas en tools/audio/juego.py */
+/* vol: nivela todo contra los cortes de espada (lo mide tools/audio/exportar.py). Receta en tools/audio/receta.txt */
 export const SFX_MANIFEST = {
   swish: { files: F('swish', 3), vol: 0.72, wet: 0.16, pitch: 0.06 },
   spin: { files: F('spin', 2), vol: 0.82, wet: 0.22, pitch: 0.05 },
@@ -22,7 +22,7 @@ export const SFX_MANIFEST = {
   unsheathe: { files: F('unsheathe', 2), vol: 0.88, wet: 0.36, pitch: 0.04 },
   sheath: { files: F('sheath', 1), vol: 0.72, wet: 0.22, pitch: 0.04 },
   iai: { files: F('iai', 1), vol: 0.95, wet: 0.36, pitch: 0.04 },
-  /* 28 dic 2026: todo lo que sigue es nuevo; los de arriba son los cortes de siempre */
+  /* 28 dic 2026: todo lo que sigue sale de grabaciones casi sin tocar; los de arriba son los cortes de siempre */
   whoosh: { files: F('whoosh', 2), vol: 1.7, wet: 0.18, pitch: 0.06 },
   splat: { files: F('splat', 3), vol: 1.5, wet: 0.12, pitch: 0.07 },
   blunt: { files: F('blunt', 4), vol: 1.3, wet: 0.16, pitch: 0.055 },

@@ -1,0 +1,99 @@
+# Todos los sonidos del juego menos los cortes de espada, que son los que le gustan a Daniel (swish, spin, slice, iai, unsheathe, sheath).
+# Formato: nombre volumen: toma | toma | …   (volumen = lo que nota el oído, en dB; cómo se escribe una toma: mezcla.py)
+# Regla (28 dic 2026): grabaciones de verdad casi sin tocar. Ni filtros fuertes, ni bajadas enormes de tono, ni tonos de síntesis: sonaba a caja y a vaca.
+# Cada toma ganó a otras parecidas escuchándolas con oido.py.
+
+# voces: _ve = te ha visto, _at = ataca, _mu = muere. Cada bicho tiene sus grabaciones: no repetirlas en otro
+zombi_ve -21: B/human_06 c-250 | A/misc_08 c-150 | 108525@.36+1.5 c-200 | 414693@.12+1.04 c-150 | 318087@.09+1.09 c-100 | B/die_02 c-150
+zombi_at -18: A/roar_03 c-150 | B/human_01 c-300 | B/human_07 c-300 | A/grunt_05 c-250
+zombi_mu -20: B/monster_18 c-250 | B/human_04 c-250 | B/human_08 c-250 | 318088@.09+1.08 c-250
+arana_at -21: B/monster_14 | B/attack_03
+arana_mu -20: B/bug_08 | 403645@.02+.41
+oni_ve -18: A/misc_05 c-200 | A/monster_06
+oni_at -16: A/misc_04 c-250 | A/roar_02 | B/misc_10
+oni_mu -17: B/monster_09 c-100 | B/grunt_07 c-200
+kappa_ve -18: 377109@.5+.38 c-250 + 377109@.5+.38 c-100 d.4 | 149092@1.7+.58
+kappa_at -18: A/spit_02 | B/monster_10
+kappa_mu -19: B/weird_07
+kasa_ve -19: S/door_open + A/cute_04 d.25
+kasa_at -17: V/misc_32 | S/paper_02
+kasa_mu -19: M/wood_breaking_01
+rokuro_ve -19: 368388@8.86+.65
+rokuro_at -18: 343954@.02+.53 | 220646@.07+1
+rokuro_mu -19: 235595@.26+1.4 c-150
+cuervo_ve -21: 389609@1.36+.47 | 418181@9.31+.46
+cuervo_at -19: 182090@3.85+.27 | 418181@6.2+.41 | 389609@4.08+.39
+cuervo_mu -18: 250095@2.97+.45 | 266352@1.8+.37
+tela_ve -21: 391882@8.91+.82
+tela_at -20: 389170@.12+.35
+tela_mu -20: 397449@.27+.61
+sierpe_ve -20: 343927@.02+.62
+sierpe_at -19: 268227@0+1 | 343927@.02+.45 c200
+sierpe_mu -21: 318086@.77+1.2
+medusa_ve -22: W/bubble_01 c300 + W/bubble_01 d.22
+medusa_at -20: W/slime_06
+medusa_mu -19: 166970@0+.51
+duende_ve -20: 127032@.67+1.01 | 241494@.17+.85
+duende_at -20: A/hurt_01
+duende_mu -21: B/human_05 c300
+lobo_ve -18: 380156@14.15+1.9 | 115357@3.47+1.38
+lobo_at -17: 420451@9.8+.32 | 434049@5.58+1 | 372535@3.17+.88
+lobo_mu -20: 276085@0+1.35 | 351876@.01+1.2
+cangrejo_ve -19: R/item_stone_02 + M/wood_cracking_02 d.16 + R/item_stone_02 c-200 d.32
+cangrejo_at -16: M/wood_cracking_04 | R/item_stone_02 c-250 + M/wood_cracking_04 g-3 d.05
+cangrejo_mu -18: 134025@.54+.55
+
+# jefes
+jefe_ve -14: B/roar_05 c-150 + 341178@5.23+1.03 c-400 g-4
+jefe_at -15: B/roar_06 c-300 | A/monster_07
+jefe_mu -14: B/roar_04 c-600
+shuten_ve -13: 343987@.03+1.92 c-300
+karura_ve -14: 166710@5.9+1.29 c-200 + B/misc_17 c-300 g-3
+karura_at -15: 136259@12.44+.41 c-600 | 389607@6.44+.61 c-500
+karura_mu -14: 152715@.5+1.8 c-500
+ciempies_ve -14: A/monster_01 c-200 + 336630@.38+.6 g-5
+ciempies_at -16: A/monster_05 c-200 | B/misc_14 c-200
+ciempies_mu -14: A/monster_01 c-700
+marino_ve -14: R/creature_roar_03 c-300 + W/loop_bubbles_1@0+1.5 g-5
+marino_at -15: A/monster_07 c-200 + W/splash_14 g-4
+marino_mu -14: B/grunt_09 c-400 + 137028@.03+.92 d.3 g-3
+hidra_ve -14: R/creature_roar_02 + A/grunt_04 c-400 g-3 d.1
+hidra_at -15: A/grunt_04 c-400 | R/creature_roar_01
+hidra_mu -14: A/grunt_04 c-700 + R/creature_roar_02 c-500 g-2
+
+# pisadas: cada suelo sale de una sola grabación, para que sean los pies de la misma persona
+paso_piedra -23: 273106@8.765+.13 | 273106@2.195+.12 | 273106@20.905+.13 | 273106@5.055+.12 | 273106@6.73+.14 | 273106@14.045+.14
+paso_madera -22: 273407@1.415+.12 | 273407@5.375+.13 | 273407@8.135+.13 | 273407@3.465+.12 | 273407@4.22+.12 | 273407@11.345+.14
+paso_crujido -28: 248258@.24+.31 | 248258@.64+.43
+paso_tierra -25: 319225@6.215+.14 | 319225@4.905+.15 | 319225@1.405+.23 | 319225@3.905+.12 | 319225@10.715+.12
+paso_agua -24: 364701@0+.45 | 333351@0+.45 | 164594@.08+.45 | 406775@.05+.24
+paso_pesado -19: 369074@0+.7 | R/misc_02 | V/door_03
+
+# golpes
+blunt -15: V/hit_01 c-200 + 272540@9.66+.23 g-2 | V/hit_01 c-100 + 405705@0+.29 g-3 | V/wood_hit_03 c-150 + 138093@3.36+.38 g-4 | V/hit_02 c-150 + 346695@.62+.25 g-3
+kick -16: V/hit_02 c200 | V/switch_02
+splat -17: W/splash_06 | 269004@.19+.5 | 434570@1.24+.4
+boom -13: 251759@.08+.98 | 401628@.17+1.3
+parry -13: M/metal_hit_01 + V/metal_01 g-3 | M/metal_hit_02 | M/misc_10
+block -16: R/wood_05 | M/wood_hit_04
+hurt -14: A/troll_03 + V/hit_02 g-5 | A/troll_01
+
+# moverse
+whoosh -22: 395342@.06+.22 | 395352@.01+.22
+dash -20: 395353@.01+.26 c-200 | 402194@.08+.45
+jump -24: 395342@.06+.22 c-300 + 391882@8+.3 g-2 | 391882@8.91+.3 c100
+land -21: 272539@9.76+.27 | 278929@8.41+.16
+skid -25: 405633@0+.42
+hook -21: 254871@4.26+.17 + V/items_01 d.08 g-3
+zip -21: 395353@.01+.26 c-300 + 394004@1.28+.17 d.1
+
+# avisos y premios: un sonido por significado
+peril -15: 147898@.59+.2 + 147898@.59+.3 c200 d.12 | 147898@.59+.2 c100 + 147898@.59+.3 c300 d.12
+omen -16: 245875@9.56+2.2
+prize -18: 391951@.21+.66 + S/bell_01 g-2 | 391951@.21+.66 g-2 + 75337@0+1 c300 d.12
+tap -22: S/switch_01
+ally -21: S/bell_02 c-300 + S/bell_02 c200 d.13
+ready -19: 75337@0+1.1
+charge -24: 402194@.08+.61 c-500
+spell -19: 395353@.01+.26 c-300 + 426595@1.19+1.1 d.06 g-2 | R/spell_01 + 169853@0+.68 g-4
+morph -18: 243400@.46+.5 + 245875@9.56+1.2 c300 d.2 g-2
