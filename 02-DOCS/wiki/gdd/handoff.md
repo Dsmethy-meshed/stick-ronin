@@ -20,6 +20,7 @@ timestamp: 2026-12-28T13:30:00+01:00
 - **Sin probar:** Android, iPhone, gafas. Ninguna persona los ha oído.
 - **Aviso:** la receta es `tools/audio/receta.txt`. Un sonido nuevo se busca con `buscar.py` y se comprueba con `oido.py`; sin filtros fuertes ni bajadas grandes de tono.
 - **Aviso:** `verify-asedio.mjs` falla en `dev` sin patrón fijo, también sin estos sonidos: unas veces los aliados no matan, otras caen al vacío en las islas y otras la partida queda en pausa.
+- **Después (28 dic, tarde), a petición de Daniel:** salto nuevo, pisadas a la mitad de volumen y más variadas, y pasos de agua (`paso_arroyo`) en los arroyos de las islas de los cerezos.
 - **Siguiente paso exacto:** que Daniel oiga las voces (dojo → botón de cada monstruo) y juegue una partida, y diga cuáles no le gustan. Siguen pendientes los apartados de abajo.
 
 ## Antes · Salas online con datos móviles, modos y mapas (en `dev`, 28 dic 2026, Claude Code)
