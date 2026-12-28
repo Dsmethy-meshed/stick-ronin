@@ -286,6 +286,14 @@ describe('SRPhysics 3D Collision & Physics Engine', () => {
     expect(world.navNext(6.3, 2.5, 0)[0]).toBeLessThan(6);
   });
 
+  it('con dos jugadores cada uno conserva su camino, aunque se calculen por turnos y a trozos', () => {
+    const L = [NG, { x0: -0.15, x1: 0.15, z0: -8, z1: 3, y0: 0, y1: 5 }], mk = () => createWorld(() => L, () => NG, () => 20);
+    const both = mk(), T = [[6, 0, 0], [-6, 0, 9]], alone = T.map((t) => { const w = mk(); w.navTo(...t); return w; });
+    let n = 0;
+    for (const ok = [false, false]; !(ok[0] && ok[1]) && n < 500; n++) T.forEach((t, i) => { both.navSlot(i); ok[i] = both.navTo(...t, 500); });
+    expect(n).toBeLessThan(500);
+    for (const i of [0, 1, 0]) { both.navSlot(i); for (const [x, z] of [[-1, 0], [-9, -9], [15, 4]]) expect(both.navNext(x, 0, z)).toEqual(alone[i].navNext(x, 0, z)); }
+  });
   it('calculado a trozos da lo mismo que de una vez', () => {
     const L = [NG, { x0: -0.15, x1: 0.15, z0: -8, z1: 3, y0: 0, y1: 5 }];
     const one = createWorld(() => L, () => NG, () => 20);

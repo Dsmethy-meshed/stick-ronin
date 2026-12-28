@@ -66,5 +66,75 @@
     }
     return b || [A[0], A[0]];
   }
-  if (typeof window !== "undefined") window.SRSALA = { MODES, PVP, DIF, MAPS, MAX, norm, team, load, siege, why, spread, facing };
+  var SKIP = /* @__PURE__ */ new Set(["x", "y", "z", "vx", "vy", "vz", "yaw", "t", "ph", "walkT", "alive", "hurtT", "iaiT", "nid"]);
+  var DYN = ["st", "stT", "hp", "maxHp", "yr", "yrMax", "stun", "spawnT", "atkWind", "atkAnim", "stumT", "mass", "scr", "pitch", "reachUp", "grounded", "onGround", "climbT", "po", "phase", "zt", "champ", "s", "h", "r", "second"];
+  var r3 = (v) => Math.round(v * 1e3) / 1e3;
+  var cm = (v) => Math.round(v * 100);
+  var plain = (v) => typeof v === "string" || typeof v === "boolean" || typeof v === "number" && Number.isFinite(v);
+  var val = (v) => typeof v === "number" ? r3(v) : v;
+  function rec(e) {
+    const o = { id: e.nid };
+    for (const k in e) if (!SKIP.has(k) && plain(e[k])) o[k] = val(e[k]);
+    return o;
+  }
+  function row(e, r, ex) {
+    const d = { ...ex };
+    for (const k of DYN) {
+      const v = e[k];
+      if (plain(v) && val(v) !== r[k]) d[k] = val(v);
+    }
+    const q = [e.nid, cm(e.x), cm(e.y), cm(e.z), cm(Math.atan2(Math.sin(e.yaw), Math.cos(e.yaw)))];
+    for (const k in d) {
+      if (d[k] !== void 0) {
+        q.push(d);
+        break;
+      }
+    }
+    return q;
+  }
+  function unrow(q, r) {
+    const d = q[5] || {}, o = { id: q[0], x: q[1] / 100, y: q[2] / 100, z: q[3] / 100, yaw: q[4] / 100, set: {}, ex: {} };
+    for (const k of DYN) {
+      const v = d[k] !== void 0 ? d[k] : r[k];
+      if (v !== void 0) o.set[k] = v;
+    }
+    for (const k in d) if (!DYN.includes(k)) o.ex[k] = d[k];
+    return o;
+  }
+  function ledger() {
+    let cur = {}, sent = [], seq = 0;
+    const at = (id) => cur[id] || (cur[id] = {});
+    return {
+      at,
+      add(id, k, v) {
+        const o = at(id);
+        o[k] = (o[k] || 0) + v;
+      },
+      flush() {
+        const l = Object.entries(cur).map(([id, o]) => {
+          const q = { ...o };
+          for (const k in q) if (typeof q[k] === "number") q[k] = r3(q[k]);
+          return [+id, q];
+        });
+        if (!l.length) return null;
+        cur = {};
+        sent.push({ s: ++seq, l });
+        if (sent.length > 200) sent.shift();
+        return { s: seq, l };
+      },
+      ack(s) {
+        sent = sent.filter((q) => q.s > s);
+      },
+      owed(id, k) {
+        let n = cur[id] && cur[id][k] || 0;
+        for (const q of sent) for (const [i, o] of q.l) if (i === id) n += o[k] || 0;
+        return n;
+      }
+    };
+  }
+  var waiting = (ids, ready) => {
+    const L = ids.filter((i) => !ready.has(i));
+    return L.length ? L : null;
+  };
+  if (typeof window !== "undefined") window.SRSALA = { MODES, PVP, DIF, MAPS, MAX, norm, team, load, siege, why, spread, facing, DYN, rec, row, unrow, ledger, waiting };
 })();

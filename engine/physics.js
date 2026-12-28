@@ -191,6 +191,8 @@
     let navHead = 0;
     let navTail = 0;
     let navDrop = false;
+    let navSl = [];
+    let navCur = 0;
     let navNb = null;
     let navDr = null;
     const scratchMove = [];
@@ -510,6 +512,8 @@
       const nn = n * n;
       navN = n;
       navO = -bound;
+      navSl = [];
+      navCur = 0;
       navS = navJ = -1;
       navH = new Float32Array(nn * 2).fill(NAV_NONE, nn);
       navD = new Int16Array(nn * 2);
@@ -672,6 +676,14 @@
       }
       return k === end;
     }
+    function navSlot(i) {
+      navHeights();
+      if (i === navCur) return;
+      navSl[navCur] = [navD, navP, navQ, navJD, navJP, navS, navJ, navHead, navTail, navDrop];
+      const nn = navN * navN * 2;
+      [navD, navP, navQ, navJD, navJP, navS, navJ, navHead, navTail, navDrop] = navSl[i] || [new Int16Array(nn), new Int32Array(nn), new Int32Array(nn), new Int16Array(nn), new Int32Array(nn), -1, -1, 0, 0, false];
+      navCur = i;
+    }
     function navNext(x, y, z) {
       if (!navH || navS < 0) return null;
       let k = navCell(x, y, z, true);
@@ -741,6 +753,7 @@
       losIgn,
       moveBody,
       navTo,
+      navSlot,
       navNext,
       navLine,
       collidePt,

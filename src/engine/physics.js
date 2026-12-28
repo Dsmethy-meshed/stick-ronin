@@ -230,6 +230,8 @@ export function createWorld(getBoxes, getGround, getBound) {
   let navHead = 0;
   let navTail = 0;
   let navDrop = false;
+  let navSl = [];
+  let navCur = 0;
   let navNb = null; /* por casilla: sus 8 vecinas (-1 = no se pasa, -2 = sin calcular) */
   let navDr = null; /* por casilla: las 8 a las que alguien se deja caer desde arriba */
 
@@ -641,6 +643,7 @@ export function createWorld(getBoxes, getGround, getBound) {
     const nn = n * n;
     navN = n;
     navO = -bound;
+    navSl = []; navCur = 0; /* otro mapa: ningún camino guardado vale */
     navS = navJ = -1;
     navH = new Float32Array(nn * 2).fill(NAV_NONE, nn);
     navD = new Int16Array(nn * 2);
@@ -819,6 +822,20 @@ export function createWorld(getBoxes, getGround, getBound) {
     return k === end;
   }
 
+  /**
+   * Elige a quién se persigue (0, 1, 2…): cada uno conserva su propio camino. Con un solo jugador siempre es el 0.
+   * Sin esto, con varios objetivos el camino se rehacía entero en cada paso y se seguía el del último.
+   */
+  function navSlot(i) {
+    navHeights();
+    if (i === navCur) return;
+    navSl[navCur] = [navD, navP, navQ, navJD, navJP, navS, navJ, navHead, navTail, navDrop];
+    const nn = navN * navN * 2;
+    [navD, navP, navQ, navJD, navJP, navS, navJ, navHead, navTail, navDrop] = navSl[i]
+      || [new Int16Array(nn), new Int32Array(nn), new Int32Array(nn), new Int16Array(nn), new Int32Array(nn), -1, -1, 0, 0, false];
+    navCur = i;
+  }
+
   /** Siguiente punto del camino calculado con navTo: [x, z, casillas que faltan], o null si no hay camino. */
   function navNext(x, y, z) {
     if (!navH || navS < 0) return null;
@@ -906,6 +923,7 @@ export function createWorld(getBoxes, getGround, getBound) {
     losIgn,
     moveBody,
     navTo,
+    navSlot,
     navNext,
     navLine,
     collidePt,

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { norm, team, load, siege, why, spread, facing, DIF } from '../../src/engine/sala.js';
+import { norm, team, load, siege, why, spread, facing, DIF, rec, row, unrow, ledger, waiting } from '../../src/engine/sala.js';
 
 describe('elección de la sala', () => {
   it('arregla lo que falta o no existe', () => {
@@ -39,5 +39,26 @@ describe('sitios de aparición', () => {
   });
   it('el duelo: a la distancia pedida y a la misma altura', () => {
     const [p, q] = facing(A, 16); expect(Math.hypot(p[0] - q[0], p[1] - q[1])).toBeCloseTo(16, 0); expect(p[2]).toBe(q[2]);
+  });
+});
+
+describe('Asedio entre amigos', () => {
+  const e = { nid: 7, x: 1.234, y: 0.5, z: -3.456, yaw: 7, vx: 1, hp: 12, yr: 3, st: 'walk', stT: 0, s: 1.1, kind: 'oni', alive: true, stun: 0, blobs: [1], col: {}, malo: NaN, web: null };
+  it('la ficha lleva solo datos sencillos, sin sitio ni objetos', () => {
+    const r = rec(e); expect(r).toEqual({ id: 7, hp: 12, yr: 3, st: 'walk', stT: 0, s: 1.1, kind: 'oni', stun: 0 }); expect(JSON.parse(JSON.stringify(r))).toEqual(r);
+  });
+  it('la foto manda solo lo que cambia y vale por sí sola', () => {
+    const r = rec(e); expect(row(e, r)).toHaveLength(5);
+    const q = JSON.parse(JSON.stringify(row({ ...e, hp: 4, st: 'wind', stT: 0.85 }, r, { gr: 1, no: undefined }))), o = unrow(q, r);
+    expect(q[5]).toEqual({ gr: 1, hp: 4, st: 'wind', stT: 0.85 }); expect(o.set).toMatchObject({ hp: 4, st: 'wind', yr: 3, s: 1.1 }); expect(o.ex).toEqual({ gr: 1 });
+    expect(o.x).toBeCloseTo(1.23, 5); expect(o.yaw).toBeCloseTo(7 - 2 * Math.PI, 1); expect(unrow(row(e, r), r).set.hp).toBe(12);
+  });
+  it('un golpe propio no se cuenta dos veces ni desaparece mientras viaja', () => {
+    const L = ledger(); L.add(7, 'd', 2); L.add(7, 'd', 1); expect(L.owed(7, 'd')).toBe(3);
+    const a = L.flush(); expect(a).toEqual({ s: 1, l: [[7, { d: 3 }]] }); expect(L.flush()).toBe(null); L.add(7, 'd', 5); L.flush();
+    expect(L.owed(7, 'd')).toBe(8); L.ack(1); expect(L.owed(7, 'd')).toBe(5); expect(L.owed(8, 'd')).toBe(0); L.ack(2); expect(L.owed(7, 'd')).toBe(0);
+  });
+  it('se espera a quien falta por estar listo', () => {
+    expect(waiting(['a', 'b'], new Set(['a']))).toEqual(['b']); expect(waiting(['a'], new Set(['a', 'x']))).toBe(null);
   });
 });
