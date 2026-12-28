@@ -1,6 +1,6 @@
 /* Lo que hace tu amigo se ve en tu móvil: ataques, estela, efectos, disparos, poderes, y los enemigos que mata mueren a la vista.
    node tests/e2e/verify-companero.mjs
-   PART=duelo, asedio o bajas (sin él, todo). LOSS=0.25 mensajes perdidos (0,25 por defecto en la segunda parte); SHOTS=carpeta guarda capturas; REAL=1 relevo de verdad */
+   PART=duelo, asedio, formas o bajas (sin él, todo). LOSS=0.25 mensajes perdidos (0,25 por defecto en la segunda parte); SHOTS=carpeta guarda capturas; REAL=1 relevo de verdad */
 import { open, ok, errs, end, SHOTS, REAL } from './sala-kit.mjs';
 
 const LOSS = +(process.env.LOSS || 0.25), PART = process.env.PART, on = (k) => !PART || PART === k;
@@ -38,6 +38,23 @@ const go = (p) => p.evaluate(() => { clearInterval(window.__go); window.__go = s
 await A.ev(`window.__hold=setInterval(()=>window.__e('SIEGE.wave===1&&SIEGE.queue.length<3&&SIEGE.queue.push("zombie","zombie","zombie")'),50)`);
 await go(A); await go(B); ok(await A.till(`SIEGE.wave===1&&zs.length>5`, 25000) && await B.till(`SIEGE.wave===1&&zs.length>5&&state==='play'`, 20000), 'oleada 1 en los dos');
 for (const p of both) await p.evaluate(() => clearInterval(window.__go));
+if (on('formas')) {
+/* transformaciones, arma mejorada y fusión: se ven en el móvil del otro, en los dos sentidos */
+for (const p of both) await p.ev(`P.inv=0;hurtPlayer=()=>{};for(const e of zs)if(e.alive&&!e.kind){e.speed=0}`);
+await A.ev(`updateZombies=()=>{};window.__hg={};const o=hgDrawOn;hgDrawOn=function(J,H,V,Q,s,l){if(Q!==P)for(const k in H)window.__hg[k]=(window.__hg[k]||0)+1;return o(J,H,V,Q,s,l)}`);
+await B.ev(`window.__hg={};const o=hgDrawOn;hgDrawOn=function(J,H,V,Q,s,l){if(Q!==P)for(const k in H)window.__hg[k]=(window.__hg[k]||0)+1;return o(J,H,V,Q,s,l)}`);
+const near = async () => { const q = await A.ev(`return[P.x,P.y,P.z]`); await B.ev(`P.x=${q[0]}+1.1;P.y=${q[1]};P.z=${q[2]}+.3;P.vx=P.vz=0`); };
+for (const k of ['oni', 'tengu', 'kitsune', 'ryu', 'shinobi']) {
+  for (const p of both) await p.ev(`window.__hg={};RUN.kg.hgOrd=[];RUN.kg.hgI={${k}:1};refreshSM();return KS.hg.${k}`); await near(); await A.game(0.9);
+  if (SHOTS) for (const [p, n] of [[A, 'a'], [B, 'b']]) await p.screenshot({ path: `${SHOTS}/forma-${k}-${n}.png` });
+  const n = [await A.ev(`return window.__hg.${k}|0`), await B.ev(`return window.__hg.${k}|0`)]; ok(n[0] > 5 && n[1] > 5, `se ve su transformación: ${k}`, n); }
+for (const p of both) await p.ev(`RUN.kg.hgOrd=[];RUN.kg.hgI={};refreshSM();window.__hg={}`); await B.game(0.5); await A.ev(`window.__hg={}`); await A.game(0.3);
+ok(!(await A.ev(`return Object.keys(window.__hg).length`)), 'al quitársela deja de verse');
+await wpn(B, 'katana', 'rar:3,afi:6'); await B.ev(`const k=Object.keys(FUS)[0],F=FUS[k];RUN.kg.slots.kiri={ka:F.a,kb:F.b,fus:k,lv:2};(RUN.kg.fus||(RUN.kg.fus={}))[k]=1;refreshSM()`); await near(); await A.game(0.9); if (SHOTS) await A.screenshot({ path: `${SHOTS}/forma-arma.png` });
+{ const v = await A.ev(`${PE}const m=Object.entries(p.meshes).filter(q=>q[1].visible).map(q=>q[0]);return{m,fu:p.st.fu,lk:p.st.lk,w:p.st.w,gv:p.st.gv,all:Object.keys(p.meshes),dead:p.st.dead}`); ok(v.m.some((k) => k === 'katana|360'), 'se ve su katana legendaria y divina', v); ok(v.fu && v.fu.length === 1, 'y el color de su fusión', v); }
+for (const p of both) { const e = await errs(p); ok(!e.length, 'sin errores con las transformaciones', e); }
+}
+if (PART === 'formas') await end();
 for (const p of both) await p.ev(`P.inv=1e9;P.hp=100`);
 /* los dos juntos, en un claro, con enemigos resistentes alrededor */
 await A.ev(`clearInterval(window.__iv);window.__iv=setInterval(()=>window.__e('P.inv=1e9;P.hp=100'),50)`); await B.ev(`window.__iv=setInterval(()=>window.__e('P.inv=1e9;P.hp=100;P.spCd=0'),50)`);

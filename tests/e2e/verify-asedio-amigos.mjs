@@ -31,8 +31,10 @@ await stop(A); await stop(B);
 for (const p of both) await p.ev(`P.inv=1e9;P.hp=100`);
 ok(await B.till(`SIEGE.wave===1&&zs.length>3`), 'los enemigos salen en el otro móvil', await B.ev(`return[zs.length,SG.recs.size,SG.ids.size]`));
 await A.game(1.5); await B.game(1);
-const cmp = await (async () => { const [x, y] = await Promise.all([A, B].map((p) => p.ev(`return zs.filter(e=>e.alive&&e.nid).map(e=>[e.nid,e.x,e.y,e.z,e.kind||'z'])`))); const m = new Map(y.map((q) => [q[0], q])); const d = x.filter((q) => m.has(q[0])).map((q) => Math.hypot(q[1] - m.get(q[0])[1], q[3] - m.get(q[0])[3])).sort((a, b) => a - b); return { host: x.length, cli: y.length, med: d[d.length >> 1], max: d.at(-1) }; })();
-console.log('  enemigos', cmp); ok(cmp.cli >= cmp.host - 4 && cmp.med < 1.2, 'están en el mismo sitio en los dos', cmp);
+/* el invitado ve a cada enemigo donde estaba en el anfitrión hace un momento (la hora de su foto): se compara con ese momento */
+await A.ev(`window.__h=[];const o=sgHostStep;sgHostStep=function(){window.__h.push([mfxNow(),new Map(zs.filter(e=>e.alive&&e.nid).map(e=>[e.nid,[e.x,e.z]]))]);if(window.__h.length>200)window.__h.shift();return o()}`); await A.game(1.2);
+const cmp = await (async () => { const [T, y] = await B.ev(`return[SG.rl.time,zs.filter(e=>e.alive&&e.nid).map(e=>[e.nid,e.x,e.y,e.z,e.kind||'z'])]`), x = await A.ev(`const h=window.__h.reduce((a,b)=>Math.abs(b[0]-(${T}))<Math.abs(a[0]-(${T}))?b:a);return[...h[1]].map(q=>[q[0],q[1][0],0,q[1][1]])`); const m = new Map(y.map((q) => [q[0], q])); const d = x.filter((q) => m.has(q[0])).map((q) => Math.hypot(q[1] - m.get(q[0])[1], q[3] - m.get(q[0])[3])).sort((a, b) => a - b); return { host: x.length, cli: y.length, med: d[d.length >> 1], max: d.at(-1) }; })();
+console.log('  enemigos', cmp); ok(cmp.cli >= cmp.host - 4 && cmp.med < 0.35, 'están en el mismo sitio en los dos', cmp);
 await shot('asedio-juego');
 /* golpe parcial del invitado */
 await A.ev(`const e=zs.find(e=>e.alive&&!e.kind&&e.nid&&!e.spider);e.hp=e.maxHp=50;e.yr=0;window.__t=e.nid`); const id = await A.ev(`return window.__t`);
@@ -46,9 +48,10 @@ ok(await A.till(`kills>${k0}`, 20000), '  y la baja cuenta también para el otro
 const id2 = await A.ev(`const e=zs.find(e=>e.alive&&!e.kind&&e.nid);const n=e.nid;sgKill(e,[0,3,0]);return n`); ok(await B.till(`!SG.ids.has(${id2})`, 20000), 'si lo mata el anfitrión, muere en los dos');
 /* un golpe de enemigo al invitado */
 await B.ev(`P.inv=0;P.hp=100`); await A.ev(`const b=SIEGE.bots.find(b=>b.net);b.inv=0;siegeHurtBot(b,10,{x:b.x+1,z:b.z})`); ok(await B.till(`P.hp<100`, 20000), 'un enemigo puede herir al amigo', await B.ev(`return P.hp`));
-/* todas las criaturas y sus peligros, sin errores */
-await A.ev(`for(const b of SIEGE.bots)b.inv=1e9;for(const k of ['oni','kappa','kasa','rokuro','tengu','ooni','karura'${MAP === 2 ? ",'heikegani'" : ''}${MAP === 3 ? ",'shuten'" : ''}]){const S=spawnYokai(k);if(S){S.hp=S.maxHp=9999;S.yr=S.yrMax=0;S.atkCd=0}}`); await B.ev(`P.inv=1e9`);
-ok(await B.till(`['oni','kappa','kasa','rokuro','tengu','ooni','karura'].every(k=>zs.some(e=>e.kind===k))`, 20000), 'todos los monstruos aparecen en el otro móvil', await B.ev(`return zs.map(e=>e.kind).filter(Boolean)`));
+/* todas las criaturas y sus peligros, sin errores; en la Fragua, sin que la escoria mate a las que acaban de salir */
+await A.ev(`window.__burn=[];const o=fraBurn;fraBurn=e=>{if(e.hp>5000){window.__burn.push(e.kind);return}return o(e)};for(const b of SIEGE.bots)b.inv=1e9;for(const k of ['oni','kappa','kasa','rokuro','tengu','ooni','karura'${MAP === 2 ? ",'heikegani'" : ''}${MAP === 3 ? ",'shuten'" : ''}]){const S=spawnYokai(k);if(S){S.hp=S.maxHp=9999;S.yr=S.yrMax=0;S.atkCd=0}}`); await B.ev(`P.inv=1e9`);
+ok(await B.till(`['oni','kappa','kasa','rokuro','tengu','ooni','karura'].every(k=>zs.some(e=>e.kind===k))`, 20000), 'todos los monstruos aparecen en el otro móvil', { invitado: await B.ev(`return zs.map(e=>e.kind).filter(Boolean)`), anfitrión: await A.ev(`return zs.filter(e=>e.alive&&e.kind).map(e=>e.kind)`) });
+if (MAP === 3) console.log('  a la escoria habrían ido', await A.ev(`return[...new Set(window.__burn)]`));
 await B.ev(`window.__pk=0;window.__pi=setInterval(()=>{window.__pk=Math.max(window.__pk,PERIL.length)},100)`); await A.game(6); await A.ev(`peril(zs.find(e=>e.kind==='ooni'&&e.alive),1.2,{k:'circle',r:3})`); await B.till(`PERIL.length`, 20000); await shot('asedio-monstruos');
 ok(await B.ev(`return window.__pk>0`), 'los avisos de peligro se ven en el otro móvil', await A.ev(`return PERIL.map(q=>q.S.kind)`));
 { const g = await B.ev(`const S=zs.find(e=>e.kind==='ooni');const h=S.hp;yokaiHit(S,{vel:[0,0,0]},3);return{n:S.nid,d:h-S.hp,po:S.po}`); ok(g.d > 0 && await A.till(`SG.ids.get(${g.n}).hp<9999-${g.d}*.9`, 20000), 'el invitado hace daño al jefe', [g, await A.ev(`const e=SG.ids.get(${g.n});return e?[e.kind,e.hp,e.maxHp,e.alive,r2(e.x),r2(e.y),r2(e.z),SG.ack]:['no está',zs.map(e=>[e.kind,e.nid,e.alive])]`), await B.ev(`const e=SG.ids.get(${g.n});return[e&&e.hp,SG.L.owed(${g.n},'d')]`)]); }

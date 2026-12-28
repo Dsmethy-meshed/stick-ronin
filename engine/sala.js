@@ -105,6 +105,10 @@
     let cur = {}, sent = [], seq = 0;
     const at = (id) => cur[id] || (cur[id] = {});
     return {
+      get next() {
+        return seq + 1;
+      },
+      /* número con el que saldrá lo que se apunte ahora */
       at,
       add(id, k, v) {
         const o = at(id);
@@ -140,9 +144,9 @@
     const L = ids.filter((i) => !ready.has(i));
     return L.length ? L : null;
   };
-  function clock(min = 60, max = 340) {
+  function clock(min = 60, max = 340, hold = 0.985, slack = 1.1) {
     let off = null, jit = 0, gap = 60, T = null, ln = null, lt = 0;
-    const goal = () => Math.min(max, Math.max(min, gap * 1.1 + jit));
+    const goal = () => Math.min(max, Math.max(min, gap * slack + jit));
     return {
       at(n, now) {
         const d = now - n;
@@ -152,7 +156,7 @@
           T = null;
           ln = null;
         } else off = d < off ? d : off + (d - off) * 4e-3;
-        jit = Math.max(d - off, jit * 0.985);
+        jit = Math.max(d - off, jit * hold);
         if (ln !== null && n > ln) gap += (Math.min(400, n - ln) - gap) * 0.1;
         ln = n;
       },
@@ -167,6 +171,44 @@
       },
       get delay() {
         return off === null ? 0 : lt - off - T;
+      }
+    };
+  }
+  function reel(min = 120, max = 420) {
+    const ck = clock(min, max, 0.997, 1.3), Q = [];
+    let last = null, next = null, T = null;
+    return {
+      push(n, m, shot) {
+        if (shot) ck.at(n, performance.now());
+        let i = Q.length;
+        while (i && Q[i - 1].n > n) i--;
+        Q.splice(i, 0, { n, m, shot: !!shot });
+      },
+      due(now) {
+        T = ck.time(now);
+        const o = [];
+        while (Q.length && (T !== null && Q[0].n <= T || Q.length > 60)) {
+          const q = Q.shift();
+          if (q.shot) last = q;
+          o.push(q);
+        }
+        next = Q.find((q) => q.shot) || null;
+        return o;
+      },
+      flush() {
+        const o = Q.splice(0);
+        for (const q of o) if (q.shot) last = q;
+        next = null;
+        return o;
+      },
+      mix() {
+        return last && next && next.n > last.n ? [last, next, Math.min(1, Math.max(0, (T - last.n) / (next.n - last.n)))] : [last, null, 0];
+      },
+      get delay() {
+        return ck.delay;
+      },
+      get time() {
+        return T;
       }
     };
   }
@@ -191,5 +233,5 @@
     for (const [id, w, v] of L || []) for (let i = 0; i + 7 < v.length; i += 8) o.push({ id, w, age: v[i], a: [v[i + 1] / 100, v[i + 2] / 100, v[i + 3] / 100], b: [v[i + 4] / 100, v[i + 5] / 100, v[i + 6] / 100], u: v[i + 7] < 0 ? null : v[i + 7] / 100 });
     return o;
   }
-  if (typeof window !== "undefined") window.SRSALA = { MODES, PVP, DIF, MAPS, MAX, norm, team, load, siege, why, spread, facing, DYN, rec, row, unrow, ledger, waiting, clock, packTrail, unpackTrail };
+  if (typeof window !== "undefined") window.SRSALA = { MODES, PVP, DIF, MAPS, MAX, norm, team, load, siege, why, spread, facing, DYN, rec, row, unrow, ledger, waiting, clock, reel, packTrail, unpackTrail };
 })();

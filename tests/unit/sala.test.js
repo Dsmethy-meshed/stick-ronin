@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { norm, team, load, siege, why, spread, facing, DIF, rec, row, unrow, ledger, waiting, clock, packTrail, unpackTrail } from '../../src/engine/sala.js';
+import { norm, team, load, siege, why, spread, facing, DIF, rec, row, unrow, ledger, waiting, clock, reel, packTrail, unpackTrail } from '../../src/engine/sala.js';
 
 describe('elección de la sala', () => {
   it('arregla lo que falta o no existe', () => {
@@ -82,4 +82,16 @@ describe('lo que hace el compañero, visto en otro móvil', () => {
   it('un golpe sin confirmar se vuelve a mandar hasta que se confirma', () => {
     const L = ledger(); L.add(3, 'd', 2); const a = L.flush(); L.add(3, 'd', 1); const b = L.flush(); expect(L.pend().map((q) => q.s)).toEqual([a.s, b.s]); L.ack(a.s); expect(L.pend().map((q) => q.s)).toEqual([b.s]);
   });
+});
+
+describe('fotos de los enemigos en el móvil invitado', () => {
+  /* un zombi que anda a 3 m/s, una foto cada 100 ms, por una red que las suelta a ráfagas */
+  const walk = (lag) => { const now = performance.now, R = reel(), M = []; let t = 0; performance.now = () => t;
+    try { for (let n = 0; n < 9000; n += 100) M.push([n, lag(n)]); let due = 0; for (const m of M) { due = Math.max(due, m[0] + m[1]); m[2] = due; }
+      let last = null, max = 0, back = 0; for (t = 0; t < 9000; t += 16) { while (M.length && M[0][2] <= t) { const m = M.shift(); R.push(m[0] + 777, { x: m[0] * 0.003 }, true); }
+        R.due(t); const [a, b, u] = R.mix(); if (!a) continue; const x = a.m.x + (b ? (b.m.x - a.m.x) * u : 0); if (last !== null && t > 2500) { const v = (x - last) / 0.016; max = Math.max(max, v); if (v < -1e-6) back++; } last = x; }
+      return { max, back }; } finally { performance.now = now; } };
+  it('anda a su paso aunque lleguen a tirones', () => { const r = walk((n) => 80 + ((n * 7919) % 50) + (n % 2100 < 100 ? 220 : 0)); expect(r.back).toBe(0); expect(r.max).toBeLessThan(5); });
+  it('con red buena va clavado', () => { const r = walk(() => 40); expect(r.back).toBe(0); expect(r.max).toBeLessThan(3.6); });
+  it('lo fechado sale en su orden, y todo al vaciar', () => { const R = reel(); R.push(20, 'b', false); R.push(10, 'a', false); expect(R.flush().map((q) => q.m)).toEqual(['a', 'b']); expect(R.mix()[1]).toBe(null); });
 });
