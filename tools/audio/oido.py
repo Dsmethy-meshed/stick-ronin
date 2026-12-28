@@ -28,7 +28,7 @@ QUE = {
     'marino_ve': 'a deep sea monster roaring', 'marino_at': 'a deep sea monster roaring', 'marino_mu': 'a deep sea monster roaring',
     'hidra_ve': 'a dragon roaring', 'hidra_at': 'a dragon roaring', 'hidra_mu': 'a dragon roaring',
     'paso_piedra': 'a footstep on stone', 'paso_madera': 'a footstep on a wooden floor', 'paso_crujido': 'a wooden floorboard creaking',
-    'paso_tierra': 'a footstep on dirt', 'paso_agua': 'a footstep in water', 'paso_pesado': 'a heavy giant footstep',
+    'paso_tierra': 'a footstep on dirt', 'paso_agua': 'a footstep in water', 'paso_arroyo': 'a footstep in shallow water', 'paso_pesado': 'a heavy giant footstep',
     'blunt': 'a heavy blunt weapon hitting a body', 'kick': 'a punch hitting a body', 'splat': 'a bloody flesh squelch', 'boom': 'an explosion',
     'parry': 'swords clashing', 'block': 'a weapon hitting a wooden shield', 'hurt': 'a man grunting in pain',
     'whoosh': 'a whoosh', 'dash': 'a fast whoosh', 'jump': 'a person jumping, cloth movement', 'land': 'a person landing on the ground', 'skid': 'feet sliding on gravel',

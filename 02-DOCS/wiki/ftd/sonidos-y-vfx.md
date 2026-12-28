@@ -105,3 +105,13 @@ Cifras marcadas con (p) = propuesta.
 - **Los más flojos ahora:** pinza y muerte del cangrejo, carga, aviso de compañero y transformación.
 - **Comprobado:** 701 pruebas unitarias; `verify-voces`, `verify-all`, `verify-c2` y `verify-salas`, bien. `verify-asedio` falla en `dev` también sin estos sonidos.
 - **Sin probar:** Android, iPhone, gafas y que le gusten a Daniel.
+
+## Salto, pisadas y agua (28 dic 2026)
+**Daniel:** «el de saltar no me gusta», «los adoquines y la madera están bien pero demasiado fuertes y poco variados», «alguno para caminar en el agua en las islas».
+
+- [x] **Salto nuevo:** tela que se mueve y empuje suave del pie, 3 tomas en vez de 2, más bajo. Antes era un soplido.
+- [x] **Pisadas a la mitad de volumen** (−6 dB en piedra y madera; −5 en tierra, crujido y agua, para que ninguna destaque). Las de los onis y jefes no cambian.
+- [x] **Más variadas:** 10 tomas de piedra y 10 de madera (eran 6 y 6, de una sola grabación cada una; ahora de 5 calzados parecidos). Cada pie tiene su tono y cada paso su fuerza. Una toma tarda al menos 5 pasos en repetirse, y eso vale para todos los sonidos con muchas tomas.
+- [x] **Agua en las islas:** `paso_arroyo`, 8 tomas de pies en un charco. Suena en los arroyos (`sueloDe`, `CER.L.brooks`), que antes sonaban a tierra; en la orilla y en los puentes, no.
+- [x] Comprobado: `verify-voces` (arroyos incluidos), `verify-all`, `verify-cerezos` (camino) y las unitarias.
+- [ ] Que Daniel lo oiga.

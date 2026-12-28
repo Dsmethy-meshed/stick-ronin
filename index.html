@@ -643,7 +643,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/three-runtime.js?v=20261205a"></script>
 <script src="engine/physics.js?v=20261227b"></script>
 <script src="engine/gore-budget.js?v=20261206a"></script>
-<script src="engine/sfx.js?v=20261228b"></script>
+<script src="engine/sfx.js?v=20261228c"></script>
 <script src="engine/gpu-crowd.js?v=20261227a"></script>
 <script src="engine/procedural-locomotion.js?v=20261209a"></script>
 <script src="engine/anim-sample.js?v=20261225b"></script>
@@ -2088,12 +2088,12 @@ function oyeA(x,z,far){const dx=x-P.x,dz=z-P.z,m=camera.matrixWorld.elements,l=M
 function voz(e,q,k){if(!P||!window.SRSFX||!SRSFX.voice||e.rp)return;const n=e.spider?(e.kind||'arana'):'zombi',o=oyeA(e.x,e.z,BOSSK[n]?60:22);if(k)o.vol*=k;if(n==='zombi')o.rate=clamp(Math.pow(1/(e.s||1),.65),.85,1.5);else if(e.var==='mini')o.rate=1.45;SRSFX.voice(n,q,o)}
 /* de qué es el suelo: la caja que pisas dice de qué pieza es; sin pieza, el terreno de cada mapa */
 const SUELO={map:-1,n:0,m:new WeakMap()},SU_PIEDRA=/roca|toro|muro|basalto|terraza|estela|komainu|pozo|jizo|columna|circulo|risco|mena|yunque|horno|chimenea|noray|ancla|coral|concha|lingote|hierro|canal|craneo|carbon|monte|dobei|forja|puerta_oni|martillo/;
-function sueloDe(x,y,z){if(MAP===2&&ptoWet(y))return'agua';const L=MAP?mapL():TOWN,A=L&&L.P||[];
+function sueloDe(x,y,z){if(MAP===2&&ptoWet(y))return'agua';if(MAP===1&&CER.L)for(const b of CER.L.brooks)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&y<b.y&&y>b.y-.6)return'arroyo';const L=MAP?mapL():TOWN,A=L&&L.P||[];
  if(SUELO.map!==MAP||SUELO.n!==A.length){SUELO.map=MAP;SUELO.n=A.length;SUELO.m=new WeakMap();for(const p of A)for(const b of p.own||[])SUELO.m.set(b,p.n)}
  const b=pointBox(x,y-.06,z)||boxAt(x-.18,y-.1,z-.18,x+.18,y-.02,z+.18),n=b&&SUELO.m.get(b);
  if(n)return SU_PIEDRA.test(n)?'piedra':'madera';if(b&&b.bridge)return'madera';if(MAP===1)return!b||b.land?'tierra':'madera';return'piedra'}
 const PSO={side:0,t:0,gT:2},VZ_AT={tell:1,plumeUp:1,gust:1,rear:1,buck:1,rise:1};/* estados de ataque sin zona de aviso: los voladores y Karura */
-function paso(k,pitch){const m=sueloDe(P.x,P.y,P.z);sfx('paso_'+m,{vol:k,rate:pitch||1});if(m==='madera'&&SRINK.rnd(0,1)<.14)sfx('paso_crujido',{vol:k})}
+function paso(k,pitch){const m=sueloDe(P.x,P.y,P.z);k*=SRINK.rnd(.72,1);sfx('paso_'+m,{vol:k,rate:(pitch||1)*(1+.03*PSO.side)});/* cada pie, su tono; cada pisada, su fuerza */if(m==='madera'&&SRINK.rnd(0,1)<.14)sfx('paso_crujido',{vol:k})}
 /* cada vez que un pie baja y el otro sube, una pisada; los grandes, por lo que andan; y de vez en cuando gruñe uno de los que tienes cerca */
 function oidoStep(){if(state!=='play'||P.dead)return;const J=P.J,v=Math.hypot(P.vx,P.vz);
  if(P.onGround&&v>1&&!(P.dashT>0)&&!P.vault&&!P.ride&&!P.onHead&&!P.crane&&J){const d=J[9][1]-J[11][1];if(Math.abs(d)>.05){const s=d>0?1:-1;if(s!==PSO.side){PSO.side=s;if(time-PSO.t>.15){PSO.t=time;paso(clamp(.45+v*.075,.5,1))}}}}

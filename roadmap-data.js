@@ -26,8 +26,8 @@ window.ROADMAP_DATA = {
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
     baseline: "v1.9 publicada en main (23 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
-    updatedAt: "2026-12-28 15:00",
-    updatedBy: "Claude Code — sonidos rehechos otra vez, menos los cortes de espada (en dev)",
+    updatedAt: "2026-12-28 17:00",
+    updatedBy: "Claude Code — salto nuevo, pisadas más suaves y variadas, y agua en las islas (en dev)",
     activePhaseId: "r2-animaciones",
     summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
   },
@@ -696,6 +696,15 @@ window.ROADMAP_DATA = {
   ],
 
   agentLog: [
+    {
+      date: "2026-12-28 17:00",
+      agent: "Claude Code",
+      phase: "Salto y pisadas a petición de Daniel",
+      done: "Salto nuevo de tela y pie. Pisadas a la mitad de volumen, con 10 tomas de piedra y 10 de madera, tono distinto en cada pie. Pasos de agua en los arroyos de las islas de los cerezos.",
+      notDone: "Las pisadas de onis y jefes no cambian. Ninguna persona los ha oído. Nada en main.",
+      next: "Que Daniel los oiga y diga si el volumen está bien.",
+      files: ["tools/audio/receta.txt", "src/engine/sfx.js", "index.html", "tests/e2e/verify-voces.mjs"]
+    },
     {
       date: "2026-12-28 15:00",
       agent: "Claude Code",

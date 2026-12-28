@@ -9,6 +9,13 @@ const suelo = await p.ev(`return (()=>{const R={};for(let m=0;m<5;m++){setMap(m)
 for (const m in suelo) console.log('  mapa', m, JSON.stringify(suelo[m]));
 ok('la ciudad suena a adoquín y sus tejados a madera', suelo[0].start === 'piedra' && /machiya/.test(suelo[0].madera));
 ok('las islas suenan a tierra', suelo[1].start === 'tierra');
+/* arroyos de las islas: dentro, agua; en la orilla, tierra; y andando de verdad, sin repetir la misma toma */
+const rio = await p.ev(`return (()=>{setMap(1);const R=CER.L.brooks.map(b=>{const x=(b.x0+b.x1)/2,o={si:0,no:0,orilla:{}};for(let z=b.z0+1;z<b.z1-1;z+=.5){const y=groundAt(x,b.y+.1,z);sueloDe(x,y,z)==='arroyo'?o.si++:o.no++;for(const q of[b.x0-.6,b.x1+.6]){const s=sueloDe(q,groundAt(q,b.y+1,z),z);o.orilla[s]=(o.orilla[s]||0)+1}}return o});LIMPIO();zs.length=0;const b=CER.L.brooks[2]||CER.L.brooks[0];P.x=(b.x0+b.x1)/2;P.z=(b.z0+b.z1)/2;P.y=groundAt(P.x,b.y+.1,P.z);P.vx=P.vz=P.vy=0;LOG.length=0;return R})()`);
+await p.keyboard.down('w'); const mojado = await p.ev(`return (()=>{for(let i=0;i<70;i++){P.hp=100;zs.length=0;waveQueue=1;step()}return LOG.filter(l=>/^paso/.test(l[1])).map(l=>l[1]+(l[2]?'':' (sin sonar)'))})()`); await p.keyboard.up('w'); await p.ev(`setMap(0);mapStart()`);
+ok('en los arroyos de las islas se oye el agua', rio.every((r) => r.si > 2 && r.no <= r.si * .25 && !r.orilla.arroyo), JSON.stringify(rio));
+ok('andando por el arroyo, pisadas de agua', mojado.length >= 2 && mojado[0] === 'paso_arroyo' && mojado.every((m) => /^paso_arroyo/.test(m)), mojado.join(' '));
+const seguidas = await p.ev(`return new Promise(r=>{const q=[];let i=0;const t=setInterval(()=>{q.push(SRSFX.play('paso_arroyo'));if(++i>9){clearInterval(t);r(q)}},260)})`); // a ritmo de carrera
+ok('a ritmo de carrera no se pierde ninguna pisada', seguidas.every(Boolean), seguidas.join(' '));
 const pasos = await p.ev(`return (()=>{LIMPIO();LOG.length=0;let n=0;for(let i=0;i<180;i++){step()}const q0=LOG.filter(l=>/^paso/.test(l[1])).length;return{q0}})()`).catch((e) => ({ err: String(e).slice(0, 90) }));
 console.log('  quieto', JSON.stringify(pasos));
 await p.keyboard.down('w'); const an = await p.ev(`return (()=>{LOG.length=0;const x=P.x,z=P.z;for(let i=0;i<180;i++){P.hp=100;zs.length=0;waveQueue=1;step()}return{n:LOG.filter(l=>/^paso_(piedra|madera|tierra)/.test(l[1])).length,m:Math.hypot(P.x-x,P.z-z),k:[...new Set(LOG.map(l=>l[1]))]}})()`); await p.keyboard.up('w');

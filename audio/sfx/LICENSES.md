@@ -27,7 +27,7 @@ Paquetes de **rubberduck** en OpenGameArt.org:
 | 40 CC0 water / splash / slime SFX | bubble_01, loop_bubbles_1, slime_06, splash_06, splash_14 | https://opengameart.org/content/40-cc0-water-splash-slime-sfx |
 | 100 CC0 metal and wood SFX | metal_hit_01, metal_hit_02, misc_10, wood_breaking_01, wood_cracking_02, wood_cracking_04, wood_hit_04 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
 
-Y 74 grabaciones de Freesound, sacadas de FSD50K (https://zenodo.org/records/4060432):
+Y 87 grabaciones de Freesound, sacadas de FSD50K (https://zenodo.org/records/4060432):
 
 | Grabación | Autor | Fuente |
 |---|---|---|
@@ -53,15 +53,25 @@ Y 74 grabaciones de Freesound, sacadas de FSD50K (https://zenodo.org/records/406
 | woosh.wav | freakinbehemoth | https://freesound.org/s/243400/ |
 | gong whirl close 1.wav | thma | https://freesound.org/s/245875/ |
 | floorboards creaking | stondi | https://freesound.org/s/248258/ |
+| footsteps in a water puddle | hintringer | https://freesound.org/s/249911/ |
 | Corbeau 1.wav | trouxel | https://freesound.org/s/250095/ |
 | BOOMING PUNCHY EXPLOSION - close, big SCHOEPS MK41.wav | misosound | https://freesound.org/s/251759/ |
 | swish whip.wav | blukotek | https://freesound.org/s/254871/ |
 | bird in oostduinen 8 - STE-017.wav | EduFigg | https://freesound.org/s/266352/ |
 | Swing.mp3 | XxChr0nosxX | https://freesound.org/s/268227/ |
 | water splash 1.wav | lwdickens | https://freesound.org/s/269004/ |
+| splash water | blukotek | https://freesound.org/s/269251/ |
 | lino_02c_socks_run.wav | sturmankin | https://freesound.org/s/272539/ |
 | lino_01c_barefeet_run.wav | sturmankin | https://freesound.org/s/272540/ |
 | paving_16c_trekkingshoes_run.wav | sturmankin | https://freesound.org/s/273106/ |
+| paving_15c_darkshoes_run.wav | sturmankin | https://freesound.org/s/273109/ |
+| paving_14c_lightshoes_run.wav | sturmankin | https://freesound.org/s/273110/ |
+| paving_07c_leathersandals_run.wav | sturmankin | https://freesound.org/s/273112/ |
+| paving_11c_sneakers_run.wav | sturmankin | https://freesound.org/s/273115/ |
+| wood_17c_boots_run.wav | sturmankin | https://freesound.org/s/273399/ |
+| wood_13c_sportshoes_run.wav | sturmankin | https://freesound.org/s/273401/ |
+| wood_16c_trekkingshoes_run.wav | sturmankin | https://freesound.org/s/273402/ |
+| wood_11c_sneakers_run.wav | sturmankin | https://freesound.org/s/273406/ |
 | wood_10c_startassneakers_run.wav | sturmankin | https://freesound.org/s/273407/ |
 | stray dog.wav | rsn267 | https://freesound.org/s/276085/ |
 | soil_16c_trekkingshoes_run.wav | sturmankin | https://freesound.org/s/278929/ |
@@ -77,6 +87,7 @@ Y 74 grabaciones de Freesound, sacadas de FSD50K (https://zenodo.org/records/406
 | evil laugh2.wav | Reitanna | https://freesound.org/s/343987/ |
 | Body fall_01.wav | Adam_N | https://freesound.org/s/346695/ |
 | Small dog.wav | apolloaiello | https://freesound.org/s/351876/ |
+| Water Splash | alegemaate | https://freesound.org/s/364700/ |
 | Water Splashes | alegemaate | https://freesound.org/s/364701/ |
 | Female sobbing | MadamVicious | https://freesound.org/s/368388/ |
 | VSH-03-fist-thump-concrete wall-long.wav | newagesoup | https://freesound.org/s/369074/ |
@@ -86,6 +97,7 @@ Y 74 grabaciones de Freesound, sacadas de FSD50K (https://zenodo.org/records/406
 | Fabric Flap.wav | akennedybrewer | https://freesound.org/s/389170/ |
 | Geese-Clean_mixdown.wav | 16coreyn | https://freesound.org/s/389607/ |
 | Crows-Clean_mixdown.wav | 16coreyn | https://freesound.org/s/389609/ |
+| water splash- small | morganveilleux | https://freesound.org/s/390005/ |
 | Running with leather bag filled with rocks | Ephisus | https://freesound.org/s/391882/ |
 | coins dropped on wood | ssierra1202 | https://freesound.org/s/391951/ |
 | Arrows Fly By.mp3 | DigPro120 | https://freesound.org/s/394004/ |
@@ -93,6 +105,7 @@ Y 74 grabaciones de Freesound, sacadas de FSD50K (https://zenodo.org/records/406
 | Woosh 8 | ihitokage | https://freesound.org/s/395352/ |
 | Woosh 9 | ihitokage | https://freesound.org/s/395353/ |
 | tear3.bi.wav | yotamorimoto | https://freesound.org/s/397449/ |
+| Splash | swordofkings128 | https://freesound.org/s/398032/ |
 | Explosion (Pas).wav | studiomandragore | https://freesound.org/s/401628/ |
 | Simple Swoosh_22.wav | s-cheremisinov | https://freesound.org/s/402194/ |
 | Wood_Bones_Break_Quick_Dry - 01.wav | LamaMakesMusic | https://freesound.org/s/403645/ |

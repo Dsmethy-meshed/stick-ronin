@@ -11,7 +11,7 @@
  * procedural limpio para no quedarse nunca en silencio.
  */
 
-export const SFX_VER = '20261228b';
+export const SFX_VER = '20261228c';
 
 const F = (n, k) => Array.from({ length: k }, (_, i) => `audio/sfx/${n}_${i + 1}.mp3`);
 /* vol: nivela todo contra los cortes de espada (lo mide tools/audio/exportar.py). Receta en tools/audio/receta.txt */
@@ -33,7 +33,7 @@ export const SFX_MANIFEST = {
   charge: { files: F('charge', 1), vol: 1.8, wet: 0.2, pitch: 0.03 },
   hurt: { files: F('hurt', 2), vol: 1.4, wet: 0.12, pitch: 0.05 },
   dash: { files: F('dash', 2), vol: 1.7, wet: 0.14, pitch: 0.06 },
-  jump: { files: F('jump', 2), vol: 1.6, wet: 0.1, pitch: 0.07 },
+  jump: { files: F('jump', 3), vol: 1.15, wet: 0.1, pitch: 0.08 },
   land: { files: F('land', 2), vol: 1.4, wet: 0.12, pitch: 0.07 },
   kick: { files: F('kick', 2), vol: 1.35, wet: 0.14, pitch: 0.06 },
   skid: { files: F('skid', 1), vol: 1.9, wet: 0.1, pitch: 0.07 },
@@ -48,11 +48,12 @@ export const SFX_MANIFEST = {
   ally: { files: F('ally', 1), vol: 1.6, wet: 0.2, pitch: 0.01 },    // compañeros y salas
   spell: { files: F('spell', 2), vol: 1.5, wet: 0.3, pitch: 0.03 },  // poder de un dios
   /* pisadas: según el suelo que pisas (sueloDe en index.html) */
-  paso_piedra: { files: F('paso_piedra', 6), vol: 1.35, wet: 0.08, pitch: 0.07 },
-  paso_madera: { files: F('paso_madera', 6), vol: 1.25, wet: 0.08, pitch: 0.07 },
-  paso_crujido: { files: F('paso_crujido', 2), vol: 1.7, wet: 0.08, pitch: 0.12 },
-  paso_tierra: { files: F('paso_tierra', 5), vol: 1.6, wet: 0.03, pitch: 0.08 },
-  paso_agua: { files: F('paso_agua', 4), vol: 1.7, wet: 0.08, pitch: 0.08 },
+  paso_piedra: { files: F('paso_piedra', 10), vol: 0.68, wet: 0.08, pitch: 0.1 },
+  paso_madera: { files: F('paso_madera', 10), vol: 0.63, wet: 0.08, pitch: 0.1 },
+  paso_crujido: { files: F('paso_crujido', 2), vol: 0.95, wet: 0.08, pitch: 0.12 },
+  paso_tierra: { files: F('paso_tierra', 5), vol: 0.85, wet: 0.03, pitch: 0.1 },
+  paso_agua: { files: F('paso_agua', 4), vol: 1, wet: 0.08, pitch: 0.1 },
+  paso_arroyo: { files: F('paso_arroyo', 8), vol: 0.9, wet: 0.08, pitch: 0.1 }, // arroyos de las islas de los cerezos
   paso_pesado: { files: F('paso_pesado', 3), vol: 1.4, wet: 0.2, pitch: 0.08 },
 };
 
@@ -405,10 +406,13 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices =
 
   function pickTakeIndex(name, len) {
     if (len <= 1) return 0;
-    const prev = lastTake[name];
-    let idx = Math.floor(Math.random() * len);
-    if (idx === prev) idx = (idx + 1 + Math.floor(Math.random() * (len - 1))) % len;
-    lastTake[name] = idx;
+    /* no repite ninguna de las últimas (la mitad de las que hay): con 10 pasos, tardan 5 en volver */
+    const last = lastTake[name] || (lastTake[name] = []);
+    const free = [];
+    for (let i = 0; i < len; i++) if (!last.includes(i)) free.push(i);
+    const idx = free[Math.floor(Math.random() * free.length)];
+    last.push(idx);
+    if (last.length > Math.max(1, len >> 1)) last.shift();
     return idx;
   }
 
