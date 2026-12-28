@@ -12,15 +12,28 @@ Pasos, desde la raíz del repo:
 2. `python .claude/skills/sound-effects/scripts/sfx.py render CARPETA/proyecto.json --output CARPETA/r1 --samples F:\sfx-biblioteca\library`
 3. `python tools/audio/pagina.py CARPETA/r1 CARPETA/pagina.html`
 
-El agente mide volumen y brillo, pero no oye: si suena bien lo decide Daniel.
+Si suena bien lo decide Daniel.
 
 ## Los sonidos del juego
 
-- `juego.py`: la receta de los 157 sonidos del juego (voces, pisadas y golpes).
-- `exportar.py`: los pasa a `audio/sfx/*.mp3` y compara su volumen con los cortes de espada.
-- `sucesos.py`: dice en qué segundo está cada paso o gruñido dentro de una grabación.
+- `receta.txt`: qué grabaciones lleva cada sonido. Es lo único que hay que tocar para cambiar uno.
+- `mezcla.py`: corta, mezcla e iguala el volumen. Explica cómo se escribe una toma.
+- `juego.py`: hace todos los sonidos con la receta y rehace los créditos.
+- `exportar.py`: los pasa a `audio/sfx/*.mp3`.
 
-1. `python tools/audio/juego.py CARPETA/juego.json`
-2. `python .claude/skills/sound-effects/scripts/sfx.py render CARPETA/juego.json --output CARPETA/r1 --no-page --samples F:\sfx-biblioteca\library` (la carpeta tiene que ser nueva)
-3. `python tools/audio/exportar.py CARPETA/r1/master`
-4. Subir `SFX_VER` en `src/engine/sfx.js` y el `?v=` en `index.html` y `editor.html`.
+1. `python tools/audio/juego.py CARPETA`
+2. `python tools/audio/exportar.py CARPETA`
+3. `python tools/audio/juego.py --licencias`
+4. Subir `SFX_VER` en `src/engine/sfx.js`, el `?v=` en `index.html` y `editor.html`, y `npm run build:engine`.
+
+Además de FSD50K hacen falta siete paquetes CC0 de rubberduck (15 MB), descomprimidos en `F:\sfx-biblioteca\juegos`. Sus enlaces están en `audio/sfx/LICENSES.md`. Otra ruta: variable `SFX_BIBLIO`.
+
+## Escuchar
+
+El agente no oye, pero estos modelos sí dicen a qué suena algo. Están en `F:\sfx-biblioteca\oido` (5,2 GB): Python 3.12, `torch` 2.8.0 de CPU, `earshot` 1.0.0 y `audiobox-aesthetics`. No envían los sonidos a ningún sitio.
+
+- `oido.py`: examina una carpeta. `F:/sfx-biblioteca/oido/venv/Scripts/python tools/audio/oido.py audio/sfx salida.json [ids]`. Lento: repartir en 4 procesos con `EARSHOT_THREADS=3`.
+- `trozos.py`: parte la biblioteca en trozos y guarda cómo suena cada uno (ya hecho, en `oido/trozos2`).
+- `buscar.py`: busca trozos describiendo el sonido en inglés.
+
+Las notas sirven para comparar, no para decir que un sonido gusta.

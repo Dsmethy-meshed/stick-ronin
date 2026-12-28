@@ -13,7 +13,16 @@ timestamp: 2026-12-28T13:30:00+01:00
 
 ---
 
-## Ahora mismo · Salas online con datos móviles, modos y mapas (en `dev`, 28 dic 2026, Claude Code)
+## Ahora mismo · Todos los sonidos rehechos otra vez, menos los cortes de espada (en `dev`, 28 dic 2026, Claude Code)
+- **Daniel:** «los SFX son malísimos», «solo los tajos, lo demás cámbialo». Ficha: [sonidos-y-vfx](../ftd/sonidos-y-vfx.md), tercera vuelta.
+- **Construido:** 157 sonidos con grabaciones de verdad casi sin tocar, elegidas escuchando unas 700 pruebas con dos modelos de IA instalados en el PC. Mismos nombres, tomas y volumen.
+- **No tocado:** los cortes de espada, los efectos visuales (Daniel los da por buenos), daño, ritmo, botones y `main`.
+- **Sin probar:** Android, iPhone, gafas. Ninguna persona los ha oído.
+- **Aviso:** la receta es `tools/audio/receta.txt`. Un sonido nuevo se busca con `buscar.py` y se comprueba con `oido.py`; sin filtros fuertes ni bajadas grandes de tono.
+- **Aviso:** `verify-asedio.mjs` falla en `dev` sin patrón fijo, también sin estos sonidos: unas veces los aliados no matan, otras caen al vacío en las islas y otras la partida queda en pausa.
+- **Siguiente paso exacto:** que Daniel oiga las voces (dojo → botón de cada monstruo) y juegue una partida, y diga cuáles no le gustan. Siguen pendientes los apartados de abajo.
+
+## Antes · Salas online con datos móviles, modos y mapas (en `dev`, 28 dic 2026, Claude Code)
 - **Daniel:** arreglar el online, Asedio con dificultad y de 1 a 4 jugadores, 1 contra 1 y todos contra todos eligiendo mapa, y que funcione con datos móviles. Ficha: [salas-online](../ftd/salas-online.md).
 - **Construido:** dos caminos de conexión (directo y relevo cifrado) que se eligen solos y vuelven tras un corte. Sala con modo, mapa y milisegundos de cada uno. 1 contra 1 a 5 bajas y todos contra todos a 10, en los cinco mapas. Asedio con mapa, 4 dificultades y 1-4 jugadores. Arreglado el fallo que dejaba de dibujar en las partidas entre jugadores.
 - **No construido:** el Asedio entre amigos; los compañeros siguen siendo la máquina.
