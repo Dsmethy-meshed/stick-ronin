@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-28T23:30:00+01:00
+timestamp: 2026-12-29T01:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,14 @@ timestamp: 2026-12-28T23:30:00+01:00
 
 ---
 
-## Ahora mismo · Asedio entre amigos con mala red (en `dev`, 28 dic 2026, Claude Code)
+## Ahora mismo · «Jugar cerca» en las salas (en `dev`, 29 dic 2026, Claude Code)
+- **Daniel:** «Sí, añade el botón Jugar cerca y súbelo a dev». Ficha: [salas-online](../ftd/salas-online.md), T13.
+- **Construido:** botón en la sala que conecta los móviles directos si están en la misma wifi. Pide el permiso de micrófono a quien lo toca, no graba nada y lo suelta al conectar. Si se separan, siguen por internet. Explicado en la ayuda del multijugador.
+- **No tocado:** botones de combate, daño, ritmo, partida en solitario y `main`.
+- **Sin probar:** dos móviles de verdad con zona wifi. La prueba usa dos pestañas del mismo PC.
+- **Siguiente paso exacto:** que Daniel comparta su wifi con su amigo, toque «Jugar cerca» y diga cuántos milisegundos salen. Siguen pendientes los apartados de abajo.
+
+## Antes · Asedio entre amigos con mala red (en `dev`, 28 dic 2026, Claude Code)
 - **Daniel, como invitado con datos móviles:** «los enemigos volaban constantemente y nunca les hacia daño directamente», «no veia las transformaciones de mi compañero». Ficha: [salas-online](../ftd/salas-online.md), T11 y T12.
 - **Construido:** los enemigos del invitado van entre dos fotos del anfitrión, a su hora, y ya no vuelan. Lo que golpea el invitado reacciona al instante en su móvil y no se deshace. Se ven las transformaciones, la fusión y el arma mejorada del compañero.
 - **No tocado:** daño, ritmo, botones, partida en solitario y `main`.
