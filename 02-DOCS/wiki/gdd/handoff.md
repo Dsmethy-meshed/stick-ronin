@@ -13,7 +13,15 @@ timestamp: 2026-12-28T15:30:00+01:00
 
 ---
 
-## Ahora mismo · Salas online y Asedio entre amigos (en `dev`, 28 dic 2026, Claude Code)
+## Ahora mismo · Se ve lo que hace el compañero (en `dev`, 28 dic 2026, Claude Code)
+- **Daniel, jugando con un amigo:** «yo no veo sus vfx ni sus ataques ni a los bichos que mata es muy inconsistente visualmente». Ficha: [salas-online](../ftd/salas-online.md), T9 y T10.
+- **Construido:** en cada móvil se ven los ataques, estelas, disparos, poderes y sonidos del otro, con su rareza y su bendición. Lo que mata cae a la vista. El compañero sale con el modelo del rōnin y se mueve sin saltos. El relevo repite lo que se pierde y tiene otra reserva.
+- **No tocado:** daño, ritmo, botones, partida en solitario y `main`.
+- **Sin probar:** dos móviles de verdad.
+- **Aviso:** un efecto propio hecho con las recetas de `INKV` que envuelve `MFXC` se ve solo; una lista nueva de cosas que duran se apunta en `mfxStep`. Pasa `verify-companero.mjs`.
+- **Siguiente paso exacto:** que Daniel y su amigo abran la misma versión y digan si ya se ve todo y si va más suave. Siguen pendientes los apartados de abajo.
+
+## Antes · Salas online y Asedio entre amigos (en `dev`, 28 dic 2026, Claude Code)
 - **Daniel:** arreglar el online, Asedio con dificultad y de 1 a 4 jugadores, 1 contra 1 y todos contra todos eligiendo mapa, y que funcione con datos móviles. Ficha: [salas-online](../ftd/salas-online.md).
 - **Construido:** dos caminos de conexión (directo y relevo cifrado) que se eligen solos y vuelven tras un corte. Sala con modo, mapa y milisegundos de cada uno. 1 contra 1 a 5 bajas y todos contra todos a 10, en los cinco mapas. Asedio con mapa, 4 dificultades y 1-4 jugadores, solo o con amigos: manda el anfitrión, los huecos los llenan aliados 🤖 y cada uno tiene su botín, sus cartas y su forja. Cada jugador tiene su propio camino para los enemigos (5,2 → 0,6 ms por paso). Arreglado el fallo que dejaba de dibujar en las partidas entre jugadores.
 - **No construido:** arañas, Ōmukade y montar a Karura en el Asedio entre amigos; entrar en una partida empezada.
