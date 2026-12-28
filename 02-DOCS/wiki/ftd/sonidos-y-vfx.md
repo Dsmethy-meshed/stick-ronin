@@ -84,3 +84,24 @@ Cifras marcadas con (p) = propuesta.
 - **Comprobado:** pruebas unitarias, 16 `verify-*.mjs` y `verify-voces.mjs`, nueva. Con 90 enemigos, el paso de voces y pisadas cuesta 0,002 ms.
 - **Gafas simuladas (IWER):** `verify-xr.mjs` y `verify-xr-efectos.mjs` bien.
 - **Sin probar:** Android, iPhone, gafas de verdad y los fps. Nadie los ha oído: el agente solo mide.
+
+## Tercera vuelta (28 dic 2026)
+**Daniel:** «los SFX son malísimos», «instala una herramienta que te permita escuchar los sonidos», «solo los tajos, lo demás cámbialo». Los efectos visuales se quedan como están.
+
+- **Por qué sonaban mal:** grabaciones elegidas por su etiqueta, bajadas hasta 21 semitonos, con los agudos cortados a 4-5 kHz y tonos de síntesis encima. Un choque de espadas sonaba a kalimba y un rugido, a vaca.
+- **Herramienta instalada** (con permiso, fuera del repo, `F:\sfx-biblioteca\oido`): [earshot](https://github.com/Leonxlnx/earshot) (MIT, commit `613c867`, dice a qué se parece un sonido y si parece grabado) y [Audiobox Aesthetics](https://github.com/facebookresearch/audiobox-aesthetics) de Meta (CC-BY 4.0, nota de gusto y de calidad). Funcionan en el PC. No son un oído humano.
+- **Cómo se ha hecho:** 2 061 grabaciones de FSD50K y 580 sonidos de siete paquetes CC0 de rubberduck, buscados por cómo suenan. Unas 700 pruebas escuchadas y la mejor de cada grupo, casi sin tocar. Receta en `tools/audio/receta.txt`.
+
+| Los 157 sonidos cambiados | Antes | Ahora |
+|---|---|---|
+| Se parece a lo que debe ser (3 = claramente) | 2,6 | 3,8 |
+| No se parecen (menos de 2) | 53 | 10 |
+| Suenan artificiales | 39 | 0 |
+| Gusto (1-10) | 3,4 | 3,8 |
+| Calidad (1-10) | 6,5 | 6,7 |
+| Peso de todos | 1,3 MB | 974 KB |
+
+- **Ojo con esas notas:** los mismos modelos han servido para elegir y para examinar. Valen para comparar, no para decir que gustan.
+- **Los más flojos ahora:** pinza y muerte del cangrejo, carga, aviso de compañero y transformación.
+- **Comprobado:** 701 pruebas unitarias; `verify-voces`, `verify-all`, `verify-c2` y `verify-salas`, bien. `verify-asedio` falla en `dev` también sin estos sonidos.
+- **Sin probar:** Android, iPhone, gafas y que le gusten a Daniel.

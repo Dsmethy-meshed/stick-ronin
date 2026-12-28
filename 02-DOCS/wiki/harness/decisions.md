@@ -75,6 +75,8 @@
 - Effekseer sale del juego y se borra del repositorio (Daniel dijo que sí).
 
 ## 28 dic 2026
+- Sonidos: solo se salvan los cortes de espada; lo demás se cambió entero (Daniel). Se eligen escuchándolos con modelos en el PC y se tocan lo mínimo.
+- Los efectos visuales se quedan como están (Daniel).
 - Las salas usan servidores MQTT públicos como relevo, con lo enviado cifrado con el código de la sala. Sin cuentas ni claves guardadas.
 - Entre jugadores se puede elegir cualquier mapa; en el Asedio, solo los abiertos.
 - En el Asedio entre amigos mandará el anfitrión.
