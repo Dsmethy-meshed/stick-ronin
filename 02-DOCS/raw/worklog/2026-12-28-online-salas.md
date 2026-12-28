@@ -6,4 +6,5 @@
 - **Resultado:** en `dev` (e9c84c8 y bc46f61). 701 pruebas unitarias, `verify-all`, `verify-salas` y `verify-asedio` pasan. Sin probar con dos móviles de verdad.
 - **Después:** Asedio entre amigos y un camino por jugador para los enemigos. 706 pruebas unitarias, `verify-asedio-amigos` en los cinco mapas y `verify-asedio-partida` con tres móviles, también por el relevo público.
 - **Después (tarde):** en cada móvil se ven los ataques, efectos y bajas del compañero, que sale con el modelo del rōnin. El relevo confirma y repite los mensajes importantes; reserva nueva. Prueba nueva: `verify-companero.mjs`.
-- **Siguiente:** probarlo con dos móviles de verdad.
+- **Después (noche):** primera prueba de Daniel con un amigo, injugable como invitado. Enemigos con la hora del anfitrión, golpes del invitado al instante y transformaciones a la vista. Prueba nueva: `verify-red-mala.mjs`, que el código anterior suspende.
+- **Siguiente:** repetirlo con dos móviles de verdad.

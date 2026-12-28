@@ -3,7 +3,7 @@ type: ftd
 title: Salas online — datos móviles, modos, mapas y Asedio a medida
 description: Cómo se conectan las salas con datos móviles, qué se puede elegir en cada modo y cómo va el Asedio entre amigos.
 tags: [ftd, online, salas, asedio, red]
-timestamp: 2026-12-28T15:30:00+01:00
+timestamp: 2026-12-28T23:30:00+01:00
 topic: ftd
 ---
 
@@ -31,6 +31,14 @@ Daniel (28 dic 2026): «arregles el online», Asedio con dificultad y de 1 a 4 j
 - **Islas:** un aliado o un caído nunca se queda sobre el vacío (`cerLand`); antes, tras un golpe de Karura, pasaban ahí varios segundos.
 - **Caminos:** cada jugador tiene el suyo (`PHYS.navSlot`). Antes había uno para todos: se rehacía en cada paso y llevaba al enemigo hacia el jugador equivocado.
 
+## Con mala red (28 dic 2026, tras la primera prueba con dos móviles)
+- **Daniel, como invitado:** «muchísimo lag y poca consistencia», «los enemigos volaban constantemente y nunca les hacia daño directamente», «no veia las transformaciones de mi compañero».
+- **Causa de los vuelos:** el invitado calculaba la velocidad de cada enemigo con la hora de llegada de las fotos. Con datos móviles llegan juntas, y salían velocidades enormes.
+- **Ahora las fotos llevan la hora del anfitrión** (`zs`, `zd` y `zp` con `n`) y pasan a su ritmo (`SRSALA.reel`, `sgDo`): cada enemigo va siempre entre dos fotos de verdad. Se ven unas décimas más tarde, y más tarde cuanto peor sea la red.
+- **Lo que golpeas es tuyo un momento** (`nt.hd`): el aturdimiento y el empujón se calculan en tu móvil al instante, y la foto no los pisa hasta que el anfitrión ha contado el golpe. En el anfitrión, el enemigo golpeado va a su sitio en 0,12 s, sin saltar (`e.gl`).
+- **Golpes que recibes:** si en tu móvil ese zombi está a más de 2,6 m, no te ha dado.
+- **Transformaciones:** la postura lleva `hg` (cuáles) y `fu` (fusiones), y `mpBody` las pinta con `hgDrawOn`, la misma función que las tuyas. El arma del compañero lleva su rareza, su afilado y su despertar (`wpDress`).
+
 ## Ver lo que hace el compañero (bloque MFX de `index.html`)
 - **Daniel (28 dic 2026):** «yo no veo sus vfx ni sus ataques ni a los bichos que mata es muy inconsistente visualmente».
 - **Qué viaja:** con cada postura (`s`) van el aspecto del arma, la estela, los golpes, los disparos, las zonas y los sonidos de ese momento (`mfxPack`). Por relevo, cada mensaje repite lo del anterior por si se pierde.
@@ -49,7 +57,9 @@ Daniel (28 dic 2026): «arregles el online», Asedio con dificultad y de 1 a 4 j
 - [x] T7 Asedio entre amigos. Prueba: `node tests/e2e/verify-asedio-amigos.mjs` (dos móviles; `MAP=0-4`) y `node tests/e2e/verify-asedio-partida.mjs` (tres móviles jugando hasta la oleada 3, mismas bajas en los tres; también con `REAL=1`, por el relevo público).
 - [x] T9 Ver ataques, efectos, disparos y bajas del compañero. Prueba: `node tests/e2e/verify-companero.mjs`, también con 25 % de mensajes perdidos y, `duelo` y `bajas`, por el relevo público (`REAL=1`).
 - [x] T10 Relevo que no pierde lo importante. EMQX, la reserva de antes, perdía 8 de cada 10 mensajes; HiveMQ y Mosquitto, ninguno (28 dic 2026, desde el PC, 82 y 93 ms). Prueba: `tests/unit/net-link.test.js`.
-- [ ] T8 Probar con dos móviles de verdad (datos y zona wifi).
+- [x] T11 Enemigos sin vuelos y golpes que cuentan con mala red. Prueba: `node tests/e2e/verify-red-mala.mjs` (retraso, tirones, 4 % de pérdidas y 30 imágenes por segundo; `MAP=0-4`, `HPX=` vida). El código anterior la suspende.
+- [x] T12 Ver las transformaciones, la fusión y el arma mejorada del compañero. Prueba: `PART=formas node tests/e2e/verify-companero.mjs`.
+- [ ] T8 Probar con dos móviles de verdad (datos y zona wifi). Primera prueba, 28 dic 2026: injugable para el invitado (T11 y T12). Falta repetirla.
 
 ## Siguiente
 T8, con Daniel y un amigo.
