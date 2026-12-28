@@ -8238,7 +8238,7 @@ function siegeStart(net){if(!net&&NET.on)mpLeave(true);if(SIEGE.on)siegeStop();c
  Object.assign(SIEGE,{feathers:[],on:true,over:false,wave:0,queue:[],breakT:2.5,revT:0,hits:[],grabReq:null,mash:0,holdT:0,held:null,boss:null,prag:null});
  for(const b of SIEGE.bots)siegeBotGone(b);
  const used=net?net.team.map(q=>q.slot):[0],free=[0,1,2,3].filter(s=>!used.includes(s));
- SIEGE.bots=mates.concat(Array.from({length:D.bots},()=>null)).map((q,k)=>{const i=q?10+q.slot:k-mates.length;return{net:q?q.id:undefined,id:i,name:q?q.name:BOT_N[i],col:mpColor(q?q.slot:free[i]),slot:q?q.slot:free[i],x:P.x-3+(i%10)*3,z:P.z+2,y:P.y,vx:0,vz:0,yaw:0,hp:100,down:false,revT:0,atkCd:rand(.3,.8),atkT:0,hitDone:false,walk:0,inv:1,hurtT:0,g:null,tag:null,rag:null,target:null,held:null,mashR:0}});
+ SIEGE.bots=mates.concat(Array.from({length:D.bots},()=>null)).map((q,k)=>{const i=q?10+q.slot:k-mates.length;return{net:q?q.id:undefined,id:i,name:q?q.name||'Amigo':BOT_N[i],col:mpColor(q?q.slot:free[i]),slot:q?q.slot:free[i],x:P.x-3+(i%10)*3,z:P.z+2,y:P.y,vx:0,vz:0,yaw:0,hp:100,down:false,revT:0,atkCd:rand(.3,.8),atkT:0,hitDone:false,walk:0,inv:1,hurtT:0,g:null,tag:null,rag:null,target:null,held:null,mashR:0}});
  for(const b of SIEGE.bots){if(b.net)continue;botPut(b,b.x,b.z);b.g=mpWeaponMesh(b,'katana')}if(net)SG.waitT=75;
  P.kv=[0,0];P.knockT=0;P.held=null;P.siegeDown=false;camTX=P.x;camTZ=P.z;siegeWeaponsInit();RUN.kg=kgNew();refreshSM();kgArmeria()}
 // ---- armas del asedio (10 dic 2026): las 2 de la armería y las del suelo de la forja normal; siegeWeaponsInit solo limpia el suelo ----
