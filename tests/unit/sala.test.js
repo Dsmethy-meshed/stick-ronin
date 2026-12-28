@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { norm, team, load, siege, why, spread, facing, DIF, rec, row, unrow, ledger, waiting } from '../../src/engine/sala.js';
+import { norm, team, load, siege, why, spread, facing, DIF, rec, row, unrow, ledger, waiting, clock, packTrail, unpackTrail } from '../../src/engine/sala.js';
 
 describe('elección de la sala', () => {
   it('arregla lo que falta o no existe', () => {
@@ -60,5 +60,26 @@ describe('Asedio entre amigos', () => {
   });
   it('se espera a quien falta por estar listo', () => {
     expect(waiting(['a', 'b'], new Set(['a']))).toEqual(['b']); expect(waiting(['a'], new Set(['a', 'x']))).toBe(null);
+  });
+});
+
+describe('lo que hace el compañero, visto en otro móvil', () => {
+  /* mensajes cada 70 ms que tardan 90-190: el instante que se enseña debe avanzar a ritmo parejo */
+  const run = (lag) => { const C = clock(), M = []; for (let n = 0; n < 6000; n += 70) M.push([n + 5000, n + lag()]); M.sort((a, b) => a[1] - b[1]);
+    let last = null, min = 1e9, max = 0, dry = 0, seen = -1, k = 0; for (let t = 0; t < 6000; t += 16) { while (k < M.length && M[k][1] <= t) { C.at(M[k][0], t); seen = Math.max(seen, M[k++][0]); } const T = C.time(t); if (T !== null && t > 1500) { if (last !== null) { min = Math.min(min, T - last); max = Math.max(max, T - last); } if (T > seen) dry++; last = T; } }
+    return { min, max, dry, D: C.delay }; };
+  it('va a ritmo parejo aunque los mensajes lleguen a saltos', () => {
+    let i = 0; const r = run(() => 90 + [0, 60, 15, 100, 30, 5][i++ % 6]);
+    expect(r.min).toBeGreaterThan(9); expect(r.max).toBeLessThan(19); expect(r.dry).toBeLessThan(6); expect(r.D).toBeLessThan(240);
+  });
+  it('con buena conexión casi no espera', () => { const r = run(() => 20); expect(r.D).toBeLessThan(100); expect(r.dry).toBe(0); });
+  it('se recoloca si el otro móvil reinicia su reloj', () => { const C = clock(); C.at(1000, 0); C.at(90000, 100); expect(Math.abs(C.time(100) - 90000)).toBeLessThan(200); });
+  it('la estela viaja una sola vez, sin puntos casi repetidos, y vuelve igual', () => {
+    const tr = [], S = new Map(); for (let i = 0; i < 20; i++) tr.push({ id: 7, w: 1, t: i * 0.01, u: i * 0.05, a: [0, 1, 0], b: [i * 0.1, 1, 0] });
+    const L = unpackTrail(JSON.parse(JSON.stringify(packTrail(tr, 0.2, S)))); expect(L.length).toBeGreaterThan(7); expect(L.length).toBeLessThan(13); expect(L[0]).toMatchObject({ id: 7, w: 1, age: 200, a: [0, 1, 0], b: [0, 1, 0] });
+    expect(packTrail(tr, 0.2, S)).toEqual([]); tr.push({ id: 8, w: 0.7, t: 0.2, a: [0, 0, 0], b: [1, 1, 1] }); expect(unpackTrail(packTrail(tr, 0.2, S))).toEqual([{ id: 8, w: 0.7, age: 0, a: [0, 0, 0], b: [1, 1, 1], u: null }]);
+  });
+  it('un golpe sin confirmar se vuelve a mandar hasta que se confirma', () => {
+    const L = ledger(); L.add(3, 'd', 2); const a = L.flush(); L.add(3, 'd', 1); const b = L.flush(); expect(L.pend().map((q) => q.s)).toEqual([a.s, b.s]); L.ack(a.s); expect(L.pend().map((q) => q.s)).toEqual([b.s]);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { packet, mqConnect, mqSubscribe, mqPublish, mqReader, roomKeys, seal, unseal, openLink } from '../../src/engine/net-link.js';
+import { packet, mqConnect, mqSubscribe, mqPublish, mqReader, roomKeys, seal, unseal, openLink, reliable } from '../../src/engine/net-link.js';
 
 /* servidor de relevo de mentira: reparte lo publicado a quien esté suscrito */
 function fakeBroker() {
@@ -10,7 +10,7 @@ function fakeBroker() {
     send(b) { for (const p of this.read(b)) {
       if (p.type === 0x10) this.to(packet(0x20, [0, 0]));
       if (p.type === 0x80) { const n = (p.body[2] << 8) | p.body[3]; this.subs.push(new TextDecoder().decode(p.body.subarray(4, 4 + n))); this.to(packet(0x90, [0, 1, 0])); }
-      if (p.type === 0x30) { WS.log.push(p); for (const s of socks) if (s.subs.includes(p.topic)) s.to(b); }
+      if (p.type === 0x30) { WS.log.push(p); if (Math.random() < (WS.loss || 0)) continue; for (const s of socks) if (s.subs.includes(p.topic)) s.to(b); }
     } }
     close() { if (this.readyState === 3) return; this.readyState = 3; socks.delete(this); setTimeout(() => this.onclose && this.onclose(), 1); }
   };
@@ -59,6 +59,17 @@ describe('sala por relevo', () => {
     const a = room(WS, { host: false, id: 'A', onConn: (c) => { k = c; } });
     await until(() => k && h.links[0] && h.links[0].ready); for (let n = 0; n < 60; n++) k.send({ t: 'x', n }); await until(() => got.length === 60);
     expect(got).toEqual([...Array(60).keys()]); h.close(); a.close();
+  });
+  it('si el relevo pierde uno de cada tres, todo llega una vez y en orden', async () => {
+    const WS = fakeBroker(), got = []; let k;
+    const h = room(WS, { host: true, id: 'H', onConn: (c) => { c.onData = (m) => got.push(m.n); } });
+    const a = room(WS, { host: false, id: 'A', onConn: (c) => { k = c; } });
+    await until(() => k && h.links[0] && h.links[0].ready); WS.loss = 0.35; for (let n = 0; n < 40; n++) k.send({ t: 'x', n }); await until(() => got.length >= 40, 12000);
+    expect(got).toEqual([...Array(40).keys()]); h.close(); a.close();
+  }, 15000);
+  it('si renuncia a uno, los siguientes no se quedan esperando; y quien llega tarde empieza por lo que toca', () => {
+    let t = 0; const got = [], B = reliable(() => {}, (m) => got.push(m.v), () => t); B.take({ m: { v: 5 }, n: 5, b: 5 }); B.take({ m: { v: 7 }, n: 7, b: 6 }); expect(got).toEqual([5]); B.take({ m: { v: 8 }, n: 8, b: 7 }); B.take({ m: { v: 7 }, n: 7, b: 7 }); expect(got).toEqual([5, 7, 8]);
+    const sent = [], A = reliable((d) => sent.push(d), () => {}, () => t); A.send({ t: 'x' }); A.send({ t: 's' }); expect(sent.map((d) => d.n)).toEqual([1, undefined]); t = 500; A.tick(); expect(sent.length).toBe(3); A.take({ a: [1] }); t = 9999; A.tick(); expect(sent.length).toBe(3);
   });
   it('si se corta el relevo, vuelve a entrar solo', async () => {
     const WS = fakeBroker(), got = []; let k;

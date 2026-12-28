@@ -39,7 +39,7 @@ T.ok(m.f < 0.05, 'cuatro ráfagas de la mejor arma tapan menos del 5 % de la pan
 const E = await p.ev(`const n=[];for(const q of[0,1,2]){quality=q;KGFX.flash=q>0;__set('benzai',3,6);__z(5,0);__tap();__run(6);draw();n.push(PAP.n)}quality=2;KGFX.flash=true;return n`);
 T.ok(E.every((n) => n > 0), 'se ve en las tres calidades y con los destellos apagados', E);
 /* los de otro jugador de la sala, y el de aparecer en el suelo desde el aire */
-const M = await p.ev(`__set(null);PAP.begin(camera.matrixWorld.elements);NET.tr=[{x:0,y:3,z:0,vx:10,vy:0,vz:0,l:1,k:'ofuda'}];const on=NET.on;NET.on=true;try{mpDraw(1/60)}finally{NET.on=on}const n=PAP.n,l=NET.tr.length;NET.tr=[];P.otp={t:.05,T:.16};PAP.begin(camera.matrixWorld.elements);otpDraw();const o=PAP.n;P.otp=null;PAP.end();return{n,l,o}`);
+const M = await p.ev(`__set(null);PAP.begin(camera.matrixWorld.elements);const pe=NET.peers,on=NET.on,q={st:{lk:[2,1,'#ffd23a','raijin']},J:P.J.map(v=>v.slice()),th:new Map([[1,{c:'p',k:'ofuda',x:0,y:3,z:0,vx:10,vy:0,vz:0,l:1,ag:.1,e:[]}]])};NET.peers={a:q};NET.on=true;try{mfxShots()}finally{NET.on=on;NET.peers=pe}const n=PAP.n,l=q.th.size;P.otp={t:.05,T:.16};PAP.begin(camera.matrixWorld.elements);otpDraw();const o=PAP.n;P.otp=null;PAP.end();return{n,l,o}`);
 T.ok(M.n === 1 && M.l === 1 && M.o === 1, 'también los de otros jugadores y el de aparecer en el suelo', M);
 /* Mesa AR: fuera de la ventana de la mesa no se dibuja nada */
 const W = await px(`quality=2;__set('fujin');__z(6,0);P.ofC=2;P.ofT=time;__tap();__run(5);PAP.mesh.material.uniforms.uWin.value.set(60,60,1,1)`); await p.ev(`PAP.mesh.material.uniforms.uWin.value.set(0,0,1e6,1e6)`);

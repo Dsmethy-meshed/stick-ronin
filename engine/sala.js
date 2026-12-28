@@ -125,6 +125,10 @@
       ack(s) {
         sent = sent.filter((q) => q.s > s);
       },
+      pend(n = 8) {
+        return sent.slice(-n);
+      },
+      /* lo mandado y aún sin confirmar: por relevo se repite hasta que llega */
       owed(id, k) {
         let n = cur[id] && cur[id][k] || 0;
         for (const q of sent) for (const [i, o] of q.l) if (i === id) n += o[k] || 0;
@@ -136,5 +140,56 @@
     const L = ids.filter((i) => !ready.has(i));
     return L.length ? L : null;
   };
-  if (typeof window !== "undefined") window.SRSALA = { MODES, PVP, DIF, MAPS, MAX, norm, team, load, siege, why, spread, facing, DYN, rec, row, unrow, ledger, waiting };
+  function clock(min = 60, max = 340) {
+    let off = null, jit = 0, gap = 60, T = null, ln = null, lt = 0;
+    const goal = () => Math.min(max, Math.max(min, gap * 1.1 + jit));
+    return {
+      at(n, now) {
+        const d = now - n;
+        if (off === null || Math.abs(d - off) > 2e3) {
+          off = d;
+          jit = 0;
+          T = null;
+          ln = null;
+        } else off = d < off ? d : off + (d - off) * 4e-3;
+        jit = Math.max(d - off, jit * 0.985);
+        if (ln !== null && n > ln) gap += (Math.min(400, n - ln) - gap) * 0.1;
+        ln = n;
+      },
+      /* se acerca a su sitio acelerando o frenando un poco, nunca a saltos (salvo que se quede muy lejos) */
+      time(now) {
+        if (off === null) return null;
+        const w = now - off - goal(), dt = Math.max(0, now - lt);
+        lt = now;
+        if (T === null || Math.abs(w - T - dt) > 600) T = w;
+        else T += dt * Math.min(1.15, Math.max(0.7, 1 + (w - T - dt) / 250));
+        return T;
+      },
+      get delay() {
+        return off === null ? 0 : lt - off - T;
+      }
+    };
+  }
+  function packTrail(trail, time, seen, step = 0.2) {
+    const G = /* @__PURE__ */ new Map();
+    let i = trail.length;
+    while (i > 0 && !trail[i - 1].sn) i--;
+    for (; i < trail.length; i++) {
+      const q = trail[i], l = seen.get(q.id);
+      q.sn = 1;
+      if (l && Math.hypot(q.b[0] - l[0], q.b[1] - l[1], q.b[2] - l[2]) < step) continue;
+      seen.set(q.id, q.b);
+      let g = G.get(q.id);
+      if (!g) G.set(q.id, g = [q.id, q.w ?? 1, []]);
+      g[2].push(Math.round((time - q.t) * 1e3), ...q.a.map(cm), ...q.b.map(cm), q.u == null ? -1 : cm(q.u));
+    }
+    while (seen.size > 12) seen.delete(seen.keys().next().value);
+    return [...G.values()];
+  }
+  function unpackTrail(L) {
+    const o = [];
+    for (const [id, w, v] of L || []) for (let i = 0; i + 7 < v.length; i += 8) o.push({ id, w, age: v[i], a: [v[i + 1] / 100, v[i + 2] / 100, v[i + 3] / 100], b: [v[i + 4] / 100, v[i + 5] / 100, v[i + 6] / 100], u: v[i + 7] < 0 ? null : v[i + 7] / 100 });
+    return o;
+  }
+  if (typeof window !== "undefined") window.SRSALA = { MODES, PVP, DIF, MAPS, MAX, norm, team, load, siege, why, spread, facing, DYN, rec, row, unrow, ledger, waiting, clock, packTrail, unpackTrail };
 })();

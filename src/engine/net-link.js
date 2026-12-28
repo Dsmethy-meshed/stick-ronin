@@ -9,12 +9,32 @@
  * Lo que pasa por el relevo va cifrado (AES-GCM) con una clave sacada del código de la sala, y el canal no lleva el código.
  * Una conexión es siempre { kind, rank (0 = la mejor), open, send(obj), close(), onData, onClose }.
  */
-/* por orden de preferencia: medido el 28 dic 2026 a 15 mensajes/s, el primero entrega todos y el segundo pierde 1 de cada 4 */
-export const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+/* por orden de preferencia. Medidos el 28 dic 2026 a 14-28 mensajes/s: HiveMQ 82 ms y Mosquitto 93 ms, los dos sin perder ninguno.
+   EMQX se quitó: por la tarde perdía 8 de cada 10 */
+export const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 export const PEER_PREFIX = 'stickronin-';
 /* mensajes de posición: si la red va atascada se saltan (el siguiente trae lo último); los demás no se pierden nunca */
 export const SKIPPABLE = new Set(['s', 'zs']);
 export const MAX_BUFFER = 48 * 1024;
+/* el relevo público pierde mensajes sueltos (28 dic 2026: a veces se perdía el de «empezar»). Por él, todo lo que no caduque enseguida
+   va numerado, se confirma y se repite hasta que llega; se entrega una vez y en orden */
+const LOOSE = new Set([...SKIPPABLE, 'pi', 'po']);
+export const RESEND = { first: 450, grow: 1.4, max: 1100, tries: 18 };
+export function reliable(post, deliver, now = () => performance.now()) {
+  let sn = 0, rn = null, acks = []; const out = new Map(), held = new Map();
+  const put = (q, t) => { q.at = t; q.wait = q.tries++ ? Math.min(RESEND.max, q.wait * RESEND.grow) : RESEND.first; return post({ m: q.m, n: q.n, b: out.keys().next().value }); };
+  return {
+    send(m) { if (LOOSE.has(m.t)) return post({ m }); const q = { m, n: ++sn, tries: 0, at: 0, wait: 0 }; out.set(q.n, q); put(q, now()); return true; },
+    /* d = { m, n: número, b: el más bajo que el otro sigue repitiendo } o { a: [confirmados] } */
+    take(d) {
+      if (Array.isArray(d.a)) { for (const n of d.a) out.delete(n); return; } if (!d.m) return; if (!d.n) { deliver(d.m); return; }
+      acks.push(d.n); const b = Math.min(d.b || d.n, d.n); if (rn === null) rn = b - 1; if (d.n > rn) held.set(d.n, d.m);
+      for (;;) { if (held.has(rn + 1)) { const m = held.get(++rn); held.delete(rn); deliver(m); } else if (rn < b - 1) rn++; /* a ese ya ha renunciado */ else break; }
+    },
+    tick() { const t = now(); if (acks.length) { post({ a: acks }); acks = []; } for (const [n, q] of out) if (t - q.at > q.wait) { if (q.tries >= RESEND.tries) out.delete(n); else put(q, t); } },
+    get pending() { return out.size; },
+  };
+}
 const te = new TextEncoder(), td = new TextDecoder();
 
 /* ---------- MQTT 3.1.1, lo justo: conectar, suscribirse, publicar sin acuse y latido ---------- */
@@ -97,7 +117,7 @@ export function brokerLink(url, { sub, key, onReady, onMsg, WS = globalThis.WebS
  */
 export function openLink({ host, code, id, onUp, onConn, onTaken, loadPeer, relayOnly = false, brokers = BROKERS, WS }) {
   const L = { peer: null, links: [], closed: false, close };
-  const relayConns = new Map();
+  const relayConns = new Map(), beat = setInterval(() => { for (const k of relayConns.values()) k.R.tick(); }, 60);
   const mk = (kind, send, stop) => ({ kind, rank: 0, send, close: stop || (() => {}), onData: null, onClose: null, open: true });
 
   /* camino directo */
@@ -126,15 +146,15 @@ export function openLink({ host, code, id, onUp, onConn, onTaken, loadPeer, rela
     const up = K.topic + '/h', down = (cid) => K.topic + '/c/' + cid;
     const conn = (B, cid) => {
       const key = B.url + '|' + cid; let k = relayConns.get(key);
-      if (!k) { k = mk('relay', (m) => B.send(host ? down(cid) : up, { f: id, m }, SKIPPABLE.has(m.t)), () => relayConns.delete(key)); k.rank = 1 + brokers.indexOf(B.url); relayConns.set(key, k); if (host) onConn(k); }
+      if (!k) { const R = reliable((d) => B.send(host ? down(cid) : up, { f: id, ...d }, !!d.m && SKIPPABLE.has(d.m.t)), (m) => { m.from = cid === 'h' ? k.who : cid; k.onData && k.onData(m); }); k = mk('relay', (m) => R.send(m), () => relayConns.delete(key)); k.R = R; k.rank = 1 + brokers.indexOf(B.url); relayConns.set(key, k); if (host) onConn(k); }
       return k;
     };
     L.links = brokers.map((url) => brokerLink(url, { key: K.key, sub: host ? up : down(id), WS,
       onReady: (B) => { if (L.closed) return; onUp && onUp('relay'); if (!host) onConn(conn(B, 'h')); },
-      onMsg: (m, B) => { if (L.closed || !m || typeof m.f !== 'string' || !m.m) return; const k = conn(B, host ? m.f : 'h'); m.m.from = m.f; k.onData && k.onData(m.m); } }));
+      onMsg: (m, B) => { if (L.closed || !m || typeof m.f !== 'string' || !m.m && !m.a) return; if (host && !m.m && !relayConns.has(B.url + '|' + m.f)) return; const k = conn(B, host ? m.f : 'h'); k.who = m.f; k.R.take(m); } }));
   })();
 
-  function close() { if (L.closed) return; L.closed = true; for (const b of L.links) b.close(); const p = L.peer; if (p) setTimeout(() => { try { p.destroy(); } catch (_) { /* ya cerrado */ } }, 150); }
+  function close() { if (L.closed) return; L.closed = true; clearInterval(beat); for (const b of L.links) b.close(); const p = L.peer; if (p) setTimeout(() => { try { p.destroy(); } catch (_) { /* ya cerrado */ } }, 150); }
   return L;
 }
 

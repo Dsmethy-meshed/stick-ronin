@@ -21,18 +21,18 @@ const b = await chromium.launch({ executablePath: findChrome(), headless: true, 
 let bad = 0; const pe = new Set();
 export const ok = (c, m, x) => { if (!c) bad++; console.log((c ? '✓ ' : '✗ ') + m + ' · ' + Math.round(performance.now() / 1000) + ' s' + (c ? '' : ' ' + JSON.stringify(x))); };
 const kill = setTimeout(() => { console.log('✗ la prueba no acaba'); process.exit(1); }, 150000);
-/* servidor de relevo de mentira entre pestañas: reparte por BroadcastChannel; window.__cut corta la cobertura */
+/* servidor de relevo de mentira entre pestañas: reparte por BroadcastChannel; window.__cut corta la cobertura y window.__loss (0-1) pierde mensajes */
 const fake = () => {
   const bc = new BroadcastChannel('relevo-falso'), socks = new Set();
   bc.onmessage = (e) => { for (const s of socks) s.push(e.data); };
   window.WebSocket = class {
-    constructor(u) { this.u = u; this.readyState = 0; this.bufferedAmount = 0; this.subs = []; setTimeout(() => { if (window.__cut) { this.close(); return; } this.readyState = 1; socks.add(this); this.onopen && this.onopen(); }, 5); }
+    constructor(u) { this.u = u; this.readyState = 0; this.bufferedAmount = 0; this.subs = []; setTimeout(() => { if (window.__cut || window.__no && this.u.includes(window.__no)) { this.close(); return; } this.readyState = 1; socks.add(this); this.onopen && this.onopen(); }, 5); }
     out(a) { setTimeout(() => this.readyState === 1 && this.onmessage({ data: new Uint8Array(a).buffer }), 1); }
     push(d) { if (d.u === this.u && this.subs.includes(d.t) && !window.__cut) this.out(d.b); }
     send(x) { const v = new Uint8Array(x); let i = 1; while (v[i] & 128) i++; i++; const T = v[0] & 0xf0;
       if (T === 0x10) this.out([0x20, 2, 0, 0]);
       else if (T === 0x80) { const n = (v[i + 2] << 8) | v[i + 3]; this.subs.push(new TextDecoder().decode(v.subarray(i + 4, i + 4 + n))); this.out([0x90, 3, 0, 1, 0]); }
-      else if (T === 0x30 && !window.__cut) { const n = (v[i] << 8) | v[i + 1]; bc.postMessage({ u: this.u, t: new TextDecoder().decode(v.subarray(i + 2, i + 2 + n)), b: v.slice() }); } }
+      else if (T === 0x30 && !window.__cut && !(Math.random() < (window.__loss || 0))) { const n = (v[i] << 8) | v[i + 1]; bc.postMessage({ u: this.u, t: new TextDecoder().decode(v.subarray(i + 2, i + 2 + n)), b: v.slice() }); } }
     close() { if (this.readyState === 3) return; this.readyState = 3; socks.delete(this); setTimeout(() => this.onclose && this.onclose(), 1); }
   };
 };
