@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-28T13:30:00+01:00
+timestamp: 2026-12-28T15:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,24 +13,23 @@ timestamp: 2026-12-28T13:30:00+01:00
 
 ---
 
-## Ahora mismo · Todos los sonidos rehechos otra vez, menos los cortes de espada (en `dev`, 28 dic 2026, Claude Code)
+## Ahora mismo · Salas online y Asedio entre amigos (en `dev`, 28 dic 2026, Claude Code)
+- **Daniel:** arreglar el online, Asedio con dificultad y de 1 a 4 jugadores, 1 contra 1 y todos contra todos eligiendo mapa, y que funcione con datos móviles. Ficha: [salas-online](../ftd/salas-online.md).
+- **Construido:** dos caminos de conexión (directo y relevo cifrado) que se eligen solos y vuelven tras un corte. Sala con modo, mapa y milisegundos de cada uno. 1 contra 1 a 5 bajas y todos contra todos a 10, en los cinco mapas. Asedio con mapa, 4 dificultades y 1-4 jugadores, solo o con amigos: manda el anfitrión, los huecos los llenan aliados 🤖 y cada uno tiene su botín, sus cartas y su forja. Cada jugador tiene su propio camino para los enemigos (5,2 → 0,6 ms por paso). Arreglado el fallo que dejaba de dibujar en las partidas entre jugadores.
+- **No construido:** arañas, Ōmukade y montar a Karura en el Asedio entre amigos; entrar en una partida empezada.
+- **No tocado:** partida normal, botones de combate y `main`.
+- **Sin probar:** dos móviles de verdad, con datos o con zona wifi.
+- **Aviso:** las reglas de la sala están en `src/engine/sala.js` y la conexión en `src/engine/net-link.js`. Pasa `verify-salas.mjs`, `verify-asedio.mjs`, `verify-asedio-amigos.mjs` y `verify-asedio-partida.mjs`. Un campo nuevo de enemigo que cambie en combate va en `DYN`; un peligro del mapa que mate enemigos no actúa en el invitado (`SIEGE.cl`).
+- **Siguiente paso exacto:** que Daniel lo pruebe con otro móvil (T8 de la ficha). Siguen pendientes los apartados de abajo.
+
+## Antes · Todos los sonidos rehechos otra vez, menos los cortes de espada (en `dev`, 28 dic 2026, Claude Code)
 - **Daniel:** «los SFX son malísimos», «solo los tajos, lo demás cámbialo». Ficha: [sonidos-y-vfx](../ftd/sonidos-y-vfx.md), tercera vuelta.
 - **Construido:** 157 sonidos con grabaciones de verdad casi sin tocar, elegidas escuchando unas 700 pruebas con dos modelos de IA instalados en el PC. Mismos nombres, tomas y volumen.
 - **No tocado:** los cortes de espada, los efectos visuales (Daniel los da por buenos), daño, ritmo, botones y `main`.
 - **Sin probar:** Android, iPhone, gafas. Ninguna persona los ha oído.
 - **Aviso:** la receta es `tools/audio/receta.txt`. Un sonido nuevo se busca con `buscar.py` y se comprueba con `oido.py`; sin filtros fuertes ni bajadas grandes de tono.
-- **Aviso:** `verify-asedio.mjs` falla en `dev` sin patrón fijo, también sin estos sonidos: unas veces los aliados no matan, otras caen al vacío en las islas y otras la partida queda en pausa.
 - **Después (28 dic, tarde), a petición de Daniel:** salto nuevo, pisadas a la mitad de volumen y más variadas, y pasos de agua (`paso_arroyo`) en los arroyos de las islas de los cerezos.
 - **Siguiente paso exacto:** que Daniel oiga las voces (dojo → botón de cada monstruo) y juegue una partida, y diga cuáles no le gustan. Siguen pendientes los apartados de abajo.
-
-## Antes · Salas online con datos móviles, modos y mapas (en `dev`, 28 dic 2026, Claude Code)
-- **Daniel:** arreglar el online, Asedio con dificultad y de 1 a 4 jugadores, 1 contra 1 y todos contra todos eligiendo mapa, y que funcione con datos móviles. Ficha: [salas-online](../ftd/salas-online.md).
-- **Construido:** dos caminos de conexión (directo y relevo cifrado) que se eligen solos y vuelven tras un corte. Sala con modo, mapa y milisegundos de cada uno. 1 contra 1 a 5 bajas y todos contra todos a 10, en los cinco mapas. Asedio con mapa, 4 dificultades y 1-4 jugadores. Arreglado el fallo que dejaba de dibujar en las partidas entre jugadores.
-- **No construido:** el Asedio entre amigos; los compañeros siguen siendo la máquina.
-- **No tocado:** partida normal, botones de combate y `main`.
-- **Sin probar:** dos móviles de verdad, con datos o con zona wifi.
-- **Aviso:** las reglas de la sala están en `src/engine/sala.js` y la conexión en `src/engine/net-link.js`. Pasa `verify-salas.mjs` y `verify-asedio.mjs`.
-- **Siguiente paso exacto:** Asedio entre amigos (T7 de la ficha). Siguen pendientes los apartados de abajo.
 
 ## Antes · Voces de los bichos, pisadas y efectos rehechos (en `dev`, 28 dic 2026, Claude Code)
 - **Daniel:** «generar sonidos de los bichos que aparecen, las pisadas sobre madera de los tejados o sobre los adoquines» y «los VFX son malísimos». Fichas: [sonidos-y-vfx](../ftd/sonidos-y-vfx.md) y [vfx-tinta](../ftd/vfx-tinta.md).

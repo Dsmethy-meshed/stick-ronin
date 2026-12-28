@@ -79,4 +79,4 @@
 - Los efectos visuales se quedan como están (Daniel).
 - Las salas usan servidores MQTT públicos como relevo, con lo enviado cifrado con el código de la sala. Sin cuentas ni claves guardadas.
 - Entre jugadores se puede elegir cualquier mapa; en el Asedio, solo los abiertos.
-- En el Asedio entre amigos mandará el anfitrión.
+- En el Asedio entre amigos manda el anfitrión; sin arañas ni Ōmukade, porque sus hilos y segmentos no viajan por la red.
