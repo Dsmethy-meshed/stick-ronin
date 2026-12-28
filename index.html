@@ -655,6 +655,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="models/shuten-pose.js?v=20261215a"></script>
 <script src="engine/sumie-post.js?v=20261228a"></script>
 <script src="engine/mist.js?v=20261227d"></script>
+<script src="engine/net-link.js?v=20261228a"></script>
 <script src="engine/xr-table.js?v=20261227e"></script>
 <script src="engine/cerezos.js?v=20261227d"></script>
 <script src="engine/puerto.js?v=20261214a"></script>
@@ -7881,60 +7882,71 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
   <button class="edl primary" id="bBack" type="button" style="min-width:160px">← Volver</button>
  </div>`}
 /* ================= MULTIJUGADOR (fase 1: sala compartida) =================
-   Conexión directa entre móviles (WebRTC vía PeerJS). Uno crea la sala (anfitrión) y los demás entran con el código.
+   Enlace en engine/net-link.js (SRNET): directo entre móviles (WebRTC con PeerJS) o, si la red no deja (datos móviles), por un
+   relevo cifrado con el código de la sala. Uno crea la sala (anfitrión) y los demás entran con el código.
    Cada uno mueve a su personaje y tiene su propia cámara; se envía la pose 20 veces por segundo y el anfitrión la reparte.
    Para pruebas en un mismo dispositivo: añade ?bc=1 a la dirección (usa BroadcastChannel entre pestañas). */
 const NET={on:false,host:false,code:'',id:'',slot:0,peers:{},conns:{},peer:null,bc:null,sendT:0,status:'',max:4};
 const MP_COL=['#ff5a4a','#4aa3ff','#ffb020','#4be36b'];
 const mpColor=s=>new THREE.Color(MP_COL[s%4]);
 function mpCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=A[(Math.random()*A.length)|0];return c}
-function loadPeerJS(){return new Promise((ok,ko)=>{if(window.Peer)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>ok();s.onerror=()=>ko(new Error('No se pudo cargar la conexión'));document.head.appendChild(s)})}
-const useBC=/[?&]bc=1/.test(location.search);
+function loadPeerJS(){return new Promise((ok,ko)=>{if(window.Peer)return ok();const s=document.createElement('script');s.src='engine/peerjs.min.js?v=154';s.onload=()=>ok();s.onerror=()=>ko(new Error('No se pudo cargar la conexión'));document.head.appendChild(s)})}
+const useBC=/[?&]bc=1/.test(location.search),useRelay=/[?&]relevo=1/.test(location.search); // ?relevo=1: solo por relevo (pruebas)
+const NETQ={first:3500,retry:1500,join:20000,warn:3,drop:30,p2p:.05,relay:.07}; // ms hasta usar el relevo, ms entre intentos, ms para rendirse; s sin noticias para avisar y para dar por perdido; s entre posiciones
+function mpHello(c){try{c&&c.send({t:'hello',name:playerName,ver:GAME_VER,from:NET.id})}catch(_){}}
 function mpSend(to,m){m.from=NET.id;
  if(NET.bc){m.to=to;NET.bc.postMessage(m);return}
  if(to==='all'){for(const k in NET.conns){try{NET.conns[k].send(m)}catch(_){}}}
  else{const c=NET.conns[to];if(c)try{c.send(m)}catch(_){}}}
 function mpRoster(){return[{id:NET.id,name:playerName,slot:NET.slot}].concat(Object.values(NET.peers).map(p=>({id:p.id,name:p.name,slot:p.slot})))}
-function mpOnMsg(m,conn){if(!m||m.from===NET.id)return;if(NET.bc&&m.to!=='all'&&m.to!==NET.id)return;
+function mpOnMsg(m,conn){if(!m||!NET.on||m.from===NET.id)return;if(NET.bc&&m.to!=='all'&&m.to!==NET.id)return;
+ NET.lag=NET.quiet||0;NET.quiet=0;if(NET.host){const p=NET.peers[m.from];if(p){p.quiet=0;if(conn&&m.t!=='hello')NET.conns[m.from]=conn}else if(m.t!=='hello'&&m.t!=='bye'){if(conn&&time-(conn.whoT||-9)>1){conn.whoT=time;conn.send({t:'who',from:NET.id})}return}}
+ else if(m.t==='who'){mpHello(conn);return}
  if(NET.host){
+  if(m.t==='hello'&&NET.peers[m.from]){(conn||{send:q=>mpSend(m.from,q)}).send({t:'welcome',slot:NET.peers[m.from].slot,ver:GAME_VER,from:NET.id});mpSend(m.from,{t:'roster',list:mpRoster()});return} // vuelve tras un corte o cambia de camino
   if(m.t==='hello'){const used=new Set([0].concat(Object.values(NET.peers).map(p=>p.slot)));
-   if(Object.keys(NET.peers).length>=NET.max-1){mpSend(m.from,{t:'full'});return}
+   if(Object.keys(NET.peers).length>=NET.max-1){if(conn)conn.send({t:'full',from:NET.id});else mpSend(m.from,{t:'full'});return}
    let s=1;while(used.has(s))s++;NET.peers[m.from]={id:m.from,name:cleanName(m.name)||'Jugador',slot:s,st:null,J:null};if(conn)NET.conns[m.from]=conn;
    mpSend(m.from,{t:'welcome',slot:s,ver:GAME_VER});if(m.ver!==GAME_VER)setTimeout(()=>banner('⚠ '+NET.peers[m.from].name+' tiene la v'+(m.ver||'?')+' (tú v'+GAME_VER+')'),2400);if(NET.match&&NET.match.on){const M=NET.match;M.score[m.from]={k:0,d:0};setTimeout(()=>mpSend(m.from,{t:'start',mode:M.mode,goal:M.goal,time:Math.ceil(M.t),score:M.score,picks:Object.values(NET.picks).map(q=>({id:q.id,x:q.x,y:q.y,z:q.z,item:q.item}))}),300)}mpSend('all',{t:'roster',list:mpRoster()});mpStatus();banner('👥 '+NET.peers[m.from].name+' ha entrado');sfx('ally');return}
   if(m.t==='s'&&NET.peers[m.from]){mpApply(m.from,m.st);for(const k in NET.peers)if(k!==m.from)mpSend(k,{t:'s',id:m.from,st:m.st});return}
   if(m.t==='bye')return mpDrop(m.from);
   if(m.t==='hit'||m.t==='parried'||m.t==='deflect'||m.t==='die'||m.t==='wtake'||m.t==='shot')return mpHostHandle(m)}
  else{
-  if(m.t==='welcome'){if(m.ver!==GAME_VER)setTimeout(()=>banner('⚠ El anfitrión tiene la v'+(m.ver||'?')+' (tú v'+GAME_VER+'). Actualizad todos'),1500);NET.hostIdGuess=m.from;NET.slot=m.slot;NET.joined=true;mpEnter();return}
+  if(m.t==='welcome'){const h0=NET.conns.host;if(conn&&(!NET.joined||!h0||!h0.open||conn.kind==='p2p'||NET.lag>NETQ.warn))NET.conns.host=conn;if(NET.joined)return;if(m.ver!==GAME_VER)setTimeout(()=>banner('⚠ El anfitrión tiene la v'+(m.ver||'?')+' (tú v'+GAME_VER+'). Actualizad todos'),1500);NET.hostIdGuess=m.from;NET.slot=m.slot;NET.joined=true;mpEnter();return}
   if(m.t==='full'){mpFail('La sala está llena (máximo 4)');return}
   if(m.t==='roster'){const keep={};for(const r of m.list){if(r.id===NET.id)continue;keep[r.id]=1;const p=NET.peers[r.id]||(NET.peers[r.id]={id:r.id,st:null,J:null});p.name=r.name;p.slot=r.slot}for(const k in NET.peers)if(!keep[k])mpRemove(k);mpStatus();return}
   if(m.t==='s'){const id=m.id||m.from;if(!NET.peers[id])NET.peers[id]={id,name:'…',slot:1,st:null,J:null};mpApply(id,m.st);return}
   if(m.t==='close'){mpFail('El anfitrión ha cerrado la sala');return}
   if(['hit','parried','deflect','kf','score','start','end','free','wspawn','wgone','shot'].includes(m.t))return mpDeliver(m)}}
 function mpApply(id,st){const p=NET.peers[id];if(!p||!st)return;p.st=st;p.seen=performance.now();const hh=p.hist||(p.hist=[]);hh.push([p.seen,st.J[3][0],Math.min(st.J[9][1],st.J[11][1])-.05,st.J[3][2]]);while(hh.length>30)hh.shift();if(!p.J||Math.hypot(st.J[3][0]-p.J[3][0],st.J[3][2]-p.J[3][2])>3)p.J=st.J.map(q=>q.slice())}
-function mpRemove(id){const p=NET.peers[id];if(!p)return;if(p.tag)p.tag.remove();if(p.meshes)for(const k in p.meshes)scene.remove(p.meshes[k]);delete NET.peers[id];delete NET.conns[id]}
+function mpRemove(id){const p=NET.peers[id];if(!p)return;if(p.tag)p.tag.remove();if(p.meshes)for(const k in p.meshes)scene.remove(p.meshes[k]);delete NET.peers[id];if(NET.host)delete NET.conns[id]}
 function mpDrop(id){const p=NET.peers[id];if(!p)return;banner('👥 '+p.name+' ha salido');mpRemove(id);if(NET.host)mpSend('all',{t:'roster',list:mpRoster()});mpStatus()}
 async function mpStart(host,code){mpLeave(true);NET.host=host;NET.code=(code||mpCode()).toUpperCase();NET.peers={};NET.conns={};NET.slot=host?0:-1;NET.joined=host;NET.on=true;
  mpScreen(host?'Creando sala…':'Conectando a '+NET.code+'…');
  if(useBC){NET.id=(host?'H':'C')+Math.random().toString(36).slice(2,8);NET.bc=new BroadcastChannel('stickronin-'+NET.code);NET.bc.onmessage=e=>mpOnMsg(e.data);
   if(host){NET.hostId=NET.id;mpEnter()}else{mpSend('all',{t:'hello',name:playerName,ver:GAME_VER});NET.joinTO=setTimeout(()=>{if(!NET.joined)mpFail('No se encuentra la sala '+NET.code)},4000)}return}
- try{await loadPeerJS()}catch(e){mpFail(/claude\.ai|claudeusercontent/.test(location.href)?'Desde el enlace de Claude no se puede conectar. Abre el juego en dsmethy-meshed.github.io/stick-ronin':'No hay conexión a internet para encontrar la sala');return}
- const pid='stickronin-'+NET.code;
- const peer=host?new Peer(pid):new Peer();NET.peer=peer;
- peer.on('error',err=>{if(err&&err.type==='unavailable-id')mpFail('Ese código ya está en uso, vuelve a crear la sala');else if(err&&err.type==='peer-unavailable')mpFail('No existe la sala '+NET.code);else if(NET.on)mpFail('Error de conexión'+(err&&err.type?' ('+err.type+')':''))});
- peer.on('open',id=>{NET.id=id;
-  if(host){NET.hostId=id;peer.on('connection',c=>{c.on('data',d=>mpOnMsg(d,c));c.on('close',()=>{for(const k in NET.conns)if(NET.conns[k]===c)mpDrop(k)})});mpEnter()}
-  else{const c=peer.connect(pid,{serialization:'json'});NET.conns.host=c;
-   c.on('open',()=>{c.send({t:'hello',name:playerName,ver:GAME_VER,from:NET.id})});c.on('data',d=>mpOnMsg(d,c));c.on('close',()=>{if(NET.on)mpFail('Se perdió la conexión con el anfitrión')});
-   NET.joinTO=setTimeout(()=>{if(!NET.joined)mpFail('No se puede conectar con la sala '+NET.code)},9000)}})}
+ NET.id=(host?'H':'C')+Math.random().toString(36).slice(2,10);NET.quiet=0;NET.paths=[];const me=NET.id,live=()=>NET.on&&NET.id===me;
+ if(/claude\.ai|claudeusercontent/.test(location.href)){mpFail('Desde el enlace de Claude no se puede conectar. Abre el juego en dsmethy-meshed.github.io/stick-ronin');return}
+ NET.link=SRNET.openLink({host,code:NET.code,id:NET.id,loadPeer:loadPeerJS,relayOnly:useRelay,
+  onUp(){if(live()&&host&&!NET.ent){NET.ent=true;NET.hostId=NET.id;mpEnter()}},
+  onTaken(){if(live()&&!Object.keys(NET.peers).length)mpStart(true)},
+  onConn(c){if(!live())return;c.onData=d=>{if(live())mpOnMsg(d,c)};c.onClose=()=>{if(!live()||host)return;NET.paths=NET.paths.filter(q=>q!==c);if(NET.conns.host===c)for(const q of NET.paths)mpHello(q)};
+   if(host)return;if(!NET.paths.includes(c))NET.paths.push(c);if(c.kind==='p2p')mpHello(c)}});
+ if(host){NET.joinTO=setTimeout(()=>{if(live()&&!NET.ent)mpFail('No hay conexión a internet para crear la sala')},NETQ.join);return}
+ let nTry=0;const t0=performance.now(),go=()=>{if(!live()||NET.joined)return;const dt=performance.now()-t0;if(dt>NETQ.join){mpFail(NET.paths.length?'No se encuentra la sala '+NET.code+'. Mirad que el código sea ese y que siga abierta':'No hay conexión a internet para entrar en la sala');return}
+  if(dt>=NETQ.first||useRelay){const L=NET.paths.slice().sort((a,b)=>a.rank-b.rank);for(const c of nTry++<2?L.slice(0,1):L)mpHello(c)}NET.joinTO=setTimeout(go,useRelay?400:NETQ.retry)};NET.joinTO=setTimeout(go,useRelay?400:NETQ.first)}
+/* cortes de cobertura: se cuenta el tiempo jugado sin noticias (con el móvil bloqueado no corre) */
+function mpQuiet(rdt){const dt=Math.min(rdt,.25);if(NET.host){for(const k in NET.peers){const p=NET.peers[k];p.quiet=(p.quiet||0)+dt;if(p.quiet>NETQ.drop)mpDrop(k)}return}
+ const q0=NET.quiet||0;NET.quiet=q0+dt;if(NET.quiet>NETQ.drop){mpFail('Se perdió la conexión con el anfitrión');return}
+ if(NET.quiet>NETQ.warn&&Math.floor(NET.quiet)!==Math.floor(q0)){if(q0<=NETQ.warn+1)banner('📶 Reconectando…');if(NET.bc)mpSend('all',{t:'hello',name:playerName,ver:GAME_VER});else for(const c of NET.paths||[])mpHello(c)}}
 // cliente: todo lo que envía va al anfitrión
 function mpTo(){return NET.host?'all':(NET.bc?NET.hostIdGuess||'all':'host')}
 function mpEnter(){clearTimeout(NET.joinTO);NET.match={mode:'free',on:false,score:{}};initAudio();startGame();zs.length=0;miniQueue.length=0;TRAIN={god:true,freeze:false,slot:0,mp:true};wave=1;waveQueue=0;waveBreak=0;
  P.x=-3+NET.slot*2;P.z=-2;camTX=P.x;scarf.forEach(s=>{s.x=P.x;s.px=P.x});banner('SALA '+NET.code);hudShow(true);sfx('ally')}
 function mpFail(msg){mpLeave(true);goMenu();mpScreen(msg,true)}
 function mpLeave(silent){if(!NET.on)return;try{if(NET.host)mpSend('all',{t:'close'});else mpSend(mpTo(),{t:'bye'})}catch(_){}
- mpPickClear();for(const k in NET.peers)mpRemove(k);try{NET.peer&&NET.peer.destroy()}catch(_){}try{NET.bc&&NET.bc.close()}catch(_){}clearTimeout(NET.joinTO);
- Object.assign(NET,{on:false,host:false,peer:null,bc:null,peers:{},conns:{},joined:false,match:null});const hb=document.getElementById('bHunt');if(hb)hb.style.display='none'}
+ mpPickClear();for(const k in NET.peers)mpRemove(k);try{NET.link&&NET.link.close()}catch(_){}try{NET.bc&&NET.bc.close()}catch(_){}clearTimeout(NET.joinTO);
+ Object.assign(NET,{on:false,host:false,link:null,ent:false,paths:[],bc:null,peers:{},conns:{},joined:false,match:null});const hb=document.getElementById('bHunt');if(hb)hb.style.display='none'}
 function mpStatus(){}
 // --- estado propio que se envía ---
 const r2=v=>Math.round(v*100)/100;
@@ -7943,8 +7955,8 @@ function mpCapture(){if(!P||!P.Jdraw)return null;const W=weapon(),g=W.g,q=g.quat
  if(W.g2){const g2=W.g2;st.g2v=g2.visible?1:0;st.g2p=[r2(g2.position.x),r2(g2.position.y),r2(g2.position.z)];st.g2q=[g2.quaternion.x,g2.quaternion.y,g2.quaternion.z,g2.quaternion.w].map(v=>Math.round(v*1000)/1000)}
  if(!NET.host)st.n=playerName;return st}
 function mpTick(rdt){if(!NET.on||!NET.joined)return;mpMatchTick(rdt);mpPickTick(rdt);NET.sendT-=rdt;
- if(NET.sendT<=0&&(state==='play'||state==='pause'||state==='dead')){NET.sendT=.05;const st=mpCapture();if(st)mpSend(NET.host?'all':mpTo(),{t:'s',id:NET.id,st})}
- const now=performance.now();for(const k in NET.peers){const p=NET.peers[k];if(NET.host&&p.seen&&now-p.seen>8000)mpDrop(k)}
+ if(NET.sendT<=0&&(state==='play'||state==='pause'||state==='dead')){const hc=NET.host?Object.values(NET.conns):[NET.conns.host];NET.sendT=hc.some(c=>c&&c.kind==='relay')?NETQ.relay:NETQ.p2p;const st=mpCapture();if(st)mpSend(NET.host?'all':mpTo(),{t:'s',id:NET.id,st})}
+ mpQuiet(rdt);if(!NET.on)return;
  mpTags()}
 // --- dibujar a los demás ---
 function mpWeaponMesh(p,id,two){p.meshes=p.meshes||{};const key=id+(two?'2':'');let m=p.meshes[key];if(!m){const src=two?WT[id].g2:WT[id].g;if(!src)return null;m=wpClone(src);scene.add(m);p.meshes[key]=m}return m}
@@ -7981,7 +7993,7 @@ function mpInfo(){const o=$('ov');o.style.display='flex';
  o.innerHTML=`<div class="sr-shell" style="width:min(520px,94vw)">
  <div class="sr-brand"><h1 style="font-size:clamp(24px,6.8vw,34px)">MULTIJUGADOR</h1><span class="sr-hanko" aria-hidden="true">共</span></div>
  <div class="mpi">
- <div><b>Conectarse</b><span>Uno pulsa «Crear sala» y los demás escriben su código. Vale en la misma wifi o desde casas distintas. Solo en la versión de GitHub.</span></div>
+ <div><b>Conectarse</b><span>Uno pulsa «Crear sala» y los demás escriben su código. Vale en la misma wifi, desde casas distintas y con datos móviles. Si se corta la cobertura un momento, vuelve a entrar solo.</span></div>
  <div><b>Sala libre</b><span>Al entrar no hay daño: moveos y esperad a todos.</span></div>
  <div><b>Cacería</b><span>El anfitrión la empieza. Todos contra todos; gana el primero a 10 bajas o el que más tenga a los 5 min. Reapareces a los 3 s.</span></div>
  <div><b>Armas</b><span>Empezáis con katana. Salen armas por el mapa: al empezar y cada vez que reapareces puedes coger una: pasa por encima y pulsa el botón que aparece sobre el especial (✖ la quita). Mientras sigas vivo te quedas con ella. Cada una trae bendiciones de los dioses: cuanto más avanza la partida, más bendiciones y de más nivel.</span></div>
