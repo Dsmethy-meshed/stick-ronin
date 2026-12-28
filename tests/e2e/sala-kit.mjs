@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => {
   });
 });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-const b = await chromium.launch({ executablePath: findChrome(), headless: true, args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
+const b = await chromium.launch({ executablePath: findChrome(), headless: true, args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 let bad = 0; const pe = new Set();
 export const ok = (c, m, x) => { if (!c) bad++; console.log((c ? '✓ ' : '✗ ') + m + ' · ' + Math.round(performance.now() / 1000) + ' s' + (c ? '' : ' ' + JSON.stringify(x))); };
 const kill = setTimeout(() => { console.log('✗ la prueba no acaba'); process.exit(1); }, 150000);

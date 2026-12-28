@@ -343,5 +343,114 @@
     }
     return L;
   }
-  if (typeof window !== "undefined") window.SRNET = { openLink, BROKERS, SKIPPABLE };
+  function nearLink({ send, onConn, RTC = globalThis.RTCPeerConnection, gather = 2500, limit = 12e3 }) {
+    const S = /* @__PURE__ */ new Map();
+    let dead = false;
+    const end = (sid) => {
+      const s = S.get(sid);
+      if (!s) return;
+      S.delete(sid);
+      clearTimeout(s.to);
+      clearTimeout(s.off);
+      const k = s.k;
+      if (k && k.open) {
+        k.open = false;
+        k.onClose && k.onClose();
+      }
+      s.done(false);
+      try {
+        s.pc.close();
+      } catch (_) {
+      }
+    };
+    const make = (who, sid) => {
+      const pc = new RTC({ iceServers: [] }), s = { pc, who, k: null, done() {
+      } };
+      S.set(sid, s);
+      s.to = setTimeout(() => end(sid), limit);
+      s.wire = (dc) => {
+        dc.onopen = () => {
+          clearTimeout(s.to);
+          if (dead) return;
+          s.k = { kind: "near", rank: -1, open: true, onData: null, onClose: null, close: () => end(sid), send: (m) => {
+            if (dc.readyState !== "open" || SKIPPABLE.has(m.t) && dc.bufferedAmount > MAX_BUFFER) return false;
+            dc.send(JSON.stringify(m));
+            return true;
+          } };
+          onConn(s.k, who);
+          s.done(true);
+        };
+        dc.onmessage = (e) => {
+          let m;
+          try {
+            m = JSON.parse(e.data);
+          } catch (_) {
+            return;
+          }
+          if (m && s.k && s.k.onData) {
+            m.from = who;
+            s.k.onData(m);
+          }
+        };
+        dc.onclose = () => end(sid);
+      };
+      pc.ondatachannel = (e) => s.wire(e.channel);
+      pc.onconnectionstatechange = () => {
+        const c = pc.connectionState;
+        clearTimeout(s.off);
+        if (c === "failed" || c === "closed") end(sid);
+        else if (c === "disconnected") s.off = setTimeout(() => end(sid), 2500);
+      };
+      return s;
+    };
+    const ready = (pc) => new Promise((r) => {
+      if (pc.iceGatheringState === "complete") return r();
+      const t = setTimeout(r, gather);
+      pc.onicegatheringstatechange = () => {
+        if (pc.iceGatheringState === "complete") {
+          clearTimeout(t);
+          r();
+        }
+      };
+    });
+    return {
+      call(who) {
+        const sid = Math.random().toString(36).slice(2, 12), s = make(who, sid), P = new Promise((r) => {
+          s.done = r;
+        });
+        (async () => {
+          s.wire(s.pc.createDataChannel("sr"));
+          await s.pc.setLocalDescription(await s.pc.createOffer());
+          await ready(s.pc);
+          if (S.has(sid)) send(who, { k: "o", i: sid, s: s.pc.localDescription.sdp });
+        })().catch(() => end(sid));
+        return P;
+      },
+      async take(who, d) {
+        if (dead || !d || typeof d.i !== "string" || typeof d.s !== "string") return;
+        try {
+          if (d.k === "a") {
+            const s2 = S.get(d.i);
+            if (s2 && s2.who === who) await s2.pc.setRemoteDescription({ type: "answer", sdp: d.s });
+            return;
+          }
+          if (d.k !== "o" || S.has(d.i) || S.size > 8) return;
+          const s = make(who, d.i);
+          await s.pc.setRemoteDescription({ type: "offer", sdp: d.s });
+          await s.pc.setLocalDescription(await s.pc.createAnswer());
+          await ready(s.pc);
+          if (S.has(d.i)) send(who, { k: "a", i: d.i, s: s.pc.localDescription.sdp });
+        } catch (_) {
+          end(d.i);
+        }
+      },
+      close() {
+        dead = true;
+        setTimeout(() => {
+          for (const sid of [...S.keys()]) end(sid);
+        }, 150);
+      }
+    };
+  }
+  if (typeof window !== "undefined") window.SRNET = { openLink, nearLink, BROKERS, SKIPPABLE };
 })();

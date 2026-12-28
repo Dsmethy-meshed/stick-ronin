@@ -318,7 +318,7 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 .lb .lbr button{min-width:0;min-height:46px;border-radius:8px;border:1.5px solid var(--sumi-line-hi);background:var(--sumi-2);color:var(--washi-dim);font:700 12px/1.15 var(--f-ui);padding:5px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .lb .lbr button i{font:normal 22px/1 var(--f-ui)}.lb .lbr button.on{background:color-mix(in srgb,var(--red) 34%,var(--sumi));border-color:var(--red-hi);color:#fff}.lb .lbr button:disabled{opacity:.45;cursor:default}.lb .lbr button.on:disabled{opacity:1}
 .lb .lbd button.on{--k:calc(var(--d)*30%);background:color-mix(in srgb,var(--red) calc(18% + var(--k)),var(--sumi))}
-.lb .lbt{font:700 13px var(--f-ui);color:var(--washi-dim);margin:0;text-align:center}.lb .lbf{display:flex;gap:8px}.lb .lbf .edl{flex:1}.lb .sr-cta:disabled{filter:grayscale(1);opacity:.6}
+.lb .lbt{font:700 13px var(--f-ui);color:var(--washi-dim);margin:0;text-align:center}.lb .lbn{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}.lb .lbn .lbt{text-align:left;font-size:12px}.lb p.lbn{display:block;color:var(--gold-hi)}.lb .lbn .edl{white-space:nowrap}.lb .lbn .edl:disabled{opacity:.55}.lb .lbf{display:flex;gap:8px}.lb .lbf .edl{flex:1}.lb .sr-cta:disabled{filter:grayscale(1);opacity:.6}
 @media(max-height:520px){.lb{width:min(760px,94vw);grid-template-columns:1fr 1.25fr;gap:7px 14px;align-items:center}.lb .lbl,.lb .lbo{display:grid;gap:7px}.lb .sr-cta{min-height:46px}}
 @media(min-height:521px){.lb .lbl,.lb .lbo{display:contents}.lb .lbz{order:9}}
 .lb .sr-cta,.lb h1,.lb .sr-hanko{animation:none!important}
@@ -668,7 +668,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="models/shuten-pose.js?v=20261215a"></script>
 <script src="engine/sumie-post.js?v=20261228a"></script>
 <script src="engine/mist.js?v=20261227d"></script>
-<script src="engine/net-link.js?v=20261228b"></script>
+<script src="engine/net-link.js?v=20261229a"></script>
 <script src="engine/sala.js?v=20261228e"></script>
 <script src="engine/xr-table.js?v=20261227e"></script>
 <script src="engine/cerezos.js?v=20261227d"></script>
@@ -7923,10 +7923,11 @@ function mpSend(to,m){m.from=NET.id;
  else{const c=NET.conns[to];if(c)try{c.send(m)}catch(_){}}}
 function mpRoster(){return[{id:NET.id,name:playerName,slot:NET.slot}].concat(Object.values(NET.peers).map(p=>({id:p.id,name:p.name,slot:p.slot})))}
 function mpOnMsg(m,conn){if(!m||!NET.on||m.from===NET.id)return;if(NET.bc&&m.to!=='all'&&m.to!==NET.id)return;
- NET.lag=NET.quiet||0;NET.quiet=0;if(NET.host){const p=NET.peers[m.from];if(p){p.quiet=0;if(conn&&m.t!=='hello')NET.conns[m.from]=conn}else if(m.t!=='hello'&&m.t!=='bye'){if(conn&&time-(conn.whoT||-9)>1){conn.whoT=time;conn.send({t:'who',from:NET.id})}return}}
+ NET.lag=NET.quiet||0;NET.quiet=0;if(NET.host){const p=NET.peers[m.from];if(p){p.quiet=0;if(conn){const now=performance.now(),c0=NET.conns[m.from];conn.at=now;/* un mensaje rezagado por el camino lento no quita el rápido */if(m.t!=='hello'&&(!c0||!c0.open||conn.rank<=c0.rank||now-(c0.at||0)>1500))NET.conns[m.from]=conn}}else if(m.t!=='hello'&&m.t!=='bye'){if(conn&&time-(conn.whoT||-9)>1){conn.whoT=time;conn.send({t:'who',from:NET.id})}return}}
  else if(m.t==='who'){mpHello(conn);return}
  if(m.t==='pi'){if(conn)conn.send({t:'po',n:m.n,from:NET.id});else mpSend(m.from,{t:'po',n:m.n});return}
  if(m.t==='po'){const p=NET.peers[m.from];if(p){p.ms=Math.round(performance.now()-m.n);p.way=conn?conn.kind:'p2p';const e=document.getElementById('ms-'+p.id);if(e)e.textContent=mpMs(p)}return}
+ if(m.t==='nr'){if(NET.near)NET.near.take(m.from,m.d);return}
  if(SGM.has(m.t))return sgMsg(m);
  if(NET.host){
   if(m.t==='hello'&&NET.peers[m.from]){(conn||{send:q=>mpSend(m.from,q)}).send({t:'welcome',slot:NET.peers[m.from].slot,ver:GAME_VER,from:NET.id});mpSend(m.from,{t:'roster',list:mpRoster()});return} // vuelve tras un corte o cambia de camino
@@ -7957,8 +7958,9 @@ async function mpStart(host,code){mpLeave(true);NET.host=host;NET.code=(code||mp
  NET.link=SRNET.openLink({host,code:NET.code,id:NET.id,loadPeer:loadPeerJS,relayOnly:useRelay,
   onUp(){if(live()&&host&&!NET.ent){NET.ent=true;NET.hostId=NET.id;mpEnter()}},
   onTaken(){if(live()&&!Object.keys(NET.peers).length)mpStart(true)},
-  onConn(c){if(!live())return;c.onData=d=>{if(live())mpOnMsg(d,c)};c.onClose=()=>{if(!live()||host)return;NET.paths=NET.paths.filter(q=>q!==c);if(NET.conns.host===c)for(const q of NET.paths)mpHello(q)};
-   if(host)return;if(!NET.paths.includes(c))NET.paths.push(c);if(c.kind==='p2p')mpHello(c)}});
+  onConn:NET.onConn=c=>{if(!live())return;c.onData=d=>{if(live())mpOnMsg(d,c)};c.onClose=()=>{if(!live()||host)return;NET.paths=NET.paths.filter(q=>q!==c);if(NET.conns.host===c)for(const q of NET.paths)mpHello(q)};
+   if(host)return;if(!NET.paths.includes(c))NET.paths.push(c);if(c.kind!=='relay')mpHello(c)}});
+ NET.near=NEAR_OK()?SRNET.nearLink({send:(to,d)=>mpSend(NET.host?to:'host',{t:'nr',d}),onConn:c=>{if(!live())return;NET.onConn(c);setTimeout(mpStatus,300)}}):null;
  if(host){NET.joinTO=setTimeout(()=>{if(live()&&!NET.ent)mpFail('No hay conexión a internet para crear la sala')},NETQ.join);return}
  let nTry=0;const t0=performance.now(),go=()=>{if(!live()||NET.joined)return;const dt=performance.now()-t0;if(dt>NETQ.join){mpFail(NET.paths.length?'No se encuentra la sala '+NET.code+'. Mirad que el código sea ese y que siga abierta':'No hay conexión a internet para entrar en la sala');return}
   if(dt>=NETQ.first||useRelay){const L=NET.paths.slice().sort((a,b)=>a.rank-b.rank);for(const c of nTry++<2?L.slice(0,1):L)mpHello(c)}NET.joinTO=setTimeout(go,useRelay?400:NETQ.retry)};NET.joinTO=setTimeout(go,useRelay?400:NETQ.first)}
@@ -7972,8 +7974,8 @@ function mpEnter(){clearTimeout(NET.joinTO);NET.match={mode:'free',on:false,scor
  P.x=-3+NET.slot*2;P.z=-2;camTX=P.x;scarf.forEach(s=>{s.x=P.x;s.px=P.x});sfx('ally');mpLobby()}
 function mpFail(msg){mpLeave(true);goMenu();mpScreen(msg,true)}
 function mpLeave(silent){if(!NET.on)return;try{if(NET.host)mpSend('all',{t:'close'});else mpSend(mpTo(),{t:'bye'})}catch(_){}
- mpPickClear();for(const k in NET.peers)mpRemove(k);try{NET.link&&NET.link.close()}catch(_){}try{NET.bc&&NET.bc.close()}catch(_){}clearTimeout(NET.joinTO);
- Object.assign(NET,{on:false,host:false,link:null,ent:false,paths:[],bc:null,peers:{},conns:{},joined:false,match:null,lob:null});const hb=document.getElementById('bHunt');if(hb)hb.style.display='none'}
+ mpPickClear();for(const k in NET.peers)mpRemove(k);try{NET.near&&NET.near.close()}catch(_){}try{NET.link&&NET.link.close()}catch(_){}try{NET.bc&&NET.bc.close()}catch(_){}clearTimeout(NET.joinTO);
+ Object.assign(NET,{on:false,host:false,link:null,near:null,nr:'',ent:false,paths:[],bc:null,peers:{},conns:{},joined:false,match:null,lob:null});const hb=document.getElementById('bHunt');if(hb)hb.style.display='none'}
 function mpStatus(){if(NET.lob&&$('ov').style.display==='flex')mpLobby()}
 /* cambiar de mapa dentro de una sala, y colocarse en él sin partida */
 function mpGoMap(id){id=id|0;if(id===MAP)return;setMap(id);if(RUN)RUN.map=id;PROJ.length=0;ROCKS.length=0;EP.length=0;rags.length=0;mapStart()}
@@ -8103,7 +8105,16 @@ const MODEI={duel:['⚔','1 contra 1'],ffa:['👥','Todos contra todos'],siege:[
 const cfgOpen=id=>!id||mapOK(id);
 let CFG=SRSALA.norm(null),CFGN=CFG;try{CFG=SRSALA.norm(JSON.parse(localStorage.getItem('stickronin_sala')||'null'))}catch(_){}
 /* cómo va la conexión con cada uno: ⚡ directa entre móviles, 📡 por relevo; ida y vuelta en ms */
-const mpMs=p=>p.ms==null?'':(p.way==='relay'?'📡 ':'⚡ ')+p.ms+' ms';
+const mpMs=p=>p.ms==null?'':(p.way==='relay'?'📡 ':p.way==='near'?'📶 ':'⚡ ')+p.ms+' ms';
+/* «Jugar cerca»: los dos en la misma wifi (o en la zona wifi de uno). El permiso de micrófono solo sirve para que el navegador enseñe la dirección
+   del móvil en esa wifi; no se graba ni se manda sonido, y se suelta en cuanto conectan o se rinden */
+const NEAR_OK=()=>!!(window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+const mpNearOn=()=>{const L=Object.values(NET.host?NET.conns:{h:NET.conns.host}).filter(Boolean);return L.length>0&&L.every(c=>c.kind==='near'&&c.open)};
+async function mpNear(){const N=NET.near,me=NET.id;if(!N||NET.nr==='ask'||NET.nr==='try')return;const say=k=>{if(NET.id!==me||!NET.on)return;NET.nr=k;mpStatus()};say('ask');let mic=null;
+ try{mic=await navigator.mediaDevices.getUserMedia({audio:true})}catch(_){say('den');return}
+ try{if(NET.id!==me||!NET.on)return;say('try');const who=NET.host?Object.keys(NET.peers).filter(k=>!(NET.conns[k]&&NET.conns[k].kind==='near')):[NET.hostIdGuess||'host'],r=await Promise.all(who.map(k=>N.call(k)));say(r.every(Boolean)?'':'no');if(r.every(Boolean))sfx('ally')}finally{for(const t of mic.getTracks())t.stop()}}
+const NEAR_T={'':'En la misma wifi hay menos retraso. Pide el micrófono: no se graba nada.',ask:'Acepta el micrófono. No se graba nada.',try:'Buscando el otro móvil…',den:'Sin ese permiso no se puede. Seguís por internet.',no:'No se encuentran. Uno comparte su wifi, el otro se conecta a ella, y toca el botón quien la comparte.'};
+function mpNearHtml(n){if(n<2||!NET.near)return'';if(mpNearOn())return'<p class="lbt lbn">📶 Jugáis de cerca, sin pasar por internet</p>';const k=NET.nr||'',w=k==='ask'||k==='try';return`<div class="lbn"><button class="edl" data-near type="button" ${w?'disabled':''}>📶 Jugar cerca</button><p class="lbt">${NEAR_T[k]}</p></div>`}
 const mpPeople=()=>1+Object.keys(NET.peers).length;
 function mpCfgSend(){if(NET.on&&NET.host)mpSend('all',{t:'cfg',cfg:CFG,cur:MAP})}
 function mpCfg(k,v){if(NET.on&&!NET.host)return;CFG=SRSALA.norm(Object.assign({},CFG,{[k]:v}),cfgOpen);try{localStorage.setItem('stickronin_sala',JSON.stringify(CFG))}catch(_){}sfx('swish');if(NET.on){mpCfgSend();mpLobby()}else mpSolo()}
@@ -8116,6 +8127,7 @@ const MODES_ON=['duel','ffa','siege'];
 function mpLobby(){if(!NET.on||!NET.joined)return;if(state==='play'){state='pause';fAll()}hudShow(false);NET.lob=1;const o=$('ov'),h=NET.host,C=h?CFG:CFGN,L=mpRoster().sort((a,b)=>a.slot-b.slot),n=L.length,T=C.mode==='siege'?SRSALA.team(C,n).n:C.mode==='duel'?Math.max(2,n):4,w=SRSALA.why(C,n);o.style.display='flex';
  o.innerHTML=`<div class="lb"><div class="lbl"><div class="lbc"><b>${esc(NET.code)}</b><button class="edl primary" data-share type="button">📤 Invitar</button></div>
  <div class="lbp">${Array.from({length:4},(_,i)=>{const p=L[i];return p?`<div style="--lc:${MP_COL[p.slot%4]}">${p.slot===0?'👑':''}<span>${esc(p.id===NET.id?playerName||'Tú':p.name||'…')}<small id="ms-${esc(p.id)}">${NET.peers[p.id]?mpMs(NET.peers[p.id]):''}</small></span></div>`:`<div class="e">${C.mode==='siege'&&i<T?'🤖':i<T?'＋':'—'}</div>`}).join('')}</div>
+ ${mpNearHtml(n)}
  <div class="lbf lbz"><button class="edl" data-mp="walk" type="button">🥷 Practicar</button><button class="edl" data-mp="leave" type="button">Salir</button></div></div>
  <div class="lbo">${cfgRows(C,!h,MODES_ON)}
  ${h?`<button class="sr-cta" data-mp="go" type="button" ${w?'disabled':''}>${UI_ICO.play} EMPEZAR</button>${w?`<p class="lbt">${w}</p>`:''}`:'<p class="lbt">El anfitrión 👑 elige y empieza</p>'}</div></div>`}
@@ -8125,7 +8137,7 @@ function mpSolo(){if(CFG.mode!=='siege'||!cfgOpen(CFG.map))CFG=SRSALA.norm(Objec
  <p class="lbt">${CFG.n>1?'Tú y '+(CFG.n-1)+(CFG.n>2?' aliados':' aliado')+' 🤖':'Tú solo'}</p></div>
  <div class="lbo">${cfgRows(CFG,false,null)}<button class="sr-cta" data-mp="siegeGo" type="button">${UI_ICO.play} EMPEZAR</button><button class="edl" data-mp="open" type="button">← Volver</button></div></div>`}
 /* invitar: el menú de compartir del móvil o, si no hay, copia el enlace. Va en «click»: con pointerdown el móvil no lo permite */
-document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-share]');if(!b)return;const url=location.origin+location.pathname+'?sala='+NET.code,ok=()=>{b.textContent='✔ Copiado'};
+document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('[data-near]')){mpNear();return}const b=e.target&&e.target.closest&&e.target.closest('[data-share]');if(!b)return;const url=location.origin+location.pathname+'?sala='+NET.code,ok=()=>{b.textContent='✔ Copiado'};
  if(navigator.share)navigator.share({title:'Stick Rōnin 3D',text:'Entra en mi sala '+NET.code,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(ok,()=>{})});
 function mpScreen(msg,err,code){const o=$('ov');o.style.display='flex';
  o.innerHTML=`<div class="sr-shell" style="width:min(400px,94vw)">
@@ -8143,7 +8155,8 @@ function mpInfo(){const o=$('ov');o.style.display='flex';
  o.innerHTML=`<div class="sr-shell" style="width:min(520px,94vw)">
  <div class="sr-brand"><h1 style="font-size:clamp(24px,6.8vw,34px)">MULTIJUGADOR</h1><span class="sr-hanko" aria-hidden="true">共</span></div>
  <div class="mpi">
- <div><b>Conectarse</b><span>Uno pulsa «Crear sala» y los demás escriben su código. Vale en la misma wifi, desde casas distintas y con datos móviles. Si se corta la cobertura un momento, vuelve a entrar solo. En la sala ves cómo vais: ⚡ directos (lo más rápido; compartid la misma wifi o la zona wifi de un móvil) o 📡 por relevo, y los milisegundos de ida y vuelta.</span></div>
+ <div><b>Conectarse</b><span>Uno pulsa «Crear sala» y los demás escriben su código. Vale en la misma wifi, desde casas distintas y con datos móviles. Si se corta la cobertura un momento, vuelve a entrar solo. En la sala ves cómo vais: 📶 de cerca, ⚡ directos o 📡 por relevo, y los milisegundos de ida y vuelta.</span></div>
+ <div><b>📶 Jugar cerca</b><span>Si estáis juntos, es lo que menos retraso tiene. Uno comparte la wifi de su móvil, el otro se conecta a ella, y en la sala toca «Jugar cerca» quien la comparte. El navegador pide el micrófono porque sin ese permiso no deja que los móviles se encuentren: no se graba ni se envía sonido, y se apaga al conectar. Si os alejáis, seguís por internet.</span></div>
  <div><b>📤 Invitar</b><span>Manda un enlace: quien lo abre entra en tu sala sin escribir el código.</span></div>
  <div><b>⚙ Sala</b><span>El anfitrión 👑 elige el modo y el mapa. «Practicar» os deja moveros sin daño mientras esperáis.</span></div>
  <div><b>⚔ 1 contra 1</b><span>Para dos. Gana el primero a 5 bajas o el que más tenga a los 4 min. Tras cada baja volvéis los dos a vuestro sitio.</span></div>
