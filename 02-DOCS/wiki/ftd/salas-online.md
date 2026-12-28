@@ -28,6 +28,7 @@ Daniel (28 dic 2026): «arregles el online», Asedio con dificultad y de 1 a 4 j
 - **Diferencias con el de siempre:** sin arañas ni Ōmukade; los jefes son Karura y Ō-oni. El agarre a un amigo es un golpe que lo lanza. No se entra en una partida empezada. Si el anfitrión se va, se acaba; si se va otro, sigue.
 - **Coste:** 0,3 ms por paso en cada móvil y unos 23 KB/s de subida del anfitrión con 40 enemigos, medido en el PC.
 - **Un campo nuevo de enemigo** que cambie en combate y se vea va en `DYN` (`src/engine/sala.js`). **Un peligro del mapa que mate enemigos** no actúa en el invitado (`if(SIEGE.cl)return`), o contaría dos veces.
+- **Islas:** un aliado o un caído nunca se queda sobre el vacío (`cerLand`); antes, tras un golpe de Karura, pasaban ahí varios segundos.
 - **Caminos:** cada jugador tiene el suyo (`PHYS.navSlot`). Antes había uno para todos: se rehacía en cada paso y llevaba al enemigo hacia el jugador equivocado.
 
 ## Tareas

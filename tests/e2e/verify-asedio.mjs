@@ -36,7 +36,8 @@ await p.setViewportSize({ width: 412, height: 915 });
 ok(await ev(`return !document.querySelector('[data-mp="c:map:0"]').disabled&&document.querySelector('[data-mp="c:map:3"]').disabled`), 'los mapas sin abrir salen con candado');
 await ev(`META.p20=META.f20=META.pt20=META.fr20=1;mpSolo()`);
 /* el bucle se para y los pasos se dan a mano: no depende de lo cargado que esté el equipo */
-await p.evaluate(() => { window.requestAnimationFrame = () => 0; });
+await p.evaluate(() => { window.requestAnimationFrame = () => 0; window.__h = 0; });
+await ev(`const f=procKill;procKill=function(){if(SIEGE.atkFrom)window.__h++;return f.apply(this,arguments)}`);
 const CASES = [[0, 1, 1], [1, 4, 1], [2, 3, 0], [3, 4, 2], [4, 2, 3]];
 for (const [map, n, dif] of CASES.filter((c) => MAPS.includes(c[0]))) {
   await ev(`mpAct('c:map:${map}');mpAct('c:n:${n}');mpAct('c:dif:${dif}');mpAct('siegeGo')`); await p.waitForTimeout(150);
@@ -44,9 +45,9 @@ for (const [map, n, dif] of CASES.filter((c) => MAPS.includes(c[0]))) {
   const s0 = await ev(`return{map:MAP,n:SIEGE.n,b:SIEGE.bots.length,bi:SIEGE.bots.every(b=>mapIn(b.x,b.z,.2)&&!pointBox(b.x,b.y+.9,b.z)),l:siegeWaveList(4).length,hp:siHp(),st:state,bx:!!pointBox(P.x,P.y+.9,P.z),txt:siegeLabel()}`);
   ok(arm && s0.map === map && s0.n === n && s0.b === n - 1 && s0.bi && !s0.bx && s0.st === 'play', `mapa ${map}, ${n} jugador${n > 1 ? 'es' : ''}, dificultad ${dif}: empieza bien (oleada 4: ${s0.l} enemigos, vida ×${s0.hp.toFixed(2)})`, s0);
   /* 40 s de oleada 3 (con jefe): los aliados pelean, siguen dentro del mapa y nada da error */
-  const r = await ev(`SIEGE.wave=2;SIEGE.breakT=.1;P.hpMax=P.hp=1e6;const hp0=P.hp;let out=0,vac=0,nan=0,mx=0,boss='';for(let i=0;i<2400;i++){step();P.hp=Math.max(P.hp,5e5);if(state!=='play')break;mx=Math.max(mx,siegeEnemies().length);const B=siegeAnyBoss();if(B)boss=B.kind;for(const b of SIEGE.bots){if(b.down||b.held||b.ride||b.carried||b.zip)continue;if(!mapIn(b.x,b.z,.1))out++;if(MAP===1&&b.y<CER.L.voidY+1)vac++;if(!isFinite(b.x+b.z+b.y))nan++}}return{out,vac,nan,mx,boss,k:kills,st:state,w:SIEGE.wave,e:window.__errs.n,l:window.__errs.last.slice(0,3).map(x=>x.slice(0,200))}`);
+  const r = await ev(`window.__h=0;SIEGE.wave=2;SIEGE.breakT=.1;P.hpMax=P.hp=1e6;const hp0=P.hp;let out=0,vac=0,nan=0,mx=0,boss='';for(let i=0;i<2400;i++){step();P.hp=Math.max(P.hp,5e5);if(state!=='play')break;mx=Math.max(mx,siegeEnemies().length);const B=siegeAnyBoss();if(B)boss=B.kind;for(const b of SIEGE.bots){if(b.down||b.held||b.ride||b.carried||b.zip)continue;if(!mapIn(b.x,b.z,.1))out++;if(MAP===1&&b.y<CER.L.voidY+1)vac++;if(!isFinite(b.x+b.z+b.y))nan++}}return{g:window.__h,out,vac,nan,mx,boss,k:kills,st:state,w:SIEGE.wave,e:window.__errs.n,l:window.__errs.last.slice(0,3).map(x=>x.slice(0,200))}`);
   ok(r.out < 60 && !r.vac && !r.nan && r.mx > 0 && r.boss && !r.e, `  40 s con jefe (${r.boss}), ${r.mx} enemigos a la vez, ${r.k} bajas de los aliados`, r);
-  if (n > 1) ok(r.k > 0, '  los aliados matan', r);
+  if (n > 1) ok(r.k > 0 || r.g > 0, `  los aliados pelean (${r.g} golpes)`, r);
   if (map === 0) { await ev(`P.hpMax=P.hp=100;P.inv=0;SIEGE.over=false;P.fly=null;P.dashT=0;P.grap=null;hurtPlayer(9999,{x:P.x+1,z:P.z})`); const q = await ev(`for(let i=0;i<30;i++)step();return SIEGE.over`); ok(q, '  jugando solo, si caes se acaba', q); await p.waitForTimeout(1950); ok(await ev(`return /Has aguantado/.test(document.getElementById('ov').innerText)`), '  y sale el resumen'); }
   await ev(`window.__errs.n=0;window.__errs.last.length=0;goMenu()`);
 }

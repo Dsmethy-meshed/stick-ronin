@@ -8585,8 +8585,8 @@ function botSlide(b,sp){const w=Math.hypot(b.vx,b.vz);if(w>1&&b.skx!==undefined&
  if(b.slt>time){b.vx=Math.sin(b.sla)*sp;b.vz=Math.cos(b.sla)*sp}}
 function botPut(b,x,z){[x,z]=mapPull(x,z,1);let q=ykSpot(x,z,.4);if(MAP===3)for(let k=0;k<24&&FRA.L.slag(q[0],q[2]+.1,q[1],.5);k++)q=ykSpot(...mapPull(x+Math.sin(k*2.4)*k*.35,z+Math.cos(k*2.4)*k*.35,1),.4);b.x=q[0];b.z=q[1];b.y=q[2]}
 function botStep(b){b.inv-=DT;b.hurtT-=DT;b.atkCd-=DT;
- if(b.down){if(b.rag){const q=b.rag.pts[3];b.x=clamp(q.x,-WB(19),WB(19));b.z=clamp(q.z,-WB(19),WB(19));b.y=q.y-.6}return}
- if(b.held||b.ride||b.carried||b.zip)return;b.hookCd=(b.hookCd??rand(2,5))-DT;
+ if(b.down){if(b.rag){const q=b.rag.pts[3];b.x=clamp(q.x,-WB(19),WB(19));b.z=clamp(q.z,-WB(19),WB(19));b.y=q.y-.6;cerLand(b)}return}
+ if(b.held||b.ride||b.carried||b.zip)return;/* lo soltó Karura, un golpe lo sacó o lo levantaron fuera: a tierra */if(cerLand(b)||!mapIn(b.x,b.z,.1))botPut(b,b.x,b.z);b.hookCd=(b.hookCd??rand(2,5))-DT;
  const en=siegeEnemies();let goal=null,mode='idle';
  const downs=[];if(P.dead&&P.siegeDown)downs.push({x:P.x,z:P.z,me:'P'});for(const o of SIEGE.bots)if(o!==b&&o.down)downs.push({x:o.x,z:o.z,me:o});
  let near=null,nd=1e9;for(const z of en){const d=Math.hypot(z.x-b.x,z.z-b.z)-(z.r||.3);if(d<nd){nd=d;near=z}}
@@ -8620,7 +8620,9 @@ function siegeAssignRev(){const free=SIEGE.bots.filter(b=>!b.net&&!b.down&&!b.he
  const downs=[];if(P.dead&&P.siegeDown)downs.push({x:P.x,z:P.z,me:'P'});for(const o of SIEGE.bots)if(o.down)downs.push({x:o.x,z:o.z,me:o});
  for(const d of downs){let best=null,bd=1e9;for(const b of free){if(b.revGoal)continue;const k=Math.hypot(d.x-b.x,d.z-b.z);if(k<bd){bd=k;best=b}}if(best)best.revGoal=d}}
 /* el cuerpo caído puede haber salido volando: se le levanta donde quede */
-function siegeBody(){if(P.dead&&P.siegeDown&&SIEGE.prag){const q=SIEGE.prag.pts[3];P.x=clamp(q.x,-WB(19),WB(19));P.z=clamp(q.z,-WB(19),WB(19));P.y=q.y-.6;if(MAP===1&&(q.y<CER.L.voidY+1||overVoid(P.x,q.y+.3,P.z))){const w=CER.L.pull(P.x,P.z,1.2);P.x=w[0];P.z=w[1];P.y=CER.L.floorAt(w[0],w[1])}}}
+function siegeBody(){if(P.dead&&P.siegeDown&&SIEGE.prag){const q=SIEGE.prag.pts[3];P.x=clamp(q.x,-WB(19),WB(19));P.z=clamp(q.z,-WB(19),WB(19));P.y=q.y-.6;cerLand(P)}}
+/* islas: quien queda sobre el vacío (un caído, un aliado) va al borde más cercano */
+function cerLand(o){if(MAP!==1||o.y>=CER.L.voidY+1&&!overVoid(o.x,o.y+.9,o.z))return false;const w=CER.L.pull(o.x,o.z,1.2);o.x=w[0];o.z=w[1];o.y=CER.L.floorAt(w[0],w[1]);return true}
 /* premio de fin de oleada: arma a tus pies, vida y el caído se levanta */
 function siegeWaveDone(){banner('¡OLEADA '+SIEGE.wave+' SUPERADA!');if(!P.dead){const a=Math.random()*6.283;fjDropWeapon({x:P.x+Math.sin(a)*1.4,y:P.y,z:P.z+Math.cos(a)*1.4},0,true)}clearWaveLeftovers();mtWave();if(!P.dead)P.hp=Math.min(100,P.hp+30);if(P.dead&&P.siegeDown)siegePlayerRevive()}
 function siegeStep(){if(!SIEGE.on)return;
