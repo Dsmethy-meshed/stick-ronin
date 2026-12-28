@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-28T15:30:00+01:00
+timestamp: 2026-12-28T23:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-28T15:30:00+01:00
 
 ---
 
-## Ahora mismo · Se ve lo que hace el compañero (en `dev`, 28 dic 2026, Claude Code)
+## Ahora mismo · Asedio entre amigos con mala red (en `dev`, 28 dic 2026, Claude Code)
+- **Daniel, como invitado con datos móviles:** «los enemigos volaban constantemente y nunca les hacia daño directamente», «no veia las transformaciones de mi compañero». Ficha: [salas-online](../ftd/salas-online.md), T11 y T12.
+- **Construido:** los enemigos del invitado van entre dos fotos del anfitrión, a su hora, y ya no vuelan. Lo que golpea el invitado reacciona al instante en su móvil y no se deshace. Se ven las transformaciones, la fusión y el arma mejorada del compañero.
+- **No tocado:** daño, ritmo, botones, partida en solitario y `main`.
+- **Sin probar:** dos móviles de verdad con este arreglo.
+- **Aviso:** las pruebas de salas de antes no tenían retraso y salían verdes. Todo cambio del Asedio entre amigos pasa por `verify-red-mala.mjs`.
+- **Siguiente paso exacto:** que Daniel y su amigo abran la misma versión y repitan el Asedio con Daniel de invitado. Siguen pendientes los apartados de abajo.
+
+## Antes · Se ve lo que hace el compañero (en `dev`, 28 dic 2026, Claude Code)
 - **Daniel, jugando con un amigo:** «yo no veo sus vfx ni sus ataques ni a los bichos que mata es muy inconsistente visualmente». Ficha: [salas-online](../ftd/salas-online.md), T9 y T10.
 - **Construido:** en cada móvil se ven los ataques, estelas, disparos, poderes y sonidos del otro, con su rareza y su bendición. Lo que mata cae a la vista. El compañero sale con el modelo del rōnin y se mueve sin saltos. El relevo repite lo que se pierde y tiene otra reserva.
 - **No tocado:** daño, ritmo, botones, partida en solitario y `main`.
