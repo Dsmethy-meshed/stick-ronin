@@ -7,4 +7,5 @@
 - **Después:** Asedio entre amigos y un camino por jugador para los enemigos. 706 pruebas unitarias, `verify-asedio-amigos` en los cinco mapas y `verify-asedio-partida` con tres móviles, también por el relevo público.
 - **Después (tarde):** en cada móvil se ven los ataques, efectos y bajas del compañero, que sale con el modelo del rōnin. El relevo confirma y repite los mensajes importantes; reserva nueva. Prueba nueva: `verify-companero.mjs`.
 - **Después (noche):** primera prueba de Daniel con un amigo, injugable como invitado. Enemigos con la hora del anfitrión, golpes del invitado al instante y transformaciones a la vista. Prueba nueva: `verify-red-mala.mjs`, que el código anterior suspende.
+- **29 dic:** «Jugar cerca», canal directo en la misma wifi con permiso de micrófono (no se graba). Prueba nueva: `verify-cerca.mjs`.
 - **Siguiente:** repetirlo con dos móviles de verdad.

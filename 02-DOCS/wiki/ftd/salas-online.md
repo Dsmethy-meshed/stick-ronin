@@ -3,7 +3,7 @@ type: ftd
 title: Salas online — datos móviles, modos, mapas y Asedio a medida
 description: Cómo se conectan las salas con datos móviles, qué se puede elegir en cada modo y cómo va el Asedio entre amigos.
 tags: [ftd, online, salas, asedio, red]
-timestamp: 2026-12-28T23:30:00+01:00
+timestamp: 2026-12-29T01:30:00+01:00
 topic: ftd
 ---
 
@@ -18,6 +18,13 @@ Daniel (28 dic 2026): «arregles el online», Asedio con dificultad y de 1 a 4 j
 - **Sala** (`mpLobby`): el anfitrión elige modo y mapa y los demás lo ven. Cada nombre enseña ⚡ directo o 📡 relevo y los milisegundos de ida y vuelta (`mpMs`, mensajes `pi`/`po` cada 2 s).
 - **1 contra 1:** a 5 bajas o 4 minutos; tras cada baja, los dos a su sitio. **Todos contra todos:** a 10 bajas o 5 minutos. Los cinco mapas, abiertos para todos.
 - **Asedio** (`mpSolo` sin conexión, «Asedio juntos» en la sala): mapa (los que tenga abiertos el anfitrión), 4 dificultades y de 1 a 4 jugadores. Los huecos los llenan aliados 🤖.
+
+## Jugar cerca (29 dic 2026, aprobado por Daniel)
+- **Para qué:** dos móviles juntos, uno conectado a la zona wifi del otro. Los datos no salen a internet.
+- **Cómo:** botón «📶 Jugar cerca» en la sala, solo si hay alguien más. Lo toca uno, mejor quien comparte la wifi. Los móviles se presentan por el camino que ya tengan (mensaje `nr`) y abren un canal directo (`SRNET.nearLink`, sin servidores: o es la misma red o no sale).
+- **Micrófono:** el navegador esconde la dirección del móvil en la wifi si no hay ese permiso. No se graba ni se envía sonido, y se apaga al conectar o al rendirse (12 s). Al otro no se le pide.
+- **Si se alejan:** a los 2,5 s sin verse se vuelve solo a internet. Un mensaje rezagado del relevo ya no quita el camino rápido.
+- **Lo que no se sabe:** si funciona entre los móviles de Daniel y su amigo. En el PC, con dos pestañas, baja de 247 ms por el relevo simulado a 3.
 
 ## Asedio entre amigos (bloque «ASEDIO ENTRE AMIGOS» de `index.html`, `SG`, `sg*`)
 - **Manda el anfitrión:** en su móvil viven los enemigos, los aliados, las oleadas y quién levanta a quién. Los demás son `SIEGE.cl`.
@@ -59,7 +66,8 @@ Daniel (28 dic 2026): «arregles el online», Asedio con dificultad y de 1 a 4 j
 - [x] T10 Relevo que no pierde lo importante. EMQX, la reserva de antes, perdía 8 de cada 10 mensajes; HiveMQ y Mosquitto, ninguno (28 dic 2026, desde el PC, 82 y 93 ms). Prueba: `tests/unit/net-link.test.js`.
 - [x] T11 Enemigos sin vuelos y golpes que cuentan con mala red. Prueba: `node tests/e2e/verify-red-mala.mjs` (retraso, tirones, 4 % de pérdidas y 30 imágenes por segundo; `MAP=0-4`, `HPX=` vida). El código anterior la suspende.
 - [x] T12 Ver las transformaciones, la fusión y el arma mejorada del compañero. Prueba: `PART=formas node tests/e2e/verify-companero.mjs`.
-- [ ] T8 Probar con dos móviles de verdad (datos y zona wifi). Primera prueba, 28 dic 2026: injugable para el invitado (T11 y T12). Falta repetirla.
+- [x] T13 Jugar cerca. Prueba: `node tests/e2e/verify-cerca.mjs` (dos pestañas en el mismo equipo y micrófono simulado).
+- [ ] T8 Probar con dos móviles de verdad (datos y zona wifi). Primera prueba, 28 dic 2026: injugable para el invitado (T11 y T12). Falta repetirla, también con «Jugar cerca».
 
 ## Siguiente
 T8, con Daniel y un amigo.
