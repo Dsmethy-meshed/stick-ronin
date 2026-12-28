@@ -5,4 +5,5 @@
 - **Archivos:** `index.html`, `src/engine/net-link.js`, `src/engine/sala.js`, `scripts/build-engine.mjs`, `tests/unit/net-link.test.js`, `tests/unit/sala.test.js`, `tests/e2e/verify-salas.mjs`, `tests/e2e/verify-asedio.mjs`.
 - **Resultado:** en `dev` (e9c84c8 y bc46f61). 701 pruebas unitarias, `verify-all`, `verify-salas` y `verify-asedio` pasan. Sin probar con dos móviles de verdad.
 - **Después:** Asedio entre amigos y un camino por jugador para los enemigos. 706 pruebas unitarias, `verify-asedio-amigos` en los cinco mapas y `verify-asedio-partida` con tres móviles, también por el relevo público.
+- **Después (tarde):** en cada móvil se ven los ataques, efectos y bajas del compañero, que sale con el modelo del rōnin. El relevo confirma y repite los mensajes importantes; reserva nueva. Prueba nueva: `verify-companero.mjs`.
 - **Siguiente:** probarlo con dos móviles de verdad.
