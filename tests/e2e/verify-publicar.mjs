@@ -41,11 +41,13 @@ const w = await p.evaluate(() => { const q = document.getElementById('verNew'), 
 ok(w.txt && w.txt.includes('v' + ver), 'sale el aviso de versión nueva', w);
 ok(w.bt.length && w.bt.every((o) => o.y1 <= w.y0 || o.y0 >= w.y1), 'el aviso no tapa el botón de jugar', w);
 if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, 'web_portada.png') }); }
-ok(await ev(`return KGFX.pmodel&&KGFX.mist&&KGFX.ink&&!KGFX.num&&!KGFX.eyes`), 'de serie: tinta, protagonista 3D y niebla, sí; números de daño y ojos rojos, no');
+ok(await ev(`return KGFX.pmodel&&KGFX.mist&&KGFX.ink&&KGFX.eyes&&!KGFX.num`), 'de serie: tinta, protagonista 3D, niebla y ojos rojos, sí; números de daño, no');
 /* quien ya jugaba con los ajustes de antes guardados: se le encienden una vez; si luego los apaga, se respeta */
-const vuelve = async (fx) => { await p.evaluate((fx) => { delete window.__e; localStorage.setItem('stickronin_fx', JSON.stringify(fx)); }, fx); await p.reload(); await p.waitForFunction(() => window.__e, null, { timeout: 40000 }); return ev(`return{p:KGFX.pmodel,m:KGFX.mist,s:KGFX.shake}`); };
-{ const a = await vuelve({ pmodel: false, mist: false, shake: false, inkV: 1 }); ok(a.p && a.m && a.s === false, 'a quien ya jugaba se le encienden, y conserva el resto de sus ajustes', a); }
-{ const a = await vuelve({ pmodel: false, mist: false, defV: 1, inkV: 1 }); ok(!a.p && !a.m, 'si después los apaga, se quedan apagados', a); }
+const vuelve = async (fx) => { await p.evaluate((fx) => { delete window.__e; localStorage.setItem('stickronin_fx', JSON.stringify(fx)); }, fx); await p.reload(); await p.waitForFunction(() => window.__e, null, { timeout: 40000 }); return ev(`return{p:KGFX.pmodel,m:KGFX.mist,e:KGFX.eyes,s:KGFX.shake}`); };
+const otra = async () => vuelve(await p.evaluate(() => JSON.parse(localStorage.getItem('stickronin_fx'))));/* recargar con lo que el propio juego ha guardado */
+{ const a = await vuelve({ pmodel: false, mist: false, eyes: false, shake: false, inkV: 1 }); ok(a.p && a.m && a.e && a.s === false, 'a quien ya jugaba se le encienden, y conserva el resto de sus ajustes', a); }
+{ const a = await vuelve({ pmodel: false, mist: false, eyes: false, defV: 1, inkV: 1 }); ok(!a.p && !a.m && a.e, 'a quien pasó por la v1.11 se le encienden solo los ojos; el 3D y la niebla que apagó siguen apagados', a); }
+{ await vuelve({ pmodel: true, mist: true, eyes: false, defV: 1, inkV: 1 }); await ev(`KGFX.pmodel=KGFX.mist=KGFX.eyes=false;kgFxSave()`); const a = await otra(); ok(!a.p && !a.m && !a.e, 'si después los apaga, se quedan apagados', a); }
 await vuelve({});
 
 await ev(`startGame()`); await p.waitForTimeout(300);
@@ -55,7 +57,7 @@ for (let m = 0; m < 5; m++) {
   const r = await ev(`const n0=ERRS.n;let n=0;
    for(let i=0;i<500;i++){P.hp=P.hpMax;P.inv=1;if(state!=='play'){kgHide();state='play'}if(i%40===0)startAttack({x:0,z:1,m:0});step();n=Math.max(n,zs.length)}return{map:MAP,e:ERRS.n-n0,last:ERRS.last,zs:n}`);
   ok(r.map === m && !r.e && r.zs > 0, `mapa ${m}: 500 pasos de partida sin errores (${r.zs} enemigos a la vez)`, r);
-  { const g = await ev(`draw();return{ron:!!ZMP.ready,mist:mistOn(),noche:nightOn()}`); ok(g.ron && g.mist && g.noche === (m !== 1), `mapa ${m}: sale el rōnin 3D y ${m === 1 ? 'la niebla de día' : 'la noche de niebla'}`, g); }
+  { const g = await ev(`for(const k of[-1,0,1])addZombie(P.x+k*1.3,P.y,P.z+4);for(let i=0;i<30;i++){P.hp=P.hpMax;P.inv=1;if(state!=='play'){kgHide();state='play'}step()}placeCamera();draw();const c=GLOW.mesh.geometry.attributes.iC.array;let n=0;for(let i=0;i<GLOW.n;i++)if(c[i*4+1]<.2&&c[i*4+3]>.5)n++;return{ron:!!ZMP.ready,mist:mistOn(),noche:nightOn(),ojos:n}`)/* tres zombis de cara a la cámara, ya fuera del suelo; solo cuentan los ojos encendidos */; ok(g.ojos >= 4, `mapa ${m}: los enemigos llevan los ojos rojos (${g.ojos} ojos)`, g); ok(g.ron && g.mist && g.noche === (m !== 1), `mapa ${m}: sale el rōnin 3D y ${m === 1 ? 'la niebla de día' : 'la noche de niebla'}`, g); }
   if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: path.join(SHOTS, `web_mapa${m}.png`) }); }
 }
 const e = await ev(`return{n:ERRS.n,l:ERRS.last}`); ok(!e.n, 'sin errores en el bucle del juego', e);

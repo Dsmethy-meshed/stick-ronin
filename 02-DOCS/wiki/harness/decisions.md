@@ -82,6 +82,7 @@
 - En el Asedio entre amigos manda el anfitrión; sin arañas ni Ōmukade, porque sus hilos y segmentos no viajan por la red.
 
 ## 29 dic 2026
-- El protagonista 3D y la noche de niebla vienen encendidos en la web oficial (Daniel). Cambia lo decidido el 14 dic, cuando el 3D se quedó apagado. A quien ya jugaba se le encienden una vez; los ojos rojos y los números de daño siguen apagados.
+- El protagonista 3D y la noche de niebla vienen encendidos en la web oficial (Daniel). Cambia lo decidido el 14 dic, cuando el 3D se quedó apagado. A quien ya jugaba se le encienden una vez; los números de daño siguen apagados.
+- Los ojos rojos de los enemigos también vienen encendidos en la web oficial, desde la v1.12 (Daniel).
 - Las Islas de los cerezos están siempre al atardecer (Daniel). Antes eran de día.
 - Los huertos se rompen y dan un cofre de oro al acabar con todos (Daniel). Una vez por partida, sin que vuelvan a crecer, y los enemigos no los rompen (elegido por Claude; Daniel puede cambiarlo).

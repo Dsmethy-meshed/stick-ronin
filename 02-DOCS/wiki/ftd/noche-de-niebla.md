@@ -74,7 +74,7 @@ Es una prueba de ambiente: tiene que poder encenderse y apagarse, y el estilo de
 
 ## De serie en la web oficial (29 dic 2026)
 - **Daniel:** «enciende el protagonista 3D y la niebla en la web oficial». Ficha: [publicar-v1-11](publicar-v1-11.md).
-- Los ojos rojos son otro ajuste y siguen apagados allí.
+- Los ojos rojos son otro ajuste. Vienen encendidos allí desde la v1.12, también a petición de Daniel: [publicar-v1-12](publicar-v1-12.md).
 
 ## Siguiente
-Que Daniel la pruebe en el móvil y diga si va fluida y si quiere también los ojos rojos.
+Que Daniel la pruebe en el móvil y diga si va fluida.

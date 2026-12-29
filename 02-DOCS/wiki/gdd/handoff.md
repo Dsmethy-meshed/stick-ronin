@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-29T16:06:00+01:00
+timestamp: 2026-12-29T18:38:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-29T16:06:00+01:00
 
 ---
 
-## Ahora mismo · v1.11 publicada en `main`: 3D y niebla de serie (29 dic 2026, Claude Code)
+## Ahora mismo · v1.12 publicada en `main`: ojos rojos de serie (29 dic 2026, Claude Code)
+- **Daniel:** «sí, enciende también los ojos rojos y publícalo». Ficha: [publicar-v1-12](../ftd/publicar-v1-12.md).
+- **Construido:** en la web oficial los enemigos llevan los ojos rojos. A quien tenía ajustes guardados se le encienden una vez (`defV` 2), también a quien ya pasó por la v1.11; si los apaga, se respeta.
+- **Coste:** 0,3 ms por imagen como mucho, en móvil simulado con 60 enemigos.
+- **No tocado:** daño, ritmo, dificultad y botones. Siguen apagados de serie los números de daño.
+- **Sin probar:** Android, gafas y dos móviles de verdad.
+- **Siguiente paso exacto:** que Daniel abra la web oficial en su Android y diga si va fluida y si ve bien a los enemigos de noche.
+
+## Antes · v1.11 publicada en `main`: 3D y niebla de serie (29 dic 2026, Claude Code)
 - **Daniel:** «enciende el protagonista 3D y la niebla en la web oficial y también todo el tema del online». Ficha: [publicar-v1-11](../ftd/publicar-v1-11.md).
 - **Construido:** en la web oficial vienen encendidos el protagonista 3D y la noche de niebla. A quien tenía ajustes guardados se le encienden una vez (`defV`); si los apaga, se respeta.
 - **El online** ya había entrado entero en la v1.10, con «Jugar cerca».
