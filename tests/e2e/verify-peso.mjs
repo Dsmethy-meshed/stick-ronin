@@ -63,7 +63,7 @@ const ARMA = (w) => `const R={w:'${w}',bone:0,nan:0,hand:0,knee:9,kneeAt:'',elbo
   const J=P.J.map(l=>toW(P,P.ryaw,l)),W=[9,11].map(i=>[J[i][0],J[i][1]-P.y,J[i][2]]);if(pw&&tag==='eses')for(const i of[0,1])if(W[i][1]<.02&&pw[i][1]<.02){const d=Math.hypot(W[i][0]-pw[i][0],W[i][2]-pw[i][2]);R.slip+=d;R.n++;if(d>.06)(R.sl=R.sl||[]).push(i+':'+d.toFixed(2)+' f'+tick+' v'+(P.mo?P.mo.angV*57:0).toFixed(0))}pw=W}};
  go('arrancar',35,0);for(let i=0;i<6;i++){go('eses',22,i%2?-.7:.7)}go('cerrado',25,1.6);go('cerrado',25,0);go('parar',40,null);return R`;
 const evs = await Promise.all([...Array(PAGES)].map(open));
-const WS = ['katana', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kusarigama', 'ofuda', 'kama', 'tanegashima', 'yumi', 'shuriken'], con = [], sin = []; let mv;
+const WS = ['katana', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kusarigama', 'ofuda', 'kama', 'tanegashima', 'yumi', 'shuriken', 'ryusui'], con = [], sin = []; let mv;
 await Promise.all(evs.map(async (ev, i) => { if (!i) mv = await ev(MOVE); while (WS.length) { const w = WS.shift(); con.push(await ev(ARMA(w))); sin.push(await ev('PESO_ON=false;try{' + ARMA(w) + '}finally{PESO_ON=true}')); } }));
 if (process.env.VER) { console.log(JSON.stringify(mv, (k, v) => (typeof v === 'number' ? +v.toFixed(3) : v), 1)); for (const [n, l] of [['con', con], ['sin', sin]]) for (const r of l) console.log(n, JSON.stringify(r, (k, v) => (typeof v === 'number' ? +v.toFixed(3) : v))); }
 const { con: C, sin: S } = mv, f = (o) => Object.entries(o.giro).map(([g, r]) => `${g}° ${r.t.toFixed(2)}s`).join(' · ');
@@ -76,7 +76,7 @@ ok(C.lado <= S.lado + 0.08, `parado, sale hacia el lado en ${C.lado.toFixed(2)} 
 ok(C.muro < 25, `un choque corta la inercia (${C.muro.toFixed(1)}° en un fotograma)`);
 ok(C.atk === S.atk, `atacar en plena curva sale en el mismo fotograma (${C.atk})`, [C.atk, S.atk]); ok(C.off <= 5, `y la capa del cuerpo se apaga en ${(C.off / 60).toFixed(2)} s`);
 const wr = (l, k, m) => l.reduce((a, r) => (m ? r[k] < a[k] : r[k] > a[k]) ? r : a);
-ok(con.length === 12 && !con.some((r) => r.nan), 'las 12 armas, sin posiciones rotas'); ok(wr(con, 'bone').bone < 0.002, 'ningún hueso se estira');
+ok(con.length === 13 && !con.some((r) => r.nan), 'las 13 armas, sin posiciones rotas'); ok(wr(con, 'bone').bone < 0.002, 'ningún hueso se estira');
 { const r = wr(con, 'hand'); ok(r.hand < 0.12, `las manos llegan (peor ${(r.hand * 100).toFixed(1)} cm, ${r.w})`); }
 { const r = wr(con, 'knee', 1); ok(r.knee > 0, `rodillas siempre hacia delante (peor ${r.knee.toFixed(2)}, ${r.w} ${r.kneeAt})`, con.map((r) => [r.w, r.knee.toFixed(2), r.kneeAt])); }
 { const n = (l, k) => l.reduce((a, r) => a + r[k], 0); ok(n(con, 'elbow') === 0 && n(con, 'inv') > 20, `ningún codo al revés (${n(con, 'elbow')} fotogramas; dándoles la vuelta a propósito la prueba ve ${n(con, 'inv')})`, con.map((r) => [r.w, r.elbow])); }

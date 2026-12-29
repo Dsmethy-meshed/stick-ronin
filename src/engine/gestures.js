@@ -7,13 +7,14 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lp3 = (a, b, t) => [a[0]
  * mode: hold = va y vuelve (tembleque) · cycle = vuelve a empezar la vuelta · turn = una vuelta entera de la animación por cada vuelta del giro · once = una vez */
 export const CFG = {
   katana: { kind: 'iai', run: 1.1, from: 0.12, h: 1.5, mode: 'hold' }, maza: { kind: 'slam', run: 1.1, from: 0.1, h: 1, mode: 'hold' }, tekko: { kind: 'slam', run: 1.1, from: 0.1, h: 1, mode: 'hold' },
+  ryusui: { kind: 'iai', run: 1.1, from: 0.12, h: 1.5, mode: 'hold' },
   odachi: { kind: 'cleave', run: 1.1, from: 0.1, h: 1.2, mode: 'hold' }, nito: { kind: 'demon', run: 8.6, from: 0.2, h: 0.2, mode: 'cycle' }, naginata: { kind: 'spin', run: 3.2, from: 0.25, mode: 'turn' },
   kusarigama: { kind: 'whirl', run: 3.4, from: 0, mode: 'turn' }, kama: { kind: 'aim', run: 2.2, from: 0.1, h: 0.9, mode: 'hold' },
   dive: { h: 0.75, mode: 'hold' }, once: { mode: 'once' },
 };
 export const FADE = { in: 0.1, out: 0.17, cut: 0.05, leg: 0.11 };
 export const SLOTS = {
-  'katana:cg': 'Katana · cargar (mantener)', 'maza:cg': 'Kanabō · cargar (mantener)', 'tekko:cg': 'Tekkō · cargar (mantener)', 'odachi:cg': 'Ōdachi · cargar (mantener)', 'nito:cg': 'Nitō · lluvia de tajos (mantener)',
+  'katana:cg': 'Katana · cargar (mantener)', 'ryusui:cg': 'Katana Ryūsui · cargar (mantener)', 'maza:cg': 'Kanabō · cargar (mantener)', 'tekko:cg': 'Tekkō · cargar (mantener)', 'odachi:cg': 'Ōdachi · cargar (mantener)', 'nito:cg': 'Nitō · lluvia de tajos (mantener)',
   'naginata:cg': 'Naginata · giro (mantener)', 'kusarigama:cg': 'Kusarigama · torbellino (mantener)', 'kama:cg': 'Kama · cargar (mantener)', 'kama:su': 'Kama · lanzar las dos hoces', 'odachi:dv': 'Ōdachi · caer en picado desde alto', 'odachi:dl': 'Ōdachi · clavarla al caer',
 };
 /* instante de la animación. t: segundos de carga, o vueltas dadas si mode es turn */

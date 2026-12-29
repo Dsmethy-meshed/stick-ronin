@@ -15,7 +15,7 @@ const kat = (o = {}) => ({ uid: 7, type: 'katana', rar: 3, ...o });
 describe('despertar: condición', () => {
   it('hay un despertar por cada arma de WT, con nombre y texto', () => {
     const { SHIN } = load({});
-    const WT = ['katana', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kusarigama', 'ofuda', 'kama', 'tanegashima', 'yumi', 'shuriken'];
+    const WT = ['katana', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kusarigama', 'ofuda', 'kama', 'tanegashima', 'yumi', 'shuriken', 'ryusui'];
     expect(Object.keys(SHIN.w).sort()).toEqual(WT.sort());
     for (const t of WT) { const w = SHIN.w[t]; expect(w.n.length).toBeGreaterThan(3); expect(['hit', 'spec']).toContain(w.on); expect(w.d.length).toBeLessThan(80); }
   });

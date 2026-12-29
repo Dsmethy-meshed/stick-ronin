@@ -604,6 +604,7 @@
     katana: { kind: "iai", run: 1.1, from: 0.12, h: 1.5, mode: "hold" },
     maza: { kind: "slam", run: 1.1, from: 0.1, h: 1, mode: "hold" },
     tekko: { kind: "slam", run: 1.1, from: 0.1, h: 1, mode: "hold" },
+    ryusui: { kind: "iai", run: 1.1, from: 0.12, h: 1.5, mode: "hold" },
     odachi: { kind: "cleave", run: 1.1, from: 0.1, h: 1.2, mode: "hold" },
     nito: { kind: "demon", run: 8.6, from: 0.2, h: 0.2, mode: "cycle" },
     naginata: { kind: "spin", run: 3.2, from: 0.25, mode: "turn" },
@@ -615,6 +616,7 @@
   var FADE = { in: 0.1, out: 0.17, cut: 0.05, leg: 0.11 };
   var SLOTS = {
     "katana:cg": "Katana \xB7 cargar (mantener)",
+    "ryusui:cg": "Katana Ry\u016Bsui \xB7 cargar (mantener)",
     "maza:cg": "Kanab\u014D \xB7 cargar (mantener)",
     "tekko:cg": "Tekk\u014D \xB7 cargar (mantener)",
     "odachi:cg": "\u014Cdachi \xB7 cargar (mantener)",

@@ -14,7 +14,7 @@ export const CHEST_K = 0.58;
 export const L_ARM = 0.30;
 export const L_LEG = 0.47;
 
-export const TWO_HANDED_WEAPONS = new Set(['katana', 'odachi', 'maza', 'naginata']);
+export const TWO_HANDED_WEAPONS = new Set(['katana', 'ryusui', 'odachi', 'maza', 'naginata']);
 
 // Weighted anatomical mass distribution (pelvis + chest + head + limbs = 1.00)
 const MASS_WEIGHTS = {

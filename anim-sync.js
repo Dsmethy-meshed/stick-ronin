@@ -3,7 +3,7 @@
    Guarda en el navegador lo ya leído, así sin conexión o con la API saturada se sigue usando lo último que se vio. */
 window.ANSY = (() => {
   const REPO = 'Dsmethy-meshed/stick-ronin', BR = 'dev', DIR = 'animaciones', KEY = 'anim_repo_v1', J = ['head', 'neck', 'pel', 'hL', 'hR', 'fL', 'fR'];
-  const VALID_W = new Set(['katana', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kusarigama', 'ofuda', 'kama', 'tanegashima', 'yumi', 'shuriken', 'none']);
+  const VALID_W = new Set(['katana', 'ryusui', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kusarigama', 'ofuda', 'kama', 'tanegashima', 'yumi', 'shuriken', 'none']);
   const num3 = v => Array.isArray(v) && v.length === 3 && v.every(n => typeof n === 'number' && isFinite(n));
   const EASE = ['lin', 'in', 'out', 'inout', 'out4', 'step'];
   /* solo deja pasar datos de animación con la forma correcta y armas activas del juego */

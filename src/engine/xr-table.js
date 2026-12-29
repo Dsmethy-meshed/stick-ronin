@@ -1567,7 +1567,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     }
     return im.ok ? im : null;
   }
-  const DIAG = { katana: 1, odachi: 1, maza: 1, naginata: 1, tanegashima: 1 }; // dibujos en diagonal: se tumban sobre el banco
+  const DIAG = { katana: 1, ryusui: 1, odachi: 1, maza: 1, naginata: 1, tanegashima: 1 }; // dibujos en diagonal: se tumban sobre el banco
   const toReal = (l) => {
     const a = qrot(pq(), l),
       b = pp();

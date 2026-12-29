@@ -39,7 +39,7 @@ const R = await G.ev(`kgHide();state='play';const out=[];
  pad.lx=pad.ly=0;return out`);
 const N = ['cabeza', 'cuello', 'pecho', 'cadera', 'codo I', 'mano I', 'codo D', 'mano D', 'rodilla I', 'pie I', 'rodilla D', 'pie D'], UP = [0, 1, 2, 3, 4, 5, 6, 7], LEG = [8, 9, 10, 11];
 ok(R.length > 25 && R.every((r) => r.v > 2), `${R.length} ataques lanzados corriendo`, R.filter((r) => r.v <= 2).map((r) => [r.n, r.v]).slice(0, 4));
-{ const c = R.filter((r) => r.top), run = await G.ev('return Object.fromEntries(Object.entries(SRGES.CFG).map(([k,c])=>[k,c.run]))'); ok(c.length === 8 && c.every((r) => Math.abs(r.top - run[r.wp]) < 0.15), 'cargando se anda igual de deprisa que en el juego', c.map((r) => [r.wp, +r.top.toFixed(2), run[r.wp]])); }
+{ const c = R.filter((r) => r.top), run = await G.ev('return Object.fromEntries(Object.entries(SRGES.CFG).map(([k,c])=>[k,c.run]))'); ok(c.length === 9 && c.every((r) => Math.abs(r.top - run[r.wp]) < 0.15), 'cargando se anda igual de deprisa que en el juego', c.map((r) => [r.wp, +r.top.toFixed(2), run[r.wp]])); }
 const P2 = [];
 for (const r of R) {
   const e = await E.ev(`selectAnim(lib.anims.findIndex(x=>x.name===${JSON.stringify(r.n)}));SB.on=true;SB.seq=[-1];SB.gap=1;SB.spd=1;SB.ani=SB.end=SB.lastA=SB.base=SB.ik=SB.ikR=null;SB.lv=null;const a=A(),ts=${JSON.stringify(r.f.map((x) => x[0]))};for(let i=0;i<70;i++){SB.t=a.dur+.3;sbStep(1/60);sbFrame()}SB.slidePh=0;if(${r.ph != null})SB.ani.ph=${r.ph ?? 0};const o=ts.map(t=>{SB.t=Math.min(t,a.dur-1e-5)-1/60;sbStep(1/60);return sbFrame().fr.J});SB.on=false;return o`);

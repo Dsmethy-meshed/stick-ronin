@@ -53,9 +53,9 @@ r = await ev(`const e=addZombie(0,0,3,false);zs[0].hp=1e4;zs[0].shp=99;ZN.length
 ok(r.primero === 0 && r.ultimo >= 1, 'el 3.er tajo deja la grieta y el 1.º no', r);
 r = await ev(`ZN.length=0;zs.length=0;addZombie(0.2,0,3,false);const z=zs[0];z.hp=1e5;z.shp=99;const h0=z.hp;shinFx('katana');for(let i=0;i<90;i++){P.hp=P.hpMax;P.inv=1;P.x=0;P.z=-2;step()}return{d:h0-z.hp,hp:z.hp}`);
 ok(r.d > 0, 'la grieta daña a quien la pisa', r);
-/* los 12 efectos corren sin error */
+/* los 13 efectos corren sin error */
 r = await ev(`const out=[];for(const t of Object.keys(SHIN.w)){zs.length=0;ZN.length=0;for(let i=0;i<4;i++){addZombie(rand(-3,3),0,rand(1,6),false);zs[i].hp=1e5;zs[i].shp=99}try{shinFx(t);for(let i=0;i<40;i++){P.hp=P.hpMax;P.inv=1;step()}out.push([t,1])}catch(e){out.push([t,0,String(e)])}}return out`);
-ok(r.length === 12 && r.every((q) => q[1] === 1), 'los 12 despertares se ejecutan sin error', r.filter((q) => !q[1]));
+ok(r.length === 13 && r.every((q) => q[1] === 1), 'los 13 despertares se ejecutan sin error', r.filter((q) => !q[1]));
 const errs = await p.evaluate(() => window.__errs || {});
 ok(!(errs.n || errs.length), 'sin errores en el juego', errs);
 await b.close(); srv.close();

@@ -51,6 +51,8 @@ function crescent(P, w, t = 0.008) { return blade(P.map((p, i) => { const d = nr
 const DEF = {
   /* cordón rojo y rombos de hueso */
   katana: () => ({ metal: [sword(0.08, 1.06, 0.05, 0.13, 0.09)], body: hilt({ y0: -0.16, y1: 0.06, n: 7, r: 0.024, cord: C.red, gemC: C.bone, guard: 0.057 }), blood: 0.55 }),
+  /* la misma hoja que la katana; cordón de hueso y rombos rojos */
+  ryusui: () => ({ ...DEF.katana(), body: hilt({ y0: -0.16, y1: 0.06, n: 7, r: 0.024, cord: C.bone, gemC: C.red, guard: 0.057 }) }),
   /* las dos del nitō: cordón negro, rombos de oro y guarda cuadrada; el pomo, rojo */
   nito: () => ({ metal: [sword(0.08, 1.06, 0.044, 0.09, 0.14)], body: hilt({ y0: -0.16, y1: 0.06, n: 7, r: 0.023, cord: C.dark, gemC: C.gold, guard: 0.06, gn: 4, pommel: C.red }), blood: 0.55 }),
   /* mango larguísimo a franjas y el arranque de la hoja vendado */

@@ -80,6 +80,7 @@
   }
   var FORM = {
     katana: { rib: [0.3, 0.05, 0.75, 1, 0], sig: "filo" },
+    ryusui: { rib: [0.18, 0.045, 0.9, 1, 0], sig: "filo" },
     maza: { rib: [0.12, 0.05, 0.4, 1, 0.22], sig: "grieta" },
     nito: { rib: [0.5, 0.075, 0.8, 1, 0], sig: "cruz" },
     odachi: { rib: [0.02, 0.035, 0.6, 1, 0.12], sig: "polvo" },
