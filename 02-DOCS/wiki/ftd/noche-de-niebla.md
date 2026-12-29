@@ -72,5 +72,9 @@ Es una prueba de ambiente: tiene que poder encenderse y apagarse, y el estilo de
 - **Coste en móvil simulado** (calidad 1): 14,0 → 18,2 ms por imagen, unos 4 ms más. Se quita en Ajustes → Gráficos.
 - **Prueba:** `PART=islas node tests/e2e/verify-niebla.mjs` (17 s). La prueba entera: 94 de 94. Falla si la niebla llena el vacío o si se pierde la marca de los efectos.
 
+## De serie en la web oficial (29 dic 2026)
+- **Daniel:** «enciende el protagonista 3D y la niebla en la web oficial». Ficha: [publicar-v1-11](publicar-v1-11.md).
+- Los ojos rojos son otro ajuste y siguen apagados allí.
+
 ## Siguiente
-Que Daniel la pruebe en el móvil y diga si la quiere fija, solo en algunos mapas o fuera.
+Que Daniel la pruebe en el móvil y diga si va fluida y si quiere también los ojos rojos.

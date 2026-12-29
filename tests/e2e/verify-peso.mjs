@@ -50,7 +50,7 @@ const MOVE = `const D=180/Math.PI,out={};for(const on of[true,false]){PESO_ON=on
  __set('katana');__joy(0);for(let i=0;i<30;i++)__one();__joy(1.2);for(let i=0;i<5;i++)__one();const y=P.heading;P.vx=Math.sin(y-1)*3;P.vz=Math.cos(y-1)*3;__joy(0);const b=P.heading;__one();R.muro=Math.abs(angDiff(y-1,P.heading))*D;
  /* atacar en plena curva */
  __set('katana');__joy(0);for(let i=0;i<40;i++)__one();__joy(1.2);for(let i=0;i<6;i++)__one();press('atk');let k=0;while(!P.atk&&k<20){__one();k++}R.atk=k;R.capa=P.lead?P.lead.w:0;let off=0;while(P.lead&&P.lead.w>0&&off<30){__one();off++}R.off=off;
- press('jump');}
+ }
  PESO_ON=true;return out`;
 /* 2 · cada arma en eses: huesos, manos, pies, codos, rodillas y tirones */
 const ARMA = (w) => `const R={w:'${w}',bone:0,nan:0,hand:0,knee:9,kneeAt:'',elbow:0,inv:0,jump:0,jumpAt:'',slip:0,n:0};const K=ZMP.skel;let prev=null,pw=null;const D3=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];

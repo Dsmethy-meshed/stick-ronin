@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-29T15:03:00+01:00
+timestamp: 2026-12-29T16:06:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-29T15:03:00+01:00
 
 ---
 
-## Ahora mismo · v1.10 publicada en `main` (29 dic 2026, Claude Code)
+## Ahora mismo · v1.11 publicada en `main`: 3D y niebla de serie (29 dic 2026, Claude Code)
+- **Daniel:** «enciende el protagonista 3D y la niebla en la web oficial y también todo el tema del online». Ficha: [publicar-v1-11](../ftd/publicar-v1-11.md).
+- **Construido:** en la web oficial vienen encendidos el protagonista 3D y la noche de niebla. A quien tenía ajustes guardados se le encienden una vez (`defV`); si los apaga, se respeta.
+- **El online** ya había entrado entero en la v1.10, con «Jugar cerca».
+- **No tocado:** daño, ritmo, dificultad y botones. Siguen apagados de serie los números de daño y los ojos rojos.
+- **Sin probar:** fluidez en un Android de verdad, gafas y dos móviles.
+- **Siguiente paso exacto:** que Daniel abra la web oficial en su Android y diga si va fluida y si ve bien a los enemigos de noche.
+
+## Antes · v1.10 publicada en `main` (29 dic 2026, Claude Code)
 - **Daniel:** «sube a main todo lo que falta por subir». Ficha: [publicar-v1-10](../ftd/publicar-v1-10.md).
 - **Construido:** `main` pasa de la v1.9 a la v1.10 con todo lo de `dev` desde el 23 dic. Prueba nueva `tests/e2e/verify-publicar.mjs`: el juego como lo ve un jugador en la web oficial.
 - **Arreglado de paso:** los zombis de las islas que se caían solos al bajar un escalón junto al borde.

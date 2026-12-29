@@ -144,7 +144,7 @@ if (part('oleadas')) {
 
 /* 7 · huertos: se rompen al pisarlos y con cualquier golpe tuyo; todos rotos = un cofre de oro, una vez por partida (29 dic 2026) */
 if (part('cultivos')) {
-  await ev(`__heal();__calm();zs.length=0;CHESTS.length=0;RUN.hu=null;huLoad();window.__hu=()=>{RUN.hu=null;huLoad();PROJ.length=0;parts.length=0};
+  await ev(`__heal();__calm();zs.length=0;CHESTS.length=0;RUN.hu=null;huLoad();window.__hu=()=>{LOOT.length=0;/* un orbe de las oleadas de antes abre las cartas y para el juego */RUN.hu=null;huLoad();PROJ.length=0;parts.length=0};
    window.__crop=k=>CER.L.crops.findIndex((c,i)=>c.k===k&&!HU.dead[i]);window.__by=(i,d)=>{const c=CER.L.crops[i];__at([c.x,groundAt(c.x,c.y+1,c.z-d),c.z-d]);P.yaw=P.heading=0;return c}`);
   let r = await ev(`const L=CER.L;return{n:L.crops.length,left:HU.left,beds:L.beds,kinds:[...new Set(L.crops.map(c=>c.k))].sort().join(),mesh:Object.keys(HU.mesh).length,box:L.crops.every(c=>Math.abs(groundAt(c.x,c.y+.6,c.z)-c.y)<.2)}`);
   ok(r.n > 100 && r.left === r.n && r.beds === 8 && r.mesh === 5 && r.box, `${r.n} plantas de 5 clases en 8 bancales, todas sobre su tierra`, r);
@@ -159,10 +159,10 @@ if (part('cultivos')) {
   ok(Object.values(r).every((n) => n >= 1), 'los disparos también: ' + Object.entries(r).map((e) => e.join(' ')).join(' · '), r);
   r = await ev(`__hu();const c=CER.L.crops[__crop('calabaza')],a=HU.left;__at(CER.L.start);kgAoe([c.x,c.y,c.z],1.6,1);const b=HU.left;slam([c.x+2,c.y,c.z],1,true);return[a-b,b-HU.left]`);
   ok(r[0] >= 2 && r[1] >= 1, 'un estallido y un golpe al suelo se llevan varias', r);
-  r = await ev(`__hu();const c=CER.L.crops[__crop('col')];__at(CER.L.start);zs.length=0;addZombie(c.x,c.z,c.y,false);const e=zs[0];e.spawnT=0;const a=HU.left;for(let k=0;k<90;k++){__calm();P.hp=P.hpMax;P.inv=1;e.x=c.x+Math.sin(k*.2);e.z=c.z;step()}zs.length=0;return a-HU.left`);
+  r = await ev(`__hu();const c=CER.L.crops[__crop('col')];__at(CER.L.start);zs.length=0;addZombie(c.x,c.z,c.y,false);const e=zs[0];e.spawnT=0;const a=HU.left;for(let k=0;k<90;k++){__calm();P.hp=P.hpMax;P.inv=1;e.x=c.x+Math.sin(k*.2);e.z=c.z;step()}zs.length=0;return state==='play'?a-HU.left:state`);
   ok(r === 0, 'los enemigos no las rompen', r);
   r = await ev(`__hu();CHESTS.length=0;RUN.kg.chQ=[];const q=CER.L.safe.find(s=>CER.L.isle(s[0],s[1])===CER.L.isle(CER.L.crops[0].x,CER.L.crops[0].z));__at([q[0],q[2],q[1]]);const n=CER.L.crops.length;for(let i=0;i<n-1;i++)huBreak(i,0,0);__run(3);const antes=CHESTS.length,brillo=(()=>{let g=0;for(let k=0;k<30;k++){__run(1);g=Math.max(g,parts.filter(p=>p.k==='g').length)}return g})();huBreak(n-1,0,0);__run(3);const c=CHESTS[0];const o={antes,brillo,n:CHESTS.length,oro:!!(c&&c.gold),tierra:!!c&&__ok(c.x,c.y,c.z,.3),cerca:c&&Math.hypot(c.x-P.x,c.z-P.z),fps:parts.filter(p=>p.k==='l').length};
-   saveRun();const G=JSON.parse(JSON.stringify(RUN));o.b=G.hu.b;o.c=G.hu.c;const viejo=RUN;RUN=G;huLoad();o.left=HU.left;CHESTS.length=0;__run(5);o.otra=CHESTS.length;RUN=viejo;huLoad();return o`);
+   saveRun();const G=JSON.parse(JSON.stringify(RUN));o.b=G.hu.b;o.c=G.hu.c;const viejo=RUN;RUN=G;huLoad();o.left=HU.left;CHESTS.length=0;__run(40);o.otra=RUN.kg.chQ.length-1;/* el que no has abierto se guarda y vuelve a salir: se cuentan los ganados */RUN=viejo;huLoad();return o`);
   ok(r.antes === 0 && r.n === 1 && r.oro && r.tierra && r.cerca < 6, 'al romper la última sale un cofre de oro junto a ti, en tierra firme', r);
   ok(r.brillo > 0, 'cuando quedan pocas, las que faltan brillan', r);
   ok(r.c === 1 && r.left === 0 && r.otra === 0, 'se guarda con la partida y no da otro cofre', r);
