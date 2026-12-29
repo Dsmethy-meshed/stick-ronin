@@ -6,7 +6,7 @@ tags: [ftd, publicar, version, niebla, ojos]
 timestamp: 2026-12-29T18:38:00+01:00
 author: Slendymax
 branch: dev
-status: in_progress
+status: done
 ---
 # Publicar la v1.12
 
@@ -23,7 +23,7 @@ Que en la web oficial se vea a los enemigos también de noche. Daniel, 29 dic 20
 - [x] Ajuste de serie y encendido único. **Prueba:** ajustes viejos, los de la v1.11 y apagados a propósito.
 - [x] Aviso de versión nueva corto, sin tapar el botón de jugar.
 - [x] Versión igual en `index.html`, `version.json`, `package.json` y `package-lock.json`.
-- [ ] Publicada en `main` y comprobada en la web.
+- [x] Publicada en `main` (`6557b2d`) y comprobada en la web a las 18:46.
 
 ## Evidencia
 - **Coste por imagen** (móvil simulado: 412×915, CPU ×4, gráfica Intel UHD, calidad media, unos 60 enemigos y más de 70 ojos, la misma escena con y sin ellos por turnos): entre −0,1 y 0,3 ms de diferencia en los cinco mapas, en dos pasadas. Es menos de lo que baila la medida.
