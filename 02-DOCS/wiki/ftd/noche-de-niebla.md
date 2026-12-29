@@ -62,6 +62,7 @@ Es una prueba de ambiente: tiene que poder encenderse y apagarse, y el estilo de
 - **Coste en este PC, gafas simuladas:** 4,3 → 4,4 ms por imagen. **En unas Quest de verdad, sin medir.**
 
 ## De día en las Islas de los cerezos (27 dic 2026)
+- **Desde el 29 dic 2026 es un atardecer:** la niebla es melocotón y los faroles se notan más (`glow` en `LOOKS[1]`). Sigue sin oscurecer.
 - **Daniel:** «añade la fog al nuevo mapa de sakura». Antes había aprobado que ese mapa fuera siempre de día. Se cumplen las dos cosas: hay niebla y no oscurece.
 - **Cómo:** `LOOKS[1]` lleva `day:1` (`isDay`). La escena se queda tal cual y solo se pone encima una niebla clara. El brillo de los efectos baja al 40 % (`DAY_GLOW`) y no hay bordes oscuros. `nightOn()` dice si está oscuro; `mistOn()`, si hay niebla.
 - **El vacío se ve:** la niebla rebosa por los bordes y se deshace hacia abajo (`fall`). Llenándolo todo, el mar de nubes desaparecía y no se distinguía dónde se cae. Con `fall` 1 queda visible bajo el puente entre el 33 y el 39 % del dibujo (media de ocho momentos); con 0,3 quedaba el 20-27 %, y con 0, entre el 2 y el 18 %.

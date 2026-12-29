@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-29T01:30:00+01:00
+timestamp: 2026-12-29T14:30:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,14 @@ timestamp: 2026-12-29T01:30:00+01:00
 
 ---
 
-## Ahora mismo · «Jugar cerca» en las salas (en `dev`, 29 dic 2026, Claude Code)
+## Ahora mismo · Islas de los cerezos: molinos, huertos que se rompen y atardecer (en `dev`, 29 dic 2026, Claude Code)
+- **Daniel:** «hay molinos de agua que no dan al agua», «los cultivos son demasiado básicos», «que al pisarlos o golpearlos salgan hojas; destruirlos todos te da un cofre de oro», «haz que la luz de las islas esté en un atardecer». Ficha: [mapa-islas-cerezos](../ftd/mapa-islas-cerezos.md).
+- **Construido:** dos molinos con la rueda dentro del arroyo y bajo la cascada. Ocho bancales con 135 plantas que se rompen con hojas, trozos y sonido; todas rotas dan un cofre de oro, una vez por partida. Luz de atardecer en todo el mapa.
+- **No tocado:** daño, ritmo, dificultad, botones, los otros cuatro mapas y `main`.
+- **Sin probar:** móvil y gafas de verdad, y los huertos en un Asedio entre dos móviles.
+- **Siguiente paso exacto:** que Daniel vaya a la isla de los huertos (dojo → «Ir a las islas») y diga si le gustan la luz y cómo se rompen. Siguen pendientes los apartados de abajo.
+
+## Antes · «Jugar cerca» en las salas (en `dev`, 29 dic 2026, Claude Code)
 - **Daniel:** «Sí, añade el botón Jugar cerca y súbelo a dev». Ficha: [salas-online](../ftd/salas-online.md), T13.
 - **Construido:** botón en la sala que conecta los móviles directos si están en la misma wifi. Pide el permiso de micrófono a quien lo toca, no graba nada y lo suelta al conectar. Si se separan, siguen por internet. Explicado en la ayuda del multijugador.
 - **No tocado:** botones de combate, daño, ritmo, partida en solitario y `main`.

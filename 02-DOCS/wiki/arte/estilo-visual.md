@@ -110,4 +110,6 @@ Todos los efectos siguen su lámina de seis estelas. Ficha: [vfx-tinta](../ftd/v
 - **No tapar:** el rōnin y los avisos de peligro se ven siempre.
 
 ## Islas de los cerezos (27 dic 2026)
+**Atardecer (29 dic 2026, Daniel):** sol bajo y de lado. Lo que le da es dorado y la sombra, lila. Cielo añil arriba y melocotón abajo.
+
 Acuarela clara de amanecer según la lámina de Daniel: conserva sus colores (rosa, madera, hierba, cielo cálido) y el contorno es fino. Las copas se perfilan en rosa oscuro, no en negro. Misma técnica de tinta (`SUMI` en `index.html`). Las nubes se recortan con línea de tinta, como en una estampa.
