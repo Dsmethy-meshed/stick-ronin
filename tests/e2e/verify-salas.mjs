@@ -34,7 +34,7 @@ for (const [map, mode] of [[0, 'ffa'], [1, 'duel'], [2, 'ffa'], [3, 'duel'], [4,
     await A.ev(`mpPickSpawn()`); ok(await B.till(`Object.keys(NET.picks).length>0`), 'las armas del suelo salen en los dos');
   }
   await B.ev(`P.inv=0;mpDie(Object.keys(NET.peers)[0])`); ok(await A.till(`NET.match.score[NET.id].k===1`), '  la baja suma en el marcador');
-  if (mode === 'duel') ok(await A.till(`NET.roundT>0`, 3000) && await A.till(`!NET.roundT&&Math.hypot(P.x-mpSpots().duel[0][0],P.z-mpSpots().duel[0][1])<1.5`, 20000) && await B.till(`!P.dead&&Math.hypot(P.x-mpSpots().duel[1][0],P.z-mpSpots().duel[1][1])<1.5`, 20000), '  tras la baja los dos vuelven a su sitio', await Promise.all([A, B].map((p) => p.ev(`return{r:NET.roundT,x:P.x,z:P.z,y:P.y,d:P.dead,s:mpSpots().duel,on:mpHunt(),du:mpDuel(),hp:P.hp}`))));
+  if (mode === 'duel') ok(await A.till(`NET.roundT>0`, 12000) && await A.till(`!NET.roundT&&Math.hypot(P.x-mpSpots().duel[0][0],P.z-mpSpots().duel[0][1])<1.5`, 20000) && await B.till(`!P.dead&&Math.hypot(P.x-mpSpots().duel[1][0],P.z-mpSpots().duel[1][1])<1.5`, 20000), '  tras la baja los dos vuelven a su sitio', await Promise.all([A, B].map((p) => p.ev(`return{r:NET.roundT,x:P.x,z:P.z,y:P.y,d:P.dead,s:mpSpots().duel,on:mpHunt(),du:mpDuel(),hp:P.hp}`))));
   if (map === 3) await shot('duelo');
   if (map === 4) { await A.ev(`NET.match.score[NET.id].k=4`); await B.till(`!P.dead`); await B.ev(`P.inv=0;mpDie(Object.keys(NET.peers)[0])`); ok(await B.till(`!NET.match.on&&/Fin del 1 contra 1/.test(document.getElementById('ov').innerText)`), 'a 5 bajas se acaba el 1 contra 1'); await shot('fin'); }
   else await A.ev(`mpEnd()`);

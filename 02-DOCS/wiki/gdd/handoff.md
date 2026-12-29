@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-29T14:30:00+01:00
+timestamp: 2026-12-29T15:03:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-29T14:30:00+01:00
 
 ---
 
-## Ahora mismo · Islas de los cerezos: molinos, huertos que se rompen y atardecer (en `dev`, 29 dic 2026, Claude Code)
+## Ahora mismo · v1.10 publicada en `main` (29 dic 2026, Claude Code)
+- **Daniel:** «sube a main todo lo que falta por subir». Ficha: [publicar-v1-10](../ftd/publicar-v1-10.md).
+- **Construido:** `main` pasa de la v1.9 a la v1.10 con todo lo de `dev` desde el 23 dic. Prueba nueva `tests/e2e/verify-publicar.mjs`: el juego como lo ve un jugador en la web oficial.
+- **Arreglado de paso:** los zombis de las islas que se caían solos al bajar un escalón junto al borde.
+- **No tocado:** daño, ritmo, dificultad ni botones. En la web oficial siguen apagados de serie el protagonista 3D, los números de daño, la noche de niebla y los ojos rojos.
+- **Sin probar:** móvil y gafas de verdad, y dos móviles con esta versión.
+- **Siguiente paso exacto:** que Daniel abra la web oficial en su Android y diga si algo va mal. Siguen pendientes los apartados de abajo, que ya están en `main`.
+
+## Antes · Islas de los cerezos: molinos, huertos que se rompen y atardecer (en `dev`, 29 dic 2026, Claude Code)
 - **Daniel:** «hay molinos de agua que no dan al agua», «los cultivos son demasiado básicos», «que al pisarlos o golpearlos salgan hojas; destruirlos todos te da un cofre de oro», «haz que la luz de las islas esté en un atardecer». Ficha: [mapa-islas-cerezos](../ftd/mapa-islas-cerezos.md).
 - **Construido:** dos molinos con la rueda dentro del arroyo y bajo la cascada. Ocho bancales con 135 plantas que se rompen con hojas, trozos y sonido; todas rotas dan un cofre de oro, una vez por partida. Luz de atardecer en todo el mapa.
 - **No tocado:** daño, ritmo, dificultad, botones, los otros cuatro mapas y `main`.

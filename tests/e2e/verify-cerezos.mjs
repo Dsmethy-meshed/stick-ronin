@@ -79,6 +79,14 @@ if (part('vacio')) {
   ok(r.boss.alive && r.boss.y > 9 && r.boss.on, 'un jefe que cae vuelve a tierra', r.boss);
 }
 
+/* 2b · quien baja un escalón pegado al borde no resbala al vacío ni rueda fuera (visto al publicar la v1.10: caía 1 zombi de cada 280 al cruzar) */
+if (part('escalon')) {
+  const r = await ev(`__heal();__calm();const T=[[-7.42,14.45,21.59,.9,-4.5],[-7.29,17.95,23.7,-4.6,.3],[4.09,10.95,-2.53,-3.3,-1.5]],o=[];for(const[x,y,z,u,v]of T){let caen=0,firmes=0;
+   for(let k=0;k<12;k++){zs.length=0;frags.length=0;P.x=x+u*2;P.z=z+v*2;P.y=y;addZombie(x,y,z,false);const e=zs[0];e.spawnT=0;e.lunger=false;e.lungeCd=1e9;e.zt='';e.yr=0;e.x=x;e.y=y;e.z=z;e.onGround=e.grounded=true;const a=(k-5.5)*.09,c=Math.cos(a),s=Math.sin(a);
+    for(let i=0;i<150&&e.alive;i++){__calm();P.inv=1;P.hp=P.hpMax;P.y=y;P.vy=0;P.x=e.x+u*3;P.z=e.z+v*3;if(i<40){e.vx=u*c-v*s;e.vz=u*s+v*c}step()}if(e.alive){firmes++}else caen++}o.push([caen,firmes])}zs.length=0;return o`);
+  ok(r.every((q) => !q[0]), 'bajando escalones junto al borde no se cae ningún zombi (36 bajadas)', r);
+}
+
 /* 3 · los enemigos cruzan los puentes y suben a los balcones */
 if (part('camino')) {
   const L = await ev(`return CER.L.isles.map(I=>I.id)`);

@@ -69,6 +69,7 @@ Rehacer el mapa de sakura a partir de la lámina de Daniel: islas de roca sobre 
 
 ## Lo que costó encontrar
 - **El estilo tinta no hace caso al color de la luz**, solo a su fuerza. Por eso el naranja del sol no llegaba al suelo. Ahora cada mapa puede dar un color a la luz y otro a la sombra (`INKS.u.hi`, `INKS.u.lo`; neutros en los demás mapas).
+- **Zombis que se caían solos (29 dic 2026):** al bajar por su pie un escalón pegado al borde, resbalaban por la pared o pasaban a muñeco y rodaban fuera (1 de cada 280 al cruzar). Ahora el centro del cuerpo no sale de tierra, junto al vacío bajan derechos (`cerRim`) y, si aun así resbalan, vuelven al último sitio firme (`ltX/ltY/ltZ`). Quien sale despedido por un golpe sigue cayendo. Prueba: `ONLY=escalon`.
 - **Con el sol bajo, los tejados salían rayados** por su propia sombra. Se arregla con `CER.nb`, solo en este mapa.
 - **Lo que está en `mistFx` o en los `fx` de `SUMIE` brilla con la niebla.** Las hojas parecían luciérnagas, así que se dibujan aparte (`pMatL`, partículas con `nl:1`).
 - El trazado guardaba alturas en `Float32`. El redondeo dejaba el cauce de los arroyos sin suelo.

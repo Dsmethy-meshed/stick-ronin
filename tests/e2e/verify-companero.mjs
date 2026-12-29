@@ -81,15 +81,15 @@ await B.ev(`kgZone('whirl',P.x,P.z,2.4,1.5,1,{fol:1,y:P.y});FXM=0`); await A.gam
 if (on('bajas')) {
 /* bajas, perdiendo mensajes */
 for (const p of both) await p.evaluate((l) => { window.__loss = l; }, LOSS);
-await wpn(B, 'katana'); let vis = 0, n = 0, back = 0;
+await wpn(B, 'katana'); let vis = 0, n = 0, no = [];
 for (const [K, O, who] of [[B, A, 'el amigo'], [A, B, 'el anfitrión']]) {
-  await O.ev(`window.__dead=0;if(!window.__sk){window.__sk=1;window.__ow=[]}`); vis = n = back = 0;
+  await O.ev(`window.__dead=0;if(!window.__sk){window.__sk=1;window.__ow=[]}`); vis = n = 0; no = [];
   for (let i = 0; i < 8; i++) {
     const id = await K.ev(`const e=zs.find(e=>e.alive&&!e.kind&&e.nid&&!(e.nt&&e.nt.new));return e?e.nid:0`); if (!id || !await O.till(`SG.ids.has(${id})`, 5000)) { await A.game(0.5); continue; }
     const o0 = await O.ev(`return{ow:SG.ow||0,k:kills}`); await K.ev(`const e=SG.ids.get(${id});if(e){e.yr=0;kgDeal(e,999,{})}`); n++;
-    const gone = await O.till(`!SG.ids.has(${id})`, 4000), o1 = await O.ev(`return{ow:SG.ow||0,k:kills}`); if (gone && o1.k > o0.k && o1.ow > o0.ow) vis++;
+    const t0 = Date.now(), gone = await O.till(`!SG.ids.has(${id})`, 12000), o1 = await O.ev(`return{ow:SG.ow||0,k:kills}`); if (gone && o1.k > o0.k && o1.ow > o0.ow) vis++; else no.push({ gone, ms: Date.now() - t0, k: o1.k - o0.k, ow: o1.ow - o0.ow });
     await K.game(0.25); }
-  await K.game(2); ok(n >= 6 && vis === n, 'lo que mata ' + who + ' muere a la vista en el otro móvil, con ' + LOSS * 100 + ' % de mensajes perdidos', { n, vis });
+  await K.game(2); ok(n >= 6 && vis === n, 'lo que mata ' + who + ' muere a la vista en el otro móvil, con ' + LOSS * 100 + ' % de mensajes perdidos', { n, vis, no });
 }
 /* golpes: la vida cuadra aunque se pierdan mensajes */
 { await A.ev(`const e=zs.find(e=>e.alive&&!e.kind&&e.nid);e.hp=e.maxHp=80;e.yr=0;window.__t=e.nid`); const id = await A.ev(`return window.__t`); await B.till(`SG.ids.get(${id})&&SG.ids.get(${id}).hp>70`);

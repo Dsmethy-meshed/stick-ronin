@@ -11,3 +11,5 @@ timestamp: 2026-12-29T14:30:00+01:00
 - Un sonido con `lazy` no se baja solo: hay que pedirlo con `need`.
 - La altura de los bancales cuenta como obstáculo para aparecer: con 10 cm la isla se quedaba sin sitios; con 5, no.
 - Al ampliar la hoja de dibujos de tinta, buscar si alguien usa un número fijo de filas.
+- Una prueba con azar que falla una vez se investiga, no se repite hasta que sale bien: la de los puentes escondía zombis que se caían solos.
+- Antes de publicar se pasa la tanda entera: la prueba de las láminas tenía el 12 de filas escrito a mano y solo salió ahí.

@@ -1181,6 +1181,8 @@ function cerHold(x,z,y){if(P.dashT>0||P.knockT>0||P.vy>.5||P.jumping||P.grap||P.
  if(cerSlide(P,x,z)){P.y=y;P.vy=0;P.onGround=true}}
 /* los enemigos que andan: igual, y buscan el puente (navStep) */
 function cerEdge(o,x,y,z){if(o.onGround||!overVoid(o.x,o.y+.35,o.z))return;if(cerSlide(o,x,z)){o.y=y;o.vy=0;o.onGround=true;if(!FLYK[o.kind])o.navT=time+NAV.t}}
+/* ¿hay vacío a menos de 2,2 m? Quien baja un escalón ahí por su pie cae derecho: dando vueltas rodaba fuera (29 dic 2026) */
+const cerRim=e=>{if(MAP!==1)return false;for(let i=0;i<8;i++)if(!CER.L.inside(e.x+Math.sin(i*.785)*2.2,e.z+Math.cos(i*.785)*2.2,0))return true;return false};
 /* sitio libre en tierra a entre d0 y d1 metros de ti: casi siempre en tu misma isla; el resto llega por los puentes. used = otros sitios de los que apartarse */
 function cerSpot(d0,d1,r,used,ap){const L=CER.L,me=L.isle(P.x,P.z),home=Math.random()<.8;for(let k=0;k<44;k++){const a=Math.random()*6.283,d=rand(d0,d1+(k>28?6:0)),x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d;
   if(home&&k<24&&L.isle(x,z)!==me||!L.free(x,z,r)||used&&used.some(q=>Math.hypot(q.x-x,q.z-z)<(ap||2)))continue;return[x,z,L.ground(x,z)]}
@@ -1606,8 +1608,9 @@ const ov=(o,b)=>o.x+o.r>b.x0&&o.x-o.r<b.x1&&o.z+o.r>b.z0&&o.z-o.r<b.z1&&o.y+o.h>
 /* un oni que rodea un obstáculo roza las esquinas (el camino está hecho a la medida de un zombi); al acabar recupera su ancho poco a poco (r0-3) */
 function moveBody0(o){if(o.kind&&o.r>.35&&o.r<.7&&(o.navT>time||o.wr<o.r)){const r=o.r;o.wr=o.navT>time?.32:Math.min(r,o.wr+DT*.5);o.r=o.wr;PHYS.moveBody(o,DT);o.r=r;return}PHYS.moveBody(o,DT)}
 /* islas: own = dejó el suelo andando, sin golpe ni salto. Ese tampoco cae fuera al bajar corriendo de una terraza: el impulso lo pasaba por encima de la franja de abajo */
-function moveBody(o){if(MAP!==1||o===P){moveBody0(o);return}if(o.stun>0||o.vy>.5){o.own=0;moveBody0(o);return}const g=o.grounded||o.onGround;if(g)o.own=1;else if(!o.own){moveBody0(o);return}
- const x=o.x,y=o.y,z=o.z;moveBody0(o);if(g)cerEdge(o,x,y,z);else if(overVoid(o.x,o.y+.35,o.z))cerSlide(o,x,z,.3)/* en el aire, con medio cuerpo dentro: rozando el canto resbalaba hacia abajo */}
+function moveBody(o){if(MAP!==1||o===P){moveBody0(o);return}if(o.stun>0||o.vy>.5){o.own=0;moveBody0(o);return}const g=o.grounded||o.onGround;if(g){o.own=1;o.ltX=o.x;o.ltY=o.y;o.ltZ=o.z}else if(!o.own){moveBody0(o);return}
+ const x=o.x,y=o.y,z=o.z;moveBody0(o);if(g)cerEdge(o,x,y,z);else if(overVoid(o.x,o.y+.35,o.z)){cerSlide(o,x,z,.05);/* en el aire, con el centro del cuerpo en tierra: rozando el canto resbalaba hacia abajo */
+  if(o.y<o.ltY-.8&&!FLYK[o.kind]&&overVoid(o.x,o.y+.35,o.z)){o.x=o.ltX;o.y=o.ltY;o.z=o.ltZ;o.vx=o.vy=o.vz=0;o.onGround=true;o.navT=time+NAV.t}}}/* ya bajaba por la pared: vuelve al último sitio firme (29 dic 2026) */
 const probe=(o,n,h)=>pointBox(o.x-n[0]*(o.r+0.14),o.y+h,o.z-n[2]*(o.r+0.14));
 function toW(o,yaw,l){const c=Math.cos(yaw),s=Math.sin(yaw);return[o.x-c*l[0]+s*l[2],o.y+l[1],o.z+s*l[0]+c*l[2]]}
 function dirW(yaw,l){const c=Math.cos(yaw),s=Math.sin(yaw);return[-c*l[0]+s*l[2],l[1],s*l[0]+c*l[2]]}
@@ -3658,7 +3661,7 @@ function queueMini(sp){if(SIEGE.cl)return;if(zs.length<zCap())spawnMiniAt(sp);el
 function flushMiniQueue(){let n=0;while(miniQueue.length&&zs.length<zCap()&&n<6){spawnMiniAt(miniQueue.shift());n++}}
 /* todos los campos que un zombi puede llegar a tener, ya desde que nace y en el mismo orden: así el navegador los lee por la vía rápida.
  Con campos añadidos sobre la marcha había 28-44 «formas» de zombi a los 4 s y cada lectura iba por la lenta (27 dic 2026). Un campo nuevo de zombi se apunta aquí; vacío = undefined, como si no estuviera. */
-const Z0={nid:undefined,nt:undefined,by:undefined,own:undefined,shp:undefined,maxHp:undefined,hp:undefined,zt:undefined,glow:undefined,glT:undefined,hitN:undefined,hitBox:undefined,yrMax:undefined,yr:undefined,arT:undefined,stumT:undefined,stumS:undefined,life:undefined,leapT:undefined,gx:undefined,wcol:undefined,nb1:undefined,nb2:undefined,dense:undefined,navT:undefined,nvX:undefined,nvY:undefined,nvZ:undefined,nvD:undefined,nvP:undefined,navL:undefined,dirX:undefined,dirZ:undefined,spdNow:undefined,mass:undefined,scr:undefined,pitch:undefined,fallFrom:undefined,yrS:undefined,shT:undefined,ks:undefined,slowK:undefined,skX:undefined,skZ:undefined,skD:undefined,skL:undefined,skP:undefined,skT:undefined,arS:undefined,wc:undefined,inRag:undefined,nvN:undefined,navR:undefined,mirror:undefined,gz:undefined,wcT:undefined,wcA:undefined,wcR:undefined,_loco:undefined,allyCd:undefined,frzIcd:undefined,parried:undefined,hurtT:undefined,_wHit:undefined,pullT:undefined,turnT:undefined,stT:undefined,smkT:undefined,slagged:undefined,slT:undefined,slS:undefined,slN:undefined,slA:undefined,niji:undefined,kyo:undefined,kgMarkT:undefined,icT:undefined,fusT:undefined,disT:undefined,dcy:undefined,champ:undefined,brkT:undefined,arrN:undefined,spider:undefined,starT:undefined,teDn:undefined};
+const Z0={nid:undefined,nt:undefined,by:undefined,own:undefined,ltX:undefined,ltY:undefined,ltZ:undefined,shp:undefined,maxHp:undefined,hp:undefined,zt:undefined,glow:undefined,glT:undefined,hitN:undefined,hitBox:undefined,yrMax:undefined,yr:undefined,arT:undefined,stumT:undefined,stumS:undefined,life:undefined,leapT:undefined,gx:undefined,wcol:undefined,nb1:undefined,nb2:undefined,dense:undefined,navT:undefined,nvX:undefined,nvY:undefined,nvZ:undefined,nvD:undefined,nvP:undefined,navL:undefined,dirX:undefined,dirZ:undefined,spdNow:undefined,mass:undefined,scr:undefined,pitch:undefined,fallFrom:undefined,yrS:undefined,shT:undefined,ks:undefined,slowK:undefined,skX:undefined,skZ:undefined,skD:undefined,skL:undefined,skP:undefined,skT:undefined,arS:undefined,wc:undefined,inRag:undefined,nvN:undefined,navR:undefined,mirror:undefined,gz:undefined,wcT:undefined,wcA:undefined,wcR:undefined,_loco:undefined,allyCd:undefined,frzIcd:undefined,parried:undefined,hurtT:undefined,_wHit:undefined,pullT:undefined,turnT:undefined,stT:undefined,smkT:undefined,slagged:undefined,slT:undefined,slS:undefined,slN:undefined,slA:undefined,niji:undefined,kyo:undefined,kgMarkT:undefined,icT:undefined,fusT:undefined,disT:undefined,dcy:undefined,champ:undefined,brkT:undefined,arrN:undefined,spider:undefined,starT:undefined,teDn:undefined};
 function addZombie(x,y,z,mini){if(SIEGE.cl&&!SG.mk)return;ZID++;
  const s=(mini?.55:1)*rand(.88,1.12);
  zs.push({...Z0,...mkVariety(mini),zid:ZID,seed:Math.random()*100,offA:Math.random()*Math.PI*2,offR:rand(.6,2.6),lean:Math.random()<.25?rand(.18,.32):rand(-.06,.14),arms:Math.random(),gait:rand(.8,1.25),x,y,z,vx:0,vy:0,vz:0,s,mini:!!mini,r:.25*s,h:1.8*s,yaw:Math.atan2(P.x-x,P.z-z),speed:mini?rand(3,3.6):rand(1.7,2.5),walkT:rand(0,6),alive:true,spawnT:mini?.35:.55,atkCd:.8,atkWind:0,atkAnim:0,climbing:null,overT:0,overDir:[0,0],blocked:null,prevBlocked:null,blockT:0,standingOn:null,iaiT:0,iaiYaw:0,grounded:false,onGround:false,hopCd:0,reachUp:false,stun:0,tumble:0,tumbleV:0,col:mini?COL.mini:pick(COL.z)});
@@ -3931,7 +3934,7 @@ function updateZombies(){
   // caída física: si pierde el apoyo desde altura, cae dando vueltas y se queda aturdido al llegar al suelo
   if(e.onGround||(e.standingOn&&e.standingOn.alive)||e.climbing||e.leapT>0){e.fallFrom=null}
   else if(e.fallFrom==null)e.fallFrom=e.y;
-  else if(e.vy<-2&&e.fallFrom-e.y>.8){
+  else if(e.vy<-2&&e.fallFrom-e.y>.8&&!(e.own&&cerRim(e))){
    e.fallFrom=null;e.standingOn=null;e.atkWind=0;e.overT=0;
    if(startFall(e))continue;
    e.stun=rand(1,1.5);e.tumble=.001;e.tumbleV=rand(5,9)*(Math.random()<.5?-1:1);
@@ -8872,7 +8875,7 @@ addEventListener('beforeunload',()=>{try{mpLeave(true)}catch(_){}});
 
 /* ================= VERSIÓN Y AVISO DE ACTUALIZACIÓN =================
    Sube GAME_VER (y version.json en GitHub) cada vez que se publica. El juego compara con version.json y avisa si hay una nueva. */
-const GAME_VER='1.9',GAME_DATE='23 dic 2026',GAME_NOTES='Tres mapas nuevos con su jefe: Puerto Fantasma, Fragua volcánica y Eclipse del santuario. Armas legendarias que despiertan, objetivos en la oleada y el rōnin con movimientos nuevos.';
+const GAME_VER='1.10',GAME_DATE='29 dic 2026',GAME_NOTES='Mapa nuevo: Islas de los cerezos, al atardecer. Armas, golpes, efectos y sonido rehechos. Andas por las paredes, la ofuda monta animales de papel y hay Asedio con amigos.';
 window.GAME_VER_TAG=GAME_VER;
 let verRemote=null;
 function verTag(){return`<div class="vtag">v${GAME_VER} · ${GAME_DATE}${verRemote&&verRemote.v!==GAME_VER?` · <b data-vup="1">🔄 hay v${esc(verRemote.v)}</b>`:''}</div>`}
