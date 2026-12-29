@@ -3,10 +3,11 @@
 - **Plan en marcha (22 dic 2026):** [Que se sienta bien](planes/que-se-sienta-bien.md), con el cómo de cada tarea de la hoja de ruta v4
 - GDD, Roadmap y Relevo Multi-Agente (Dirección v2.0): [Stick Rōnin 3D — GDD](gdd/stick-ronin-gdd.md) · [Roadmap por objetivos](gdd/roadmap.md) · [Handoff multi-agente](gdd/handoff.md) · [Métricas de nivel](stack/level-design.md) · Web visual: `roadmap.html` + `roadmap-data.js`
 - Mapas en Blender: guía `guias/mapas-blender.md`, especificación `sdd/specs/mapas-blender.md`, pruebas `sdd/verifications/mapas-blender-2026-12-01.md`
+- FTD Katana Ryūsui, la katana repetida con los golpes de un vídeo (arma de prueba, 29 dic 2026): `ftd/katana-ryusui.md` (registro en `raw/worklog/2026-12-29-katana-ryusui.md`)
 - FTD islas de los cerezos (mapa 1, sustituye al bosque de sakura): `ftd/mapa-islas-cerezos.md` (registros en `raw/worklog/2026-12-27-islas-cerezos.md` y `raw/worklog/2026-12-29-molinos-y-cultivos.md`)
 - FTD armas bloqueadas y cartel de la forja: `ftd/armas-desbloqueo-y-cartel.md`
 - FTD efectos de tinta con el estilo de la lámina de Daniel: `ftd/vfx-tinta.md` (registros en `raw/worklog/2026-12-25-vfx-tinta.md`, `raw/worklog/2026-12-26-efectos-transparentes-color.md` y `raw/worklog/2026-12-26-destellos-rareza.md`; láminas de cada arma en `raw/worklog/2026-12-27-laminas-armas.md`)
-- FTD publicar en `main`: v1.11 `ftd/publicar-v1-11.md` · v1.10 `ftd/publicar-v1-10.md` · v1.9 `ftd/publicar-v1-9.md`
+- FTD publicar en `main`: v1.12 `ftd/publicar-v1-12.md` · v1.11 `ftd/publicar-v1-11.md` · v1.10 `ftd/publicar-v1-10.md` · v1.9 `ftd/publicar-v1-9.md`
 - FTD cuerpo, manos y muñecas del rōnin: `ftd/ronin-deformaciones.md` · FTD armas exageradas (cuerpo a cuerpo y yumi): `ftd/armas-exageradas.md` (registro en `raw/worklog/2026-12-25-armas.md`)
 - FTD katana exagerada (r2-6, para que Daniel la pruebe): `ftd/katana-exagerada.md` (registro en `raw/worklog/2026-12-25-katana.md`)
 - FTD andar por las paredes y subir solo a los tejados: `ftd/andar-por-paredes.md` (registro en `raw/worklog/2026-12-24-paredes.md`)
