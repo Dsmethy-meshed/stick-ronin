@@ -122,19 +122,33 @@ def barco():  # barco volador de 12 m (proa hacia +x); la cubierta está en y=0
     k.box(.5,.9,.1,-5.5,-1.2,0,'madera3');return k
 # ---------------------------------------------------------------- molinos, torre y mirador
 @piece
-def rueda():  # rueda de noria: gira sobre el eje x, centro en el origen (la dibuja aparte el juego)
-    k=K();n=10;r=1.15
+def rueda():  # rueda del molino: gira sobre el eje x, centro en el origen (la dibuja aparte el juego). El eje va de la caseta al apoyo de la otra orilla
+    k=K();n=12;r=1.2;h=.58;c=lambda i,q:(math.cos(2*PI*i/n)*q,math.sin(2*PI*i/n)*q)
     for i in range(n):
-        a,b=2*PI*i/n,2*PI*(i+1)/n
-        for s in(-1,1):k.beam((s*.24,math.cos(a)*r,math.sin(a)*r),(s*.24,math.cos(b)*r,math.sin(b)*r),.055,'madera')
-        k.beam((-.25,math.cos(a)*(r+.05),math.sin(a)*(r+.05)),(.25,math.cos(a)*(r+.05),math.sin(a)*(r+.05)),.12,'tabla2')
+        for s in(-1,1):  # dos aros por lado, con las duelas de dos tonos
+            a,b=c(i,r-.1),c(i+1,r-.1);k.beam((s*h,*a),(s*h,*b),.065,('madera','madera2')[i%2])
+            a,b=c(i,r*.62),c(i+1,r*.62)
+            if i%2==0:b=c(i+2,r*.62);k.beam((s*h,*a),(s*h,*b),.04,'madera3')
+        a,b=c(i,r*.6),c(i,r+.07);k.rbox(h*2-.1,math.hypot(b[0]-a[0],b[1]-a[1]),.05,0,(a[0]+b[0])/2,(a[1]+b[1])/2,pitch=-360*i/n,col=('tabla2','tabla')[i%2])  # pala
         if i%2==0:
-            for s in(-1,1):k.beam((s*.24,0,0),(s*.24,math.cos(a)*r,math.sin(a)*r),.045,'madera3')
-    k.beam((-.6,0,0),(.6,0,0),.09,'madera3');return k
+            for s in(-1,1):k.beam((s*h,0,0),(s*h,*c(i,r-.06)),.05,'madera3')
+    k.beam((-1.55,0,0),(1.55,0,0),.085,'madera3')
+    for s in(-1,1):k.box(.12,.3,.3,s*h,-.15,0,'hierro')
+    return k
 @piece
-def noria():  # soporte de la rueda: dos caballetes
+def apoyo():  # caballete de la otra orilla, donde se apoya el eje del molino (a .74 m del suelo)
     k=K()
-    for s in(-1,1):k.beam((s*.5,0,-.5),(s*.5,1.45,0),.07,'madera');k.beam((s*.5,0,.5),(s*.5,1.45,0),.07,'madera');k.box(.2,.2,.26,s*.5,1.25,0,'madera3')
+    for s in(-1,1):k.beam((0,-.05,s*.42),(0,.95,s*.13),.075,'madera')
+    k.box(.24,.14,.5,0,.52,0,'madera3');k.box(.2,.24,.34,0,.64,0,'madera2');k.box(.3,.08,1.05,0,0,0,'piedra2');return k
+@piece
+def espantapajaros():  # con su sombrero de paja, los brazos abiertos y el kimono remendado
+    k=K();k.beam((0,0,0),(0,1.62,0),.045,'madera3');k.beam((-.72,1.17,0),(.72,1.2,0),.04,'madera')
+    k.box(.42,.62,.24,0,.62,0,'tela_a');k.box(.46,.1,.27,0,.8,0,'tela_o');k.rbox(.5,.2,.2,-.4,1.12,0,roll=-4,col='tela_a');k.rbox(.5,.2,.2,.4,1.13,0,roll=4,col='tela_a')
+    k.rbox(.2,.18,.02,.1,1.08,-.13,roll=12,col='tela_o');k.box(.05,.05,.03,-.07,1.46,-.14,'negro');k.box(.05,.05,.03,.07,1.46,-.14,'negro')
+    k.ball(.15,.16,.15,0,1.44,0,'papel',7);k.cone(.42,.03,.26,0,1.52,0,'paja',9)
+    for s in(-1,1):
+        for i in(-1,0,1):k.beam((s*.66,1.16,0),(s*(.86-.04*abs(i)),1.1+.05*i,.07*i),.018,'paja')
+    for i in range(7):a=2*PI*i/7;k.beam((math.cos(a)*.12,.64,math.sin(a)*.07),(math.cos(a)*.2,.4,math.sin(a)*.13),.022,'paja2')
     return k
 @piece
 def torre():  # atalaya sobre caballete: plataforma a 6 m
@@ -221,18 +235,6 @@ def tendedero():  # secadero de telas y mazorcas, 2,6 m
     k.box(2.8,.07,.07,0,1.86,0,'madera2')
     for i,(c,h) in enumerate((('tela_r',.85),('maiz',.6),('tela_o',.95),('tela_v',.8),('maiz',.55),('papel',.9))):k.box(.36,h,.04,-1.05+i*.42,1.84-h,0,c)
     return k
-def huerto(cols,alto,seed):  # bancal de 3,2 x 2,2
-    k=K();rr=random.Random(seed);k.box(3.2,.12,2.2,0,-.02,0,'tierra')
-    for s in(-1,1):k.box(3.3,.16,.1,0,-.02,s*1.12,'madera');k.box(.1,.16,2.2,s*1.62,-.02,0,'madera')
-    for i in range(4):
-        z=-.8+i*.53;k.box(3.0,.1,.26,0,.08,z,'tierra')
-        for j in range(7):
-            x=-1.3+j*.433+rr.uniform(-.05,.05);k.cone(.17,.03 if alto else .09,.2+alto*rr.uniform(.8,1.2),x,.14,z,cols[(i+j)%len(cols)],5)
-    return k
-@piece
-def huerto_a():return huerto(('verde','verde2'),.12,1)
-@piece
-def huerto_b():return huerto(('naranja','verde2','maiz'),.2,2)
 @piece
 def barriles():
     k=K()

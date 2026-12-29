@@ -34,7 +34,7 @@ const EYE_K = 1.3; // tamaño de todos los ojos a la vez
     fall: la niebla rebosa por los bordes y se deshace hacia abajo, en vez de llenar el vacío (0 = lo llena). */
 export const LOOKS = [
   { name: 'ciudad', amb: [0.2, 0.235, 0.33], fog: [0.34, 0.4, 0.52], moon: [0.26, 0.31, 0.42], dens: 0.3, h: 0.62, thin: 0.02 },
-  { name: 'islas', day: 1, amb: [1, 1, 1], fog: [1.24, 1.17, 1.2], moon: [0.25, 0.22, 0.17], dens: 0.2, h: 0.6, thin: 0.008, fall: 1 },
+  { name: 'islas', day: 1, glow: 0.75, amb: [1, 1, 1], fog: [1.14, 0.94, 0.9], moon: [0.32, 0.18, 0.08], dens: 0.2, h: 0.6, thin: 0.008, fall: 1 }, // atardecer: niebla melocotón y faroles que ya se notan
   { name: 'puerto', amb: [0.2, 0.25, 0.31], fog: [0.3, 0.4, 0.46], moon: [0.2, 0.29, 0.33], dens: 0.32, h: 0.5, thin: 0.02 },
   { name: 'fragua', amb: [0.5, 0.41, 0.38], fog: [0.36, 0.22, 0.17], moon: [0.2, 0.1, 0.06], dens: 0.26, h: 0.6, thin: 0.02 },
   { name: 'eclipse', amb: [0.3, 0.25, 0.28], fog: [0.31, 0.25, 0.28], moon: [0.21, 0.13, 0.15], dens: 0.3, h: 0.58, thin: 0.02 },
@@ -47,7 +47,8 @@ export const LEVELS = [
   { fog: 3, steps: 7, bloom: 3, lamps: 3, shafts: 0 },
   { fog: 2, steps: 10, bloom: 4, lamps: 5, shafts: 1 },
 ];
-const DAY_GLOW = 0.4; // de día, lo que brilla apenas se nota
+const DAY_GLOW = 0.4; // de día, lo que brilla apenas se nota (cada mapa puede dar el suyo en `glow`)
+const glowOf = (A) => (A.day ? A.glow || DAY_GLOW : 1);
 const MAX_L = 6; // faroles + la luz tenue del rōnin
 
 /** Velo fino que queda alrededor cuando estás por encima de la capa de niebla (azoteas, copas del bosque): `up` = metros sobre su base.
@@ -459,13 +460,13 @@ export function createNight(o) {
     f.uFog.value.fromArray(A.fog).multiplyScalar(0.62); z.uFog.value.copy(f.uFog.value);
     f.uMoon.value.fromArray(A.moon); f.uFoc.value.set(x, y + 0.9, w); f.uBase.value = N.base; f.uH.value = A.h; f.uFall.value = A.fall || 0; f.uDens.value = A.dens * c.fog; f.uThin.value = veilAt(A, y - N.base);
     f.uWind.value.set(N.time * 0.011, N.time * 0.004, N.time * 0.007);
-    z.uAmb.value.fromArray(A.amb); z.uGlow.value = c.glow * (A.day ? DAY_GLOW : 1);
+    z.uAmb.value.fromArray(A.amb); z.uGlow.value = c.glow * glowOf(A);
     hotR.value = A.name === 'eclipse' ? 1 : 0; day.value = A.day ? 1 : 0;
     const S = o.sun && o.sun.shadow, on = !!(K.shafts && S && S.map && o.sun.castShadow);
     f.uShOn.value = on ? 1 : 0; f.tSh.value = on ? S.map.texture : null; if (on) f.uShM.value.copy(S.matrix);
     const L = pickLamps(N.lamps, x, w, K.lamps);
     lp[0].set(x, y + 1.5, w, 6.5); lc[0].set(0.3, 0.29, 0.31).multiplyScalar(A.day ? 0 : 1); /* luz tenue que acompaña al rōnin: siempre se le ve */
-    for (let i = 1; i < MAX_L; i++) { const q = L[i - 1]; if (!q) { lp[i].set(0, -999, 0, 1); lc[i].set(0, 0, 0); continue; } const k = q.k * (q.L[3] || 1) * (1 + 0.07 * Math.sin(N.time * 7 + q.L[0] * 3) + 0.05 * Math.sin(N.time * 13 + q.L[2])) * (A.day ? DAY_GLOW : 1); lp[i].set(q.L[0], q.L[1], q.L[2], 8); lc[i].set(1.15 * k, 0.62 * k, 0.26 * k); }
+    for (let i = 1; i < MAX_L; i++) { const q = L[i - 1]; if (!q) { lp[i].set(0, -999, 0, 1); lc[i].set(0, 0, 0); continue; } const k = q.k * (q.L[3] || 1) * (1 + 0.07 * Math.sin(N.time * 7 + q.L[0] * 3) + 0.05 * Math.sin(N.time * 13 + q.L[2])) * glowOf(A); lp[i].set(q.L[0], q.L[1], q.L[2], 8); lc[i].set(1.15 * k, 0.62 * k, 0.26 * k); }
   }
 
   /** Dibuja el fotograma. Devuelve false si la tarjeta no puede: el juego sigue con su estilo de siempre. */

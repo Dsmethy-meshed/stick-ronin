@@ -50,12 +50,17 @@
     piedra: 44,
     piedra2: 45,
     piedra3: 46,
-    piedra4: 47
+    piedra4: 47,
+    /* huertos de las islas (29 dic 2026) */
+    hoja: 48,
+    hoja2: 49,
+    hoja3: 50,
+    brizna: 51
   };
   var LUZ = 32;
   var LUZ1 = 43;
   var COLS = 4;
-  var ROWS = 12;
+  var ROWS = 13;
   var TRAIL = { life: 0.22, tip: 0.55, tail: 2.2, out: 0.13, rep: 0.24, dry: 0.3 };
   var OPA = { trail: 0.5, stamp: 0.5, points: 0.65, ground: 0.8, crowd: { from: 16, per: 90, min: 0.6 } };
   var RED = [0.863, 0.125, 0.137];
@@ -110,7 +115,7 @@
   var clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   var dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   var TEX = null;
-  function textures(THREE, base = "assets/vfx/tinta/", v = "20261227b") {
+  function textures(THREE, base = "assets/vfx/tinta/", v = "20261229a") {
     if (TEX) return TEX;
     const mk = (w, h, f) => {
       const d = new Uint8Array(w * h * 4);
@@ -400,7 +405,7 @@
       blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
       uniforms: { uOp: { value: OPA.points }, ...u, uTex: T.manchas },
       vertexShader: "attribute vec3 pcol;attribute float palpha;attribute float psize;attribute vec2 ptype;uniform float uScale;uniform vec4 uWin;uniform vec2 uRot;varying vec3 vC;varying float vA;varying vec2 vT;void main(){vC=pcol;vA=palpha;vT=ptype;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=clamp(psize*uScale/max(0.1,-mv.z),1.5,120.0);gl_Position=projectionMatrix*mv;/* Mesa AR: solo dentro de la ventana */vec2 w=position.xz-uWin.xy;if(abs(uRot.x*w.x-uRot.y*w.y)>uWin.z||abs(uRot.y*w.x+uRot.x*w.y)>uWin.w)gl_Position=vec4(2.,2.,2.,1.);}",
-      fragmentShader: "uniform sampler2D uTex;uniform float uOp;varying vec3 vC;varying float vA;varying vec2 vT;void main(){vec2 c=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);float sa=sin(vT.y),ca=cos(vT.y);vec2 r=vec2(c.x*sa+c.y*ca,c.y*sa-c.x*ca);if(max(abs(r.x),abs(r.y))>.497)discard;float cell=floor(vT.x+.5);if(cell>=100.){float g=1.-length(c)*2.;if(g<=0.)discard;gl_FragColor=vec4(vC*(g*g*.85+pow(g,6.)*2.)*vA,vA*g*g*.3);return;}float row=floor(cell/" + COLS + ".),cl=cell-row*" + COLS + ".;vec4 s=texture2D(uTex,vec2((cl+.5+r.x)/" + COLS + ".,1.-(row+.5-r.y)/" + ROWS + ".));float wash=step(8.5,cell)*step(cell,10.5)+step(26.5,cell)*step(cell,27.5);float a=mix(smoothstep(.2,.45,s.r)*vA,s.r*vA*.6,wash)*uOp;if(a<.015)discard;vec3 col=mix(vC*mix(.55,1.12,s.b),vC*.18,s.g*mix(1.,.35,wash));/* destello del arma: coraz\xF3n blanco y sin aclarar, que es peque\xF1o */if(abs(cell-15.)<.5){a=min(.7,a/uOp);col=mix(vC,vec3(1.),smoothstep(.13,.02,length(c)));}if(cell>" + (LUZ - 0.5) + "&&cell<" + (LUZ1 + 0.5) + "){a=min(.95,s.r*vA);col=mix(vC,vec3(1.),smoothstep(.35,1.,s.g));}if(cell>" + (LUZ1 + 0.5) + ")a=s.r*min(1.,vA*2.);gl_FragColor=vec4(col*a,a);}"
+      fragmentShader: "uniform sampler2D uTex;uniform float uOp;varying vec3 vC;varying float vA;varying vec2 vT;void main(){vec2 c=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);float sa=sin(vT.y),ca=cos(vT.y);vec2 r=vec2(c.x*sa+c.y*ca,c.y*sa-c.x*ca);float cell=floor(vT.x+.5);r.y/=max(.12,1.-abs(vT.x-cell)*2.2);/* la parte decimal estrecha el dibujo: una hoja que da vueltas */if(max(abs(r.x),abs(r.y))>.497)discard;if(cell>=100.){float g=1.-length(c)*2.;if(g<=0.)discard;gl_FragColor=vec4(vC*(g*g*.85+pow(g,6.)*2.)*vA,vA*g*g*.3);return;}float row=floor(cell/" + COLS + ".),cl=cell-row*" + COLS + ".;vec4 s=texture2D(uTex,vec2((cl+.5+r.x)/" + COLS + ".,1.-(row+.5-r.y)/" + ROWS + ".));float wash=step(8.5,cell)*step(cell,10.5)+step(26.5,cell)*step(cell,27.5);float a=mix(smoothstep(.2,.45,s.r)*vA,s.r*vA*.6,wash)*uOp;if(a<.015)discard;vec3 col=mix(vC*mix(.55,1.12,s.b),vC*.18,s.g*mix(1.,.35,wash));/* destello del arma: coraz\xF3n blanco y sin aclarar, que es peque\xF1o */if(abs(cell-15.)<.5){a=min(.7,a/uOp);col=mix(vC,vec3(1.),smoothstep(.13,.02,length(c)));}if(cell>" + (LUZ - 0.5) + "&&cell<" + (LUZ1 + 0.5) + "){a=min(.95,s.r*vA);col=mix(vC,vec3(1.),smoothstep(.35,1.,s.g));}if(cell>" + (LUZ1 + 0.5) + ")a=s.r*min(1.,vA*2.);gl_FragColor=vec4(col*a,a);}"
     });
   }
   function kind(L) {

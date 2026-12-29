@@ -110,3 +110,29 @@ describe('Islas de los cerezos: piezas', () => {
     expect(Object.keys(KIT).length).toBeGreaterThan(20);
   });
 });
+
+/* 29 dic 2026, Daniel: «hay molinos de agua que no dan al agua, están al lado y giran, no tienen sentido» */
+describe('Islas de los cerezos: molinos y huertos', () => {
+  it('cada rueda está dentro de un arroyo, moja las palas y tiene una cascada que le cae encima', () => {
+    expect(L.wheels.length).toBe(2);
+    for (const w of L.wheels) {
+      const b = L.brooks.find((q) => w.x - 0.6 > q.x0 && w.x + 0.6 < q.x1 && w.z > q.z0 && w.z < q.z1 && Math.abs(q.y - w.y) < 1.3);
+      expect(b, `rueda en z ${w.z}`).toBeTruthy();
+      const hondo = b.y - (w.y - 1.27);
+      expect(hondo).toBeGreaterThan(0.1); expect(hondo).toBeLessThan(0.5);
+      expect(L.falls.some((f) => Math.abs(f.x - w.x) < 0.8 && Math.abs(f.z - w.z) < 2 && f.y1 > w.y && f.y0 < w.y)).toBe(true);
+      expect(L.P.some((p) => p.n === 'molino' && p.y === w.y - 0.8 && Math.abs(p.x - w.x) < 3 && Math.abs(p.z - w.z) < 0.5)).toBe(true);
+    }
+    expect(L.P.filter((p) => p.n === 'rueda').length).toBe(L.wheels.length); // ninguna rueda suelta
+  });
+  it('cada planta está en su bancal, en tierra que se pisa, y se llega andando a todas', () => {
+    const camas = L.P.filter((p) => p.n === 'bancal' || p.n === 'arrozal');
+    expect(camas.length).toBe(L.beds); expect(L.beds).toBe(8); expect(L.crops.length).toBe(135);
+    for (const c of L.crops) {
+      expect(camas.some((p) => Math.abs(p.x - c.x) < 1.75 && Math.abs(p.z - c.z) < 1.75 && Math.abs(p.y - c.y) < 0.2), `${c.k} ${c.x} ${c.z}`).toBe(true);
+      expect(Math.abs(W.groundAt(c.x, c.y + 0.6, c.z) - c.y)).toBeLessThan(0.2);
+      expect(W.boxAt(c.x - 0.1, c.y + 0.12, c.z - 0.1, c.x + 0.1, c.y + 1, c.z + 0.1), `${c.k} tapada`).toBeFalsy();
+    }
+    expect(new Set(L.crops.map((c) => `${c.x.toFixed(2)},${c.z.toFixed(2)}`)).size).toBe(135);
+  });
+});

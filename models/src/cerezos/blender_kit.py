@@ -271,6 +271,20 @@ def choza():
 
 
 @pieza
+def molino():
+    """caseta del molino de agua: el eje de la rueda entra por un costado (sirve para las dos orillas)"""
+    g = casa(2.5, 2.1, (1.75,), 'paja', 41, 1.05, tablas=True, zoc=.3, luz=(0,))
+    for s in (-1, 1):
+        g.box(.1, .5, .5, s * 1.3, .5, 0, MAD3)
+        g.box(.14, .1, .62, s * 1.32, .98, 0, MAD)
+    g.tube([(.62, .3, 1.32), (.62, .34, 1.2)], [.34, .34], 10, PIE3)  # muela apoyada en el porche
+    g.tube([(.62, .3, 1.36), (.62, .31, 1.33)], [.09, .09], 6, NEGRO)
+    for x, z, h, a in ((-.72, 1.28, .44, .3), (-1.02, 1.2, .38, 1.2), (-.86, 1.46, .34, 2.)):  # sacos de grano
+        g.tube([(x, .3, z), (x + .01, .3 + h * .45, z), (x, .3 + h * .85, z), (x + .02 * math.cos(a), .3 + h, z)], [.15, .18, .13, .05], 7, PAPEL if h > .35 else PAJA, colf=lambda p, t, k: mix((.78, .68, .5), (.93, .86, .7), t))
+    return g
+
+
+@pieza
 def cabana():
     return casa(2.8, 2.8, (2.2,), 'tabla', 19, 1.0, tablas=True, zoc=.1, luz=(0,))
 
@@ -691,6 +705,296 @@ def hierba():
     return G(1), c
 
 
+# ======================================================================= huertos (29 dic 2026)
+# Cada planta es una pieza suelta (el juego las dibuja por instancias) y tiene su versión rota, `_r`: lo que queda cuando la pisan o la cortan.
+def lamina(g, b, a, largo, ancho, sube, cae, c0, c1, seg=2, pliegue=.25, nervio=1.16):
+    """hoja con nervio: sale de b hacia el ángulo a, sube `sube` y se dobla `cae`; c0 en la base, c1 en la punta"""
+    ca, sa = math.cos(a), math.sin(a)
+    prev = None
+    for i in range(seg + 1):
+        t = i / seg
+        r, y = largo * t, b[1] + sube * t - cae * t * t
+        n = Vector((-(sube - 2 * cae * t) * ca, largo, -(sube - 2 * cae * t) * sa)).normalized()
+        n = (n + Vector((0, .8, 0))).normalized()
+        c = mix(c0, c1, t)
+        w = ancho * math.sin(PI * (.16 + .84 * t)) ** .7 if i < seg else 0
+        m = g.v(b[0] + ca * r, y, b[2] + sa * r)
+        g.N[m], g.vc[m] = tuple(n), mul(c, nervio)
+        if not w:
+            g.f((prev[0], prev[1], m), c)
+            g.f((prev[1], prev[2], m), c)
+            break
+        q = [m]
+        for s in (-1, 1):
+            j = g.v(b[0] + ca * r - sa * w * s, y + pliegue * w, b[2] + sa * r + ca * w * s)
+            g.N[j], g.vc[j] = tuple((n + Vector((sa * s, 0, -ca * s)) * pliegue).normalized()), mul(c, .93)
+            q.insert(0 if s < 0 else 2, j)
+        if prev:
+            g.f((prev[0], prev[1], q[1], q[0]), c)
+            g.f((prev[1], prev[2], q[2], q[1]), c)
+        prev = q
+    return g
+
+
+def redondo(g, fn):
+    """normales suaves en lo que añada fn (cuerpos redondos)"""
+    o = len(g.F)
+    fn()
+    n = {}
+    for f in g.F[o:]:
+        A, B, D = (Vector(g.V[i]) for i in f[:3])
+        for i in f:
+            n[i] = n.get(i, Vector()) + (B - A).cross(D - A)
+    for i, w in n.items():
+        if i not in g.N:
+            g.N[i] = tuple(w.normalized()) if w.length > 1e-9 else (0, 1, 0)
+
+
+COL0, COL1, COL2 = (.3, .45, .28), (.55, .68, .38), (.82, .88, .6)
+CAL0, CAL1, CAL2 = (.72, .33, .1), (.93, .55, .17), (.98, .78, .42)
+MAI0, MAI1, MAI2 = (.36, .5, .22), (.66, .74, .36), (.96, .8, .32)
+ARR0, ARR1, ARR2 = (.6, .58, .28), (.87, .72, .34), (.98, .85, .5)
+NAB0, NAB1, NAB2 = (.28, .48, .24), (.56, .72, .34), (.97, .95, .88)
+
+
+@pieza
+def col():
+    g, R = G(301), random.Random(301)
+    for i in range(6):
+        lamina(g, (0, .02, 0), i * 1.047 + R.uniform(-.15, .15), R.uniform(.27, .33), .16, .16, .12, COL0, COL1, 2, .3, 1.3)
+    for i in range(5):
+        lamina(g, (0, .05, 0), i * 1.257 + .5, .19, .14, .27, .06, COL1, COL2, 2, .1, 1.2)
+    vs, fs = ico(1)
+    o = len(g.V)
+    for q in vs:
+        j = g.v(q[0] * .135, .19 + q[1] * .125, q[2] * .135)
+        g.N[j], g.vc[j] = q, mix(COL1, COL2, .5 + .55 * q[1] + .16 * math.sin(6 * math.atan2(q[2], q[0])))
+    for f in fs:
+        if sum(vs[i][1] for i in f) > -.9:
+            g.f([o + i for i in f], COL2)
+    return g
+
+
+@pieza
+def col_r():
+    g, R = G(302), random.Random(302)
+    for i in range(6):
+        a = i * 1.047 + R.uniform(-.3, .3)
+        r = R.uniform(.05, .16)
+        lamina(g, (math.cos(a) * r, .015, math.sin(a) * r), a + R.uniform(-.9, .9), R.uniform(.2, .32), .13, .05, .05, mul(COL0, .9), COL1 if i % 2 else COL2, 2, .16, 1.2)
+    redondo(g, lambda: g.cyl(.06, .05, .05, 0, 0, 0, COL2, 6))
+    return g
+
+
+def gajos(g, i0, i1, fuera=(0, 0), giro=0., vuelca=0., dentro=False):
+    """la calabaza, de gajo en gajo: 10 cortes que alternan lomo y surco"""
+    PF = ((.15, .0), (.25, .1), (.235, .2), (.1, .265), (0., .245))
+    M = Matrix.Translation((fuera[0], 0, fuera[1])) @ Matrix.Rotation(giro, 4, 'Y') @ Matrix.Rotation(vuelca, 4, 'X')
+    rows = []
+    for r, y in PF:
+        row = []
+        for i in range(i0, i1 + 1):
+            a = 2 * PI * i / 10
+            k = r * (1 if i % 2 else .84)
+            q = M @ Vector((math.cos(a) * k, y - (.012 if i % 2 == 0 and y > .2 else 0), math.sin(a) * k))
+            j = g.v(q.x, max(q.y, .004), q.z)
+            g.vc[j] = mix(CAL0, CAL1, (.95 if i % 2 else .25) * (.55 + .45 * min(1, y / .2)))
+            row.append(j)
+        rows.append(row)
+    for A, B in zip(rows, rows[1:]):
+        for i in range(len(A) - 1):
+            g.f((A[i], B[i], B[i + 1], A[i + 1]), CAL1)
+    if dentro:  # la carne clara, por dentro
+        m = M @ Vector((0, .1, 0))
+        m = g.v(m.x, max(m.y, .02), m.z)
+        g.vc[m] = CAL2
+        for A, B in zip(rows, rows[1:]):
+            for i in (0, len(A) - 1):
+                g.f((m, A[i], B[i]) if i else (m, B[i], A[i]), CAL2)
+
+
+@pieza
+def calabaza():
+    g, R = G(303), random.Random(303)
+    redondo(g, lambda: gajos(g, 0, 10))
+    redondo(g, lambda: g.tube([(0, .24, 0), (.02, .31, .01), (.07, .34, .02)], [.035, .024, .03], 4, NAB0))
+    for i, a in enumerate((.4, 2.1, 3.7, 5.2)):
+        x, z = math.cos(a) * .2, math.sin(a) * .2
+        lamina(g, (x, .03, z), a, .3, .17, .22, .2, COL0, COL1, 2, .22, 1.25)
+    x, z = .33, -.2
+    for i in range(5):  # flor
+        lamina(g, (x, .1, z), i * 1.257, .1, .04, .07, .02, (.95, .62, .14), (1., .85, .3), 1 + 1, .1, 1.)
+    return g
+
+
+@pieza
+def calabaza_r():
+    g = G(304)
+    for i0, f, giro, v in ((0, (.16, .06), .3, -.5), (4, (-.17, .1), -.2, .45), (7, (.02, -.2), .5, .6)):
+        redondo(g, lambda: gajos(g, i0, i0 + 3, f, giro, v, True))
+    for a in (.9, 2.9, 4.6):
+        lamina(g, (math.cos(a) * .12, .012, math.sin(a) * .12), a + .4, .3, .14, .04, .04, mul(COL0, .9), COL1, 2, .12, 1.2)
+    n = 9  # pulpa en la tierra
+    m = g.v(0, .03, 0)
+    g.vc[m], g.N[m] = CAL2, (0, 1, 0)
+    ring = []
+    for i in range(n):
+        r = .2 + .09 * math.sin(i * 2.4)
+        j = g.v(math.cos(2 * PI * i / n) * r, .014, math.sin(2 * PI * i / n) * r)
+        g.vc[j], g.N[j] = CAL1, (0, 1, 0)
+        ring.append(j)
+    for i in range(n):
+        g.f((m, ring[(i + 1) % n], ring[i]), CAL2)
+    return g
+
+
+def mazorca(g, p, d, k=1.):
+    p, d = Vector(p), Vector(d).normalized()
+    redondo(g, lambda: g.tube([tuple(p + d * t * .24 * k) for t in (0, .35, .75, 1)], [.035 * k, .05 * k, .042 * k, .012 * k], 5, MAI2, colf=lambda q, t, i: mix((.9, .66, .2), (1., .88, .44), i % 2)))
+
+
+@pieza
+def maiz():
+    g, R = G(305), random.Random(305)
+    redondo(g, lambda: g.tube([(0, 0, 0), (.02, .5, .01), (-.01, 1.02, .02)], [.034, .028, .014], 4, MAI0, colf=lambda p, t, k: mix(MAI0, MAI1, t * .8)))
+    for i in range(7):
+        y = .12 + i * .125
+        a = i * 2.75 + R.uniform(-.3, .3)
+        L = (.42, .5, .54, .5, .44, .36, .28)[i]
+        lamina(g, (.02 * math.cos(a), y, .02 * math.sin(a)), a, L, .05, .36, .5 if i < 5 else .34, MAI0, MAI1, 3, .3, 1.25)
+    for y, a in ((.46, .6), (.62, 3.6)):
+        d = (math.cos(a) * .45, 1, math.sin(a) * .45)
+        mazorca(g, (math.cos(a) * .035, y, math.sin(a) * .035), d)
+        for e in (-.7, .7):
+            lamina(g, (math.cos(a) * .03, y - .02, math.sin(a) * .03), a + e, .1, .035, .2, .02, MAI1, (.8, .84, .5), 2, .2, 1.)
+    for i in range(6):  # penacho
+        lamina(g, (-.01, 1., .02), i * 1.05, .13, .016, .24, .08, ARR1, ARR2, 2, .1, 1.)
+    return g
+
+
+@pieza
+def maiz_r():
+    g, R = G(306), random.Random(306)
+    redondo(g, lambda: g.tube([(0, 0, 0), (.015, .15, .01)], [.036, .034], 4, MAI1))
+    redondo(g, lambda: g.tube([(.05, .06, .02), (.4, .035, .13), (.72, .03, .12)], [.03, .026, .014], 4, MAI0, colf=lambda p, t, k: mix(MAI0, MAI1, t)))
+    for x, z, a in ((.2, .08, 1.5), (.35, .1, -1.1), (.5, .13, 1.), (.62, .12, -.5), (.02, 0, 2.7), (.02, 0, 4.1)):
+        lamina(g, (x, .03, z), a, R.uniform(.28, .4), .05, .07, .07, mul(MAI0, .95), MAI1, 2, .2, 1.2)
+    mazorca(g, (-.2, .05, -.12), (-.6, 0, .5), 1.05)
+    return g
+
+
+@pieza
+def arroz():
+    g, R = G(307), random.Random(307)
+    for i in range(9):
+        a = i * .698 + R.uniform(-.2, .2)
+        r = .03 + .05 * (i % 3) / 2
+        L, h = R.uniform(.16, .26), R.uniform(.5, .64)
+        b = (math.cos(a) * r, 0, math.sin(a) * r)
+        if i % 3 == 2:
+            lamina(g, b, a, L * .9, .018, h * .9, h * .25, ARR0, MAI1, 2, .2, 1.1)
+            continue
+        P0 = [Vector((b[0] + math.cos(a) * L * t * t, h * (1.25 * t - .25 * t * t), b[2] + math.sin(a) * L * t * t)) for t in (0, .5, .92)]
+        redondo(g, lambda: g.tube([tuple(q) for q in P0], [.011, .009, .007], 3, ARR0, cap=False, colf=lambda p, t, k: mix(ARR0, ARR1, t)))
+        e = P0[-1]  # espiga vencida por el peso
+        D = Vector((math.cos(a), 0, math.sin(a)))
+        redondo(g, lambda: g.tube([tuple(e), tuple(e + D * .07 + Vector((0, .02, 0))), tuple(e + D * .15 - Vector((0, .04, 0))), tuple(e + D * .19 - Vector((0, .13, 0)))], [.012, .034, .034, .008], 4, ARR1, colf=lambda p, t, k: mix(ARR1, ARR2, (k % 2) * .8 + .1)))
+    return g
+
+
+@pieza
+def arroz_r():
+    g, R = G(308), random.Random(308)
+    for i in range(7):  # rastrojo
+        a, r = i * .9, .03 + .05 * (i % 3) / 2
+        x, z = math.cos(a) * r, math.sin(a) * r
+        redondo(g, lambda: g.tube([(x, 0, z), (x * 1.3, R.uniform(.07, .13), z * 1.3)], [.014, .013], 3, ARR1))
+    for i in range(7):  # paja caída
+        a = R.uniform(0, 6.28)
+        r = R.uniform(.05, .2)
+        lamina(g, (math.cos(a) * r, .02, math.sin(a) * r), a + R.uniform(-1.2, 1.2), R.uniform(.26, .4), .02, .05, .05, ARR1, ARR2, 2, .1, 1.1)
+    return g
+
+
+@pieza
+def nabo():
+    g, R = G(309), random.Random(309)
+    redondo(g, lambda: g.tube([(0, -.02, 0), (0, .07, 0), (0, .12, 0)], [.085, .09, .05], 7, NAB2, colf=lambda p, t, k: mix(NAB2, (.75, .85, .55), t)))
+    for i in range(8):
+        a = i * .785 + R.uniform(-.2, .2)
+        k = i % 2
+        lamina(g, (math.cos(a) * .02, .11, math.sin(a) * .02), a, .2 + .08 * k, .058, .46 - .14 * k, .16 + .08 * k, NAB0, NAB1, 3, .28, 1.35)
+    return g
+
+
+@pieza
+def nabo_r():
+    g, R = G(310), random.Random(310)
+    redondo(g, lambda: g.tube([(-.05, .075, .02), (.05, .08, 0), (.2, .055, -.05), (.36, .02, -.1)], [.05, .08, .055, .012], 7, NAB2, colf=lambda p, t, k: mix((.8, .88, .62), NAB2, t * 2)))
+    for i in range(6):
+        a = 3.1 + (i - 2.5) * .42
+        lamina(g, (-.07, .06, .02), a, R.uniform(.24, .36), .055, .02, .06, NAB0, NAB1, 2, .15, 1.3)
+    return g
+
+
+def tierra(seed, alto, surcos, cols, borde):
+    """bancal de 3,4 x 2,3: tierra labrada (tres caballones a lo largo de x, o llana) con su borde"""
+    g = G(seed)
+    X, Z = 1.62, 1.08
+    nx, nz = 12, 18 if surcos else 8
+    V = []
+    for i in range(nx + 1):
+        for k in range(nz + 1):
+            x, z = -X + 2 * X * i / nx, -Z + 2 * Z * k / nz
+            c = .5 + .5 * math.cos(z / .72 * 2 * PI) if surcos else .5
+            e = min(1, (X - abs(x)) / .16) * min(1, (Z - abs(z)) / .12)  # se hunde hacia el borde
+            y = .02 + e * (alto * c ** .8 + .025 * n3(x * 2.3, seed, z * 2.3))
+            j = g.v(x + .03 * n3(x * 3, z * 3, 1), y, z + .03 * n3(z * 3, 2, x * 3))
+            g.vc[j] = mix(cols[0], cols[1], min(1, .15 + .75 * c * e + .35 * n3(x * 1.7, 5, z * 1.7)))
+            V.append(j)
+    for i in range(nx):
+        for k in range(nz):
+            a, b = i * (nz + 1) + k, (i + 1) * (nz + 1) + k
+            g.f((V[a], V[a + 1], V[b + 1], V[b]), cols[0], .06)
+    borde(g)
+    return g
+
+
+@pieza
+def bancal():
+    def borde(g):  # troncos partidos y estacas
+        R = random.Random(9)
+        for s in (-1, 1):
+            for i in range(2):
+                g.tube([(-1.7 + 1.72 * i, .07, s * 1.13), (-.01 + 1.72 * i, .075, s * (1.13 + R.uniform(-.02, .02)))], [.075, .068], 6, CORT2, colf=lambda p, t, k: mix(CORT, CORT2, (k % 3) / 2))
+            g.tube([(s * 1.68, .07, -1.12), (s * 1.68, .075, 1.12)], [.072, .068], 6, CORT2, colf=lambda p, t, k: mix(CORT, CORT2, (k % 3) / 2))
+            for x in (-1.72, 0, 1.72):
+                g.cyl(.045, .04, R.uniform(.2, .27), x, 0, s * 1.2, CORT3, 5)
+    return tierra(311, .1, True, ((.4, .28, .2), (.62, .46, .33)), borde)
+
+
+@pieza
+def arrozal():
+    def borde(g):  # caballete de barro con hierba
+        n = 26
+        P0 = []
+        for i in range(n):
+            a = 2 * PI * i / n
+            c, s = math.cos(a), math.sin(a)
+            k = (abs(c) ** 6 + abs(s) ** 6) ** (-1 / 6)
+            P0.append((c * k * 1.64, s * k * 1.12, c, s))
+        rows = [[], [], [], []]
+        for i, (x, z, c, s) in enumerate(P0):
+            for r, (o, y) in enumerate(((-.2, -.03), (.02, .17 + .025 * math.sin(i * 1.9)), (.13, .15), (.24, 0))):
+                j = g.v(x + c * o, y, z + s * o)
+                g.vc[j] = ((.45, .34, .24), HIERBA2, HIERBA, mul(HIERBA, .85))[r]
+                rows[r].append(j)
+        for A, B in zip(rows, rows[1:]):
+            for i in range(n):
+                g.f((A[i], A[(i + 1) % n], B[(i + 1) % n], B[i]), HIERBA)
+    return tierra(313, .02, False, ((.46, .37, .25), (.62, .53, .35)), borde)
+
+
 # ======================================================================= rocas y monte
 @pieza
 def roca_a():
@@ -1024,7 +1328,7 @@ def isla(I, k):
 
 
 # ======================================================================= todo junto
-COLGADAS = {'puente_tramo', 'tablon', 'balcon', 'pilote', 'peldano_piedra', 'peldano_madera', 'barco', 'rueda', 'farolillo', 'plancha'}
+COLGADAS = {'puente_tramo', 'tablon', 'balcon', 'pilote', 'peldano_piedra', 'peldano_madera', 'barco', 'rueda', 'apoyo', 'farolillo', 'plancha'}
 
 
 def todas(solo=None):

@@ -112,6 +112,7 @@ Cifras marcadas con (p) = propuesta.
 - [x] **Salto nuevo:** tela que se mueve y empuje suave del pie, 3 tomas en vez de 2, más bajo. Antes era un soplido.
 - [x] **Pisadas a la mitad de volumen** (−6 dB en piedra y madera; −5 en tierra, crujido y agua, para que ninguna destaque). Las de los onis y jefes no cambian.
 - [x] **Más variadas:** 10 tomas de piedra y 10 de madera (eran 6 y 6, de una sola grabación cada una; ahora de 5 calzados parecidos). Cada pie tiene su tono y cada paso su fuerza. Una toma tarda al menos 5 pasos en repetirse, y eso vale para todos los sonidos con muchas tomas.
+- [x] **Plantas de los huertos (29 dic 2026):** `hojas`, 4 tomas de lechuga cortada y hojarasca (CC0). Se bajan al entrar en las islas, no al empezar.
 - [x] **Agua en las islas:** `paso_arroyo`, 8 tomas de pies en un charco. Suena en los arroyos (`sueloDe`, `CER.L.brooks`), que antes sonaban a tierra; en la orilla y en los puentes, no.
 - [x] Comprobado: `verify-voces` (arroyos incluidos), `verify-all`, `verify-cerezos` (camino) y las unitarias.
 - [ ] Que Daniel lo oiga.

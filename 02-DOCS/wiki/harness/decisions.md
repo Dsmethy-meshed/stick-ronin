@@ -80,3 +80,7 @@
 - Las salas usan servidores MQTT públicos como relevo, con lo enviado cifrado con el código de la sala. Sin cuentas ni claves guardadas.
 - Entre jugadores se puede elegir cualquier mapa; en el Asedio, solo los abiertos.
 - En el Asedio entre amigos manda el anfitrión; sin arañas ni Ōmukade, porque sus hilos y segmentos no viajan por la red.
+
+## 29 dic 2026
+- Las Islas de los cerezos están siempre al atardecer (Daniel). Antes eran de día.
+- Los huertos se rompen y dan un cofre de oro al acabar con todos (Daniel). Una vez por partida, sin que vuelvan a crecer, y los enemigos no los rompen (elegido por Claude; Daniel puede cambiarlo).

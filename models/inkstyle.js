@@ -48,6 +48,7 @@ const KEY='stickronin_ink',V3=()=>new THREE.Vector3(),C=()=>new THREE.Color();
 const INKS={DEF,v:{},u:{
  on:{value:0},               // estilo tinta encendido (lo pone el juego / el editor)
  tones:{value:V3()},th:{value:V3()},
+ lo:{value:new THREE.Vector3(1,1,1)},hi:{value:new THREE.Vector3(1,1,1)}, // color de la sombra y de la luz (1,1,1 = neutro): los 3 tonos solo miran la fuerza de la luz, así que la hora del día se pinta aquí. Lo pone el mapa (cerLook en index.html)
  wSticks:{value:0},wModel:{value:0},outCol:{value:C()},
  wash:{value:new THREE.Vector4()},edge:{value:V3()},washPaper:{value:C()},washInk:{value:C()},washRed:{value:C()},redKeep:{value:1},washOn:{value:1},
  ash:{value:new THREE.Vector2()}
@@ -69,10 +70,10 @@ INKS.onChange=f=>{INKS.listeners.push(f)};
 /* sombreado en 3 tonos para cualquier MeshLambertMaterial (lo usan el juego y shaders.html): se inyecta tras calcular la luz;
    li = cuánta luz recibe (1 = luz de cielo normal) → sombra / medio / iluminado con dos cortes nítidos. Uniforms compartidos: no recompila. */
 INKS.patch=function(m){if(!m||m.__ink||!m.isMeshLambertMaterial)return;m.__ink=1;const ob=m.onBeforeCompile,key=m.customProgramCacheKey();
- m.onBeforeCompile=function(sh,r){ob.call(this,sh,r);sh.uniforms.inkOn=INKS.u.on;sh.uniforms.inkTones=INKS.u.tones;sh.uniforms.inkTh=INKS.u.th;if(sh.fragmentShader.indexOf('inkOn')>=0)return;
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float inkOn;uniform vec3 inkTones,inkTh;').replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+
+ m.onBeforeCompile=function(sh,r){ob.call(this,sh,r);sh.uniforms.inkOn=INKS.u.on;sh.uniforms.inkTones=INKS.u.tones;sh.uniforms.inkTh=INKS.u.th;sh.uniforms.inkLo=INKS.u.lo;sh.uniforms.inkHi=INKS.u.hi;if(sh.fragmentShader.indexOf('inkOn')>=0)return;
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float inkOn;uniform vec3 inkTones,inkTh,inkLo,inkHi;').replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+
   'if(inkOn>.5){vec3 lt=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(BRDF_Lambert(diffuseColor.rgb),vec3(1e-4));float li=dot(lt,vec3(.299,.587,.114))/PI;'+
-  'float q=mix(inkTones.x,inkTones.y,smoothstep(inkTh.x-inkTh.z,inkTh.x+inkTh.z,li));q=mix(q,inkTones.z,smoothstep(inkTh.y-inkTh.z,inkTh.y+inkTh.z,li));reflectedLight.directDiffuse=diffuseColor.rgb*q;reflectedLight.indirectDiffuse=vec3(0.);}')};
+  'float q=mix(inkTones.x,inkTones.y,smoothstep(inkTh.x-inkTh.z,inkTh.x+inkTh.z,li));q=mix(q,inkTones.z,smoothstep(inkTh.y-inkTh.z,inkTh.y+inkTh.z,li));reflectedLight.directDiffuse=diffuseColor.rgb*q*mix(inkLo,inkHi,smoothstep(inkTh.x-inkTh.z,inkTh.y+inkTh.z,li));reflectedLight.indirectDiffuse=vec3(0.);}')};
  m.customProgramCacheKey=()=>key+'|ink';m.needsUpdate=true};
 INKS.scan=function(scene){scene.traverse(o=>{const m=o.material;if(Array.isArray(m))m.forEach(INKS.patch);else INKS.patch(m)})};
 // zombi en tinta: gris que conserva un poco la luminosidad de su color (eBase, eVar)

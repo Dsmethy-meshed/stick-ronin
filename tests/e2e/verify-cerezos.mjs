@@ -47,7 +47,7 @@ if (!SHOTS && !FPS) await ev(`window.requestAnimationFrame=()=>0`); // las prueb
 if (part('carga')) {
   let r = await ev(`const S=CER.L.start;return{map:MAP,ready:CER.ready,big:CER.big.length,boxes:BOXES.length,vis:CEREZOS.visible,start:__ok(S[0],S[1],S[2]),at:[P.x,P.y,P.z],S,safe:CER.L.safe.length,bound:BOUND,mh:MH().hp,name:MAPN[1],mist:nightOn(),day:SRMIST.isDay(MAP),errs:(window.__errs||{}).n||0}`);
   ok(r.map === 1 && r.ready && r.big > 20 && r.boxes > 400 && r.vis && r.start && Math.hypot(r.at[0] - r.S[0], r.at[2] - r.S[2]) < .5 && Math.abs(r.at[1] - r.S[1]) < .2 && r.safe > 200 && r.bound === 39 && r.mh > 2, 'las islas cargan: modelos, cajas, salida en tierra y dificultad propia', r);
-  ok(r.mist === false && r.day === true, 'siempre es de día: aquí la noche de niebla es solo niebla clara', r);
+  ok(r.mist === false && r.day === true, 'nunca es de noche: aquí la noche de niebla es solo niebla clara', r);
   r = await ev(`const miss=[...new Set(CER.L.P.map(q=>q.n))].filter(n=>!CER.names.has(n)&&!CER.names.has(n+'~copa'));return{miss,n:CER.names.size}`);
   ok(!r.miss.length && r.n > 40, 'todas las piezas del trazado están en el archivo de modelos', r);
 }
@@ -134,6 +134,45 @@ if (part('oleadas')) {
   ok(r.every((q) => q[0] < 80), 'las oleadas acaban en las cuatro islas (segundos): ' + r.map((q) => q[0]).join(' · '), r);
 }
 
+/* 7 · huertos: se rompen al pisarlos y con cualquier golpe tuyo; todos rotos = un cofre de oro, una vez por partida (29 dic 2026) */
+if (part('cultivos')) {
+  await ev(`__heal();__calm();zs.length=0;CHESTS.length=0;RUN.hu=null;huLoad();window.__hu=()=>{RUN.hu=null;huLoad();PROJ.length=0;parts.length=0};
+   window.__crop=k=>CER.L.crops.findIndex((c,i)=>c.k===k&&!HU.dead[i]);window.__by=(i,d)=>{const c=CER.L.crops[i];__at([c.x,groundAt(c.x,c.y+1,c.z-d),c.z-d]);P.yaw=P.heading=0;return c}`);
+  let r = await ev(`const L=CER.L;return{n:L.crops.length,left:HU.left,beds:L.beds,kinds:[...new Set(L.crops.map(c=>c.k))].sort().join(),mesh:Object.keys(HU.mesh).length,box:L.crops.every(c=>Math.abs(groundAt(c.x,c.y+.6,c.z)-c.y)<.2)}`);
+  ok(r.n > 100 && r.left === r.n && r.beds === 8 && r.mesh === 5 && r.box, `${r.n} plantas de 5 clases en 8 bancales, todas sobre su tierra`, r);
+  r = await ev(`__hu();const i=__crop('nabo'),c=__by(i,.9),a=HU.left;__run(3);const b=HU.left;P.x=c.x;P.z=c.z;__run(1);return{antes:a-b,rota:HU.dead[i],hojas:parts.filter(p=>p.k==='l').length,mata:(()=>{const m=new THREE.Matrix4(),e=HU.mesh.nabo;e[0].getMatrixAt(c.m,m);const v=m.elements[5];e[1].getMatrixAt(c.m,m);return[v,m.elements[5]]})()}`);
+  ok(r.antes === 0 && r.rota === 1 && r.hojas >= 3 && r.mata[0] === 0 && r.mata[1] > 0.3, 'al pisarla se rompe, saltan hojas y queda la planta rota', r);
+  r = await ev(`__hu();const i=__crop('maiz'),c=CER.L.crops[i],a=HU.left;__at([c.x,c.y+2.4,c.z]);P.onGround=false;P.jumping=true;P.vy=0;huStep();return a-HU.left`);
+  ok(r === 0, 'pasar por encima saltando no rompe nada', r);
+  r = await ev(`const o={};for(const w of['quieto','katana','maza','naginata','tekko','odachi','kama']){__hu();RUN.wpn=[genWeapon(w==='quieto'?'katana':w,0),genWeapon('yumi')];wIdx=0;refreshSM();const i=__crop('col'),c=__by(i,1.15);const a=HU.left;zs.length=0;if(w!=='quieto')startAttack({x:0,z:0,m:0});const x=P.x,z=P.z;for(let k=0;k<45;k++){__calm();P.hp=P.hpMax;step();P.x=x;P.z=z}o[w]=a-HU.left}return o`);
+  ok(r.quieto === 0, 'quieto al lado, sin golpear, no se rompe ninguna', r); delete r.quieto;
+  ok(Object.values(r).every((n) => n >= 1), 'un golpe con cada arma de filo o de peso rompe las de delante: ' + Object.entries(r).map((e) => e.join(' ')).join(' · '), r);
+  r = await ev(`const o={};for(const w of['yumi','shuriken','tanegashima']){__hu();RUN.wpn=[genWeapon(w,0),genWeapon('katana')];wIdx=0;refreshSM();const c=__by(__crop('maiz'),1.6),a=HU.left;PROJ.length=0;addProj({k:w==='tanegashima'?'bullet':w==='yumi'?'arrow':'shuriken',x:c.x,y:c.y+.9,z:c.z-1.4,vx:0,vy:0,vz:20,life:.4,dmg:1,hit:new Set()});for(let k=0;k<12;k++){__calm();step()}o[w]=a-HU.left}PROJ.length=0;return o`);
+  ok(Object.values(r).every((n) => n >= 1), 'los disparos también: ' + Object.entries(r).map((e) => e.join(' ')).join(' · '), r);
+  r = await ev(`__hu();const c=CER.L.crops[__crop('calabaza')],a=HU.left;__at(CER.L.start);kgAoe([c.x,c.y,c.z],1.6,1);const b=HU.left;slam([c.x+2,c.y,c.z],1,true);return[a-b,b-HU.left]`);
+  ok(r[0] >= 2 && r[1] >= 1, 'un estallido y un golpe al suelo se llevan varias', r);
+  r = await ev(`__hu();const c=CER.L.crops[__crop('col')];__at(CER.L.start);zs.length=0;addZombie(c.x,c.z,c.y,false);const e=zs[0];e.spawnT=0;const a=HU.left;for(let k=0;k<90;k++){__calm();P.hp=P.hpMax;P.inv=1;e.x=c.x+Math.sin(k*.2);e.z=c.z;step()}zs.length=0;return a-HU.left`);
+  ok(r === 0, 'los enemigos no las rompen', r);
+  r = await ev(`__hu();CHESTS.length=0;RUN.kg.chQ=[];const q=CER.L.safe.find(s=>CER.L.isle(s[0],s[1])===CER.L.isle(CER.L.crops[0].x,CER.L.crops[0].z));__at([q[0],q[2],q[1]]);const n=CER.L.crops.length;for(let i=0;i<n-1;i++)huBreak(i,0,0);__run(3);const antes=CHESTS.length,brillo=(()=>{let g=0;for(let k=0;k<30;k++){__run(1);g=Math.max(g,parts.filter(p=>p.k==='g').length)}return g})();huBreak(n-1,0,0);__run(3);const c=CHESTS[0];const o={antes,brillo,n:CHESTS.length,oro:!!(c&&c.gold),tierra:!!c&&__ok(c.x,c.y,c.z,.3),cerca:c&&Math.hypot(c.x-P.x,c.z-P.z),fps:parts.filter(p=>p.k==='l').length};
+   saveRun();const G=JSON.parse(JSON.stringify(RUN));o.b=G.hu.b;o.c=G.hu.c;const viejo=RUN;RUN=G;huLoad();o.left=HU.left;CHESTS.length=0;__run(5);o.otra=CHESTS.length;RUN=viejo;huLoad();return o`);
+  ok(r.antes === 0 && r.n === 1 && r.oro && r.tierra && r.cerca < 6, 'al romper la última sale un cofre de oro junto a ti, en tierra firme', r);
+  ok(r.brillo > 0, 'cuando quedan pocas, las que faltan brillan', r);
+  ok(r.c === 1 && r.left === 0 && r.otra === 0, 'se guarda con la partida y no da otro cofre', r);
+  r = await ev(`__hu();const h=huHex();HU.dead[0]=HU.dead[5]=HU.dead[134]=1;const x=huHex();HU.dead.fill(0);huLoad();huNet({t:'hu',b:x});const a=[HU.dead[0],HU.dead[5],HU.dead[134],CER.L.crops.length-HU.left];huNet({t:'hu',b:'zz<'});huNet({t:'hu'});huNet({t:'hu',b:'f'.repeat(200)});return{h,a,fin:CER.L.crops.length-HU.left,sgm:SGM.has('hu')}`);
+  ok(r.a.join() === '1,1,1,3' && r.fin === 3 && r.sgm && /^0+$/.test(r.h), 'entre amigos, lo que rompe uno se rompe a todos, y un mensaje raro no hace nada', r);
+  r = await ev(`__hu();const m=MAP;RUN.hu=null;for(let i=0;i<9;i++)huBreak(i,0,0);__run(2);const b=RUN.hu&&RUN.hu.n;const w=CER.L.wheels.map(w=>[w.y-1.27-(w.y-.8),w.d]);return{b,w}`);
+  ok(r.w.length === 2 && r.w.every((q) => q[0] < 0), 'las dos ruedas de molino meten las palas en el agua', r);
+  r = await ev(`const viejo=RUN;startDojo();closeDojo();setMap(1);__at(CER.L.start);for(let k=0;k<3;k++)step();const n=HU.left;for(let i=0;i<CER.L.crops.length;i++)huBreak(i,0,0);for(let k=0;k<4;k++)step();const c=CHESTS[0],o={n,cofre:CHESTS.length,oro:!!(c&&c.gold),dojo:!!TRAIN};if(c){__at([c.x,c.y,c.z]);for(let k=0;k<4&&CHESTS.length;k++)step()}o.quedan=CHESTS.length;o.estado=state;kgHide();state='play';RUN.hu=null;HU.run=null;step();o.replantado=HU.left;return o`);
+  ok(r.dojo && r.n > 100 && r.cofre === 1 && r.oro && r.quedan === 0 && r.estado === 'forge' && r.replantado === r.n, 'en el dojo también sale el cofre, se abre y se puede replantar', r);
+}
+
+/* 8 · luz: siempre atardece aquí y en los demás mapas la luz sigue neutra */
+if (part('luz')) {
+  const r = await ev(`const q=()=>({lo:INKS.u.lo.value.toArray(),hi:INKS.u.hi.value.toArray(),nb:sun.shadow.normalBias});const a=q();placeCamera();const h=Math.asin((sun.position.y-sun.target.position.y)/sun.position.distanceTo(sun.target.position))*57.3;setMap(0);const b=q();setMap(1);const c=q();return{a,b,c,h}`);
+  ok(r.a.hi[0] > r.a.hi[2] + 0.2 && r.a.lo[2] > r.a.lo[0] + 0.1 && r.h > 20 && r.h < 38, `atardecer: sol a ${r.h.toFixed(0)}°, luz dorada y sombra lila`, r);
+  ok(r.b.hi.join() === '1,1,1' && r.b.lo.join() === '1,1,1' && r.b.nb === 0 && r.c.hi.join() === r.a.hi.join(), 'la ciudad conserva su luz de siempre', r);
+}
+
 if (SHOTS) {
   fs.mkdirSync(SHOTS, { recursive: true });
   await ev(`__heal();__calm();zs.length=0;RUN.kg.hok=null;LOOT.length=0;for(const e of document.querySelectorAll('.fjp,#fjPick,#lgT'))e.style.display='none'`);
@@ -156,6 +195,7 @@ if (FPS) {
   console.log('FPS ciudad ', JSON.stringify(await meas(0)));
   console.log('FPS aldea  ', JSON.stringify(await meas(1)));
   console.log('FPS árbol  ', JSON.stringify(await meas(1, '-20,10,-24')));
+  console.log('FPS huertos', JSON.stringify(await meas(1, '-26.5,12,10.5')));
 }
 
 const errs = await ev(`return window.__errs||null`);

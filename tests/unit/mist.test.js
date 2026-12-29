@@ -91,7 +91,7 @@ describe('ajustes y niveles', () => {
   });
   it('solo las islas de los cerezos llevan niebla de día: clara, sin oscurecer y rebosando por los bordes', () => {
     expect(LOOKS.map((_, i) => isDay(i))).toEqual([false, true, false, false, false]); expect(isDay(9)).toBe(false);
-    expect(LOOKS[1].amb).toEqual([1, 1, 1]); expect(Math.min(...LOOKS[1].fog)).toBeGreaterThan(1); expect(LOOKS[1].fall).toBeGreaterThan(0);
+    expect(LOOKS[1].amb).toEqual([1, 1, 1]); expect(Math.min(...LOOKS[1].fog)).toBeGreaterThan(0.85); expect(LOOKS[1].fog[0]).toBeGreaterThan(LOOKS[1].fog[2] + 0.15); /* de atardecer: clara y melocotón */ expect(LOOKS[1].fall).toBeGreaterThan(0);
   });
   it('en la Mesa AR, la niebla de día avisa a los materiales de que no oscurezcan', () => { const C = { fog_pars_fragment: '', fog_fragment: '' }, N = arNight({ ShaderChunk: C, ShaderLib: { lambert: { uniforms: {} } }, Vector4: THREE.Vector4, Vector3: THREE.Vector3 }), q = { base: 0, focus: [0, 0, 0], time: 0, fog: 1, glow: 1, lamps: [] }; N.set({ ...q, look: LOOKS[1] }); expect(N.u.srN.value.w).toBe(2); N.set({ ...q, look: LOOKS[0] }); expect(N.u.srN.value.w).toBe(1); expect(C.fog_fragment).toContain('srN.w<1.5'); });
   it('hay un aspecto para cada mapa', () => { expect(LOOKS.length).toBe(5); for (const l of LOOKS) for (const v of [...l.amb, ...l.fog, ...l.moon, l.dens, l.h, l.thin]) expect(v).toBeGreaterThan(0); });

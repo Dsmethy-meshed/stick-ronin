@@ -27,13 +27,15 @@ Paquetes de **rubberduck** en OpenGameArt.org:
 | 40 CC0 water / splash / slime SFX | bubble_01, loop_bubbles_1, slime_06, splash_06, splash_14 | https://opengameart.org/content/40-cc0-water-splash-slime-sfx |
 | 100 CC0 metal and wood SFX | metal_hit_01, metal_hit_02, misc_10, wood_breaking_01, wood_cracking_02, wood_cracking_04, wood_hit_04 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
 
-Y 87 grabaciones de Freesound, sacadas de FSD50K (https://zenodo.org/records/4060432):
+Y 90 grabaciones de Freesound, sacadas de FSD50K (https://zenodo.org/records/4060432):
 
 | Grabación | Autor | Fuente |
 |---|---|---|
+| mud of jungle footsteps by paul.wav | aust_paul | https://freesound.org/s/30934/ |
 | Chime2.wav | Neotone | https://freesound.org/s/75337/ |
 | Super Slow Snore.wav | bsmacbride | https://freesound.org/s/108525/ |
 | dog howling.wav | simcotter | https://freesound.org/s/115357/ |
+| chopping-lettuce.wav | krissyeliot | https://freesound.org/s/125521/ |
 | kazulaugh.wav | Noscainum | https://freesound.org/s/127032/ |
 | Necksnap_build.wav | danielrutterfilms | https://freesound.org/s/134025/ |
 | kaak.wav | Calcuttan | https://freesound.org/s/136259/ |
@@ -90,6 +92,7 @@ Y 87 grabaciones de Freesound, sacadas de FSD50K (https://zenodo.org/records/406
 | Water Splash | alegemaate | https://freesound.org/s/364700/ |
 | Water Splashes | alegemaate | https://freesound.org/s/364701/ |
 | Female sobbing | MadamVicious | https://freesound.org/s/368388/ |
+| LeavesRustling.mp3 | SierraHWills | https://freesound.org/s/368453/ |
 | VSH-03-fist-thump-concrete wall-long.wav | newagesoup | https://freesound.org/s/369074/ |
 | Dog Shih Tzu Growling 04.wav | Glitchedtones | https://freesound.org/s/372535/ |
 | frog croak.wav | benjibeastr | https://freesound.org/s/377109/ |

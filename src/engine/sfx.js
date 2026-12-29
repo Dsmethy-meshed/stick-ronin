@@ -11,7 +11,7 @@
  * procedural limpio para no quedarse nunca en silencio.
  */
 
-export const SFX_VER = '20261228c';
+export const SFX_VER = '20261229a';
 
 const F = (n, k) => Array.from({ length: k }, (_, i) => `audio/sfx/${n}_${i + 1}.mp3`);
 /* vol: nivela todo contra los cortes de espada (lo mide tools/audio/exportar.py). Receta en tools/audio/receta.txt */
@@ -52,6 +52,7 @@ export const SFX_MANIFEST = {
   paso_madera: { files: F('paso_madera', 10), vol: 0.63, wet: 0.08, pitch: 0.1 },
   paso_crujido: { files: F('paso_crujido', 2), vol: 0.95, wet: 0.08, pitch: 0.12 },
   paso_tierra: { files: F('paso_tierra', 5), vol: 0.85, wet: 0.03, pitch: 0.1 },
+  hojas: { files: F('hojas', 4), vol: 1.15, wet: 0.06, pitch: 0.1, quiet: 1, lazy: 1 },  // plantas de los huertos al romperse (solo en las islas: se baja al sonar)
   paso_agua: { files: F('paso_agua', 4), vol: 1, wet: 0.08, pitch: 0.1 },
   paso_arroyo: { files: F('paso_arroyo', 8), vol: 0.9, wet: 0.08, pitch: 0.1 }, // arroyos de las islas de los cerezos
   paso_pesado: { files: F('paso_pesado', 3), vol: 1.4, wet: 0.2, pitch: 0.08 },
@@ -91,10 +92,11 @@ export const SFX_MIX = {
   parry: { pri: 2, fam: 'steel', duck: [0.6, 0.16] }, iai: { pri: 2, fam: 'steel', duck: [0.7, 0.14] }, block: { pri: 1, fam: 'steel' },
   unsheathe: { pri: 1, fam: 'steel' }, sheath: { pri: 1, fam: 'steel' },
   ready: { pri: 2, fam: 'mine' }, charge: { pri: 2, fam: 'mine' }, prize: { pri: 2, fam: 'mine', gap: 0.08 }, tap: { pri: 2, fam: 'mine' }, ally: { pri: 2, fam: 'mine' },
+  hojas: { pri: 0, fam: 'hoja', gap: 0.05 },
   hurt: { pri: 3, fam: 'alert', duck: [0.6, 0.2] }, omen: { pri: 3, fam: 'alert', duck: [0.7, 0.3] }, peril: { pri: 3, fam: 'alert', gap: 0.09, duck: [0.65, 0.22] },
   ...Object.fromEntries(PASOS.map((c) => [c, { pri: 0, fam: 'paso', gap: 0.07 }])), ...VOICE_CUES,
 };
-export const FAM_MAX = { air: 3, move: 3, hit: 6, big: 4, steel: 4, mine: 4, alert: 4, voz: 4, jefe: 2, paso: 3 };
+export const FAM_MAX = { air: 3, move: 3, hit: 6, big: 4, steel: 4, mine: 4, alert: 4, voz: 4, jefe: 2, paso: 3, hoja: 3 };
 export const VOICES = { phone: 16, pc: 24 };
 const FADE = 0.02;
 const isPhone = () => {
@@ -110,7 +112,7 @@ export const SFX_CATEGORIES = {
   ],
   move: [
     'dash', 'jump', 'land', 'skid', 'hook', 'zip', 'morph', 'ready', 'charge',
-    'peril', 'omen', 'prize', 'tap', 'ally', 'spell', ...PASOS,
+    'peril', 'omen', 'prize', 'tap', 'ally', 'spell', 'hojas', ...PASOS,
   ],
 };
 
@@ -227,14 +229,14 @@ export function createAudioEngine({ baseUrl = '', autoPrefetch = false, voices =
     });
   }
 
-  /* La voz de un bicho se baja la primera vez que hace falta y se queda. */
+  /* La voz de un bicho se baja la primera vez que hace falta y se queda. También un sonido suelto con lazy, por su nombre (need('hojas') al entrar en las islas). */
   const needed = {};
   const wanted = () => coreUrls.concat(...Object.keys(needed).map((b) => needed[b].urls));
   function need(kind) {
-    const b = VOZ[kind];
+    const solo = SFX_MANIFEST[kind] && SFX_MANIFEST[kind].lazy && !VOICE_CUES[kind], b = solo ? kind : VOZ[kind];
     if (!b) return Promise.resolve(false);
     if (needed[b] && (needed[b].ok || !AC)) return needed[b].ok || Promise.resolve(false);
-    const urls = allUrls.filter((u) => cuesOf[u].some((c) => c.startsWith(b + '_') && VOICE_CUES[c]));
+    const urls = allUrls.filter((u) => cuesOf[u].some((c) => (solo ? c === b : c.startsWith(b + '_') && VOICE_CUES[c])));
     needed[b] = { urls, ok: AC ? Promise.all(urls.map(decode)).then(() => true) : null };
     if (!AC) urls.forEach(fetchRaw);
     return needed[b].ok || Promise.resolve(false);

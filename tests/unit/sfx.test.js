@@ -110,6 +110,8 @@ describe('SRSFX real CC0 Foley audio library engine', () => {
       const core = new Set(SFX_CUES.filter((c) => !SFX_MANIFEST[c].lazy).flatMap((c) => SFX_MANIFEST[c].files));
       expect(st.decoded).toBe(core.size);
       for (const k in VOZ) await eng.need(k);
+      expect(eng.play('hojas')).toBe(false); // un sonido suelto con lazy no suena hasta pedirlo
+      await eng.need('hojas');
       await new Promise((r) => setTimeout(r, 20));
       expect(eng.stats().decoded).toBe(st.totalFiles);
 

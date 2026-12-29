@@ -643,7 +643,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/three-runtime.js?v=20261205a"></script>
 <script src="engine/physics.js?v=20261228a"></script>
 <script src="engine/gore-budget.js?v=20261206a"></script>
-<script src="engine/sfx.js?v=20261228c"></script>
+<script src="engine/sfx.js?v=20261229a"></script>
 <script src="engine/gpu-crowd.js?v=20261227a"></script>
 <script src="engine/procedural-locomotion.js?v=20261209a"></script>
 <script src="engine/anim-sample.js?v=20261225b"></script>
@@ -654,12 +654,12 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/ronin-motor.js?v=20261227a"></script>
 <script src="engine/bow.js?v=20261225a"></script>
 <script src="engine/gestures.js?v=20261225a"></script>
-<script src="engine/ink-vfx.js?v=20261228a"></script>
+<script src="engine/ink-vfx.js?v=20261229a"></script>
 <script src="engine/armas.js?v=20261227d"></script>
 <script src="engine/paper.js?v=20261226"></script>
 <script src="engine/mounts.js?v=20261227"></script>
 <script src="engine/worm-boss.js?v=20261227b"></script>
-<script src="models/inkstyle.js?v=20261205a"></script>
+<script src="models/inkstyle.js?v=20261229a"></script>
 <script src="anim-sync.js?v=20261224a"></script>
 <script src="models/zmodel.js?v=20261227a"></script>
 <script src="models/okami-pose.js?v=20261210a"></script>
@@ -667,11 +667,11 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="models/umibozu-pose.js?v=20261215a"></script>
 <script src="models/shuten-pose.js?v=20261215a"></script>
 <script src="engine/sumie-post.js?v=20261228a"></script>
-<script src="engine/mist.js?v=20261227d"></script>
+<script src="engine/mist.js?v=20261229a"></script>
 <script src="engine/net-link.js?v=20261229a"></script>
 <script src="engine/sala.js?v=20261228e"></script>
 <script src="engine/xr-table.js?v=20261227e"></script>
-<script src="engine/cerezos.js?v=20261227d"></script>
+<script src="engine/cerezos.js?v=20261229a"></script>
 <script src="engine/puerto.js?v=20261214a"></script>
 <script src="engine/fragua.js?v=20261215a"></script>
 <script src="engine/eclipse.js?v=20261215a"></script>
@@ -1047,7 +1047,10 @@ townVisual();
  une todo lo quieto en pocas mallas por celda (cerMerge), en vez de una llamada por pieza. Siempre es de día: con la noche de niebla encendida, aquí la niebla es clara (LOOKS con day en mist.js; nightOn).
  Entre las islas no hay suelo: el del juego sigue en 0, muy por debajo, y quien baja de CER.L.voidY ha caído (cerVoid). */
 let CEREZOS=null;const CLOUDP=[0xf2a9c4,0xe888ae,0xf6c3d6,0xdb6f9c];
-const CER={v:'20261227b',L:null,ready:false,fb:null,big:[],wh:null,near:34,far:122,petals:900,ink:{fog:0xe9e4de,hemi:0xfff6ec,hg:0x9c8f8a,sun:0xffe3bf,hi:.98,si:.86},raw:{fog:0xe3e6ea,hemi:0xfff3e6,hg:0x948aa0,sun:0xffd9a8,hi:.96,si:.95},
+const CER={v:'20261229a',L:null,ready:false,fb:null,big:[],wh:null,near:34,far:122,petals:900,
+ /* atardecer (29 dic 2026, a petición de Daniel): sol bajo y de lado, luz naranja y sombras lilas. sol = de dónde viene la luz, en metros desde ti: 30° de alto, sombras el doble de largas que antes */
+ sol:[-21.8,14,-10.6],nb:.09,/* con el sol tan bajo, sin esto los tejados salían rayados por su propia sombra */lo:[.80,.72,.98],hi:[1.1,.95,.74],/* con el estilo tinta: color de la sombra y de lo que da el sol (INKS.u.lo/hi) */
+ ink:{fog:0xecbd9f,hemi:0xecccd6,hg:0x7f6a8c,sun:0xffa14e,hi:.84,si:1.52},raw:{fog:0xe9b899,hemi:0xe6c6d8,hg:0x786690,sun:0xff9642,hi:.8,si:1.42},
  fall:.1,/* parte de la vida que quita caer */last:null,msg:0},
  CEU={t:{value:0},p:{value:new THREE.Vector3()},e:{value:new THREE.Vector3()},c:{value:new THREE.Vector3()}};
 /* piezas: tinta, ventana y el papel de los faroles encendido (color exacto LUZ de models/src/cerezos/malla.py) */
@@ -1079,7 +1082,7 @@ function cerCopa(core){const m=new THREE.MeshLambertMaterial({vertexColors:true,
    {float ra=(sd-.5)*2.4+sin(uT*1.35+sd*40.+fc.x*.4)*.1,vs=length(viewMatrix[0].xyz),k=cerHole(fc,uP,uE,step(.75,color.a));vec2 co=cd.xy*sz*.5*k;co=vec2(co.x*cos(ra)-co.y*sin(ra),co.x*sin(ra)+co.y*cos(ra));mvPosition.xy+=co*vs;mvPosition.z+=sz*.22*k*vs;gl_Position=k<.03?vec4(2.,2.,2.,1.):projectionMatrix*mvPosition;}
    vFW=fc;vFs=sd;vFg=0.;{float c=floor(fract(sd*7.31)*3.999);vFu=(vec2(mod(c,2.),floor(c*.5))+cd.xy*.49+.5)*.5;}`);
   sh.fragmentShader='varying vec3 vFW;varying float vFg;uniform vec3 uP,uE;\n'+(core?CER_HOLE:'uniform sampler2D uF;varying vec2 vFu;varying float vFs;\n')+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+(core?'if(cerHole(vFW,uP,uE,vFg)<.72+.16*sin(vFW.x*3.1+vFW.y*2.3)*sin(vFW.z*2.7))discard;':'vec4 fl=texture2D(uF,vFu);if(fl.g<.45)discard;'))
-   .replace('#include <color_fragment>','#include <color_fragment>\n'+(core?'':'{float t=fl.r;diffuseColor.rgb*=mix(vec3(.7,.6,.68),vec3(1.1,1.12,1.1),smoothstep(.12,.8,t));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.93,.94),smoothstep(.72,.98,t)*.28);}')+'\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.3,.24,.27);'/* luz que atraviesa los pétalos: la sombra queda rosa, no gris */)
+   .replace('#include <color_fragment>','#include <color_fragment>\n'+(core?'':'{float t=fl.r;diffuseColor.rgb*=mix(vec3(.7,.6,.68),vec3(1.1,1.12,1.1),smoothstep(.12,.8,t));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.93,.94),smoothstep(.72,.98,t)*.28);}')+'\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.34,.24,.36);'/* luz que atraviesa los pétalos: la sombra queda rosa, no gris */)
    /* las caras de atrás usan la normal de la bola, no la contraria: si no, media copa salía negra */.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
    /* seña para el filtro de tinta: el contorno, de su color (SUMIE_LEAF) */.replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 q=gl_FragColor.rgb;float m=max(1.,max(q.r,max(q.g,q.b)));gl_FragColor=vec4(mix(q/m,vec3(1.),min(.2,(m-1.)*.22)),.984);}')};/* a plena luz sigue rosa: se reparte el exceso en vez de quemarse a blanco */
  m.customProgramCacheKey=()=>'cercopa'+(core?1:0);return sumi(m,core?{rim:0,dry:.1,wash:.1}:{rim:0,dry:0,wash:.08})}
@@ -1092,6 +1095,8 @@ function cerHojas(L){const P=[],N=[],K=[],C=[],I=[];let sd=13;const r=()=>{sd=sd
     I.push(b,b+1,b+3,b,b+3,b+2)}}}
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));G.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(N),4,true));G.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(K),4,true));G.setAttribute('cd',new THREE.BufferAttribute(new Int8Array(C),4,true));G.setIndex(P.length/3>65535?new THREE.BufferAttribute(new Uint32Array(I),1):new THREE.BufferAttribute(new Uint16Array(I),1));G.computeBoundingSphere();G.boundingSphere.radius+=2;CER.nh=(CER.nh||0)+I.length/6;return G}
 function cerLook(hemi){const q=KGFX.ink?CER.ink:CER.raw;scene.fog.color.setHex(q.fog);BGC.setHex(q.fog);scene.fog.near=CER.near;scene.fog.far=CER.far;hemi.color.setHex(q.hemi);hemi.groundColor.setHex(q.hg);hemi.intensity=q.hi;sun.color.setHex(q.sun);sun.intensity=q.si;sunDisc.visible=false}
+/* de dónde viene el sol, escrito para los dibujos de la tarjeta gráfica: 2 = solo el rumbo, 3 = en el cielo (más bajo que la luz, casi en las nubes) */
+function cerSol(n){const[x,,z]=CER.sol,l=Math.hypot(x,z),f=v=>v.toFixed(3);return n===2?`vec2(${f(x/l)},${f(z/l)})`:`${f(x/l)},.2,${f(z/l)}`}
 function cerBuild(){const L=CER.L=SRCEREZOS.build(),G0=new THREE.Group(),rnd=(i=>()=>{i=i*16807%2147483647;return i/2147483647})(4242),rr=(a,b)=>a+rnd()*(b-a),C=h=>new THREE.Color(h);G0.name='CEREZOS';G0.visible=false;scene.add(G0);CEREZOS=G0;
  MAP_BOX[1]=[GROUND].concat(L.boxes);
  /* --- cajas provisionales hasta que llegan los modelos (y si no llegan) --- */
@@ -1100,33 +1105,34 @@ function cerBuild(){const L=CER.L=SRCEREZOS.build(),G0=new THREE.Group(),rnd=(i=
  /* --- mar de nubes: un plano muy abajo, pintado a la aguada (nubes crema sobre azul pálido) --- */
  {const M=new THREE.Mesh(new THREE.PlaneGeometry(460,460).rotateX(-Math.PI/2),new THREE.ShaderMaterial({depthWrite:false,uniforms:{t:CEU.t,sOn:INKS.u.on,sQ:SUMI_U.q},vertexShader:'varying vec2 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}',
    fragmentShader:'varying vec2 vP;uniform float t,sOn,sQ;'+SUMI_N+'void main(){vec2 q=vP*.034+vec2(t*.006,t*.0025);float a=sN(vec3(q,t*.008)),b=sN(vec3(q*2.3+a*1.3,3.)),c=sQ>.5?sN(vec3(q*6.1+b*1.5,7.)):.5,v=a*.56+b*.32+c*.12;'+
-    'vec3 k=mix(vec3(.66,.79,.87),vec3(.80,.87,.90),smoothstep(.3,.46,v));k=mix(k,vec3(.93,.90,.88),smoothstep(.45,.5,v));k=mix(k,vec3(.985,.955,.915),smoothstep(.55,.61,v));'+
-    'if(sOn>.5){float e=smoothstep(.016,.0,abs(v-.475))*smoothstep(.35,.6,c);k=mix(k,vec3(.52,.55,.63),e*.55);k*=.97+.06*sN(vec3(vP*1.4,1.));}'+
-    'float r=length(vP);k=mix(k,vec3(.93,.90,.87),smoothstep(70.,190.,r));gl_FragColor=vec4(k,1.);}'}));M.position.y=-16;M.renderOrder=-9;M.frustumCulled=false;G0.add(M)}
- /* --- cielo: solo se ve en la mesa y en las cinemáticas; el alba, azul arriba y melocotón en el horizonte --- */
+    'vec3 k=mix(vec3(.55,.52,.70),vec3(.74,.62,.74),smoothstep(.3,.46,v));k=mix(k,vec3(.94,.74,.70),smoothstep(.45,.5,v));k=mix(k,vec3(1.,.86,.70),smoothstep(.55,.61,v));'+
+    'if(sOn>.5){float e=smoothstep(.016,.0,abs(v-.475))*smoothstep(.35,.6,c);k=mix(k,vec3(.50,.40,.56),e*.55);k*=.97+.06*sN(vec3(vP*1.4,1.));}'+
+    'float r=length(vP);k=mix(k,mix(vec3(.95,.79,.72),vec3(1.,.78,.52),smoothstep(-.1,1.,dot(vP/max(r,1.),'+cerSol(2)+'))),smoothstep(70.,190.,r));gl_FragColor=vec4(k,1.);}'}));M.position.y=-16;M.renderOrder=-9;M.frustumCulled=false;G0.add(M)}
+ /* --- cielo: solo se ve en la mesa y en las cinemáticas; atardecer: añil arriba, lila y melocotón hacia el horizonte y el sol del lado de donde viene la luz --- */
  {const sky=new THREE.Mesh(new THREE.SphereGeometry(180,20,14),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{sOn:INKS.u.on},vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'varying vec3 vP;uniform float sOn;'+SUMI_N+'void main(){vec3 d=normalize(vP);float h=d.y,n=sN(d*vec3(3.,9.,3.)),m=sN(d*vec3(9.,26.,9.)+n);vec3 k=mix(vec3(.985,.90,.79),vec3(.72,.85,.91),smoothstep(-.02,.42,h+(n-.5)*.12));float cl=smoothstep(.52,.6,n*.65+m*.35)*(1.-smoothstep(.45,.8,h));k=mix(k,vec3(.985,.95,.9),cl*.85);'+
-    'float s=max(0.,dot(d,normalize(vec3(.62,.2,.76))));k+=vec3(.22,.13,.03)*pow(s,10.);gl_FragColor=vec4(k,1.);}'}));sky.renderOrder=-10;sky.frustumCulled=false;G0.add(sky);CER.sky=G0.userData.sky=sky}
+   fragmentShader:'varying vec3 vP;uniform float sOn;'+SUMI_N+'void main(){vec3 d=normalize(vP);float h=d.y,n=sN(d*vec3(3.,9.,3.)),m=sN(d*vec3(9.,26.,9.)+n);float s=max(0.,dot(d,normalize(vec3('+cerSol(3)+'))));vec3 k=mix(mix(vec3(.96,.76,.70),vec3(1.,.74,.42),pow(s,3.)),vec3(.80,.62,.76),smoothstep(-.02,.26,h+(n-.5)*.12));k=mix(k,vec3(.46,.48,.70),smoothstep(.2,.75,h));float cl=smoothstep(.52,.6,n*.65+m*.35)*(1.-smoothstep(.45,.8,h));k=mix(k,mix(vec3(.93,.70,.70),vec3(1.,.80,.52),pow(s,2.)),cl*.85);'+
+    'k+=vec3(.30,.16,.02)*pow(s,14.);k=mix(k,vec3(1.,.90,.66),smoothstep(.9925,.9945,s));gl_FragColor=vec4(k,1.);}'}));sky.renderOrder=-10;sky.frustumCulled=false;G0.add(sky);CER.sky=G0.userData.sky=sky}
  /* --- nubes de pincel entre las islas y espuma al pie de las cascadas: carteles que miran a la cámara, 1 llamada --- */
  {const cv=document.createElement('canvas');cv.width=cv.height=128;const x2=cv.getContext('2d');x2.globalCompositeOperation='lighten';for(const[X,Y,w]of[[58,50,27],[36,64,21],[84,60,23],[18,80,15],[106,78,17],[44,42,15],[74,38,17],[96,50,12],[62,82,26],[38,86,18],[88,86,20]]){const g=x2.createRadialGradient(X,Y,w*.35,X,Y,w);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x2.fillStyle=g;x2.fillRect(0,0,128,128)}
   const N=[];for(let i=0;i<104;i++){const a=rr(0,6.283),R=i<34?rr(0,34):rr(36,96),x=Math.cos(a)*R,z=Math.sin(a)*R,d=L.depth(x,z);N.push([x,d>-3?rr(-13,-9):rr(-9,1.5),z,rr(11,24)])}
   for(const f of L.falls)if(f.y0<0)for(let i=0;i<3;i++)N.push([f.x+rr(-1,1),rr(-3.6,-1.6),f.z-f.o-rr(0,1),rr(4,6.5)]);else for(let i=0;i<2;i++)N.push([f.x+rr(-.7,.7),f.y0+.1,f.z-f.o-.25,rr(.9,1.4)]);
+  for(const w of L.wheels)for(const e of[-1,0,1])N.push([w.x+e*.55,w.y-1.02,w.z-1.15-rr(0,.35),rr(.7,1.05)],[w.x+e*.5,w.y+.95,w.z+1.05,rr(.5,.75)]);/* espuma donde el agua entra y sale de la rueda */
   const g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1);g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);g.setAttribute('cp',new THREE.InstancedBufferAttribute(new Float32Array(N.flat()),4));g.instanceCount=N.length;
   const M=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:CEU.t,map:{value:new THREE.CanvasTexture(cv)},sOn:INKS.u.on},vertexShader:'attribute vec4 cp;uniform float uT;varying vec2 vU;varying float vD;void main(){vU=vec2(fract(cp.w*7.)>.5?uv.x:1.-uv.x,uv.y);vec3 p=cp.xyz;if(cp.w>8.){p.x+=sin(uT*.05+cp.z)*3.;p.y+=sin(uT*.16+cp.x)*.5;}else p.y+=sin(uT*1.7+cp.x*3.)*.08;vec4 v=viewMatrix*vec4(p,1.);v.xy+=position.xy*cp.w*vec2(1.,.62);vD=-v.z;gl_Position=projectionMatrix*v;}',
-   fragmentShader:'uniform sampler2D map;uniform float sOn;varying vec2 vU;varying float vD;void main(){float a=texture2D(map,vU).a,u=smoothstep(.2,.75,vU.y),f=smoothstep(3.,9.,vD);vec3 c=mix(vec3(.80,.84,.90),vec3(.99,.965,.93),sOn>.5?step(.5,u+(a-.6)*.4):u);if(sOn>.5){if(a<.3)discard;float l=1.-smoothstep(.35,.4,a);gl_FragColor=vec4(mix(c,vec3(.5,.52,.6),l*.6),.94*f);return;}gl_FragColor=vec4(c,a*.85*f);}'}));M.frustumCulled=false;M.renderOrder=-2;G0.add(M);CER.puffs=M}
+   fragmentShader:'uniform sampler2D map;uniform float sOn;varying vec2 vU;varying float vD;void main(){float a=texture2D(map,vU).a,u=smoothstep(.2,.75,vU.y),f=smoothstep(3.,9.,vD);vec3 c=mix(vec3(.80,.68,.80),vec3(1.,.88,.76),sOn>.5?step(.5,u+(a-.6)*.4):u);if(sOn>.5){if(a<.3)discard;float l=1.-smoothstep(.35,.4,a);gl_FragColor=vec4(mix(c,vec3(.52,.42,.56),l*.6),.94*f);return;}gl_FragColor=vec4(c,a*.85*f);}'}));M.frustumCulled=false;M.renderOrder=-2;G0.add(M);CER.puffs=M}
  /* --- agua: arroyos y cascadas en una malla. uv.x a lo ancho, uv.y en metros río abajo; fz = cuánto se deshace en bruma --- */
  {const p=[],u=[],f=[],ix=[],strip=(x0,x1,Q)=>{const o=p.length/3;let l=0;Q.forEach(([y,z,k],i)=>{if(i)l+=Math.hypot(y-Q[i-1][0],z-Q[i-1][1]);for(const e of[0,1]){p.push(e?x1:x0,y,z);u.push(e,l);f.push(k)}if(i){const a=o+i*2;ix.push(a-2,a-1,a,a-1,a+1,a)}})};
   for(const b of L.brooks)strip(b.x0,b.x1,[[b.y,b.z1,0],[b.y,b.z0,0]]);
   for(const c of L.falls){const Q=[],H=c.y1-c.y0;for(let i=0;i<=12;i++){const t=i/12;Q.push([c.y1-H*t*t,c.z+.12-c.o*(1-Math.pow(1-Math.min(1,t*1.6),2))-(i?.1:0),c.y0<0?Math.max(0,(t*t-.45)/.55):0])}strip(c.x-c.w/2,c.x+c.w/2,Q)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('fz',new THREE.Float32BufferAttribute(f,1));g.setIndex(ix);
   const M=new THREE.Mesh(g,new THREE.ShaderMaterial({clipping:true/* en la Mesa AR se corta en el borde, como todo */,transparent:true,depthWrite:false/* si no, el filtro de tinta le ponía un marco negro a la bruma de abajo */,side:THREE.DoubleSide,uniforms:{uT:CEU.t,sOn:INKS.u.on},vertexShader:'attribute float fz;varying vec2 vU;varying float vF;varying vec3 vW;\n#include <clipping_planes_pars_vertex>\nvoid main(){vU=uv;vF=fz;vW=position;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;\n#include <clipping_planes_vertex>\n}',
-   fragmentShader:'uniform float uT,sOn;varying vec2 vU;varying float vF;varying vec3 vW;\n#include <clipping_planes_pars_fragment>\n'+SUMI_N+'void main(){\n#include <clipping_planes_fragment>\nfloat v=vU.y-uT*2.4,n=sN(vec3(vU.x*7.,v*.55,1.)),m=sN(vec3(vU.x*17.,v*1.3,4.)),e=min(vU.x,1.-vU.x)*2.;vec3 k=mix(vec3(.45,.66,.76),vec3(.70,.86,.91),smoothstep(.3,.62,n));k=mix(k,vec3(.98,.98,.96),smoothstep(.6,.68,m*.55+n*.45));k=mix(k,vec3(.97),smoothstep(.26,.1,e+(n-.5)*.2)*.8);if(sOn>.5)k=mix(k,vec3(.25,.33,.42),smoothstep(.03,.0,abs(n*.6+m*.4-.42))*.45);k=mix(k,vec3(.985,.965,.93),vF*.8);gl_FragColor=vec4(k,(1.-smoothstep(.35,1.,vF+(m-.5)*.5))*.96);}'}));M.renderOrder=1;G0.add(M);CER.water=M}
+   fragmentShader:'uniform float uT,sOn;varying vec2 vU;varying float vF;varying vec3 vW;\n#include <clipping_planes_pars_fragment>\n'+SUMI_N+'void main(){\n#include <clipping_planes_fragment>\nfloat v=vU.y-uT*2.4,n=sN(vec3(vU.x*7.,v*.55,1.)),m=sN(vec3(vU.x*17.,v*1.3,4.)),e=min(vU.x,1.-vU.x)*2.;vec3 k=mix(vec3(.34,.52,.68),vec3(.66,.74,.84),smoothstep(.3,.62,n));k=mix(k,vec3(1.,.90,.76),smoothstep(.6,.68,m*.55+n*.45));k=mix(k,vec3(1.,.93,.84),smoothstep(.26,.1,e+(n-.5)*.2)*.8);if(sOn>.5)k=mix(k,vec3(.27,.26,.42),smoothstep(.03,.0,abs(n*.6+m*.4-.42))*.45);k=mix(k,vec3(1.,.88,.76),vF*.8);gl_FragColor=vec4(k,(1.-smoothstep(.35,1.,vF+(m-.5)*.5))*.96);}'}));M.renderOrder=1;G0.add(M);CER.water=M}
  /* --- luz de los faroles --- */
  {const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gd=x.createRadialGradient(32,32,2,32,32,32);gd.addColorStop(0,'rgba(255,214,140,.6)');gd.addColorStop(.4,'rgba(255,186,110,.18)');gd.addColorStop(1,'rgba(255,160,90,0)');x.fillStyle=gd;x.fillRect(0,0,64,64);
   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(L.lamps.flatMap(q=>q.slice(0,3)),3));const pt=new THREE.Points(pg,new THREE.PointsMaterial({map:new THREE.CanvasTexture(cv),size:2.4,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));pt.frustumCulled=false;G0.add(pt)}
  /* --- lluvia de pétalos en la tarjeta gráfica: giran, se mecen y vuelven a salir alrededor de la cámara (0 CPU) --- */
  {const n=CER.petals,g=new THREE.InstancedBufferGeometry(),sh=new THREE.Shape();sh.moveTo(-.1,0);sh.quadraticCurveTo(0,.075,.1,.012);sh.lineTo(.085,0);sh.lineTo(.1,-.012);sh.quadraticCurveTo(0,-.075,-.1,0);const q=new THREE.ShapeGeometry(sh,3);g.index=q.index;g.setAttribute('position',q.attributes.position);const a=new Float32Array(n*4),c=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*4]=rnd()*40;a[i*4+1]=rnd()*22;a[i*4+2]=rnd()*40;a[i*4+3]=rnd();const k=C(CLOUDP[(rnd()*4)|0]);c[i*3]=k.r;c[i*3+1]=k.g;c[i*3+2]=k.b}g.setAttribute('seed',new THREE.InstancedBufferAttribute(a,4));g.setAttribute('pc',new THREE.InstancedBufferAttribute(c,3));g.instanceCount=n;
-  const M=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uT:CEU.t,uC:CEU.c},vertexShader:'attribute vec4 seed;attribute vec3 pc;uniform float uT;uniform vec3 uC;varying vec3 vC;void main(){float w=seed.w;vec3 p=seed.xyz;p.y-=uT*(.7+w*.9);p.x+=uT*(.5+w*.5)+sin(uT*(.8+w)+w*40.)*.9;p.z+=cos(uT*(.7+w)+w*25.)*.8;vec3 o=uC-vec3(20.,9.,20.);p=o+mod(p-o,vec3(40.,22.,40.));float a=uT*(1.5+w*3.)+w*30.;vec3 q=position*(.8+w*.9);q=vec3(q.x*cos(a),q.y*cos(a*.7+w*9.),q.x*sin(a)+q.y*sin(a*.7+w*9.));vC=pc*(.86+.18*sin(a));gl_Position=distance(p,cameraPosition)<5.?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p+q,1.);}',fragmentShader:'varying vec3 vC;void main(){gl_FragColor=vec4(vC,.984);}'}));M.frustumCulled=false;G0.add(M);CER.pet=M}
+  const M=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uT:CEU.t,uC:CEU.c},vertexShader:'attribute vec4 seed;attribute vec3 pc;uniform float uT;uniform vec3 uC;varying vec3 vC;void main(){float w=seed.w;vec3 p=seed.xyz;p.y-=uT*(.7+w*.9);p.x+=uT*(.5+w*.5)+sin(uT*(.8+w)+w*40.)*.9;p.z+=cos(uT*(.7+w)+w*25.)*.8;vec3 o=uC-vec3(20.,9.,20.);p=o+mod(p-o,vec3(40.,22.,40.));float a=uT*(1.5+w*3.)+w*30.;vec3 q=position*(.8+w*.9);q=vec3(q.x*cos(a),q.y*cos(a*.7+w*9.),q.x*sin(a)+q.y*sin(a*.7+w*9.));vC=pc*vec3(1.02,.92,.88)*(.86+.18*sin(a));gl_Position=distance(p,cameraPosition)<5.?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p+q,1.);}',fragmentShader:'varying vec3 vC;void main(){gl_FragColor=vec4(vC,.984);}'}));M.frustumCulled=false;G0.add(M);CER.pet=M}
  /* islas pequeñas del fondo: solo dibujo */
  CER.farP=[];for(let i=0;i<13;i++){const a=i/13*6.283+rr(-.16,.16),D=rr(60,104),s=rr(1,2.7);CER.farP.push({n:i%3?'islote_a':'islote_b',x:Math.cos(a)*D,y:rr(-7,9),z:Math.sin(a)*D,r:0,ry:rr(0,6.28),rx:0,s:[s,s*rr(.85,1.15),s],far:1})}
  cerLoad(G0,L)}
@@ -1149,11 +1155,12 @@ const CER_VEIL=/^(casa_|choza|cabana|salon|pagoda5|mirador|torii|puesto_|torre)/
 function cerLoad(G0,L){if(!THREE.GLTFLoader)return;
  new THREE.GLTFLoader().load('models/cerezos/cerezos.glb?v='+CER.v,gl=>{const M={},raw={},solid=cerMat({rim:.28,dry:.4,wash:.2,cut:1}),land=cerMat({rim:0,dry:.2,wash:.12,stain:.26,cut:1}),copa=cerCopa(1),hoja=cerCopa(),B={},jobs=[],out=[];gl.scene.traverse(o=>{if(o.isMesh)raw[o.name]=o});CER.names=new Set(Object.keys(raw));
   const get=n=>{if(!M[n]&&raw[n]){M[n]=cerPiece(raw[n]);const h=n.endsWith('~copa')&&CERH[n.split('~')[0]];if(h&&h[0]>1.2)M[n].A=128}return M[n]||null},cell=p=>p.far?'f'+(p.x>0?1:0)+(p.z>0?1:0):clamp(Math.floor((p.x+39)/19.5),0,3)+'_'+clamp(Math.floor((p.z+39)/19.5),0,3);
-  for(const p of L.P.concat(CER.farP))for(const[n,k]of[[p.n,'s'],[p.n+'~copa','c']])if(raw[n]){const q=k+cell(p);(B[q]=B[q]||[]).push([n,p])}
+  for(const p of L.P.concat(CER.farP))for(const[n,k]of[[p.n,'s'],[p.n+'~copa','c']])if(raw[n]&&n!=='rueda'){const q=k+cell(p);(B[q]=B[q]||[]).push([n,p])}
   for(const I of L.isles)jobs.push(()=>{const Q=new THREE.Mesh(cerMerge([[get('isla_'+I.id),null]]),land);Q.receiveShadow=true;out.push(Q)});
   for(const q in B)jobs.push(()=>{const c=q[0]==='c',Q=new THREE.Mesh(cerMerge(B[q].map(([n,p])=>[get(n),p])),c?copa:solid);Q.castShadow=q[1]!=='f';Q.receiveShadow=!c;Q.userData.copa=c;out.push(Q)});
   for(const q in B)if(q[0]==='c'){const H=B[q].map(([n,p])=>[n,p,CERH[n.split('~')[0]]]).filter(h=>h[2]);if(H.length)jobs.push(()=>{const Q=new THREE.Mesh(cerHojas(H.map(([n,p,h])=>[get(n),p,h])),hoja);Q.userData.copa=Q.userData.hoja=true;out.push(Q)})}
   if(raw.rueda)jobs.push(()=>{const I=new THREE.InstancedMesh(cerMerge([[get('rueda'),null]]),solid,L.wheels.length);I.castShadow=I.receiveShadow=true;I.frustumCulled=false;CER.wh=I;out.push(I)});
+  if(raw.col)jobs.push(()=>huMeshes(get,out));
   jobs.push(()=>{L.veils=[];for(const p of L.P)if(CER_VEIL.test(p.n)&&M[p.n]){const g=M[p.n],b=[1e9,1e9,-1e9,-1e9,0];for(let i=0;i<g.n;i++){const x=g.P[i*3],z=g.P[i*3+2],c=[1,0,-1,0][p.r],s=[0,1,0,-1][p.r],u=x*c+z*s,w=-x*s+z*c;b[0]=Math.min(b[0],u);b[1]=Math.min(b[1],w);b[2]=Math.max(b[2],u);b[3]=Math.max(b[3],w);b[4]=Math.max(b[4],g.P[i*3+1])}L.veils.push({x0:p.x+b[0],x1:p.x+b[2],z0:p.z+b[1],z1:p.z+b[3],y0:p.y+1.9,y1:p.y+b[4]*.92})}
    for(const Q of out)G0.add(Q);CER.big=out;CER.fb.visible=false;CER.ready=true;if(typeof inkScan==='function')inkScan()});
   /* por tandas, para no parar el juego mientras se unen las mallas */
@@ -1194,10 +1201,59 @@ function cerStep(){const L=CER.L,V=L.voidY;
  if(tick%20===0){P.embN=!P.vault&&!P.grap&&!P.ride&&!P.carried&&!P.fly&&boxAt(P.x-P.r+.05,P.y+.05,P.z-P.r+.05,P.x+P.r-.05,P.y+P.h-.05,P.z+P.r-.05)?(P.embN||0)+1:0;if(P.embN>1&&CER.last){P.embN=0;P.x=CER.last[0];P.y=CER.last[1]+.02;P.z=CER.last[2];P.vx=P.vy=P.vz=0}}
  if(!SIEGE.cl)/* quién cae lo dice el anfitrión */for(const e of zs){if(!e.alive||e.rp||e.sea||FLYK[e.kind]&&e.y>1)continue;const q=e.inRag?e.inRag.pts[3]:e;if(q.y<V){if(e.inRag){e.x=q.x;e.y=q.y;e.z=q.z}cerKill(e)}}
  /* lo que se quede sobre el vacío (armas, orbes, cofres) vuelve a tierra */
- if(tick%15===0){for(const A of[LOOT,CHESTS])for(const o of A)if(o.y<V){const q=L.pull(o.x,o.z,1);o.x=q[0];o.z=q[1];o.y=L.floorAt(q[0],q[1]);if(o.g)o.g.position.set(o.x,o.y,o.z)}}}
-function cerReset(){CER.last=null;CER.msg=0}
-function cerDraw(){CEU.t.value=performance.now()/1000%3600;CEU.c.value.set(camTX,camTY,camTZ);CEU.e.value.copy(camera.position);if(P)CEU.p.value.set(P.x,P.y+1,P.z);SUMI_U.q.value=quality>0?1:0;CER.sky.position.copy(camera.position);
- if(CER.wh){CER.L.wheels.forEach((w,i)=>{_cq.setFromAxisAngle(_cu,CEU.t.value*.8*w.d);CER.wh.setMatrixAt(i,_cw.compose(_cv.set(w.x,w.y,w.z),_cq,_c1))});CER.wh.instanceMatrix.needsUpdate=true}}
+ if(tick%15===0){for(const A of[LOOT,CHESTS])for(const o of A)if(o.y<V){const q=L.pull(o.x,o.z,1);o.x=q[0];o.z=q[1];o.y=L.floorAt(q[0],q[1]);if(o.g)o.g.position.set(o.x,o.y,o.z)}}
+ huStep()}
+function cerReset(){CER.last=null;CER.msg=0;HU.run=0}
+function cerDraw(){if(HU.run!==RUN)huLoad();CEU.t.value=performance.now()/1000%3600;CEU.c.value.set(camTX,camTY,camTZ);CEU.e.value.copy(camera.position);if(P)CEU.p.value.set(P.x,P.y+1,P.z);SUMI_U.q.value=quality>0?1:0;CER.sky.position.copy(camera.position);
+ if(CER.wh){CER.L.wheels.forEach((w,i)=>{_cq.setFromAxisAngle(_cu,CEU.t.value*1.15*w.d);CER.wh.setMatrixAt(i,_cw.compose(_cv.set(w.x,w.y,w.z),_cq,_c1))});CER.wh.instanceMatrix.needsUpdate=true}}
+/* ===== HUERTOS DE LAS ISLAS (29 dic 2026, a petición de Daniel) =====
+ Las plantas salen de CER.L.crops (src/engine/cerezos.js) y se rompen al pisarlas o con cualquier golpe tuyo: saltan hojas y queda la planta rota. Los enemigos no las rompen.
+ Romperlas todas da un cofre de oro, una vez por partida. Lo roto va en RUN.hu (b = plantas rotas en hexadecimal, c = cofre dado, s = aviso visto) y se guarda con la partida.
+ Entre amigos (Asedio) lo roto se comparte (mensaje 'hu') y cada uno recibe su cofre. */
+const HU={run:0,dead:new Uint8Array(0),left:0,bed:[],mesh:{},box:null,nw:0,snd:-9,tx:0,txT:-9,px:0,pz:0,fx:0,
+ foot:.4,dash:.75,/* lo que pisas andando y con el dash, en metros */up:1.05,/* cuánto por encima de la planta vale un golpe */hint:8,/* con tan pocas en pie, brillan */
+ leaf:[4,7,9],/* hojas por planta según la calidad */cap:64,/* hojas nuevas por paso */
+ k:{col:{l:[[.36,.55,.24],[.56,.72,.36],[.82,.9,.6]]},calabaza:{l:[[.34,.52,.24],[.5,.66,.3]],r:[[.93,.5,.12],[1,.68,.26]],rn:6},maiz:{l:[[.4,.56,.24],[.66,.76,.36]],r:[[1,.82,.3]],rn:4},
+  arroz:{l:[[.86,.7,.3],[.98,.86,.5]],dry:1},nabo:{l:[[.32,.54,.24],[.58,.76,.34]],r:[[.97,.95,.88]],rn:2}}};
+const _cy=new THREE.Vector3(0,1,0),_c2=new THREE.Vector3();
+const huHas=(h,i)=>parseInt(h[i>>2]||'0',16)>>(i&3)&1;
+function huHex(){let t='';for(let i=0;i<HU.dead.length;i+=4){let v=0;for(let b=0;b<4;b++)if(HU.dead[i+b])v|=1<<b;t+=v.toString(16)}return t}
+/* una malla por planta y otra para su versión rota; se mecen y se apartan de ti en la tarjeta gráfica */
+function huMeshes(get,out){const m=cerMat({rim:.16,dry:.3,wash:.18,cut:1}),ob=m.onBeforeCompile,key=m.customProgramCacheKey(),C=CER.L.crops,N={};
+ m.onBeforeCompile=function(sh,q){ob.call(this,sh,q);sh.uniforms.huT=CEU.t;sh.uniforms.huP=CEU.p;sh.vertexShader='uniform float huT;uniform vec3 huP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 b=instanceMatrix[3].xyz;float k=max(0.,transformed.y);vec2 w=vec2(sin(huT*1.7+b.x*.9+b.z*.7),cos(huT*1.3+b.x*.6-b.z*.4))*.05*k,d=b.xz-huP.xz;float l=length(d);w+=d/max(l,.1)*smoothstep(1.35,.35,l)*.36*k*step(abs(huP.y-1.-b.y),1.);transformed.xz+=(transpose(mat3(instanceMatrix))*vec3(w.x,0.,w.y)).xz;}')};
+ m.customProgramCacheKey=()=>key+'|hu';for(const c of C){c.m=N[c.k]|0;N[c.k]=c.m+1}
+ for(const k in N)HU.mesh[k]=[k,k+'_r'].map(n=>{const I=new THREE.InstancedMesh(cerMerge([[get(n),null]]),m,N[k]);I.castShadow=n===k;I.receiveShadow=true;I.frustumCulled=false;out.push(I);return I});
+ huPaint()}
+function huSet(i){const c=CER.L.crops[i],m=HU.mesh[c.k],d=HU.dead[i];if(!m)return;_cq.setFromAxisAngle(_cy,c.ry);_cv.set(c.x,c.y,c.z);
+ m[0].setMatrixAt(c.m,_cw.compose(_cv,_cq,_c2.setScalar(d?0:c.s)));m[1].setMatrixAt(c.m,_cw.compose(_cv,_cq,_c2.setScalar(d?c.s:0)));m[0].instanceMatrix.needsUpdate=m[1].instanceMatrix.needsUpdate=true}
+function huPaint(){for(let i=0;i<HU.dead.length;i++)huSet(i)}
+/* al cambiar de partida o de mapa: lo roto sale de la partida */
+function huLoad(){if(window.SRSFX&&SRSFX.need)SRSFX.need('hojas');const L=CER.L,C=L.crops,h=RUN&&RUN.hu&&RUN.hu.b||'';HU.run=RUN;HU.dead=new Uint8Array(C.length);HU.left=0;HU.nw=HU.tx=0;HU.bed=new Array(L.beds).fill(0);
+ if(!HU.box){HU.box=[1e9,1e9,-1e9,-1e9];for(const c of C){HU.box[0]=Math.min(HU.box[0],c.x);HU.box[1]=Math.min(HU.box[1],c.z);HU.box[2]=Math.max(HU.box[2],c.x);HU.box[3]=Math.max(HU.box[3],c.z)}}
+ C.forEach((c,i)=>{if(huHas(h,i))HU.dead[i]=1;else{HU.left++;HU.bed[c.b]++}});huPaint()}
+const huNear=(x,z,r)=>MAP===1&&HU.left>0&&HU.run===RUN&&x>HU.box[0]-r&&x<HU.box[2]+r&&z>HU.box[1]-r&&z<HU.box[3]+r;
+function huBreak(i,vx,vz){if(HU.dead[i])return;const c=CER.L.crops[i],K=HU.k[c.k],R=SRINK.rnd,top=c.h*c.s;HU.dead[i]=1;HU.left--;HU.bed[c.b]--;HU.nw=HU.tx=1;huSet(i);
+ if(Math.hypot(c.x-P.x,c.z-P.z)>24)return;const v=Math.hypot(vx,vz),f=v>5?5/v:1;vx*=f;vz*=f;
+ for(let n=HU.leaf[quality]||7;n>0&&HU.fx<HU.cap;n--){HU.fx++;const a=R(0,6.283),q=R(.4,1.9);addP({k:'l',nl:1,cl:K.dry?(R(0,1)<.6?IK.brizna:IK.hoja3):[IK.hoja,IK.hoja2,IK.hoja3][R(0,3)|0],sq:0,tw:R(4,8),x:c.x+Math.sin(a)*.12,y:c.y+R(.1,.35+top*.6),z:c.z+Math.cos(a)*.12,vx:Math.sin(a)*q+vx*R(.4,1),vy:R(2.2,5),vz:Math.cos(a)*q+vz*R(.4,1),gy:c.y+R(.01,.05),ph:0,sd:R(0,6.3),av:R(-5,5),life:R(1.5,2.5),max:2.5,size:K.dry?R(.13,.19):R(.1,.17),c:pick(K.l)})}
+ if(K.r)for(let n=quality?K.rn:2;n>0;n--){const a=R(0,6.283),q=R(.8,2.4);addP({k:'r',nl:1,x:c.x,y:c.y+.25,z:c.z,vx:Math.sin(a)*q+vx*.5,vy:R(2.5,4.6),vz:Math.cos(a)*q+vz*.5,life:.9,max:.9,size:R(.05,.1),av:R(-9,9),c:pick(K.r)})}
+ if(time-HU.snd>.055||time<HU.snd){HU.snd=time;sfx('hojas',{vol:R(.75,1),rate:R(.92,1.12)})}}
+/* rompe lo que quede a menos de r; vale desde la tierra hasta HU.up por encima de la planta */
+function huAt(x,y,z,r,arc){if(!huNear(x,z,r))return;const C=CER.L.crops;for(let i=0;i<C.length;i++){if(HU.dead[i])continue;const c=C[i],dx=c.x-x,dz=c.z-z,d=dx*dx+dz*dz;if(d>r*r||y<c.y-.9||y>c.y+c.h*c.s+HU.up||arc&&!arc(Math.atan2(dx,dz)))continue;const l=Math.sqrt(d)||1;huBreak(i,dx/l*3,dz/l*3)}}
+/* lo mismo a lo largo de una hoja o del camino de un disparo */
+function huSeg(a,b,r,vx,vz){if(!huNear((a[0]+b[0])/2,(a[2]+b[2])/2,r+Math.hypot(b[0]-a[0],b[2]-a[2])/2))return;const C=CER.L.crops,ux=b[0]-a[0],uz=b[2]-a[2],l=ux*ux+uz*uz||1e-6;
+ for(let i=0;i<C.length;i++){if(HU.dead[i])continue;const c=C[i],t=clamp(((c.x-a[0])*ux+(c.z-a[2])*uz)/l,0,1),y=a[1]+(b[1]-a[1])*t;if(Math.hypot(a[0]+ux*t-c.x,a[2]+uz*t-c.z)<r&&y>c.y-.9&&y<c.y+c.h*c.s+HU.up)huBreak(i,vx||0,vz||0)}}
+/* ¿hay premio? en la partida, el Asedio y el dojo; en la Cacería las plantas solo se rompen */
+const huPrize=()=>KS.on&&(chOn()||!!TRAIN&&!TRAIN.mp&&!NET.on);
+function huStep(){if(HU.run!==RUN)huLoad();HU.fx=0;const L=CER.L,vx=(P.x-HU.px)/DT,vz=(P.z-HU.pz)/DT;HU.px=P.x;HU.pz=P.z;
+ if(!P.dead&&!P.fly&&!P.ride&&!P.carried&&!P.crane&&!P.grap){const r=P.dashT>0?HU.dash:HU.foot;if(huNear(P.x,P.z,r)){const C=L.crops;for(let i=0;i<C.length;i++){const c=C[i];if(!HU.dead[i]&&P.y<c.y+.4&&P.y>c.y-.6&&Math.hypot(c.x-P.x,c.z-P.z)<r)huBreak(i,vx*.4,vz*.4)}}}
+ if(quality&&tick%3===0)for(const w of L.wheels)if(Math.hypot(w.x-P.x,w.z-P.z)<15){const R=SRINK.rnd,t=tick%2;addP({k:'s',x:w.x+R(-.6,.6),y:w.y+(t?-.95:R(.2,1)),z:w.z+(t?-1.1:1.2),vx:R(-.9,.9),vy:R(.8,2.2),vz:t?R(-1.8,-.5):R(-.4,.9),life:.45,max:.45,size:R(.06,.11),c:[.84,.93,.97]})}/* salpicaduras de las ruedas */
+ if(HU.nw&&RUN){HU.nw=0;const S=RUN.hu||(RUN.hu={b:'',c:0,s:0}),was=S.n|0,n=HU.bed.filter(v=>!v).length;S.b=huHex();S.n=n;
+  if(huPrize()&&!S.c){if(!S.s){S.s=1;banner('🌱 Rompe todos los huertos: hay premio')}if(n>was){kgNum([P.x,P.y+2.5,P.z],'🌱 '+n+'/'+L.beds,1.5,'#c9ec86');kgVib([20,30,20])}
+   if(!HU.left){S.c=1;const q=cerSpot(2.2,4.4,.75,CHESTS);q?chestSpawn(q[0],q[1],true,false,q[2]):chestSpawn(null,null,true);if(q)ring([q[0],q[2],q[1]],2.2,.5);banner('🌾 ¡Huertos arrasados! Un cofre de oro para ti');kgVib([30,40,80],true)}}}
+ if(HU.left&&HU.left<=HU.hint&&tick%22===0&&RUN&&RUN.hu&&!RUN.hu.c&&huPrize())L.crops.forEach((c,i)=>{if(!HU.dead[i])addP({k:'g',x:c.x+SRINK.rnd(-.15,.15),y:c.y+c.h*c.s+.25,z:c.z+SRINK.rnd(-.15,.15),vx:0,vy:1.1,vz:0,ph:0,life:.8,max:.8,size:.2,c:[1,.86,.42]})});
+ if(HU.tx&&SIEGE.on&&NET.on&&time-HU.txT>.4){HU.tx=0;HU.txT=time;mpSend(mpTo(),{t:'hu',b:huHex()})}}
+/* lo que ha roto un compañero: el anfitrión lo reparte a los demás */
+function huNet(m){if(MAP!==1||typeof m.b!=='string'||m.b.length>99)return;if(HU.run!==RUN)huLoad();const tx=HU.tx;for(let i=0;i<HU.dead.length;i++)if(!HU.dead[i]&&huHas(m.b,i))huBreak(i,0,0);if(!NET.host)HU.tx=tx}
 /* ===== PUERTO FANTASMA (mapa 2, 14 dic 2026, Campaña 2, c2-7) =====
  El trazado (piezas, cajas, borde, columnas, marea) sale de engine/puerto.js (SRPUERTO, puro y con pruebas); aquí solo el dibujo y los enganches.
  Las piezas son GLB de models/puerto (instancias por pieza y por celda); se descargan la primera vez que se entra. El borde es la orilla:
@@ -1486,7 +1542,7 @@ function eclFxDraw(){const w=ECL.w;if(!w||w.k!=='petal'||!w.m.length)return;cons
  for(const m of w.m){const k=Math.min(1,m.t/m.dur),y=m.y+.07,r=m.r;for(let i=0;i<20;i++){const a=i/20*6.283,b=(i+1)/20*6.283;gl([m.x+Math.cos(a)*r,y,m.z+Math.sin(a)*r],[m.x+Math.cos(b)*r,y,m.z+Math.sin(b)*r],.045,c)}
   INKV.put({c:IK.petalos,p:[m.x,y+.03,m.z],face:'ground',s:r*(.35+.75*k),rot:time*1.2,r:[1,.55,.68],k:c,pri:1});INKV.put({c:IK.aro2,p:[m.x,y+.02,m.z],face:'ground',s:r*k/.75,rot:k*2,r:c,k:c2,pri:1})}}
 /* luces, niebla y cielo propios de cada mapa; al volver a la ciudad, los del estilo que tengas */
-function mapLook(){const hemi=scene.children.find(o=>o.isHemisphereLight);if(MAP===1)cerLook(hemi);else if(MAP===2)ptoLook(hemi);else if(MAP===3)fraLook(hemi);else if(MAP===4)eclLook(hemi);else sunDisc.visible=true}
+function mapLook(){const hemi=scene.children.find(o=>o.isHemisphereLight),T=MAP===1?CER:null;INKS.u.lo.value.fromArray(T?T.lo:[1,1,1]);INKS.u.hi.value.fromArray(T?T.hi:[1,1,1]);sun.shadow.normalBias=T?T.nb:0;if(MAP===1)cerLook(hemi);else if(MAP===2)ptoLook(hemi);else if(MAP===3)fraLook(hemi);else if(MAP===4)eclLook(hemi);else sunDisc.visible=true}
 /* 0 ciudad de la montaña · 1 islas de los cerezos · 2 puerto fantasma · 3 fragua · 4 eclipse. Acepta también true/false de partidas y pruebas antiguas */
 const MAPN=['Ciudad de la montaña','Islas de los cerezos','Puerto Fantasma','Fragua volcánica','Eclipse del santuario'];
 function setMap(id){id=id===true?1:id===1||id===2||id===3||id===4?id:0;if(id===1&&!CEREZOS){cerBuild();if(typeof inkScan==='function')inkScan()}
@@ -1657,6 +1713,9 @@ pGeo.setAttribute('ptype',new THREE.BufferAttribute(pT,2).setUsage(THREE.Dynamic
 /* 25 dic 2026: cada partícula es un dibujo de la hoja de tinta (SRINK, assets/vfx/tinta; ficha vfx-tinta) */
 const pMat=SRINK.points(THREE,{uScale:{value:600},uWin:{value:new THREE.Vector4(0,0,1e6,1e6)},uRot:{value:new THREE.Vector2(1,0)}});
 const pts=new THREE.Points(pGeo,pMat);pts.frustumCulled=false;scene.add(pts);
+/* hojas y trozos de los huertos (p.nl): mismos datos, dibujados aparte. NO van en mistFx ni en los fx de SUMIE: lo que está en esas listas brilla con la niebla, y parecían luciérnagas */
+const pGeoL=new THREE.BufferGeometry();for(const k in pGeo.attributes)pGeoL.setAttribute(k,pGeo.attributes[k]);
+const pMatL=SRINK.points(THREE,{uOp:{value:1},uScale:pMat.uniforms.uScale,uWin:pMat.uniforms.uWin,uRot:pMat.uniforms.uRot}),ptsL=new THREE.Points(pGeoL,pMatL);ptsL.frustumCulled=false;ptsL.visible=false;scene.add(ptsL);
 let parts=[];
 const EMM=640,emPos=new Float32Array(EMM*3),emCol=new Float32Array(EMM*3),emA=new Float32Array(EMM),emS=new Float32Array(EMM),emT=new Float32Array(EMM*2),emGeo=new THREE.BufferGeometry();
 emGeo.setAttribute('position',new THREE.BufferAttribute(emPos,3).setUsage(THREE.DynamicDrawUsage));emGeo.setAttribute('pcol',new THREE.BufferAttribute(emCol,3).setUsage(THREE.DynamicDrawUsage));
@@ -1873,6 +1932,7 @@ function updateParts(){
    else if(p.k==='f'){p.ph+=DT;p.vy=Math.min(p.vy+.6*DT,1.1);p.x+=(p.vx+Math.sin(p.ph*4+p.sd)*.35)*DT;p.y+=p.vy*DT;p.z+=(p.vz+Math.cos(p.ph*3.3+p.sd)*.35)*DT}
    else if(p.k==='g'){/* destello del arma: cae, sube al cielo (Divina) o vuelve al arma (Terrorífica) */p.ph+=DT;if(p.m==='rise'){p.vy=Math.min(p.vy+3*DT,2.6);p.vx=p.vx*.95+Math.sin(p.ph*5)*.05;p.vz=p.vz*.95+Math.cos(p.ph*4)*.05}
     else if(p.m==='eat'){const g=weapon().g.position,u=1-p.life/p.max,k=u<.3?0:Math.min(1,(u-.3)*DT*32);p.x+=(g.x-p.x)*k;p.y+=(g.y-p.y)*k;p.z+=(g.z-p.z)*k;p.vx*=.9;p.vy*=.9;p.vz*=.9}else{p.vx*=.95;p.vy-=2.6*DT;p.vz*=.95}p.x+=p.vx*DT;p.y+=p.vy*DT;p.z+=p.vz*DT}
+   else if(p.k==='l'){/* hoja de los huertos: sale disparada, frena, baja meciéndose y se queda en la tierra */p.ph+=DT;if(p.y<=p.gy&&p.vy<=0){p.y=p.gy;p.av=0;p.sq=.2}else{p.vx*=.94;p.vz*=.94;p.vy=p.vy>0?p.vy*.95-8*DT:Math.max(p.vy-5*DT,-1.15);const q=p.vy<0?.95:.2;p.x+=(p.vx+Math.sin(p.ph*4.2+p.sd)*q)*DT;p.y+=p.vy*DT;p.z+=(p.vz+Math.cos(p.ph*3.4+p.sd)*q)*DT;p.sq=.38*Math.abs(Math.sin(p.ph*p.tw+p.sd))}}
    else if(p.k==='d'||p.k==='m'){p.vx*=.93;p.vy*=.95;p.vz*=.93;p.x+=p.vx*DT;p.y+=p.vy*DT;p.z+=p.vz*DT}
    else if(p.k==='p'){p.ph+=DT;p.x+=(p.vx+Math.sin(p.ph*1.3)*.4)*DT;p.y+=p.vy*DT;p.z+=(p.vz+Math.cos(p.ph)*.4)*DT;if(p.y<0||Math.abs(p.x-camTX)>16||Math.abs(p.z-camTZ)>16){p.x=camTX+rand(-15,15);p.z=camTZ+rand(-15,15);p.y=camTY+rand(5,10)}}
   }
@@ -1886,11 +1946,13 @@ function updateParts(){
 const NUBES=[IK.nube,IK.nube2,IK.nube3];
 function writeParts(){
  const n=parts.length,M=camera.matrixWorld.elements,A=(x,y,z)=>Math.atan2(x*M[0]+y*M[1]+z*M[2],x*M[4]+y*M[5]+z*M[6]);/* hacia dónde se mueve, visto en la pantalla */
- for(let i=0;i<n;i++){
-  const p=parts[i],k=p.life/p.max,j=i*3,t2=i*2;
+ let na=0,nb=n;/* las que brillan, desde el principio; las de los huertos, desde el final */
+ for(let q=0;q<n;q++){
+  const p=parts[q],i=p.nl?--nb:na++,k=p.life/p.max,j=i*3,t2=i*2;
   pPos[j]=p.x;pPos[j+1]=p.y;pPos[j+2]=p.z;pCol[j]=p.c[0];pCol[j+1]=p.c[1];pCol[j+2]=p.c[2];
   pT[t2+1]=p.ang||0;
   if(p.k==='g'){const s=Math.min(1,(1-k)*8+.35)*Math.min(1,k*1.8);/* salta de golpe y se apaga encogiendo */pT[t2]=IK.chispa;pA[i]=Math.min(1,s*1.5)*(.8+.2*Math.sin(p.ph*9));pS[i]=p.size*(.25+.75*s)*1.7}
+  else if(p.k==='l'){pT[t2]=p.cl+p.sq;pA[i]=Math.min(1,p.life*2.5);pS[i]=p.size*2}
   else if(p.k==='f'){pT[t2]=IK.lasca;pA[i]=Math.min(1,k*2)*.92;pS[i]=p.size*1.6}
   else if(p.k==='d'||p.k==='m'){pT[t2]=p.cl||(p.cl=NUBES[SRINK.rnd(0,3)|0]);pA[i]=Math.min(1,k*1.6)*(p.k==='d'?.6:.5);pS[i]=p.size*(p.k==='d'?2.5-1.2*k:2.3-1.1*k)}
   else if(p.k==='s'){pT[t2]=IK.cola;pT[t2+1]=A(p.vx,p.vy,p.vz);pA[i]=Math.min(1,k*2);pS[i]=p.size*2.2*(.4+.6*k)}
@@ -1898,7 +1960,7 @@ function writeParts(){
   else if(p.k==='r'){pT[t2]=p.cl||(p.cl=IK.piedra+(SRINK.rnd(0,4)|0));pA[i]=Math.min(1,k*4);pS[i]=p.size*2.1}
   else{const v=Math.hypot(p.vx,p.vy,p.vz);pT[t2]=v>2.2?IK.cola:IK.gota;if(v>2.2)pT[t2+1]=A(p.vx,p.vy,p.vz);pA[i]=1;pS[i]=p.size*(v>2.2?2.1:1.25)}
  }
- pGeo.setDrawRange(0,n);pts.visible=n>0;SRINK.send(pGeo,n);
+ pGeo.setDrawRange(0,na);pts.visible=na>0;pGeoL.setDrawRange(na,n-na);ptsL.visible=n>na;SRINK.send(pGeo,n);
  const m=embers.length;
  for(let i=0;i<m;i++){const p=embers[i],k=p.life/p.max,j=i*3,t2=i*2;emPos[j]=p.x;emPos[j+1]=p.y;emPos[j+2]=p.z;
   if(p.k==='sp'){/* chispa: trazo corto de tinta de su color */
@@ -2094,7 +2156,7 @@ const SUELO={map:-1,n:0,m:new WeakMap()},SU_PIEDRA=/roca|toro|muro|basalto|terra
 function sueloDe(x,y,z){if(MAP===2&&ptoWet(y))return'agua';if(MAP===1&&CER.L)for(const b of CER.L.brooks)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&y<b.y&&y>b.y-.6)return'arroyo';const L=MAP?mapL():TOWN,A=L&&L.P||[];
  if(SUELO.map!==MAP||SUELO.n!==A.length){SUELO.map=MAP;SUELO.n=A.length;SUELO.m=new WeakMap();for(const p of A)for(const b of p.own||[])SUELO.m.set(b,p.n)}
  const b=pointBox(x,y-.06,z)||boxAt(x-.18,y-.1,z-.18,x+.18,y-.02,z+.18),n=b&&SUELO.m.get(b);
- if(n)return SU_PIEDRA.test(n)?'piedra':'madera';if(b&&b.bridge)return'madera';if(MAP===1)return!b||b.land?'tierra':'madera';return'piedra'}
+ if(n)return SU_PIEDRA.test(n)?'piedra':n==='bancal'||n==='arrozal'?'tierra':'madera';if(b&&b.bridge)return'madera';if(MAP===1)return!b||b.land?'tierra':'madera';return'piedra'}
 const PSO={side:0,t:0,gT:2},VZ_AT={tell:1,plumeUp:1,gust:1,rear:1,buck:1,rise:1};/* estados de ataque sin zona de aviso: los voladores y Karura */
 function paso(k,pitch){const m=sueloDe(P.x,P.y,P.z);k*=SRINK.rnd(.72,1);sfx('paso_'+m,{vol:k,rate:(pitch||1)*(1+.03*PSO.side)});/* cada pie, su tono; cada pisada, su fuerza */if(m==='madera'&&SRINK.rnd(0,1)<.14)sfx('paso_crujido',{vol:k})}
 /* cada vez que un pie baja y el otro sube, una pisada; los grandes, por lo que andan; y de vez en cuando gruñe uno de los que tienes cerca */
@@ -2685,6 +2747,7 @@ function worldToPlane(pw,pvW,tilt){
 }
 function doHits(a,prevAng){
  const d=a.def,pvW=toW(P,P.yaw,PIVOT),lo=Math.min(prevAng,a.ang)-12,hi=Math.max(prevAng,a.ang)+12,R=d.reach*(SM.rng||1)+.3,sg=Math.sign(d.a1-d.a0);
+ if(MAP===1)for(const q of[prevAng,(prevAng+a.ang)/2,a.ang]){const v=swingVel(a,q,sg);huSeg(pvW,add3(pvW,mul3(dirW(P.yaw,dirAt(q,d.tilt)),R)),.4,v[0]*.4,v[2]*.4)}
  let k=0;
  for(const z of zs){
   if(!z.alive||a.hitE.has(z)||z.iaiT>0)continue;
@@ -2713,6 +2776,7 @@ function spinHits(a,prevAng,prevOff){
  const d=a.def,y0=bladeYawW(P.yaw+prevOff,dirAt(prevAng,d.tilt)),y1=bladeYawW(P.yaw+a.spinOff,dirAt(a.ang,d.tilt)),sw=(a.spinOff-prevOff)+angDiff(y0-(P.yaw+prevOff),y1-(P.yaw+a.spinOff));
  const R=d.reach*(SM.rng||1)+.35,pvW=toW(P,P.yaw,PIVOT),n=[0,1,0];
  const inArc=zy=>{const dd=angDiff(y0,zy);return sw<0?(dd<=.2&&dd>=sw-.2):(dd>=-.2&&dd<=sw+.2)};
+ if(MAP===1)huAt(P.x,P.y+.5,P.z,R,inArc);
  let k=0;
  for(const z of zs){
   if(!z.alive||a.hitE.has(z)||z.iaiT>0)continue;
@@ -2750,7 +2814,7 @@ function hitRag(r,a,vel,p0,p,n){
 }
 function launchZombie(z,v){if(z.rp){mpHitProxy(z,{vel:v,blunt:1},.8);return}if(z.spider){killSpider(z,{vel:v,blunt:1});return}z.vx=v[0];z.vy=v[1];z.vz=v[2];z.stun=1.7;z.tumble=0;z.tumbleV=rand(7,12)*(Math.random()<.5?-1:1);z.climbing=null;z.grounded=false;z.onGround=false;z.standingOn=null;z.atkWind=0}
 function slam(p,k,blunt){
- const R=blunt?2.4+2.8*k:1.7;
+ const R=blunt?2.4+2.8*k:1.7;if(MAP===1)huAt(p[0],p[1]+.3,p[2],R);
  INKV.slam(p,R,blunt?Math.min(1.5,k):.35,{yaw:P.yaw});
  dust(p,blunt?Math.round(8+14*Math.min(k,1.4)):7,blunt?4+4*k:3,blunt);if(blunt)debris(p,Math.round(10+22*Math.min(k,1.5)));
  hitstop=Math.max(hitstop,blunt?.1+.08*k:.06);shake=Math.max(shake,blunt?.24+.26*k:.14);fovKick=blunt?Math.min(22,6+8*k):3;P.land=1;pikImp(blunt?10+3*k:9);sfx(blunt?'boom':'land');
@@ -4060,6 +4124,7 @@ function kfHits(a,h,t0,t1){
   const fr2=frS,we=lf?0:fr2.we||0,wp=lf?hand:kfWPos(fr2,hand,bd),A0=W.id==='kusarigama'?add3(hand,mul3(bd,.05)):add3(wp,mul3(bd,.05)),tip=h.shape==='sphere'?w.J[KF_JI[h.joint]??7]:add3(wp,mul3(bd,Math.max(.1,h.reach*(SM.rng||1)-.4-we)));
   const pv=prevTip||tip;prevTip=tip;if(i===0&&t1>t0)continue;
   const tv=[tip[0]-pv[0],tip[1]-pv[1],tip[2]-pv[2]],sp=Math.hypot(...tv)/Math.max(1e-3,(t1-t0)/N),dv=sp>.01?nrm3(tv):fwdW();
+  if(MAP===1)huSeg(h.shape==='sphere'?tip:A0,tip,h.r+.2,dv[0]*3.5,dv[2]*3.5);
   const dist=p=>h.shape==='sphere'?Math.hypot(p[0]-tip[0],p[1]-tip[1],p[2]-tip[2]):ptSeg3(p,A0,tip);
   let k=0;
   for(const z of zs){
@@ -5132,7 +5197,7 @@ function updateProj(){
     if(d<.7){p.life=0;fireBoom(p)}}if(tick%2===0)addP({k:'s',x:p.x,y:p.y,z:p.z,vx:0,vy:.6,vz:0,life:.3,max:.3,size:.14,c:[.35,.6,1]})}
   p.x+=p.vx*DT;p.y+=p.vy*DT;p.z+=p.vz*DT;if(p.life<=0&&p.k==='fire'&&!p.boom)fireBoom(p);
   if(p.k==='fire')continue;
-  const R=p.R||(p.k==='slash'?.85:.5);
+  const R=p.R||(p.k==='slash'?.85:.5);if(!p.ghost&&huNear(p.x,p.z,2))huSeg([p.x-p.vx*DT,p.y-(p.vy||0)*DT,p.z-p.vz*DT],[p.x,p.y,p.z],R*.8,p.vx*.2,p.vz*.2);
   for(const z of zs){if(!z.alive||p.hit.has(z)||Math.abs(z.x-p.x)>R+.3||Math.abs(z.z-p.z)>R+.3)continue;if(p.y<z.y-.2||p.y>z.y+Math.max(z.h||1.8,1.3)+.3)continue;// los minis miden ~1 m: sin el mínimo, los tiros a 1,3 m les pasaban por encima
    if(Math.hypot(z.x-p.x,z.z-p.z)<R+Math.max(z.r||.3,.25)){p.hit.add(z);if(p.k==='ofuda')ofuHit(p,z);if(kgOn()&&kgProjHit(p,z))break;KGPJ=p;procKill(z,[p.vx*.35,3,p.vz*.35],p.blunt,p.direct,p.dmg);KGPJ=null;if(p.k!=='shur'&&p.pierce!==undefined){p.pierce--;if(p.pierce<0){p.life=0;break}}
     if(p.k==='shur'){if(p.bounce>0){p.bounce--;const t=nearestAlive(p.x,p.z,6,p.hit);if(t){const dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz)||1;p.vx=dx/d*14;p.vz=dz/d*14;p.life=.6}else p.life=0}else if(!p.fuma){p.life=0;break}else continue;break}}}
@@ -5140,7 +5205,7 @@ function updateProj(){
  }
  mpCurProj=null;PROJ=PROJ.filter(p=>p.life>0);
 }
-function fireBoom(p){p.boom=true;const c=[p.x,p.y-.8,p.z];ring(c,p.rad,.3);if(!p.pap)for(let i=0;i<10;i++)addP({k:'s',x:p.x,y:p.y,z:p.z,vx:rand(-4,4),vy:rand(0,4),vz:rand(-4,4),life:.35,max:.35,size:.15,c:[.4,.7,1]});sfx('blunt');
+function fireBoom(p){p.boom=true;const c=[p.x,p.y-.8,p.z];ring(c,p.rad,.3);if(MAP===1)huAt(p.x,p.y-.5,p.z,p.rad);if(!p.pap)for(let i=0;i<10;i++)addP({k:'s',x:p.x,y:p.y,z:p.z,vx:rand(-4,4),vy:rand(0,4),vz:rand(-4,4),life:.35,max:.35,size:.15,c:[.4,.7,1]});sfx('blunt');
  for(const z of zs)if(z.alive&&Math.hypot(z.x-p.x,z.z-p.z)<p.rad&&Math.abs(z.y+.9-p.y)<1.6)procKill(z,[(z.x-p.x)*3,5,(z.z-p.z)*3],true)}
 function chainLightning(){const n=AR.eff.rayo.n[EF.rayo-1],hit=new Set();let from=[P.x,P.y+1.3,P.z];
  for(let i=0;i<n;i++){const t=nearestAlive(from[0],from[2],5,hit);if(!t)break;hit.add(t);const to=[t.x,t.y+1.1,t.z];flashLine(from,to,.25);sparks(to,[0,1,0],5,[.7,.85,1]);procKill(t,[(t.x-from[0])*2,4,(t.z-from[2])*2]);from=to}
@@ -5630,7 +5695,7 @@ function kgDeal(e,amt,o){o=o||{};if(!e||!e.alive||e.iaiT>0||amt<=0)return;
   if(e.hp<=0){e.hp=1e-4;e.hurtT=0;yokaiHit(e,{proc:true,kgAbs:1e-3,vel:o.vel||[0,3,0],blunt:o.blunt},1)}return}
  if(e.spider){killSpider(e,{vel:o.vel||[0,2,0],proc:true});return}
  killZombie(e,{kgAbs:amt,proc:true,quiet:o.quiet!==false,blunt:o.blunt,vel:o.vel||[rand(-1,1),3,rand(-1,1)],impact:[e.x,e.y+1,e.z],p0:[e.x,e.y+1,e.z],n:[1,0,0],mode:'line',reach:.8,hs:0,sh:.02,src:'proc',wound:o.wound,col:o.col})}
-function kgAoe(c,r,amt,skip,o){let n=0;for(const z of zs){if(!z.alive||z===skip||z.iaiT>0)continue;if(Math.hypot(z.x-c[0],z.z-c[2])<r+(z.r||.3)&&Math.abs(z.y-c[1])<2.2){n++;kgDeal(z,amt,Object.assign({vel:[(z.x-c[0])*3,4,(z.z-c[2])*3]},o||{}))}}return n}
+function kgAoe(c,r,amt,skip,o){let n=0;if(MAP===1)huAt(c[0],c[1]+.3,c[2],r);for(const z of zs){if(!z.alive||z===skip||z.iaiT>0)continue;if(Math.hypot(z.x-c[0],z.z-c[2])<r+(z.r||.3)&&Math.abs(z.y-c[1])<2.2){n++;kgDeal(z,amt,Object.assign({vel:[(z.x-c[0])*3,4,(z.z-c[2])*3]},o||{}))}}return n}
 function kgNear(c,r,fn,max){let n=0;for(const z of zs){if(!z.alive||z.iaiT>0)continue;if(Math.hypot(z.x-c[0],z.z-c[2])<r+(z.r||.3)&&Math.abs(z.y-c[1])<2.2){fn(z);if(++n>=(max||99))break}}return n}
 // ---------- estados ----------
 function kgSt(e){if(!e.ks){e.ks={sh:0,bn:0,bnT:0,bnP:1,bnK:0,fr:0,frT:0,frz:0,wd:0,wdA:0,wdP:1,mk:0,ch:0,al:0,kb:0,kbD:0}}KST.add(e);return e.ks}
@@ -6581,7 +6646,7 @@ function chestKill(e){if(!chOn())return;const G=RUN.kg;
  G.chK=(G.chK||0)+(e.mini?.5:e.kind?3:1)*(1+(KS.chest||0)+(MTS.chs||0));const need=CH.need(G.chN|0);
  if(G.chK>=need&&(G.chQ||[]).length<CH.max){G.chK-=need;G.chN=(G.chN|0)+1;chestSpawn(null,null,Math.random()<(MTS.gch||0))}}
 function chestStep(){if(!RUN||!RUN.kg)return;{const rg=KS.on?(KS.reg||0)+(mtOn()&&kgReal()?MTS.reg:0):0;if(rg&&!P.dead&&P.hp<P.hpMax)P.hp=Math.min(P.hpMax,P.hp+rg*DT)}
- if(!chOn())return;const Q=RUN.kg.chQ||[];if(CHESTS.length<Q.length&&Math.random()<.05){const ng=CHESTS.filter(c=>c.gold).length;chestSpawn(null,null,Q.filter(v=>v).length>ng,true)}
+ if(!chOn()&&!(TRAIN&&!NET.on&&CHESTS.length))return;/* en el dojo también se abre el de la campana y el de los huertos */const Q=RUN.kg.chQ||[];if(CHESTS.length<Q.length&&Math.random()<.05){const ng=CHESTS.filter(c=>c.gold).length;chestSpawn(null,null,Q.filter(v=>v).length>ng,true)}
  for(const C of CHESTS){C.t+=DT;const h=C.t%2.2;C.g.position.y=C.y+(h<.5?.14*Math.sin(h/.5*Math.PI):0);C.g.rotation.z=h<.5?.06*Math.sin(h*40):0;
   if(!P.dead&&Math.hypot(P.x-C.x,P.z-C.z)<CH.reach&&Math.abs(P.y-C.y)<1.4){chestOpen(C);break}}}
 /* ================= OBJETIVOS DENTRO DE LA OLEADA (14 dic 2026, Campaña 2, c2-6) =================
@@ -7378,7 +7443,7 @@ function birdStep(){const B=BIRD;if(!B)return;B.t+=DT;const t=B.tg&&B.tg.alive?B
  else{B.x+=Math.sin(B.yaw)*CRN.birdSp*DT;B.z+=Math.cos(B.yaw)*CRN.birdSp*DT;B.y+=DT*2}
  if(B.t>CRN.birdT)birdBoom()}
 function birdBoom(){const B=BIRD;BIRD=null;if(!B)return;const c=[B.x,skyAt(B.x,B.y+.5,B.z),B.z],L=B.lk||mntLook(),k=L.ka?L.ink:[.9,.1,.15];
- ring(c,CRN.boomR,.45);ring(c,CRN.boomR*.5,.3);sparks([B.x,B.y,B.z],[0,1,0],24,k);sparks([B.x,B.y,B.z],[0,1,0],16,[1,1,.95]);INKV.burst([B.x,c[1]+.9,B.z],1.6,{r:k,k:k.map(v=>v*.22)});mntScrap(B.x,B.y+.4,B.z,L,quality?16:6);if(L.cell&&quality)for(let q=0;q<5;q++)INKV.add({c:IK[L.cell],p:[B.x+Math.sin(q*1.257)*1.2,c[1]+.7,B.z+Math.cos(q*1.257)*1.2],s:.35,s1:.95,rot:SRINK.rnd(0,6.3),life:.42,r:k,k:k.map(v=>v*.25)});
+ if(MAP===1)huAt(c[0],c[1]+.3,c[2],CRN.boomR);ring(c,CRN.boomR,.45);ring(c,CRN.boomR*.5,.3);sparks([B.x,B.y,B.z],[0,1,0],24,k);sparks([B.x,B.y,B.z],[0,1,0],16,[1,1,.95]);INKV.burst([B.x,c[1]+.9,B.z],1.6,{r:k,k:k.map(v=>v*.22)});mntScrap(B.x,B.y+.4,B.z,L,quality?16:6);if(L.cell&&quality)for(let q=0;q<5;q++)INKV.add({c:IK[L.cell],p:[B.x+Math.sin(q*1.257)*1.2,c[1]+.7,B.z+Math.cos(q*1.257)*1.2],s:.35,s1:.95,rot:SRINK.rnd(0,6.3),life:.42,r:k,k:k.map(v=>v*.25)});
  for(let q=0;q<22;q++){const a=q/22*6.283;addP({k:'s',x:B.x,y:B.y,z:B.z,vx:Math.sin(a)*rand(4,10),vy:rand(1,6),vz:Math.cos(a)*rand(4,10),life:.6,max:.6,size:.1,c:L.pal[q%3?2:5]})}
  sfx('boom');shake=Math.max(shake,.35);hitstop=Math.max(hitstop,.06);kgVib([30,40,60]);
  for(const z of zs){if(!z.alive)continue;const dx=z.x-B.x,dz=z.z-B.z,dd=Math.hypot(dx,dz);if(dd>CRN.boomR+(z.r||.3)||Math.abs(z.y+1-B.y)>2.6)continue;const kk=1/(dd||1);procKill(z,[dx*kk*8,7,dz*kk*8],true,true,CRN.boomDmg)}}
@@ -7644,7 +7709,7 @@ function renderDojo(){const T=TRAIN,W=RUN.wpn[T.slot];
  {const it=W,sh=RUN.kg.shin&&RUN.kg.shin[it.type]===it.uid,S=SHIN.w[it.type];h+=`<div class="sec">Poder del arma</div><div class="row"><button data-d="rar" style="color:${FJ.rarC[it.rar||0]}">Rareza: ${FJ.rarN[it.rar||0]} ▸</button><button data-d="afi">Afilado: ${FJ.afi[it.afi??1].n} ▸</button><button data-d="shin" class="${sh?'on':''}">✦ ${sh?S.n+' (quitar)':'Despertar el arma'}</button></div>`}
  h+=`<div class="sec">Objetivos de la oleada</div><div class="row"><button data-d="ob" data-v="bell">🔔 Campana maldita</button><button data-d="ob" data-v="ring">⛩ Círculo sagrado</button><button data-d="ob" data-v="fox">🦊 Zorro dorado</button></div>`;
  h+=`<div class="sec">Dar emblemas (3 del mismo juego = transformación)</div><div class="gr">${KAMON_IDS.map(id=>`<button data-d="km" data-v="${id}"><span>${KAMON[id].ico}</span>${KAMON[id].n}${RUN.kg.kam[id]?' ×'+RUN.kg.kam[id]:''}</button>`).join('')}</div>`;
- h+=`<div class="sec">Opciones</div><div class="row"><button data-d="god" class="${T.god?'on':''}">Invencible</button><button data-d="freeze" class="${T.freeze?'on':''}">Enemigos quietos</button></div><div class="row" style="margin-top:6px"><button data-d="clear">Borrar enemigos</button><button data-d="forge">⛩ Probar bendiciones</button><button data-d="chest">金 Probar cofre</button>${T.mp?'':`<button data-d="map">${['🌸 Ir a las islas (prueba)','⚓ Ir al puerto (prueba)','🔥 Ir a la fragua (prueba)','月 Ir al eclipse (prueba)','🏯 Ir a la ciudad'][MAP]}</button>${MAP===4?`<button data-d="clima" class="${ECL.w?'on':''}">${ECL.w?ECLW[ECL.w.k].ico+' '+['Tormenta','Ventisca','Pétalos'][ECLW.order.indexOf(ECL.w.k)]+' · cambiar':'☁ Clima: ninguno'}</button>`:''}${MAP===2?`<button data-d="tide" class="${PTO.demo?'on':''}">🌊 Marea carmesí</button>`:''}`}<button data-d="exit">Salir al menú</button></div>`;
+ h+=`<div class="sec">Opciones</div><div class="row"><button data-d="god" class="${T.god?'on':''}">Invencible</button><button data-d="freeze" class="${T.freeze?'on':''}">Enemigos quietos</button></div><div class="row" style="margin-top:6px"><button data-d="clear">Borrar enemigos</button><button data-d="forge">⛩ Probar bendiciones</button><button data-d="chest">金 Probar cofre</button>${T.mp?'':`<button data-d="map">${['🌸 Ir a las islas (prueba)','⚓ Ir al puerto (prueba)','🔥 Ir a la fragua (prueba)','月 Ir al eclipse (prueba)','🏯 Ir a la ciudad'][MAP]}</button>${MAP===4?`<button data-d="clima" class="${ECL.w?'on':''}">${ECL.w?ECLW[ECL.w.k].ico+' '+['Tormenta','Ventisca','Pétalos'][ECLW.order.indexOf(ECL.w.k)]+' · cambiar':'☁ Clima: ninguno'}</button>`:''}${MAP===1?'<button data-d="hu">🌱 Replantar los huertos</button>':''}${MAP===2?`<button data-d="tide" class="${PTO.demo?'on':''}">🌊 Marea carmesí</button>`:''}`}<button data-d="exit">Salir al menú</button></div>`;
  $('dojo').innerHTML=`<div class="fin">${h}</div>`}
 function openDojo(){state='dojo';hudShow(false);renderDojo();$('dojo').style.display='block'}
 function closeDojo(){$('dojo').style.display='none';state='play';hudShow(true);refreshSM();updWUI()}
@@ -7667,6 +7732,7 @@ function dojoAct(e){const el=e.target.closest('[data-d]');if(!el)return;const T=
  else if(a==='tide'){PTO.demo=!PTO.demo;return closeDojo()}
  else if(a==='clima'){const i=ECL.w?ECLW.order.indexOf(ECL.w.k):-1;eclWeather(i+1>=ECLW.order.length?null:ECLW.order[i+1]);return closeDojo()}
  else if(a==='forge'){$('dojo').style.display='none';hudShow(true);return openForge()}
+ else if(a==='hu'){if(RUN){RUN.hu=null;HU.run=null}$('dojo').style.display='none';state='play';hudShow(true);banner('🌱 Huertos replantados');return}
  else if(a==='chest'){$('dojo').style.display='none';if(RUN&&RUN.kg){CHR=[];for(let k=0;k<3;k++){const r=chRoll(RUN.kg);chApply(RUN.kg,r);CHR.push(r)}refreshSM();state='forge';hudShow(false);kgOverlay('cho').dataset.mode='chest';chRender(true)}return}
  else if(a==='exit'){$('dojo').style.display='none';TRAIN=null;state='title';zs.length=0;showTitle();hudShow(false);return}
  refreshSM();updWUI();renderDojo()}
@@ -7702,7 +7768,7 @@ function placeCamera(){
  camera.lookAt(camTX+sx*.4,camTY+sy*.4,camTZ);
  fadeOccluders();mapStep();
  const base=camera.aspect<1?50:42;camera.fov=base+fovKick+(P.grap&&P.grap.phase==='pull'?6:0);camera.updateProjectionMatrix();
- sun.position.set(camTX-10,camTY+20,camTZ+(MAP===1?-9:8))/* en las islas alumbra las fachadas que miran a la cámara */;sun.target.position.set(camTX,camTY-1.5,camTZ);
+ if(MAP===1)sun.position.set(camTX+CER.sol[0],camTY+CER.sol[1],camTZ+CER.sol[2]);else sun.position.set(camTX-10,camTY+20,camTZ+8);sun.target.position.set(camTX,camTY-1.5,camTZ);
  tV.set(-.45,.32,-.83).normalize();sunDisc.position.set(camera.position.x+tV.x*120,camera.position.y+tV.y*120,camera.position.z+tV.z*120);sunDisc.lookAt(camera.position);
 }
 
@@ -7890,7 +7956,7 @@ function showInfo(){const o=$('ov');o.style.display='flex';const k=a=>keyName(CT
    <p><b>Armería (2 armas):</b> empiezas con Katana, Nitō, Yumi y Tanegashima; las otras 8 se desbloquean recogiéndolas del suelo y sumando bajas (Kanabō 100, Naginata 150, Kama 200, Shuriken 250, Tekkō 300, Ofuda 350, Ōdachi 400, Kusarigama 450) o comprándolas aquí con oro y recursos. Vence a un jefe con un arma para abrir su estilo 流. Si el móvil va justo, baja la calidad o apaga <b>Modelos 3D</b> en <b>Ajustes → Gráficos</b> (donde también tienes los shaders Sumi-e, sonido y controles).</p>
    <p><b>Bendiciones 護:</b> cada oleada aparece un santuario (dos cada 3 oleadas) que ofrece 1 de 3 cartas por botón, incluyendo esquiva perfecta 避 (cámara lenta, siguiente golpe ×2 y una carga de dash de vuelta). <b>El color dice quién actúa:</b> tu ataque, cargado, especial, dash y esquiva perfecta pintan cada uno con el color de su dios; las ondas de los jefes son siempre rojas. 2 dioses abren dúos 結; 3 bendiciones del mismo, su legendaria ★. Los <b>emblemas 鬼</b> (3 del mismo juego) te transforman, y las <b>almas 魂</b> se gastan en la tienda del tanuki, en cambios de cartas o curación.</p>
    <p><b>Ciudad de la montaña:</b> pueblo abajo, terraza de la torre a 4 m, castillo a 8 m, colina de la pagoda al otro lado del barranco (puentes cubiertos) y santuario de los arcos rojos, rodeado por una valla de tablas y bambú con el bosque detrás. Sube por las escalinatas, por las paredes o con el gancho; los zombis trepan por las rocas y las esquinas de las casas. Hay 4 secretos 秘 (rombo rojo): el primero de cada sitio en cada partida da un cofre dorado, oro y una medalla 印.</p>
-   <p><b>Islas de los cerezos:</b> se abren al superar la oleada 20 de la ciudad. Cuatro islas que flotan sobre las nubes (aldea, pagoda, huertos y el árbol casa, con dos balcones a los que se sube andando), unidas por puentes. <b>El vacío es de verdad:</b> andando no te caes, pero sí al saltar, con el dash o si te lanza un golpe; caer quita un 10 % de la vida, nunca te mata, y vuelves al borde. <b>Los enemigos que tires al vacío mueren</b> y cuentan como baja (los jefes vuelven a subir). Siempre es de día.</p>
+   <p><b>Islas de los cerezos:</b> se abren al superar la oleada 20 de la ciudad. Cuatro islas que flotan sobre las nubes (aldea, pagoda, huertos y el árbol casa, con dos balcones a los que se sube andando), unidas por puentes. <b>El vacío es de verdad:</b> andando no te caes, pero sí al saltar, con el dash o si te lanza un golpe; caer quita un 10 % de la vida, nunca te mata, y vuelves al borde. <b>Los enemigos que tires al vacío mueren</b> y cuentan como baja (los jefes vuelven a subir). En la isla de los huertos, <b>las plantas se rompen</b> al pisarlas o golpearlas: si las rompes todas (los 8 bancales), sale un <b>cofre de oro</b>, una vez por partida. Siempre está atardeciendo.</p>
    <p><b>Puerto Fantasma:</b> se abre al superar la oleada 20 de las islas. Playa en el centro, muelles a los lados y dos barcos encallados con mástiles para dar la vuelta con el gancho. Cada 5 oleadas sube la <b>marea carmesí 波</b>: en el agua todos van un 20 % más lentos y los rayos saltan más lejos; los muelles y las cubiertas quedan secos. La plancha entre los barcos se rompe con mucho peso.</p>
    ${GLOW?`<p><b>🌫️ Noche de niebla:</b> otra ambientación, de noche y con niebla: los golpes, los faroles y la lava alumbran, y los enemigos tienen los ojos rojos, que brillan más justo antes de un ataque avisado. La niebla se queda en el suelo: desde un tejado la ves por debajo. En las islas de los cerezos sigue siendo de día: la niebla es clara y rebosa por los bordes. En la Mesa AR también sale, sobre tu mesa. Se quita, o se gradúa, en Ajustes → Gráficos.</p>`:''}
    <h3>Enemigos, jefes y progresión</h3>
@@ -8534,7 +8600,7 @@ function siegeTargets(){const T=[];for(const b of SIEGE.bots)if(!b.down&&!b.ride
    uno comprueba en su móvil lo que le da a él. Pegar es inmediato: el golpe se calcula aquí con tus bendiciones y se manda la vida que has quitado (zh).
    Una baja cuenta para todos y cada uno saca su botín. Los otros jugadores están en SIEGE.bots con net = su id. Las cuentas, en engine/sala.js. */
 const SG={ids:new Map(),recs:new Map(),dead:new Map(),dd:[],lzT:0,nid:0,sT:0,hT:0,L:null,ack:{},rdy:new Set(),waitT:0,rv:0,left:0,ask:0,mk:0,own:0,rl:null};
-const SGM=new Set(['zn','zs','ze','zd','zx','zh','zq','zp','zr','sw','srev','zf']),SGPH={kappa:3,rokuro:2.2,oni:1.6,ooni:1.2,karura:1.4};
+const SGM=new Set(['hu','zn','zs','ze','zd','zx','zh','zq','zp','zr','sw','srev','zf']),SGPH={kappa:3,rokuro:2.2,oni:1.6,ooni:1.2,karura:1.4};
 const sgOn=()=>NET.on&&SIEGE.on,sgHost=()=>sgOn()&&NET.host;
 function sgReset(){SG.rl=SRSALA.reel();SG.ids.clear();SG.recs.clear();SG.dead.clear();SG.dd.length=0;SG.lzT=0;SG.rdy.clear();SG.ack={};SG.L=SRSALA.ledger();Object.assign(SG,{sT:0,hT:0,waitT:0,rv:0,left:0,ask:0,mk:0,wait:0})}
 const sgMate=id=>SIEGE.bots.find(b=>b.net===id);
@@ -8650,7 +8716,7 @@ function sgClScan(go){const L=SG.L;
   if(e.ks){const k=n.ks||(n.ks={});for(const f of['frz','ch','al','fr']){const v=e.ks[f]||0;if(v>(k[f]||0)+.05){const o=L.at(id);(o.ks||(o.ks={}))[f]=r2(v)}k[f]=v}}}}
 /* fin de oleada en los invitados */
 function sgWave(m){for(const q of SG.rl.flush())sgDo(q.m);SIEGE.wave=wave=m.w;SIEGE.forgeT=1.6;SG.wait=0;PERIL.length=0;ROCKS.length=0;EP.length=0;SIEGE.feathers.length=0;siegeWaveDone()}
-function sgMsg(m){if(!SIEGE.on)return;const t=m.t;
+function sgMsg(m){if(!SIEGE.on)return;const t=m.t;if(t==='hu')return huNet(m);
  if(NET.host){if(t==='zh')sgTakeHits(m);else if(t==='zr')SG.rdy.add(m.from);else if(t==='zq'){const l=m.l.map(i=>SG.recs.get(i)).filter(Boolean);if(l.length)mpSend(m.from,{t:'zn',l})}return}
  if(t==='zn'){for(const r of m.l)if(!SG.recs.has(r.id))SG.recs.set(r.id,r);return}
  if(t==='zs'||t==='zd'||t==='zp'){SG.rl.push(m.n,m,t==='zs');return}if(t==='ze')return sgEvents(m);
@@ -8988,7 +9054,7 @@ function arSee(){if(!P){ARS.see=null;return}const y=P.y,k=cutK(XRS.headG(),[[P.x
  ARS.seeK=lerp(ARS.seeK||0,KGFX.win?.65+.35*CUT.k:0,.15);ARS.see={p:[P.x+(P.skx||0),y,P.z+(P.skz||0)],r:ARS.seeK*CUT.R*1.8}}
 /* en AR la cabeza es la cámara: sin seguimiento, sin fadeOccluders (la ventana 窓 es arSee), sin temblor ni fovKick en la cabeza (el temblor mueve el tablero) */
 function arCamera(){if(XRS.camYaw!=null)camYaw=XRS.camYaw;scene.fog.near=1e4;scene.fog.far=2e4;scene.background=null;sunDisc.visible=false;mapStep();arScene();arSee();arMist();{const c=XRS.board.center,h=XRS.half;pMat.uniforms.uWin.value.set(c[0],c[2],h[0]*.95,h[1]*.95);pMat.uniforms.uRot.value.set(Math.cos(XRS.rot),Math.sin(XRS.rot))}
- sun.position.set(camTX-10,camTY+20,camTZ+(MAP===1?-9:8))/* en las islas alumbra las fachadas que miran a la cámara */;sun.target.position.set(camTX,camTY-1.5,camTZ);
+ if(MAP===1)sun.position.set(camTX+CER.sol[0],camTY+CER.sol[1],camTZ+CER.sol[2]);else sun.position.set(camTX-10,camTY+20,camTZ+8);sun.target.position.set(camTX,camTY-1.5,camTZ);
  const k=XRS.board.scale;for(const o of ARS.pts)o.material.size=o.userData.arSz*k;
  scene.traverse(o=>{if(o.isSprite&&!o.userData.arW)arSpr(o)})}
 /* tamaño de las partículas (pMat/emMat): alto del ojo en píxeles y escala del tablero */

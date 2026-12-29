@@ -13,7 +13,7 @@
  *   aldea      izquierda, la mayor: calle y plaza a 10 m, terraza de madera a 12, loma del cerezo gigante a 14, arroyo con cascada,
  *              muelle colgado y barco volador amarrado
  *   pagoda     arriba: patio con torii a 13 m, escalinatas y explanada a 17 con la pagoda roja, dos salones y otro cerezo gigante
- *   huertos    arriba a la derecha: tres bancales (12, 14 y 16 m) partidos por un arroyo con norias, chozas y monte detrás
+ *   huertos    arriba a la derecha: tres bancales (12, 14 y 16 m) partidos por un arroyo con dos molinos de agua, chozas y monte detrás
  *   árbol casa abajo a la derecha: tronco colosal con escaleras en cuadro a su alrededor, balcón a 16 m y mirador a 22
  *   puentes    aldea–pagoda, aldea–huertos, aldea–árbol, pagoda–huertos, huertos–árbol; y el paso por el barco (aldea–árbol)
  */
@@ -112,7 +112,10 @@ const KIT = {
   puesto_d: { c: [[-1.2, 1.2, -0.5, 0.45, 0, 0.95, 2]] },
   torii: { c: [[-1.95, -1.45, -0.26, 0.26, 0, 4.2, 2], [1.45, 1.95, -0.26, 0.26, 0, 4.2, 2], [-2.7, 2.7, -0.3, 0.3, 4.1, 4.7]] },
   puente_arco: { c: [[-2.3, -1.6, -1, 1, 0, 0.22, 3], [-1.6, -0.9, -1, 1, 0, 0.44, 3], [-0.9, 0.9, -1, 1, 0.3, 0.6, 3], [0.9, 1.6, -1, 1, 0, 0.44, 3], [1.6, 2.3, -1, 1, 0, 0.22, 3]] },
-  noria: { c: [[-0.3, 0.3, -0.75, 0.75, 0, 2.2, 2]] }, rueda: { c: [] },
+  /* molino de agua: la rueda va dentro del arroyo (origen en el eje, tapa el cauce hasta la terraza); el eje entra en la caseta por un lado y se apoya al otro */
+  rueda: { c: [[-1.2, 1.2, -1.1, 1.5, -1.3, 1.2, 2]] },
+  molino: { c: [[-1.35, 1.35, -1.5, 1.05, 0, 2.1], [-1.2, 1.2, -0.6, 0.6, 2.1, 2.9]] },
+  apoyo: { c: [[-0.15, 0.15, -0.5, 0.5, 0, 1, 2]] },
   grua: { c: [[-0.2, 0.2, -0.2, 0.2, 0, 3.6, 2]] },
   barco: { c: [[-5.2, 4.6, -1.7, 1.7, -1.4, 0], [4.6, 5.8, -1, 1, -1, 0.45, 1], [-5.2, -3.1, -1.5, 1.5, 0, 0.55, 1], [-2.9, -0.9, -1.05, 1.05, 0, 2.1]] },
   torre: { c: [[-1.2, -0.95, -1.2, -0.95, 0, 6, 2], [0.95, 1.2, -1.2, -0.95, 0, 6, 2], [-1.2, -0.95, 0.95, 1.2, 0, 6, 2], [0.95, 1.2, 0.95, 1.2, 0, 6, 2], [-1.35, 1.35, -1.35, 1.35, 5.8, 6.05], [-1.5, 1.5, -1.5, 1.5, 8.2, 8.9]] },
@@ -125,9 +128,21 @@ const KIT = {
   poste_puente: { c: [[-0.14, 0.14, -0.14, 0.14, 0, 1.45, 2]] },
   barriles: { c: [[-0.7, 0.7, -0.45, 0.45, 0, 0.85, 2]] },
   cajas: { c: [[-0.7, 0.7, -0.5, 0.5, 0, 0.7, 2]] },
-  tendedero: { c: [] }, huerto_a: { c: [] }, huerto_b: { c: [] }, banderines: { c: [] }, farolillo: { c: [] },
+  tendedero: { c: [] },
+  bancal: { c: [[-1.7, 1.7, -1.15, 1.15, 0, 0.05, 3]] }, arrozal: { c: [[-1.7, 1.7, -1.15, 1.15, 0, 0.05, 3]] }, espantapajaros: { c: [[-0.12, 0.12, -0.12, 0.12, 0, 1.6, 2]] },
+  banderines: { c: [] }, farolillo: { c: [] },
   puente_tramo: { c: [] }, tablon: { c: [] }, pilote: { c: [] }, peldano_piedra: { c: [] }, peldano_madera: { c: [] }, tramo_escalera: { c: [] },
+  col: { c: [] }, calabaza: { c: [] }, maiz: { c: [] }, arroz: { c: [] }, nabo: { c: [] },
   balcon: { c: [] }, escala: { c: [] }, plancha: { c: [] }, tocon: { c: [[-0.4, 0.4, -0.4, 0.4, 0, 0.5, 2]] },
+};
+
+/* cultivos (29 dic 2026): plantas por bancal = filas × columnas en metros del bancal, altura del pie, giro libre y tamaño */
+const CROPS = {
+  col: { rows: 3, cols: 5, dx: 0.62, y: 0.1, h: 0.4 },
+  calabaza: { rows: 3, cols: 3, dx: 1, y: 0.1, h: 0.4, stag: 0.4 },
+  maiz: { rows: 3, cols: 5, dx: 0.64, y: 0.09, h: 1.25 },
+  arroz: { rows: 4, cols: 6, dx: 0.5, dz: 0.5, y: 0.04, h: 0.65, flat: 1 },
+  nabo: { rows: 3, cols: 6, dx: 0.52, y: 0.1, h: 0.55 },
 };
 
 function rng(seed) {
@@ -170,7 +185,7 @@ function build(seed = SEED) {
   const R0 = rng(seed);
   const rr = (a, b) => a + R0() * (b - a);
   const L = {
-    bound: BOUND, base: BASE, voidY: VOID, P: [], boxes: [], cols: [], steps: [], safe: [], lamps: [], falls: [], brooks: [], bridges: [], wheels: [], trees: [], hang: [],
+    bound: BOUND, base: BASE, voidY: VOID, P: [], boxes: [], cols: [], steps: [], safe: [], lamps: [], falls: [], brooks: [], bridges: [], wheels: [], crops: [], beds: 0, trees: [], hang: [],
     start: [9.4, BASE, -13.6], isles: ISLANDS.map((q, i) => ({ id: q.id, base: q.base, depth: q.depth, tip: q.tip, out: outline(q.poly, i + 1), ter: q.ter, mound: q.mound || null })), tree: TREE,
   };
   const N = Math.round((BOUND * 2) / CELL);
@@ -498,11 +513,26 @@ function build(seed = SEED) {
     put('choza', -34.4, 16, 30.8, 2);
     put('puente_arco', -28.8, 14, 21, 0);
     put('puente_arco', -28.8, 16, 28.8, 0);
-    for (const [x, y, z] of [[-26.7, 12, 15.9], [-30.9, 12, 15.9], [-26.7, 14, 23.9], [-30.9, 14, 23.9]]) {
-      const p = put('noria', x, y, z, 0);
-      L.wheels.push({ x, y: y + 1.35, z, d: x < -28 ? 1 : -1, p });
+    /* dos molinos: cada cascada cae sobre las palas de su rueda y el arroyo se las lleva (por arriba hacia +z, por abajo hacia −z) */
+    for (const [y, z, d] of [[12, 15.5, -1], [14, 23.5, 1]]) {
+      put('rueda', -28.8, y + 0.8, z, 0);
+      put('molino', -28.8 + d * 2.63, y, z, 2);
+      put('apoyo', -28.8 - d * 1.45, y, z, 0, { s: [1, 1.08, 1] });
+      L.wheels.push({ x: -28.8, y: y + 0.8, z, d: 1 });
     }
-    for (const [n, x, z, r] of [['huerto_a', -23.4, 13, 0], ['huerto_b', -33.6, 12, 0], ['huerto_b', -16.6, 14.6, 1], ['huerto_a', -24.6, 20.2, 0], ['huerto_b', -34.8, 19.6, 0], ['huerto_a', -20.6, 19.6, 1], ['huerto_b', -24.6, 27.6, 0], ['huerto_a', -36, 27.2, 1]]) on(n, x, z, r);
+    /* huertos: ocho bancales con sus plantas (L.crops); b = bancal */
+    for (const [k, x, z, r] of [['calabaza', -23.4, 13, 0], ['nabo', -33.2, 12, 0], ['maiz', -16.6, 14.6, 1], ['col', -24.6, 20.2, 0], ['arroz', -34.8, 19.6, 0], ['maiz', -20.6, 19.6, 1], ['arroz', -24.6, 27.6, 0], ['col', -36, 27.2, 1]]) {
+      const c = CROPS[k];
+      const p = on(c.flat ? 'arrozal' : 'bancal', x, z, r);
+      for (let i = 0; i < c.rows; i++) for (let j = 0; j < c.cols; j++) {
+        const h = (a) => Math.abs(Math.sin(x * 12.9 + z * 78.2 + i * 37.7 + j * 11.3 + a) * 43758.5) % 1;
+        const q = rot((j - (c.cols - 1) / 2) * c.dx + (c.stag ? (i % 2 ? c.stag : -c.stag) / 2 : 0) + (h(1) - 0.5) * 0.1, (i - (c.rows - 1) / 2) * (c.dz || 0.72) + (h(2) - 0.5) * 0.08, r);
+        L.crops.push({ k, x: x + q[0], y: p.y + c.y, z: z + q[1], ry: h(3) * 6.283, s: 0.9 + h(4) * 0.28, h: c.h, b: L.beds });
+      }
+      L.beds++;
+    }
+    on('espantapajaros', -25.7, 12.2, 0);
+    on('espantapajaros', -31.4, 18.4, 0);
     on('tendedero', -19, 10.4, 0);
     on('tendedero', -33.4, 27.4, 0);
     on('barriles', -25.2, 32.4, 0);
@@ -603,7 +633,7 @@ function build(seed = SEED) {
   fall(-28.8, edgeZ(2, -28.8), 2.4, 11.75, -3, 0.5);
 
   /* ---------- hierba y matas en los bordes: solo dibujo ---------- */
-  const busy = (x, z, r) => L.boxes.some((b) => !b.land && b.y0 < ground(x, z) + 1.5 && b.y1 > ground(x, z) + 0.05 && x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1);
+  const busy = (x, z, r) => L.crops.some((c) => Math.abs(c.x - x) < r + 0.3 && Math.abs(c.z - z) < r + 0.3) || L.boxes.some((b) => !b.land && b.y0 < ground(x, z) + 1.5 && b.y1 > ground(x, z) + 0.05 && x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1);
 
   /* ---------- superficies: todo lo que se pisa en el primer piso (tierra, puentes, muelles, barco) ---------- */
   const floor = new Float64Array(N * N); // 0 = vacío
@@ -683,6 +713,7 @@ function build(seed = SEED) {
       const z = t.z0 + 0.4;
       const g = ground(x, z + 0.4);
       const f = ground(x, t.z0 - 0.6);
+      if (L.boxes.some((b) => !b.land && !b.st && b.y0 < f + 1.5 && b.y1 > f + 0.5 && b.x0 < x + 0.4 && b.x1 > x - 0.4 && b.z0 < t.z0 && b.z1 > t.z0 - 0.9)) continue; // tapado por una caseta o una rueda
       if (g === t.y && f > 0 && f < t.y) climb(x, z, 0.4, t.y, L.boxes.find((b) => b.land && b.y1 === t.y && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) || null, f);
     }
   }
@@ -705,6 +736,6 @@ function build(seed = SEED) {
   return Object.assign(L, { inside, pull, height, floorAt, ground, isle, depth, free, lev, N, cell: CELL });
 }
 
-const SRCEREZOS = { build, outline, BOUND, BASE, VOID, STEP, CELL, ISLANDS, CUTS, CUTD, WATER, BRIDGES, TREE, KIT };
+const SRCEREZOS = { build, outline, BOUND, BASE, VOID, STEP, CELL, ISLANDS, CUTS, CUTD, WATER, BRIDGES, TREE, KIT, CROPS };
 globalThis.SRCEREZOS = SRCEREZOS;
-export { build, BOUND, BASE, VOID, STEP, CELL, ISLANDS, CUTS, CUTD, WATER, BRIDGES, TREE, KIT, SRCEREZOS };
+export { build, BOUND, BASE, VOID, STEP, CELL, ISLANDS, CUTS, CUTD, WATER, BRIDGES, TREE, KIT, CROPS, SRCEREZOS };

@@ -388,11 +388,30 @@ def piedra(seed):
     return pack(S(-.01, .01, d), np.maximum(S(.085, .05, d), S(.03, .012, v) * .8 * (d > 0)), np.clip(np.where(face, .95, .35) + .3 * (rng_ - .5), 0, 1), 2)
 
 
+def hoja(seed, L=.88, W=.42, rota=False, curva=.12):
+    """hoja suelta de los huertos: base en -x, punta en +x, nervio oscuro, media hoja más clara y borde comido si está rota"""
+    global rng; rng = np.random.default_rng(seed); u = np.clip((X + L) / (2 * L), 0, 1); y = Y - curva * np.sin(np.pi * u); w = W * np.sin(np.pi * u ** .8) ** .75 * (1 + .1 * noise(Q, Q, 2, 11)) + 1e-3
+    d = w - np.abs(y); on = (np.abs(X) < L); n = noise(Q, Q, 9, 9)
+    if rota: d = d - .16 * S(.5, .78, noise(Q, Q, 5, 5)) - .5 * S(.62, .8, u) * (noise(Q, Q, 3, 7) > .45)
+    vena = np.abs(((np.abs(y) * 1.1 - u * 1.5) * 5.2) % 1 - .5) / 5.2  # nervios en espiga
+    k = np.maximum(S(.05, .015, d) * .8, np.maximum(S(.022, .008, np.abs(y)) * .85, S(.012, .003, vena) * .45 * (d > .05)))
+    return pack(S(-.008, .008, d) * on, k * on, np.clip(np.where(y > 0, .95, .5) + .35 * (n - .5), 0, 1), 2)
+
+
+def brizna(seed):
+    """briznas de paja y grano: tres hebras y unas pepitas"""
+    global rng; rng = np.random.default_rng(seed); c = C()
+    for y, a in ((-.3, .25), (.02, -.12), (.34, .1)): c.line(-.86, y, .86, y + a, .05, .012, 0, .9, 1, .5)
+    for x, y in ((.35, -.05), (.62, .22), (-.1, .5), (.5, -.42), (-.45, -.55)): c.drop(x, y, .1, 0, 1)
+    return c.out()
+
+
 CELDAS = [lambda: burst(11, .2), lambda: burst(12, .45), lambda: fan(13), lambda: fan(14), lance, tajo, lineas, lambda: aro(51, .15, .75, .2, 0),
           lambda: aro(52, .1, .1, .35, 46), lambda: nube(53), lambda: nube(54), grieta, gota, cola, lasca, destello,
           lambda: rayo(80), llama, hielo, remolino, lambda: media(.86, .34, -.34, 1.7, 84), petalos, corazon, lambda: media(.86, .3, -.06, 1.35, 87),
           lambda: charco(91), lambda: charco(92), estrella, lambda: nube(55), burbujas, lambda: rayo(93), lambda: aro(94, .035, .3, .2, 0), puas,
-          onda, magma, sol, chispa, ojo, garra, fogon, columna, energia, espiral, estela, filo, *[lambda j=j: piedra(970 + j) for j in range(4)]]
+          onda, magma, sol, chispa, ojo, garra, fogon, columna, energia, espiral, estela, filo, *[lambda j=j: piedra(970 + j) for j in range(4)],
+          lambda: hoja(301), lambda: hoja(302, .8, .5, True, -.1), lambda: hoja(303, .92, .2, False, .2), lambda: brizna(304)]
 
 
 def color(a, mode='rojo'):

@@ -1,13 +1,15 @@
 /* Efectos de tinta (25 dic 2026, ficha 02-DOCS/wiki/ftd/vfx-tinta.md): el pincel que comparten el juego y el editor.
-   Dos imágenes hechas con tools/vfx/tinta.py: el trazo (se repite a lo largo) y la hoja de manchas (4 × 12 dibujos).
+   Dos imágenes hechas con tools/vfx/tinta.py: el trazo (se repite a lo largo) y la hoja de manchas (4 × 13 dibujos).
    Canales: R = tinta que queda (al secarse se borra primero lo que tiene poca) · G = negro · B = tono (0 carmesí, 1 bermellón).
    ribbon(): la estela del arma · stamps(): dibujos sueltos (impactos, ondas, poderes), todos en una llamada de dibujo · points(): partículas. */
 export const CELL = { burst: 0, burst2: 1, fan: 2, fan2: 3, lance: 4, cut: 5, lines: 6, aro: 7, aro2: 8, nube: 9, nube2: 10, grieta: 11, gota: 12, cola: 13, lasca: 14, destello: 15,
   rayo: 16, llama: 17, hielo: 18, remolino: 19, luna: 20, petalos: 21, corazon: 22, media: 23, charco: 24, charco2: 25, estrella: 26, nube3: 27, burbujas: 28, rayo2: 29, fino: 30, puas: 31,
   /* de luz (láminas de Daniel, 27 dic 2026): aquí G no es negro sino lo que QUEMA, y se pinta con `k` */
-  onda: 32, magma: 33, sol: 34, chispa: 35, ojo: 36, garra: 37, fogon: 38, columna: 39, energia: 40, espiral: 41, estela: 42, filo: 43, piedra: 44, piedra2: 45, piedra3: 46, piedra4: 47 };
+  onda: 32, magma: 33, sol: 34, chispa: 35, ojo: 36, garra: 37, fogon: 38, columna: 39, energia: 40, espiral: 41, estela: 42, filo: 43, piedra: 44, piedra2: 45, piedra3: 46, piedra4: 47,
+  /* huertos de las islas (29 dic 2026) */
+  hoja: 48, hoja2: 49, hoja3: 50, brizna: 51 };
 const LUZ = 32, LUZ1 = 43;
-export const COLS = 4, ROWS = 12;
+export const COLS = 4, ROWS = 13;
 /* tip/tail: cuánto se afina la pincelada por la punta y por la cola (1 = 40° de giro de la hoja); out: hebras sueltas por fuera del filo (la zona de daño no cambia) */
 export const TRAIL = { life: 0.22, tip: 0.55, tail: 2.2, out: 0.13, rep: 0.24, dry: 0.3 };
 /* transparencia de los efectos (Daniel, 26 dic 2026: tapaban la pelea). 1 = opaco. Los avisos de peligro y las señales pequeñas llevan full:1 y no se aclaran.
@@ -53,7 +55,7 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), dist = (a, b) => Math.hy
 
 let TEX = null;
 /** Las dos imágenes, una sola vez. Mientras llegan (o si se abre el juego como archivo) se dibuja con unas de repuesto muy sencillas. */
-export function textures(THREE, base = 'assets/vfx/tinta/', v = '20261227b') {
+export function textures(THREE, base = 'assets/vfx/tinta/', v = '20261229a') {
   if (TEX) return TEX;
   const mk = (w, h, f) => { const d = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = f(x, y), i = (y * w + x) * 4; d[i] = q[0] * 255; d[i + 1] = q[1] * 255; d[i + 2] = q[2] * 255; d[i + 3] = 255; } const t = new THREE.DataTexture(d, w, h); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
   const s = (y) => { const q = Math.sin(y * 12.99) * 43758.5; return q - Math.floor(q); };
@@ -172,7 +174,7 @@ export function points(THREE, u) {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
     uniforms: { uOp: { value: OPA.points }, ...u, uTex: T.manchas },
     vertexShader: 'attribute vec3 pcol;attribute float palpha;attribute float psize;attribute vec2 ptype;uniform float uScale;uniform vec4 uWin;uniform vec2 uRot;varying vec3 vC;varying float vA;varying vec2 vT;void main(){vC=pcol;vA=palpha;vT=ptype;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=clamp(psize*uScale/max(0.1,-mv.z),1.5,120.0);gl_Position=projectionMatrix*mv;/* Mesa AR: solo dentro de la ventana */vec2 w=position.xz-uWin.xy;if(abs(uRot.x*w.x-uRot.y*w.y)>uWin.z||abs(uRot.y*w.x+uRot.x*w.y)>uWin.w)gl_Position=vec4(2.,2.,2.,1.);}',
-    fragmentShader: 'uniform sampler2D uTex;uniform float uOp;varying vec3 vC;varying float vA;varying vec2 vT;void main(){vec2 c=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);float sa=sin(vT.y),ca=cos(vT.y);vec2 r=vec2(c.x*sa+c.y*ca,c.y*sa-c.x*ca);if(max(abs(r.x),abs(r.y))>.497)discard;float cell=floor(vT.x+.5);'
+    fragmentShader: 'uniform sampler2D uTex;uniform float uOp;varying vec3 vC;varying float vA;varying vec2 vT;void main(){vec2 c=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);float sa=sin(vT.y),ca=cos(vT.y);vec2 r=vec2(c.x*sa+c.y*ca,c.y*sa-c.x*ca);float cell=floor(vT.x+.5);r.y/=max(.12,1.-abs(vT.x-cell)*2.2);/* la parte decimal estrecha el dibujo: una hoja que da vueltas */if(max(abs(r.x),abs(r.y))>.497)discard;'
       + 'if(cell>=100.){float g=1.-length(c)*2.;if(g<=0.)discard;gl_FragColor=vec4(vC*(g*g*.85+pow(g,6.)*2.)*vA,vA*g*g*.3);return;}'
       + 'float row=floor(cell/' + COLS + '.),cl=cell-row*' + COLS + '.;vec4 s=texture2D(uTex,vec2((cl+.5+r.x)/' + COLS + '.,1.-(row+.5-r.y)/' + ROWS + '.));float wash=step(8.5,cell)*step(cell,10.5)+step(26.5,cell)*step(cell,27.5);'
       + 'float a=mix(smoothstep(.2,.45,s.r)*vA,s.r*vA*.6,wash)*uOp;if(a<.015)discard;vec3 col=mix(vC*mix(.55,1.12,s.b),vC*.18,s.g*mix(1.,.35,wash));/* destello del arma: corazón blanco y sin aclarar, que es pequeño */if(abs(cell-15.)<.5){a=min(.7,a/uOp);col=mix(vC,vec3(1.),smoothstep(.13,.02,length(c)));}if(cell>' + (LUZ - 0.5) + '&&cell<' + (LUZ1 + 0.5) + '){a=min(.95,s.r*vA);col=mix(vC,vec3(1.),smoothstep(.35,1.,s.g));}if(cell>' + (LUZ1 + 0.5) + ')a=s.r*min(1.,vA*2.);gl_FragColor=vec4(col*a,a);}' });
