@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-31T01:00:00+01:00
+timestamp: 2026-12-31T02:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,14 @@ timestamp: 2026-12-31T01:00:00+01:00
 
 ---
 
-## Ahora mismo · La bufanda ya no atraviesa al rōnin (en `dev`, 31 dic 2026, Claude Code)
+## Ahora mismo · El enlace del juego lleva imagen e icono (en `dev`, 31 dic 2026, Claude Code)
+- **Daniel:** «intentar mejorar las interacciones con la web». Ficha: [enlace-que-invita](../ftd/enlace-que-invita.md).
+- **Construido:** descripción, tarjeta al compartir (`assets/web/compartir.jpg`) e iconos en la cabecera de `index.html`.
+- **No tocado:** el juego, los menús y `main`.
+- **Sin probar:** la tarjeta en WhatsApp o Instagram, que solo leen la web oficial.
+- **Siguiente paso exacto:** que Daniel dé permiso para pasar esto y la bufanda a `main`.
+
+## Antes · La bufanda ya no atraviesa al rōnin (en `dev`, 31 dic 2026, Claude Code)
 - **Daniel:** «la bufanda atraviesa a nuestro muñeco y se ve fatal, arregla eso antes de hacer otro vídeo». Ficha: [bufanda-sin-atravesar](../ftd/bufanda-sin-atravesar.md).
 - **Construido:** la cinta choca con el cuerpo de verdad y nace de un pañuelo al cuello. Antes, entre el 9 % y el 24 % de la tela estaba dentro del cuerpo; ahora, entre el 0 % y el 0,2 %. Motor nuevo `src/engine/scarf.js` (`SRSCARF`).
 - **No tocado:** la bufanda del muñeco de palos, los adornos de las transformaciones, daño, ritmo y `main`.

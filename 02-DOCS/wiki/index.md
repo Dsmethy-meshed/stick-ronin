@@ -11,7 +11,8 @@
 - FTD publicar en `main`: v1.12 `ftd/publicar-v1-12.md` · v1.11 `ftd/publicar-v1-11.md` · v1.10 `ftd/publicar-v1-10.md` · v1.9 `ftd/publicar-v1-9.md`
 - FTD cuerpo, manos y muñecas del rōnin: `ftd/ronin-deformaciones.md` · FTD armas exageradas (cuerpo a cuerpo y yumi): `ftd/armas-exageradas.md` (registro en `raw/worklog/2026-12-25-armas.md`)
 - FTD katana exagerada (r2-6, para que Daniel la pruebe): `ftd/katana-exagerada.md` (registro en `raw/worklog/2026-12-25-katana.md`)
-- FTD la bufanda no atraviesa al rōnin: `ftd/bufanda-sin-atravesar.md`
+- FTD el enlace del juego invita a entrar (imagen al compartir e icono): `ftd/enlace-que-invita.md`
+- FTD la bufanda no atraviesa al rōnin: `ftd/bufanda-sin-atravesar.md` (registro en `raw/worklog/2026-12-31-bufanda-y-enlace.md`)
 - FTD andar por las paredes y subir solo a los tejados: `ftd/andar-por-paredes.md` (registro en `raw/worklog/2026-12-24-paredes.md`)
 - FTD animaciones con vida (R2, en marcha): `ftd/animaciones-con-vida.md` (registro en `raw/worklog/2026-12-24-r2-animaciones.md`)
 - FTD el editor enseña lo que hace el juego (R1): `ftd/editor-fiel-al-juego.md` (registro en `raw/worklog/2026-12-23-r1-editor.md`)
