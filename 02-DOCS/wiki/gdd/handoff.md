@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-30T18:15:00+01:00
+timestamp: 2026-12-30T19:15:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,9 +13,17 @@ timestamp: 2026-12-30T18:15:00+01:00
 
 ---
 
-## Ahora mismo · Tekkō Kudaki, puños que rompen (en `dev`, 30 dic 2026, Claude Code)
+## Ahora mismo · El especial del Kudaki es un arrastre (en `dev`, 30 dic 2026, Claude Code)
+- **Daniel:** «Modifica el agarre y haz algo mas interesante porfavor». Ficha: [tekko-kudaki](../ftd/tekko-kudaki.md).
+- **Construido:** estampa a un zombi, corre con él llevándose a los que cruza, salta girando y cae de cabeza sobre todos. Se guía con el joystick y el especial otra vez adelanta el salto. Dos animaciones editables (`gr` y `gs`), un surco de tinta en el suelo (`scrape`) y el martillo «Segundo temblor».
+- **No tocado:** el agarre del Tekkō de siempre, los botones, la dificultad y `main`.
+- **Sin probar:** Android y gafas de verdad, dos móviles en una sala, y la revisión por otro agente. No se ha medido el daño por segundo del especial.
+- **Aviso:** un enemigo que lleve el jugador se marca con `heldT` cada paso (`kudHold`); así su física no lo mueve.
+- **Siguiente paso exacto:** que Daniel pruebe el arrastre en el dojo y diga si la carrera se queda corta o larga. Después, si quiere, el nitō con el combo de dos espadas que se le propuso.
+
+## Antes · Tekkō Kudaki, puños que rompen (en `dev`, 30 dic 2026, Claude Code)
 - **Daniel:** «Para el fighter busca en el juego lost ark las fighters y basate en algo como eso […] inclusive de vfx» y «Intentalo con el tekko». Ficha: [tekko-kudaki](../ftd/tekko-kudaki.md).
-- **Construido:** arma número 14, libre desde el principio. Toque: 5 golpes que van a más y acaban rompiendo el suelo. Mantener: el suelo se rompe en línea. En el aire: caída con el puño por delante. Especial: agarre con el puño cargado y estallido al lanzar. Nueve animaciones que se editan en el editor. Efectos nuevos de tinta: roca que salta y suelo agrietado.
+- **Construido:** arma número 14, libre desde el principio. Toque: 5 golpes que van a más y acaban rompiendo el suelo. Mantener: el suelo se rompe en línea. En el aire: caída con el puño por delante. Especial: agarre con el puño cargado y estallido al lanzar (cambiado después, ver arriba). Nueve animaciones que se editan en el editor. Efectos nuevos de tinta: roca que salta y suelo agrietado.
 - **No tocado:** el Tekkō de siempre, las otras 12 armas, los botones, la dificultad y `main`.
 - **Sin probar:** Android y gafas de verdad, dos móviles en una sala, y la revisión por otro agente. En una sala, el brillo del puño al cargar el agarre solo lo ve quien juega.
 - **Aviso:** no tiene estilo Ryū, como la Ryūsui. Lo que valga para los dos puños pregunta a `FIST`, no a `tekko`.

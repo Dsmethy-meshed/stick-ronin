@@ -239,6 +239,8 @@ export function recipes(S) {
     if (k > 0.3) S.add({ c: C.fino, p: at(p, u, 0.1), face: 'plane', x, y, s: 0.15, s1: 0.5 + 0.8 * k, rot: rnd(0, 6), life: 0.24 + 0.1 * k, dz: 0.2, rv: 0.4, wipe: 2, r: L.r, k: L.d });
     if (S.level) { S.add({ c: C.puas, p: p.slice(), s: 0.2, s1: 0.5 + 0.7 * k, rot: rnd(0, 6.3), life: 0.16 + 0.05 * k, dz: 0.2, r: INK, k: INK, a: 1.3 }); chispas(L, L.sp.length ? [at(p, u, 0.2), at(p, x, 0.25)] : [], 0.8 + 0.3 * k); }
     rocas(p, [u[0], u[1] + 0.3, u[2]], Math.round((S.level > 1 ? 2 : 1) + (S.level ? 5 : 2) * k), 3.2 + 2.4 * k, 0.8 + 0.4 * k); };
+  /* surco: lo que levanta un cuerpo arrastrado por el suelo; d = hacia dónde va */
+  S.scrape = (p, d, k = 0.5) => { const L = lk(), g = [p[0], p[1] + 0.05, p[2]]; S.add({ c: C.grieta, p: g, face: G0, s: 0.55 * k + 0.2, s1: 0.75 * k + 0.35, rot: rnd(0, 6.3), life: 0.6, r: mix3(L.r, L.k, 0.45), k: INK, a: 0.9 }); rocas(at(g, UP, 0.1), [-d[0] * 0.5, 0.8, -d[2] * 0.5], S.level > 1 ? 3 : 1, 4.5, 1.1, 2); };
   /* el suelo que se rompe (Kudaki): grieta que se queda un momento, columna de color, parpadeo blanco y roca hacia arriba. R = radio */
   S.quake = (p, R, k, o) => { const L = lk(), g = [p[0], p[1] + 0.06, p[2]], h = { r: (o && o.r) || L.r, k: mix3(L.r, L.k, 0.26) }, W = [1, 0.97, 0.9], lv = S.level, rot = rnd(0, 6.3);
     S.add({ c: C.grieta, p: [g[0], g[1] - 0.02, g[2]], face: G0, s: R * 0.4, s1: R * 0.95, rot, life: 1.15 + 0.4 * k, dz: 0.6, rv: 0.08, wipe: 3, a: 1.2, r: INK, k: INK });
