@@ -363,7 +363,7 @@
     normal: { body: 0.55, arm: 0.55, bounce: 0.45, balance: 0.4, gravity: 9.8 },
     heavy: { body: 0.9, arm: 0.9, bounce: 0.6, balance: 0.6, gravity: 12 }
   };
-  var physFor = (w) => ({ ...PHYS_DEF, ...PHYS_PRE[/^(maza|odachi)$/.test(w) ? "heavy" : /^(kama|nito|tekko|ofuda|shuriken|kusarigama)$/.test(w) ? "light" : "normal"] });
+  var physFor = (w) => ({ ...PHYS_DEF, ...PHYS_PRE[/^(maza|odachi)$/.test(w) ? "heavy" : /^(kama|nito|tekko|kudaki|ofuda|shuriken|kusarigama)$/.test(w) ? "light" : "normal"] });
   var COM_W = [0.08, 0.08, 0.22, 0.2, 0.03, 0.02, 0.03, 0.02, 0.1, 0.06, 0.1, 0.06];
   function centerOfMass(J) {
     const c = [0, 0, 0];

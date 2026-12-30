@@ -94,7 +94,7 @@ describe('destellos del arma según su rareza y su afilado', () => {
 
 /* láminas de Daniel (27 dic 2026): la onda del kanabō queda abierta, con el filo que quema, y cada arma y cada rareza tienen lo suyo */
 describe('estilo de las láminas', () => {
-  const FIRE = [1, 0.416, 0.165], W12 = ['katana', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kusarigama', 'ofuda', 'kama', 'tanegashima', 'yumi', 'shuriken', 'ryusui'], RING = [CELL.aro, CELL.aro2, CELL.fino];
+  const FIRE = [1, 0.416, 0.165], W12 = ['katana', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kusarigama', 'ofuda', 'kama', 'tanegashima', 'yumi', 'shuriken', 'ryusui', 'kudaki'], RING = [CELL.aro, CELL.aro2, CELL.fino];
   const q = (o) => ({ p: [0, 0, 0], hand: [0, 1.2, 0], bd: Z, tip: [0, 1.2, 1.4], dir: X, fwd: Z, turn: 1, reach: 1.4, pow: 0.4, ...o });
   const go = (f, L) => { const S = mk(); S.look = L; f(S); return S.list; }, cells = (l) => new Set(l.map((e) => e.c)), K = [[0, 1], [1, 1], [2, 1], [3, 4], [3, 6], [3, 5]].map(([r, a]) => look(r, a, FIRE, true));
   it('el filo quema (casi blanco) en todas menos en la Terrorífica, que es negra', () => { K.forEach((L, i) => (i < 5 ? expect(Math.min(...L.k)).toBeGreaterThan(0.7) : expect(Math.max(...L.k)).toBeLessThan(0.2))); });
@@ -115,8 +115,8 @@ describe('estilo de las láminas', () => {
   it('los dos remates salen del punto del golpe: un sol y tres garras hacia delante', () => {
     const r = go((S) => S.finish('rise', q()), K[4]), e = go((S) => S.finish('eat', q()), K[5]); const s = r.find((e) => e.c === CELL.sol); expect(s.p).toEqual([0, 1.2, 1.4]); const g = e.filter((e) => e.c === CELL.garra); expect(g.length).toBe(3); for (const x of g) expect(x.dir[2]).toBeGreaterThan(0.5);
   });
-  it('las trece armas tienen su forma, y no hay dos iguales', () => {
-    expect(Object.keys(FORM).sort()).toEqual([...W12].sort()); const sig = W12.map((w) => JSON.stringify([FORM[w].rib, FORM[w].sig, FORM[w].shot])); expect(new Set(sig).size).toBe(13);
+  it('las catorce armas tienen su forma, y no hay dos iguales', () => {
+    expect(Object.keys(FORM).sort()).toEqual([...W12].sort()); const sig = W12.map((w) => JSON.stringify([FORM[w].rib, FORM[w].sig, FORM[w].shot])); expect(new Set(sig).size).toBe(14);
   });
   it('cada arma cuerpo a cuerpo firma sus golpes con un dibujo propio', () => {
     const has = (w, k, c) => expect(cells(go((S) => S.stroke(k, q({ wp: w })), K[0])), w).toContain(c); has('nito', 'cut', CELL.cut); expect([CELL.nube, CELL.nube2, CELL.nube3].some((c) => cells(go((S) => S.stroke('cut', q({ wp: 'odachi' })), K[0])).has(c))).toBe(true); has('kama', 'cut', CELL.garra); has('tekko', 'punch', CELL.magma); has('kusarigama', 'cut', CELL.espiral); has('naginata', 'cut', CELL.filo); has('katana', 'spin', CELL.filo);

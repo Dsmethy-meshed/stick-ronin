@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-29T19:30:00+01:00
+timestamp: 2026-12-30T18:15:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-29T19:30:00+01:00
 
 ---
 
-## Ahora mismo · Katana Ryūsui, los golpes de un vídeo en una copia de la katana (en `dev`, 29 dic 2026, Claude Code)
+## Ahora mismo · Tekkō Kudaki, puños que rompen (en `dev`, 30 dic 2026, Claude Code)
+- **Daniel:** «Para el fighter busca en el juego lost ark las fighters y basate en algo como eso […] inclusive de vfx» y «Intentalo con el tekko». Ficha: [tekko-kudaki](../ftd/tekko-kudaki.md).
+- **Construido:** arma número 14, libre desde el principio. Toque: 5 golpes que van a más y acaban rompiendo el suelo. Mantener: el suelo se rompe en línea. En el aire: caída con el puño por delante. Especial: agarre con el puño cargado y estallido al lanzar. Nueve animaciones que se editan en el editor. Efectos nuevos de tinta: roca que salta y suelo agrietado.
+- **No tocado:** el Tekkō de siempre, las otras 12 armas, los botones, la dificultad y `main`.
+- **Sin probar:** Android y gafas de verdad, dos móviles en una sala, y la revisión por otro agente. En una sala, el brillo del puño al cargar el agarre solo lo ve quien juega.
+- **Aviso:** no tiene estilo Ryū, como la Ryūsui. Lo que valga para los dos puños pregunta a `FIST`, no a `tekko`.
+- **Siguiente paso exacto:** que Daniel pruebe el Tekkō Kudaki en el dojo (Elegir arma, la última) y diga qué golpe cambiaría. Después, si quiere, el nitō con el combo de dos espadas que se le propuso.
+
+## Antes · Katana Ryūsui, los golpes de un vídeo en una copia de la katana (en `dev`, 29 dic 2026, Claude Code)
 - **Daniel:** «investiga este video de Instagram y intenta coger estas animaciones y integralas como combo a la katana […] añade la katana otra vez como si fuera otra arma». Ficha: [katana-ryusui](../ftd/katana-ryusui.md).
 - **Construido:** arma número 13, libre desde el principio. Toque: 7 tajos. Mantener y soltar: combo aéreo de 4 cortes. En el aire: picado. Las 12 animaciones se editan en el editor, que gana «Vuelve a dar» en Golpes. Daño por segundo igualado al de la katana.
 - **No tocado:** la katana de siempre, las otras 11 armas, los botones, la dificultad y `main`.

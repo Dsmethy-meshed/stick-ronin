@@ -284,7 +284,7 @@ export const PHYS_DEF = { on: true, force: 1, body: 0.55, arm: 0.55, bounce: 0.4
 export const PHYS_PRE = {
   light: { body: 0.4, arm: 0.35, bounce: 0.35, balance: 0.3, gravity: 9.8 }, normal: { body: 0.55, arm: 0.55, bounce: 0.45, balance: 0.4, gravity: 9.8 }, heavy: { body: 0.9, arm: 0.9, bounce: 0.6, balance: 0.6, gravity: 12 },
 };
-export const physFor = (w) => ({ ...PHYS_DEF, ...PHYS_PRE[/^(maza|odachi)$/.test(w) ? 'heavy' : /^(kama|nito|tekko|ofuda|shuriken|kusarigama)$/.test(w) ? 'light' : 'normal'] });
+export const physFor = (w) => ({ ...PHYS_DEF, ...PHYS_PRE[/^(maza|odachi)$/.test(w) ? 'heavy' : /^(kama|nito|tekko|kudaki|ofuda|shuriken|kusarigama)$/.test(w) ? 'light' : 'normal'] });
 const COM_W = [0.08, 0.08, 0.22, 0.20, 0.03, 0.02, 0.03, 0.02, 0.10, 0.06, 0.10, 0.06];
 export function centerOfMass(J) { const c = [0, 0, 0]; for (let i = 0; i < 12; i++) for (let k = 0; k < 3; k++) c[k] += J[i][k] * COM_W[i]; return c; }
 const soft = (v, L) => { const l = Math.hypot(v[0], v[1], v[2]); return l < 1e-6 ? v : mul3(v, L * Math.tanh(l / L) / l); };

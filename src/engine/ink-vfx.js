@@ -36,6 +36,7 @@ export const FORM = {
   odachi: { rib: [0.02, 0.035, 0.6, 1, 0.12], sig: 'polvo' },
   naginata: { rib: [0.66, 0.09, 0.6, 1, 0], sig: 'punta' },
   tekko: { rib: null, sig: 'golpe' },
+  kudaki: { rib: null, sig: 'estallido' },
   kusarigama: { rib: [0.45, 0.13, 0.9, 1, 0], sig: 'latigo' },
   ofuda: { rib: [0.3, 0.05, 0.7, 1, 0], sig: 'papel' },
   kama: { rib: [0.1, 0.05, 0.4, 3, 0.1], sig: 'garras' },
@@ -52,6 +53,8 @@ export function look(rar, afi, rgb, gl = true) {
   if (mode === 'rise') { o.r = [1, 0.74, 0.14]; o.k = [1, 0.98, 0.8]; o.d = [0.62, 0.36, 0.03]; } if (mode === 'eat') { o.r = o.rim = [0.45, 0.06, 0.95]; o.k = o.d = [0.05, 0.01, 0.09]; }
   return o;
 }
+/** Fuerza con la que se dibuja un golpe: base para todas; los puños Kudaki revientan más cuanto más tiembla la cámara (`sh` del golpe), y así cada uno del combo es mayor que el anterior */
+export const powOf = (wp, h, base) => (FORM[wp] && FORM[wp].sig === 'estallido' ? Math.max(base > 0.5 ? base : 0, Math.min(1.2, (h.sh || 0) * 4)) : base);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 let TEX = null;
@@ -226,8 +229,27 @@ export function recipes(S) {
   const rimK = (L) => (L.rar === 2 ? [0.84, 0.68, 1] : hotOf(L.rim));
   /* chispas de cuatro puntas del color de la rareza, en los puntos que se le den */
   const chispas = (L, P, k = 1) => { if (L.sp.length) P.forEach((p, i) => { const c = L.sp[i % L.sp.length]; S.add({ c: C.chispa, p, s: 0.1 * k, s1: rnd(0.22, 0.5) * k, wait: rnd(0, 0.09), life: rnd(0.24, 0.4), dz: 0.3, a: 1.5, r: c, k: hotOf(c) }); }); };
+  /* esquirlas de roca negra que saltan de p hacia d y caen */
+  const STONE = [0.23, 0.2, 0.2], rocas = (p, d, n, sp, k, up = 0) => { for (let i = 0; i < n; i++) { const v = unit([d[0] + rnd(-0.75, 0.75), d[1] + rnd(-0.35, 0.75), d[2] + rnd(-0.75, 0.75)]), q = sp * rnd(0.55, 1.15); S.add({ c: C.piedra + ((random() * 4) | 0), p: at(p, v, 0.08), s: rnd(0.07, 0.15) * k, rot: rnd(0, 6.3), spin: rnd(-11, 11), v: [v[0] * q, v[1] * q + up * rnd(0.6, 1.2), v[2] * q], g: 17, life: rnd(0.42, 0.7), dz: 0.75, full: 1, r: STONE, k: INK }); } };
+  /* puñetazo que revienta (Kudaki): parpadeo blanco, cono de fuego del color del arma, telaraña de grietas y roca. k = 0,2 (directo) a 1,3 (remate) */
+  S.crush = (p, d, k, o) => { const L = lk(), u = unit(d), h = { r: (o && o.r) || L.r, k: L.k }, m = { r: h.r, k: mix3(L.r, L.k, 0.26) }, W = [1, 0.97, 0.9], x = unit(Math.abs(u[1]) > 0.9 ? [1, 0, 0] : [u[2], 0, -u[0]]), y = [u[1] * x[2] - u[2] * x[1], u[2] * x[0] - u[0] * x[2], u[0] * x[1] - u[1] * x[0]];
+    S.add({ c: C.sol, p: p.slice(), s: 0.16 + 0.12 * k, s1: 0.42 + 0.55 * k, rot: rnd(0, 6.3), life: 0.1 + 0.04 * k, dz: 0.4, full: 1, a: 1, pri: 1, r: W, k: W });
+    S.add({ c: C.fogon, p: at(p, u, -0.12), dir: u, face: 'dir', from: 1, s: 0.32 + 0.38 * k, s1: 0.5 + 0.75 * k, sy: 0.85, flip: random() < 0.5, life: 0.18 + 0.1 * k, dz: 0.3, pri: 1, a: 1.5, ...h });
+    S.add({ c: C.magma, p: at(p, u, 0.06), face: 'plane', x, y, s: 0.18 + 0.12 * k, s1: 0.36 + 0.55 * k, rot: rnd(0, 6.3), life: 0.24 + 0.16 * k, dz: 0.35, rv: 0.2, wipe: 3, a: 1.3, ...m });
+    if (k > 0.3) S.add({ c: C.fino, p: at(p, u, 0.1), face: 'plane', x, y, s: 0.15, s1: 0.5 + 0.8 * k, rot: rnd(0, 6), life: 0.24 + 0.1 * k, dz: 0.2, rv: 0.4, wipe: 2, r: L.r, k: L.d });
+    if (S.level) { S.add({ c: C.puas, p: p.slice(), s: 0.2, s1: 0.5 + 0.7 * k, rot: rnd(0, 6.3), life: 0.16 + 0.05 * k, dz: 0.2, r: INK, k: INK, a: 1.3 }); chispas(L, L.sp.length ? [at(p, u, 0.2), at(p, x, 0.25)] : [], 0.8 + 0.3 * k); }
+    rocas(p, [u[0], u[1] + 0.3, u[2]], Math.round((S.level > 1 ? 2 : 1) + (S.level ? 5 : 2) * k), 3.2 + 2.4 * k, 0.8 + 0.4 * k); };
+  /* el suelo que se rompe (Kudaki): grieta que se queda un momento, columna de color, parpadeo blanco y roca hacia arriba. R = radio */
+  S.quake = (p, R, k, o) => { const L = lk(), g = [p[0], p[1] + 0.06, p[2]], h = { r: (o && o.r) || L.r, k: mix3(L.r, L.k, 0.26) }, W = [1, 0.97, 0.9], lv = S.level, rot = rnd(0, 6.3);
+    S.add({ c: C.grieta, p: [g[0], g[1] - 0.02, g[2]], face: G0, s: R * 0.4, s1: R * 0.95, rot, life: 1.15 + 0.4 * k, dz: 0.6, rv: 0.08, wipe: 3, a: 1.2, r: INK, k: INK });
+    S.add({ c: C.magma, p: g.slice(), face: G0, s: R * 0.4, s1: R * 0.9, rot: rot + 0.7, life: 0.7 + 0.3 * k, dz: 0.4, rv: 0.12, wipe: 3, pri: 1, a: 1.4, ...h });
+    S.add({ c: C.sol, p: [p[0], p[1] + 0.35, p[2]], s: 0.3, s1: 0.6 + 0.5 * k, rot: rnd(0, 6.3), life: 0.12, dz: 0.4, full: 1, a: 1, r: W, k: W });
+    S.add({ c: C.columna, p: [p[0], p[1] + 0.55 + 0.4 * k, p[2]], face: 'up', s: 0.6 + 0.45 * k, sx: 0.5, life: 0.36 + 0.12 * k, dz: 0.2, pri: 1, a: 1.2, ...h });
+    for (let i = 0, n = lv > 1 ? 4 : lv ? 3 : 2; i < n; i++) { const a = rot + (i / n) * 6.283; S.fan(at(g, [Math.sin(a), 0, Math.cos(a)], R * 0.12), [Math.sin(a) * 0.6, 1.1, Math.cos(a) * 0.6], 0.45 + 0.5 * k, { life: 0.34, r: L.r, k: L.d }); }
+    if (lv) for (let i = 0; i < 2 + 2 * k; i++) { const a = rnd(0, 6.3); S.wash([p[0] + Math.sin(a) * R * 0.4, p[1] + 0.3, p[2] + Math.cos(a) * R * 0.4], 0.5 + 0.4 * k, rnd(0.5, 0.8), { v: [Math.sin(a) * 1.8, rnd(0.8, 1.6), Math.cos(a) * 1.8], drag: 3.5, a: 0.45 }); }
+    rocas([p[0], p[1] + 0.15, p[2]], [0, 1, 0], Math.round((lv > 1 ? 4 : 2) + (lv ? 5 : 2) * k), 2.6 + 1.6 * k, 1.1 + 0.5 * k, 2.6 + 1.6 * k); };
   /* mazazo (lámina del kanabō): onda abierta por la espalda con el filo que quema, grietas con luz y lo que añade cada rareza. o.yaw = hacia dónde mira quien golpea; si no va, es de un enemigo y sale del color de siempre */
-  S.slam = (p, R, k, o = {}) => { const own = o.yaw != null, L = own ? lk() : look(0, 1, o.r || S.r || RED), yaw = own ? o.yaw : rnd(0, 6.3), rot = Math.atan2(Math.cos(yaw), Math.sin(yaw)), g = [p[0], p[1] + 0.06, p[2]], lv = S.level, eat = L.mode === 'eat', life = 0.5 + 0.14 * k;
+  S.slam = (p, R, k, o = {}) => { const own = o.yaw != null, L = own ? lk() : look(0, 1, o.r || S.r || RED), yaw = own ? o.yaw : rnd(0, 6.3), rot = Math.atan2(Math.cos(yaw), Math.sin(yaw)), g = [p[0], p[1] + 0.06, p[2]], lv = S.level, eat = L.mode === 'eat', life = 0.5 + 0.14 * k; if (FORM[o.wp] && FORM[o.wp].sig === 'estallido') S.quake(p, Math.min(3.6, R * 0.8), Math.min(1, k)); /* con tope: desde muy alto taparía la pantalla */
     const flat = (c, s, s1, li, e) => S.add({ c, p: g.slice(), face: G0, s: R * s, s1: R * s1, rot, life: li, dz: 0.35, r: L.r, k: L.k, ...e }), rimAt = (a, q, h) => [p[0] + Math.cos(rot + a) * R * q, p[1] + h, p[2] + Math.sin(rot + a) * R * q];
     flat(C.magma, 0.45, 0.98, 0.72 + 0.3 * k, { rot: rnd(0, 6.3), rv: 0.16, wipe: 3, pri: 1, dz: 0.45, a: 1.3, r: L.rar === 2 ? mix3(L.base, L.rim, 0.62) : eat ? mix3(L.base, [0.6, 0.05, 0.3], 0.3) : L.r });
     flat(C.onda, 0.55, 1.16, life, { pri: 1, a: 1.35 });
@@ -245,20 +267,21 @@ export function recipes(S) {
     else if (sig === 'punta') S.add({ c: C.filo, p: at(t, b, -0.12), face: 'plane', x: d, y: b, s: 0.2, s1: 0.55, spin: 5, rot: -0.6, life: 0.26, dz: 0.3, ...h });
     else if (sig === 'latigo') S.add({ c: C.espiral, p: t.slice(), s: 0.16, s1: 0.5, rot: rnd(0, 6.3), spin: -12, life: 0.26, dz: 0.3, ...h });
     else if (sig === 'garras') for (let i = -1; i < 2; i++) S.add({ c: C.garra, p: at(at(t, b, i * 0.2 - 0.12), d, -0.1 * Math.abs(i)), dir: at(d, b, 0.12 * i), face: 'dir', s: 1, sx: 0.62, sy: 0.3, wait: 0.02 * (i + 1), life: 0.22, dz: 0.25, rv: 0.25, wipe: 1, ...h });
+    else if (sig === 'estallido') S.crush(at(q.hand, b, 0.24), at(d, b, 0.6), pw); /* pegado a los nudillos, no a la punta del alcance */
     else if (sig === 'grieta' || sig === 'golpe') S.add({ c: C.magma, p: t.slice(), s: 0.14, s1: (sig === 'golpe' ? 0.42 : 0.55) + 0.25 * pw, rot: rnd(0, 6.3), life: 0.24, dz: 0.3, rv: 0.3, wipe: 3, ...h }); };
   /* lo que acompaña a la pincelada del arma. q: { wp: arma, p: pies, hand, tip, dir: hacia dónde va la punta, bd: dirección de la hoja, fwd: hacia dónde mira, reach, pow: 0-1,5, blunt } */
   S.stroke = (kd, q, o) => { const L = lk(), pw = q.pow || 0, big = Math.min(1.4, 0.35 + pw), c = { r: (o && o.r) || L.r, k: L.d }, h = { r: c.r, k: L.k }, mid = [q.p[0], q.p[1] + 1, q.p[2]];
     if (kd === 'thrust') { const d = unit(q.bd), Ln = q.reach + 0.5 + 0.5 * pw, b = at(q.hand, d, -0.5);
       S.add({ c: C.lance, p: b, dir: d, face: 'dir', from: 1, s: 1, sx: Ln * 0.56, sy: 0.6 + 0.3 * pw, life: 0.28, dz: 0.35, rv: 0.22, wipe: 1, pri: 1, a: 0.8, ...c }); S.add({ c: C.estela, p: b, dir: d, face: 'dir', from: 1, s: 1, sx: Ln * 0.58, sy: 0.42, life: 0.26, dz: 0.35, rv: 0.22, wipe: 1, a: 1.4, ...h });
       const x = unit(Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [d[2], 0, -d[0]]), y = [d[1] * x[2] - d[2] * x[1], d[2] * x[0] - d[0] * x[2], d[0] * x[1] - d[1] * x[0]]; [0.42, 0.72].forEach((f, i) => S.add({ c: C.fino, p: at(b, d, Ln * f), face: 'plane', x, y, s: 0.12, s1: 0.52 - 0.17 * i + 0.2 * pw, rot: rnd(0, 6), life: 0.28, dz: 0.3, rv: 0.4, wipe: 2, ...c }));
-      if (q.wp === 'tekko') firma('tekko', q, L, pw); /* los directos salen como estocada: también estallan */
+      if (q.wp === 'tekko' || q.wp === 'kudaki') firma(q.wp, q, L, pw); /* los directos salen como estocada: también estallan */
       if (S.level) S.add({ c: C.lines, p: at(mid, d, -0.7), dir: d, face: 'dir', s: 1, sx: 1.25, sy: 0.75, life: 0.26, dz: 0.2, ...c }); }
     else if (kd === 'spin') { const R = q.reach * 1.02, y = mid[1] + 0.05, s = q.turn < 0 ? -1 : 1, a0 = Math.atan2(q.bd[2], q.bd[0]);
       /* arco abierto: la cabeza va con la hoja y la cola queda detrás */
       const arc = (cell, r, dy, wt, e) => S.add({ c: cell, p: [q.p[0], y + dy, q.p[2]], face: G0, flip: s > 0, s: r * 0.8, s1: r, rot: a0, spin: -s * 9, wait: wt, life: 0.42, dz: 0.35, ...h, ...e });
       arc(C.filo, R * 1.16, 0.05, 0, { pri: 1, a: 0.7, life: 0.24 }); if (L.rim && L.mode !== 'rise') arc(C.energia, R * 1.3, 0.08, 0.02, { r: L.rim, k: L.mode === 'eat' ? L.k : hotOf(L.rim), a: 1.1 });
       if (S.level) S.add({ c: C.puas, p: [q.p[0], y, q.p[2]], face: G0, s: R * 0.7, s1: R * 1.6, spin: s * 4, life: 0.3, dz: 0.2, a: 0.7, r: S.k || INK, k: INK }); if (q.wp && FORM[q.wp].sig !== 'punta') firma(q.wp, q, L, pw); }
-    else if (kd === 'rise') { const f = unit([q.fwd[0], 0, q.fwd[2]]); S.add({ c: C.media, p: [q.p[0] + f[0] * 0.55, q.p[1] + 1.35, q.p[2] + f[2] * 0.55], face: 'plane', x: f, y: [0, 1, 0], s: 0.9, s1: 1.45 + 0.35 * pw, rot: 0.25, spin: 0.9, life: 0.34, dz: 0.35, pri: 1, ...h }); S.fan(q.tip, [f[0] * 0.3, 1, f[2] * 0.3], big, c); S.add({ c: C.magma, p: [q.p[0] + f[0] * 0.5, q.p[1] + 0.06, q.p[2] + f[2] * 0.5], face: G0, s: 0.35, s1: 1 + 0.4 * pw, rot: rnd(0, 6), life: 0.42, dz: 0.3, rv: 0.2, wipe: 3, ...h }); if (S.level) for (const g of [-0.5, 0.5]) S.fan([q.p[0], q.p[1] + 0.1, q.p[2]], [f[0] * 0.4 + f[2] * g, 0.7, f[2] * 0.4 - f[0] * g], big * 0.7, c); }
+    else if (kd === 'rise') { const f = unit([q.fwd[0], 0, q.fwd[2]]); S.add({ c: C.media, p: [q.p[0] + f[0] * 0.55, q.p[1] + 1.35, q.p[2] + f[2] * 0.55], face: 'plane', x: f, y: [0, 1, 0], s: 0.9, s1: 1.45 + 0.35 * pw, rot: 0.25, spin: 0.9, life: 0.34, dz: 0.35, pri: 1, ...h }); S.fan(q.tip, [f[0] * 0.3, 1, f[2] * 0.3], big, c); if (q.wp === 'kudaki') firma(q.wp, q, L, pw); S.add({ c: C.magma, p: [q.p[0] + f[0] * 0.5, q.p[1] + 0.06, q.p[2] + f[2] * 0.5], face: G0, s: 0.35, s1: 1 + 0.4 * pw, rot: rnd(0, 6), life: 0.42, dz: 0.3, rv: 0.2, wipe: 3, ...h }); if (S.level) for (const g of [-0.5, 0.5]) S.fan([q.p[0], q.p[1] + 0.1, q.p[2]], [f[0] * 0.4 + f[2] * g, 0.7, f[2] * 0.4 - f[0] * g], big * 0.7, c); }
     else if (kd === 'punch') { const d = unit(q.dir); S.burst(q.tip, 0.3 + 0.4 * pw, { a: 0.85, ...c }); S.add({ c: C.lance, p: at(q.tip, d, -0.75), dir: d, face: 'dir', from: 1, s: 1, sx: 0.55 + 0.25 * pw, sy: 0.42 + 0.2 * pw, life: 0.2, dz: 0.3, rv: 0.25, wipe: 1, ...c }); firma(q.wp || 'tekko', q, L, pw); if (S.level) S.add({ c: C.lines, p: at(q.tip, d, -0.9), dir: d, face: 'dir', s: 1, sx: 0.7, sy: 0.4, life: 0.18, dz: 0.2, ...c }); chispas(L, L.sp.length ? [at(q.tip, d, 0.15)] : [], 0.8); }
     else { S.fan(q.tip, q.dir, big * (kd === 'fall' ? 0.8 : 0.45), { a: 0.9, ...c }); if (pw > 0.5 || q.blunt) { S.fan(q.tip, at(q.dir, q.bd, 0.8), big, c); if (S.level) S.burst(q.tip, big * 0.55, c); } if (q.wp) firma(q.wp, q, L, pw); } };
   /* remate de las dos legendarias especiales, en el golpe final y desde el punto del golpe. rise = sale el sol y suben columnas de luz; eat = tres garras hacia delante y dos ojos que miran */
@@ -328,4 +351,4 @@ export function recipes(S) {
     else if (id === 'chest') { S.ring(p, 1.9 * q, 0.5, { ...P, ...gold }); big(C.destello, 0.3, 1.1, 0.34, { p: [p[0], p[1] + 0.7, p[2]], ...gold }); fans(lv ? 5 : 3, 0.75, 1.6, gold); if (lv) big(C.petalos, 0.4, 1.4, 0.8, { p: [p[0], p[1] + 1, p[2]], spin: 1.5 }); } };
   return S;
 }
-if (typeof window !== 'undefined') window.SRINK = { send, CELL, COLS, ROWS, TRAIL, OPA, RED, INK, WIPE, textures, ribbon, stamps, points, kind, hitKind, hitAt, rnd, recipes, GLINT, glint, FORM, look };
+if (typeof window !== 'undefined') window.SRINK = { send, CELL, COLS, ROWS, TRAIL, OPA, RED, INK, WIPE, textures, ribbon, stamps, points, kind, hitKind, hitAt, powOf, rnd, recipes, GLINT, glint, FORM, look };

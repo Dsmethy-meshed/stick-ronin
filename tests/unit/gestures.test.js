@@ -5,7 +5,7 @@ const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const body = (y, z) => ({ p: { head: [0, y + 0.68, z], neck: [0, y + 0.545, z], pel: [0, y, 0], hL: [-0.3, y + 0.2, 0.2], hR: [0.3, y + 0.2, 0.2], fL: [-0.2, 0, 0.3], fR: [0.2, 0, -0.3] }, ext: { chest: [0, y + 0.3, z / 2], eL: [-0.3, y + 0.4, 0], eR: [0.3, y + 0.4, 0], kL: [-0.2, 0.4, 0.4], kR: [0.2, 0.4, 0.2] }, blade: [0, 0, 1] });
 describe('SRGES: posturas de carga', () => {
   it('cada arma cuerpo a cuerpo tiene la suya, con nombre en español y sin símbolos', () => {
-    for (const w of ['katana', 'ryusui', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kusarigama', 'kama']) { expect(CFG[w], w).toBeTruthy(); expect(SLOTS[`${w}:cg`], w).toMatch(/^[^\u3000-\u9fff]+$/); }
+    for (const w of ['katana', 'ryusui', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kudaki', 'kusarigama', 'kama']) { expect(CFG[w], w).toBeTruthy(); expect(SLOTS[`${w}:cg`], w).toMatch(/^[^\u3000-\u9fff]+$/); }
   });
   it('cargar: avanza con la carga y, al llegar al tope, va y vuelve sin saltos', () => {
     const c = { h: 1, mode: 'hold' }; expect(time(c, 0.4, 1.2)).toBeCloseTo(0.4); expect(time(c, 1.1, 1.2)).toBeCloseTo(1.1); expect(time(c, 1.3, 1.2)).toBeCloseTo(1.1);

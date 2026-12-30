@@ -363,7 +363,7 @@
     normal: { body: 0.55, arm: 0.55, bounce: 0.45, balance: 0.4, gravity: 9.8 },
     heavy: { body: 0.9, arm: 0.9, bounce: 0.6, balance: 0.6, gravity: 12 }
   };
-  var physFor = (w) => ({ ...PHYS_DEF, ...PHYS_PRE[/^(maza|odachi)$/.test(w) ? "heavy" : /^(kama|nito|tekko|ofuda|shuriken|kusarigama)$/.test(w) ? "light" : "normal"] });
+  var physFor = (w) => ({ ...PHYS_DEF, ...PHYS_PRE[/^(maza|odachi)$/.test(w) ? "heavy" : /^(kama|nito|tekko|kudaki|ofuda|shuriken|kusarigama)$/.test(w) ? "light" : "normal"] });
   var COM_W = [0.08, 0.08, 0.22, 0.2, 0.03, 0.02, 0.03, 0.02, 0.1, 0.06, 0.1, 0.06];
   function centerOfMass(J) {
     const c = [0, 0, 0];
@@ -604,6 +604,7 @@
     katana: { kind: "iai", run: 1.1, from: 0.12, h: 1.5, mode: "hold" },
     maza: { kind: "slam", run: 1.1, from: 0.1, h: 1, mode: "hold" },
     tekko: { kind: "slam", run: 1.1, from: 0.1, h: 1, mode: "hold" },
+    kudaki: { kind: "slam", run: 1.1, from: 0.1, h: 1, mode: "hold" },
     ryusui: { kind: "iai", run: 1.1, from: 0.12, h: 1.5, mode: "hold" },
     odachi: { kind: "cleave", run: 1.1, from: 0.1, h: 1.2, mode: "hold" },
     nito: { kind: "demon", run: 8.6, from: 0.2, h: 0.2, mode: "cycle" },
@@ -619,6 +620,7 @@
     "ryusui:cg": "Katana Ry\u016Bsui \xB7 cargar (mantener)",
     "maza:cg": "Kanab\u014D \xB7 cargar (mantener)",
     "tekko:cg": "Tekk\u014D \xB7 cargar (mantener)",
+    "kudaki:cg": "Tekk\u014D Kudaki \xB7 cargar (mantener)",
     "odachi:cg": "\u014Cdachi \xB7 cargar (mantener)",
     "nito:cg": "Nit\u014D \xB7 lluvia de tajos (mantener)",
     "naginata:cg": "Naginata \xB7 giro (mantener)",

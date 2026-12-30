@@ -7,7 +7,7 @@ import { IDS, parts } from '../../src/engine/armas.js';
 import { parts as club } from '../../src/engine/kanabo.js';
 
 const LEN = 1.15, TILT = 0.62, Q = 0.004, FAT = 0.011, EPS = 0.006; /* largo parecido, inclinación, tamaño del punto, cuánto engorda (las hojas finas se pierden de lejos) y cuánto se simplifica */
-const PAIR = { nito: 0, kama: 0.1, tekko: 0.3 }; /* las dobles, una espejo de la otra: cuánto se separa cada una del centro */
+const PAIR = { nito: 0, kama: 0.1, tekko: 0.3, kudaki: 0.3 }; /* las dobles, una espejo de la otra: cuánto se separa cada una del centro */
 const LONG = { odachi: 1.3, naginata: 1.3, kama: 0.85, yumi: 1.15 }, WIDE = { katana: 1.35, ryusui: 1.35, nito: 1.35, odachi: 1.7, naginata: 2.3, tanegashima: 1.35, yumi: 1.9 }; /* exageradas para que de lejos no sean un palito */
 const bar = (a, b, w) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (-(b[1] - a[1]) / l) * w, y = ((b[0] - a[0]) / l) * w, [A, B, C, D] = [[a[0] + x, a[1] + y], [a[0] - x, a[1] - y], [b[0] - x, b[1] - y], [b[0] + x, b[1] + y]]; return [A, B, C, A, C, D]; };
 

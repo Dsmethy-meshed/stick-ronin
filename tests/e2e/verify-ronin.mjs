@@ -49,11 +49,11 @@ async function open() {
    __BODY__`.replace('__BODY__', 'return 1').replace('__OLD__', process.env.OLD ? 'true' : 'false'));
   return ev;
 }
-const WS = ['katana', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kusarigama', 'ofuda', 'kama', 'tanegashima', 'yumi', 'shuriken', 'ryusui'], out = [];
+const WS = ['katana', 'maza', 'nito', 'odachi', 'naginata', 'tekko', 'kusarigama', 'ofuda', 'kama', 'tanegashima', 'yumi', 'shuriken', 'ryusui', 'kudaki'], out = [];
 await Promise.all([...Array(PAGES)].map(async () => { const ev = await open(); while (WS.length) out.push(await ev(`return __test('${WS.shift()}')`)); }));
 if (process.env.VER) for (const r of out) console.log(JSON.stringify(r, (k, v) => (typeof v === 'number' ? +v.toFixed(3) : v)));
 const worst = (k) => out.reduce((a, r) => (r[k] > a[k] ? r : a));
-ok(out.length === 13, 'las 13 armas'); ok(!out.some((r) => r.nan), 'sin posiciones rotas', out.filter((r) => r.nan).map((r) => r.w));
+ok(out.length === 14, 'las 14 armas'); ok(!out.some((r) => r.nan), 'sin posiciones rotas', out.filter((r) => r.nan).map((r) => r.w));
 ok(worst('bone').bone < 0.002, 'ningún hueso se estira ' + worst('bone').bone.toFixed(4), worst('bone').w);
 { const r = worst('hand'); ok(r.hand < 0.12, `las manos llegan a la empuñadura (peor ${(r.hand * 100).toFixed(1)} cm, ${r.w} ${r.handAt})`, out.map((r) => [r.w, +r.hand.toFixed(2), r.handAt])); }
 { const r = worst('foot'); ok(r.foot < 0.12, `los pies llegan a su sitio (peor ${(r.foot * 100).toFixed(1)} cm, ${r.w} ${r.footAt})`, out.map((r) => [r.w, +r.foot.toFixed(2), r.footAt])); }
