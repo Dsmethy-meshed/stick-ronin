@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-30T19:15:00+01:00
+timestamp: 2026-12-31T01:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,15 @@ timestamp: 2026-12-30T19:15:00+01:00
 
 ---
 
-## Ahora mismo · El cargado del Kudaki es un puño de piedra (en `dev`, 30 dic 2026, Claude Code)
+## Ahora mismo · La bufanda ya no atraviesa al rōnin (en `dev`, 31 dic 2026, Claude Code)
+- **Daniel:** «la bufanda atraviesa a nuestro muñeco y se ve fatal, arregla eso antes de hacer otro vídeo». Ficha: [bufanda-sin-atravesar](../ftd/bufanda-sin-atravesar.md).
+- **Construido:** la cinta choca con el cuerpo de verdad y nace de un pañuelo al cuello. Antes, entre el 9 % y el 24 % de la tela estaba dentro del cuerpo; ahora, entre el 0 % y el 0,2 %. Motor nuevo `src/engine/scarf.js` (`SRSCARF`).
+- **No tocado:** la bufanda del muñeco de palos, los adornos de las transformaciones, daño, ritmo y `main`.
+- **Sin probar:** Android y gafas de verdad, y la revisión por otro agente.
+- **Aviso:** si cambia la malla del rōnin, hay que repasar las medidas de `scarf.js`. Lo vigila `tests/e2e/verify-bufanda.mjs`.
+- **Siguiente paso exacto:** que Daniel la vea en su móvil, en `dev`, y diga si pasa a `main`.
+
+## Antes · El cargado del Kudaki es un puño de piedra (en `dev`, 30 dic 2026, Claude Code)
 - **Daniel:** «Cámbiame también el cargado. Haz algo más espectacular, por favor». Ficha: [tekko-kudaki](../ftd/tekko-kudaki.md).
 - **Construido:** al mantener, las rocas del suelo forman un puño enorme en tu mano. Al soltar sale volando, se lleva a los que pilla y revienta. Modelo y vuelo en `src/engine/armas.js` (`SHOT.puno`, `fistAt`), efectos `gather`, `fly` y `shatter`, y dos animaciones cambiadas (`cg` y `mc`). Se ve igual en el editor y lo ve el compañero en una sala. El daño es parecido al de antes.
 - **No tocado:** el Tekkō de siempre, el arrastre, los botones, la dificultad y `main`.

@@ -140,7 +140,7 @@ await esbuild.build({
   },
 });
 
-for (const [f, what] of [['ronin-rig', 'Protagonist 22-bone Mixamo skeleton (SRRIG)'], ['ronin-anim', 'Protagonist animation picker (SRANIM)'], ['ronin-motor', 'Protagonist weight: turn inertia and body springs (SRMOTOR)']]) await esbuild.build({
+for (const [f, what] of [['ronin-rig', 'Protagonist 22-bone Mixamo skeleton (SRRIG)'], ['ronin-anim', 'Protagonist animation picker (SRANIM)'], ['ronin-motor', 'Protagonist weight: turn inertia and body springs (SRMOTOR)'], ['scarf', 'Protagonist scarf that collides with the body (SRSCARF)']]) await esbuild.build({
   entryPoints: [path.join(rootDir, `src/engine/${f}.js`)],
   bundle: true,
   minify: true,
