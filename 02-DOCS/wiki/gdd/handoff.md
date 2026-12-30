@@ -13,7 +13,15 @@ timestamp: 2026-12-30T19:15:00+01:00
 
 ---
 
-## Ahora mismo · El especial del Kudaki es un arrastre (en `dev`, 30 dic 2026, Claude Code)
+## Ahora mismo · El cargado del Kudaki es un puño de piedra (en `dev`, 30 dic 2026, Claude Code)
+- **Daniel:** «Cámbiame también el cargado. Haz algo más espectacular, por favor». Ficha: [tekko-kudaki](../ftd/tekko-kudaki.md).
+- **Construido:** al mantener, las rocas del suelo forman un puño enorme en tu mano. Al soltar sale volando, se lleva a los que pilla y revienta. Modelo y vuelo en `src/engine/armas.js` (`SHOT.puno`, `fistAt`), efectos `gather`, `fly` y `shatter`, y dos animaciones cambiadas (`cg` y `mc`). Se ve igual en el editor y lo ve el compañero en una sala. El daño es parecido al de antes.
+- **No tocado:** el Tekkō de siempre, el arrastre, los botones, la dificultad y `main`.
+- **Sin probar:** Android y gafas de verdad, dos móviles en una sala, y la revisión por otro agente.
+- **Aviso:** el puño es un proyectil (`PROJ`, `k:'puno'`). Quien ponga `life` a 0 a un proyectil lo hace reventar en su siguiente paso. Los clips de serie que cambian de nombre van en `B_REN`.
+- **Siguiente paso exacto:** que Daniel pruebe el Tekkō Kudaki en el dojo (Elegir arma, la última) y diga si el puño llega lo bastante lejos y si la carrera del arrastre se queda corta o larga. Después, si quiere, el nitō con el combo de dos espadas que se le propuso.
+
+## Antes · El especial del Kudaki es un arrastre (en `dev`, 30 dic 2026, Claude Code)
 - **Daniel:** «Modifica el agarre y haz algo mas interesante porfavor». Ficha: [tekko-kudaki](../ftd/tekko-kudaki.md).
 - **Construido:** estampa a un zombi, corre con él llevándose a los que cruza, salta girando y cae de cabeza sobre todos. Se guía con el joystick y el especial otra vez adelanta el salto. Dos animaciones editables (`gr` y `gs`), un surco de tinta en el suelo (`scrape`) y el martillo «Segundo temblor».
 - **No tocado:** el agarre del Tekkō de siempre, los botones, la dificultad y `main`.

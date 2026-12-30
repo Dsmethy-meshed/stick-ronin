@@ -104,6 +104,12 @@ const SHOT = {
   /* de la punta (0) hacia atrás (−1) */
   kunai: () => [...sweep([[-0.5, 0.05, 0.06], [-0.36, 0.045, 0.13], [0, 0, 0]].map(([y, a, b]) => [[0, y, b], [a, y, 0], [0, y, -b], [-a, y, 0]]), (j) => (j % 3 ? C.flat : C.edge)), ...wrap(-0.86, -0.5, 3, 0.055, C.red), ...ringY(-0.93, 0.055, 0.022, C.iron, 6)],
   arrow: () => [...lathe([[-0.98, 0.014], [-0.1, 0.014]], C.wood, 4), ...sweep([[-0.15, 0.012, 0.012], [-0.11, 0.016, 0.036], [0, 0, 0]].map(([y, a, b]) => [[0, y, b], [a, y, 0], [0, y, -b], [-a, y, 0]]), C.edge), ...band(-0.17, 0.018, 0.02, C.red, { n: 4 }), ...[0, 1, 2].flatMap((i) => { const a = (i / 3) * TAU, s = Math.sin(a), k = Math.cos(a), q = (r, y, t) => [s * r + k * t, y, k * r - s * t]; return sweep([-0.004, 0.004].map((t) => [q(0.008, -0.78, t), q(0.055, -0.86, t), q(0.055, -1, t), q(0.008, -0.94, t)]), i ? C.paper : C.red); })],
+  /* puño de piedra del Kudaki: nudillos hacia +y, palma a +z y pulgar a +x; mide unas 2 unidades. Los vértices van algo movidos para que parezca roca */
+  puno: () => { const j = (L) => L.map((t) => ({ c: t.c, p: t.p.map((p) => p.map((v, i) => v + 0.045 * Math.sin(p[0] * 9.1 + p[1] * 14.7 + p[2] * 11.3 + i * 2.4))) })), rock = (a, b, c) => (k, i) => [a, b, c][(k * 2 + i) % 3];
+    return [j(tube([[0, -0.85, 0.02], [0, -0.5, 0], [0, 0.05, -0.04], [0, 0.42, -0.06]], [[0.5, 0.42], [0.74, 0.54], [0.84, 0.56], [0.76, 0.42]], rock(C.iron, C.back, C.iron), 8)),
+      ...[-0.6, -0.2, 0.2, 0.6].flatMap((x, i) => { const h = [0.72, 0.86, 0.9, 0.78][i], r = [0.2, 0.225, 0.225, 0.21][i], X = x * 1.02; return [j(tube([[X, 0.1, -0.44], [X, h - 0.16, -0.4], [X, h, 0.02], [X, h - 0.2, 0.46], [X * 0.96, 0.12, 0.56], [X * 0.92, -0.02, 0.36]], [r * 0.9, r * 1.08, r * 1.12, r * 1.05, r, r * 0.8], rock(C.bone, C.flat, C.flat), 6))]; }),
+      j(tube([[0.7, -0.5, 0.2], [0.92, -0.12, 0.44], [0.78, 0.26, 0.72], [0.36, 0.38, 0.84], [0.02, 0.34, 0.82]], [0.2, 0.24, 0.22, 0.2, 0.15], rock(C.flat, C.bone, C.flat), 6)),
+      box([0, 0.36, 0.02], [1.3, 0.34, 0.66], C.seal), j(lathe([[-1.32, 0.3], [-1.16, 0.47], [-0.72, 0.56]], rock(C.back, C.iron, C.flat), 7)), band(-0.84, 0.055, 0.6, C.seal, { n: 8 })].flat(); },
   /* hoz girando: tumbada, de radio 1 */
   kama: () => { const f = ([x, y, z]) => [(x - 0.08) * 4.1, z * 4.1, -(y - 0.1) * 4.1]; return [...DEF.kama().metal, lathe([[-0.16, 0.017], [0.29, 0.019]], C.dark, 5), lathe([[-0.12, 0.025], [0.05, 0.025]], C.red, 5)].flatMap((P) => P.map((t) => ({ p: t.p.map(f), c: t.c }))); },
 };
@@ -118,7 +124,7 @@ function bank(THREE, scene, D, cap, mat, hull) {
 }
 /** Los proyectiles. put(tipo, sitio, giro o [dirección], tamaño, color que multiplica) */
 export function shots(THREE, scene, cap = 96) {
-  const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), D = {}; for (const k in SHOT) D[k] = [SHOT[k](), k === 'shur' || k === 'kama' ? 0.07 : 0.016];
+  const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), D = {}; for (const k in SHOT) D[k] = [SHOT[k](), k === 'shur' || k === 'kama' ? 0.07 : k === 'puno' ? 0.045 : 0.016];
   const B = bank(THREE, scene, D, cap, new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x101014 }), hullMat(THREE));
   B.put = (k, p, dir, s, col, thick = s) => { if (typeof dir === 'number') m.makeRotationY(dir); else { Y.set(dir[0], dir[1], dir[2]).normalize(); X.set(Y.z, 0, -Y.x); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); X.normalize(); Z.crossVectors(X, Y); m.makeBasis(X, Y, Z); } X.set(thick, s, thick); m.scale(X); m.setPosition(p[0], p[1], p[2]); return B.add(k, m, col); };
   return B;
@@ -142,4 +148,11 @@ export function floor(THREE, scene, cap = 28) {
       light.setMatrixAt(n, m.makeTranslation(p[0], y, p[2])); light.setColorAt(light.count++, ray); return true; },
     end() { G.setDrawRange(0, ni); if ((light.visible = sil.visible = ni > 0)) { light.instanceMatrix.needsUpdate = true; light.instanceColor.needsUpdate = true; send(G.attributes.position, nv * 3); send(G.attributes.color, nv * 3); send(G.index, ni); } } };
 }
-if (typeof window !== 'undefined') window.SRARMAS = { IDS, pieces, parts, make, hullMat, shot, shots, floor };
+/* vuelo del puño de piedra del Kudaki, el mismo en el juego y en el editor. k = carga 0-1 · hand/big = tamaño en la mano y volando (1 = 2 m de largo) · D = metros hasta reventar.
+   fistAt(t, k, D) → d recorrido, s tamaño, end = ya revienta. Sale rápido y llega frenado, para que se vea venir el estallido */
+export const PUNO = { hand: 0.46, big: 1.1, D: 9, D0: 5, T: 0.068, held: (k) => 0.1 + 0.36 * k };
+export function fistAt(t, k, D = k >= 0.95 ? PUNO.D : PUNO.D0) {
+  const q = Math.min(1, t / (D * PUNO.T)), g = Math.min(1, t / 0.2), a = PUNO.held(k), b = PUNO.big * (0.62 + 0.38 * k);
+  return { d: D * q * (1.3 - 0.3 * q), s: a + (b - a) * (1 - (1 - g) ** 3), end: q >= 1 };
+}
+if (typeof window !== 'undefined') window.SRARMAS = { IDS, pieces, parts, make, hullMat, shot, shots, floor, PUNO, fistAt };

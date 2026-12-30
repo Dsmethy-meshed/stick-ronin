@@ -3,7 +3,7 @@
 - **Plan en marcha (22 dic 2026):** [Que se sienta bien](planes/que-se-sienta-bien.md), con el cómo de cada tarea de la hoja de ruta v4
 - GDD, Roadmap y Relevo Multi-Agente (Dirección v2.0): [Stick Rōnin 3D — GDD](gdd/stick-ronin-gdd.md) · [Roadmap por objetivos](gdd/roadmap.md) · [Handoff multi-agente](gdd/handoff.md) · [Métricas de nivel](stack/level-design.md) · Web visual: `roadmap.html` + `roadmap-data.js`
 - Mapas en Blender: guía `guias/mapas-blender.md`, especificación `sdd/specs/mapas-blender.md`, pruebas `sdd/verifications/mapas-blender-2026-12-01.md`
-- FTD Tekkō Kudaki, puños que rompen inspirados en las luchadoras de Lost Ark (arma de prueba, 30 dic 2026): `ftd/tekko-kudaki.md` (registros en `raw/worklog/2026-12-30-tekko-kudaki.md` y `raw/worklog/2026-12-30-kudaki-arrastre.md`)
+- FTD Tekkō Kudaki, puños que rompen inspirados en las luchadoras de Lost Ark (arma de prueba, 30 dic 2026): `ftd/tekko-kudaki.md` (registros en `raw/worklog/2026-12-30-tekko-kudaki.md`, `raw/worklog/2026-12-30-kudaki-arrastre.md` y `raw/worklog/2026-12-30-kudaki-puno.md`)
 - FTD Katana Ryūsui, la katana repetida con los golpes de un vídeo (arma de prueba, 29 dic 2026): `ftd/katana-ryusui.md` (registro en `raw/worklog/2026-12-29-katana-ryusui.md`)
 - FTD islas de los cerezos (mapa 1, sustituye al bosque de sakura): `ftd/mapa-islas-cerezos.md` (registros en `raw/worklog/2026-12-27-islas-cerezos.md` y `raw/worklog/2026-12-29-molinos-y-cultivos.md`)
 - FTD armas bloqueadas y cartel de la forja: `ftd/armas-desbloqueo-y-cartel.md`

@@ -26,6 +26,8 @@ await B.till(`!P.dead&&state==='play'`); await A.till(`state==='play'`); await B
 await wpn(B, 'katana'); await B.game(0.4); await spy(A); await hit(B); await A.game(0.7);
 { const v = await see(A); ok(v.tr > 6, 'se ve la estela de su katana', v); ok(v.got > 1, '  y los dibujos de sus tajos', v); }
 await wpn(B, 'yumi'); await B.game(0.4); await spy(A); await hit(B, 2); await A.game(0.8); { const v = await see(A); ok(v.th['p:arrow'] > 1, 'se ven volar sus flechas', v); }
+await wpn(B, 'kudaki'); await B.game(0.4); await spy(A); await B.ev(`P.dashT=0;press('atk');held.atk=true;input.atkH=true`); await B.till(`P.charge&&P.charge.t>=1`, 9000); await B.game(0.3); await shot('puno-carga'); await B.ev(`held.atk=false;input.atkH=false`); await A.game(1.4);
+{ const v = await see(A); ok(v.th['p:punoc'] > 0 && v.th['p:puno'] > 0, 'se ve crecer su puño de piedra y salir volando', v); }
 for (const p of both) { const e = await errs(p); ok(!e.length, 'sin errores en el 1 contra 1', e); }
 await A.ev(`mpAct('free')`); await B.till(`!NET.match.on`); await A.ev(`mpLobby()`);
 }
