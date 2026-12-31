@@ -6,7 +6,7 @@ tags: [ftd, ronin, sombrero, malla, tinta, shader]
 timestamp: 2026-12-31T06:00:00+01:00
 author: Slendymax
 branch: dev
-status: in-progress
+status: done
 ---
 # Sombrero de paja, hombros nuevos y tinta de verdad
 
@@ -36,7 +36,7 @@ Daniel, 31 dic 2026, mirando la portada de los vídeos:
 - [x] Sombrero, hombros, tinta y línea en el juego y el editor.
 - [x] Prueba unitaria `tests/unit/kasa.test.js` y prueba en el juego `tests/e2e/verify-sombrero.mjs`.
 - [x] Batería completa de pruebas en navegador.
-- [ ] Publicado en `main` (v1.13).
+- [x] Publicado en `main` (v1.13, `b475458`): la web oficial da `1.13`, arranca sin errores, no falta ningún archivo y el sombrero está puesto.
 
 ## Evidencia
 - `verify-sombrero`: 13 de 13. En 487 imágenes de seis armas, 0 cruces de brazo y 0 puntos de bufanda sobre el ala.
@@ -56,4 +56,4 @@ Daniel, 31 dic 2026, mirando la portada de los vídeos:
 - Sombrero: [kasa](https://en.wikipedia.org/wiki/Kasa_(hat)).
 
 ## Siguiente
-Pasar la batería completa, subir a `dev` y publicar la v1.13.
+Que Daniel lo vea en su móvil y diga si prefiere jugar con sombrero o sin él. Hallazgo aparte, sin arreglar: al cargar la katana, el puño izquierdo no agarra la funda (queda a unos 9 cm).
