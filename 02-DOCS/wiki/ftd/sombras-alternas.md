@@ -27,7 +27,7 @@ timestamp: 2026-12-27T23:59:00+01:00
 
 ## Por qué no se nota
 - Casi todo lo que hace sombra es escenario quieto. La imagen que se salta usa la anterior con su sitio: casas y árboles no se mueven.
-- Solo el arma, la bufanda y algún jefe van una imagen por detrás. El rōnin y los zombis llevan una sombra redonda, que no cambia.
+- Solo el arma, la bufanda y algún jefe van una imagen por detrás. Los zombis llevan una sombra redonda, que no cambia. Corrección del 31 dic 2026: el cuerpo del rōnin no llevaba ninguna; ahora hace sombra entera y va como el arma ([salto-fluido-y-sombra](salto-fluido-y-sombra.md)).
 - **Los bordes bailaban en el Eclipse** (1,4 % de la imagen). No era el retraso: la luz seguía a la cámara y cada borde caía en un punto distinto. Ahora la luz avanza de punto en punto y el cambio es 0,00 %.
 
 ## Evidencia (27 dic 2026)

@@ -127,6 +127,7 @@ Servicios externos que usa el juego:
   - Pools `SEG, SPH, SEGL, SPHL, FIL, GHO, ZB_SEG, ZB_SPH, DSK` (sombra redonda) y `POOLB` (charcos de sangre).
   - `poolBegin()` y `poolEnd()` los resetean y vuelcan.
 - **Sombras del sol una imagen sí y otra no** (27 dic 2026, `shadowStep`, `SOMB`): `shadowMap.autoUpdate` está apagado; lo que necesite sombras al instante pone `renderer.shadowMap.needsUpdate=true`. Ficha `02-DOCS/wiki/ftd/sombras-alternas.md`; prueba `verify-sombras.mjs`.
+- **Sombra del rōnin** (31 dic 2026): la malla la mueve el shader, así que lleva su `customDepthMaterial` (`cast` en `mkZM`); en calidad baja, la redonda (`blobShadow`). **Tinta de noche:** `INK_NIGHT` en `src/engine/mist.js`, pegada al mundo.
 - Calidad `quality` 0/1/2:
   - **2:** pixelRatio ≤1,25 y sombras 1024.
   - **1:** pixelRatio ≤1 y sombras 512.
@@ -222,6 +223,7 @@ Servicios externos que usa el juego:
 - **Tinta de los mapas** (`SUMI`, `sumi(material,{rim,dry,wash,stain})`, 30 nov 2026): se suma a los 3 tonos de `INKS`: contorno de pincel por ángulo con la cámara, pincelada seca en la sombra, aguada de papel y bordes de mancha; nubes y cielo como estampa. Sigue el interruptor «Estilo tinta». En calidad 0 sin ruido (`sQ`).
 - **Mapas en Blender (1 dic 2026): retirado el 27 dic 2026.** El addon `tools/blender/stickronin_mapas.py` y `mapas/bosque.json` siguen en el repositorio, pero editaban el bosque de sakura, que ya no existe; el juego ya no lee `?mapa=`.
 - Colisiones por zonas: `near(x,z)` (rejilla de 2 m); si se cambia `BOXES` a mano, poner `BGN=-1`.
+- **Saltar obstáculos sin frenar** (31 dic 2026, a petición de Daniel, `VLF`; ficha `02-DOCS/wiki/ftd/salto-fluido-y-sombra.md`): `vaultAhead` ve venir lo que mide hasta 2,4 m, `tryVault` despega antes de tocarlo y `updateVault` lo pasa a la velocidad que llevabas, también la de lado. Nunca volver a ponerlo a 0 m/s. La animación va por sitio (`V.cu`), no por tiempo. Prueba: `verify-vault.mjs`.
 - **Andar por las paredes** (24 dic 2026, a petición de Daniel, `WALL`; ficha `02-DOCS/wiki/ftd/andar-por-paredes.md`): empujar contra un muro o saltar hacia él = correr por él, hacia arriba o de lado, con el cuerpo tumbado (`wallStep`, `wallTilt`, `wRot`). Ya **no se clava la espada**. El aguante (`P.wst`, tope `wallMax`) vuelve al pisar; el aro de los pies se encoge con él. Cerca de un borde sube solo (`ledgeClimb`, `ledgeAt`), también a tejados sin pared debajo y rodeando aleros. Mejoras: nodos `wall` y `wallv` de la rama Vida y el objeto Sandalias. Las cajas `edge` no se escalan. Aleros dibujados en `EAVES`/`TOWN.eaves`: si cambias un tejado en `kit_gen.py`, cámbialo ahí. Todo lo que se dibuje pegado al cuerpo pasa por `wRot`. Prueba: `verify-paredes.mjs`.
 - **Voladores y gancho** (`FLYK`, `FLY_`, `flyAttach/flyCarry/flyStep/flyKill`): a tengu, karasu e ittan-momen el gancho los atrapa y te llevan volando (`P.fly`, `S.snag`) hasta matarlos; encadenar (空) cura. En las islas `flyDrip` mete bandadas que cuentan para acabar la oleada.
 

@@ -42,7 +42,27 @@ const run = async (maps) => {
   }
   await p.close();
 };
-await Promise.all([run([0, 3]), run([2, 4]), run([1])]);
+/* 31 dic 2026: el rōnin hace sombra de cuerpo entero (antes solo la hacían el arma, la bufanda y el sombrero, y quedaba una mancha suelta), y de noche se ve la tinta */
+const cuerpo = async () => {
+  const p = await O.page('index.html', { viewport: { width: 640, height: 400 } }); await p.ev(PRE);
+  await p.waitForFunction(() => window.__e('ZM.ready&&ZMP.ready&&TOWN.ready'), null, { timeout: 60000 });
+  const r = await p.ev(`__q(1);setMap(0);mapStart();zs.length=0;for(let i=0;i<60;i++){__calm();zs.length=0;step()}placeCamera();draw();inkScan();const now=performance.now(),clk=performance.now;performance.now=()=>now;
+    const pic=()=>{renderer.shadowMap.needsUpdate=true;__px();renderer.shadowMap.needsUpdate=true;return __px()},M=ZMP.mesh,hide=[ribM,window.KASA&&KASA.mesh].filter(Boolean),cs=hide.map(m=>m.castShadow);
+    /* con el arma, la bufanda y el sombrero sin sombra, lo que cambia es solo la del cuerpo; tiene que tocar los pies */
+    hide.forEach(m=>{m.castShadow=false});const a=pic();M.castShadow=false;const b=pic();M.castShadow=true;hide.forEach((m,i)=>{m.castShadow=cs[i]});
+    const g=renderer.getContext(),W=g.drawingBufferWidth,H=g.drawingBufferHeight,v=new THREE.Vector3(P.x,P.y,P.z).project(camera),fx=(v.x+1)/2*W,fy=(v.y+1)/2*H;let n=0,near=1e9;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>24){n++;near=Math.min(near,Math.hypot(i/4%W-fx,(i/4/W|0)-fy))}
+    /* baja: sin sombras del sol, la redonda */
+    __q(0);draw();const low=DSK.n;__q(1);draw();const mid=DSK.n;
+    /* tinta de noche: cambia la imagen, y con el estilo apagado no queda nada de ella */
+    KGFX.mist=true;const I={...SRMIST.INK_NIGHT},pn=()=>{NIGHT&&(NIGHT.time=5);return __px()};__px();const c=pn();for(const k in I)SRMIST.INK_NIGHT[k]=0;const d=pn();Object.assign(SRMIST.INK_NIGHT,I);const ink=__far(c,d,18);
+    let la=0,lb=0;for(let i=0;i<c.length;i+=4){la+=c[i]+c[i+1]+c[i+2];lb+=d[i]+d[i+1]+d[i+2]}performance.now=clk;return{n,near,low,mid,ink,dark:la/lb,ok:NIGHT.ok,err:window.__errs.n,gl:g.getError()}`);
+  check('el cuerpo del rōnin hace sombra, pegada a los pies', r.n > 60 && r.near < 14, JSON.stringify(r));
+  check('en calidad baja lleva la sombra redonda, y en la media no se duplica', r.low === 1 && r.mid === 0, JSON.stringify([r.low, r.mid]));
+  check('de noche se ve la tinta sin oscurecer la imagen', r.ok && r.ink > 0.08 && r.dark > 0.75 && r.dark < 1.02 && r.gl === 0 && r.err === 0, JSON.stringify(r));
+  console.log(`   sombra del cuerpo: ${r.n} px, a ${r.near.toFixed(0)} px de los pies · la tinta cambia el ${(r.ink * 100).toFixed(0)} % de la imagen y deja el ${(r.dark * 100).toFixed(0)} % de la luz`);
+  await p.close();
+};
+await Promise.all([run([0, 3]), run([2, 4]), run([1]), cuerpo()]);
 check('sin errores en la página', O.errs.length === 0, O.errs.slice(0, 3).join(' | '));
 await O.close();
 end();

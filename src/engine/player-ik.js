@@ -97,7 +97,7 @@ export function hands(V, pose, ctx, st) {
   const leanTo = (tg) => { const c = st.lean || [0, 0, 0], dx = tg[0] - c[0], dy = tg[1] - c[1], dz = tg[2] - c[2], dl = Math.hypot(dx, dy, dz), k = dl > LEAN_STEP ? LEAN_STEP / dl : 1; st.lean = [c[0] + dx * k, c[1] + dy * k, c[2] + dz * k]; return st.lean; };
   const idle = () => { st.hoL = st.hoR = null; const l = leanTo([0, 0, 0]); return Math.hypot(l[0], l[1], l[2]) > 1e-4 ? { lean: l } : (st.lean = null, null); };
   if (!V || !V.edge || V.kind === 'step') return idle();
-  const u = V.t / V.dur, end = V.kind === 'climb' ? 0.9 : 0.65;
+  const u = V.D ? V.cu : V.t / V.dur, end = V.kind === 'climb' ? 0.9 : 0.65;
   if (u >= end) return idle();
   const e = ctx.toLocal(V.edge), sh0 = pose.neck;
   /* al trepar, cuando el borde baja de la cadera ya no hace falta agarrarse: el tronco se endereza y las manos se sueltan (antes acababa doblado cabeza abajo, 24 dic 2026) */

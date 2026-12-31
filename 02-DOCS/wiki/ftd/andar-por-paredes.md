@@ -34,6 +34,7 @@ Prueba: `node tests/e2e/verify-paredes.mjs`. Antes del arreglo daba 18 fallos.
 - [x] En un muro sin fin sube entre 7 y 11 m, se cansa y cae. Nunca se queda colgado.
 - [x] Corre de lado más de 7 m.
 - [x] Pies en la pared, huesos de largo fijo, rodillas hacia delante, sin saltos de postura.
+- [x] 31 dic 2026: va agachado, con la cadera 17 cm más baja y el tronco inclinado (`WALL.low`, `WALL.lean`), a petición de Daniel.
 - [x] Al trepar, el tronco no se dobla cabeza abajo y el codo gira sin saltar.
 - [x] Las mejoras alargan la carrera; el borde invisible del mapa no se escala.
 - [x] La ventana se abre bajo el alero y su aro sale entero.

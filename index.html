@@ -663,7 +663,7 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/gpu-crowd.js?v=20261227a"></script>
 <script src="engine/procedural-locomotion.js?v=20261209a"></script>
 <script src="engine/anim-sample.js?v=20261230k"></script>
-<script src="engine/player-ik.js?v=20261227a"></script>
+<script src="engine/player-ik.js?v=20261231b"></script>
 <script src="models/ronin-clips.js?v=20261225a"></script>
 <script src="engine/ronin-rig.js?v=20261227e"></script>
 <script src="engine/ronin-anim.js?v=20261225b"></script>
@@ -679,13 +679,13 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/worm-boss.js?v=20261227b"></script>
 <script src="models/inkstyle.js?v=20261231a"></script>
 <script src="anim-sync.js?v=20261230k"></script>
-<script src="models/zmodel.js?v=20261231a"></script>
+<script src="models/zmodel.js?v=20261231b"></script>
 <script src="models/okami-pose.js?v=20261210a"></script>
 <script src="models/heikegani-pose.js?v=20261215a"></script>
 <script src="models/umibozu-pose.js?v=20261215a"></script>
 <script src="models/shuten-pose.js?v=20261215a"></script>
 <script src="engine/sumie-post.js?v=20261231a"></script>
-<script src="engine/mist.js?v=20261229a"></script>
+<script src="engine/mist.js?v=20261231b"></script>
 <script src="engine/net-link.js?v=20261229a"></script>
 <script src="engine/sala.js?v=20261228e"></script>
 <script src="engine/xr-table.js?v=20261229r"></script>
@@ -705,7 +705,7 @@ function mapIn(x,z,m){m=m||0;if(MAP===1)return CER.L.inside(x,z,m);/* islas: den
 function mapPull(x,z,m){if(mapIn(x,z,m))return[x,z];if(MAP===1)return CER.L.pull(x,z,m||0);const R=mapR();if(!R)return[clamp(x,-BOUND+m,BOUND-m),clamp(z,-BOUND+m,BOUND-m)];const a=Math.atan2(z,x),r=Math.max(0,tRad(R,a)-m);return[Math.cos(a)*r,Math.sin(a)*r]}
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,pick=a=>a[(Math.random()*a.length)|0];
 const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,eOut4=t=>1-Math.pow(1-t,4),eOut2=t=>1-(1-t)*(1-t);
-const add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul3=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],lerp3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+const add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul3=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],lerp3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 const nrm3=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
 function angDiff(a,b){let d=b-a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d}
 const turnTo=(a,b,s)=>a+clamp(angDiff(a,b),-s,s);
@@ -3050,23 +3050,31 @@ function targetPose(){
 let RON_ON=true,RRIG=null;const ronRig=()=>RRIG||(window.SRRIG&&window.SRANIM&&window.RONIN?RRIG=SRRIG.makeRig(RONIN):null);
 const RCAR=window.SRANIM?SRANIM.CARRY:{};/* cómo se lleva cada arma: src/engine/ronin-anim.js */
 const ronL=p=>[-p[0],p[1],p[2]],SS=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-const VLT={r0:.74,r1:.95,f0:.35,f1:.2,v:.25};/* saltar vallas: distancia cuello-mano a la que se suelta (m) y tramo de altura en el que el pie pasa sobre el borde */
+const VLT={r0:.74,r1:.95,f0:.35,f1:.2,v:.25,m:.24,a:.68,l:.93};/* saltar vallas: distancia cuello-mano a la que se suelta (m) y tramo de altura en el que el pie pasa sobre el borde */
+function vaultHands(nk,hs,pin){return hs.map((q,w)=>{let d=sub3(q,nk);if(w!==pin){const o=P.vh.h[w],e=sub3(d,o),l=Math.hypot(...e);if(l>VLT.m)d=add3(o,mul3(e,VLT.m/l));const L=Math.hypot(...d);if(L>VLT.a)d=mul3(d,VLT.a/L)}P.vh.h[w]=d;return add3(nk,d)})}
 function roninClip(a,W,iaiDash){
- const vl=P.vault&&(P.vault.kind==='over'||P.vault.kind==='vault')?P.vault:null,vu=vl?Math.min(1,vl.t/vl.dur):0,R=RON_ON&&ronRig(),A=P.ani||(R?P.ani=SRANIM.createAnim():null),C=P.charge,off=!R||P.dead||P.parryAnim>0&&!C||P.trap||P.grap||P.odDive||P.wall&&a||P.fly||P.otp||P.crane||P.vault&&P.vault.kind==='climb'||a&&a.type==='iai'||iaiDash||P.dashT>0&&W.blunt||C&&C.t>.1&&C.kind!=='aim'&&C.kind!=='stream'&&C.kind!=='demon'&&!P.gs||!P.onGround&&P.kickT>0||(KF.idle||KF.run)&&P.onGround&&!vl;
+ const vl=P.vault&&(P.vault.kind==='over'||P.vault.kind==='vault')?P.vault:null,vu=vl?vl.cu:0,R=RON_ON&&ronRig(),A=P.ani||(R?P.ani=SRANIM.createAnim():null),C=P.charge,off=!R||P.dead||P.parryAnim>0&&!C||P.trap||P.grap||P.odDive||P.wall&&a||P.fly||P.otp||P.crane||P.vault&&P.vault.kind==='climb'||a&&a.type==='iai'||iaiDash||P.dashT>0&&W.blunt||C&&C.t>.1&&C.kind!=='aim'&&C.kind!=='stream'&&C.kind!=='demon'&&!P.gs||!P.onGround&&P.kickT>0||(KF.idle||KF.run)&&P.onGround&&!vl;
  if(off){if(A&&A.key){SRANIM.reset(A)}P.aniJ=null;return null}
  const onW=!!(P.wall&&P.wr),yw=P.yaw+(P.bwRy||0)+(P.gsRy||0),c=Math.cos(yw),s=Math.sin(yw),v=onW?[s*P.wr.sp,c*P.wr.sp]:(a||P.rec&&!P.rec.off)&&P.amv&&P.onGround?P.amv:[P.vx,P.vz],sp=Math.hypot(v[0],v[1]),S=RCAR[W.run]||RCAR.ninja;/* el editor usa estas mismas dos llamadas (step y carry) para enseñar la carrera */
  if(P.dashT>0&&P.dashSeen!==P.dashStartT){P.dashSeen=P.dashStartT;P.dashMx=P.dashT}
  const wasG=A.wasG,O=SRANIM.step(R,A,{dt:DT,vault:vl?{u:vu,onto:vl.kind==='vault',right:vl.hand===1}:null,sp,vx:v[0]*c-v[1]*s,vz:v[0]*s+v[1]*c,ground:P.onGround||onW,vy:P.vy,landV:!wasG&&P.onGround?P.pikI||0:0,stop:!(P.mdM>.15)&&!onW,skid:P.skidT>0,skidK:1-P.skidT/.3,dash:P.dashT>0?1-P.dashT/Math.max(.05,P.dashMx||.2):null,busy:!!(a||C||P.shotT>0),ninja:S.n});
  const H=SRANIM.carry(R,A,O,S,sp,DT),J=H.J,wL=H.wL,wR=H.wR;
  /* saltar un obstáculo con una mano: el cuerpo se coloca a la altura del borde y la mano queda clavada en él */
- if(vl){const k=SRANIM.vaultAt(vu,vl.kind==='vault'),y=lerp(lerp(vl.from[1],vl.top+.05-SRANIM.vaultGrip(R),k.up),vl.to[1],k.end)-P.y,i=vl.hand?7:5;for(const q of J)q[1]+=y;const pt=toL(P,P.ryaw,vl.plant),nk=J[1],nd=Math.hypot(pt[0]-nk[0],pt[1]-nk[1],pt[2]-nk[2]),hw=k.hand*(vu<.35?1:1-SS(VLT.r0,VLT.r1,nd));/* se suelta cuando el cuerpo ya la ha dejado atrás: el brazo no se estira */if(hw>0)J[i]=lerp3(J[i],pt,hw);
+ if(vl){const k=SRANIM.vaultAt(vu,vl.kind==='vault');if(vl.kind==='over')k.end=Math.max(k.end,SS(vl.kd,vl.dur,vl.t));const y=lerp(lerp(vl.from[1],vl.top+.05-SRANIM.vaultGrip(R),k.up),vl.to[1],k.end)-P.y,i=vl.hand?7:5;for(const q of J)q[1]+=y;const pt=toL(P,P.ryaw,vl.plant),nk=J[1],nd=Math.hypot(pt[0]-nk[0],pt[1]-nk[1],pt[2]-nk[2]),hw=k.hand*(vu<.35?1:1-SS(VLT.r0,VLT.r1,nd));/* se suelta cuando el cuerpo ya la ha dejado atrás: el brazo no se estira */if(hw>0)J[i]=lerp3(J[i],pt,hw);
+  /* al soltarse, la mano vuelve deprisa pero no de golpe (respecto al cuello, como mucho VLT.m por fotograma), sin pasar del largo del brazo */
+  if(!vl.hp){vl.hp=1;P.vh={t:0,h:[5,7].map(q=>P.J?sub3(P.J[q],P.J[1]):sub3(J[q],J[1]))}}vaultHands(J[1],[J[5],J[7]],hw>.98?(i===5?0:1):-1).forEach((q,w)=>{J[w?7:5]=q});P.vh.t=.25;
   /* el pie que aún no ha subido se queda delante del muro, no dentro */
-  const face=toL(P,P.ryaw,vl.face)[2]-.1;if(vu<.5)for(const f of[9,11]){const q=J[f];if(q[2]>face)q[2]=lerp(face,q[2],SS(-VLT.f0,VLT.f1,q[1]+P.y-vl.top))}
+  const ld=toL(P,P.ryaw,[P.x+vl.dir[0],P.y,P.z+vl.dir[1]]),off=o=>(o[0]-P.x)*vl.dir[0]+(o[2]-P.z)*vl.dir[1],mv=(q,to,k)=>{const d=q[0]*ld[0]+q[2]*ld[2],e=(lerp(to,d,k)-d);q[0]+=ld[0]*e;q[2]+=ld[2]*e},far1=q=>q[0]*ld[0]+q[2]*ld[2];/* a lo largo del salto, mire hacia donde mire el cuerpo */
+  const face=off(vl.face)-.1;if(vu<.5)for(const f of[9,11]){const q=J[f];if(far1(q)>face)mv(q,face,SS(-VLT.f0,VLT.f1,q[1]+P.y-vl.top))}
   /* al bajar, el pie de atrás libra el borde de salida */
-  if(vl.kind==='over'&&vu>=.5){const far=toL(P,P.ryaw,vl.far)[2]+.16;for(const f of[9,11]){const q=J[f];if(q[2]<far)q[2]=lerp(far,q[2],SS(-.1,.25,q[1]+P.y-vl.top))}}
+  if(vl.kind==='over'&&vu>=.5){const far=off(vl.far)+.26;for(const f of[9,11]){const q=J[f];if(far1(q)<far)mv(q,far,SS(-.1,.25,q[1]+P.y-vl.top))}}
   /* si venía con el paso cambiado, la pierna cruza deprisa pero no de golpe (primero sube y luego avanza) */
-  const fp=vl.fp||(vl.fp=P.J?[P.J[9].slice(),P.J[11].slice()]:[J[9].slice(),J[11].slice()]);for(const f of[9,11]){const q=J[f],o=fp[f===9?0:1],dx=q[0]-o[0],dz=q[2]-o[2],dy=clamp(q[1]-o[1],-VLT.v,VLT.v),h=Math.hypot(dx,dz),k=Math.min(1,Math.sqrt(Math.max(0,VLT.v*VLT.v-dy*dy))/(h||1));J[f]=[o[0]+dx*k,o[1]+dy,o[2]+dz*k];fp[f===9?0:1]=J[f].slice()}P.aniJ=null;
+  const fp=vl.fp||(vl.fp=P.J?[P.J[9].slice(),P.J[11].slice()]:[J[9].slice(),J[11].slice()]);for(const f of[9,11]){const q=J[f],o=fp[f===9?0:1],dx=q[0]-o[0],dz=q[2]-o[2],dy=clamp(q[1]-o[1],-VLT.v,VLT.v),h=Math.hypot(dx,dz),k=Math.min(1,Math.sqrt(Math.max(0,VLT.v*VLT.v-dy*dy))/(h||1));{const g=[o[0]+dx*k,Math.max(o[1]+dy,Math.min(vl.from[1],vl.to[1])-P.y)/* nunca bajo el suelo */,o[2]+dz*k],e=sub3(g,J[3]),l=Math.hypot(...e);J[f]=l>VLT.l?add3(J[3],mul3(e,VLT.l/l)):g}/* sin pasar del largo de la pierna */fp[f===9?0:1]=J[f].slice()}P.aniJ=null;
   return{p:{head:J[0],neck:J[1],pel:J[3],hL:J[5],hR:J[7],fL:J[9],fR:J[11]},ext:{chest:J[2],eL:J[4],eR:J[6],kL:J[8],kR:J[10]},blade:null,wL:1,wR:1,stance:[false,false],prev:null,soft:true,vault:true}}
+ if(P.vh&&P.vh.t>0){P.vh.t-=DT;if(a||C||P.dashT>0)P.vh.t=0;else[H.p.hL,H.p.hR]=vaultHands(H.p.neck,[H.p.hL,H.p.hR],-1)}/* recién salido de un salto: el arma pasa de la espalda a la mano sin latigazo */
+ /* por la pared, agachado (31 dic 2026): cadera más baja y tronco echado hacia delante; los pies se quedan donde estaban y las rodillas se doblan solas */
+ if(P.wk>0){const k=P.wk*P.wk*(3-2*P.wk),dy=-WALL.low*k,c1=Math.cos(WALL.lean*k),s1=Math.sin(WALL.lean*k),o=H.p.pel.slice(),up=q=>{const y=q[1]-o[1],z=q[2]-o[2];return[q[0],o[1]+dy+y*c1-z*s1,o[2]-.05*k+z*c1+y*s1]};
+  for(const n of['head','neck','hL','hR','pel'])H.p[n]=up(H.p[n]);for(const n of['chest','eL','eR'])H.ext[n]=up(H.ext[n]);for(const n of['kL','kR'])H.ext[n]=[H.ext[n][0],H.ext[n][1]+dy*.5,H.ext[n][2]+.1*k]}
  /* pie apoyado: en la animación está abajo y en el mundo no se mueve */
  const pv=P.aniJ,stance=SRANIM.stance(A,J,pv,v[0]*c-v[1]*s,v[0]*s+v[1]*c,sp,DT);P.aniJ=J;
  return{p:H.p,ext:H.ext,blade:H.blade,wL:1-wL,wR:1-wR,stance,prev:pv,soft:!!A.one};
@@ -3182,7 +3190,7 @@ function poseStep(){
   if((tp.snapHands&&(i==='5'||i==='7'))){P.J[i]=T.slice();V[0]=V[1]=V[2]=0;continue}
   if((tp.snapH&&(i==='5'&&tp.snapH[0]||i==='7'&&tp.snapH[1]))||(tp.snapF&&(i==='9'&&tp.snapF[0]||i==='11'&&tp.snapF[1]))){const ik=pikSt(),ko='o'+i,q=P.J[i],B=tp.fPrev&&+i>=9?tp.fPrev[i]:T;let o=ik[ko]||[q[0]-B[0],q[1]-B[1],q[2]-B[2]];const ol=Math.hypot(o[0],o[1],o[2]),k=ol>.06?(ol-.06)/ol:0;o=[o[0]*k,o[1]*k,o[2]*k];ik[ko]=o;P.J[i]=[T[0]+o[0],T[1]+o[1],T[2]+o[2]];V[0]=V[1]=V[2]=0;continue} /* SRPIK: clavado sin muelle; el desfase de la entrada se cierra a 6 cm por frame */
   /* con animación: sin muelle (retrasaría el paso y los pies patinarían); al entrar, el desfase con la pose anterior se cierra en ~0,1 s */
-  if(+i>=9?tp.dirF:tp.dirA){const D=P.clO||(P.clO={});let o=D[i];if(!o||D['t'+i]!==tick-1||D['s'+i]!==tp.src){const B=tp.fPrev&&+i>=9?tp.fPrev[i]:T;/* el pie se compara con la animación del fotograma anterior: si no, lo que avanza el cuerpo en uno contaría como desfase */o=[J[0]-B[0],J[1]-B[1],J[2]-B[2]]}const ol=Math.hypot(o[0],o[1],o[2]),k=Math.max(tp.kf?Math.max(0,.57-.004/Math.max(.004,ol)):Math.exp(-DT/.045),1-.28/Math.max(.28,ol));o=[o[0]*k,o[1]*k,o[2]*k];D[i]=o;D['t'+i]=tick;D['s'+i]=tp.src;for(let c=0;c<3;c++){const n=T[c]+o[c];V[c]=clamp((n-J[c])/DT,-6,6);J[c]=n}continue}
+  if(+i>=9?tp.dirF:tp.dirA){const D=P.clO||(P.clO={});let o=D[i];if(!o||D['t'+i]!==tick-1||D['s'+i]!==tp.src){const B=tp.fPrev&&+i>=9?tp.fPrev[i]:T;/* el pie se compara con la animación del fotograma anterior: si no, lo que avanza el cuerpo en uno contaría como desfase */o=[J[0]-B[0],J[1]-B[1],J[2]-B[2]]}const ol=Math.hypot(o[0],o[1],o[2]),k=Math.max(tp.kf?Math.max(0,.57-.004/Math.max(.004,ol)):Math.exp(-DT/.045),1-.28/Math.max(.28,ol));o=[o[0]*k,o[1]*k,o[2]*k];D[i]=o;D['t'+i]=tick;D['s'+i]=tp.src;for(let c=0;c<3;c++){let n=T[c]+o[c];if(c===1&&+i>=9&&P.vault&&P.vault.D)n=Math.max(n,Math.min(P.vault.from[1],P.vault.to[1])-P.y);/* al despegar, el pie no baja del suelo */V[c]=clamp((n-J[c])/DT,-6,6);J[c]=n}continue}
   for(let c=0;c<3;c++){V[c]+=((T[c]-J[c])*K-V[c]*C)*DT;J[c]+=V[c]*DT}
  }
  const J=P.J;const f=finishPose(J[0],J[1],J[3],J[5],J[7],J[9],J[11],tp.ext||null);
@@ -3203,8 +3211,8 @@ function elbowEase(f,o){for(const[e,h]of[[4,5],[6,7]]){const s=f[1],w=[f[h][0]-s
    El aguante (P.wst, segundos gastados; tope wallMax) vuelve al pisar suelo o tejado; el aro de los pies se encoge con él. Agotado, resbala y cae.
    Cerca de un borde sube solo (ledgeClimb), también desde el aire y rodeando aleros. Mejoras: MTS.wall / MTS.wallv (árbol) y KS.wall (sandalias).
    t: aguante base (s) · v: velocidad (m/s) · tired: último tramo, más lento · slide: caída al resbalar · reach/air: a qué altura del borde sube solo, corriendo o en el aire
-   tilt: cuánto se tumba el cuerpo hacia fuera (rad) · foot: a qué altura quedan los pies sobre la base */
-const WALL={t:1.5,v:5.8,tired:.3,slide:3.4,slip:.28,reach:2.1,air:2.6,tilt:1.32,foot:.62};
+   tilt: cuánto se tumba el cuerpo hacia fuera (rad) · foot: a qué altura quedan los pies sobre la base · low/lean: cuánto se agacha (m) y se echa hacia delante (rad) al correr por ella */
+const WALL={t:1.5,v:5.8,tired:.3,slide:3.4,slip:.28,reach:2.1,air:2.6,tilt:1.32,foot:.62,low:.17,lean:.44};
 function wallMax(){return WALL.t*(1+(mtOn()?MTS.wall||0:0)+(KS.on&&KS.wall||0))}
 function wallSpd(){return WALL.v*(SM.mov||1)*(1+(mtOn()?MTS.wallv||0:0))}
 const wallB=q=>q&&q!==GROUND&&!q.edge?q:null;/* el borde invisible del mapa no es una pared */
@@ -3263,48 +3271,71 @@ function wallTilt(){
 /* gira un vector del cuerpo (local) con esa inclinación */
 function wRot(l){if(!P.wq)return l;const v=dirW(P.ryaw,l),A=P.wq.A,c=Math.cos(P.wq.th),s=Math.sin(P.wq.th),d=(A[0]*v[0]+A[2]*v[2])*(1-c),x=v[0]*c+(-A[2]*v[1])*s+A[0]*d,y=v[1]*c+(A[2]*v[0]-A[0]*v[2])*s,z=v[2]*c+(A[0]*v[1])*s+A[2]*d,C=Math.cos(P.ryaw),S=Math.sin(P.ryaw);return[-C*x+S*z,y,S*x+C*z]}
 // ===== parkour automático =====
-function tryVault(n,box,md){
- if(!box||box===GROUND||P.vault||P.atk||P.charge||P.grap)return false;
+/* Sin frenar (31 dic 2026, Daniel: «la fluidez del movimiento es primordial»): el obstáculo se ve venir (vaultAhead), se despega antes de tocarlo y se pasa a la velocidad que
+   llevas, también la de lado. Antes chocaba, se quedaba a 0 m/s y tardaba 0,4 s en pasar y 0,3 s en volver a correr. Lo vigila tests/e2e/verify-vault.mjs
+   t0 + th·alto: con cuánta antelación despega (s) · c0 + ch·alto: lo que tarda en subir si ya estaba pegado · min/max: velocidad al pasar (m/s) · climb: tope al trepar 1,35-2,4 m */
+const VLF={t0:.09,th:.06,c0:.06,ch:.07,min:5,max:9,climb:4.8,step:.05};
+/* corriendo: ¿hay algo bajo justo delante? Se mira por donde vas, no por donde apunta el joystick */
+function vaultAhead(md){
+ if(!P.onGround||P.vault||P.wall||P.atk||P.charge||P.grap||P.dashT>0||P.skidT>0||md.m<.25)return;
+ const sp=Math.hypot(P.vx,P.vz);if(sp<3)return;const ux=P.vx/sp,uz=P.vz/sp;if(md.x*ux+md.z*uz<.75*md.m)return;
+ const r=P.r-.07,far=sp*(VLF.t0+VLF.th*2.4)+.1,hit=(x,z)=>boxAt(x-r,P.y+.06,z-r,x+r,P.y+.5,z+r);if(hit(P.x,P.z))return;
+ for(let d=.12;d<=far;d+=.12){const b=hit(P.x+ux*d,P.z+uz*d);if(!b)continue;
+  const h=b.y1-P.y;if(b===GROUND||b.st||b.edge||h>2.4)return;
+  /* por qué cara se llega: la que se cruza más tarde */
+  const gx=ux>0?b.x0-P.x-P.r:P.x-P.r-b.x1,gz=uz>0?b.z0-P.z-P.r:P.z-P.r-b.z1,tx=Math.abs(ux)>.01?gx/Math.abs(P.vx):-1,tz=Math.abs(uz)>.01?gz/Math.abs(P.vz):-1,X=tx>tz,t=X?tx:tz,gap=X?gx:gz;
+  if(gap<0||t>(h<=.5?VLF.step:VLF.t0+VLF.th*h))return;
+  tryVault(X?[-Math.sign(ux),0,0]:[0,0,-Math.sign(uz)],b,md,gap);return}}
+/* gap: metros que faltan para tocarlo (0 = pegado) */
+function tryVault(n,box,md,gap){
+ if(!box||box===GROUND||P.vault||P.atk||P.charge||P.grap)return false;gap=gap||0;
  const h=box.y1-P.y;if(h<=.02||h>2.4)return false;
  const into=md.x*-n[0]+md.z*-n[2];if(md.m<.25||into<.35)return false;
- const dx=-n[0],dz=-n[2];
+ const dx=-n[0],dz=-n[2],r=P.r,g0=gap+r+.3;
  // fondo del obstáculo en la dirección de avance
  const depth=dx!==0?box.x1-box.x0:box.z1-box.z0;
- if(boxAt(P.x-P.r+dx*(P.r+.3),box.y1+.02,P.z-P.r+dz*(P.r+.3),P.x+P.r+dx*(P.r+.3),box.y1+P.h,P.z+P.r+dz*(P.r+.3)))return false;
- const sp=Math.max(4.5,Math.hypot(P.vx,P.vz)+1);let to,kind,dur;
- if(h<=.5){kind='step';dur=.13+h*.12;to=[P.x+dx*(P.r+.25),box.y1,P.z+dz*(P.r+.25)]}
- else{
-  const over=h<=1.35&&depth<=1.4;
-  if(over){const fx=P.x+dx*(depth+P.r+.45),fz=P.z+dz*(depth+P.r+.45),gy=groundAt(fx,box.y1,fz);
-   if(!boxAt(fx-P.r,gy+.05,fz-P.r,fx+P.r,gy+P.h,fz+P.r)&&box.y1-gy<2.5){kind='over';dur=.34+h*.1;to=[fx,gy,fz]}}
-  if(!kind){kind=h<=1.35?'vault':'climb';dur=h<=1.35?.3+h*.1:.42+(h-1.35)*.12;to=[P.x+dx*(P.r+.35),box.y1,P.z+dz*(P.r+.35)]}
- }
+ if(boxAt(P.x-r+dx*g0,box.y1+.02,P.z-r+dz*g0,P.x+r+dx*g0,box.y1+P.h,P.z+r+dz*g0))return false;
+ /* la velocidad con la que venías (al chocar, moveBody ya la ha puesto a 0: se usa la que mandaba el joystick) */
+ const vx=gap?P.vx:Math.sin(P.heading)*P.speed,vz=gap?P.vz:Math.cos(P.heading)*P.speed,sp=clamp(vx*dx+vz*dz,VLF.min*clamp(md.m,.6,1),VLF.max),climb=h>1.35,sv=climb?Math.min(sp,VLF.climb):sp,tr=h<=.5?gap/sp:Math.max(gap/sp,VLF.c0+VLF.ch*h),sx=dz,sz=-dx;
+ let to,kind,D,dur,lat=clamp(vx*sx+vz*sz,-VLF.max,VLF.max);
+ /* llegar a s metros: antes de tocar se acerca durante tr; después, a velocidad fija */
+ const T=q=>q<=gap?(gap?tr*Math.max(0,q)/gap:0):tr+(q-gap)/sv,at=(q,l)=>[P.x+dx*q+sx*l*T(q),P.z+dz*q+sz*l*T(q)],free=(q,l,y0,y1)=>{const a=at(gap,l),b=at(q,l);return!boxAt(Math.min(a[0],b[0])-r+.02,y0,Math.min(a[1],b[1])-r+.02,Math.max(a[0],b[0])+r-.02,y1,Math.max(a[1],b[1])+r-.02)};
+ for(const l of Math.abs(lat)>.3?[lat,0]:[0]){lat=l;
+  if(h>.5&&h<=1.35&&depth<=1.4){D=gap+depth+r+.4;const q=at(D,l),gy=groundAt(q[0],box.y1,q[1]);
+   if(!boxAt(q[0]-r,gy+.05,q[1]-r,q[0]+r,gy+P.h,q[1]+r)&&box.y1-gy<2.5&&free(D,l,box.y1+.05,box.y1+P.h-.3)){kind='over';to=[q[0],Math.max(gy,P.y-.15),q[1]];break}}
+  D=gap+r+(h<=.5?.25:clamp(depth-.35,.35,.6));if(!gap&&h>.5&&!climb&&depth>1.3&&free(D+.35,l,box.y1+.05,box.y1+P.h))D+=.35;/* saliendo parado, la mano se suelta más tarde: sin este tramo el final del gesto cabía en un fotograma y la cabeza daba un latigazo */const q=at(D,l),on=dx?q[1]>box.z0&&q[1]<box.z1:q[0]>box.x0&&q[0]<box.x1;
+  if((on||!l)&&free(D,l,box.y1+.05,box.y1+P.h)||!l){kind=h<=.5?'step':climb?'climb':'vault';to=[q[0],box.y1,q[1]];break}}
+ dur=Math.max(T(D),kind==='step'?.05:.2);
  /* qué mano se apoya: en diagonal, la más cercana al muro; de frente, la contraria al pie que va delante (así el paso casa con la animación); si en ese lado se acaba el obstáculo, la otra */
- const rt=dirW(Math.atan2(dx,dz),[1,0,0]),lat=(md.x*rt[0]+md.z*rt[2])/Math.max(.01,Math.hypot(md.x,md.z)),lo=dx?box.z0:box.x0,hi=dx?box.z1:box.x1,at=s=>(dx?P.z:P.x)+(dx?rt[2]:rt[0])*(s?.34:-.34),fit=s=>at(s)>lo+.06&&at(s)<hi-.06;
- let hand=Math.abs(lat)>.3?(lat>0?0:1):P.J[11][2]>P.J[9][2]?0:1;if(!fit(hand)&&fit(1-hand))hand=1-hand;
- const hp=clamp(at(hand),lo+.05,hi-.05),din=Math.min(depth/2,.15+.2*clamp(depth-.6,0,1)),plant=dx?[(dx>0?box.x0:box.x1)+dx*din,box.y1+.05,hp]:[hp,box.y1+.05,(dz>0?box.z0:box.z1)+dz*din];
- P.vault={kind,t:0,dur,from:[P.x,P.y,P.z],to,top:box.y1,h,dir:[dx,dz],sp,side:1,hand,plant,face:dx?[dx>0?box.x0:box.x1,box.y1,P.z]:[P.x,box.y1,dz>0?box.z0:box.z1],far:dx?[dx>0?box.x1:box.x0,box.y1,P.z]:[P.x,box.y1,dz>0?box.z1:box.z0],edge:window.SRPIK?SRPIK.edgeOf(box,[dx,dz],P.x,P.z):null};
- P.yaw=Math.atan2(dx,dz);P.wall=null;P.pushT=0;P.skidT=0;
- if(kind!=='step'){sfx('jump');dust([P.x+dx*.4,box.y1,P.z+dz*.4],4,1.2)}
+ const din=Math.min(depth/2,.15+.2*clamp(depth-.6,0,1)),dp=gap+r+din,drift=lat*T(dp),rt=dirW(Math.atan2(dx,dz),[1,0,0]),side=(md.x*rt[0]+md.z*rt[2])/Math.max(.01,Math.hypot(md.x,md.z)),lo=dx?box.z0:box.x0,hi=dx?box.z1:box.x1,pa=s=>(dx?P.z+sz*drift:P.x+sx*drift)+(dx?rt[2]:rt[0])*(s?.34:-.34),fit=s=>pa(s)>lo+.06&&pa(s)<hi-.06;
+ let hand=Math.abs(side)>.3?(side>0?0:1):P.J[11][2]>P.J[9][2]?0:1;if(!fit(hand)&&fit(1-hand))hand=1-hand;
+ const hp=clamp(pa(hand),lo+.05,hi-.05),plant=dx?[(dx>0?box.x0:box.x1)+dx*din,box.y1+.05,hp]:[hp,box.y1+.05,(dz>0?box.z0:box.z1)+dz*din];
+ /* momentos: k1 = la mano se apoya (al trepar, llega a la pared) · k2 = se suelta · ku = arriba del todo · kd = empieza a bajar */
+ const k1=climb?tr:Math.max(T(dp-.4),Math.min(.1,dur*.35)),k2=climb?dur:clamp(T(dp+.38),k1+.1,Math.max(k1+.1,dur-.08)),ku=Math.min(dur*.8,T(gap+r*.5)),kd=Math.max(ku,T(gap+r+depth*.6));
+ P.vault={kind,t:0,dur,gap,tr,sv,lat,D,k1,k2,ku,kd,cu:0,from:[P.x,P.y,P.z],to,top:box.y1,h,dir:[dx,dz],sp,side:1,hand,plant,face:dx?[dx>0?box.x0:box.x1,box.y1,P.z]:[P.x,box.y1,dz>0?box.z0:box.z1],far:dx?[dx>0?box.x1:box.x0,box.y1,P.z]:[P.x,box.y1,dz>0?box.z1:box.z0],edge:window.SRPIK?SRPIK.edgeOf(box,[dx,dz],P.x+sx*lat*tr,P.z+sz*lat*tr):null};
+ P.wall=null;P.pushT=0;P.skidT=0;
+ if(kind!=='step'){sfx('jump');dust([P.x+dx*(gap+.4),box.y1,P.z+dz*(gap+.4)],4,1.2)}
  return true;
 }
 function updateVault(){
- const V=P.vault;V.t+=DT;const u=Math.min(1,V.t/V.dur);
- const e=u<.5?2*u*u:1-2*(1-u)*(1-u);
- // altura: sube rápido, pasa por encima del borde y baja al destino
- const peak=Math.max(V.top,V.to[1])+(V.kind==='step'?0:V.kind==='climb'?.05:.18);
- let y;if(V.kind==='step')y=lerp(V.from[1],V.to[1],Math.sin(u*Math.PI/2));
- else if(V.kind==='over'){y=u<.45?lerp(V.from[1],peak,Math.sin(u/.45*Math.PI/2)):lerp(peak,V.to[1],((u-.45)/.55)**2)}
- else{const k=V.kind==='climb'?V.out?.6:.7:.55;y=u<k?lerp(V.from[1],peak,Math.sin(u/k*Math.PI/2)):lerp(peak,V.to[1],(u-k)/(1-k))}
- // horizontal: avanza menos al principio (sube primero) para no atravesar la esquina
- const hk=V.kind==='step'?e:V.kind==='climb'?V.out?SS(.55,1,u):clamp((u-.35)/.65,0,1)**.8:clamp((u-.12)/.88,0,1);
- const px=P.x,pz=P.z;
- P.x=lerp(V.from[0],V.to[0],hk);P.z=lerp(V.from[2],V.to[2],hk);P.y=y;if(V.out){const o=V.out*SS(0,.24,u)*(1-SS(.6,.95,u));P.x+=V.n[0]*o;P.z+=V.n[1]*o}
+ const V=P.vault;V.t+=DT;const u=Math.min(1,V.t/V.dur),px=P.x,pz=P.z,step=V.kind==='step',peak=Math.max(V.top,V.to[1])+(step?0:V.kind==='climb'?.05:.18);
+ if(V.D){/* a velocidad constante */
+  const t=Math.min(V.t,V.dur),q=Math.min(V.D,t<V.tr?V.gap*t/V.tr:V.gap+(t-V.tr)*V.sv),sx=V.dir[1],sz=-V.dir[0];
+  P.x=V.from[0]+V.dir[0]*q+sx*V.lat*t;P.z=V.from[2]+V.dir[1]*q+sz*V.lat*t;
+  P.y=step?lerp(V.from[1],V.to[1],Math.sin(u*Math.PI/2)):t<V.ku?lerp(V.from[1],peak,Math.sin(t/V.ku*Math.PI/2)):V.kind==='over'?t<V.kd?peak:lerp(peak,V.to[1],((t-V.kd)/Math.max(.01,V.dur-V.kd))**1.6):lerp(peak,V.to[1],(t-V.ku)/Math.max(.01,V.dur-V.ku));
+  /* momento de la animación: la mano cae en k1 y se suelta en k2, vayas a la velocidad que vayas */
+  const a=V.kind==='climb'?.45:.21;V.cu=t<V.k1?a*t/V.k1:V.kind==='climb'?a+(1-a)*(t-V.k1)/Math.max(.01,V.dur-V.k1):t<V.k2?a+(.62-a)*(t-V.k1)/(V.k2-V.k1):.62+(V.kind==='over'?.2:.38)/* el resto del gesto lo pone el fundido con la carrera: en 5 fotogramas la mano daba un latigazo */*(t-V.k2)/Math.max(.01,V.dur-V.k2);V.cu=Math.min(1,V.cu);
+  P.yaw=turnTo(P.yaw,Math.atan2(V.dir[0]*V.sp+sx*V.lat,V.dir[1]*V.sp+sz*V.lat),14*DT);
+ }else{/* subir a un borde desde la pared o en el aire (ledgeClimb) */
+  const k=V.out?.6:.7,hk=V.out?SS(.55,1,u):clamp((u-.35)/.65,0,1)**.8;
+  P.x=lerp(V.from[0],V.to[0],hk);P.z=lerp(V.from[2],V.to[2],hk);P.y=u<k?lerp(V.from[1],peak,Math.sin(u/k*Math.PI/2)):lerp(peak,V.to[1],(u-k)/(1-k));
+  if(V.out){const o=V.out*SS(0,.24,u)*(1-SS(.6,.95,u));P.x+=V.n[0]*o;P.z+=V.n[1]*o}}
  P.vx=(P.x-px)/DT;P.vz=(P.z-pz)/DT;P.vy=0;
- if(u>=1){P.vault=null;if(V.kind==='climb'){const m=moveDir();V.sp=Math.min(V.sp,Math.max(.6,4.5*(m.x*V.dir[0]+m.z*V.dir[1])))}/* al soltar o tirar hacia atrás arriba, no sale lanzado */P.vx=V.dir[0]*V.sp;P.vz=V.dir[1]*V.sp;P.speed=V.sp;P.heading=P.yaw;P.vy=-1;P.wallLock=.15;if(V.kind!=='step')dust([P.x,P.y,P.z],3,1)}
+ if(u>=1){P.vault=null;let l=0;if(V.D){l=V.lat;P.x=px;P.z=pz/* el último tramo lo anda moveBody en este mismo paso */}else{const m=moveDir();V.sp=Math.min(V.sp,Math.max(.6,4.5*(m.x*V.dir[0]+m.z*V.dir[1])));P.wallLock=.15}/* al soltar o tirar hacia atrás arriba, no sale lanzado */
+  P.vx=V.dir[0]*V.sp+V.dir[1]*l;P.vz=V.dir[1]*V.sp-V.dir[0]*l;P.speed=Math.hypot(P.vx,P.vz);P.heading=V.D?Math.atan2(P.vx,P.vz):P.yaw;P.vy=-1;if(!step)dust([P.x,P.y,P.z],3,1)}
 }
 function vaultPose(V){
- const u=Math.min(1,V.t/V.dur),top=V.top-P.y,sd=V.side;
+ const u=V.D?V.cu:Math.min(1,V.t/V.dur),top=V.top-P.y,sd=V.side;
  if(V.kind==='climb'){
   if(u<.45){const k=u/.45;return{pel:[0,.9,0],neck:[0,1.4,.25],head:[0,1.54,.32],hL:[-.24,top+.02,.36],hR:[.24,top+.02,.36],fL:[-.15,.35+.4*k,.3],fR:[.15,.15+.3*k,.25]}}
   const k=(u-.45)/.55;return{pel:[0,.75+.15*k,.05],neck:[0,1.22+.18*k,.3-.1*k],head:[0,1.36+.18*k,.38-.1*k],hL:[-.28,Math.max(top,.7),.25-.15*k],hR:[.28,Math.max(top,.7),.25-.15*k],fL:[-.15,.55*(1-k)+.02,.35*(1-k)],fR:[.15,Math.max(.02,top*.6*(1-k)),.1]};
@@ -3597,7 +3628,8 @@ function updatePlayer(){
  if(P.onHead&&P.onHead.alive){P.x+=P.onHead.vx*DT;P.z+=P.onHead.vz*DT}
  const prevG=P.onGround,lastVy=P.vy,ox=P.x,oz=P.z;
  if(P.crane)craneStep(md);
- if(P.vault){P.onGround=true;P.hitN=null}else{const oy=P.y;moveBody(P);if(MAP===1&&prevG&&!P.onGround)cerHold(ox,oz,oy)}
+ if(!P.vault)vaultAhead(md);
+ if(P.vault){if(!P.vault.t)updateVault();P.onGround=true;P.hitN=null}else{const oy=P.y;moveBody(P);if(MAP===1&&prevG&&!P.onGround)cerHold(ox,oz,oy)}
  // aterrizar sobre cabezas
  P.onHead=null;
  if(!P.onGround&&P.vy<=0&&!P.grap&&!(P.grabZ&&P.grabZ.k)/* el meteorito cae al suelo, no de pie sobre sus cabezas */){for(const z of zs){if(!z.alive||z.spawnT>0||z.inRag||z.spider)continue;const top=z.y+z.h;if(P.y<=top+.05&&P.y>top-.5&&Math.hypot(z.x-P.x,z.z-P.z)<(z.r+P.r)*1.6){P.y=top;P.vy=0;P.onGround=true;P.onHead=z;break}}}
@@ -5606,11 +5638,11 @@ function arMist(){if(!ARN)return;if(!mistOn()){ARN.set(null);XRS.smokeTint(null)
 /* en miniatura (un rōnin de 3-4 cm) los efectos se leen peor: en la mesa van más grandes y tapan más. En la pantalla, como siempre */
 const INKAR={zoom:1.2,op:.8,ground:.9,trail:.8,k:-1};
 function inkAR(){const a=XRS.on?1:0;if(INKAR.k===a)return;INKAR.k=a;const O=SRINK.OPA;INKV.zoom=a?INKAR.zoom:1;INKV.op=a?INKAR.op:O.stamp;INKG.op=a?INKAR.ground:O.ground;for(const m of[trMat,...PTR.map(r=>r.mat)])m.uniforms.uOp.value=a?INKAR.trail:O.trail;pMat.uniforms.uOp.value=emMat.uniforms.uOp.value=a?1:O.points}
-function nightView(){if(!NIGHT)NIGHT=SRMIST.createNight({THREE,renderer,scene,camera,sun,fx:mistFx,getQuality:()=>quality,getMap:()=>MAP,paint:rt=>paperOn()?SUMIE.render(rt):null});
+function nightView(){if(!NIGHT)NIGHT=SRMIST.createNight({THREE,renderer,scene,camera,sun,fx:mistFx,getQuality:()=>quality,getMap:()=>MAP,paint:rt=>paperOn()?SUMIE.render(rt):null,ink:()=>window.INKS&&{on:!!KGFX.ink&&quality>0,tex:INKS.u.noise.value}});
  const N=NIGHT,x=P?P.x:camTX,z=P?P.z:camTZ;N.cfg=SRMIST.normalizeMist({fog:KGFX.mistF,glow:KGFX.mistG});N.focus[0]=x;N.focus[1]=P?P.y:0;N.focus[2]=z;
  N.base=mistStep();N.time=performance.now()/1000;N.lamps=lampList();return N.render()}
 /* Sombras del sol una imagen sí y otra no (27 dic 2026): casi todo lo que las hace es escenario quieto, y la que se salta usa la anterior CON su sitio (three guarda la matriz
- de la luz junto a la imagen), así que las de casas y árboles no se mueven. Solo el arma, la bufanda y algún jefe van una imagen por detrás; rōnin y zombis llevan su sombra redonda.
+ de la luz junto a la imagen), así que las de casas y árboles no se mueven. El rōnin, su arma, la bufanda y algún jefe van una imagen por detrás; los zombis llevan su sombra redonda.
  Al momento, sin saltarse ninguna: si aún no hay (cambio de calidad), al cambiar de mapa o si la cámara salta más de SOMB.far metros. Lo vigila tests/e2e/verify-sombras.mjs */
 renderer.shadowMap.autoUpdate=false;const SOMB={every:2,far:1,n:0,x:0,y:0,z:0,m:-1};
 function shadowStep(){if(!sun.castShadow)return;const S=SOMB,t=sun.target.position,q=sun.position;if(sun.shadow.map&&S.m===MAP&&++S.n<S.every&&Math.hypot(t.x-S.x,t.y-S.y,t.z-S.z)<=S.far)return;
@@ -7995,6 +8027,7 @@ function draw(){
  if(!P.dead||P.act&&P.act.k==='death'){const SKX=P.skx||0,SKZ=P.skz||0;P.x+=SKX;P.z+=SKZ;try{/* piel del muro: el rōnin se dibuja fuera de la piedra (townSkin) */
   const blink=P.inv>0&&P.dashT<=0&&!P.teAir&&!(P.atk&&P.atk.type==='iai')&&((P.inv*24)|0)%2===0;
   const J=arBigJ(kgScaleJ(P.Jdraw.map(l=>toW(P,P.ryaw,l))));
+  if(!sun.castShadow)blobShadow(P.x,P.y,P.z,.36*(KS.on&&KS.hg.oni?1.2:1));/* calidad baja y Mesa AR: sin sombras del sol, la redonda de los zombis */
   if(!blink){const pm=zmpOn&&ZMP.add(J,P.ryaw,(KS.on&&KS.hg.oni?1.2:1)*(XRS.on?ARM.charK:1),null,null,0,null,roninOpt());if(pm){drawRibbon();kasaPut(KS.on&&KS.hg)}else drawChar(J,COL.player,.055,.15);kgDrawPlayer(J);
    if(!pm)for(let i=1;i<scarf.length;i++){const A=scarf[i-1],B=scarf[i];limb([A.x,A.y,A.z],[B.x,B.y,B.z],.075-i*.006,SCF.c&&i>4?SCF.c:COL.scarf)}
    marker.visible=true;marker.position.set(P.x,P.y+.02,P.z);marker.quaternion.copy(MARK_Q);marker.scale.setScalar(1);

@@ -58,6 +58,9 @@ export const veilAt = (look, up) => look.thin * (1 + 2 * Math.min(1, Math.max(0,
 /** ¿Ese mapa lleva la niebla de día? */
 export const isDay = (map) => !!(LOOKS[map] && LOOKS[map].day);
 
+/** Cuánta tinta lleva la imagen de noche: trazo en los cantos, mancha de aguada, pincel seco en los medios tonos y grano de papel (0-1); day = cuánto de las tres últimas en las islas, que ya llevan mucha en sus materiales. */
+export const INK_NIGHT = { line: 0.9, wash: 0.75, dry: 0.6, paper: 0.55, day: 0.3 };
+
 export const MIST_CFG = { fog: 1, glow: 1 };
 const num = (v, d, lo, hi) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, +v)) : d);
 /** Ajustes del jugador (niebla y brillo, 0-2) siempre dentro de su margen. */
@@ -338,6 +341,7 @@ const FINAL_FS = `${COMMON}
 uniform sampler2D tCol, tDep, tFog, tGlow, tWide;
 uniform vec2 uFogPx; uniform vec3 uAmb, uFog, uCam;
 uniform float uGlow, uBloom;
+uniform sampler2D tInk; uniform vec2 uPx, uNF; uniform vec4 uInk; /* uInk: trazo, mancha, pincel seco, papel (0 = sin tinta); uNF: 1/cerca y 1/cerca − 1/lejos */
 uniform vec4 uLP[${MAX_L}]; uniform vec3 uLC[${MAX_L}];
 ${EMIT}
 void main(){
@@ -345,6 +349,27 @@ void main(){
   vec3 col = s.rgb;
   float d = texture2D(tDep, vUv).x, L = dot(col, vec3(0.299, 0.587, 0.114)), em = emit(s);
   vec3 p = wpos(vUv, d);
+  float line = 0.0;
+  if (uInk.x > 0.001 && d < 0.99999) {
+    /* TINTA (31 dic 2026): sin esto, de noche solo la llevaban los materiales y la oscuridad se la comía. Todo va pegado al mundo, no a la pantalla */
+    vec2 q = vec2(p.x + p.y * 0.55, p.z - p.y * 0.8);
+    vec4 a = texture2D(tInk, q * 0.085), b = texture2D(tInk, q * 0.31 + 0.37);
+    /* el suelo se lleva la mancha entera; lo que no mira hacia arriba (muros y, sobre todo, quien se mueve), poca: si no, la mancha les corre por encima al andar */
+    vec3 nn = normalize(cross(dFdx(p), dFdy(p)) + 1e-9); float up = mix(0.3, 1.0, smoothstep(0.75, 0.95, abs(nn.y)));
+    /* mancha de aguada: se moja el papel y el pigmento se queda en la orilla */
+    float w = a.r * 0.6 + b.r * 0.4 - 0.52, shore = exp(-abs(w) * 38.0);
+    col *= 1.0 - uInk.y * up * (0.42 * smoothstep(-0.05, 0.05, w) + 0.5 * shore * smoothstep(0.3, 0.6, b.g));
+    /* pincel seco: en los medios tonos se ven los pelos del pincel (los zombis, casi negros, se quedan lisos) */
+    float h = texture2D(tInk, vec2((q.y - q.x * 0.25) * 0.5, (q.x + q.y * 0.25) * 0.06)).b;
+    col *= 1.0 - uInk.z * (1.3 - 1.1 * up) * smoothstep(0.46, 0.7, h) * smoothstep(0.1, 0.2, L) * (1.0 - smoothstep(0.3, 0.7, L));
+    /* grano del papel, más en lo claro */
+    col *= 1.0 + uInk.w * (texture2D(tInk, q * 1.7).a - 0.5) * (0.35 + L);
+    /* trazo: 1/distancia es lineal en una cara plana, así que solo salta en los cantos; se pinta por dentro de lo que está delante. Grueso, fino y a ratos cortado */
+    vec2 o = uPx * mix(0.8, 2.1, b.r);
+    float z = 1.0 / (uNF.x - d * uNF.y), lap = texture2D(tDep, vUv + vec2(o.x, 0.0)).x + texture2D(tDep, vUv - vec2(o.x, 0.0)).x + texture2D(tDep, vUv + vec2(0.0, o.y)).x + texture2D(tDep, vUv - vec2(0.0, o.y)).x - 4.0 * d;
+    line = smoothstep(0.1, 0.35, lap * uNF.y * z * z) * smoothstep(0.24, 0.4, b.b * 0.6 + a.g * 0.4) * uInk.x * (1.0 - em);
+    col *= 1.0 - line; L = dot(col, vec3(0.299, 0.587, 0.114));
+  }
 
   /* niebla: 4 muestras de la imagen pequeña; pesan más las que están a la misma distancia (sin halos en los bordes) */
   vec4 F = vec4(0.0); float W = 0.0, dl = distance(p, uCam);
@@ -404,6 +429,7 @@ export function createNight(o) {
   const N = { ok: true, cfg: normalizeMist(null), level: -1, focus: [0, 0, 0], base: 0, lamps: [], time: 0, passes: 0, error: null };
   const lp = Array.from({ length: MAX_L }, () => new THREE.Vector4(0, -999, 0, 1)), lc = Array.from({ length: MAX_L }, V3), ipv = new THREE.Matrix4(), sz = V2(0, 0), cur = V2(0, 0);
   const hotR = { value: 0 }, day = { value: 0 };
+  const inkV = new THREE.Vector4(), nf = V2(), px = V2(); let blank = null;
   let rt = null, fog = null, soft = null, chain = [], mats = null, noise = null, prevClear = true;
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(), qc = new THREE.Camera();
   quad.frustumCulled = false;
@@ -433,10 +459,10 @@ export function createNight(o) {
       bright: mat(BRIGHT_FS, { tCol: { value: rt.texture }, uHotR: hotR, uDay: day, uPx: { value: V2(1 / w, 1 / h) } }),
       down: mat(DOWN_FS, { tCol: { value: null }, uPx: { value: V2() } }),
       up: mat(UP_FS, { tCol: { value: null }, uPx: { value: V2() }, uK: { value: 1 } }),
-      final: mat(FINAL_FS, { ...U, uHotR: hotR, uDay: day, tFog: { value: soft.texture }, tGlow: { value: chain[0] ? chain[0].texture : null }, tWide: { value: chain.length ? chain[chain.length - 2].texture : null }, uFogPx: { value: V2(1 / fw, 1 / fh) }, uAmb: { value: V3() }, uGlow: { value: 1 }, uBloom: { value: chain.length ? 1 : 0 } }, q > 0 ? { SHARP: 1 } : {}),
+      final: mat(FINAL_FS, { ...U, uHotR: hotR, uDay: day, tInk: { value: null }, uPx: { value: px }, uNF: { value: nf }, uInk: { value: inkV }, tFog: { value: soft.texture }, tGlow: { value: chain[0] ? chain[0].texture : null }, tWide: { value: chain.length ? chain[chain.length - 2].texture : null }, uFogPx: { value: V2(1 / fw, 1 / fh) }, uAmb: { value: V3() }, uGlow: { value: 1 }, uBloom: { value: chain.length ? 1 : 0 } }, q > 0 ? { SHARP: 1 } : {}),
     };
     mats.up.blending = THREE.CustomBlending; mats.up.blendSrc = mats.up.blendDst = THREE.OneFactor; mats.up.transparent = true;
-    N.level = q; sz.set(w, h);
+    N.level = q; sz.set(w, h); px.set(1 / w, 1 / h);
   }
 
   /* los efectos restan en el alfa lo que cubren; al acabar cada material vuelve a estar como estaba (en la Mesa AR el alfa es la habitación) */
@@ -484,6 +510,11 @@ export function createNight(o) {
       if (!dep) { mask(true); r.setRenderTarget(rt); r.render(scene, camera); mask(false); }
       mats.fog.uniforms.tDep.value = mats.final.uniforms.tDep.value = dep || rt.depthTexture;
       uniforms();
+      { /* si la escena ya viene pintada con el papel (islas en calidad alta), no se pinta dos veces */
+        const I = !dep && o.ink ? o.ink() : null, k = I && I.on ? 1 : 0, S = INK_NIGHT, e = k * (isDay(o.getMap ? o.getMap() : 0) ? S.day : 1), n = 1 / camera.near;
+        if (I && I.tex) mats.final.uniforms.tInk.value = I.tex; else if (!mats.final.uniforms.tInk.value) mats.final.uniforms.tInk.value = blank || (blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 128]), 1, 1), blank.needsUpdate = true, blank);
+        inkV.set(S.line * k, S.wash * e, S.dry * e, S.paper * e); nf.set(n, n - 1 / camera.far);
+      }
       pass(mats.fog, fog); pass(mats.soft, soft);
       if (chain.length) {
         pass(mats.bright, chain[0]);
@@ -505,4 +536,4 @@ export function createNight(o) {
   return N;
 }
 
-if (typeof window !== 'undefined') window.SRMIST = { EYES, LOOKS, LEVELS, normalizeMist, pickLamps, eyeFrame, noise3, veilAt, isDay, createGlows, createNight, arNight, AR_NIGHT };
+if (typeof window !== 'undefined') window.SRMIST = { EYES, LOOKS, LEVELS, INK_NIGHT, normalizeMist, pickLamps, eyeFrame, noise3, veilAt, isDay, createGlows, createNight, arNight, AR_NIGHT };

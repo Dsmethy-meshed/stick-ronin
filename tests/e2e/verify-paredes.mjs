@@ -62,7 +62,7 @@ const U = await inf(0, 1, true), L = await inf(0.95, 0.3, false);
 ok(has && U.top > 7 && U.top < 11, 'muro sin fin: sube entre 7 y 11 m', U.top); ok(U.down > 0, 'y al cansarse cae al suelo', U.down); ok(U.hang < 12, 'sin quedarse colgado en el aire', U.hang);
 ok(has && L.dx > 7, 'corre de lado más de 7 m', L.dx);
 for (const [n, r] of [['hacia arriba', U], ['de lado', L]]) {
-  ok(r.sole < 0.12 && r.inw < 0.16, `${n}: los pies van en la pared`, [r.sole, r.inw]); ok(r.head > 0.9, `${n}: el cuerpo sale del muro`, r.head);
+  ok(r.sole < 0.12 && r.inw < 0.16, `${n}: los pies van en la pared`, [r.sole, r.inw]); ok(r.head > 0.7 && r.head < 1.35, `${n}: el cuerpo sale del muro, agachado (la cabeza, a ${r.head.toFixed(2)} m)`, r.head);
   ok(r.bone < 0.002 && r.miss < 0.05, `${n}: huesos de largo fijo`, [r.bone, r.miss]); ok(r.knee > -0.04, `${n}: rodillas hacia delante`, r.knee); ok(r.jump < 0.5, `${n}: sin saltos de postura`, r.jump);
 }
 /* 4. mejoras y borde del mapa */
