@@ -18,6 +18,8 @@ timestamp: 2026-12-31T02:00:00+01:00
 - **Construido:** sombrero (`src/engine/kasa.js`, `SRKASA`) que cede ante los brazos, choca con la bufanda y se quita en Ajustes; hombros con músculo; sombras con borde mojado, línea de pincel que no pinta sobre las manos.
 - **No tocado:** daño, ritmo, mandos ni dificultad.
 - **Sin probar:** Android y gafas de verdad.
+- **Publicado:** `main` en v1.13 (`b475458`), comprobado en la web oficial. Incluye también Katana Ryūsui, Tekkō Kudaki, la bufanda que choca y la imagen de compartir.
+- **Visto y sin arreglar:** al cargar la katana, el puño izquierdo no agarra la funda (a unos 9 cm).
 - **Aviso:** si cambia la malla del rōnin, hay que pasar `tests/unit/kasa.test.js` y `tests/e2e/verify-sombrero.mjs`.
 - **Siguiente paso exacto:** que Daniel lo vea en su móvil y diga si prefiere jugar con sombrero o sin él.
 
