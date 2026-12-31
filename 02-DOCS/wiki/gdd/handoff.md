@@ -13,13 +13,15 @@ timestamp: 2026-12-31T04:00:00+01:00
 
 ---
 
-## Ahora mismo · Saltar sin frenar, pared agachado, sombra entera y tinta de noche (en `dev`, 31 dic 2026, Claude Code)
+## Ahora mismo · Saltar sin frenar, pared agachado, sombra entera y tinta de noche (en `main`, v1.14, 31 dic 2026, Claude Code)
 - **Daniel:** «no genera sombras», «el estilo del sombreado no se nota», «cada vez que tiene que saltar algo se para medio segundo», «cuando corra por la pared esté un poco agachado». Ficha: [salto-fluido-y-sombra](../ftd/salto-fluido-y-sombra.md).
 - **Construido:** el rōnin ve venir el obstáculo y lo pasa a la velocidad que llevaba (`VLF`); por la pared va agachado; su cuerpo hace sombra; de noche se ven manchas, trazo y papel (`INK_NIGHT`).
 - **No tocado:** botones, daño, enemigos, `ledgeClimb` ni la Mesa AR.
 - **Sin probar:** Android.
 - **Aviso:** quien toque el salto o la carrera pasa `verify-vault`, `verify-paredes` y `verify-ronin`.
-- **Siguiente paso exacto:** que Daniel lo pruebe en `dev` y diga si se pasa a `main` como v1.14.
+- **Publicado:** `main` en v1.14 (`f9da475`), comprobado en la web oficial. Decisión de Daniel: la web oficial va igual que `dev`, salvo los números de daño, que salen apagados.
+- **Enlace de pruebas atascado:** `raw.githack.com/.../dev/index.html` sirvió la versión vieja más de 6 horas. Con `?v=` y un número nuevo da la actual y conserva el progreso.
+- **Siguiente paso exacto:** que Daniel diga cómo ve en su móvil la sombra, la tinta y el salto.
 
 ## Antes · Sombrero de paja, hombros nuevos y tinta de verdad (31 dic 2026, Claude Code)
 - **Daniel:** «ponle un gorro típico japonés de paja», «más grande, estilo Ghost of Tsushima», «un shader que se sienta mucho más tinta y no tanto cel shading», «súbelo a main». Ficha: [sombrero-hombros-y-tinta](../ftd/sombrero-hombros-y-tinta.md).

@@ -6,7 +6,7 @@ tags: [ftd, ronin, movimiento, sombras, tinta, niebla]
 timestamp: 2026-12-31T04:00:00+01:00
 author: Slendymax
 branch: dev
-status: in-progress
+status: done
 ---
 # Saltar sin frenar, pared agachado, sombra entera y tinta de noche
 
@@ -39,6 +39,7 @@ Daniel, 31 dic 2026, jugando en el móvil a la v1.13:
 - [x] Agachado en la pared: `verify-paredes`. El margen de la cabeza baja de 0,9 a 0,7 m porque ahora va agachado a propósito.
 - [x] Sombra de cuerpo entero pegada a los pies y tinta visible: `verify-sombras`.
 - [x] Batería completa en navegador: 54 de 54. Con tres a la vez, `ciudad` y `niebla` agotaron la espera al cargar; solas, pasan.
+- [x] Publicado en `main` (v1.14, `f9da475`): la web oficial arranca sin errores, no falta ningún archivo, y salen la tinta, la niebla y la sombra del cuerpo; los números de daño, apagados.
 - [ ] Daniel lo prueba en su Android.
 
 ## Evidencia
@@ -50,4 +51,4 @@ Daniel, 31 dic 2026, jugando en el móvil a la v1.13:
 `git revert` de este cambio. No toca partidas guardadas. La tinta de noche sola: `INK_NIGHT` a 0.
 
 ## Siguiente
-Que Daniel lo pruebe en `dev` y diga si se pasa a `main`.
+Que Daniel diga cómo lo ve en su móvil.
