@@ -24,7 +24,7 @@ window.ROADMAP_DATA = {
   meta: {
     project: "Stick Rōnin 3D",
     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
-    baseline: "v1.13 publicada en main (31 dic 2026)",
+    baseline: "v1.14 publicada en main (31 dic 2026)",
     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
     updatedAt: "2026-12-31 06:30",
     updatedBy: "Claude Code — salto sin frenar, sombra del rōnin y tinta de noche",
