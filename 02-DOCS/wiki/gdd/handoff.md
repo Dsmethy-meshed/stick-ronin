@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-30T19:15:00+01:00
+timestamp: 2026-12-31T04:00:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,7 +13,50 @@ timestamp: 2026-12-30T19:15:00+01:00
 
 ---
 
-## Ahora mismo · El especial del Kudaki es un arrastre (en `dev`, 30 dic 2026, Claude Code)
+## Ahora mismo · Saltar sin frenar, pared agachado, sombra entera y tinta de noche (en `main`, v1.14, 31 dic 2026, Claude Code)
+- **Daniel:** «no genera sombras», «el estilo del sombreado no se nota», «cada vez que tiene que saltar algo se para medio segundo», «cuando corra por la pared esté un poco agachado». Ficha: [salto-fluido-y-sombra](../ftd/salto-fluido-y-sombra.md).
+- **Construido:** el rōnin ve venir el obstáculo y lo pasa a la velocidad que llevaba (`VLF`); por la pared va agachado; su cuerpo hace sombra; de noche se ven manchas, trazo y papel (`INK_NIGHT`).
+- **No tocado:** botones, daño, enemigos, `ledgeClimb` ni la Mesa AR.
+- **Sin probar:** Android.
+- **Aviso:** quien toque el salto o la carrera pasa `verify-vault`, `verify-paredes` y `verify-ronin`.
+- **Publicado:** `main` en v1.14 (`f9da475`), comprobado en la web oficial. Decisión de Daniel: la web oficial va igual que `dev`, salvo los números de daño, que salen apagados.
+- **Enlace de pruebas atascado:** `raw.githack.com/.../dev/index.html` sirvió la versión vieja más de 6 horas. Con `?v=` y un número nuevo da la actual y conserva el progreso.
+- **Siguiente paso exacto:** que Daniel diga cómo ve en su móvil la sombra, la tinta y el salto.
+
+## Antes · Sombrero de paja, hombros nuevos y tinta de verdad (31 dic 2026, Claude Code)
+- **Daniel:** «ponle un gorro típico japonés de paja», «más grande, estilo Ghost of Tsushima», «un shader que se sienta mucho más tinta y no tanto cel shading», «súbelo a main». Ficha: [sombrero-hombros-y-tinta](../ftd/sombrero-hombros-y-tinta.md).
+- **Construido:** sombrero (`src/engine/kasa.js`, `SRKASA`) que cede ante los brazos, choca con la bufanda y se quita en Ajustes; hombros con músculo; sombras con borde mojado, línea de pincel que no pinta sobre las manos.
+- **No tocado:** daño, ritmo, mandos ni dificultad.
+- **Sin probar:** Android y gafas de verdad.
+- **Publicado:** `main` en v1.13 (`b475458`), comprobado en la web oficial. Incluye también Katana Ryūsui, Tekkō Kudaki, la bufanda que choca y la imagen de compartir.
+- **Visto y sin arreglar:** al cargar la katana, el puño izquierdo no agarra la funda (a unos 9 cm).
+- **Aviso:** si cambia la malla del rōnin, hay que pasar `tests/unit/kasa.test.js` y `tests/e2e/verify-sombrero.mjs`.
+- **Siguiente paso exacto:** que Daniel lo vea en su móvil y diga si prefiere jugar con sombrero o sin él.
+
+## Antes · El enlace del juego lleva imagen e icono (en `dev`, 31 dic 2026, Claude Code)
+- **Daniel:** «intentar mejorar las interacciones con la web». Ficha: [enlace-que-invita](../ftd/enlace-que-invita.md).
+- **Construido:** descripción, tarjeta al compartir (`assets/web/compartir.jpg`) e iconos en la cabecera de `index.html`.
+- **No tocado:** el juego, los menús y `main`.
+- **Sin probar:** la tarjeta en WhatsApp o Instagram, que solo leen la web oficial.
+- **Siguiente paso exacto:** que Daniel dé permiso para pasar esto y la bufanda a `main`.
+
+## Antes · La bufanda ya no atraviesa al rōnin (en `dev`, 31 dic 2026, Claude Code)
+- **Daniel:** «la bufanda atraviesa a nuestro muñeco y se ve fatal, arregla eso antes de hacer otro vídeo». Ficha: [bufanda-sin-atravesar](../ftd/bufanda-sin-atravesar.md).
+- **Construido:** la cinta choca con el cuerpo de verdad y nace de un pañuelo al cuello. Antes, entre el 9 % y el 24 % de la tela estaba dentro del cuerpo; ahora, entre el 0 % y el 0,2 %. Motor nuevo `src/engine/scarf.js` (`SRSCARF`).
+- **No tocado:** la bufanda del muñeco de palos, los adornos de las transformaciones, daño, ritmo y `main`.
+- **Sin probar:** Android y gafas de verdad, y la revisión por otro agente.
+- **Aviso:** si cambia la malla del rōnin, hay que repasar las medidas de `scarf.js`. Lo vigila `tests/e2e/verify-bufanda.mjs`.
+- **Siguiente paso exacto:** que Daniel la vea en su móvil, en `dev`, y diga si pasa a `main`.
+
+## Antes · El cargado del Kudaki es un puño de piedra (en `dev`, 30 dic 2026, Claude Code)
+- **Daniel:** «Cámbiame también el cargado. Haz algo más espectacular, por favor». Ficha: [tekko-kudaki](../ftd/tekko-kudaki.md).
+- **Construido:** al mantener, las rocas del suelo forman un puño enorme en tu mano. Al soltar sale volando, se lleva a los que pilla y revienta. Modelo y vuelo en `src/engine/armas.js` (`SHOT.puno`, `fistAt`), efectos `gather`, `fly` y `shatter`, y dos animaciones cambiadas (`cg` y `mc`). Se ve igual en el editor y lo ve el compañero en una sala. El daño es parecido al de antes.
+- **No tocado:** el Tekkō de siempre, el arrastre, los botones, la dificultad y `main`.
+- **Sin probar:** Android y gafas de verdad, dos móviles en una sala, y la revisión por otro agente.
+- **Aviso:** el puño es un proyectil (`PROJ`, `k:'puno'`). Quien ponga `life` a 0 a un proyectil lo hace reventar en su siguiente paso. Los clips de serie que cambian de nombre van en `B_REN`.
+- **Siguiente paso exacto:** que Daniel pruebe el Tekkō Kudaki en el dojo (Elegir arma, la última) y diga si el puño llega lo bastante lejos y si la carrera del arrastre se queda corta o larga. Después, si quiere, el nitō con el combo de dos espadas que se le propuso.
+
+## Antes · El especial del Kudaki es un arrastre (en `dev`, 30 dic 2026, Claude Code)
 - **Daniel:** «Modifica el agarre y haz algo mas interesante porfavor». Ficha: [tekko-kudaki](../ftd/tekko-kudaki.md).
 - **Construido:** estampa a un zombi, corre con él llevándose a los que cruza, salta girando y cae de cabeza sobre todos. Se guía con el joystick y el especial otra vez adelanta el salto. Dos animaciones editables (`gr` y `gs`), un surco de tinta en el suelo (`scrape`) y el martillo «Segundo temblor».
 - **No tocado:** el agarre del Tekkō de siempre, los botones, la dificultad y `main`.
