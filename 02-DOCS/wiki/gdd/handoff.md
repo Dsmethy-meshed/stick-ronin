@@ -13,7 +13,15 @@ timestamp: 2026-12-31T02:00:00+01:00
 
 ---
 
-## Ahora mismo · El enlace del juego lleva imagen e icono (en `dev`, 31 dic 2026, Claude Code)
+## Ahora mismo · Sombrero de paja, hombros nuevos y tinta de verdad (31 dic 2026, Claude Code)
+- **Daniel:** «ponle un gorro típico japonés de paja», «más grande, estilo Ghost of Tsushima», «un shader que se sienta mucho más tinta y no tanto cel shading», «súbelo a main». Ficha: [sombrero-hombros-y-tinta](../ftd/sombrero-hombros-y-tinta.md).
+- **Construido:** sombrero (`src/engine/kasa.js`, `SRKASA`) que cede ante los brazos, choca con la bufanda y se quita en Ajustes; hombros con músculo; sombras con borde mojado, línea de pincel que no pinta sobre las manos.
+- **No tocado:** daño, ritmo, mandos ni dificultad.
+- **Sin probar:** Android y gafas de verdad.
+- **Aviso:** si cambia la malla del rōnin, hay que pasar `tests/unit/kasa.test.js` y `tests/e2e/verify-sombrero.mjs`.
+- **Siguiente paso exacto:** que Daniel lo vea en su móvil y diga si prefiere jugar con sombrero o sin él.
+
+## Antes · El enlace del juego lleva imagen e icono (en `dev`, 31 dic 2026, Claude Code)
 - **Daniel:** «intentar mejorar las interacciones con la web». Ficha: [enlace-que-invita](../ftd/enlace-que-invita.md).
 - **Construido:** descripción, tarjeta al compartir (`assets/web/compartir.jpg`) e iconos en la cabecera de `index.html`.
 - **No tocado:** el juego, los menús y `main`.

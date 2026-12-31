@@ -61,6 +61,7 @@ export function push(p, L, gap, back, core) {
       let n = Math.sqrt(x * x + y * y + z * z); if (n < 1e-6) { x = back ? back[0] : 0; y = back ? back[1] : 1; z = back ? back[2] : 0; n = Math.sqrt(x * x + y * y + z * z) || 1; }
       const q = r / n, nx = ax + ex * t + x * q, ny = ay + ey * t + y * q, nz = az + ez * t + z * q, m = Math.sqrt((nx - p[0]) ** 2 + (ny - p[1]) ** 2 + (nz - p[2]) ** 2); if (m > hit) hit = m; p[0] = nx; p[1] = ny; p[2] = nz;
     }
+    if (L.hat) { const m = L.hat(p, gap); if (m > hit) hit = m; } /* el ala del sombrero (SRKASA.under) */
     if (hit > moved) moved = hit; if (hit < 1e-3) break;
   }
   return moved;

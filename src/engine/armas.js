@@ -83,7 +83,11 @@ function puff(L, k) { const N = new Map(), q = (v) => Math.round(v * 1e4) + 6553
 function geom(THREE, L, o = [0, 0, 0], colors = true) { const n = L.length * 3, a = new Float32Array(n * 3), q = colors && new Float32Array(n * 3), K = new Map(); L.forEach((t, i) => { let k = K.get(t.c); if (q && !k) K.set(t.c, k = new THREE.Color(t.c)); t.p.forEach((v, j) => { const s = (i * 3 + j) * 3; a[s] = v[0] - o[0]; a[s + 1] = v[1] - o[1]; a[s + 2] = v[2] - o[2]; if (q) { q[s] = k.r; q[s + 1] = k.g; q[s + 2] = k.b; } }); }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); if (q) g.setAttribute('color', new THREE.BufferAttribute(q, 3)); g.computeVertexNormals(); return g; }
 let HM = null;
 /** El contorno de tinta de todas las armas, también las copias del suelo y de otros jugadores: un solo material */
-export const hullMat = (THREE) => HM || (HM = new THREE.MeshBasicMaterial({ color: 0x0f0d10, side: THREE.BackSide }));
+/* se hunde BACK metros en profundidad: perfila el arma contra el fondo, pero no pinta de negro la mano que la agarra (31 dic 2026) */
+const BACK = 0.09;
+export const hullMat = (THREE) => { if (HM) return HM; HM = new THREE.MeshBasicMaterial({ color: 0x0f0d10, side: THREE.BackSide });
+  HM.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{vec4 q=projectionMatrix*vec4(mvPosition.xy,mvPosition.z-${BACK},1.);gl_Position.z=q.z/q.w*gl_Position.w;}`); };
+  HM.customProgramCacheKey = () => 'armaOut'; return HM; };
 /** El grupo listo para la mano. glow: luz propia (el editor la sube porque su fondo es negro). userData: blood, saya (katana), str (yumi), hull y glow (kanabō); no se copian al clonar */
 export function make(THREE, id, { glow = 0 } = {}) {
   const keep = (g, k, v) => Object.defineProperty(g.userData, k, { value: v, enumerable: false, configurable: true, writable: true });

@@ -669,21 +669,22 @@ window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.G
 <script src="engine/ronin-anim.js?v=20261225b"></script>
 <script src="engine/ronin-motor.js?v=20261227a"></script>
 <script src="engine/scarf.js?v=20261231a"></script>
+<script src="engine/kasa.js?v=20261231a"></script>
 <script src="engine/bow.js?v=20261225a"></script>
 <script src="engine/gestures.js?v=20261230k"></script>
 <script src="engine/ink-vfx.js?v=20261230n"></script>
-<script src="engine/armas.js?v=20261230n"></script>
+<script src="engine/armas.js?v=20261231a"></script>
 <script src="engine/paper.js?v=20261226"></script>
 <script src="engine/mounts.js?v=20261227"></script>
 <script src="engine/worm-boss.js?v=20261227b"></script>
-<script src="models/inkstyle.js?v=20261229a"></script>
+<script src="models/inkstyle.js?v=20261231a"></script>
 <script src="anim-sync.js?v=20261230k"></script>
-<script src="models/zmodel.js?v=20261227a"></script>
+<script src="models/zmodel.js?v=20261231a"></script>
 <script src="models/okami-pose.js?v=20261210a"></script>
 <script src="models/heikegani-pose.js?v=20261215a"></script>
 <script src="models/umibozu-pose.js?v=20261215a"></script>
 <script src="models/shuten-pose.js?v=20261215a"></script>
-<script src="engine/sumie-post.js?v=20261228a"></script>
+<script src="engine/sumie-post.js?v=20261231a"></script>
 <script src="engine/mist.js?v=20261229a"></script>
 <script src="engine/net-link.js?v=20261229a"></script>
 <script src="engine/sala.js?v=20261228e"></script>
@@ -945,8 +946,8 @@ function sumi(m,o){o=Object.assign({rim:SUMI.rim,dry:SUMI.dry,wash:SUMI.wash,sta
   if(o.cut){Object.assign(sh.uniforms,{cutS:CUT_U.s,cutD:CUT_U.d,cutT:CUT_U.t,cutE:CUT_U.e});sh.fragmentShader='uniform vec4 cutS;uniform vec2 cutD;uniform float cutT,cutE;float cutInk=0.,cutPap=0.;vec3 cutAdd=vec3(0.);\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+CUT_GL).replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.91,.88,.83),cutPap);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.07,.055,.05),cutInk);gl_FragColor.rgb+=cutAdd;\n#include <fog_fragment>')}
   sh.fragmentShader='varying vec3 vSN,vSV,vSW;uniform float sOn,sQ;uniform vec3 sInk,sPap;'+SUMI_N+'\n'+sh.fragmentShader.replace('#include <envmap_fragment>','if(sOn>.5){vec3 N=normalize(vSN);float nd=abs(dot(N,normalize(vSV))),up=dot(N,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),L=dot(outgoingLight,vec3(.3,.59,.11))/max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),.04);float n1=.5,n2=.5;if(sQ>.5){n1=sN(vSW*vec3(.55,.9,.55));n2=sN(vSW*6.5);}vec3 c=mix(vec3(dot(outgoingLight,vec3(.3,.59,.11))),outgoingLight,'+F(SUMI.sat)+');'+
    'c=mix(c,sPap,'+F(o.wash)+'*smoothstep(.45,.75,n1*.7+n2*.3)*smoothstep(.7,1.,L));'+
-   'float st=sQ<.5?0.:smoothstep(.46,.6,sN(vec3(vSW.x*6.5+vSW.y*.5,vSW.y*.75,vSW.z*6.5)));c=mix(c,sInk,'+F(o.dry)+'*st*(1.-smoothstep(.5,.95,L)));'+
-   (o.stain?'float b=abs(fract(n1*3.2+n2*.18)-.5);c=mix(c,c*.72,smoothstep(.06,.0,b)*'+F(o.stain)+');if(sQ>.5)c*=.94+.1*step(.5,sN(vSW*1.7));':'')+
+   'float st=sQ<.5?0.:smoothstep(.4,.72,sN(vec3(vSW.x*6.5+vSW.y*.5,vSW.y*.75,vSW.z*6.5)));c=mix(c,sInk,'+F(o.dry)+'*st*(1.-smoothstep(.5,.95,L)));'+
+   (o.stain?'float b=n1+n2*.12-.6;c*=1.-'+F(o.stain)+'*(.12*smoothstep(-.06,.02,b)+.2*step(0.,b)*exp(-b*26.));if(sQ>.5)c*=.95+.08*smoothstep(.3,.7,sN(vSW*1.7));':'')+
    (o.rim?'float w='+F(o.rim)+'*(.62+.75*n2);c=mix(c,sInk,.93*(1.-smoothstep(w-.09,w,nd))*(1.-smoothstep(.72,.93,up)));':'')+'outgoingLight=c;}\n#include <envmap_fragment>')};
  m.customProgramCacheKey=()=>key+'|sumi'+JSON.stringify(o);return m}
 /* ===== CIUDAD DE LA MONTAÑA: dibujo. Terrazas, escalinatas y cuerdas en una malla unida (al momento); piezas de sculta con instancias cuando cargan los GLB.
@@ -2456,6 +2457,7 @@ function renderSettings(){
    <div class="st-grid">
     ${tog('fx','model','Modelos 3D',!!KGFX.model)}
     ${tog('fx','pmodel','Prota 3D',!!KGFX.pmodel)}
+    ${tog('fx','hat','Sombrero de paja',!!KGFX.hat)}
     ${tog('fx','num','Números de daño',!!KGFX.num)}
     ${tog('fx','full','Pantalla completa',!!KGFX.full)}
    </div></div>
@@ -5447,7 +5449,7 @@ const ZTYPE={yoroi:{n:'Zombi acorazado',w:4,p:.08,c:'#6d737c'},yumi:{n:'Zombi ar
 let KS={slot:{},st:{},pas:{},duo:{},sp:{},ham:{},hg:{},kam:{},sty:null,styLv:1,pr:{},critCh:0,air:0,kb:1,tamaK:1,on:false};
 let ZN=[],EP=[],CLONES=[],TUR=[],KNUM=[],KST=new Set();
 // interruptores de efectos; los números de daño vienen encendidos en pruebas (dev) y apagados por defecto en la web oficial (github.io)
-const KGFX=(()=>{let o={full:true,shake:true,flash:true,vib:true,model:true,pmodel:true,defV:2,ink:true,inkV:1,num:!/github\.io$/.test(location.hostname),mist:true,mistF:1,mistG:1,eyes:true,qual:'auto',smBtn:false,win:true,winR:1.75,sil:true,silA:1};try{const r=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r){o.shake=false;o.flash=false}const s=JSON.parse(localStorage.getItem('stickronin_fx')||'{}');if(!s.inkV)delete s.ink;/* 14 dic 2026: la tinta se enciende una vez para todos; si luego la apagas, se respeta */if(!(s.defV>1)&&/github\.io$/.test(location.hostname)){if(!s.defV){delete s.pmodel;delete s.mist}delete s.eyes}delete s.defV;/* 29 dic 2026: lo mismo en la web oficial con el protagonista 3D y la niebla (1) y con los ojos rojos (2) */Object.assign(o,s);for(const k of['mistF','mistG'])o[k]=Number.isFinite(+o[k])?Math.min(2,Math.max(0,+o[k])):1;const q=new URLSearchParams(location.search).get('niebla');if(q==='0'||q==='1')o.mist=q==='1'/* ?niebla=0/1: para probar sin entrar en Ajustes */}catch(_){}return o})();
+const KGFX=(()=>{let o={full:true,shake:true,flash:true,vib:true,model:true,pmodel:true,hat:true,defV:2,ink:true,inkV:1,num:!/github\.io$/.test(location.hostname),mist:true,mistF:1,mistG:1,eyes:true,qual:'auto',smBtn:false,win:true,winR:1.75,sil:true,silA:1};try{const r=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r){o.shake=false;o.flash=false}const s=JSON.parse(localStorage.getItem('stickronin_fx')||'{}');if(!s.inkV)delete s.ink;/* 14 dic 2026: la tinta se enciende una vez para todos; si luego la apagas, se respeta */if(!(s.defV>1)&&/github\.io$/.test(location.hostname)){if(!s.defV){delete s.pmodel;delete s.mist}delete s.eyes}delete s.defV;/* 29 dic 2026: lo mismo en la web oficial con el protagonista 3D y la niebla (1) y con los ojos rojos (2) */Object.assign(o,s);for(const k of['mistF','mistG'])o[k]=Number.isFinite(+o[k])?Math.min(2,Math.max(0,+o[k])):1;const q=new URLSearchParams(location.search).get('niebla');if(q==='0'||q==='1')o.mist=q==='1'/* ?niebla=0/1: para probar sin entrar en Ajustes */}catch(_){}return o})();
 const KAUD_DEF={muted:false,volume:.92,combat:1,move:1,reverb:.5,pitchVar:true};
 const KAUD=(()=>{const o={...KAUD_DEF};try{Object.assign(o,JSON.parse(localStorage.getItem('stickronin_audio')||'{}'))}catch(_){}return o})();
 function kgAudSave(){try{localStorage.setItem('stickronin_audio',JSON.stringify(KAUD))}catch(_){}}
@@ -5489,6 +5491,8 @@ function ykMdl(kind,J,yaw,s,col,fl,dive,vis,dis,rag,v){const M=YKM[kind];if(!M||
 function bossMdlEnd(){for(const k in YKM)if(YKM[k])YKM[k].end();if(ZMK_ON)ZMK.end();if(ZMG_ON)ZMG.end();if(ZMB_ON)ZMB.end();if(ZMW_ON)ZMW.end();if(ZMH_ON)ZMH.end();if(ZMU_ON)ZMU.end();if(ZMS_ON)ZMS.end()}
 function zmBoot(){if(window.ZMO&&!ZMO.ready&&!ZMO.failed&&!ZMO.loading){ZMO.loading=1;ZMO.load('models/oni.glb',scene,['models/oni_lod1.glb','models/oni_lod2.glb'])} // oni con modelo (LOD 800 y 500)
  if(!window.ZM||ZM.ready||ZM.failed||ZM.loading)return;ZM.loading=1;ZM.load('models/zombie.glb',scene,['models/zombie_lod1.glb','models/zombie_lod2.glb'])} // LOD1 800 y LOD2 500 triángulos (remesh de Tripo): < 5 m del foco de la cámara LOD0, < 9 m LOD1, más lejos LOD2 (en calidad 0, a la mitad)
+/* sombrero de paja (SRKASA, src/engine/kasa.js): lo llevan el rōnin, su cuerpo al caer y los compañeros; se quita en Ajustes (KGFX.hat) y con las transformaciones que ya ponen algo en la cabeza */
+let KASA=null;const kasaOk=H=>KGFX.hat&&!(H&&(H.oni||H.kitsune||H.ryu||H.tengu)),kasaPut=H=>{if(!kasaOk(H))return;KASA||(KASA=window.KASA=SRKASA.create(THREE,scene,ZMP.cap));KASA.put(ZMP.data,(ZMP.n-1)*ZMP.TW*4)};
 function zmpBoot(){if(!window.ZMP||ZMP.ready||ZMP.failed||ZMP.loading)return;ZMP.loading=1;ZMP.load('models/ronin.glb',scene)}
 // hacia dónde mira un cuerpo suelto (ragdoll/trozos): por las rodillas o, si no, por los codos
 function zmYaw(J,def){const a=J[8],b=J[10],c=J[4],d=J[6];let rx=0,rz=0;if(a&&b){rx=b[0]-a[0];rz=b[2]-a[2]}else if(c&&d){rx=d[0]-c[0];rz=d[2]-c[2]}if(Math.hypot(rx,rz)<1e-3)return def||0;return Math.atan2(rz,-rx)}
@@ -5506,7 +5510,7 @@ const INK={orig:null};
 function inkPatch(m){INKS.patch(m)} // sombreado en 3 tonos: models/inkstyle.js
 function inkScan(){scene.traverse(o=>{const m=o.material;if(Array.isArray(m))m.forEach(inkPatch);else inkPatch(m)})}
 const INKOUT=new THREE.MeshBasicMaterial({color:0x0e0c0b,side:THREE.BackSide});
-INKOUT.onBeforeCompile=sh=>{sh.uniforms.inkW=INKS.u.wSticks;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float inkW;').replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal+1e-6)*inkW;')};
+INKOUT.onBeforeCompile=sh=>{sh.uniforms.inkSW=INKS.u.wSticks;sh.uniforms.inkLn=INKS.u.line;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float inkSW;'+INKS.LINE_V).replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal+1e-6)*inkSW*inkW(position,normal.y);')};
 INKOUT.customProgramCacheKey=()=>'inkOut';
 // ojo: bSeg monta los cilindros con una base en espejo (u, d, d×u), así que sus caras «traseras» son las FrontSide
 const INKOUT_S=INKOUT.clone();INKOUT_S.side=THREE.FrontSide;INKOUT_S.onBeforeCompile=INKOUT.onBeforeCompile;INKOUT_S.customProgramCacheKey=()=>'inkOutS';
@@ -5530,7 +5534,7 @@ ribG.setIndex(SRSCARF.faces(RIB.n));ribG.setAttribute('position',new THREE.Buffe
 for(let i=0;i<RIB.n;i++)for(let k=0;k<3;k++){const c=k===1?RIB.mid:RIB.edge;ribC.set([c.r,c.g,c.b],(i*3+k)*3)}
 SRSCARF.NECK.rows.forEach((_,j,R)=>{const c=j===0||j===R.length-1?RIB.edge:RIB.mid;for(let i=0;i<SRSCARF.NECK.cols;i++)ribC.set([c.r,c.g,c.b],(RIB.n*3+j*SRSCARF.NECK.cols+i)*3)});
 const ribM=new THREE.Mesh(ribG,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));ribM.frustumCulled=false;ribM.visible=false;ribM.castShadow=true;scene.add(ribM);
-function drawRibbon(){const M=ZMP.data,o=(ZMP.n-1)*ZMP.TW*4,k=SRSCARF.scaleOf(M,o)/ZMP.K,C=RIB.B=SRSCARF.body(M,o,RIB.B),r=SRSCARF.root(M,o),bk=dirW(P.ryaw,[0,0,-1]),nk=toW(P,P.ryaw,P.Jdraw[1]);
+function drawRibbon(){const M=ZMP.data,o=(ZMP.n-1)*ZMP.TW*4;RIB.L.hat=kasaOk(KS.on&&KS.hg)?SRKASA.under(M,o):null;const k=SRSCARF.scaleOf(M,o)/ZMP.K,C=RIB.B=SRSCARF.body(M,o,RIB.B),r=SRSCARF.root(M,o),bk=dirW(P.ryaw,[0,0,-1]),nk=toW(P,P.ryaw,P.Jdraw[1]);
  scarf[0].x=r[0];scarf[0].y=r[1];scarf[0].z=r[2];const B=SRSCARF.near(C,scarf,.12*k,RIB.L);SCF.s=k;SCF.o[0]=r[0]-nk[0]-bk[0]*.05;SCF.o[1]=r[1]-nk[1]+.02;SCF.o[2]=r[2]-nk[2]-bk[2]*.05;
  SRSCARF.drape(scarf,{B,root:r,back:bk,l:SCF.l*k,k,floor:P.onGround?P.y+.03*k:null});SRSCARF.ribbon(scarf,RIB.n,{B,back:bk,right:dirW(P.ryaw,[1,0,0]),k,time},ribP);SRSCARF.collar(M,o,ribP,RIB.n*9);
  ribG.attributes.position.needsUpdate=true;ribG.computeVertexNormals();ribM.visible=true}
@@ -7933,7 +7937,7 @@ function crowdSamplePose(ph,variant){
  return finishPose(head,neck,pel,hL,hR,fL,fR).map(p=>[-p[0],p[1],p[2]]);
 }
 function draw(){
- poolBegin();EYO=!!(GLOW&&KGFX.eyes);if(GLOW){const c=camera.matrixWorld.elements;GLOW.begin({x:c[12],y:c[13],z:c[14]})}/* en AR la cámara cuelga de la mesa: su sitio es el del mundo */const gb=GORE_B.current;const zmOn=KGFX.model&&window.ZM;const inkO=!!KGFX.ink&&quality>0;for(const m of INK_B)m.visible=inkO;if(zmOn){zmBoot();ZM.begin();ZM.ink=inkO;if(ZM.lodAt)ZM.lodAt(camTX,camTZ,gb.lodScale);if(!CROWD&&window.SRCrowd){CROWD=SRCrowd.createCrowd({THREE,scene,ZM,frames:32,variants:SRCrowd.DEFAULT_GAIT_COUNT||6,maxInstances:320});window.CROWD=CROWD}if(CROWD){CROWD.tryInit(crowdSamplePose);CROWD.begin(time,inkO)}}ZMO_ON=!!(zmOn&&window.ZMO&&ZMO.ready);if(ZMO_ON){ZMO.begin();ZMO.ink=inkO;ZMO.lodAt(camTX,camTZ,gb.lodScale)}else if(window.ZMO&&ZMO.ready){ZMO.begin();ZMO.end()}/* apagado: vaciar (si no, quedaban onis congelados) */bossMdl(!!zmOn,inkO);const zmpOn=KGFX.pmodel&&window.ZMP;if(zmpOn){zmpBoot();ZMP.begin();ZMP.ink=inkO||XRS.on;if(ZMP.xrayU)ZMP.xrayU.value=XRS.on?1.2:KGFX.sil?+KGFX.silA||1:0;if(ZMP.xrayZ)ZMP.xrayZ.value=XRS.on?.5*XRS.board.scale:.5}/* AR: contorno y silueta del rōnin siempre */if(KGFX.ink&&tick%90===0)inkScan(); // contornos fuera en calidad 0
+ poolBegin();EYO=!!(GLOW&&KGFX.eyes);if(GLOW){const c=camera.matrixWorld.elements;GLOW.begin({x:c[12],y:c[13],z:c[14]})}/* en AR la cámara cuelga de la mesa: su sitio es el del mundo */const gb=GORE_B.current;const zmOn=KGFX.model&&window.ZM;const inkO=!!KGFX.ink&&quality>0;for(const m of INK_B)m.visible=inkO;if(zmOn){zmBoot();ZM.begin();ZM.ink=inkO;if(ZM.lodAt)ZM.lodAt(camTX,camTZ,gb.lodScale);if(!CROWD&&window.SRCrowd){CROWD=SRCrowd.createCrowd({THREE,scene,ZM,frames:32,variants:SRCrowd.DEFAULT_GAIT_COUNT||6,maxInstances:320});window.CROWD=CROWD}if(CROWD){CROWD.tryInit(crowdSamplePose);CROWD.begin(time,inkO)}}ZMO_ON=!!(zmOn&&window.ZMO&&ZMO.ready);if(ZMO_ON){ZMO.begin();ZMO.ink=inkO;ZMO.lodAt(camTX,camTZ,gb.lodScale)}else if(window.ZMO&&ZMO.ready){ZMO.begin();ZMO.end()}/* apagado: vaciar (si no, quedaban onis congelados) */bossMdl(!!zmOn,inkO);const zmpOn=KGFX.pmodel&&window.ZMP;INKS.u.q.value=quality<1?0:XRS.on||quality<2?1:2;if(KASA)KASA.begin();if(zmpOn){zmpBoot();ZMP.begin();ZMP.ink=inkO||XRS.on;if(ZMP.xrayU)ZMP.xrayU.value=XRS.on?1.2:KGFX.sil?+KGFX.silA||1:0;if(ZMP.xrayZ)ZMP.xrayZ.value=XRS.on?.5*XRS.board.scale:.5}/* AR: contorno y silueta del rōnin siempre */if(KGFX.ink&&tick%90===0)inkScan(); // contornos fuera en calidad 0
  for(const r of rags){
   const ak=r.ash?ashKRange(r.life,r.ashT0??ASH.t0,r.ashT1??ASH.t1):1,k=(r.keep||r.convert?1:clamp(1-(r.life-7)/1,0,1))*ak;if(k<=.02)continue;const rc=ashCol(r.col,ak);
   const rad=r.hr<.15?.035:.05;
@@ -7948,7 +7952,7 @@ function draw(){
       if(M_.add(hJ,r.yaw+sp*.4,sc,HEAD_VIS,tc,dis))okAny=true;else headFree=true}}
     zI=okAny;
    }else{
-    zI=r.ykm?ykMdl(r.ykm,J,r.yaw,r.yks,rc,-.5,false,zmVis(r.sticks),dis,true,r.ykv):r.ooni?ooniRag(r,J,dis):M_.add(J,r.yaw,sc,zmVis(r.sticks),tc,dis);
+    zI=r.ykm?ykMdl(r.ykm,J,r.yaw,r.yks,rc,-.5,false,zmVis(r.sticks),dis,true,r.ykv):r.ooni?ooniRag(r,J,dis):M_.add(J,r.yaw,sc,zmVis(r.sticks),tc,dis);if(zI&&pr)kasaPut(KS.on&&KS.hg);
    }
   }
   if(EYO&&zI&&!pr&&r.life<.6)for(let q=en0;q<M_.n;q++)GLOW.model(M_,q,r.ykm?(r.ykv==='karasu'?'karasu':r.ykm):r.ooni?'ooni':r.oni?'oni':'zombie',1-r.life/.6);/* al morir, los ojos se apagan */
@@ -7991,7 +7995,7 @@ function draw(){
  if(!P.dead||P.act&&P.act.k==='death'){const SKX=P.skx||0,SKZ=P.skz||0;P.x+=SKX;P.z+=SKZ;try{/* piel del muro: el rōnin se dibuja fuera de la piedra (townSkin) */
   const blink=P.inv>0&&P.dashT<=0&&!P.teAir&&!(P.atk&&P.atk.type==='iai')&&((P.inv*24)|0)%2===0;
   const J=arBigJ(kgScaleJ(P.Jdraw.map(l=>toW(P,P.ryaw,l))));
-  if(!blink){const pm=zmpOn&&ZMP.add(J,P.ryaw,(KS.on&&KS.hg.oni?1.2:1)*(XRS.on?ARM.charK:1),null,null,0,null,roninOpt());if(pm)drawRibbon();else drawChar(J,COL.player,.055,.15);kgDrawPlayer(J);
+  if(!blink){const pm=zmpOn&&ZMP.add(J,P.ryaw,(KS.on&&KS.hg.oni?1.2:1)*(XRS.on?ARM.charK:1),null,null,0,null,roninOpt());if(pm){drawRibbon();kasaPut(KS.on&&KS.hg)}else drawChar(J,COL.player,.055,.15);kgDrawPlayer(J);
    if(!pm)for(let i=1;i<scarf.length;i++){const A=scarf[i-1],B=scarf[i];limb([A.x,A.y,A.z],[B.x,B.y,B.z],.075-i*.006,SCF.c&&i>4?SCF.c:COL.scarf)}
    marker.visible=true;marker.position.set(P.x,P.y+.02,P.z);marker.quaternion.copy(MARK_Q);marker.scale.setScalar(1);
    if(P.wq){const k=P.wq.th/WALL.tilt,n=P.wkN;marker.position.set(P.x-n[0]*(P.r-.04)*k,P.y+.02+WALL.foot*k,P.z-n[2]*(P.r-.04)*k);marker.quaternion.premultiply(_wq.setFromAxisAngle(_wax.set(n[2],0,-n[0]),1.5708*k))}
@@ -8026,7 +8030,7 @@ function draw(){
  if(NET.on)mpDraw(NET.dt||1/60);if(SIEGE.on)siegeDraw();else if(state==='play'||state==='dead'){karuraFeathersDraw();siegeUI(state==='play')}
  // indicador del gancho
  if(state==='play'&&hookTarget&&!P.grap&&!P.dead){const g=hookTarget;hookInd.visible=true;hookInd.position.set(g.x,g.y+.45,g.z);const c=XRS.on?XRS.headG():[camera.position.x,camera.position.y,camera.position.z];hookInd.lookAt(c[0],c[1],c[2]);const s=1+Math.sin(time*6)*.1;hookInd.scale.setScalar(s*(XRS.on?/* en la mesa: ~1,7 cm a un brazo de distancia, sea cual sea el zoom */.024*clamp(Math.hypot(g.x-c[0],g.y-c[1],g.z-c[2])*XRS.board.scale/.7,.6,2)/XRS.board.scale:Math.max(.8,Math.hypot(g.x-c[0],g.z-c[2])/9)))}else hookInd.visible=false;
- if(zmpOn)ZMP.end();PAP.end();if(GLOW){if(mistOn())lampDraw();GLOW.end(XRS.on?1.5*XRS.board.scale/arPointScale():3*Math.tan(camera.fov*D2R/2)/Math.max(1,innerHeight*renderer.getPixelRatio()))}poolEnd();flushDecals();inkAR();INKV.level=quality;INKV.draw(camera.matrixWorld.elements);INKG.draw(camera.matrixWorld.elements);
+ if(zmpOn)ZMP.end();if(KASA){KASA.end(inkO||XRS.on);SRKASA.wear(ZMP,KASA.n>0)}PAP.end();if(GLOW){if(mistOn())lampDraw();GLOW.end(XRS.on?1.5*XRS.board.scale/arPointScale():3*Math.tan(camera.fov*D2R/2)/Math.max(1,innerHeight*renderer.getPixelRatio()))}poolEnd();flushDecals();inkAR();INKV.level=quality;INKV.draw(camera.matrixWorld.elements);INKG.draw(camera.matrixWorld.elements);
  {const U=trMat.uniforms,ink=!!KGFX.ink;U.uC.value.set(ink?(W.blunt?0x2a221c:0x111015):(W.blunt?0xffd2a8:0xf4f1ea));U.uE.value.set(inkHue());U.uBl.value=W.blunt?1:0}
  trMat.uniforms.uT.value=time;INKV.k=inkCol(trMat.uniforms.uC.value);writeTrail();slashDraw();writeParts();
 }
@@ -8286,7 +8290,7 @@ function mfxStatus(e){const q=MFX.ks.get(e.nid);if(!q)return;if(q[1]<time){MFX.k
 /* el compañero, con el mismo modelo que tú; se le distingue por la bufanda y el aro de su color. Con el modelo apagado, palos, como tú */
 function mpBody(p){const c=p.col||(p.col=mpColor(p.slot)),st=p.st||{},hm=st.hg?st.hg[0]|0:0,fu=Array.isArray(st.fu)?st.fu.slice(0,FUSN.aura).filter(k=>Object.hasOwn(FUS,k)):[],on=KGFX.pmodel&&window.ZMP&&ZMP.ready;let J=p.J;
  if(hm&1){const s=1.2,o=[J[3][0],Math.min(J[9][1],J[11][1])-.05,J[3][2]];J=J.map(q=>[o[0]+(q[0]-o[0])*s,o[1]+(q[1]-o[1])*s,o[2]+(q[2]-o[2])*s])}
- if(!on||!ZMP.add(J,p.ry||0,hm&1?1.2:1,null,null,0,null,null))drawChar(J,c,.055,.15);
+ if(!on||!ZMP.add(J,p.ry||0,hm&1?1.2:1,null,null,0,null,null))drawChar(J,c,.055,.15);else{const H={};HGK.forEach((k,i)=>{if(hm>>i&1)H[k]=1});kasaPut(H)}
  const F=dirW(p.ry||0,[0,0,1]),v=p.scv||(p.scv=[0,0,0]),l=p.scl||J[1];for(let i=0;i<3;i++)v[i]=lerp(v[i],clamp((l[i]-J[1][i])*9,-.75,.75),.12);p.scl=J[1].slice();const sc=[],fc=fu.length?kcol(FUS[fu[0]].c):null;let q=[J[1][0]-F[0]*.05,J[1][1]+.03,J[1][2]-F[2]*.05];
  for(let i=1;i<5;i++){const w=Math.sin(time*7-i*.9)*.035*i,n=[q[0]-F[0]*.1+v[0]*.22+F[2]*w,q[1]-.075+v[1]*.1,q[2]-F[2]*.1+v[2]*.22-F[0]*w];limb(q,n,.062-i*.007,fc&&i>2?fc:c);sc.push({x:q[0],y:q[1],z:q[2]});q=n}sc.push({x:q[0],y:q[1],z:q[2]});
  if(hm){const H={},f=st.hg[1]|0;HGK.forEach((k,i)=>{if(hm>>i&1)H[k]=1});const V=p.hgv||(p.hgv={w:0,t:0,tr:[],life:.34});hgDrawOn(J,H,V,{ryaw:p.ry||0,flipT:f&4?1:0,wq:null,onGround:!(f&1),wall:null,vy:f&2?1:-1,vx:v[0]*8,vz:v[2]*8},sc,st.hg[2]|0)}
@@ -9013,7 +9017,7 @@ addEventListener('beforeunload',()=>{try{mpLeave(true)}catch(_){}});
 
 /* ================= VERSIÓN Y AVISO DE ACTUALIZACIÓN =================
    Sube GAME_VER (y version.json en GitHub) cada vez que se publica. El juego compara con version.json y avisa si hay una nueva. */
-const GAME_VER='1.12',GAME_DATE='29 dic 2026',GAME_NOTES='Los enemigos llevan los ojos rojos. También son nuevos el protagonista en 3D y la niebla. Todo se quita en Ajustes, Gráficos.';
+const GAME_VER='1.13',GAME_DATE='31 dic 2026',GAME_NOTES='El rōnin estrena sombrero de paja y el dibujo es más de tinta. Hay dos armas nuevas: Katana Ryūsui y Tekkō Kudaki. El sombrero se quita en Ajustes, Gráficos.';
 window.GAME_VER_TAG=GAME_VER;
 let verRemote=null;
 function verTag(){return`<div class="vtag">v${GAME_VER} · ${GAME_DATE}${verRemote&&verRemote.v!==GAME_VER?` · <b data-vup="1">🔄 hay v${esc(verRemote.v)}</b>`:''}</div>`}

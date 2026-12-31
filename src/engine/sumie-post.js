@@ -204,7 +204,12 @@ void main(){
   float fq = floor(q);
   float fr = q - fq;
   float tq = (fq + smoothstep(0.5 - uSoft * 0.5, 0.5 + uSoft * 0.5, fr)) / uBands;
-  float a = clamp(1.0 - pow(clamp(tq, 0.0, 1.0), uContrast), 0.0, 1.0);
+  // Aguada (31 dic 2026): los escalones se deshacen con el papel mojado; en la frontera seca se queda el pigmento (borde oscuro por dentro)
+  float wet = smoothstep(0.3, 0.72, nzB.r);
+  float pool = (1.0 - wet) * exp(-abs(fr - 0.38) * 9.0) * step(fr, 0.5) * (1.0 - t);
+  tq = clamp(mix(mix(mix(tq, t, 0.45), t, wet) - pool * 0.12, L, smoothstep(0.3, 0.12, L)), 0.0, 1.0); // la tinta plena es lisa: sin manchas en lo muy oscuro
+  float a = clamp(1.0 - pow(tq, uContrast), 0.0, 1.0);
+  a = clamp(a * (1.0 + (nz.g - 0.5) * 0.45 * smoothstep(0.05, 0.4, a) * (1.0 - smoothstep(0.5, 0.85, a))), 0.0, 1.0); // la tinta se queda en los valles del papel
   vec3 monoWash = mix(uPaper, uInk, a);
 
   // Preserve scene hue gently (higher automatically in Bosque de Sakura so pink blossoms & lanterns glow like an ukiyo-e print!)
@@ -236,7 +241,7 @@ void main(){
   float dc = uHasDepth > 0.5 ? linD(uv) : 10.0;
   float sky = uHasDepth > 0.5 ? step(uFar * 0.98, dc) : 0.0;
   if (uEdges > 0.5 && uHasDepth > 0.5 && uEdge > 0.02) {
-    float w = uEdge * (0.75 + nz.r * 0.65);
+    float w = uEdge * (0.35 + 1.75 * smoothstep(0.25, 0.8, nzB.g)); // presión del pincel: fina y gruesa
     vec2 o = px * w;
     float dl = linD(uv - vec2(o.x, 0.0));
     float dr = linD(uv + vec2(o.x, 0.0));
@@ -249,7 +254,8 @@ void main(){
     float leaf = max(leafK(src.a), max(leafK(cl.a), leafK(cr.a)));
     e = max(e, smoothstep(0.24, 0.48, abs(lum(cl.rgb) - lum(cr.rgb))) * 0.55 * (1.0 - leaf));
     e *= 1.0 - smoothstep(45.0, 110.0, dc);
-    e *= smoothstep(0.14, 0.44, nz.g + 0.25) * (1.0 - 0.95 * smoothstep(0.02, 0.3, cover));
+    e *= smoothstep(0.3, 0.52, texture2D(tNoise, vec2(nUv.x * 0.9 + nUv.y * 0.35, nUv.y * 0.9)).b + nzB.g * 0.45) * // trazo que se seca y se corta
+       (1.0 - 0.95 * smoothstep(0.02, 0.3, cover));
     c = mix(c, mix(uInk, c * vec3(0.62, 0.46, 0.52), leaf), e * mix(0.88, 0.6, leaf));
   }
 

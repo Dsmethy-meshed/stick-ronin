@@ -324,7 +324,17 @@
     return g;
   }
   var HM = null;
-  var hullMat = (THREE) => HM || (HM = new THREE.MeshBasicMaterial({ color: 986384, side: THREE.BackSide }));
+  var BACK = 0.09;
+  var hullMat = (THREE) => {
+    if (HM) return HM;
+    HM = new THREE.MeshBasicMaterial({ color: 986384, side: THREE.BackSide });
+    HM.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+{vec4 q=projectionMatrix*vec4(mvPosition.xy,mvPosition.z-${BACK},1.);gl_Position.z=q.z/q.w*gl_Position.w;}`);
+    };
+    HM.customProgramCacheKey = () => "armaOut";
+    return HM;
+  };
   function make(THREE, id, { glow = 0 } = {}) {
     const keep = (g2, k, v) => Object.defineProperty(g2.userData, k, { value: v, enumerable: false, configurable: true, writable: true });
     if (id === "maza") {

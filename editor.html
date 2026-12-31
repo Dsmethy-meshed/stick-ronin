@@ -286,17 +286,18 @@ nav button.on{color:var(--ink);box-shadow:inset 0 -2.5px 0 var(--acc);background
 <div id="gitBox" hidden><div class="gb"><button id="gbX" aria-label="Cerrar">✕</button><div id="gbBody"></div></div></div>
 <div id="toast"></div>
 <script src="engine/three-runtime.js?v=20261205a"></script>
-<script src="models/inkstyle.js?v=20261229a"></script>
+<script src="models/inkstyle.js?v=20261231a"></script>
 <script src="anim-sync.js?v=20261230k"></script>
 <script src="models/ronin-clips.js?v=20261225a"></script>
 <script src="engine/ronin-rig.js?v=20261227e"></script>
+<script src="engine/kasa.js?v=20261231a"></script>
 <script src="engine/ronin-anim.js?v=20261225b"></script>
 <script src="engine/bow.js?v=20261225a"></script>
 <script src="engine/gestures.js?v=20261230k"></script>
 <script src="engine/ink-vfx.js?v=20261230n"></script>
-<script src="engine/armas.js?v=20261230n"></script>
+<script src="engine/armas.js?v=20261231a"></script>
 <script src="engine/player-ik.js?v=20261227a"></script>
-<script src="models/zmodel.js?v=20261227a"></script>
+<script src="models/zmodel.js?v=20261231a"></script>
 <script src="engine/sfx.js?v=20261229a"></script>
 <script src="engine/autopose.js?v=20261229r"></script>
 <script src="engine/anim-sample.js?v=20261230k"></script>
@@ -991,7 +992,7 @@ function render(){
  if(SB.on){const r=sbFrame();fr=r.fr;SB.fr=fr;a=r.a||{...A(),hits:[],fx:[]};T=r.t}
  const Jw=fr.J.map(l=>toW(fr,l));
  const zmM=zmKind==='p'?window.ZMP:zmKind==='z'?window.ZM:null,zmOk=!!(zmM&&zmM.ready);fig.set(Jw,!zmOk);
- for(const M of [window.ZM,window.ZMP]){if(!M||!M.ready)continue;M.begin();if(M===zmM)M.add(Jw,(fr.ry||0)*D2R,1,null,null,0,null,M===window.ZMP?roninGrip(fr):null);M.end()}
+ for(const M of [window.ZM,window.ZMP]){if(!M||!M.ready)continue;M.begin();if(M===zmM&&M.add(Jw,(fr.ry||0)*D2R,1,null,null,0,null,M===window.ZMP?roninGrip(fr):null)&&M===window.ZMP){(KASA||(KASA=SRKASA.create(THREE,scene,1))).begin();KASA.put(M.data,0);KASA.end(M.ink);SRKASA.wear(M,true)}else if(KASA&&M===window.ZMP){KASA.begin();KASA.end()}M.end()}
  /* hoja en cada mano, para girar el puño como en el juego (roninOpt) */
  function roninGrip(f){if(isBow(a)){const B=f.bow||{ry:f.ry||0,hip:f.ry||0,w:1};return{aim:SRBOW.twist(B.ry,B.hip,B.w)}}const w=A().weapon,b=f.blade;if(!b||/^(tekko|kudaki|ofuda|shuriken|yumi)$/.test(w))return null;const m=[-b[0],b[1],b[2]],h=f.J[5],k=f.J[7],near=Math.hypot(h[0]-k[0],h[1]-k[1],h[2]-k[2])<.4;return{blade:[/^(nito|kama)$/.test(w)?(f.b2?[-f.b2[0],f.b2[1],f.b2[2]]:[b[0],b[1],b[2]]):near?m:null,m]}}
  // fantasmas: clave anterior y siguiente
@@ -1283,7 +1284,7 @@ function fillSel(){clipView();const grp={};lib.anims.forEach((a,i)=>{(grp[animGr
 function selectAnim(i){lib.cur=i;{const c=lib.anims[lib.cur];if(c&&c.keys&&c.keys.some(k=>(k.we||0)>.8)){orb.r=Math.max(orb.r,7.5);orb.ty=1.2}}SB.t=0;SB.lastA=SB.end=null;setTimeout(()=>{if(SB.on){SB.seq=SB.seq.filter(i=>i===-1?!A().loop:lib.anims[i]&&!lib.anims[i].loop);if(!A().loop&&!SB.seq.includes(-1))SB.seq.unshift(-1)}sbBar();moUI()},0);T=0;selKey=null;selJ=null;playing=false;setPlayBtn();save();snap=JSON.stringify(lib);fillSel();buildPanel();drawTL();updateSelLabel();physUI()}
 // modelo 3D del zombi (models/zombie.glb): 11 piezas pegadas al mismo esqueleto de 12 puntos que el juego
 // modelo 3D en vez de palos: '' palos, 'z' zombi, 'p' protagonista
-var zmKind='';async function setModel(k){zmKind=zmKind===k?'':k;$('bZm').classList.toggle('on',zmKind==='z');$('bZp').classList.toggle('on',zmKind==='p');
+var zmKind='',KASA=null;/* sombrero del protagonista (SRKASA) */async function setModel(k){zmKind=zmKind===k?'':k;$('bZm').classList.toggle('on',zmKind==='z');$('bZp').classList.toggle('on',zmKind==='p');
  const M=zmKind==='z'?window.ZM:zmKind==='p'?window.ZMP:null;if(zmKind&&!M){zmKind='';$('bZm').classList.remove('on');$('bZp').classList.remove('on');return toast('Modelos 3D no cargados en esta copia independiente')}if(M&&!M.ready&&!M.loading){M.loading=1;toast('Cargando modelo…');const ok=await M.load(zmKind==='z'?'models/zombie.glb':'models/ronin.glb',scene);M.loading=0;toast(ok?'Modelo cargado':'No se pudo cargar el modelo (ábrelo desde un servidor, no como archivo)')}}
 $('bZm').onclick=()=>setModel('z');$('bZp').onclick=()=>setModel('p');
 /* animación nueva para un hueco de movimiento: empieza en lo que hace hoy el juego (o en una postura sencilla) y a partir de ahí se retoca */
