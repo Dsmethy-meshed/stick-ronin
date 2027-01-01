@@ -44,7 +44,7 @@ Los FBX originales de Mixamo **no** se suben al repositorio (es público).
 2. `blender -b --factory-startup --python models/tools/prep_ronin.py -- …` → `models/ronin.glb` y `ronin_rig.json`
    Desde el 25 dic 2026, después va `malla_ronin.py` (malla, pesos y manos): [ronin-deformaciones](ronin-deformaciones.md).
 3. Elegir en `models/tools/ronin_clips.json` y `python models/tools/ronin_pack.py salida/ models/ronin_rig.json models/tools/ronin_clips.json models/ronin-clips.js`
-4. Subir `AV` en `zmodel.js` y los `?v=` de las cuatro páginas.
+4. `npm run sellar` (pone la versión de los archivos en todas las páginas).
 
 ## Hecho y probado (PC)
 - [x] Cada animación se reproduce con 5 cm de error como mucho. **Prueba:** `tests/unit/ronin-rig.test.js`.

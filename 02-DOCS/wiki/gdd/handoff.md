@@ -3,7 +3,7 @@ type: handoff
 title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
 description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
 tags: [handoff, multi-agent, roadmap, status, context]
-timestamp: 2026-12-31T04:00:00+01:00
+timestamp: 2027-01-01T22:45:00+01:00
 ---
 
 # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
@@ -13,14 +13,23 @@ timestamp: 2026-12-31T04:00:00+01:00
 
 ---
 
-## Ahora mismo · Saltar sin frenar, pared agachado, sombra entera y tinta de noche (en `main`, v1.14, 31 dic 2026, Claude Code)
+## Ahora mismo · Los 10 errores de Sentry (en `dev`, 1 ene 2027, Claude Code)
+- **Daniel:** «investiga en sentry todo lo mal que hay, y arréglalo». Ficha: [errores-sentry](../ftd/errores-sentry.md).
+- **Construido:** cada archivo lleva la huella de su contenido y el juego no arranca si no casan: en githack salta a la última versión completa; en la web oficial vuelve a pedirlos. En la Mesa AR, salir y escanear se piden fuera del fotograma (antes, al escanear, se quedaba congelada) y un mando que no vibra no da error. Sin gráficos 3D sale un aviso. Sentry recibe la versión del juego.
+- **No tocado:** armas, daño, enemigos, mandos, botones, `main` ni nada dentro de Sentry.
+- **Probado:** 757 unitarias y las 56 de navegador (6 fallaron en la primera pasada, con el equipo cargado; 5 pasaron al repetirlas y en `verify-xr` se corrigió la propia prueba, que dependía de la suerte).
+- **Sin probar:** las gafas de verdad, un móvil, y la revisión por otro agente.
+- **Aviso:** los `?v=` ya no se suben a mano. Tras tocar `models/*.js`, `anim-sync.js` o un modelo, `npm run sellar`; `npm run build:engine` lo pasa solo. Lo vigila `tests/unit/sello.test.js`.
+- **Siguiente paso exacto:** que Daniel diga si pasa a `main` y si se marcan como resueltos en Sentry; y, con las gafas, que pause en la Mesa AR y pulse «Volver a escanear la habitación».
+
+## Antes · Saltar sin frenar, pared agachado, sombra entera y tinta de noche (en `main`, v1.14, 31 dic 2026, Claude Code)
 - **Daniel:** «no genera sombras», «el estilo del sombreado no se nota», «cada vez que tiene que saltar algo se para medio segundo», «cuando corra por la pared esté un poco agachado». Ficha: [salto-fluido-y-sombra](../ftd/salto-fluido-y-sombra.md).
 - **Construido:** el rōnin ve venir el obstáculo y lo pasa a la velocidad que llevaba (`VLF`); por la pared va agachado; su cuerpo hace sombra; de noche se ven manchas, trazo y papel (`INK_NIGHT`).
 - **No tocado:** botones, daño, enemigos, `ledgeClimb` ni la Mesa AR.
 - **Sin probar:** Android.
 - **Aviso:** quien toque el salto o la carrera pasa `verify-vault`, `verify-paredes` y `verify-ronin`.
 - **Publicado:** `main` en v1.14 (`f9da475`), comprobado en la web oficial. Decisión de Daniel: la web oficial va igual que `dev`, salvo los números de daño, que salen apagados.
-- **Enlace de pruebas atascado:** `raw.githack.com/.../dev/index.html` sirvió la versión vieja más de 6 horas. Con `?v=` y un número nuevo da la actual y conserva el progreso.
+- **Enlace de pruebas atascado:** `raw.githack.com/.../dev/index.html` sirvió la versión vieja más de 6 horas. Corrección del 1 ene 2027: githack no hace caso al `?v=`. Para la última al momento, `…/stick-ronin/<confirmación completa>/index.html`, que conserva el progreso.
 - **Siguiente paso exacto:** que Daniel diga cómo ve en su móvil la sombra, la tinta y el salto.
 
 ## Antes · Sombrero de paja, hombros nuevos y tinta de verdad (31 dic 2026, Claude Code)

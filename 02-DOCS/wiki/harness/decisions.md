@@ -82,6 +82,12 @@
 - En el Asedio entre amigos manda el anfitrión; sin arañas ni Ōmukade, porque sus hilos y segmentos no viajan por la red.
 
 ## 29 dic 2026
-- El protagonista 3D y la noche de niebla vienen encendidos en la web oficial (Daniel). Cambia lo decidido el 14 dic, cuando el 3D se quedó apagado. A quien ya jugaba se le encienden una vez; los ojos rojos y los números de daño siguen apagados.
+- El protagonista 3D y la noche de niebla vienen encendidos en la web oficial (Daniel). Cambia lo decidido el 14 dic, cuando el 3D se quedó apagado. A quien ya jugaba se le encienden una vez; los números de daño siguen apagados.
+- Los ojos rojos de los enemigos también vienen encendidos en la web oficial, desde la v1.12 (Daniel).
 - Las Islas de los cerezos están siempre al atardecer (Daniel). Antes eran de día.
 - Los huertos se rompen y dan un cofre de oro al acabar con todos (Daniel). Una vez por partida, sin que vuelvan a crecer, y los enemigos no los rompen (elegido por Claude; Daniel puede cambiarlo).
+
+## 1 ene 2027
+- Los `?v=` de las páginas son la huella del contenido de cada archivo y los pone un script, nunca una persona ni un agente. Antes se olvidaban.
+- El juego no arranca con archivos de versiones distintas: se actualiza solo. Tras 5 intentos arranca con lo que haya, para no dejar a nadie fuera (elegido por Claude; Daniel puede cambiarlo).
+- Un navegador sin gráficos 3D ve un aviso y no se manda a Sentry: casi siempre son robots (elegido por Claude).

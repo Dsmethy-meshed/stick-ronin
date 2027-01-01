@@ -3,7 +3,7 @@
 - **Plan en marcha (22 dic 2026):** [Que se sienta bien](planes/que-se-sienta-bien.md), con el cómo de cada tarea de la hoja de ruta v4
 - GDD, Roadmap y Relevo Multi-Agente (Dirección v2.0): [Stick Rōnin 3D — GDD](gdd/stick-ronin-gdd.md) · [Roadmap por objetivos](gdd/roadmap.md) · [Handoff multi-agente](gdd/handoff.md) · [Métricas de nivel](stack/level-design.md) · Web visual: `roadmap.html` + `roadmap-data.js`
 - Mapas en Blender: guía `guias/mapas-blender.md`, especificación `sdd/specs/mapas-blender.md`, pruebas `sdd/verifications/mapas-blender-2026-12-01.md`
-- FTD Tekkō Kudaki, puños que rompen inspirados en las luchadoras de Lost Ark (arma de prueba, 30 dic 2026): `ftd/tekko-kudaki.md` (registros en `raw/worklog/2026-12-30-tekko-kudaki.md` y `raw/worklog/2026-12-30-kudaki-arrastre.md`)
+- FTD Tekkō Kudaki, puños que rompen inspirados en las luchadoras de Lost Ark (arma de prueba, 30 dic 2026): `ftd/tekko-kudaki.md` (registros en `raw/worklog/2026-12-30-tekko-kudaki.md`, `raw/worklog/2026-12-30-kudaki-arrastre.md` y `raw/worklog/2026-12-30-kudaki-puno.md`)
 - FTD Katana Ryūsui, la katana repetida con los golpes de un vídeo (arma de prueba, 29 dic 2026): `ftd/katana-ryusui.md` (registro en `raw/worklog/2026-12-29-katana-ryusui.md`)
 - FTD islas de los cerezos (mapa 1, sustituye al bosque de sakura): `ftd/mapa-islas-cerezos.md` (registros en `raw/worklog/2026-12-27-islas-cerezos.md` y `raw/worklog/2026-12-29-molinos-y-cultivos.md`)
 - FTD armas bloqueadas y cartel de la forja: `ftd/armas-desbloqueo-y-cartel.md`
@@ -11,6 +11,11 @@
 - FTD publicar en `main`: v1.12 `ftd/publicar-v1-12.md` · v1.11 `ftd/publicar-v1-11.md` · v1.10 `ftd/publicar-v1-10.md` · v1.9 `ftd/publicar-v1-9.md`
 - FTD cuerpo, manos y muñecas del rōnin: `ftd/ronin-deformaciones.md` · FTD armas exageradas (cuerpo a cuerpo y yumi): `ftd/armas-exageradas.md` (registro en `raw/worklog/2026-12-25-armas.md`)
 - FTD katana exagerada (r2-6, para que Daniel la pruebe): `ftd/katana-exagerada.md` (registro en `raw/worklog/2026-12-25-katana.md`)
+- FTD el enlace del juego invita a entrar (imagen al compartir e icono): `ftd/enlace-que-invita.md`
+- FTD los 10 errores de Sentry, archivos de la misma versión y Mesa AR que no se congela: `ftd/errores-sentry.md`
+- FTD saltar sin frenar, pared agachado, sombra entera y tinta de noche: `ftd/salto-fluido-y-sombra.md`
+- FTD sombrero de paja, hombros y tinta del rōnin: `ftd/sombrero-hombros-y-tinta.md`
+- FTD la bufanda no atraviesa al rōnin: `ftd/bufanda-sin-atravesar.md` (registro en `raw/worklog/2026-12-31-bufanda-y-enlace.md`)
 - FTD andar por las paredes y subir solo a los tejados: `ftd/andar-por-paredes.md` (registro en `raw/worklog/2026-12-24-paredes.md`)
 - FTD animaciones con vida (R2, en marcha): `ftd/animaciones-con-vida.md` (registro en `raw/worklog/2026-12-24-r2-animaciones.md`)
 - FTD el editor enseña lo que hace el juego (R1): `ftd/editor-fiel-al-juego.md` (registro en `raw/worklog/2026-12-23-r1-editor.md`)

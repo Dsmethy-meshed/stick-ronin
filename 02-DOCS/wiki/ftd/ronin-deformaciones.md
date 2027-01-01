@@ -35,7 +35,7 @@ Que codos, hombros, cintura, rodillas y manos se doblen como los de una persona,
 1. `prep_ronin.py`, como dice [ronin-esqueleto-mixamo](ronin-esqueleto-mixamo.md). Deja el `ronin_rig.json` de partida.
 2. `blender -b --factory-startup --python models/tools/malla_ronin.py -- models/src/player_ronin.glb rig_de_partida.json models/ronin.glb models/ronin_rig.json`
 3. Copiar `skel.grip` del JSON nuevo a `models/ronin-clips.js` (una prueba avisa si no coinciden).
-4. Subir `AV` en `zmodel.js` y los `?v=` de las páginas.
+4. `npm run sellar` (pone la versión de los archivos en todas las páginas).
 
 ## Checklist
 
