@@ -44,7 +44,8 @@ Además, Sentry recibía casi siempre la versión `dev`, porque la versión se p
 - [x] Batería en navegador, 56 pruebas con el equipo muy cargado: 50 a la primera. Cinco (`salas`, `asedio`, `asedio-partida`, `cerezos`, `companero`) pasaron al repetirlas de dos en dos. Tras el último cambio en la carga de modelos se repitieron 11 de las que los cargan, todas bien.
 - [x] `verify-xr` fallaba a ratos, también con el código de antes (repitiendo solo ese tramo, 1 de 3 con el de antes y 2 de 3 con el nuevo): el rōnin avanza al atacar o muere a mitad de la prueba. La prueba ya lo tiene en cuenta: dos pasadas seguidas, 75 de 75.
 - **Sin ejecutar:** gafas de verdad, un móvil y la revisión por otro agente.
-- [ ] Subido a `dev` y comprobado en githack.
+- [x] Subido a `dev` (`a7c55d4`) y comprobado en githack de verdad: por su confirmación, el juego y el editor arrancan sin errores; con una mezcla provocada, `dev` salta solo a la confirmación y arranca en unos 3 s, y al recargar lo repite sin quedarse atascado.
+- githack enseña ahora un aviso suyo, «One more step», la primera vez: se toca «Open the page» y lo recuerda 24 horas para todo el juego. No es un fallo ni corta el salto.
 - [ ] Daniel prueba en las gafas: pausa → «Volver a escanear la habitación».
 
 ## Volver atrás

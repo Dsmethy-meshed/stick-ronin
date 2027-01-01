@@ -26,7 +26,7 @@ El desarrollador es **Daniel** (habla español y juega en Android y PC).
    - **`dev`:** rama de pruebas. Cada cambio se sube nombrando explícitamente la rama (`git push origin HEAD:dev` o `git push origin dev`).
    - **`main`:** rama publicada en GitHub Pages (`https://dsmethy-meshed.github.io/stick-ronin/`). **NUNCA** subir ni fusionar en `main` sin permiso explícito de Daniel.
    - **NUNCA** hacer push forzado (`--force` / `-f`).
-   - **Enlace de pruebas `dev`:** `https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html` (tarda en refrescar, a veces horas, y no hace caso al `?v=`; para la última al momento, `…/stick-ronin/<confirmación completa>/index.html`).
+   - **Enlace de pruebas `dev`:** `https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html` (tarda en refrescar, a veces horas, y no hace caso al `?v=`; para la última al momento, `…/stick-ronin/<confirmación completa>/index.html`; una vez al día githack enseña su aviso «One more step»: tocar «Open the page»).
 3. **Datos, cuentas y créditos:**
    - No crear cuentas ni escribir contraseñas, tokens o códigos por Daniel.
    - No gastar créditos de servicios de pago (**Tripo**, etc.) sin aprobación explícita de Daniel con el precio delante.

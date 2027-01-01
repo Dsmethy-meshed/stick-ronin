@@ -29,7 +29,7 @@ Versión publicada: **v1.14 (31 dic 2026)**, en GitHub Pages: repositorio `Dsmet
 
 **Enlaces para el móvil:**
 - `main` (lo que ven los jugadores): https://dsmethy-meshed.github.io/stick-ronin/
-- `dev` (pruebas): https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html (tarda en actualizarse, a veces horas, y no hace caso al `?v=`; para la última al momento, `…/stick-ronin/<confirmación completa>/index.html`, mismo dominio y mismas partidas)
+- `dev` (pruebas): https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html (tarda en actualizarse, a veces horas, y no hace caso al `?v=`; para la última al momento, `…/stick-ronin/<confirmación completa>/index.html`, mismo dominio y mismas partidas; una vez al día githack enseña su aviso «One more step»: tocar «Open the page»)
 
 ---
 

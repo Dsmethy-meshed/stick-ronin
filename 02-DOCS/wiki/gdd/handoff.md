@@ -18,6 +18,7 @@ timestamp: 2027-01-01T22:45:00+01:00
 - **Construido:** cada archivo lleva la huella de su contenido y el juego no arranca si no casan: en githack salta a la última versión completa; en la web oficial vuelve a pedirlos. En la Mesa AR, salir y escanear se piden fuera del fotograma (antes, al escanear, se quedaba congelada) y un mando que no vibra no da error. Sin gráficos 3D sale un aviso. Sentry recibe la versión del juego.
 - **No tocado:** armas, daño, enemigos, mandos, botones, `main` ni nada dentro de Sentry.
 - **Probado:** 757 unitarias y las 56 de navegador (6 fallaron en la primera pasada, con el equipo cargado; 5 pasaron al repetirlas y en `verify-xr` se corrigió la propia prueba, que dependía de la suerte).
+- **En githack** (`a7c55d4`): arranca sin errores y el salto con archivos mezclados funciona. La primera vez al día sale un aviso suyo, «One more step»: se toca «Open the page».
 - **Sin probar:** las gafas de verdad, un móvil, y la revisión por otro agente.
 - **Aviso:** los `?v=` ya no se suben a mano. Tras tocar `models/*.js`, `anim-sync.js` o un modelo, `npm run sellar`; `npm run build:engine` lo pasa solo. Lo vigila `tests/unit/sello.test.js`.
 - **Siguiente paso exacto:** que Daniel diga si pasa a `main` y si se marcan como resueltos en Sentry; y, con las gafas, que pause en la Mesa AR y pulse «Volver a escanear la habitación».
