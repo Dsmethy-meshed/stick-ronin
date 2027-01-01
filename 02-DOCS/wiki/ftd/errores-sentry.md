@@ -3,9 +3,9 @@ type: ftd
 title: Los 10 errores de Sentry, arreglados
 description: Causa y arreglo de cada error abierto en Sentry. El juego ya no arranca con archivos de versiones distintas, la Mesa AR no se congela al escanear y sin gráficos 3D sale un aviso.
 tags: [ftd, sentry, errores, githack, mesa-ar, versiones]
-timestamp: 2027-01-01T22:45:00+01:00
+timestamp: 2027-01-02T00:30:00+01:00
 author: Slendymax
-branch: dev
+branch: main (v1.15)
 status: in_progress
 ---
 # Los 10 errores de Sentry, arreglados
@@ -26,7 +26,7 @@ Además, Sentry recibía casi siempre la versión `dev`, porque la versión se p
 
 ## Alcance
 - **Entra:** sello de los archivos (`scripts/sellar.mjs`, `src/engine/sello.js`) en las seis páginas, carga de modelos (`models/zmodel.js`), salir, escanear, vibrar y entrar en la Mesa AR (`src/engine/xr-table.js`), aviso sin gráficos 3D y versión en Sentry (`index.html`).
-- **No entra:** nada del juego en sí (armas, daño, enemigos, mandos, botones). No se ha tocado nada dentro de Sentry.
+- **No entra:** nada del juego en sí (armas, daño, enemigos, mandos, botones). En Sentry, solo marcar los 10 como resueltos, con el sí de Daniel.
 
 ## Cómo funciona
 - **Sello:** cada archivo lleva en su primera línea la huella de su contenido, y las páginas piden esa misma huella en su `?v=`. Las escribe `npm run sellar`, que `npm run build:engine` pasa solo. Ya no se sube ningún `?v=` a mano (se había olvidado 11 veces desde el 9 de diciembre).
@@ -46,10 +46,13 @@ Además, Sentry recibía casi siempre la versión `dev`, porque la versión se p
 - **Sin ejecutar:** gafas de verdad, un móvil y la revisión por otro agente.
 - [x] Subido a `dev` (`a7c55d4`) y comprobado en githack de verdad: por su confirmación, el juego y el editor arrancan sin errores; con una mezcla provocada, `dev` salta solo a la confirmación y arranca en unos 3 s, y al recargar lo repite sin quedarse atascado.
 - githack enseña ahora un aviso suyo, «One more step», la primera vez: se toca «Open the page» y lo recuerda 24 horas para todo el juego. No es un fallo ni corta el salto.
+- [x] Publicado en `main` como v1.15 (`88762f6`), con el sí de Daniel. La web oficial abierta de verdad en móvil, en PC y en el editor: ningún archivo mezclado y ningún error.
+- [x] Los 10 errores, resueltos en Sentry. No queda ninguno abierto; si alguno vuelve, Sentry lo reabre solo.
+- [x] `verify-versiones` dio un fallo falso antes de publicar: aceleraba también los 8 s que tiene GitHub para contestar. Reproducido retrasando esa respuesta medio segundo; corregida la prueba.
 - [ ] Daniel prueba en las gafas: pausa → «Volver a escanear la habitación».
 
 ## Volver atrás
 `git revert` de este cambio y `npm run build:engine`. No toca partidas guardadas.
 
 ## Siguiente
-Que Daniel diga si pasa a `main` (los errores de las gafas y el aviso sin gráficos también están en la web oficial) y si se marcan como resueltos en Sentry.
+Que Daniel pruebe en las gafas, con la web oficial: Mesa AR, pausa y «Volver a escanear la habitación». Quien tenga la v1.14 abierta aún puede mandar un error viejo: mirar la versión que pone Sentry antes de darlo por reabierto.
