@@ -1,5 +1,5 @@
 /* Abre el juego dentro de la Mesa AR (emulador de Quest 3 IWER + sala sintética), con el tablero ya puesto y una partida en marcha.
-   ev(js) = código del juego. Necesita `iwer` y `@iwer/sem` (IWER_DIR). Lo usa verify-xr-efectos.mjs */
+   ev(js) = código del juego; init = código que corre antes que el juego, con las gafas ya emuladas. Necesita `iwer` y `@iwer/sem` (IWER_DIR). Lo usa verify-xr-efectos.mjs */
 import { chromium } from 'playwright-core';
 import { findChrome } from './chrome.mjs';
 import http from 'node:http';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
-export async function openAR({ root = path.resolve(here, '../..'), query = 'ar=1', viewport = { width: 1280, height: 720 } } = {}) {
+export async function openAR({ root = path.resolve(here, '../..'), query = 'ar=1', viewport = { width: 1280, height: 720 }, init = '' } = {}) {
   const NM = path.join(process.env.IWER_DIR || root, 'node_modules'), read = (f) => fs.readFileSync(path.join(NM, f), 'utf8');
   const server = http.createServer((q, r) => {
     let rel = decodeURIComponent((q.url || '/').split('?')[0]); if (rel === '/') rel = '/index.html'; const f = path.join(root, rel);
@@ -23,7 +23,8 @@ export async function openAR({ root = path.resolve(here, '../..'), query = 'ar=1
   await p.addInitScript({ content: read('iwer/build/iwer.min.js') + '\n' + read('@iwer/sem/build/iwer-sem.min.js') + `
     localStorage.setItem('stickronin_name','XR');localStorage.setItem('stickronin_fjtip','1');
     const d=new IWER.XRDevice(IWER.metaQuest3);d.installRuntime({forceInstall:true});d.ipd=0.063;window.__xrd=d;
-    d.installSEM(IWER_SEM.SyntheticEnvironmentModule);d.sem.loadEnvironment(${read('@iwer/sem/captures/living_room.json')});` });
+    d.installSEM(IWER_SEM.SyntheticEnvironmentModule);d.sem.loadEnvironment(${read('@iwer/sem/captures/living_room.json')});
+${init}` });
   await p.goto(`http://127.0.0.1:${server.address().port}/index.html?${query}`, { waitUntil: 'load' }); await p.waitForFunction(() => window.XRS && document.getElementById('bAR'), null, { timeout: 30000 }); await p.waitForTimeout(600);
   const ev = (s) => p.evaluate((s) => window.__e(`(()=>{${s}})()`), s);
   const frames = async (n) => { const f = await p.evaluate(() => XRS.frames || 0); await p.waitForFunction((t) => (XRS.frames || 0) >= t, f + n, { timeout: 60000 }); };

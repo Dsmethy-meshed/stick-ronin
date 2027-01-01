@@ -86,3 +86,8 @@
 - Los ojos rojos de los enemigos también vienen encendidos en la web oficial, desde la v1.12 (Daniel).
 - Las Islas de los cerezos están siempre al atardecer (Daniel). Antes eran de día.
 - Los huertos se rompen y dan un cofre de oro al acabar con todos (Daniel). Una vez por partida, sin que vuelvan a crecer, y los enemigos no los rompen (elegido por Claude; Daniel puede cambiarlo).
+
+## 1 ene 2027
+- Los `?v=` de las páginas son la huella del contenido de cada archivo y los pone un script, nunca una persona ni un agente. Antes se olvidaban.
+- El juego no arranca con archivos de versiones distintas: se actualiza solo. Tras 5 intentos arranca con lo que haya, para no dejar a nadie fuera (elegido por Claude; Daniel puede cambiarlo).
+- Un navegador sin gráficos 3D ve un aviso y no se manda a Sentry: casi siempre son robots (elegido por Claude).

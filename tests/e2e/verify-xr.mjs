@@ -34,7 +34,9 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
   res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
-  fs.createReadStream(f).pipe(res);
+  if (rel !== '/index.html') return fs.createReadStream(f).pipe(res);
+  const s = fs.readFileSync(f, 'utf8'), i = s.lastIndexOf('requestAnimationFrame(frame)'); // ventana al código del juego, como en las demás pruebas
+  res.end(s.slice(0, i) + 'window.__e=x=>eval(x);' + s.slice(i));
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -377,6 +379,9 @@ try {
       await frames(6);
     };
 
+    // la partida sigue viva mientras se prueban los menús: que los zombis no lo maten ni lo empujen a mitad
+    await page.evaluate(() => window.__e('P.inv=1e9'));
+
     // 1. arma a tus pies
     const r0 = await run(), other = ['maza', 'kama', 'tekko'].find((t) => !r0.wpn.some((w) => w && w.t === t));
     let tk, L, eq, live;
@@ -398,6 +403,12 @@ try {
       live.st === 'play' && live.tick > tk ? ok('arma a tus pies: sale su tarjeta y la partida sigue') : fail('la tarjeta del suelo para la partida');
       await hand(eq, 0.1); await frames(4); await trig(1); await frames(3); await trig(0); await frames(3);
       (await run()).wpn[r0.w].t === r0.wpn[r0.w].t ? ok('con esa tarjeta el gatillo sigue siendo atacar, no elige') : fail('el gatillo eligió el arma del suelo');
+      /* atacar lo hace avanzar: si se alejó del arma, la tarjeta se ha cerrado (y está bien); se deja otra a sus pies */
+      for (let q = 0; q < 5 && !(await page.evaluate(() => !!(XRS.menuLay() && XRS.menuLay().live))); q++) {
+        await page.evaluate((t) => XRS.dbgForge({ floor: t }), other);
+        await page.waitForFunction(() => XRS.menuLay() && XRS.menuLay().live, null, { timeout: 8000 }).catch(() => {});
+        await look(); L = await items(); eq = L.findIndex((d) => /Coger/.test(d.label || ''));
+      }
       await hand(eq, 0.02); await frames(3); await hand(eq, -0.01); await frames(4); await hand(eq, 0.12); await frames(6);
       const r1 = await run();
       r1.wpn[r1.w].t === other ? ok('tocar «Coger» cambia el arma (' + r0.wpn[r0.w].t + ' → ' + other + ')') : fail('tocar no cambió el arma: ' + JSON.stringify(r1.wpn));

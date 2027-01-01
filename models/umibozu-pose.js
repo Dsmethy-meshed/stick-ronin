@@ -1,3 +1,4 @@
+(globalThis.SRV||(globalThis.SRV={}))["models/umibozu-pose.js"]="8446a28a";
 /* Stick Rōnin · pose procedural del Umibōzu (coloso del mar, jefe del puerto). Sin dependencias: juego, páginas de prueba y Node (tests).
    Solo sale del agua medio cuerpo: tronco, cuello, cabeza y dos brazos. Regla «codos y rodillas con sentido» (CLAUDE.md, regla 5):
    - huesos de largo FIJO (si la mano no llega, se queda corta: st.arms[k].miss dice cuánto); codos hacia AFUERA, arriba y algo atrás; ángulos con tope;

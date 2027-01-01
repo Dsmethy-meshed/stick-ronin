@@ -274,6 +274,12 @@ Daniel: «ahora mismo no puedo jugar desde una silla enfrente de la cama», «un
 - [x] `verify-xr-efectos.mjs` (con `xr-page.mjs`): mira los píxeles de verdad. `verify-xr.mjs` pasaba aunque no se viera nada. Con la prueba nueva, la versión de antes falla en 12 puntos. 653 rápidas, 37 de la batería, `verify-xr`, ciudad y editor, en verde. Volver atrás: revertir el commit.
 - [ ] Medirlo en las Quest 3: el MCP de Meta (`metavr`) no encontró las gafas. Hace falta el modo desarrollador y el cable USB.
 
+## Salir y escanear sin que se congele (1 ene 2027)
+- Sentry: `InvalidStateError … detectedPlanes` y `undefined`, en unas Quest 3. Causa y arreglo en [errores-sentry](errores-sentry.md).
+- **Regla:** lo que cierre la sesión o saque al jugador de ella (salir, escanear) se pide fuera del fotograma, con `afterFrame`. Lo que devuelva una promesa y pueda fallar va dentro de `quiet`.
+- [x] `verify-xr-cierre.mjs`: imita el cierre del fotograma del Quest. Con el código de antes, 9 fallos; ahora, ninguno.
+- [ ] En las gafas de verdad: pausa → «Volver a escanear la habitación».
+
 ## Siguiente paso
 
 Daniel lo prueba en las Quest 3 con el enlace de `dev`: comodidad del tamaño, si el rōnin se ve bien, fps en la oleada 10 y si quiere `depth-sensing`.

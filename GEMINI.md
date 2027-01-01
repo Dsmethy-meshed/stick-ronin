@@ -26,7 +26,7 @@ El desarrollador es **Daniel** (habla español y juega en Android y PC).
    - **`dev`:** rama de pruebas. Cada cambio se sube nombrando explícitamente la rama (`git push origin HEAD:dev` o `git push origin dev`).
    - **`main`:** rama publicada en GitHub Pages (`https://dsmethy-meshed.github.io/stick-ronin/`). **NUNCA** subir ni fusionar en `main` sin permiso explícito de Daniel.
    - **NUNCA** hacer push forzado (`--force` / `-f`).
-   - **Enlace de pruebas `dev`:** `https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html` (añadir `?v=...` para saltar caché; tarda 1–2 min en refrescar).
+   - **Enlace de pruebas `dev`:** `https://raw.githack.com/Dsmethy-meshed/stick-ronin/dev/index.html` (tarda en refrescar, a veces horas, y no hace caso al `?v=`; para la última al momento, `…/stick-ronin/<confirmación completa>/index.html`).
 3. **Datos, cuentas y créditos:**
    - No crear cuentas ni escribir contraseñas, tokens o códigos por Daniel.
    - No gastar créditos de servicios de pago (**Tripo**, etc.) sin aprobación explícita de Daniel con el precio delante.
@@ -36,7 +36,7 @@ El desarrollador es **Daniel** (habla español y juega en Android y PC).
    - Cuando cambies algo del juego, aplícalo a todo lo relacionado: guías, textos de ayuda, menú `ℹ Info`, descripciones de armas, bendiciones y notas de versión.
    - **Todas las animaciones de ataque deben poder editarse en `editor.html`.**
    - Los clips editados por Daniel viven en `localStorage` (`animeditor_v1`) y los exportados en `animaciones/anim-*.json` (validados por `anim-sync.js`). Al publicar en `main`, pasar los de `animaciones/` a `BUILTIN` y sus huellas a `B_OLD`.
-   - **Versión de caché (`?v=`):** al cambiar `models/*.js` o cualquier `.glb` / `_rig.json`, sube `AV` en `models/zmodel.js` y el `?v=` de las etiquetas `<script>` en `index.html`, `editor.html`, `modelo.html` y `shaders.html`.
+   - **Versión de caché (`?v=`):** es la huella de cada archivo y la pone `npm run sellar` (lo hace solo `npm run build:engine`). Tras cambiar `models/*.js`, `anim-sync.js` o un modelo, pásalo. Nunca a mano.
    - **Ojo al editar líneas largas en `index.html`:** un `//` en mitad de línea se traga lo que sigue; usa comentarios `/* ... */`.
 5. **Publicación en `main` (solo con permiso):**
    - Subir `GAME_VER`, `GAME_DATE` y `GAME_NOTES` en `index.html` y actualizar `version.json` igual (próxima versión: `1.7`).

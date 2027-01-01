@@ -1,3 +1,4 @@
+(globalThis.SRV||(globalThis.SRV={}))["models/zmodel.js"]="6db09b62";
 /* Stick Rōnin · modelos 3D deformados en la tarjeta gráfica (zombi y protagonista de Tripo)
    Una sola malla entera. Cada vértice sabe (en su color) a qué 2 tramos del esqueleto de palos pertenece y en qué proporción.
    Cada fotograma se calculan 11 matrices por cuerpo (una por tramo, pegada a sus puntos J[a]→J[b]) y se guardan en una textura;
@@ -29,8 +30,9 @@ const IU=()=>window.INKS?INKS.u:(IU.d||(IU.d={on:{value:0},wModel:{value:.028},l
 /* correcciones hechas a mano en modelo.html (esqueleto, escala, estiramiento y pesos pintados):
    primero las del dispositivo (localStorage 'stickronin_mfix_<nombre>'), si no, models/<nombre>_fix.json (si el _rig.json dice hasFix) */
 const FIXKEY=n=>'stickronin_mfix_'+n;
-// versión de los archivos de modelos: SÚBELA (aquí y en el ?v= de las etiquetas <script> de las páginas) cada vez que cambien los modelos o este archivo
-const AV='20261231b',vq=u=>u+'?v='+AV;
+// huella de los modelos (.glb, _rig.json, _fix.json): la pone scripts/sellar.mjs (`npm run sellar`), nunca a mano
+const RETRY=[1500,5000,15000];
+const AV='d5995cfc',vq=u=>u+'?v='+AV;
 async function loadFix(name,url,rig){let f=null;try{f=JSON.parse(localStorage.getItem(FIXKEY(name))||'null')}catch(_){}
  if(!f&&rig.hasFix){try{const r=await fetch(vq(url.replace(/\.glb$/,'_fix.json')));if(r.ok)f=await r.json()}catch(_){}}return f}
 function mk(cfg){
@@ -76,14 +78,22 @@ function mkPart(g,scene){
   if(ZM.dm){mesh.castShadow=true;mesh.customDepthMaterial=ZM.dm}
   let xr=null;if(ZM.xm){xr=new THREE.InstancedMesh(g,ZM.xm,ZM.cap);xr.frustumCulled=false;for(let i=0;i<ZM.cap;i++)xr.setMatrixAt(i,I);xr.count=0;xr.visible=false;xr.renderOrder=20;scene.add(xr)}
   const P={g,mesh,outline:ol,xray:xr,body,dis,n:0};ZM.parts.push(P);return P}
+// '' = la malla solo usa huesos que existen y este código sabe colocarlos todos
+function misfit(seg){let m=0;const w=ZM.sn,k=ZM.nw===4?4:2;for(let i=0;i<seg.length;i+=w)for(let j=0;j<k;j++)if(seg[i+j]>m)m=seg[i+j];
+ const own=ZM.skel?SRRIG.NB+(ZM.skel.help?ZM.skel.help.length:0):NSm;return m>=NSm||own!==NSm?`modelo a medio actualizar: la malla usa ${m+1} tramos, el esqueleto trae ${NSm} y el código coloca ${own}`:''}
 ZM.load=async function(url,scene,lods){
  try{
   await needGLTF();
-  url=url.split('?')[0];const rig=await (await fetch(vq(url.replace(/\.glb$/,'_rig.json')))).json();
+  url=url.split('?')[0];let rig,geo;
+  /* los huesos, la malla y este código tienen que ser de la misma versión, y una caché puede traer uno viejo (Sentry, 1 ene 2027: «Cannot read '0'» en cada fotograma).
+     Si no casan, se piden otra vez sin caché; mientras, y si nunca casan, se juega con los palos */
+  for(let t=0;;t++){try{const again=t?{cache:'reload'}:{};rig=await (await fetch(vq(url.replace(/\.glb$/,'_rig.json')),again)).json();if(t)await (await fetch(vq(url),again)).arrayBuffer();
   if(rig.segs){SG=rig.segs;NSm=SG.length;TWm=NSm*4;NJ=rig.RJ.length;ENC=rig.enc||10;CEN=rig.center==null?3:rig.center;PQm=Array.from({length:NJ*NJ},()=>Q());
    if(rig.K)ZM.K=rig.K;if(rig.smin)ZM.smin=rig.smin;if(rig.smax)ZM.smax=rig.smax;ZM.SEGS=SG;ZM.TW=TWm;ZM.ups=rig.up}
-  if(rig.skel){if(!window.SRRIG||!window.RONIN)throw new Error('faltan engine/ronin-rig.js y models/ronin-clips.js');ZM.skel=SRRIG.makeRig(Object.assign({},RONIN,{K:ZM.K,skel:rig.skel}));ZM.sol=SRRIG.newSolve()}
-  ZM.nw=rig.nw||2;ZM.sn=ZM.nw===4?8:3;const {g,seg,n,src,palI}=await readGeo(url);setPal(g,rig,palI);
+  ZM.skel=null;if(rig.skel){if(!window.SRRIG||!window.RONIN){t=RETRY.length;/* volver a pedirlo no lo arregla */throw new Error('faltan engine/ronin-rig.js y models/ronin-clips.js')}ZM.skel=SRRIG.makeRig(Object.assign({},RONIN,{K:ZM.K,skel:rig.skel}));ZM.sol=SRRIG.newSolve()}
+  ZM.nw=rig.nw||2;ZM.sn=ZM.nw===4?8:3;geo=await readGeo(url);const mal=misfit(geo.seg);if(mal)throw new Error(mal);break}
+  catch(e){if(t>=RETRY.length||!/^http/.test(location.protocol))throw e;await new Promise(r=>setTimeout(r,RETRY[t]))}}
+  const {g,seg,n,src,palI}=geo;setPal(g,rig,palI);
   ZM.name=url.split('/').pop().replace(/\.glb$/,'');const fix=await loadFix(ZM.name,url,rig);ZM.fix=fix;
   if(fix&&fix.w&&fix.n&&fix.n!==n){console.warn('[zmodel] el modelo cambió: se ignoran los pesos pintados a mano de',url);fix.w=null}
   if(fix&&fix.w)for(const k in fix.w){const i=+k,v=fix.w[k];if(i<n&&ZM.nw===4){if(v.length===8)seg.set(v,i*8)}else if(i<n){seg[i*3]=v[0];seg[i*3+1]=v[1];seg[i*3+2]=v[2]}}
@@ -142,7 +152,7 @@ ZM.load=async function(url,scene,lods){
   ZM.map=map;ZM.setRig((fix&&fix.RJ)||rig.RJ,Object.assign({},rig.root,fix&&fix.root||{}));
   ZM.ready=true;
   // LOD: se cargan después, en orden; mientras no estén, todo se dibuja con el LOD0. Los pesos pintados a mano (fix.w) son solo del LOD0.
-  if(lods)(async()=>{for(const u of lods){try{const r=await readGeo(u.split('?')[0]);setPal(r.g,rig,r.palI);r.g.deleteAttribute('color');r.g.setAttribute('zmSeg',new THREE.BufferAttribute(r.seg,3));mkPart(r.g,scene)}
+  if(lods)(async()=>{for(const u of lods){try{const r=await readGeo(u.split('?')[0]),mal=misfit(r.seg);if(mal)throw new Error(mal);setPal(r.g,rig,r.palI);r.g.deleteAttribute('color');r.g.setAttribute('zmSeg',new THREE.BufferAttribute(r.seg,3));mkPart(r.g,scene)}
    catch(e){console.warn('[zmodel] LOD no cargado',u,e);break}}})();
   return true
  }catch(e){ZM.failed=true;console.warn('[zmodel] no se pudo cargar',url,e);return false}

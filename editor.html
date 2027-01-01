@@ -285,24 +285,25 @@ nav button.on{color:var(--ink);box-shadow:inset 0 -2.5px 0 var(--acc);background
 </div>
 <div id="gitBox" hidden><div class="gb"><button id="gbX" aria-label="Cerrar">✕</button><div id="gbBody"></div></div></div>
 <div id="toast"></div>
-<script src="engine/three-runtime.js?v=20261205a"></script>
-<script src="models/inkstyle.js?v=20261231a"></script>
-<script src="anim-sync.js?v=20261230k"></script>
-<script src="models/ronin-clips.js?v=20261225a"></script>
-<script src="engine/ronin-rig.js?v=20261227e"></script>
-<script src="engine/kasa.js?v=20261231a"></script>
-<script src="engine/ronin-anim.js?v=20261225b"></script>
-<script src="engine/bow.js?v=20261225a"></script>
-<script src="engine/gestures.js?v=20261230k"></script>
-<script src="engine/ink-vfx.js?v=20261230n"></script>
-<script src="engine/armas.js?v=20261231a"></script>
-<script src="engine/player-ik.js?v=20261231b"></script>
-<script src="models/zmodel.js?v=20261231b"></script>
-<script src="engine/sfx.js?v=20261229a"></script>
-<script src="engine/autopose.js?v=20261229r"></script>
-<script src="engine/anim-sample.js?v=20261230k"></script>
+<script src="engine/three-runtime.js?v=fc7048a8"></script>
+<script src="models/inkstyle.js?v=2a102603"></script>
+<script src="anim-sync.js?v=0b73b03e"></script>
+<script src="models/ronin-clips.js?v=fb46c431"></script>
+<script src="engine/ronin-rig.js?v=00162d3d"></script>
+<script src="engine/kasa.js?v=f62278ee"></script>
+<script src="engine/ronin-anim.js?v=87bffd5e"></script>
+<script src="engine/bow.js?v=ffb99148"></script>
+<script src="engine/gestures.js?v=ea1dd5e1"></script>
+<script src="engine/ink-vfx.js?v=b67132ca"></script>
+<script src="engine/armas.js?v=62224fd8"></script>
+<script src="engine/player-ik.js?v=b9a0adb2"></script>
+<script src="models/zmodel.js?v=6db09b62"></script>
+<script src="engine/sfx.js?v=e88ccf2a"></script>
+<script src="engine/autopose.js?v=41914eee"></script>
+<script src="engine/anim-sample.js?v=2a3abc58"></script>
+<script src="engine/sello.js?v=fc97bcef"></script>
 <script>
-{
+juego:{if(window.SRPARA)break juego;/* faltan archivos por llegar: la página se recarga sola (engine/sello.js) */
 'use strict';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,D2R=Math.PI/180;

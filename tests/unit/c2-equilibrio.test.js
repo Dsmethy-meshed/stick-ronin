@@ -9,7 +9,9 @@ let js = '';
 for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) if (m[1].length > js.length) js = m[1];
 const ast = parseAst(js);
 const src = new Map();
-const top = ast.body.length === 1 && ast.body[0].type === 'BlockStatement' ? ast.body[0].body : ast.body;
+/* el código del juego va dentro de un bloque con nombre: juego:{…} */
+const block = ast.body.length === 1 && (ast.body[0].type === 'LabeledStatement' ? ast.body[0].body : ast.body[0]);
+const top = block && block.type === 'BlockStatement' ? block.body : ast.body;
 for (const n of top) {
   if (n.type === 'FunctionDeclaration') src.set(n.id.name, js.slice(n.start, n.end));
   else if (n.type === 'VariableDeclaration') for (const d of n.declarations) if (d.id.name) src.set(d.id.name, js.slice(n.start, n.end));

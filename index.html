@@ -652,49 +652,51 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 <div id="ov"></div><div id="dojo"></div><div id="keys"></div><div id="inkSlash" aria-hidden="true"></div>
 <script>
 /* Sentry: avisa de los errores que les pasan a los jugadores (no en pruebas locales). Solo errores, sin grabar pantallas ni datos personales. */
-window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.GAME_VER_TAG||'dev'),environment:/github\.io$/.test(location.hostname)?'github':/claude/.test(location.hostname)?'claude':'dev',sampleRate:1,tracesSampleRate:0,replaysSessionSampleRate:0,replaysOnErrorSampleRate:0,autoSessionTracking:false,
- beforeSend(ev){return /^(localhost|127\.0\.0\.1)$/.test(location.hostname)?null:ev}})}catch(e){}};
+window.GAME_VER_TAG='1.14';/* la pone scripts/sellar.mjs: Sentry la necesita antes de que cargue el juego */
+  window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.GAME_VER_TAG||'dev'),environment:/github\.io$/.test(location.hostname)?'github':/claude/.test(location.hostname)?'claude':'dev',sampleRate:1,tracesSampleRate:0,replaysSessionSampleRate:0,replaysOnErrorSampleRate:0,autoSessionTracking:false,
+ beforeSend(ev){if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||window.SRPARA)return null;if(window.SRMAL)ev.tags=Object.assign({},ev.tags,{mezcla:window.SRMAL});return ev}})}catch(e){}};
 </script>
 <script src="https://js-de.sentry-cdn.com/2ee0b5df1a5d131e84907b778cece4d0.min.js" crossorigin="anonymous"></script>
-<script src="engine/three-runtime.js?v=20261205a"></script>
-<script src="engine/physics.js?v=20261228a"></script>
-<script src="engine/gore-budget.js?v=20261206a"></script>
-<script src="engine/sfx.js?v=20261229a"></script>
-<script src="engine/gpu-crowd.js?v=20261227a"></script>
-<script src="engine/procedural-locomotion.js?v=20261209a"></script>
-<script src="engine/anim-sample.js?v=20261230k"></script>
-<script src="engine/player-ik.js?v=20261231b"></script>
-<script src="models/ronin-clips.js?v=20261225a"></script>
-<script src="engine/ronin-rig.js?v=20261227e"></script>
-<script src="engine/ronin-anim.js?v=20261225b"></script>
-<script src="engine/ronin-motor.js?v=20261227a"></script>
-<script src="engine/scarf.js?v=20261231a"></script>
-<script src="engine/kasa.js?v=20261231a"></script>
-<script src="engine/bow.js?v=20261225a"></script>
-<script src="engine/gestures.js?v=20261230k"></script>
-<script src="engine/ink-vfx.js?v=20261230n"></script>
-<script src="engine/armas.js?v=20261231a"></script>
-<script src="engine/paper.js?v=20261226"></script>
-<script src="engine/mounts.js?v=20261227"></script>
-<script src="engine/worm-boss.js?v=20261227b"></script>
-<script src="models/inkstyle.js?v=20261231a"></script>
-<script src="anim-sync.js?v=20261230k"></script>
-<script src="models/zmodel.js?v=20261231b"></script>
-<script src="models/okami-pose.js?v=20261210a"></script>
-<script src="models/heikegani-pose.js?v=20261215a"></script>
-<script src="models/umibozu-pose.js?v=20261215a"></script>
-<script src="models/shuten-pose.js?v=20261215a"></script>
-<script src="engine/sumie-post.js?v=20261231a"></script>
-<script src="engine/mist.js?v=20261231b"></script>
-<script src="engine/net-link.js?v=20261229a"></script>
-<script src="engine/sala.js?v=20261228e"></script>
-<script src="engine/xr-table.js?v=20261229r"></script>
-<script src="engine/cerezos.js?v=20261229a"></script>
-<script src="engine/puerto.js?v=20261214a"></script>
-<script src="engine/fragua.js?v=20261215a"></script>
-<script src="engine/eclipse.js?v=20261215a"></script>
+<script src="engine/three-runtime.js?v=fc7048a8"></script>
+<script src="engine/physics.js?v=5e610ce2"></script>
+<script src="engine/gore-budget.js?v=1a12c06a"></script>
+<script src="engine/sfx.js?v=e88ccf2a"></script>
+<script src="engine/gpu-crowd.js?v=6a778968"></script>
+<script src="engine/procedural-locomotion.js?v=04124ecd"></script>
+<script src="engine/anim-sample.js?v=2a3abc58"></script>
+<script src="engine/player-ik.js?v=b9a0adb2"></script>
+<script src="models/ronin-clips.js?v=fb46c431"></script>
+<script src="engine/ronin-rig.js?v=00162d3d"></script>
+<script src="engine/ronin-anim.js?v=87bffd5e"></script>
+<script src="engine/ronin-motor.js?v=61b725b5"></script>
+<script src="engine/scarf.js?v=95a366c8"></script>
+<script src="engine/kasa.js?v=f62278ee"></script>
+<script src="engine/bow.js?v=ffb99148"></script>
+<script src="engine/gestures.js?v=ea1dd5e1"></script>
+<script src="engine/ink-vfx.js?v=b67132ca"></script>
+<script src="engine/armas.js?v=62224fd8"></script>
+<script src="engine/paper.js?v=72919066"></script>
+<script src="engine/mounts.js?v=a8df4f24"></script>
+<script src="engine/worm-boss.js?v=ef2800b2"></script>
+<script src="models/inkstyle.js?v=2a102603"></script>
+<script src="anim-sync.js?v=0b73b03e"></script>
+<script src="models/zmodel.js?v=6db09b62"></script>
+<script src="models/okami-pose.js?v=4c08a299"></script>
+<script src="models/heikegani-pose.js?v=cfa18e93"></script>
+<script src="models/umibozu-pose.js?v=8446a28a"></script>
+<script src="models/shuten-pose.js?v=e78322ea"></script>
+<script src="engine/sumie-post.js?v=cf41e66e"></script>
+<script src="engine/mist.js?v=8f65b59c"></script>
+<script src="engine/net-link.js?v=8297cb13"></script>
+<script src="engine/sala.js?v=b5398e7c"></script>
+<script src="engine/xr-table.js?v=615e861d"></script>
+<script src="engine/cerezos.js?v=29133eba"></script>
+<script src="engine/puerto.js?v=def5c774"></script>
+<script src="engine/fragua.js?v=ebbb9e14"></script>
+<script src="engine/eclipse.js?v=6aa638e7"></script>
+<script src="engine/sello.js?v=fc97bcef"></script>
 <script>
-{
+juego:{if(window.SRPARA)break juego;/* faltan archivos por llegar: la página se recarga sola (engine/sello.js) */
 'use strict';
 const $=id=>document.getElementById(id);
 const DT=1/60,G=24,D2R=Math.PI/180;let BOUND=39;/* medio lado del mapa (39 la ciudad y las islas); cambia con setMap */const WB=v=>v+BOUND-19.5;
@@ -714,7 +716,9 @@ const approach=(v,t,s)=>v<t?Math.min(v+s,t):Math.max(v-s,t);
 /* ================= RENDER ================= */
 // en móvil: sin suavizado de bordes (es caro y en pantallas nítidas apenas se nota)
 const IS_MOBILE=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-const renderer=SRThree.configureRenderer(new THREE.WebGLRenderer({antialias:!IS_MOBILE,powerPreference:'high-performance'}));
+/* sin gráficos 3D (navegador muy viejo, sin aceleración, o un robot que mira el enlace) no hay juego: se dice, en vez de dejar la pantalla negra. Se prueba antes con lo mínimo */
+const renderer=(()=>{for(const o of[{antialias:!IS_MOBILE,powerPreference:'high-performance'},{antialias:false}])try{return SRThree.configureRenderer(new THREE.WebGLRenderer(o))}catch(e){if(!/webgl/i.test(e&&e.message))throw e}return null})();
+if(!renderer){if(window.SRSELLO)SRSELLO.notice('Este navegador no puede mostrar gráficos 3D','Abre el enlace en Chrome o Safari. Si vienes de Facebook o Instagram, elige «Abrir en el navegador» en su menú.');break juego}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
@@ -9051,7 +9055,6 @@ addEventListener('beforeunload',()=>{try{mpLeave(true)}catch(_){}});
 /* ================= VERSIÓN Y AVISO DE ACTUALIZACIÓN =================
    Sube GAME_VER (y version.json en GitHub) cada vez que se publica. El juego compara con version.json y avisa si hay una nueva. */
 const GAME_VER='1.14',GAME_DATE='31 dic 2026',GAME_NOTES='El rōnin salta los obstáculos sin frenar y corre agachado por las paredes. Su cuerpo ya hace sombra y la tinta se ve también de noche.';
-window.GAME_VER_TAG=GAME_VER;
 let verRemote=null;
 function verTag(){return`<div class="vtag">v${GAME_VER} · ${GAME_DATE}${verRemote&&verRemote.v!==GAME_VER?` · <b data-vup="1">🔄 hay v${esc(verRemote.v)}</b>`:''}</div>`}
 async function verCheck(){if(!/github\.io$/.test(location.hostname))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();verRemote=j;

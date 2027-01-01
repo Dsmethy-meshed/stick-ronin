@@ -1152,6 +1152,36 @@ export function menuPose(head, board, o = MENU_DEF) {
 /* Sesión WebXR                                                         */
 /* ------------------------------------------------------------------ */
 
+/* ---- errores de las gafas (Sentry, 1 ene 2027) ----
+   Salir y escanear se piden casi siempre desde un botón, o sea, dentro del fotograma XR. El navegador del Quest da ese fotograma por cerrado
+   en ese momento, three todavía tiene que leer frame.detectedPlanes, salta InvalidStateError y nadie pide el fotograma siguiente: la mesa se congela. */
+const afterFrame = (f) => setTimeout(f, 0);
+/* llama a algo que puede fallar al momento o más tarde (una promesa). Un mando que no llega a vibrar rechaza la suya sin decir nada. false = falló al momento */
+export function quiet(f) {
+  try {
+    const p = f();
+    if (p && p.catch) p.catch(() => {});
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+/* y por si el navegador cierra el fotograma por su cuenta: leer los planos de uno cerrado da undefined en vez de un error */
+export function guardFrame(XRF) {
+  const d = XRF && Object.getOwnPropertyDescriptor(XRF.prototype, 'detectedPlanes');
+  if (!d || !d.get || !d.configurable || d.get.sr) return false;
+  const get = function () {
+    try {
+      return d.get.call(this);
+    } catch (_) {
+      return undefined;
+    }
+  };
+  get.sr = true;
+  Object.defineProperty(XRF.prototype, 'detectedPlanes', { configurable: true, enumerable: d.enumerable, get });
+  return true;
+}
+
 export function createTable(opts) {
   const { THREE, renderer, scene, camera, hooks } = opts;
   const cfg = Object.assign({}, ARM_DEFAULTS, opts.cfg || {});
@@ -2188,7 +2218,18 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
       near: camera.near,
       parent: camera.parent,
     };
-    await renderer.xr.setSession(session);
+    guardFrame(window.XRFrame);
+    try {
+      await renderer.xr.setSession(session);
+    } catch (e) {
+      // las gafas han abierto la sesión pero no arranca: se cierra y se sigue en la pantalla
+      T.session = null;
+      renderer.xr.enabled = false;
+      quiet(() => session.end());
+      T.err = String((e && e.message) || e);
+      if (hooks.onError) hooks.onError(T.err);
+      return false;
+    }
     try {
       renderer.xr.setFoveation(1);
     } catch (_) {}
@@ -2259,12 +2300,9 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
   };
 
   T.exit = function () {
-    if (T.session)
-      try {
-        T.session.end();
-      } catch (_) {
-        onEnd();
-      }
+    afterFrame(() => {
+      if (T.session && !quiet(() => T.session.end())) onEnd();
+    });
   };
 
   function onEnd() {
@@ -2364,11 +2402,13 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     r.askT = ZN.t;
     r.doneT = null;
     const end = () => (r.doneT = ZN.t);
-    try {
-      T.session.initiateRoomCapture().then(end, end);
-    } catch (_) {
-      end();
-    }
+    afterFrame(() => {
+      try {
+        T.session.initiateRoomCapture().then(end, end);
+      } catch (_) {
+        end();
+      }
+    });
     return true;
   };
   T.rescan = function () {
@@ -2600,10 +2640,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
     if (!T.session) return;
     for (const s of T.session.inputSources) {
       const h = s.gamepad && s.gamepad.hapticActuators && s.gamepad.hapticActuators[0];
-      if (h && h.pulse)
-        try {
-          h.pulse(k == null ? 0.6 : k, ms);
-        } catch (_) {}
+      if (h && h.pulse) quiet(() => h.pulse(k == null ? 0.6 : k, ms));
     }
   };
 
@@ -3048,10 +3085,7 @@ vec3 c=color*(l>.55?1.25:l>.05?.8:.42);c=mix(vec3(.05,.04,.035),c,smoothstep(.12
   }
   function buzz(s, k, ms) {
     const h = s && s.gamepad && s.gamepad.hapticActuators && s.gamepad.hapticActuators[0];
-    if (h && h.pulse)
-      try {
-        h.pulse(k, ms);
-      } catch (_) {}
+    if (h && h.pulse) quiet(() => h.pulse(k, ms));
   }
   function press(i, s, how, hit) {
     const it = MN.items[i],

@@ -1,3 +1,4 @@
+(globalThis.SRV||(globalThis.SRV={}))["models/inkstyle.js"]="2a102603";
 /* Stick Rōnin · ajustes del estilo tinta 墨 (blanco, negro y rojo), compartidos por el juego y el editor.
    Cada ajuste: [clave, grupo, etiqueta, tipo ('color' | 'num' | 'bool'), valor por defecto, mín, máx, paso].
    Se guardan en localStorage 'stickronin_ink' (solo lo que difiere del valor por defecto): el editor y el juego comparten

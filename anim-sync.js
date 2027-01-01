@@ -1,3 +1,4 @@
+(globalThis.SRV||(globalThis.SRV={}))["anim-sync.js"]="0b73b03e";
 /* Animaciones guardadas en GitHub (29 nov 2026). Lo comparten index.html y editor.html.
    Lee la carpeta animaciones/ de la rama dev (repositorio público: sin claves) y funde los archivos por orden de fecha: gana el último.
    Guarda en el navegador lo ya leído, así sin conexión o con la API saturada se sigue usando lo último que se vio. */

@@ -1,3 +1,4 @@
+(globalThis.SRV||(globalThis.SRV={}))["models/heikegani-pose.js"]="cfa18e93";
 /* Stick Rōnin · pose procedural del cangrejo acorazado (heikegani). Sin dependencias: sirve en el juego, en páginas de prueba y en Node (tests).
    Regla «codos y rodillas con sentido» (CLAUDE.md, regla 5):
    - huesos de largo FIJO: el IK nunca estira un miembro;

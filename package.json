@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build:engine": "node scripts/build-engine.mjs",
+    "sellar": "node scripts/sellar.mjs",
     "test": "vitest run",
     "test:e2e": "node tests/e2e/verify-all.mjs",
     "test:c2": "node tests/e2e/verify-c2-equilibrio.mjs",

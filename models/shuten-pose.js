@@ -1,3 +1,4 @@
+(globalThis.SRV||(globalThis.SRV={}))["models/shuten-pose.js"]="e78322ea";
 /* Stick Rōnin · Shuten-dōji (rey oni, jefe de la fragua). Usa los 12 puntos humanos del juego (finishPose / ykHum, como el Ō-oni);
    aquí solo está lo que ese código no sabe hacer:
    1) SHUTEN.pose(st,dt,w,{drink,fire}) → las dos poses nuevas, beber de la calabaza y escupir fuego, mezcladas sobre la pose base w={pel,neck,head,hL,hR,fL,fR,club}

@@ -1,3 +1,4 @@
+(globalThis.SRV||(globalThis.SRV={}))["models/okami-pose.js"]="4c08a299";
 /* Stick Rōnin · pose procedural del lobo 狼 (okami). Sin dependencias: sirve en el juego, en páginas de prueba y en Node (tests).
    Regla «codos y rodillas con sentido» (CLAUDE.md, regla 5):
    - huesos de largo FIJO: el IK nunca estira un miembro (el objetivo se acorta si no llega);
