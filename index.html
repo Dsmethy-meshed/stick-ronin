@@ -652,7 +652,7 @@ button.gpf,a.gpf,div.gpf{outline:2px solid var(--gold-hi)!important;outline-offs
 <div id="ov"></div><div id="dojo"></div><div id="keys"></div><div id="inkSlash" aria-hidden="true"></div>
 <script>
 /* Sentry: avisa de los errores que les pasan a los jugadores (no en pruebas locales). Solo errores, sin grabar pantallas ni datos personales. */
-window.GAME_VER_TAG='1.14';/* la pone scripts/sellar.mjs: Sentry la necesita antes de que cargue el juego */
+window.GAME_VER_TAG='1.15';/* la pone scripts/sellar.mjs: Sentry la necesita antes de que cargue el juego */
   window.sentryOnLoad=function(){try{Sentry.init({release:'stick-ronin@'+(window.GAME_VER_TAG||'dev'),environment:/github\.io$/.test(location.hostname)?'github':/claude/.test(location.hostname)?'claude':'dev',sampleRate:1,tracesSampleRate:0,replaysSessionSampleRate:0,replaysOnErrorSampleRate:0,autoSessionTracking:false,
  beforeSend(ev){if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||window.SRPARA)return null;if(window.SRMAL)ev.tags=Object.assign({},ev.tags,{mezcla:window.SRMAL});return ev}})}catch(e){}};
 </script>
@@ -9054,7 +9054,7 @@ addEventListener('beforeunload',()=>{try{mpLeave(true)}catch(_){}});
 
 /* ================= VERSIÓN Y AVISO DE ACTUALIZACIÓN =================
    Sube GAME_VER (y version.json en GitHub) cada vez que se publica. El juego compara con version.json y avisa si hay una nueva. */
-const GAME_VER='1.14',GAME_DATE='31 dic 2026',GAME_NOTES='El rōnin salta los obstáculos sin frenar y corre agachado por las paredes. Su cuerpo ya hace sombra y la tinta se ve también de noche.';
+const GAME_VER='1.15',GAME_DATE='1 ene 2027',GAME_NOTES='El juego ya no arranca con archivos a medio actualizar. En la Mesa AR, volver a escanear la habitación ya no la deja congelada. Si el navegador no puede con los gráficos 3D, sale un aviso.';
 let verRemote=null;
 function verTag(){return`<div class="vtag">v${GAME_VER} · ${GAME_DATE}${verRemote&&verRemote.v!==GAME_VER?` · <b data-vup="1">🔄 hay v${esc(verRemote.v)}</b>`:''}</div>`}
 async function verCheck(){if(!/github\.io$/.test(location.hostname))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();verRemote=j;

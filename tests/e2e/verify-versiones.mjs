@@ -39,8 +39,8 @@ async function open(url, { stale = () => null, api = true, init = '' } = {}) {
     if (f === 'index.html') { const s = d.toString(), i = s.lastIndexOf('requestAnimationFrame(frame)'); d = s.slice(0, i) + 'window.__e=x=>eval(x);' + s.slice(i); }
     return r.fulfill({ status: 200, contentType: MIME[f.split('.').pop()] || 'application/octet-stream', headers: { 'cache-control': 'max-age=600' }, body: d });
   });
-  /* las esperas entre intentos son de segundos: aquí van 20 veces más deprisa */
-  await p.addInitScript({ content: `localStorage.setItem('stickronin_name','Prueba');localStorage.setItem('stickronin_fjtip','1');{const st=window.setTimeout;window.setTimeout=(f,t,...a)=>st(f,t>=1000?t/20:t,...a)}${init}` });
+  /* las esperas entre intentos son de segundos: aquí van 20 veces más deprisa. Los 8 s que se le dan a GitHub para contestar, no: con el equipo cargado 0,4 s no bastan y saltaba un fallo falso */
+  await p.addInitScript({ content: `localStorage.setItem('stickronin_name','Prueba');localStorage.setItem('stickronin_fjtip','1');{const st=window.setTimeout;window.setTimeout=(f,t,...a)=>st(f,t>=1000&&t!==8000?t/20:t,...a)}${init}` });
   await p.goto(url, { waitUntil: 'commit' });
   R.boot = (ms = 60000) => p.waitForFunction(() => window.__e, null, { timeout: ms }).then(() => true, () => false);
   R.ev = (s) => p.evaluate((s) => window.__e(`(()=>{${s}})()`), s);
